@@ -31,29 +31,11 @@ func matchMissingReturnDistinctValue(src source.Source, err *diagnostics.Diagnos
 }
 
 func matchMissingReturnValue(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) bool {
-	// Prefer range-specific error when the parser trips on an incomplete range like "0.. RETURN".
-	if is(offending, "..") || is(offending.Prev(), "..") || hasRangeToken(err.Message) {
-		span := rangeEndInsertionSpan(src, err, offending)
-
-		start := ""
-		if is(offending, "..") && offending.Prev() != nil {
-			start = offending.Prev().GetText()
-		} else if is(offending.Prev(), "..") && offending.Prev().Prev() != nil {
-			start = offending.Prev().Prev().GetText()
-		} else {
-			start = extractRangeStart(err.Message)
-		}
-
-		err.Message = "Expected end value after '..' in range expression"
-		err.Hint = fmt.Sprintf("Provide an end value to complete the range, e.g. %s..10.", start)
-		err.Spans = []diagnostics.ErrorSpan{
-			diagnostics.NewMainErrorSpan(span, "missing value"),
-		}
-
+	if matchRangeEnd(src, err, offending) {
 		return true
 	}
 
-	if !is(offending, "RETURN") {
+	if !is(offending, "RETURN") || (offending.Next() != nil && !isEOF(offending.Next()) && !is(offending.Next(), ")") && !is(offending.Next(), "}")) {
 		return false
 	}
 

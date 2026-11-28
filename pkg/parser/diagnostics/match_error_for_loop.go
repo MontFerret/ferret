@@ -3,6 +3,10 @@ package diagnostics
 import (
 	"strings"
 
+	"github.com/antlr4-go/antlr/v4"
+
+	"github.com/MontFerret/ferret/v2/pkg/parser/fql"
+
 	"github.com/MontFerret/ferret/v2/pkg/diagnostics"
 	"github.com/MontFerret/ferret/v2/pkg/source"
 )
@@ -24,12 +28,7 @@ func matchForLoopErrors(src source.Source, err *diagnostics.Diagnostic, offendin
 	}
 
 	if is(prev, "IN") {
-		span := insertionSpanAfterToken(prev.Token(), src)
-		err.Message = "Expected expression after 'IN'"
-		err.Hint = "Each FOR loop must iterate over a collection or range."
-		err.Spans = []diagnostics.ErrorSpan{
-			diagnostics.NewMainErrorSpan(span, "missing value"),
-		}
+		forClauseOperand(prev.Token()).apply(src, err)
 
 		return true
 	}
@@ -135,25 +134,13 @@ func matchForLoopErrors(src source.Source, err *diagnostics.Diagnostic, offendin
 	}
 
 	if is(prev, "FILTER") {
-		span := insertionSpanAfterToken(prev.Token(), src)
-
-		err.Message = "Incomplete FILTER clause"
-		err.Hint = "FILTER requires a boolean expression."
-		err.Spans = []diagnostics.ErrorSpan{
-			diagnostics.NewMainErrorSpan(span, "missing expression"),
-		}
+		forClauseOperand(prev.Token()).apply(src, err)
 
 		return true
 	}
 
 	if is(prev, "LIMIT") {
-		span := insertionSpanAfterToken(prev.Token(), src)
-
-		err.Message = "Expected number after 'LIMIT'"
-		err.Hint = "LIMIT requires a numeric value."
-		err.Spans = []diagnostics.ErrorSpan{
-			diagnostics.NewMainErrorSpan(span, "missing expression"),
-		}
+		forClauseOperand(prev.Token()).apply(src, err)
 
 		return true
 	}
@@ -247,6 +234,30 @@ func matchForLoopErrors(src source.Source, err *diagnostics.Diagnostic, offendin
 	}
 
 	return false
+}
+
+// At EOF the parser may still be selecting a clause, or may have already
+// entered the iterable rule. In both cases the keyword identifies its value.
+func forClauseOperand(keyword antlr.Token) syntaxProblem {
+	problem := syntaxProblem{token: keyword, label: "missing expression"}
+	switch keyword.GetTokenType() {
+	case fql.FqlParserIn:
+		problem.message = "Expected expression after 'IN'"
+		problem.hint = "Each FOR loop must iterate over a collection or range."
+		problem.label = "missing value"
+	case fql.FqlParserFilter:
+		problem.message = "Incomplete FILTER clause"
+		problem.hint = "FILTER requires a boolean expression."
+	case fql.FqlParserLimit:
+		problem.message = "Expected number after 'LIMIT'"
+		problem.hint = "LIMIT requires a numeric value."
+	case fql.FqlParserSort:
+		problem.message = "Incomplete SORT clause"
+		problem.hint = "Provide an expression to sort by."
+	default:
+		return syntaxProblem{}
+	}
+	return problem
 }
 
 func diagnosticImmediatelyFollowsToken(src source.Source, err *diagnostics.Diagnostic, expected string) bool {

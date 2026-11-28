@@ -396,11 +396,11 @@ RETURN fib(10)`
 		t.Fatalf("unexpected diagnostic kind: %s", diag.Kind)
 	}
 
-	if diag.Message != "Expected function parameters before function body" {
+	if diag.Message != "Unclosed function parameter list" {
 		t.Fatalf("unexpected diagnostic message: %q", diag.Message)
 	}
 
-	if diag.Hint != "Add a parameter list before the block body, e.g. FUNC fib(n) { ... RETURN expr }. Use FUNC fib() { ... } for no parameters." {
+	if diag.Hint != "Add ')' before the function body." {
 		t.Fatalf("unexpected diagnostic hint: %q", diag.Hint)
 	}
 
@@ -408,13 +408,13 @@ RETURN fib(10)`
 		t.Fatal("expected diagnostic span")
 	}
 
-	if diag.Spans[0].Label != "missing parameter list before function body" {
+	if diag.Spans[0].Label != "missing ')'" {
 		t.Fatalf("unexpected span label: %q", diag.Spans[0].Label)
 	}
 
 	position := diag.Source.PositionAt(diag.Spans[0].Span)
-	if position.Line != 1 || position.Column != 9 {
-		t.Fatalf("unexpected span location: got %d:%d, want 1:9", position.Line, position.Column)
+	if position.Line != 1 || position.Column != 11 {
+		t.Fatalf("unexpected span location: got %d:%d, want 1:11", position.Line, position.Column)
 	}
 
 	formatted := pkgdiagnostics.Format(err)
@@ -422,7 +422,7 @@ RETURN fib(10)`
 		t.Fatalf("expected one syntax diagnostic, got %d:\n%s", got, formatted)
 	}
 
-	if !strings.Contains(formatted, "1 | FUNC fib(n {\n  |         ^ missing parameter list before function body\n2 |     RETURN MATCH n {") {
+	if !strings.Contains(formatted, "1 | FUNC fib(n {\n  |           ^ missing ')'\n2 |     RETURN MATCH n {") {
 		t.Fatalf("diagnostic should point at the unclosed parameter list, got:\n%s", formatted)
 	}
 

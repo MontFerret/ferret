@@ -1,0 +1,11 @@
+let doc = DOCUMENT('https://mockery.ferretlang.org/scenarios/dynamic-products/basic/')
+
+let products = waitfor value doc[~ css`.product-card`]
+    when length(.) > 0
+    timeout 5000
+
+return for product in products
+    return {
+        brand: product[~? css`.product-brand`].textContent,
+        title: product[~? css`.product-title`].textContent,
+        price: to_float(replace(product[~? css`.product-price`].textContent, '$', '')) on error return 0

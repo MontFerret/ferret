@@ -11,14 +11,26 @@ type TokenNode struct {
 }
 
 func (t *TokenNode) Token() antlr.Token {
+	if t == nil {
+		return nil
+	}
+
 	return t.token
 }
 
 func (t *TokenNode) Prev() *TokenNode {
+	if t == nil {
+		return nil
+	}
+
 	return t.prev
 }
 
 func (t *TokenNode) Next() *TokenNode {
+	if t == nil {
+		return nil
+	}
+
 	return t.next
 }
 
@@ -51,7 +63,7 @@ func (t *TokenNode) NextAt(n int) *TokenNode {
 }
 
 func (t *TokenNode) GetText() string {
-	if t.token == nil {
+	if t == nil || t.token == nil {
 		return ""
 	}
 

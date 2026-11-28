@@ -1,60 +1,69 @@
 package diagnostics
 
 import (
+	"fmt"
+
 	"github.com/antlr4-go/antlr/v4"
 
-	"github.com/MontFerret/ferret/v2/pkg/diagnostics"
 	"github.com/MontFerret/ferret/v2/pkg/parser/fql"
-	"github.com/MontFerret/ferret/v2/pkg/source"
 )
 
-func matchCoalesceErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) bool {
-	if src.Empty() || err == nil || offending == nil {
-		return false
-	}
+func recognizedOperand(ctx antlr.ParserRuleContext, previous antlr.Token) syntaxProblem {
+	switch previous.GetTokenType() {
+	case fql.FqlParserGt, fql.FqlParserLt, fql.FqlParserEq, fql.FqlParserGte, fql.FqlParserLte, fql.FqlParserNeq:
+		for owner := ctx; owner != nil; owner, _ = owner.GetParent().(antlr.ParserRuleContext) {
+			if pred, ok := owner.(fql.IPredicateContext); ok && pred.EqualityOperator() != nil && pred.EqualityOperator().GetStop() == previous {
+				return missingRightOperand(previous)
+			}
+		}
+	case fql.FqlParserQuestionMark, fql.FqlParserColon, fql.FqlParserCoalesce:
+		for owner := ctx; owner != nil; owner, _ = owner.GetParent().(antlr.ParserRuleContext) {
+			expr, ok := owner.(fql.IExpressionContext)
+			if !ok {
+				continue
+			}
 
-	if !isNoAlternative(err.Message) && !isMissing(err.Message) && !isMismatched(err.Message) {
-		return false
-	}
+			if op := expr.GetCoalesceOperator(); op != nil && op == previous {
+				return coalesceOperandProblem(op)
+			}
 
-	operator := offending.Prev()
-	var span source.Span
-	if operator != nil && is(operator, "??") {
-		span = spanFromTokenSafe(operator.Token(), src)
-	} else {
-		var ok bool
-		span, ok = trailingCoalesceSpan(src)
-		if !ok {
-			return false
+			if op := expr.GetTernaryOperator(); op != nil && (op == previous || expr.Colon() != nil && expr.Colon().GetSymbol() == previous) {
+				return ternaryOperandProblem(previous)
+			}
 		}
 	}
-
-	err.Message = "Expected right-hand expression after '??'"
-	err.Hint = "Provide a fallback expression, e.g. value ?? fallback."
-	err.Spans = []diagnostics.ErrorSpan{
-		diagnostics.NewMainErrorSpan(span, "missing expression"),
-	}
-
-	return true
+	return syntaxProblem{}
 }
 
-func trailingCoalesceSpan(src source.Source) (source.Span, bool) {
-	lexer := fql.NewFqlLexer(antlr.NewInputStream(src.Content()))
-	lexer.RemoveErrorListeners()
-	tokens := lexer.GetAllTokens()
-
-	for i := len(tokens) - 1; i >= 0; i-- {
-		token := tokens[i]
-		if token.GetChannel() != antlr.TokenDefaultChannel {
-			continue
-		}
-
-		if token.GetTokenType() != fql.FqlLexerCoalesce {
-			return source.Span{}, false
-		}
-
-		return spanFromTokenSafe(token, src), true
+func ternaryOperandProblem(token antlr.Token) syntaxProblem {
+	name := "colon"
+	if token.GetTokenType() == fql.FqlParserQuestionMark {
+		name = "question mark"
 	}
 
-	return source.Span{}, false
+	return syntaxProblem{
+		token:   token,
+		message: fmt.Sprintf("Expected expression after '%s' in ternary operator", token.GetText()),
+		hint:    "Provide an expression after the " + name + " to complete the ternary operation.",
+		label:   "missing expression",
+	}
+}
+
+func coalesceOperandProblem(token antlr.Token) syntaxProblem {
+	return syntaxProblem{
+		token:     token,
+		message:   "Expected right-hand expression after '??'",
+		hint:      "Provide a fallback expression, e.g. value ?? fallback.",
+		label:     "missing expression",
+		highlight: true,
+	}
+}
+
+func missingRightOperand(operator antlr.Token) syntaxProblem {
+	return syntaxProblem{
+		token:   operator,
+		message: "Expected right-hand expression after '" + operator.GetText() + "'",
+		hint:    "Provide an expression after the operator.",
+		label:   "missing expression",
+	}
 }

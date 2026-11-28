@@ -27,6 +27,7 @@ func matchArrayLiteralSeparatorErrors(src source.Source, err *diagnostics.Diagno
 	if offendingIdx < 0 {
 		offendingIdx = findDiagnosticSpanTokenIndex(tokens, err)
 	}
+
 	if offendingIdx < 0 {
 		return false
 	}
@@ -57,10 +58,6 @@ func matchArrayLiteralSeparatorErrors(src source.Source, err *diagnostics.Diagno
 	}
 
 	return true
-}
-
-func isArrayLiteralSeparatorDiagnostic(err *diagnostics.Diagnostic) bool {
-	return err != nil && err.Kind == SyntaxError && err.Message == missingArrayItemCommaMessage
 }
 
 func findEnclosingArrayLiteralOpen(tokens []antlr.Token, offendingIdx int) int {
@@ -148,6 +145,7 @@ func isComputedPropertyNameOpen(tokens []antlr.Token, openIdx, closeIdx int) boo
 	}
 
 	prev := tokenText(tokens[openIdx-1])
+
 	return (prev == "{" || prev == ",") && isTokenText(tokens[closeIdx+1], ":")
 }
 

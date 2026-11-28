@@ -35,24 +35,19 @@ func matchMissingAssignmentValue(src source.Source, err *diagnostics.Diagnostic,
 			return false
 		}
 
-		span := insertionSpanAfterToken(node.Token(), src)
-
-		prevText := ""
-		if node.Prev() != nil {
-			prevText = node.Prev().GetText()
+		name := ""
+		if variable := node.Prev(); variable != nil {
+			name = variable.GetText()
 		}
 
-		err.Message = fmt.Sprintf("Expected expression after '%s' for variable '%s'", node.GetText(), prevText)
-		err.Hint = "Did you forget to provide a value?"
-		err.Spans = []diagnostics.ErrorSpan{
-			diagnostics.NewMainErrorSpan(span, "missing value"),
-		}
+		missingAssignmentProblem(name, node.Token()).apply(src, err)
 
 		return true
 	}
 
-	if is(offending, "LET") || is(offending, "VAR") {
+	if (is(offending, "LET") || is(offending, "VAR")) && !isIdentifier(offending.Next()) {
 		span := insertionSpanAfterToken(offending.Token(), src)
+
 		if next := offending.Next(); is(next, "=") {
 			span = spanFromTokenSafe(next.Token(), src)
 			span.End = span.Start
@@ -342,6 +337,7 @@ func isFilterAssignmentOperatorCandidate(tokens []antlr.Token, startIdx, endIdx,
 	}
 
 	targetStartIdx := findFilterAssignmentTargetStart(tokens, startIdx, operatorIdx)
+
 	return targetStartIdx >= 0 && isFilterAssignmentTarget(tokens, targetStartIdx, operatorIdx)
 }
 
@@ -660,5 +656,14 @@ func isAssignmentOperatorText(text string) bool {
 		return true
 	default:
 		return false
+	}
+}
+
+func missingAssignmentProblem(name string, operator antlr.Token) syntaxProblem {
+	return syntaxProblem{
+		token:   operator,
+		message: fmt.Sprintf("Expected expression after '%s' for variable '%s'", operator.GetText(), name),
+		hint:    "Did you forget to provide a value?",
+		label:   "missing value",
 	}
 }

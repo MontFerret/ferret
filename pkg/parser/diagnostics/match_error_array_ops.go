@@ -3,47 +3,75 @@ package diagnostics
 import (
 	"fmt"
 
+	"github.com/antlr4-go/antlr/v4"
+
 	"github.com/MontFerret/ferret/v2/pkg/diagnostics"
 	"github.com/MontFerret/ferret/v2/pkg/parser/fql"
 	"github.com/MontFerret/ferret/v2/pkg/source"
 )
 
-func matchArrayOperatorErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) bool {
-	if offending == nil {
+func (d *ErrorListener) matchArrayOperatorErrors(err *diagnostics.Diagnostic, offending *TokenNode, offender antlr.Token, p antlr.Parser) bool {
+	if offender == nil {
 		return false
 	}
 
-	if matchQueryOperatorErrors(src, err, offending) {
-		return true
+	a := d.analysis
+	idx := offender.GetTokenIndex()
+	if idx < 0 || idx >= a.tokens.Size() {
+		return false
 	}
 
-	if matchArrayInlineReturnErrors(src, err, offending) {
-		return true
-	}
+	// Locate the nearest actual operator head in the callback's tokens. Its
+	// bracket must extend a receiver before any selector hint is applicable.
+	for i := idx; i >= 0 && i >= idx-recoveryWindow; i = a.previous(i) {
+		switch a.tokens.Get(i).GetTokenType() {
+		case fql.FqlParserCloseBracket:
+			if i != idx {
+				return false
+			}
+		case fql.FqlParserOpenBracket:
+			op := a.next(i + 1)
+			if op >= a.tokens.Size() {
+				return false
+			}
 
-	if matchArrayQuestionQuantifierErrors(src, err, offending) {
-		return true
-	}
+			switch a.tokens.Get(op).GetTokenType() {
+			case fql.FqlParserTildeQuestion, fql.FqlParserTilde, fql.FqlParserMulti, fql.FqlParserQuestionMark:
+			default:
+				return false
+			}
 
-	if matchArrayOperatorUnclosed(src, err, offending) {
-		return true
+			if !a.hasReceiver(p, i, false) {
+				return false
+			}
+
+			switch token := a.tokens.Get(op); token.GetTokenType() {
+			case fql.FqlParserTildeQuestion, fql.FqlParserTilde:
+				return matchQueryOperatorErrors(d.src, err, offending, token.GetText())
+			case fql.FqlParserMulti:
+				return matchArrayInlineReturnErrors(d.src, err, offending) || matchArrayOperatorUnclosed(d.src, err, offending)
+			case fql.FqlParserQuestionMark:
+				if a.matchArrayQuestionQuantifierErrors(d.src, err, offender, op) {
+					if offender.GetTokenType() == fql.FqlParserCloseBracket {
+						d.suffix = validatedSuffix{operator: a.tokens.Get(op), first: op + 1, close: idx, rule: fql.FqlParserRULE_arrayQuestionQuantifier}
+					}
+
+					return true
+				}
+
+				return matchArrayOperatorUnclosed(d.src, err, offending)
+			}
+
+			return false
+		}
 	}
 
 	return false
 }
 
-func matchQueryOperatorErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) bool {
+func matchQueryOperatorErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, operator string) bool {
 	if !isMismatched(err.Message) && !isMissing(err.Message) && !isNoAlternative(err.Message) {
 		return false
-	}
-
-	if !isArrayApplyContext(offending) {
-		return false
-	}
-
-	operator := arrayApplyOperator(offending)
-	if operator == "" {
-		operator = "~"
 	}
 
 	literalExample := fmt.Sprintf("doc[%s \"...\"] or doc[%s css`...`]", operator, operator)
@@ -115,10 +143,6 @@ func matchQueryOperatorErrors(src source.Source, err *diagnostics.Diagnostic, of
 }
 
 func matchArrayInlineReturnErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) bool {
-	if !isArrayOperatorContext(offending) {
-		return false
-	}
-
 	if is(offending, "RETURN") {
 		span := insertionSpanAfterToken(offending.Token(), src)
 
@@ -147,25 +171,18 @@ func matchArrayInlineReturnErrors(src source.Source, err *diagnostics.Diagnostic
 	return true
 }
 
-func matchArrayQuestionQuantifierErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) bool {
+func (a *syntaxAnalysis) matchArrayQuestionQuantifierErrors(src source.Source, err *diagnostics.Diagnostic, offender antlr.Token, op int) bool {
 	if !isMismatched(err.Message) && !isMissing(err.Message) && !isNoAlternative(err.Message) {
 		return false
 	}
 
-	if !isArrayQuestionHead(offending) {
+	end := offender.GetTokenIndex()
+	if offender.GetTokenType() != fql.FqlParserCloseBracket && offender.GetTokenType() != antlr.TokenEOF || !a.complete(op+1, end, fql.FqlParserRULE_arrayQuestionQuantifier, false) {
 		return false
 	}
 
-	if hasPrevToken(offending, "FILTER", 4) {
-		return false
-	}
-
-	quantifier := offending
-	if is(offending, "]") || isEOF(offending) {
-		quantifier = offending.Prev()
-	}
-
-	span := insertionSpanAfterToken(quantifier.Token(), src)
+	quantifier := a.tokens.Get(a.previous(end))
+	span := insertionSpanAfterToken(quantifier, src)
 
 	err.Message = "Expected FILTER after quantifier in array filter"
 	err.Hint = "Add a FILTER expression, e.g. [? NONE FILTER <expr>]."
@@ -182,10 +199,6 @@ func matchArrayOperatorUnclosed(src source.Source, err *diagnostics.Diagnostic, 
 	}
 
 	if !hasMissingClosingBracket(err.Message) {
-		return false
-	}
-
-	if !isArrayOperatorContext(offending) && !isArrayQuestionHead(offending) {
 		return false
 	}
 
@@ -208,93 +221,12 @@ func isStringLiteral(node *TokenNode) bool {
 	return node.Token().GetTokenType() == fql.FqlLexerStringLiteral
 }
 
-func isMissingStringLiteral(msg string) bool {
-	return isMissing(msg) && has(msg, "stringliteral")
-}
-
 func hasMissingClosingBracket(msg string) bool {
 	if isMissingToken(msg, "]") {
 		return true
 	}
 
 	return isMismatched(msg) && has(msg, "']'")
-}
-
-func isArrayOperatorContext(node *TokenNode) bool {
-	_, star := prevTokenDistance(node, "*", 8)
-	if star == nil {
-		return false
-	}
-
-	return isArrayStarHead(star)
-}
-
-func isArrayQuestionHead(node *TokenNode) bool {
-	_, question := prevTokenDistance(node, "?", 8)
-	if question == nil {
-		return false
-	}
-
-	return question.Prev() != nil && is(question.Prev(), "[")
-}
-
-func isArrayApplyContext(node *TokenNode) bool {
-	_, operator := prevArrayApplyOperator(node, 8)
-	if operator == nil {
-		return false
-	}
-
-	return operator.Prev() != nil && is(operator.Prev(), "[")
-}
-
-func arrayApplyOperator(node *TokenNode) string {
-	_, operator := prevArrayApplyOperator(node, 8)
-	if operator == nil {
-		return ""
-	}
-
-	return operator.GetText()
-}
-
-func prevArrayApplyOperator(node *TokenNode, max int) (int, *TokenNode) {
-	tildeQuestionDistance, tildeQuestion := prevTokenDistance(node, "~?", max)
-	tildeDistance, tilde := prevTokenDistance(node, "~", max)
-
-	switch {
-	case tildeQuestion != nil && tilde != nil:
-		if tildeQuestionDistance <= tildeDistance {
-			return tildeQuestionDistance, tildeQuestion
-		}
-
-		return tildeDistance, tilde
-	case tildeQuestion != nil:
-		return tildeQuestionDistance, tildeQuestion
-	default:
-		return tildeDistance, tilde
-	}
-}
-
-func isArrayStarHead(star *TokenNode) bool {
-	current := star
-
-	for i := 0; i < 4 && current != nil; i++ {
-		prev := current.Prev()
-		if prev == nil {
-			return false
-		}
-
-		if is(prev, "[") {
-			return true
-		}
-
-		if !is(prev, "*") {
-			return false
-		}
-
-		current = prev
-	}
-
-	return false
 }
 
 func prevTokenDistance(node *TokenNode, token string, max int) (int, *TokenNode) {

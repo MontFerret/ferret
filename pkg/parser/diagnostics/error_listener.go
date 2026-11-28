@@ -1,6 +1,8 @@
 package diagnostics
 
 import (
+	"slices"
+
 	"github.com/antlr4-go/antlr/v4"
 
 	"github.com/MontFerret/ferret/v2/pkg/parser/fql"
@@ -9,14 +11,25 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/diagnostics"
 )
 
-type ErrorListener struct {
-	*antlr.DiagnosticErrorListener
-	handler              *ErrorHandler
-	history              *TokenHistory
-	arrayLiterals        *arrayLiteralAnalysis
-	src                  source.Source
-	stopAfterSyntaxError bool
-}
+type (
+	ErrorListener struct {
+		previous recoveryEvent
+		*antlr.DiagnosticErrorListener
+		handler  *ErrorHandler
+		history  *TokenHistory
+		analysis *syntaxAnalysis
+		suffix   validatedSuffix
+		src      source.Source
+	}
+
+	// Exactly one callback can supply the immediately preceding prediction or
+	// inline deletion. The token and its owning parser position travel together.
+	recoveryEvent struct {
+		offender        antlr.Token
+		predictionStart antlr.Token
+		deletedFrom     antlr.ParserRuleContext
+	}
+)
 
 func NewErrorListener(src source.Source, handler *ErrorHandler, history *TokenHistory) antlr.ErrorListener {
 	return &ErrorListener{
@@ -90,26 +103,57 @@ func (d *ErrorListener) isCoalesceAmbiguity(recognizer antlr.Parser, startIndex,
 }
 
 func (d *ErrorListener) SyntaxError(recognizer antlr.Recognizer, offendingSymbol interface{}, line, column int, msg string, e antlr.RecognitionException) {
-	if d.stopAfterSyntaxError {
+	if d.handler.errors.Size() >= d.handler.threshold {
 		return
 	}
 
-	var offending antlr.Token
-
-	// Get offending token
-	if tok, ok := offendingSymbol.(antlr.Token); ok {
-		offending = tok
+	offending, _ := offendingSymbol.(antlr.Token)
+	p, _ := recognizer.(antlr.Parser)
+	if p != nil && (p.GetTokenStream() == nil || p.GetCurrentToken() == nil || p.GetParserRuleContext() == nil) {
+		p = nil
 	}
 
-	if !d.handler.HasErrorOnLine(line) {
-		if err := d.parseError(msg, offending, recognizer); err != nil {
-			d.handler.Add(err)
-			d.stopAfterSyntaxError = isCascadeStoppingSyntaxDiagnostic(err)
+	if p != nil {
+		if d.analysis == nil {
+			d.analysis = newSyntaxAnalysis(p.GetTokenStream())
+		}
+
+		if d.analysis != nil && offending != nil && p.GetCurrentToken() == offending {
+			for _, v := range d.analysis.verified {
+				if v.Contains(offending.GetTokenIndex()) {
+					return
+				}
+			}
+		}
+
+		if d.suffix.explains(p, offending) || d.isRecoveredDeclaration(p, offending, e) || d.recoveredOperator(p) {
+			return
+		}
+
+		d.previous = recoveryEvent{offender: offending}
+		if _, ok := e.(*antlr.NoViableAltException); ok {
+			d.previous.predictionStart = p.GetCurrentToken()
+		} else if e == nil && isExtraneous(msg) {
+			d.previous.deletedFrom = p.GetParserRuleContext()
 		}
 	}
+
+	d.reportSyntaxError(msg, offending, p, e)
 }
 
-func (d *ErrorListener) parseError(msg string, offending antlr.Token, recognizer antlr.Recognizer) *diagnostics.Diagnostic {
+func (d *ErrorListener) addSyntaxError(err *diagnostics.Diagnostic) {
+	// The same localized repair can surface during prediction and inline recovery.
+	// Distinct corrections at one position have different labels or messages.
+	for _, other := range d.handler.Errors().Errors() {
+		if err.Kind == other.Kind && err.Message == other.Message && err.Hint == other.Hint && err.Note == other.Note && slices.Equal(err.Spans, other.Spans) {
+			return
+		}
+	}
+
+	d.handler.Add(err)
+}
+
+func (d *ErrorListener) reportSyntaxError(msg string, offending antlr.Token, p antlr.Parser, e antlr.RecognitionException) {
 	span := spanFromTokenSafe(offending, d.src)
 
 	err := &diagnostics.Diagnostic{
@@ -122,29 +166,144 @@ func (d *ErrorListener) parseError(msg string, offending antlr.Token, recognizer
 		},
 	}
 
-	node := analyzedTokenNode(d.history, offending)
+	if p != nil && offending != nil {
+		if d.analysis != nil {
+			if problem := d.conflictingSuffix(p, offending); problem.token != nil {
+				problem.apply(d.src, err)
+				d.addSyntaxError(err)
 
-	var stream antlr.TokenStream
-	p, _ := recognizer.(antlr.Parser)
-	if p != nil {
-		stream = p.GetTokenStream()
-	}
-
-	analyzeSyntaxError(d.src, err, node, stream, func(src source.Source, diagnostic *diagnostics.Diagnostic, token *TokenNode) bool {
-		if p != nil {
-			if d.arrayLiterals == nil {
-				d.arrayLiterals = newArrayLiteralAnalysis(stream)
-			}
-
-			if d.arrayLiterals != nil && d.arrayLiterals.match(src, diagnostic, p.GetParserRuleContext()) {
-				return true
+				return
 			}
 		}
 
-		return matchLiteralErrors(src, diagnostic, token)
-	})
+		if problem := d.matchRecognition(p, offending, e); problem.token != nil {
+			problem.apply(d.src, err)
+			d.addSyntaxError(err)
 
-	return err
+			return
+		}
+
+		if d.analysis != nil {
+			if literal := d.analysis.matchLiteral(msg, p.GetParserRuleContext(), offending.GetTokenIndex()); len(literal.problems) > 0 {
+				// Preserve the raw callback when its entry could not be classified.
+				keep := slices.ContainsFunc(literal.unresolved, func(r antlr.Interval) bool { return r.Contains(offending.GetTokenIndex()) })
+				for _, problem := range literal.problems {
+					if d.handler.errors.Size() >= d.handler.threshold {
+						return
+					}
+
+					if keep && problem.token.GetTokenIndex() >= offending.GetTokenIndex() {
+						d.addSyntaxError(err)
+						keep = false
+					}
+
+					issue := *err
+					problem.apply(d.src, &issue)
+					d.addSyntaxError(&issue)
+				}
+
+				if keep {
+					d.addSyntaxError(err)
+				}
+
+				return
+			}
+		}
+	}
+
+	if node := analyzedTokenNode(d.history, offending); node != nil {
+		if d.analysis == nil || p == nil || !d.matchArrayOperatorErrors(err, node, offending, p) {
+			analyzeSyntaxError(d.src, err, node, p)
+		}
+	}
+
+	d.addSyntaxError(err)
+}
+
+func (d *ErrorListener) matchRecognition(p antlr.Parser, offender antlr.Token, e antlr.RecognitionException) syntaxProblem {
+	ctx := p.GetParserRuleContext()
+	if ctx == nil {
+		return syntaxProblem{}
+	}
+
+	stream := p.GetTokenStream()
+	previous := stream.LT(-1)
+	current := p.GetCurrentToken()
+	if current == nil {
+		return syntaxProblem{}
+	}
+
+	if ctx.GetRuleIndex() == fql.FqlParserRULE_forExpressionBody && p.GetTokenStream().LA(2) == antlr.TokenEOF {
+		switch current.GetTokenType() {
+		case fql.FqlParserFilter, fql.FqlParserSort, fql.FqlParserLimit:
+			return forClauseOperand(current)
+		}
+	}
+
+	keywordCall := ctx.GetRuleIndex() == fql.FqlParserRULE_expressionAtom && current != offender &&
+		atStatementBoundary(current.GetTokenType()) && stream.LA(2) == fql.FqlParserOpenParen
+
+	if previous != nil && !keywordCall {
+		if current.GetTokenType() == antlr.TokenEOF {
+			if parent, ok := ctx.GetParent().(fql.IForExpressionSourceContext); ok && ctx.GetStart() == current && parent.GetStart() == current && previous.GetTokenType() == fql.FqlParserIn {
+				return forClauseOperand(previous)
+			}
+
+			if ctx.GetRuleIndex() == fql.FqlParserRULE_dispatchTarget && previous.GetTokenType() == fql.FqlParserIn {
+				return syntaxProblem{
+					token: previous, message: "Expected dispatch target after 'IN'",
+					hint: `Provide a dispatchable target, e.g. DISPATCH "click" IN btn.`, label: "missing dispatch target",
+				}
+			}
+		}
+
+		if previous.GetTokenType() == fql.FqlParserAssign && atStatementBoundary(current.GetTokenType()) {
+			for owner := ctx; owner != nil; owner, _ = owner.GetParent().(antlr.ParserRuleContext) {
+				decl, ok := owner.(fql.IVariableDeclarationContext)
+				if ok && decl.Assign() != nil && decl.Assign().GetSymbol() == previous && decl.GetId() != nil {
+					return missingAssignmentProblem(decl.GetId().GetText(), previous)
+				}
+			}
+		}
+
+		// Prediction may rewind to the beginning of a malformed right operand.
+		// Its operator owns the failure only when the operand itself is absent.
+		switch current.GetTokenType() {
+		case antlr.TokenEOF, fql.FqlParserReturn, fql.FqlParserLet, fql.FqlParserVar, fql.FqlParserComma,
+			fql.FqlParserCloseBrace, fql.FqlParserCloseBracket, fql.FqlParserCloseParen:
+			if problem := recognizedOperand(ctx, previous); problem.token != nil {
+				return problem
+			}
+		}
+
+		if ctx.GetRuleIndex() == fql.FqlParserRULE_templateElement && current.GetTokenType() == antlr.TokenEOF && expectsToken(p, fql.FqlParserTemplateExprEnd) {
+			return syntaxProblem{
+				token:   previous,
+				message: "Unclosed template interpolation",
+				hint:    "Add a closing '}' to complete the interpolation.",
+				label:   "missing '}'",
+			}
+		}
+
+		if ctx.GetRuleIndex() == fql.FqlParserRULE_functionDeclaration && (current.GetTokenType() == fql.FqlParserOpenBrace || current.GetTokenType() == fql.FqlParserArrow) && expectsToken(p, fql.FqlParserCloseParen) {
+			return syntaxProblem{
+				token:   previous,
+				message: "Unclosed function parameter list",
+				hint:    "Add ')' before the function body.",
+				label:   "missing ')'",
+			}
+		}
+	}
+
+	if d.analysis != nil {
+		if problem := d.analysis.deleteMemberBoundary(p); problem.token != nil {
+			return problem
+		}
+
+		return d.analysis.expressionBoundary(p, offender, e)
+	}
+
+	return syntaxProblem{}
 }
 
 func analyzedTokenNode(history *TokenHistory, offending antlr.Token) *TokenNode {

@@ -11,7 +11,7 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/source"
 )
 
-func matchQueryErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, stream antlr.TokenStream) bool {
+func matchQueryErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, p antlr.Parser) bool {
 	if err == nil || offending == nil {
 		return false
 	}
@@ -20,28 +20,24 @@ func matchQueryErrors(src source.Source, err *diagnostics.Diagnostic, offending 
 		return false
 	}
 
-	if with := outOfOrderQueryWithNode(src, offending); with != nil {
-		span := spanFromTokenSafe(with.Token(), src)
-		err.Message = "WITH must appear before OPTIONS in QUERY"
-		err.Hint = "Move the WITH clause before OPTIONS."
-		err.Spans = []diagnostics.ErrorSpan{
-			diagnostics.NewMainErrorSpan(span, "out-of-order WITH clause"),
+	var stream antlr.TokenStream
+	if p != nil {
+		query := failingQuery(p)
+		if query == nil {
+			return false
 		}
-		return true
-	}
 
-	if !hasPrevToken(offending, "QUERY", 64) && !is(offending, "QUERY") && !hasPrevToken(offending, "USING", 64) && !sourceHasQueryBefore(src, offending) {
+		stream = p.GetTokenStream()
+
+		if with := p.GetCurrentToken(); with.GetTokenType() == fql.FqlParserWith && query.QueryOptionsOpt() != nil {
+			err.Message = "WITH must appear before OPTIONS in QUERY"
+			err.Hint = "Move the WITH clause before OPTIONS."
+			err.Spans = []diagnostics.ErrorSpan{diagnostics.NewMainErrorSpan(spanFromTokenSafe(with, src), "out-of-order WITH clause")}
+
+			return true
+		}
+	} else if !hasPrevToken(offending, "QUERY", 64) && !is(offending, "QUERY") && !hasPrevToken(offending, "USING", 2) {
 		return false
-	}
-
-	if is(offending, "WITH") && (hasTokenBefore(offending, "QUERY", "OPTIONS", 64) || sourceHasQueryOptionsBefore(src, offending)) {
-		span := spanFromTokenSafe(offending.Token(), src)
-		err.Message = "WITH must appear before OPTIONS in QUERY"
-		err.Hint = "Move the WITH clause before OPTIONS."
-		err.Spans = []diagnostics.ErrorSpan{
-			diagnostics.NewMainErrorSpan(span, "out-of-order WITH clause"),
-		}
-		return true
 	}
 
 	if (is(offending, "WITH") || is(offending, "OPTIONS")) && !hasPrevToken(offending, "USING", 2) {
@@ -315,63 +311,26 @@ func queryClauseValueName(clause string) string {
 	}
 }
 
-func sourceHasQueryBefore(src source.Source, offending *TokenNode) bool {
-	prefix := sourcePrefixBefore(src, offending)
-	query := strings.LastIndex(prefix, "QUERY")
-	using := strings.LastIndex(prefix, "USING")
-	dispatch := strings.LastIndex(prefix, "DISPATCH")
+// A rejected trailing clause may be reported by program after queryExpression
+// has returned. Its completed query is on the right edge of the parsed tree.
+func failingQuery(p antlr.Parser) fql.IQueryExpressionContext {
+	ctx := p.GetParserRuleContext()
 
-	return query >= 0 && using > query && dispatch < query
-}
-
-func sourceHasQueryOptionsBefore(src source.Source, offending *TokenNode) bool {
-	prefix := sourcePrefixBefore(src, offending)
-	query := strings.LastIndex(prefix, "QUERY")
-	options := strings.LastIndex(prefix, "OPTIONS")
-
-	return query >= 0 && options > query
-}
-
-func sourceHasOutOfOrderQueryWith(src source.Source) bool {
-	if src.Empty() {
-		return false
+	for parent := ctx; parent != nil; parent, _ = parent.GetParent().(antlr.ParserRuleContext) {
+		if q, ok := parent.(fql.IQueryExpressionContext); ok {
+			return q
+		}
 	}
 
-	content := strings.ToUpper(src.Content())
-	query := strings.LastIndex(content, "QUERY")
-	options := strings.LastIndex(content, "OPTIONS")
-	with := strings.LastIndex(content, "WITH")
-	dispatch := strings.LastIndex(content, "DISPATCH")
-
-	return query >= 0 && options > query && with > options && dispatch < query
-}
-
-func outOfOrderQueryWithNode(src source.Source, offending *TokenNode) *TokenNode {
-	if !sourceHasOutOfOrderQueryWith(src) {
+	switch p.GetCurrentToken().GetTokenType() {
+	case fql.FqlParserWith, fql.FqlParserOptions, fql.FqlParserUsing:
+	default:
 		return nil
 	}
-	if is(offending, "WITH") {
-		return offending
-	}
-	if next := offending.Next(); is(next, "WITH") {
-		return next
-	}
 
-	return nil
-}
+	query, _ := completedRule(p, fql.FqlParserRULE_queryExpression).(fql.IQueryExpressionContext)
 
-func sourcePrefixBefore(src source.Source, offending *TokenNode) string {
-	if src.Empty() || offending == nil || offending.Token() == nil {
-		return ""
-	}
-
-	content := []rune(src.Content())
-	end := offending.Token().GetStart()
-	if end < 0 || end > len(content) {
-		end = len(content)
-	}
-
-	return strings.ToUpper(string(content[:end]))
+	return query
 }
 
 func isMissingQueryLiteral(msg string, offending *TokenNode) bool {
