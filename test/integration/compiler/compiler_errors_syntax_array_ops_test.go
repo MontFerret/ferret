@@ -50,10 +50,10 @@ func TestSyntaxErrorsArrayOperators(t *testing.T) {
 			`LET doc = {} RETURN doc[~ css"x"`,
 			E{
 				Kind:    parserd.SyntaxError,
-				Message: "Expected query string after 'css'",
-				Hint:    "Provide a query string, e.g. doc[~ css`...`].",
+				Message: "Unclosed query operator",
+				Hint:    "Add a closing ']' to complete the query operator.",
 			},
-			"Missing template query string after query type",
+			"Missing bracket after a complete typed query literal",
 		),
 		Failure(
 			`RETURN [1, 2][* RETURN]`,

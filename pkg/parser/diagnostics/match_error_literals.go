@@ -39,7 +39,7 @@ func matchLiteralErrors(src source.Source, err *diagnostics.Diagnostic, offendin
 		return true
 	}
 
-	if isMissing(err.Message) && has(err.Message, "`") {
+	if isMissingToken(err.Message, "`") {
 		span := insertionSpanAfterToken(offending.Token(), src)
 
 		err.Message = "Unclosed string literal"
@@ -62,7 +62,7 @@ func matchLiteralErrors(src source.Source, err *diagnostics.Diagnostic, offendin
 		isMissingClosingQuote := isQuote(token)
 		isMissingOpeningQuote := len(token) > 0 && isQuote(token[len(token)-1:]) && !isValidString(token)
 
-		if isMissingClosingQuote || isMissingOpeningQuote {
+		if (isMissingClosingQuote || isMissingOpeningQuote) && !hasPrevTokenType(offending, fql.FqlLexerBacktickClose, 1) {
 			var span source.Span
 			var typeOfQuote string
 			var quote string
@@ -143,25 +143,7 @@ func matchLiteralErrors(src source.Source, err *diagnostics.Diagnostic, offendin
 			return true
 		}
 
-		if is(offending.Prev(), "{") {
-			var span source.Span
-
-			if isKeyword(offending) {
-				span = insertionSpanAfterToken(offending.Prev().Token(), src)
-			} else {
-				span = insertionSpanAfterToken(offending.Token(), src)
-			}
-
-			err.Message = "Unclosed object literal"
-			err.Hint = "Add a closing '}' to complete the object."
-			err.Spans = []diagnostics.ErrorSpan{
-				diagnostics.NewMainErrorSpan(span, "missing '}'"),
-			}
-
-			return true
-		}
-
-		if is(offending, "{") && isNoAlternative(err.Message) {
+		if is(offending, "{") && is(offending.Next(), ":") && isNoAlternative(err.Message) {
 			span := insertionSpanAfterToken(offending.Token(), src)
 			if next := offending.Next(); is(next, ":") {
 				span = spanFromTokenSafe(next.Token(), src)
@@ -309,7 +291,7 @@ func isUnclosedTemplateLiteral(node *TokenNode) bool {
 		return true
 	}
 
-	return hasPrevTokenType(node, fql.FqlLexerBacktickOpen, 12)
+	return false
 }
 
 func hasPrevTokenType(node *TokenNode, tokenType int, steps int) bool {

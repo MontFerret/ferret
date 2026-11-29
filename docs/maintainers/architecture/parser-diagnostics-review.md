@@ -1,0 +1,585 @@
+# Parser diagnostics review for the Ferret v2 beta
+
+## Release assessment
+
+**Hold the interactive-diagnostics beta gate.** Core rejects both reported programs and compiles both after adding the closing brace. The defect is in how Core explains the rejection. The small object points at a property colon and asks for a ternary operand. The larger object prints the expression from its opening brace through its final value. Both outcomes reach the native compiler, analysis API, formatter error path, and Universal API.
+
+**The missing-brace behavior predates alpha.62.** The small example already gave the ternary advice on alpha.1. The full example gave the raw message on alpha.45, where its exact repaired spelling compiles. Across 63 shared fixtures, alpha.57, alpha.62 and the reviewed checkout produced identical published compiler diagnostics. Four array cases improved between alpha.56 and alpha.57. These are sample comparisons, with detailed historical controls below.
+
+Of 115 named cases, 100 produced diagnostics and 31 exposed a raw fallback. The corpus deliberately emphasizes incomplete input, so these counts describe the audit rather than the frequency in user programs.
+
+**Three conditions should gate beta for this subsystem.**
+
+1. An ordinary missing object closer should yield a correct insertion point. A later token or another statement should never supply a confident, unrelated repair for the first error.
+2. Common editing prefixes should get concise Core diagnostics. Excerpt construction and output must have bounded cost for long prediction failures. A 9,168-byte open object produced a 9,208-byte message and allocated 39.4 MB per compilation. ANTLR built most of that allocation before Ferret received the callback.
+3. Malformed input in a library call should return through the diagnostic channel. A dangling escape in a template wrote three unsolicited lexer errors to stderr during **one** native compile in addition to the returned diagnostic.
+
+The existing parser, shared frontend, annotated diagnostics and byte-coordinate contract can support these changes. A general recovery rewrite, editor-specific parser, public fix-it API, and exhaustively polished wording for every rare construct can wait. The [implementation priorities](#implementation-priorities) distinguish the minimum beta work from longer-term improvements.
+
+**Reading the report.** [Error lifecycle](#architecture-and-ownership) · [Release comparison](#release-evidence) · [Findings](#findings-and-implementation-priorities) · [Behavioral audit](#behavioral-audit-by-input) · [Benchmarks](#performance-and-robustness) · [Follow-up tasks](#implementation-priorities)
+
+## Architecture and ownership
+
+| Stage | What actually happens |
+| --- | --- |
+| Lex and buffer | `parser.New` wraps the input in a case-changing character stream. Lookahead folds case and token text retains its spelling. The generated lexer handles template modes and brace depth. Hidden trivia stays in the common stream, while the parser consumes the default channel. The default-mode catch-all turns many unknown characters into parser-visible tokens. Ferret's listener management methods operate on the parser alone. A lexer-mode failure can still use ANTLR's console listener. [Parser construction](../../../pkg/parser/parser.go) · [Lexer grammar](../../../pkg/parser/antlr/FqlLexer.g4) |
+| Recognize and recover | The generated parser builds a program tree and uses ANTLR Go v4.13.1's default error strategy. Failed prediction, input mismatch and failed semantic predicate have distinct exception types. Inline deletion/insertion can notify the listener with a nil exception. Failed-prediction text is assembled from a token interval, including hidden whitespace, and escaped before notification. Full-context and context-sensitivity callbacks are ignored. Ambiguity handling suppresses named rule contexts and some coalesce conflicts. Remaining ambiguities can become syntax notifications through the embedded ANTLR diagnostic listener. [Grammar](../../../pkg/parser/antlr/FqlParser.g4) · [Listener](../../../pkg/parser/diagnostics/error_listener.go) · [Pinned runtime](../../../go.mod) |
+| Capture evidence | Compile and Analyze use the same frontend. It installs a tracking token stream with capacity 64, removes default **parser** listeners, adds the Ferret listener, then calls the cached `Program()`. Tracking observes `Consume`, including prediction, and does not rewind history on `Seek`. The callback clones this chain and adds the actual offending token as a successor when different. The node handed to most matchers is the last observed token. That token, the callback offender and the parser's current token can occupy three different positions. [Frontend](../../../pkg/compiler/frontend_driver.go) · [Tracking stream](../../../pkg/parser/diagnostics/tracking_token_stream.go) · [History](../../../pkg/parser/diagnostics/token_history.go) |
+| Classify and construct | `SyntaxError` receives line, column, message and exception. It uses the line for suppression and the token for the span. It seeds a native `SyntaxError` with the raw ANTLR message and a generic hint. Nineteen ordered matchers may rewrite that diagnostic. The first success ends classification. Most classify English text and test token neighbors. Query handling can inspect the stream. The literal hook first consults an array analyzer using the rule context and original buffered tokens. There is no shared extraction of typed expected tokens in the production matcher chain. The exported `AnalyzeSyntaxError` helper used by unit tests lacks the production stream and array hook. [Listener, lines 92–162](../../../pkg/parser/diagnostics/error_listener.go) · [Matcher order](../../../pkg/parser/diagnostics/error_analyzer.go) · [Message helpers](../../../pkg/parser/diagnostics/helpers.go) |
+| Aggregate | The handler supplies source identity, tracks annotated lines and accumulates issues in encounter order. The listener filters a callback on its reported line, while the handler records the line of its final annotation. A few diagnoses stop all later syntax callbacks. That choice partly depends on message strings. At ten stored errors the handler immediately appends a source-less `SemanticError` summary, even if there is no eleventh callback. One issue unwraps directly, several produce a diagnostic set. [Handler](../../../pkg/parser/diagnostics/handler.go) · [Cascade policy](../../../pkg/parser/diagnostics/cascade_diagnostic.go) · [Collection](../../../pkg/diagnostics/diagnostics.go) |
+| Publish | A parser diagnostic prevents semantic visiting and bytecode generation. On a syntactically accepted tree the compiler can still issue syntax diagnostics for deliberately partial grammar productions. Compile converts handler-owned rune offsets to half-open UTF-8 byte spans on exit. Analyze clones and converts diagnostics for its partial snapshot and retains lexical tokens. The formatter uses its own parse and conversion, followed by its formatting visitor. Engine compilation exposes the compiler error, the root façade offers human rendering, and UAPI traverses native errors into portable annotations. [Compiler](../../../pkg/compiler/compiler.go) · [Analysis construction](../../../pkg/compiler/analysis_build.go) · [Formatter](../../../pkg/formatter/formatter.go) · [Universal projection](../../../uapi/diagnostic.go) |
+
+### Strengths worth retaining
+
+- The grammar owns language acceptance. The compiler and editor analysis share tokenization, parsing and classification. Diagnostics remain attached to the original source through aggregation and rendering. An independent consumer can preserve a zero-width edit point.
+- The array analyzer already handles a prediction failure before a literal rule is entered. It checks for an array opener in a suitable context, caches by opening token index, and uses a bounded, independent cursor over the original tokens to run the generated entry rule. It also verifies deliberately incomplete recovery tails. It provides both a design precedent for objects and negative controls for indexes, bindings and unfinished inner expressions. [Array analysis](../../../pkg/parser/diagnostics/syntax_analysis.go) · [Entry validation](../../../pkg/parser/diagnostics/rule_validation.go)
+- Several handlers give precise advice in ordinary use. Examples include the array separator, an invalid query dialect, a missing MATCH separator and a missing assignment value. Native and portable ranges carry these results intact. A targeted change can be tested through the same public entry points that an editor uses.
+- Recovery and lowering have a meaningful boundary. For `return FAIL() on error return`, the grammar accepts a partial recovery action. The compiler issues a specific syntax diagnostic, while the formatter accepts the syntax. This accounts for zero ANTLR callbacks on some invalid programs. [Recovery grammar](../../../pkg/parser/antlr/FqlParser.g4) · [Compiler validation](../../../pkg/compiler/internal/recovery_compiler_plan.go)
+
+## The missing-brace reproduction
+
+These are the exact sources used, with no final newline. The repaired controls append one `}` immediately after the final digit. The single declaration in B resolves the collection. Native compilation required no host-function stubs, and the investigation did not execute the programs.
+
+**A. Populated object**
+
+```fql
+return {
+    name: "Ferret",
+    version: 2
+```
+
+**B. Object returned by a loop**
+
+```fql
+let products = []
+return for product in products
+    return {
+        brand: product[~? css`.product-brand`].textContent,
+        title: product[~? css`.product-title`].textContent,
+        price: to_float(replace(product[~? css`.product-price`].textContent, '$', '')) on error return 0
+```
+
+| Observation | A | B |
+| --- | --- | --- |
+| Raw events | One `*antlr.NoViableAltException` | One `*antlr.NoViableAltException` |
+| Callback / parser cursor | EOF token 16, ANTLR line 3, column 14 (zero-based column). Cursor at token 2, `{`. | EOF token 93, line 6, column 104. Cursor at token 22, `{`. |
+| Innermost invocation stack | `expressionAtom → predicate → expression → returnValue → returnExpression → bodyExpression → body → program` | Same inner path through `returnExpression`, then `forExpressionReturn → forExpression → returnValue → returnExpression → bodyExpression → body → program` |
+| End of consumed history, oldest to newest in this excerpt | `version : 2` | `) ) on error return 0` |
+| Winning matcher | `matchCommonErrors`. The token before `2` is `:`. Its ternary branch never establishes a ternary expression. | All 19 declined. The previous token is `return`. The short object-opening pattern cannot see the opener in this position. |
+| Published result | `Expected expression after ':' in ternary operator`. Hint asks for a ternary operand. The caret is immediately after the property colon, at byte `[41,41)`, line 3, column 13. The missing brace belongs at `[43,43)`. | `Syntax error: no viable alternative at input` followed by the quoted object and escaped newlines. The complete message is 276 bytes. The hint is `Check your syntax. Did you forget to write something?`. The primary span is correctly at EOF, `[286,286)`, line 6, column 105, with an empty label. |
+
+In both traces the runtime's expected set at the callback is a broad expression-start set, including identifiers, literals, `{`, and language keywords. It does not single out `}`. Prediction failed in `expressionAtom` before creating an `objectLiteral` context. The source, expression opener, buffered tokens and EOF offender are still available. They establish a candidate object. Establishing a missing closer additionally requires checking that the last entry is complete and that there is no earlier separator, operand or inner-delimiter error. The two repaired controls and the negative rows in the audit demonstrate that distinction.
+
+A side-by-side listener captured ANTLR's original event without changing recovery. A separate Go overlay logged the winning matcher index. Its captured diagnostic and trace records agreed with the uninstrumented probe on all 115 named cases. For A and B, `Compile`, `Analyze`, native human rendering and portable projection all expose the same underlying diagnosis. The grammar's ambiguity between expression alternatives explains where ANTLR reports the error. Core's classification and default wording explain the user-visible defect. [Object matcher](../../../pkg/parser/diagnostics/match_error_literals.go) · [Ternary branch around line 132](../../../pkg/parser/diagnostics/match_error_common.go)
+
+### Release evidence
+
+| Release / revision | A | B and its repaired control |
+| --- | --- | --- |
+| alpha.1, `337d0757` | Ternary advice, repaired input compiles | Both fail at the loop. Removing the outer `return` also fails on the selector in this release. |
+| alpha.44, `8300ff77` | Same | Both fail at the loop. Using the earlier top-level `for` spelling gives the raw object fallback, and its repaired control compiles. |
+| alpha.45, `34d35d90`, and alpha.46, `63ba629f` | Same | The supplied spelling now compiles when closed. Both releases give the raw fallback when open. |
+| alpha.56, `6cea8d88`, and alpha.57, `77e403e6` | Same | Raw fallback. Both controls pass on both tags. |
+| Reported alpha.62, `3dcc1849`, and checkout `a4a2bf09` | Same | Raw fallback. Both controls pass. |
+
+Each comparison used a scratch archive of the local revision and its declared module versions. Earlier releases used their contemporary compiler constructor and source type. The object/colon neighbor checks are visible in pre-alpha history (`56acc48b`, `b811f17f`). The grammar change at `70a7f0e3` helps explain the spelling boundary at alpha.45. The array work at `3d0497b7` sits between alpha.56 and alpha.57. In the 63-case historical comparison it improved four diagnostics for `[1, 2`, `[1 2]`, `[1)` and `[...`. The object defect is a longstanding coverage and classification gap. The investigation found no earlier supported release producing a correct diagnosis for either reported input.
+
+## Findings and implementation priorities
+
+Severity reflects the effect on users of this subsystem. “Block” is a proposed beta decision, independent of historical regression status. Scope and risk estimates apply to follow-up engineering work. Source changes described here are recommendations.
+
+| Finding | Evidence, cause and impact | Disposition and likely scope |
+| --- | --- | --- |
+| High · correctness and developer experience · incorrect construct | A, B, a bare `return {`, adjacent object entries and a closed selector template missing its outer `]` receive contradictory repairs. The object matcher looks for an adjacent opener, the common matcher treats a preceding colon as ternary, and the quote matcher inspects the last whitespace-delimited fragment of an ANTLR excerpt. A balanced group can also be called unclosed. Users can add a second error by following these hints. [Literal rules](../../../pkg/parser/diagnostics/match_error_literals.go) · [Common rules](../../../pkg/parser/diagnostics/match_error_common.go) | **Block** on the reported objects, false construct claims in the representative delimiter cases, and their negative controls. Medium scope and risk where grammar alternatives overlap. |
+| High · presentation and performance · unbounded prediction text | The complex trace and the allocation profile below identify the same operation. ANTLR concatenates consumed token text through the offender, then Ferret embeds that string in a default diagnostic. Other fallbacks expose generated token names or even a Go predicate. Truncating a rendered snippet would leave both the structured message and the main allocation intact. [Fallback construction](../../../pkg/parser/diagnostics/error_listener.go) · [Loop predicates](../../../pkg/parser/antlr/FqlParser.g4) | **Block** on bounded source extraction for prediction errors and a concise, useful fallback through Core. Medium scope, elevated compatibility risk for matchers that currently mine that text. |
+| High · correctness and recovery · later error claims the first callback | `LET a =\nRETURN 1 ??` publishes only the later operator. The first callback concerns `RETURN 1` while recovering the assignment. The first matcher searches the entire file for a trailing coalesce, pins this error to line 2 and suppresses the real line-2 callback. Completing either side independently exposes the other error. [Coalesce matcher](../../../pkg/parser/diagnostics/match_error_coalesce.go) · [Line suppression](../../../pkg/parser/diagnostics/error_listener.go) | **Block** on eliminating this demonstrated cross-statement misattribution. Local matcher and regression cases, small-to-medium risk. Broader recovery policy can follow. |
+| High · embedding and robustness · lexer writes directly to stderr | A template ending in an unpaired backslash produces three `line 1:11 token recognition error` lines in one compile. Formatting and UAPI compilation each repeat the three writes in isolation. The returned item says “Unclosed string literal” with an insertion just before the stray byte. The primary lexer and both WAITFOR helper lexers have default console listeners. The helper lexers rescan even this non-WAITFOR source. [Main lexer construction](../../../pkg/parser/parser.go) · [WAITFOR scans](../../../pkg/parser/diagnostics/match_error_waitfor.go) | **Block** for embedding. Route the primary lexical failure into the same source-aware collector, silence diagnostic-only probes, and reconcile duplicate lexical/parser reports. Small-to-medium scope and risk. |
+| Medium · recovery and categorization · independent errors disappear or spurious ones survive | Three same-line callbacks reduce to one item. A function-header error can globally silence callbacks on subsequent statements. Conversely, deleting a single `[` in a declaration can also blame the following valid `RETURN FOR`. At precisely ten real diagnostics the summary is already present and classified as semantic, affecting downstream phase and source. Exact controls are in the matrix. [Stop rules](../../../pkg/parser/diagnostics/cascade_diagnostic.go) · [Error cap](../../../pkg/parser/diagnostics/handler.go) | Defer general recovery tuning. Use demonstrated pairs to distinguish local cascades from independent statements. Medium risk to existing single-diagnostic contracts. |
+| Medium · rendering correctness · a correct byte anchor can display under the next character | For `return ['é'   // 😀\r\n`, Core returns byte `[12,12)`, exactly after the quote, and the native header correctly says 1:13. The caret follows **12** displayed characters, while the prefix has **11** single-cell characters. The bytes-to-column calculation in the snippet builder is passed as a rune count. The existing Unicode-at-EOF render test reaches the end of the line, masking the difference. [Caret construction](../../../pkg/source/snippet.go) · [Visual offset](../../../pkg/source/helpers.go) · [Render tests](../../../pkg/diagnostics/render_test.go) | Fix in the human renderer. The editor adapter can use the correct span today, so this can follow the Core beta gate. Small scope, low risk with Unicode, tab and EOF tests. |
+| Medium · maintenance and coverage · grammar drift changes which rules win | The ordered classifier mixes English substrings, regexes, generated rule names, text windows, full-source re-lexing and context-sensitive entry validation. Some helpers re-lex original text without the main case-folding stream, others ASCII-uppercase the source. The ambiguity suppression list is keyed by generated rule names. Grammar acceptance tests can all pass while a prefix reaches a different matcher. Twenty-six lower/upper-case pairs showed no change in normalized messages, hints or ranges. Different lexer configurations remain a concrete maintenance risk. [Dispatcher](../../../pkg/parser/diagnostics/error_analyzer.go) · [Re-lexer](../../../pkg/parser/diagnostics/match_error_match.go) · [Ambiguity filtering](../../../pkg/parser/diagnostics/error_listener.go) | Protect the paths touched by beta fixes with public fixtures. Defer wholesale matcher migration. Incremental scope and moderate risk around precedence. |
+| Low · technical debt · token history exposes a broken traversal | `TokenHistory.Iterate` starts at the oldest retained node and follows `prev`. That node's predecessor is nil, so a populated history yields at most one token. The listener traverses from `Last()` directly. An isolated A+B probe stored three tokens and yielded only A. Repository search found no caller of this iterator. [History implementation](../../../pkg/parser/diagnostics/token_history.go) | Deferred, independent small follow-up. Test direction and capacity before reusing the exported method. |
+
+### Diagnostic contract and interactive behavior
+
+| Consumer or property | Available contract and observed behavior |
+| --- | --- |
+| Native API | `Diagnostic` exposes kind, message, hint, note, cause, source and labeled primary/secondary spans. A single error's `Error()` is its message. A set's `Error()` is a count. Consumers can traverse the typed set or error tree to recover ordered entries. The source identifies the input and kind identifies the broad category. An individual syntax condition has no stable public identifier. [Native type](../../../pkg/diagnostics/diagnostic.go) · [Native collection](../../../pkg/diagnostics/diagnostics.go) |
+| Coordinates and human presentation | Internal ANTLR character offsets use inclusive token stops. Ferret makes them exclusive, converts to UTF-8 bytes once at publication and preserves zero width. Native locations use one-based line and byte column. `Source.PositionAt` intentionally associates a zero-width span exactly at the start of a later line with the preceding line end. For three spaces plus LF, the native range is `[4,4)` and location 1:4. An adapter mapping that byte offset directly sees line 2, column 1 in one-based terms. The shared formatter can render an EOF caret, secondary labels, hints and notes. The interior-line Unicode defect above is downstream of classification. [Coordinate policy](overview.md#diagnostics-and-formatting) · [Source locations](../../../pkg/source/source.go) · [Rendering](../../../pkg/diagnostics/render.go) |
+| Analysis during edits | All 115 named cases and 727 generated edits yielded matching Compile/Analyze diagnostic content and order across two calls to each API. A syntax error returns a partial analysis snapshot with syntax tokens. In `LET x =\nLET y = 2\nRETURN y`, it contained nine tokens and zero symbols, including no symbol for the valid declaration. The frontend deliberately avoids semantic visits after a parser error. Batch compilation benefits from avoiding invalid lowering. An editor can still color tokens, but semantic assistance can disappear for an otherwise intact part of the file. [Analysis tests](../../../pkg/compiler/analysis_test.go) · [Shared frontend](../../../pkg/compiler/frontend_driver.go) |
+| Universal API and serialization | UAPI walks linear and joined error trees, preserves order and each diagnostic's own source, deduplicates repeated native pointers, and makes the portable set discoverable through `errors.As`. The original cause remains reachable in Go. Portable diagnostics carry kind, source, message, hint, note and annotations with primary flag, label, byte span and location. In the actual JSON for A, native `spans[0].Span` is `{"start":41,"end":41}` and portable `annotations[0].range` carries line 3, column 13 and the same span. Native source JSON uses `text`, portable uses `content`. Serialization consumers should select a representation explicitly. [Projection](../../../uapi/diagnostic.go) · [Wrapped error](../../../uapi/diagnostic_error.go) · [Projection tests](../../../uapi/diagnostic_test.go) |
+| CLI | The inspected CLI renders typed native or portable diagnostics, including joined errors. It can display notes, hints and related annotations without parsing English. Its presentation deduplication uses a composite key. A public per-condition code is unnecessary for this use. Local checkout `9bf903c`, `internal/diagnostics/{diagnostics,portable_format}.go`. |
+| Playground | The local runtime host branches on native kind, maps syntax to phase `parse`, propagates message and hint and picks one primary span. HTTP sets severity to error and converts bytes to zero-based UTF-16. It has an optional code field which this mapping leaves empty. Secondary locations and notes do not reach this payload. The bad object wording already exists upstream. Local checkout `36c3c49`, `internal/runtimehost/diagnostics.go` and `internal/httpapi/diagnostics.go`. |
+| ferretd and IDEs | ferretd uses the analysis snapshot, maps byte spans to zero-based UTF-16, sets severity to error and code to the broad kind, joins hint/note into text and maps secondary annotations into related information. VS Code and JetBrains integrate with the language server. Ordinary publication needs no message parsing. Implementing an automatic “insert closing brace” action from the present diagnostic alone would require matching English or separately analyzing the source. That is a concrete reason to consider stable identities **if** an editor undertakes such a feature. Local ferretd `7b11ce9`, `internal/{language/diagnostics,diagnostic/ferret_conversion,source/position}.go`. Editorium `43b7d54`, VS Code language client and JetBrains LSP integration provider. |
+
+During a call edit, `return SUM(` calls the opener extraneous, `return SUM(1` calls it mismatched, and `return SUM(1)` compiles. The same missing closer before another statement can receive the correct function-call diagnosis. During an object edit, `return {` invents a colon, `return {a` correctly offers a closing brace for a shorthand property, and `return {a:` correctly asks for its value. After a complete numeric property, the same classifier can switch to ternary advice. Repeated outputs are deterministic for each snapshot. The weak point is how accurately the explanation tracks the user's edit.
+
+All sampled parser issues are errors. Current consumers can supply that severity at their boundary. There is sufficient representation for classification, human advice, insertion anchors and related locations in one source. The review found no display consumer needing a severity field, a cross-file related range, or a new public subtype for this repair. Cascade management already has an internal need for stable identity because it compares presentation strings. Batch and editing callers can continue to share one Core pipeline. Editor quality depends on truthful answers for incomplete source, stable localization and a bounded amount of work per request.
+
+### Test coverage
+
+| Layer | What the current suite detects | What escapes it |
+| --- | --- | --- |
+| Lexer / parser | Lexer token expectations for coalesce, query operators and ternary forms. Parse-tree and clause classification for expressions, bindings, queries, UDFs, loops and WAITFOR. | Negative fixtures such as `TestInvalidDestructuringBindingsFailParse` and rejection cases in query/returnless-loop tests only check that parsing recorded errors. They cannot detect a wrong message, wrong span or console write. [Parser tests](../../../pkg/parser/destructuring_test.go) · [Lexer assertions](../../../pkg/parser/coalesce_test.go) |
+| Listener / matchers / aggregation | Ten package test files cover selected matcher decisions, extraction helpers, recovery insertion spans, array entry validation, line bookkeeping, Unicode and the threshold marker. | Synthetic message/history fixtures can bypass the live cursor and matcher order. `AnalyzeSyntaxError` helper tests do not exercise all listener inputs. An at-threshold unit test explicitly expects the extra summary. [Analyzer tests](../../../pkg/parser/diagnostics/error_analyzer_test.go) · [Handler tests](../../../pkg/parser/diagnostics/handler_test.go) |
+| Compiler integration | Syntax suites span loops, literals, arrays, WAITFOR, query, DISPATCH and MATCH. Several assert messages/hints and exact renderings. Incomplete-array tests also check exact insertion spans, guard against competing errors and assert a single native result. | The named unclosed-object fixture is an empty opener before another statement. The adjacent fixture covers a missing property value. Neither covers a populated object at EOF. Six explicitly skipped specs in the syntax suites include incomplete member accesses and quote cases. Single-error specs may accept the first member of a larger set and only check populated expectation fields. [Literal fixtures](../../../test/integration/compiler/compiler_errors_syntax_literals_test.go) · [Spec matching](../../../test/spec/compile/checks.go) · [Field assertions](../../../test/spec/assert/checks.go) |
+| Native rendering and projections | Tests protect insertion points, invalid spans, byte bounds, Unicode conversion, partial analysis, wrapping, diagnostic order and portable annotations. Array-specific and rendering integration tests assert against unwanted raw/cascade text in particular cases. | A structurally valid span and successful round trip faithfully transmit a wrong diagnosis. A Unicode-at-EOF caret and an ASCII interior caret both pass while the interior Unicode caret is displaced. Typed end-to-end assertions for both reported edits, stderr isolation, cross-statement attribution and bounded fallback output would fail today. [Compilation spans](../../../pkg/compiler/diagnostic_spans_test.go) · [Rendering integration](../../../test/integration/compiler/compiler_diagnostic_rendering_test.go) · [Formatter coordinates](../../../pkg/formatter/diagnostic_coordinates_test.go) |
+
+### Performance and robustness
+
+Measurements are native end-to-end compiler calls on Darwin/arm64, Apple M2 Max, Go 1.27.4, default optimization, warm process, source and compiler constructed before timing. Times, allocated bytes and allocation counts below are medians of three samples. Allocated bytes are cumulative allocations per operation, independent of peak resident memory. Open objects end in a complete recovery action to consistently exercise the raw-fallback path. Closed controls run lowering and optimization too.
+
+| Number of simple properties before `tail` | Open / closed source bytes | Open / closed time | Open / closed B/op | Open / closed allocs/op | Open message bytes |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 8 | 94 / 95 | 0.211 / 0.253 ms | 167,112 / 251,880 | 2,551 / 3,596 | 134 |
+| 64 | 540 / 541 | 0.775 / 0.774 ms | 746,944 / 728,407 | 7,977 / 8,715 | 580 |
+| 256 | 2,232 / 2,233 | 2.909 / 2.515 ms | 4,379,035 / 2,312,694 | 25,681 / 25,879 | 2,272 |
+| 1,024 | 9,168 / 9,169 | 15.372 / 9.169 ms | 39,365,804 / 8,767,544 | 96,384 / 94,388 | 9,208 |
+
+Every open object emitted one diagnostic. Every closed control compiled successfully. At the largest size the malformed case allocated 4.49× the closed case. A separate one-second allocation profile attributed **76.20% flat** to ANTLR's `CommonTokenStream.GetTextFromInterval`, which builds a string by appending each token to the growing prefix. `DefaultErrorStrategy.ReportNoViableAlternative` calls it before notifying the listener. `lexDefaultTokens` accounted for 10.75% cumulatively in the same profile. The first cost grows with both input size and token count. Bounding only the published message leaves that work in place.
+
+The existing incomplete-array benchmark measured 0.132 ms, 107,845 B and 1,781 allocations at 16 entries, and 29.045 ms, 99,563,914 B and 206,239 allocations at 4,096 entries. Its specialized message is already short. For the existing ASCII query diagnostic, a trailing 32 KiB comment increased 0.038 ms / 19,273 B to 1.851 ms / 338,669 B. The corresponding WAITFOR EVERY pair increased 0.270 ms / 298,918 B to 3.353 ms / 1,461,050 B. Unicode versions also ran. Those figures include lexing, prediction and publication; the object profile alone provides component-level attribution.
+
+The listener clones at most 64 history nodes per analyzed callback. In contrast, eight call sites use the full-source default-token helper, and the WAITFOR checks can decode the entire source twice per candidate. Several regex helpers compile their pattern on each invocation. A failed callback can therefore allocate for constructs absent from the query. The handler cap limits stored results, but ANTLR may keep recovering and the listener can still classify later callbacks before `Add` rejects them. Array validation reuses a parser and separate cursor, and drops the parser after failed validation. Analyze also fills the token buffer to publish editor tokens. There is no measurement here isolating regex cost, expected-set recomputation or repeated parse-tree walking as a dominant cause. Compile checks cancellation between phases; Analyze has no caller context. End-to-end keystroke latency, concurrent editing sessions and memory peaks were outside these measurements.
+
+The bounded edit sweep generated every character prefix and every single non-whitespace character deletion from six valid ASCII seeds (the repaired versions of A and B, combined loop clauses, a function call, a template and a nested object), deduplicated to 727 inputs. Of those, 147 still compiled, 194 produced a raw syntax fallback, and other failures included intended name-resolution errors. No process panic, recovered `UnexpectedError`, out-of-bounds published span, or repeat mismatch was observed. These samples do not establish worst-case behavior. Both compiler and formatter contain panic boundaries. The compiler's recovered error uses ordinary handler admission, so code inspection identifies a risk of losing an internal error after saturation; the formatter explicitly bypasses the ordinary cap for recovered errors. This interaction was not reproduced.
+
+### Implementation priorities
+
+Keep ANTLR recovery and the existing native diagnostic type. Let the parser listener pass the exception family (including nil for inline recovery), original stream, offending and current tokens, active rule and source to the matchers that need them. Use generated rules to establish entry completeness where context alone is ambiguous. Keep the public byte boundary in the compiler/formatter. The table gives task dependencies and release criteria.
+
+| Order | Dependency | Deliverable and acceptance criteria |
+| --- | --- | --- |
+| 1 · beta, evidence | None | Add real Compile/Analyze fixtures for A/B, their repaired controls, raw fallback shapes, lexer stderr, and independent/cascade pairs below. Check exact byte spans, ordered count, correct construct and an actionable hint. Add the object-size benchmark and one public projection per coordinate edge. Capture the current failures and baselines before changing behavior. |
+| 2 · beta, object and matcher ownership | 1 | Recognize an object anchored at the actual expression/grammar opener, including when prediction stops before entering the literal. For A/B return one missing-`}` diagnostic at bytes 43/286 and accept the repaired sources. Validate completed properties, shorthand, spreads and recovery tails against the existing grammar. Preserve more specific errors for missing values, separators, unfinished inner calls/arrays and actual ternaries. A bare opener must never invent a colon. A closed selector template and closed group must never request a duplicate delimiter. Restrict coalesce matching to the failing expression; the two-line assignment/coalesce case must return both issues in order. |
+| 3 · beta, fallback and extraction cost | 1, coordinate with 2 on message-dependent rules | Give inline extraneous/missing-token, mismatch, failed-predicate and failed-prediction events a bounded user-facing default. For common `FILTER`/`SORT`/`LIMIT`, call and operand prefixes, name the expected clause argument or expression where context supports it. Verify primary ranges and omit raw predicates, vocabulary dumps and full-source echoes. Use the existing token-stream boundary or an equivalent reporting hook to avoid constructing the unbounded interval before the callback. Preserve recovery and golden specialized diagnostics. Benchmark 8–1,024 properties and arrays. Require bounded message length independent of size and removal of the growing-prefix allocation hotspot in the profile. |
+| 4 · beta, lexical channel | 1, can proceed independently | Give the main lexer an owned listener. Suppress console output from auxiliary lexers and avoid reporting the same lexical failure again through parsing. Prove that compile, analyze, format and UAPI write zero stderr on the dangling escape, return a local structured error and continue accepting completed strings and templates. |
+| 5 · after beta gate, recovery and rendering | 1, build on 2–4 where the same callbacks are involved | Preserve independent same-line and later-statement errors without resurrecting derivative failures. Test both a one-edit cascade and two separately repairable errors. Review the ten-item marker and source/kind mapping at exactly ten and at overflow. Fix the byte-to-visual-caret conversion with an interior single-cell Unicode example, tab and EOF controls. The caret fix can ship independently. |
+| 6 · deferred maintenance | Use measurements from 3 | Replace repeated helper lexing on demonstrated hot paths with shared buffered tokens, preserving case and hidden trivia. Migrate fragile text/ordering dependencies as affected constructs change and test case-folded pairs. Track the unused iterator separately. Consider condition codes or richer partial semantics only with a consumer and a tested use case. |
+
+A one-line brace heuristic would help one token arrangement and leave both the false ternary and expensive default path available. A dedicated replacement parser would duplicate the grammar and disrupt working diagnostics, aggregation and projections. The evidence supports targeted producer fixes and a small shared change to how existing matchers receive recognition facts. It does not establish a need for a grammar change, an IDE-only pathway, or a public API migration.
+
+## Behavioral audit by input
+
+Each row records an actual native compiler result. Ranges use one-based native line and byte column followed by the zero-based half-open byte span and its label. All annotations here are primary. A pair of identical offsets is a valid insertion point. In source cells, `\n` and `\r` represent LF and CR, and `\\` represents one literal backslash. Sources have no implicit trailing newline. The default hint on every raw `Syntax error:` row was `Check your syntax. Did you forget to write something?`. All other hints and notes appear with the message. Repeated ANTLR expected-token sets are transcribed once after the tables.
+
+**Good** means the result identifies a reasonable next edit at the right place. **Partial** marks useful information with a concrete omission or localization issue. **Poor** marks an incorrect repair, misleading location, or raw implementation wording that obscures the next edit. These judgments concern editor use. The final parenthetical gives the handling path. “Literal hook” covers the buffered array analyzer followed by the general literal matcher. “Common” refers to `matchCommonErrors`.
+
+### Delimiters, literals and incremental edits
+
+| Source | Actual diagnostic and primary location | Assessment and expected behavior |
+| --- | --- | --- |
+| Example A | `Expected expression after ':' in ternary operator`<br>`3:13 [41,41) missing expression`<br>Hint `Provide an expression after the colon to complete the ternary operation.` | **Poor.** Close the completed object at EOF. (common) |
+| Example B | ``Syntax error: no viable alternative at input '{\n        brand: product[~? css`.product-brand`].textContent,\n        title: product[~? css`.product-title`].textContent,\n        price: to_float(replace(product[~? css`.product-price`].textContent, '$', '')) on error return 0'``<br>`6:105 [286,286)` (empty label) | **Poor.** Identify the missing outer brace and retain the EOF anchor. (raw fallback) |
+| `return {` | `Expected property name before ':'`<br>`1:9 [8,8) missing property name`<br>Hint `Object properties must have a name before the colon, e.g. { property: 123 }.` | **Poor.** An empty object can close immediately. No colon has been typed. (literal hook) |
+| `return {a` | `Unclosed object literal`<br>`1:10 [9,9) missing '}'`<br>Hint `Add a closing '}' to complete the object.` | **Good.** The property may be shorthand and a closer is a valid next token. (literal hook) |
+| `return {a:` | `Expected value after object property name`<br>`1:11 [10,10) missing value`<br>Hint `Provide a value for the property, e.g. { a: 123 }.` | **Good.** A property with a colon needs a value. (literal hook) |
+| `return {a: {b: 2` | `Expected expression after ':' in ternary operator`<br>`1:15 [14,14) missing expression`<br>Hint `Provide an expression after the colon to complete the ternary operation.` | **Poor.** Identify the innermost completed object and its missing closer. (common) |
+| `return {a: {b:` | `Expected value after object property name`<br>`1:15 [14,14) missing value`<br>Hint `Provide a value for the property, e.g. { b: 123 }.` | **Good.** Finish the inner property before the outer one. (literal hook) |
+| `return {a: [1, 2` | `Expected expression after ','`<br>`1:15 [14,14) missing value`<br>Hint `Did you forget to provide a value?` | **Poor.** The second array entry already exists. Identify the open inner array. (common) |
+| `return {a: [1 +` | `Syntax error: no viable alternative at input '{a: [1 +'`<br>`1:16 [15,15)` | **Poor.** Identify the unfinished operand inside the nested array. (raw fallback) |
+| `return [1, 2` | `Unclosed array literal`<br>`1:13 [12,12) expected ']'`<br>Hint `Add ']' to close the array.` | **Good.** Close the array after the second item. (literal hook) |
+| `return [1 2]` | `Expected ',' between array items`<br>`1:10 [9,9) missing comma`<br>Hint `Separate array items with commas, e.g. [1, 2, 3].` | **Good.** Insert the comma after the first item. (literal hook) |
+| `return {a: 1 b: 2}` | `Expected expression after ':' in ternary operator`<br>`1:11 [10,10) missing expression`<br>Hint `Provide an expression after the colon to complete the ternary operation.` | **Poor.** Put a separator between the two properties. (common) |
+| `return [1)` | `Unexpected closing delimiter ')'`<br>`1:10 [9,10) unexpected closing delimiter`<br>Hint `Check that opening and closing delimiters match.` | **Good.** Highlight the mismatched parenthesis. (literal hook) |
+| `return {a: 1]` | `Expected expression after ':' in ternary operator`<br>`1:11 [10,10) missing expression`<br>Hint `Provide an expression after the colon to complete the ternary operation.` | **Poor.** Identify the wrong closer and match it to the object. (common) |
+| `return 1 ]` | `Syntax error: extraneous input ']' expecting <EOF>`<br>`1:10 [9,10)` | **Partial.** The stray bracket is localized. Describe the unmatched closer in FQL terms. (raw fallback) |
+| `return (1 + 2` | `Unclosed parenthesized expression`<br>`1:14 [13,13) missing ')'`<br>Hint `Add a closing ')' to complete the expression.` | **Good.** Insert a closing parenthesis at EOF. (common) |
+| `return (` | `Unclosed parenthesized expression`<br>`1:9 [8,8) missing ')'`<br>Hint `Add a closing ')' to complete the expression.` | **Good.** Identifies the open group. The user may also need to supply its expression. (common) |
+| `return SUM(` | `Syntax error: extraneous input '(' expecting <EOF>`<br>`1:11 [10,11)` | **Poor.** The call opener is intentional. Allow an argument or a closing parenthesis. (raw fallback) |
+| `return SUM(1` | `Syntax error: mismatched input '(' expecting <EOF>`<br>`1:11 [10,11)` | **Poor.** Point after the argument and close the call. (raw fallback) |
+| `return SUM(1,` | `Syntax error: no viable alternative at input 'SUM(1,'`<br>`1:14 [13,13)` | **Poor.** The grammar permits a trailing comma. Request another argument or a closing parenthesis. (raw fallback) |
+| `LET x = SUM(1\nRETURN x` | `Unclosed function call`<br>`1:14 [13,13) missing ')'`<br>Hint `Add a closing ')' to complete the function call.` | **Good.** Close the call before the next statement. (common) |
+| `return 'abc` | `Unclosed string literal`<br>`1:12 [11,11) missing closing "'"`<br>Hint `Add a matching "'" to close the string.` | **Good.** Close the ordinary quoted string at the line end. (literal hook) |
+| ``return `abc`` | `Unclosed string literal`<br>``1:12 [11,11) missing closing '`'``<br>Hint ``Add a matching '`' to close the string.`` | **Good.** Close the template at EOF. (literal hook) |
+| ``return `a${1`` | `Unclosed string literal`<br>``1:13 [12,12) missing closing '`'``<br>Hint ``Add a matching '`' to close the string.`` | **Partial.** The interpolation still needs a closing brace before the final backtick. (literal hook) |
+| ``return `abc\\`` | `Unclosed string literal`<br>``1:12 [11,11) missing closing '`'``<br>Hint ``Add a matching '`' to close the string.`` | **Poor.** Diagnose the dangling template escape locally and return the error through Core. Stderr also receives three lines per compile. (literal hook) |
+| `return [...` | `Expected expression after '...' in array spread`<br>`1:12 [11,11) missing expression`<br>Hint `Provide an Array expression or none after '...'.` | **Good.** Supply the spread operand. (literal hook) |
+| `return {: 1}` | `Expected property name before ':'`<br>`1:9 [8,8) missing property name`<br>Hint `Object properties must have a name before the colon, e.g. { property: 123 }.` | **Good.** Here the colon really is present and lacks a property name. (literal hook) |
+
+### Expressions, clauses and declarations
+
+| Source | Actual diagnostic and primary location | Assessment and expected behavior |
+| --- | --- | --- |
+| `let` | `Expected variable name`<br>`1:4 [3,3) missing name`<br>Hint `Did you forget to provide a variable name?` | **Good.** The declaration needs a binding name. (assignment) |
+| `let x =` | `Expected expression after '=' for variable 'x'`<br>`1:8 [7,7) missing value`<br>Hint `Did you forget to provide a value?` | **Good.** Supply a binding value at EOF. (assignment) |
+| `return 1 +` | `Syntax error: extraneous input '+' expecting <EOF>`<br>`1:10 [9,10)` | **Poor.** The valid operator needs its right operand. (raw fallback) |
+| `return 1 >` | ` Syntax error: mismatched input '<EOF>' expecting  `⟨set 1⟩<br>`1:11 [10,10)` | **Poor.** Request a comparison operand without listing the lexer vocabulary. (raw fallback) |
+| `return 1 ** 2` | ` Syntax error: extraneous input '*' expecting  `⟨set 1⟩<br>`1:11 [10,11)` | **Partial.** The second asterisk is localized. Identify the invalid operator sequence concisely. (raw fallback) |
+| `let o = {}\nreturn o.` | `Syntax error: extraneous input '.' expecting <EOF>`<br>`2:9 [19,20)` | **Poor.** Request a member name after the dot. (raw fallback) |
+| `let a = []\nreturn a[` | `Syntax error: extraneous input '[' expecting <EOF>`<br>`2:9 [19,20)` | **Poor.** Describe an unfinished indexed access after the opener. (raw fallback) |
+| `return math::` | `Syntax error: no viable alternative at input 'math::'`<br>`1:14 [13,13)` | **Poor.** Request the next namespace-qualified name. (raw fallback) |
+| `return` | `Expected expression after 'return'`<br>`1:7 [6,6) missing return value`<br>Hint `Did you forget to provide a value to return?` | **Good.** The return expression needs a value. (RETURN) |
+| `for x in` | ` Syntax error: mismatched input '<EOF>' expecting  `⟨set 2⟩<br>`1:9 [8,8)` | **Poor.** Request an iterable after IN. (raw fallback) |
+| `for x in [1] filter` | `Syntax error: rule forExpressionBody failed predicate: {p.isForExpressionBodyStatementStart()}?`<br>`1:14 [13,19)` | **Poor.** Request the filter predicate. (raw fallback) |
+| `for x in [1] sort` | `Syntax error: rule forExpressionBody failed predicate: {p.isForExpressionBodyStatementStart()}?`<br>`1:14 [13,17)` | **Poor.** Request a sort expression. (raw fallback) |
+| `for x in [1] limit` | `Syntax error: rule forExpressionBody failed predicate: {p.isForExpressionBodyStatementStart()}?`<br>`1:14 [13,18)` | **Poor.** Request a limit value. (raw fallback) |
+| `for x in [1] collect k =` | `Expected expression after '=' for variable 'k'`<br>`1:25 [24,24) missing value`<br>Hint `Did you forget to provide a value?` | **Partial.** The value and anchor are useful. Identify the COLLECT grouping assignment. (assignment) |
+| `return waitfor event 'a' @obs` | `Expected 'IN' after event expression in WAITFOR EVENT`<br>`1:26 [25,26) missing IN`<br>Hint `Add IN <expression> after the event expression, e.g. WAITFOR EVENT "message" IN source.` | **Partial.** Correct missing IN. An insertion immediately before the source operand would be more precise. (WAITFOR) |
+| ``return query `.x` in @doc using "css"`` | `Dialect after USING must be an identifier`<br>`1:33 [32,37) invalid dialect`<br>Hint `Provide a dialect identifier such as css or xpath.` | **Good.** Selects the invalid dialect literal and explains the allowed form. (query) |
+| `` return @doc[~? css`.x` `` | `Unclosed string literal`<br>``1:23 [22,22) missing opening '`'``<br>Hint ``Add a matching '`' to close the string.`` | **Poor.** The template is already closed. The missing token is the selector bracket. (literal hook) |
+| `return FAIL() on error return` | `Expected expression after 'RETURN' in recovery tail`<br>`1:24 [23,29)`<br>Hint `Provide a fallback expression, e.g. ON ERROR RETURN NONE.` | **Partial.** Correct action and hint. The primary range highlights RETURN instead of locating the insertion after it. (compiler recovery-tail validation) |
+| `return FAIL() on error retry` | `Expected retry count after 'RETRY'`<br>`1:24 [23,28)`<br>Hint `Provide an integer retry count, e.g. ON ERROR RETRY 3.` | **Partial.** Correct missing count. An insertion after RETRY would be more precise. (compiler recovery-tail validation) |
+| `func f(x => x\nreturn 1` | `Unclosed function call`<br>`1:9 [8,8) missing ')'`<br>Hint `Add a closing ')' to complete the function call.` | **Partial.** A closing parenthesis is needed, but it belongs to declaration parameters. Place it after x. (common) |
+| `return dispatch 'change' in` | ` Syntax error: mismatched input '<EOF>' expecting  `⟨set 3⟩<br>`1:28 [27,27)` | **Poor.** Request the dispatch target after IN. (raw fallback) |
+| `return match 1 { 1 => 2 _ => 3 }` | `Expected ',' between MATCH arms`<br>`1:24 [23,23) missing comma`<br>Hint `Separate MATCH arms with commas, e.g. 0 => 0, 1 => 1, _ => 0.` | **Good.** Localizes the missing arm separator. (MATCH separators) |
+| `return 1 ??` | `Expected right-hand expression after '??'`<br>`1:10 [9,11) missing expression`<br>Hint `Provide a fallback expression, e.g. value ?? fallback.` | **Partial.** Correct operand and hint. An insertion anchor would be more precise than highlighting the operator. (coalesce) |
+| `RETURN 1..` | `Expected end value after '..' in range expression`<br>`1:11 [10,10) missing value`<br>Hint `Provide an end value to complete the range, e.g. 1..10.` | **Good.** Requests the upper bound at EOF. (RETURN) |
+| `LET x = {}\nDELETE x.\nRETURN x` | `DELETE requires a property or computed-key target`<br>`3:8 [28,29) invalid delete target`<br>Hint `Use DELETE obj.foo or DELETE obj["foo"] to remove a property.` | **Poor.** The unfinished DELETE is on line 2. The highlighted x belongs to the following valid return. (DELETE) |
+| `return true ? 1 :` | ` Syntax error: mismatched input '<EOF>' expecting  `⟨set 2⟩<br>`1:18 [17,17)` | **Poor.** A real ternary lacks its false branch. State that directly. (raw fallback) |
+
+### Recovery, coordinates and output channels
+
+| Source | Actual diagnostic and primary location | Assessment and expected behavior |
+| --- | --- | --- |
+| `LET x =\nLET y =\nRETURN 1 +` | `Expected expression after '=' for variable 'x'`<br>`1:8 [7,7) missing value`<br>Hint `Did you forget to provide a value?`<br>**Next** `Expected expression after '=' for variable 'y'`<br>`2:8 [15,15) missing value`<br>Hint `Did you forget to provide a value?`<br>**Next** `Syntax error: extraneous input '+' expecting <EOF>`<br>`3:10 [25,26)` | **Partial.** Three local problems are retained in order. The final operator needs an operand. (assignment twice, then raw fallback) |
+| `LET x = LET y = RETURN 1 +` | `Expected expression after '=' for variable 'x'`<br>`1:8 [7,7) missing value`<br>Hint `Did you forget to provide a value?` | **Poor.** Three raw callbacks, only the first assignment survives. The two other edits remain independently necessary. (assignment) |
+| `LET x =\nLET y = 2\nRETURN y` | `Expected expression after '=' for variable 'x'`<br>`1:8 [7,7) missing value`<br>Hint `Did you forget to provide a value?` | **Good diagnostic.** Only x needs a value. The following declaration and return are syntactically valid. (assignment) |
+| `LET a = [1 2]\nLET b =\nRETURN 1 +` | `Expected ',' between array items`<br>`1:11 [10,10) missing comma`<br>Hint `Separate array items with commas, e.g. [1, 2, 3].` | **Partial.** The array repair is correct. Later independent errors are absent. The raw parser emitted one event in this case. (array separator) |
+| `LET a =\nRETURN 1 ??` | `Expected right-hand expression after '??'`<br>`2:10 [17,19) missing expression`<br>Hint `Provide a fallback expression, e.g. value ?? fallback.` | **Poor.** The later operator captures the first assignment callback. Both errors should survive. (coalesce, then line suppression) |
+| `LET a = 2\nRETURN 1 ??` | `Expected right-hand expression after '??'`<br>`2:10 [19,21) missing expression`<br>Hint `Provide a fallback expression, e.g. value ?? fallback.` | **Partial.** Fixing the assignment leaves only the genuine missing coalesce operand. (coalesce) |
+| `LET a =\nRETURN 1 ?? 2` | `Expected expression after '=' for variable 'a'`<br>`1:8 [7,7) missing value`<br>Hint `Did you forget to provide a value?` | **Good.** Finishing the coalesce value exposes the independently incomplete assignment. (assignment) |
+| `LET a = ]\nRETURN FOR x IN [1] RETURN x` | ` Syntax error: extraneous input ']' expecting  `⟨set 2⟩<br>`1:9 [8,9)`<br>**Next** `Expected expression after 'RETURN'`<br>`2:7 [16,16) missing return value`<br>Hint `Did you forget to provide a value to return?` | **Poor.** The first line contains the only edit. The valid following RETURN FOR receives spurious advice. (raw fallback, then RETURN) |
+| `func f(x { return x }\nlet z =\nreturn 2 +` | `Expected function parameters before function body`<br>`1:7 [6,7) missing parameter list before function body`<br>Hint `Add a parameter list before the block body, e.g. FUNC fib(n) { ... RETURN expr }. Use FUNC fib() { ... } for no parameters.` | **Poor.** Parameter x is present. Native wording asks for an entire parameter list and suppresses the later independent failures. (function params) |
+| 12 lines of `LET xN =`, N increasing from 0, then `RETURN 1 +` on the next line. | `Expected expression after '=' for variable 'xN'` for N = 0…9, in order. Hint `Did you forget to provide a value?`. Each insertion has label `missing value`.<br>`1:9 [8,8)` `2:9 [17,17)` `3:9 [26,26)` `4:9 [35,35)` `5:9 [44,44)` `6:9 [53,53)` `7:9 [62,62)` `8:9 [71,71)` `9:9 [80,80)` `10:9 [89,89)`<br>`SemanticError` `Too many errors`<br>No annotation<br>Hint `Too many errors encountered during compilation.` | **Partial.** Ten real issues are preserved. The summary has semantic kind and no source. Later errors are dropped. (assignment / handler threshold) |
+| 9 lines of `LET xN =`, N increasing from 0, then `RETURN 1 +` on the next line. | `Expected expression after '=' for variable 'xN'` for N = 0…8, in order. Hint `Did you forget to provide a value?`. Each insertion has label `missing value`.<br>`1:9 [8,8)` `2:9 [17,17)` `3:9 [26,26)` `4:9 [35,35)` `5:9 [44,44)` `6:9 [53,53)` `7:9 [62,62)` `8:9 [71,71)` `9:9 [80,80)`<br>`Syntax error: extraneous input '+' expecting <EOF>`<br>`10:10 [90,91)`<br>`SemanticError` `Too many errors`<br>No annotation<br>Hint `Too many errors encountered during compilation.` | **Partial.** Exactly ten real issues trigger the same summary even though no further callback was dropped. (assignment / handler threshold / raw fallback) |
+| Empty string | `Query is empty`<br>No annotation | **Good for batch compilation.** A blank editor can decide when to surface this source-less annotation set. (compiler empty-source guard) |
+| `    \n ` | `Syntax error: no viable alternative at input '<EOF>'`<br>`1:4 [4,4)` | **Poor.** Blank input deserves a concise empty-query diagnosis. Native line-end affinity is visible. (raw fallback) |
+| `return 4 §` | `Syntax error: extraneous input '§' expecting <EOF>`<br>`1:10 [9,11)` | **Partial.** Correct byte range for the unknown character. Say it is unexpected without ANTLR vocabulary. (raw fallback) |
+| `// 😀\r\nreturn {a: 'é'   // end\n` | `Expected expression after ':' in ternary operator`<br>`2:11 [19,19) missing expression`<br>Hint `Provide an expression after the colon to complete the ternary operation.` | **Poor.** Byte conversion is in bounds. The colon and ternary repair are wrong. (common) |
+| `return ['é'   // 😀\r\n` | `Unclosed array literal`<br>`1:13 [12,12) expected ']'`<br>Hint `Add ']' to close the array.` | **Partial.** Correct byte insertion before trivia. The CLI caret lands one displayed column late. (literal hook) |
+| `return [1   // 😀\r\n` | `Unclosed array literal`<br>`1:10 [9,9) expected ']'`<br>Hint `Add ']' to close the array.` | **Good.** The missing array closer is anchored before trailing whitespace, comment and CRLF. (literal hook) |
+| `return 1 /* unterminated` | ` Syntax error: extraneous input '*' expecting  `⟨set 1⟩<br>`1:11 [10,11)` | **Poor.** The block comment opener is treated as operators. Identify the unfinished comment. (raw fallback) |
+
+### Additional construct and recovery controls
+
+<details>
+<summary>Show the remaining diagnostic and recovery cases</summary>
+
+| Source | Actual diagnostic and primary location | Assessment and expected behavior |
+| --- | --- | --- |
+| `return {a: 1 +` | `Syntax error: no viable alternative at input '{a: 1 +'`<br>`1:15 [14,14)` | **Poor.** Request the right operand before attempting an object repair. (raw fallback) |
+| `return {a: SUM(1) b: 2}` | `Syntax error: no viable alternative at input '{a: SUM(1) b:'`<br>`1:20 [19,20)` | **Poor.** The missing separator precedes b. The reported range lands on its colon. (raw fallback) |
+| `return (SUM(1` | `Unclosed function call`<br>`1:14 [13,13) missing ')'`<br>Hint `Add a closing ')' to complete the function call.` | **Good first repair.** Close the inner call, then the outer group. (common) |
+| `LET a = [1 2]\nRETURN a[` | `Expected ',' between array items`<br>`1:11 [10,10) missing comma`<br>Hint `Separate array items with commas, e.g. [1, 2, 3].` | **Partial.** Correct array separator. The subsequent unfinished index does not surface in this parse. (array separator) |
+| `func f(x) => { return x }\nlet y =\nreturn 1 +` | `Cannot combine arrow and block function body syntax`<br>`1:16 [15,21) RETURN is only valid in a block function body`<br>Hint `Use either 'FUNC f(x) => expr' or 'FUNC f(x) { ... RETURN expr }'.`<br>Note `Remove '=>' to use a block body, or remove RETURN and keep a single expression after '=>'.` | **Partial.** Correct primary repair and note. The later assignment and operand remain invalid. (function body) |
+| ``return `a\\`` | `Unclosed string literal`<br>``1:10 [9,9) missing closing '`'``<br>Hint ``Add a matching '`' to close the string.`` | **Poor.** The dangling escape is skipped and output reaches stderr. The displayed anchor precedes that byte. (literal hook) |
+| `return {a: (1 + 2` | `Unclosed parenthesized expression`<br>`1:18 [17,17) missing ')'`<br>Hint `Add a closing ')' to complete the expression.` | **Good first repair.** Close the inner group before the object. (common) |
+| `let a = 1\nlet b =\nreturn a` | `Expected expression after '=' for variable 'b'`<br>`2:8 [17,17) missing value`<br>Hint `Did you forget to provide a value?` | **Good.** Earlier valid declarations and the return do not receive spurious diagnostics. (assignment) |
+| `return 2 § §` | `Syntax error: mismatched input '§' expecting <EOF>`<br>`1:10 [9,11)` | **Partial.** Localizes the first unknown multibyte token. Replace ANTLR wording with a concise unexpected-character diagnosis. (raw fallback) |
+| `LET a = [1 2]\n)\nRETURN 1 +` | `Expected ',' between array items`<br>`1:11 [10,10) missing comma`<br>Hint `Separate array items with commas, e.g. [1, 2, 3].` | **Partial.** Array separator is correctly located. The later unmatched closer and incomplete return are absent. (array separator) |
+| `return {a: SUM(1), b: (2)` | `Unclosed parenthesized expression`<br>`1:26 [25,25) missing ')'`<br>Hint `Add a closing ')' to complete the expression.` | **Poor.** Both parentheses are closed. The object needs a brace. (common) |
+| `return (true ? 1 :` | `Unclosed parenthesized expression`<br>`1:19 [18,18) missing ')'`<br>Hint `Add a closing ')' to complete the expression.` | **Poor.** Finish the ternary false branch before closing the group. (common) |
+| `return {a: 1, b: 2 3}` | `Expected expression after ':' in ternary operator`<br>`1:17 [16,16) missing expression`<br>Hint `Provide an expression after the colon to complete the ternary operation.` | **Poor.** Identify the extra integer or a malformed property boundary. (common) |
+| `return {a: 'é', b: 2` | `Expected expression after ':' in ternary operator`<br>`1:20 [19,19) missing expression`<br>Hint `Provide an expression after the colon to complete the ternary operation.` | **Poor.** The property separator is not a ternary. Insert the object closer after the integer. (common) |
+| `return (1 @ 2)` | `Unclosed parenthesized expression`<br>`1:10 [9,9) missing ')'`<br>Hint `Add a closing ')' to complete the expression.` | **Poor.** The parentheses are balanced. Diagnose the stray parameter syntax inside the group. (common) |
+| `return (\nlet x =\nreturn 1 +` | `Expected variable name`<br>`2:4 [12,12) missing name`<br>Hint `Did you forget to provide a variable name?` | **Poor.** The x binding exists. Identify the unfinished first expression or assignment. (assignment) |
+| `return (true ? 1 : \n` | `Unclosed parenthesized expression`<br>`1:19 [18,18) missing ')'`<br>Hint `Add a closing ')' to complete the expression.` | **Poor.** Request the false branch before suggesting a group closer. (common) |
+| `return @` | `Syntax error: no viable alternative at input '@'`<br>`1:9 [8,8)` | **Poor.** Request the missing bind parameter name. (raw fallback) |
+| `RETURN 2; LET x = 1` | `Syntax error: mismatched input ';' expecting <EOF>`<br>`1:9 [8,9)` | **Partial.** The semicolon is highlighted. Explain the permitted statement boundary. (raw fallback) |
+| `return [1 b` | `Expected ',' between array items`<br>`1:10 [9,9) missing comma`<br>Hint `Separate array items with commas, e.g. [1, 2, 3].` | **Good.** Insert the missing array separator after the first item. (literal hook) |
+| `return {a: "}` | `Unclosed string literal`<br>`1:14 [13,13) missing closing '"'`<br>Hint `Add a matching '"' to close the string.` | **Good first repair.** Close the ordinary quoted value at line end. (literal hook) |
+| `return X(hello` | `Syntax error: mismatched input '(' expecting <EOF>`<br>`1:9 [8,9)` | **Poor.** Complete the call after the argument. (raw fallback) |
+| `let o = { a: 1\nreturn o` | `Expected expression after ':' in ternary operator`<br>`1:13 [12,12) missing expression`<br>Hint `Provide an expression after the colon to complete the ternary operation.` | **Poor.** Close the object before the following statement. (common) |
+| `let o = {\nreturn o` | `Unclosed object literal`<br>`1:10 [9,9) missing '}'`<br>Hint `Add a closing '}' to complete the object.` | **Good.** The historical empty-opener-before-RETURN fixture still works. (literal hook) |
+| `return {a: 1, b: @x` | `Syntax error: no viable alternative at input '{a: 1, b: @x'`<br>`1:20 [19,19)` | **Poor.** A complete bind parameter can finish the last property. Close the object. (raw fallback) |
+| `LET x =\nRETURN 1 + 2` | `Expected expression after '=' for variable 'x'`<br>`1:8 [7,7) missing value`<br>Hint `Did you forget to provide a value?` | **Good.** The next statement is valid and the assignment gets its own insertion. (assignment) |
+| `return {a: 'missing ..', b: 3` | `Expected expression after ':' in ternary operator`<br>`1:28 [27,27) missing expression`<br>Hint `Provide an expression after the colon to complete the ternary operation.` | **Poor.** The string contents and property colon do not imply a ternary. (common) |
+| `return {a: 1   // end\n` | `Expected expression after ':' in ternary operator`<br>`1:11 [10,10) missing expression`<br>Hint `Provide an expression after the colon to complete the ternary operation.` | **Poor.** Place the brace after the last property and before trailing trivia. (common) |
+| `return {missing: 1` | `Expected expression after ':' in ternary operator`<br>`1:17 [16,16) missing expression`<br>Hint `Provide an expression after the colon to complete the ternary operation.` | **Poor.** A property named missing still needs only the outer brace. (common) |
+
+</details>
+
+### Valid controls
+
+Each program below compiled and analyzed successfully. Both APIs returned zero diagnostics, and the ordinary parser trace had zero syntax callbacks.
+
+| Source | Behavior exercised |
+| --- | --- |
+| A with `}` | A plus a closing brace. |
+| B with `}` | B plus a closing brace. |
+| `return SUM(1)` | Completed function call. |
+| `return {a: {b: 2}}` | Completed inner and outer objects. |
+| `for x in [1] filter x > 0 sort x limit 1 return x` | Complete FILTER, SORT and LIMIT clauses. |
+| `` return `abc` `` | Closed template. |
+| `return 'abc'` | Closed ordinary string. |
+| `func f(x) => x\nreturn 1` | Complete UDF parameter list and body. |
+| `let a = 1\nreturn {a}` | Declared shorthand object property. |
+| ``return @doc[~? css`.x`]`` | Closed query selector and closed template. |
+| `` return `a${1}` `` | Completed interpolation and template. |
+| `return (SUM(1))` | Balanced group around a completed call. |
+| `return true ? 1 : 2` | Complete ternary. |
+| `LET a = []\nRETURN FOR x IN [1] RETURN x` | Restoring the single array opener fixes both reported errors. |
+| `return [1][0]` | Array literal followed by complete indexing. |
+
+**Verbatim expected-token sets in raw output**
+
+- Set 1 is `{'.', '[', '(', '{', And, Or, '?', 'MATCH', 'WHEN', 'FOR', 'RETURN', 'QUERY', 'USING', 'WAITFOR', 'DISPATCH', 'DELETE', 'OPTIONS', 'TRIGGER', 'TIMEOUT', 'EVERY', 'BACKOFF', 'JITTER', 'EXISTS', 'COUNT', 'VALUE', 'ONE', 'DISTINCT', 'FILTER', 'SORT', 'LIMIT', 'LET', 'VAR', 'COLLECT', SortDirection, 'NONE', 'NULL', BooleanLiteral, 'USE', 'AS', 'AT', 'LEAST', 'INTO', 'KEEP', 'WITH', 'ALL', 'ANY', 'AGGREGATE', 'EVENT', 'LIKE', Not, 'IN', 'DO', 'WHILE', '@', Identifier, StringLiteral, BacktickOpen, DurationLiteral, IntegerLiteral, FloatLiteral, NamespaceSegment}`.
+- Set 2 is `{'.', '[', '(', '{', '+', '-', And, Or, '?', 'MATCH', 'WHEN', 'FOR', 'RETURN', 'QUERY', 'USING', 'WAITFOR', 'DISPATCH', 'DELETE', 'OPTIONS', 'TRIGGER', 'TIMEOUT', 'EVERY', 'BACKOFF', 'JITTER', 'EXISTS', 'COUNT', 'VALUE', 'ONE', 'DISTINCT', 'FILTER', 'SORT', 'LIMIT', 'LET', 'VAR', 'COLLECT', SortDirection, 'NONE', 'NULL', BooleanLiteral, 'USE', 'AS', 'AT', 'LEAST', 'INTO', 'KEEP', 'WITH', 'ALL', 'ANY', 'AGGREGATE', 'EVENT', 'LIKE', Not, 'IN', 'DO', 'WHILE', '@', Identifier, StringLiteral, BacktickOpen, DurationLiteral, IntegerLiteral, FloatLiteral, NamespaceSegment}`.
+- Set 3 is `{'[', '(', '{', And, Or, 'MATCH', 'WHEN', 'FOR', 'RETURN', 'QUERY', 'USING', 'WAITFOR', 'DISPATCH', 'DELETE', 'OPTIONS', 'TRIGGER', 'TIMEOUT', 'EVERY', 'BACKOFF', 'JITTER', 'EXISTS', 'COUNT', 'VALUE', 'ONE', 'DISTINCT', 'FILTER', 'SORT', 'LIMIT', 'LET', 'VAR', 'COLLECT', SortDirection, 'NONE', 'NULL', BooleanLiteral, 'USE', 'AS', 'AT', 'LEAST', 'INTO', 'KEEP', 'WITH', 'ALL', 'ANY', 'AGGREGATE', 'EVENT', 'LIKE', Not, 'IN', 'DO', 'WHILE', '@', Identifier, NamespaceSegment}`.
+
+## Reproducing and validating the review
+
+The exact FQL inputs, hints and locations are in the [behavioral audit](#behavioral-audit-by-input). Use the two example sources without a trailing newline to reproduce the byte offsets. Save this probe outside the checkout and run `go run "$scratch/readstdin.go" < example.fql` from the Core module.
+
+```go
+package main
+
+import (
+	"context"
+	"fmt"
+	"io"
+	"os"
+
+	"github.com/MontFerret/ferret/v2/pkg/compiler"
+	"github.com/MontFerret/ferret/v2/pkg/diagnostics"
+	"github.com/MontFerret/ferret/v2/pkg/source"
+)
+
+func main() {
+	input, err := io.ReadAll(os.Stdin)
+	if err != nil {
+		panic(err)
+	}
+	c, err := compiler.New()
+	if err != nil {
+		panic(err)
+	}
+	src := source.New("case.fql", string(input))
+	_, err = c.Compile(context.Background(), src)
+	if err != nil {
+		fmt.Print(diagnostics.Format(err))
+	}
+	a, _ := c.Analyze(src)
+	for _, item := range a.Diagnostics() {
+		fmt.Printf("%s %q %q %+v\n", item.Kind, item.Message, item.Hint, item.Spans)
+	}
+}
+```
+
+The investigation probe additionally registered an independent listener alongside Ferret's on a separate parse with the production stream setup. It recorded the callback exception, text, main parser's expected set, stack, cursor and token history. The scratch matcher overlay only logged the selected index. A separate uninstrumented process invoked the formatter and UAPI, captured stderr per operation, and serialized both native and portable results. Across the 63 primary fixtures, all portable counts, kinds, messages, hints, notes, annotations and their order matched the native values after projection. The 727-input edit sweep checked bounds and repeatability, not the human quality of each generated edit. The [named cases](#behavioral-audit-by-input) carry the manual assessments.
+
+Validation and benchmark commands run from the Core module are shown below. `$scratch` denotes the temporary directory. Historical programs ran through `go run` from directories populated by `git archive` of each tag with their own dependency declarations. The Go build cache and downloaded, already-pinned historical dependencies were outside the repository.
+
+```sh
+go test -count=1 ./pkg/parser/... ./pkg/diagnostics ./pkg/source ./pkg/compiler/... ./pkg/formatter/... ./uapi ./test/integration/compiler ./test/integration/formatter
+go test -run '^$' -bench '^(BenchmarkIncompleteArrayDiagnostic|BenchmarkDiagnosticCoordinates)$' -benchmem -benchtime=200ms -count=3 ./test/integration/compiler
+go test -run '^$' -bench '^BenchmarkObject$' -benchmem -benchtime=150ms -count=3 "$scratch/object_test.go"
+go test -o "$scratch/object.test" -run '^$' -bench '^BenchmarkObject$/^1024$/^open$' -benchtime=1s -memprofile "$scratch/object.mem" "$scratch/object_test.go"
+pprof -top -alloc_space -nodecount=5 "$scratch/object.mem"
+```
+
+All listed test packages and benchmark runs passed. No persistent test, benchmark or investigation harness was added. Save the following scratch benchmark as `object_test.go` to reproduce the object table.
+
+<details>
+<summary>Standalone object benchmark source</summary>
+
+```go
+package audit
+
+import (
+	"context"
+	"fmt"
+	"github.com/MontFerret/ferret/v2/pkg/compiler"
+	"github.com/MontFerret/ferret/v2/pkg/diagnostics"
+	"github.com/MontFerret/ferret/v2/pkg/source"
+	"strings"
+	"testing"
+)
+
+func BenchmarkObject(b *testing.B) {
+	c, e := compiler.New()
+	if e != nil {
+		b.Fatal(e)
+	}
+	for _, size := range []int{8, 64, 256, 1024} {
+		var q strings.Builder
+		q.WriteString("return {")
+		for i := 0; i < size; i++ {
+			fmt.Fprintf(&q, "k%d: 1, ", i)
+		}
+		q.WriteString("tail: FAIL() on error return 0")
+		for _, test := range []struct{ name, end string }{{"open", ""}, {"closed", "}"}} {
+			src := source.New("case", q.String()+test.end)
+			b.Run(fmt.Sprintf("%d/%s", size, test.name), func(b *testing.B) {
+				_, e := c.Compile(context.Background(), src)
+				mb := 0
+				nd := 0
+				if test.end == "" {
+					d, ok := e.(*diagnostics.Diagnostic)
+					if !ok || !strings.Contains(d.Message, "no viable alternative") {
+						b.Fatalf("unexpected %v", e)
+					}
+					mb = len(d.Message)
+					nd = 1
+				} else if e != nil {
+					b.Fatal(e)
+				}
+				b.ReportAllocs()
+				for b.Loop() {
+					_, e = c.Compile(context.Background(), src)
+					if (e == nil) != (test.end != "") {
+						b.Fatal(e)
+					}
+				}
+				b.ReportMetric(float64(mb), "msg-B")
+				b.ReportMetric(float64(nd), "diags")
+				b.ReportMetric(float64(src.Length()), "src-B")
+			})
+		}
+	}
+}
+```
+
+</details>
+
+The review used local release history and read-only downstream source. It did not run a hosted Playground, editor UI, race suite or long-running fuzzer. Those checks would answer different questions from the Core reproduction and single-process measurements here. The documentation impact is this maintainer review. This report is the sole repository change.
+
+## Task 1 implementation outcome
+
+The classification and error-preservation fixes were compared with Core at `6d70e9c3`. The sections above record the original investigation. Both object reproductions from the review and the full 452-byte Playground source now report **Unclosed object literal**, with the hint **Add a closing '}' to complete the object.** Appending the brace clears the diagnostic in all three.
+
+### Classification and recovery
+
+The shared parser listener uses the callback offender, the parser cursor, the active grammar rule and its labeled operator to identify the failed construct. These can refer to different tokens after prediction rewinds. A ternary or coalescing operator requires a missing operand at that operator. An expression already started on the right can have its own error. Query clauses require the active query or a completed query immediately before the rejected clause.
+
+When prediction stops before entering a literal, the existing array entry validator also handles object entries. It checks candidate values, separators, nested entry positions and recovery tails with the generated grammar. Its private cursor borrows buffered tokens and preserves the parser position. A complete, recovery-free SLL parse suffices. A partial or ambiguous result goes through full-context prediction. Results for a literal opener belong to one parse. Nearby call, selector and group failures use the same validator. An uncertain repair leaves the original localized syntax diagnostic in place.
+
+Independent repairs retain their source order, including repairs on the same line and in different entries of the same literal. Repeated reports of the same kind, message, hint, note and annotations collapse. Recovery can also discard a report when the generated rule accepts the affected suffix in its actual role, or all entries of a closed literal have been accounted for. Speculative sibling and suffix checks use a 64-token window. The existing collector threshold and native half-open byte spans apply throughout.
+
+| Source | Original result | Current result and primary byte span |
+| --- | --- | --- |
+| Review example A | Ternary operand at `[41,41)` | Missing `}` at `[43,43)` |
+| Review example B and full Playground input | ANTLR excerpt at EOF | Missing `}` at `[286,286)` and `[452,452)` respectively |
+| `return (true ? 1 :` | Unclosed parentheses | Missing false arm at `[18,18)` |
+| `` return @doc[~? css`.x` `` | Unclosed string | Missing selector `]` at `[22,22)` |
+| `LET a =\nRETURN 1 ??` | Only the trailing `??` | Missing assignment at `[7,7)` and missing fallback at `[17,19)` |
+| `LET x = LET y = RETURN 1 +` | Only the first assignment | Missing values at `[7,7)`, `[15,15)` and `[26,26)` |
+| `LET a = ]\nRETURN FOR x IN [1] RETURN x` | Unexpected `]` and a missing value on the valid return | Unexpected `]` at `[8,9)` |
+| `func f(x => x\nreturn 1` | Unclosed call at `[8,8)` | Missing declaration parameter closer at `[8,8)` |
+
+### Behavioral comparison
+
+The original probe and its recorded results were available for all 115 named cases and 727 generated edits. The permanent test uses the original named sources and regenerates the unique prefixes and single non-whitespace character deletions from the same six ASCII programs. Both APIs were exercised twice per input. Acceptance, diagnostic order, kinds, messages, hints, notes, labels and byte coordinates were compared. The tests also cover complete-token edits, unexpected tokens, repaired variants, UTF-8 boundaries and trailing trivia. [Regression tests](../../../test/integration/compiler/compiler_diagnostic_classification_test.go) · [Named corpus](../../../test/integration/compiler/testdata/parser_diagnostics_review.json) · [Full Playground source](../../../test/integration/compiler/testdata/incomplete_playground.fql)
+
+| Result | Named cases | Generated edits |
+| --- | ---: | ---: |
+| Inputs | 115 | 727 |
+| Diagnostics changed | 47 | 156 |
+| First primary range changed | 27 | 89 |
+| Identical published diagnostics | 68 | 571 |
+| Compiled before and after | 15 | 147 |
+| Inputs exposing a raw fallback, before → after | 31 → 13 | 194 → 128 |
+| Compile/Analyze disagreement, unstable result or invalid byte range | 0 | 0 |
+
+- **Corrected classification and localization.** Of the 47 changed named cases, the original review rated 43 poor and four partial. Changes cover the enclosing delimiter, an operand inside it, a missing separator, an unfinished clause and a localized generic fallback when the old repair contradicted the input. The 156 changed edits comprise 113 object closers, 12 selector closers, ten loop source or clause values, four call closers, three object separators, three malformed selector operators, two unexpected closers, one missing member separator and eight local generic diagnostics.
+- **Preserved independent errors.** The named `suffix`, `sameline` and `nestedfun` cases retain one, two and two additional diagnostics respectively. The test suite fixes either defect separately in the assignment/coalescing case and in an array containing two incomplete coalescing expressions.
+- **Removed cascades and duplicates.** The named `echo` case and one generated edit lose a spurious missing-return report after an unexpected bracket. In additional controls, a malformed selector no longer produces a ternary complaint at its closer. An array with two incomplete entries yields one diagnostic per missing operand.
+- **Unchanged correct behavior.** All 15 named valid controls, 30 named cases rated good or good for the first repair, and all 147 accepted generated edits retained their results. None of the 842 inputs changed acceptance. The original sweep did not assign individual human-quality grades to all unchanged malformed edits.
+- **Unchanged known defects.** Seventeen partial and six poor named cases retain their original diagnostics. The poor cases cover two dangling template escapes, an unterminated comment, a bare namespace prefix, a bare bind marker and whitespace-only input. Recovery still sometimes yields a single callback for a program with several defects. For example, the missing array separator in `LET a = [1 2]\nLET b =\nRETURN 1 +` remains the only report.
+- **Regressions.** Comparison of the changed cases found no outstanding new regression. Seven generated edits now use a generic report at a malformed separator or selector after the prior message proposed an unrelated repair. An unfinished postfix keyword after a property also keeps its generic fallback while the prefix is ambiguous. The eighth changed generic result retains the correct bracket diagnostic and drops the cascade.
+
+### Performance
+
+The reference and implementation ran on the same Apple M2 Max with Go 1.27.4. The object benchmark above used the same inputs and accepted either version's diagnostic text. The additional compiler benchmark covers a valid nested literal, an open nested literal and three missing operands. The normal three-sample runs used these commands.
+
+```sh
+go test -run '^$' -bench '^BenchmarkObject$' -benchmem -benchtime=150ms -count=3 "$scratch/object_test.go"
+go test -run '^$' -bench '^BenchmarkParserDiagnosticEdits$' -benchmem -benchtime=150ms -count=3 ./test/integration/compiler
+go test -run '^$' -bench '^(BenchmarkIncompleteArrayDiagnostic|BenchmarkDiagnosticCoordinates)$' -benchmem -benchtime=200ms -count=3 ./test/integration/compiler
+```
+
+For the object harness, change the original raw-message assertion to `if !ok` before measuring both versions. For the nested and multiple-error comparison, use the programs in `BenchmarkParserDiagnosticEdits` on both revisions. To check timing variation, compile the same harness on each revision with `go test -c` and run its binaries six times each, alternating which revision goes first. The binary flags were `-test.run=^$ -test.benchmem -test.count=1`, the corresponding benchmark filter, and the same 150 ms or 200 ms duration as above. The table gives medians from those six samples. Allocation units are bytes per compile.
+
+| Workload | Time before → after | Bytes before → after | Allocations before → after |
+| --- | ---: | ---: | ---: |
+| Open object, 1,024 properties plus recovery tail | 19.10 → 12.78 ms | 39,367,176 → 32,972,939 | 96,388 → 49,559 |
+| Repaired object, same size | 10.61 → 12.01 ms | 8,767,949 → 8,767,944 | 94,391 → 94,392 |
+| Valid nested literal | 779 → 841 µs | 809,754 → 813,405 | 11,030 → 11,077 |
+| Incomplete nested literal | 111 → 36 µs | 85,832 → 27,758 | 1,369 → 356 |
+| Multiple independent errors | 35.0 → 34.5 µs | 27,708 → 25,426 | 342 → 318 |
+| Open array, 4,096 entries | 45.28 → 28.54 ms | 99,564,005 → 88,201,848 | 206,240 → 114,926 |
+| Unicode coordinate benchmark, multiple errors | 433 → 159 µs | 227,004 → 74,934 | 3,124 → 687 |
+
+The large open object's published message fell from 9,208 to 23 bytes. It still allocates about 33 MB before returning. All measured coordinate cases allocated fewer bytes. The six-sample wall times varied widely, including for valid controls. Benchstat found no significant slowdown in that run. An eight-sample repeat, alternating binaries with `-test.cpu=1 -test.benchtime=400ms`, measured the 1,024-property valid control at 14.85 ms before and 14.88 ms after (p=0.721). The 64-property valid control allocated 0.01% more bytes. Timing variance limits the size of any speed change this machine can rule out.
+
+### Validation and remaining work
+
+The focused Core, formatter and UAPI suites passed on Go 1.27.4. The parser, compiler, formatter and compiler integration suites also passed on Go 1.26.9. The final 45-second fuzz run completed 33,641 executions with two workers. An earlier run found a nil token-history access during recovery. The minimized input is a permanent seed. [Fuzz regression](../../../test/integration/compiler/testdata/fuzz/FuzzParserDiagnosticEdits/bb0fcda12680978f)
+
+```sh
+go test -count=1 ./pkg/parser/... ./pkg/diagnostics ./pkg/source ./pkg/compiler/... ./pkg/formatter/... ./uapi ./test/integration/compiler ./test/integration/formatter
+GOTOOLCHAIN=go1.26.9 go test -count=1 ./pkg/parser/... ./pkg/compiler ./pkg/formatter ./test/integration/compiler
+go test ./test/integration/compiler -run '^$' -fuzz '^FuzzParserDiagnosticEdits$' -fuzztime=45s -parallel=2
+make test
+make fmt
+make lint
+make compile-32bit
+GOOS=linux GOARCH=386 CGO_ENABLED=0 go test -c -o "$scratch/compiler-386.test" ./test/integration/compiler
+```
+
+The repository race, integration and security targets passed. Formatting and lint passed on a clean copy of the working sources. In the original checkout, the lint target also scanned the ignored `bin/website-output-docs/core-snapshot` and reported 216 findings in its generated parser. The clean run used the same Makefile and tools. All root production and test packages cross-compiled for Linux/386. The cross-compiled compiler integration binary executed `-test.run '^TestParserDiagnostic'` successfully in a local Linux container. The broader Linux/386 execution matrix and hosted workflows were outside this local run.
+
+The final review checked parser and validator cursor ownership, operator and clause applicability, positive and negative controls, ordering, collection limits, source coordinates and the complete diff. Review corrections include distinguishing keyword-named calls from new statements, retaining a generic result for ambiguous property suffixes, validating siblings before discarding recovery noise, and protecting an absent rule context. The formatter and compiler coordinate assertions reflect the insertion point for a missing operand and the label for a missing object closer. Public FQL and embedding contracts require no documentation change.
+
+Task 2 still owns excerpt construction before the parser listener runs. A short returned diagnostic can coexist with a large allocation. Task 3 still owns lexer output. The original probe recorded 15 lexer stderr lines per dangling-template fixture across its five parses both before and after the change. The Linux/386 tests also reproduced that output. The grammar, public diagnostic representation and downstream implementations retain their existing contracts.
+
+### Follow-up review fixes
+
+The second comparison uses the initial Task 1 implementation as its baseline. The listener now keeps the repairs it can prove in each literal entry, including a missing separator after multiple incomplete operands. The structural scan retains nearby closed frames so an inner array or object can own a failure. A partially validated literal can contribute repairs. If the parser also reports an error inside an unclassified entry, that callback keeps its original location. Only a fully accounted-for frame can explain subsequent callbacks across its contents.
+
+The bounded validator checks the expression position in a property, spread, or argument list and records the identity of a postfix question mark. Call, index and selector diagnostics check the grammatical receiver. A comma in a quoted string cannot establish a call. The listener owns selector classification because it has the parser context needed to confirm the receiver. The declaration recovery check validates the following return prefix through the prediction's offending token. A later error in that return can then be published independently.
+
+| Input | Before review fixes | After review fixes |
+| --- | --- | --- |
+| `RETURN {a: F()?` | Missing brace and ternary operand | Missing brace at `[15,15)` |
+| `RETURN [1 +, 2 +, 3 4]` | Only the first missing operand | Missing operands at `[11,11)` and `[16,16)`, missing comma at `[19,19)` |
+| `LET a = 1 RETURN {a ?}` | Missing ternary operand | Unexpected `?` at `[20,21)` |
+| `RETURN @x(1` and `RETURN 1[2` | Suggested a closing parenthesis or bracket | Unexpected opener at `[9,10)` and `[8,9)`, respectively |
+| `LET x = 1 RETURN [? x]` | Suggested a query selector or filter | Unexpected `?` at `[18,19)` |
+| `RETURN {a: [1 ?? 0, 2 ??]}` | Raw errors on the inner closer and comma | One missing fallback at `[22,24)` |
+| `LET a = ] RETURN 1 ??` | Three errors, including one on the valid `1` | Unexpected `]` at `[8,9)` and missing fallback at `[19,21)` |
+| `RETURN {a:'(,' @ 1}` | Suggested an argument list | Local syntax error on `@` at `[15,16)` |
+
+The original 115 named inputs, 727 generated edits, and full Playground reproduction and repair retained their acceptance. Twenty generated edits changed diagnostics. In 19 incomplete calls, the new diagnostic identifies the missing parenthesis after the last argument or trailing comma. Appending the outstanding delimiters made each program compile. The twentieth edit removes an opening selector bracket in the price expression. Its diagnostic now highlights the actual `~?` at `[221,223)` instead of advising a call closer at `[221,221)`. All inputs had deterministic diagnostics, matching Compile and Analyze results, and valid native byte ranges. The dedicated regression cases also verify partial repairs individually, the collector's threshold, and compiler/formatter agreement on Unicode source. Public FQL syntax and the diagnostic representation retain their existing contracts.
+
+The final self-review checked the lifetime of the secondary parser, original token identities, bounds of cached literal frames, handling of unclassified siblings, and the diagnostic limit. It found a panic when a recovery listener unwound a top-level recursive expression. Validation now enters through the generated `expressionStatement` rule, which supplies the required parent. It also found a nested call that recovery mistook for a ternary after a valid postfix operator. The validator now records postfix roles from the accepted grammar rule, including in argument lists. EOF recovery skips the extra pass over previously closed children when the failure is outside those children.
+
+The following local checks passed on the final implementation. Formatting and lint ran on a clean copy to exclude the ignored website source snapshot described above. The fuzz run completed 44,246 executions. Linux/386 validation compiled the packages and test binaries. Hosted CI and execution on Linux/386 were outside this follow-up run.
+
+```sh
+go test -count=1 ./pkg/parser/... ./pkg/compiler/... ./pkg/formatter/... ./test/integration/compiler ./test/integration/formatter
+GOTOOLCHAIN=go1.26.9 go test -count=1 ./pkg/parser/... ./pkg/compiler ./pkg/formatter ./test/integration/compiler
+go test ./test/integration/compiler -run '^$' -fuzz '^FuzzParserDiagnosticEdits$' -fuzztime=45s -parallel=2
+make test
+make fmt
+make lint
+make compile-32bit
+git diff --check HEAD
+```
+
+#### Follow-up benchmark results
+
+The comparison used Go 1.27.4 on an Apple M2 Max, with the same integration benchmark source in both binaries. Six rounds alternated the order of the binaries. Each filter ran in a fresh process, with the second sample retained for each workload. The table shows medians.
+
+| Workload | Time per compile, before → after | Bytes per compile, before → after | Allocations per compile, before → after |
+| --- | ---: | ---: | ---: |
+| Valid nested literal | 751 → 714 µs | 628,284 → 628,299 | 8,535 → 8,535 |
+| Open nested literal | 41.5 → 39.6 µs | 27,752 → 28,120 | 356 → 367 |
+| Nested missing operands | 603 → 541 µs | 514,500 → 481,857 | 6,714 → 6,173 |
+| Mixed literal entries | 410 → 391 µs | 279,409 → 280,762 | 2,185 → 2,134 |
+| Multiple independent errors | 37.5 → 38.1 µs | 25,265 → 25,282 | 317 → 317 |
+| Open array, 4,096 entries | 36.7 → 35.3 ms | 88,201,431 → 88,201,429 | 114,923.5 → 114,925 |
+| Unicode source, multiple errors | 169 → 180 µs | 74,877 → 77,461 | 687 → 704.5 |
+
+Nested missing operands took 10.3% less time (benchstat p=0.009) and used 541 fewer allocations per compile. The open nested literal cost 368 additional bytes and 11 additional allocations. The valid nested control kept its allocation count. Benchstat found no significant timing difference for the other six workloads.
+
+The baseline build used an overlay that maps the integration benchmark file in the pre-review checkout to the current test file. These commands give the build and individual sample invocations. Run each binary with the same three filters for each round.
+
+```sh
+go test -C "$before" -overlay="$scratch/comparebench.json" -c -o "$scratch/before-with-review.test" ./test/integration/compiler
+go test -c -o "$scratch/roles.test" ./test/integration/compiler
+for filter in '^BenchmarkParserDiagnosticEdits$' '^BenchmarkIncompleteArrayDiagnostic$/4096$' '^BenchmarkDiagnosticCoordinates$/Unicode$/Multiple$'
+do
+    "$binary" -test.run='^$' -test.bench="$filter" -test.benchmem -test.cpu=1 -test.benchtime=200ms -test.count=2
+done
+```

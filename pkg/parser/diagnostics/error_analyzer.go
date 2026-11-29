@@ -10,25 +10,22 @@ import (
 type SyntaxErrorMatcher func(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) bool
 
 func AnalyzeSyntaxError(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) bool {
-	return analyzeSyntaxError(src, err, offending, nil, matchLiteralErrors)
+	return analyzeSyntaxError(src, err, offending, nil)
 }
 
-func analyzeSyntaxError(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, stream antlr.TokenStream, literals SyntaxErrorMatcher) bool {
+func analyzeSyntaxError(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, p antlr.Parser) bool {
 	matchers := []SyntaxErrorMatcher{
-		matchCoalesceErrors,
-		matchArrayOperatorErrors,
 		matchErrorPolicyErrors,
 		func(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) bool {
-			return matchQueryErrors(src, err, offending, stream)
+			return matchQueryErrors(src, err, offending, p)
 		},
 		matchWaitForErrors,
 		matchWhileLoopErrors,
 		matchDispatchErrors,
 		matchSpreadEntryErrors,
 		matchArrayLiteralSeparatorErrors,
-		matchMissingFunctionParamsClose,
 		matchMixedFunctionBodySyntax,
-		literals,
+		matchLiteralErrors,
 		matchMissingAssignmentValue,
 		matchDeleteStatementErrors,
 		matchForLoopErrors,

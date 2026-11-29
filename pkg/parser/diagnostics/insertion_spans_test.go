@@ -23,7 +23,9 @@ func TestInsertionSpansAcrossRecoveryContexts(t *testing.T) {
 		{query: "INTO", message: "no viable alternative at input 'INTO'", label: "missing variable name", matcher: matchForLoopErrors},
 		{query: "AGGREGATE", message: "no viable alternative at input 'AGGREGATE'", label: "missing variable assignment", matcher: matchForLoopErrors},
 		{query: "DELETE", message: "missing Identifier at '<EOF>'", label: "invalid delete target", matcher: matchDeleteStatementErrors},
-		{query: "doc[~ css`x`", message: "missing ']' at '<EOF>'", label: "missing ']'", matcher: matchQueryOperatorErrors, index: 6},
+		{query: "doc[~ css`x`", message: "missing ']' at '<EOF>'", label: "missing ']'", matcher: func(src source.Source, err *diagnostics.Diagnostic, node *TokenNode) bool {
+			return matchQueryOperatorErrors(src, err, node, "~")
+		}, index: 6},
 		{query: "items[* FILTER true", message: "missing ']' at '<EOF>'", label: "missing ']'", matcher: matchArrayOperatorUnclosed, index: 4},
 	} {
 		t.Run(test.query+"/"+test.before, func(t *testing.T) {

@@ -11,7 +11,7 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/source"
 )
 
-func TestArrayLiteralAnalysisRecoveryAnchors(t *testing.T) {
+func TestLiteralAnalysisRecoveryAnchors(t *testing.T) {
 	for _, query := range []string{
 		"[1, 2, 3", "[1, 2,", "[\n  \"é🙂\",", "[[1, [2,",
 		"[FAIL() ON ERROR RETURN NONE", "[FAIL() ON ERROR RETRY 3 OR RETURN NONE",
@@ -29,17 +29,19 @@ func TestArrayLiteralAnalysisRecoveryAnchors(t *testing.T) {
 			originalIndex := stream.Index()
 			ctx := fql.NewExpressionAtomContext(nil, nil, -1)
 			ctx.SetStart(stream.Get(0))
-			analysis := newArrayLiteralAnalysis(stream)
+			analysis := newSyntaxAnalysis(stream)
 			src := source.New("array.fql", query)
 			for _, anchor := range []int{0, 1, stream.Size() - 1} {
 				diagnostic := &diagnostics.Diagnostic{
 					Kind: SyntaxError, Message: "no viable alternative at input 'unrelated recovery text'", Source: src,
 					Spans: []diagnostics.ErrorSpan{diagnostics.NewMainErrorSpan(SpanFromToken(stream.Get(anchor)), "")},
 				}
-				if !analysis.match(src, diagnostic, ctx) {
+				issues := analysis.matchLiteral(diagnostic.Message, ctx, anchor).problems
+				if len(issues) != 1 {
 					t.Fatal("expected unclosed array independent of recovery anchor")
 				}
 
+				issues[0].apply(src, diagnostic)
 				offset := utf8.RuneCountInString(query)
 				want := diagnostics.NewMainErrorSpan(source.Span{Start: offset, End: offset}, "expected ']'")
 				if len(diagnostic.Spans) != 1 || diagnostic.Spans[0] != want {
@@ -54,7 +56,7 @@ func TestArrayLiteralAnalysisRecoveryAnchors(t *testing.T) {
 	}
 }
 
-func TestArrayEntryValidationRecoveryReuse(t *testing.T) {
+func TestLiteralEntryValidationRecoveryReuse(t *testing.T) {
 	entries := []struct {
 		query string
 		valid bool
@@ -77,7 +79,7 @@ func TestArrayEntryValidationRecoveryReuse(t *testing.T) {
 	stream.Fill()
 	stream.Seek(1)
 	originalIndex := stream.Index()
-	validation := newArrayEntryValidation(stream)
+	validation := newRuleValidation(stream)
 	start := 0
 	entryIndex := 0
 	for end := 0; end < stream.Size(); end++ {
@@ -85,7 +87,7 @@ func TestArrayEntryValidationRecoveryReuse(t *testing.T) {
 			continue
 		}
 
-		cursor, valid := validation.parse(start, end)
+		cursor, valid := validation.parse(start, end, fql.FqlParserRULE_arrayEntry)
 		if valid != entries[entryIndex].valid || cursor.LA(1) != antlr.TokenEOF {
 			t.Fatalf("entry %q: valid = %v, next token = %q", entries[entryIndex].query, valid, cursor.LT(1).GetText())
 		}
@@ -107,7 +109,7 @@ func TestArrayEntryValidationRecoveryReuse(t *testing.T) {
 	}
 }
 
-func TestArrayEntryValidationRejectsIncompleteContents(t *testing.T) {
+func TestLiteralEntryValidationRejectsIncompleteContents(t *testing.T) {
 	for _, query := range []string{
 		"[1,,2", "[1 2", "[1 2, [3", "[1, 2 +", "[1, ...", "[1, (2 + 3", "[1, { value: 2",
 		"[1, 2)", "[value[1", "[1, \"unterminated", "[1, `unterminated", "[1, 2 ? 3", "[1, 2 + + +",
@@ -125,10 +127,24 @@ func TestArrayEntryValidationRejectsIncompleteContents(t *testing.T) {
 			lexer.RemoveErrorListeners()
 			stream := antlr.NewCommonTokenStream(lexer, antlr.TokenDefaultChannel)
 			stream.Fill()
-			analysis := newArrayLiteralAnalysis(stream)
-			if got := analysis.analyze(0); got.message == "Unclosed array literal" {
+			analysis := newSyntaxAnalysis(stream)
+			if got := analysis.analyzeLiteral(0, stream.Size()-1); len(got.problems) > 0 && got.problems[0].message == "Unclosed array literal" {
 				t.Fatalf("incomplete contents misclassified: %+v", got)
 			}
 		})
+	}
+}
+
+func TestSyntaxErrorWithoutActiveRule(t *testing.T) {
+	src := source.NewAnonymous("§")
+	lexer := fql.NewFqlLexer(antlr.NewInputStream(src.Content()))
+	stream := antlr.NewCommonTokenStream(lexer, antlr.TokenDefaultChannel)
+	p := fql.NewFqlParser(stream)
+	handler := NewErrorHandler(src, 10)
+	listener := NewErrorListener(src, handler, nil)
+	listener.SyntaxError(p, p.GetCurrentToken(), 1, 0, "unknown token", nil)
+	issue := handler.Errors().First()
+	if issue == nil || issue.Message != "Syntax error: unknown token" || len(issue.Spans) != 1 || issue.Spans[0].Span != (source.Span{Start: 0, End: 1}) {
+		t.Fatalf("missing context fallback: %+v", issue)
 	}
 }

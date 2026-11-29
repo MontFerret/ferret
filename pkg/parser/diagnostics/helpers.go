@@ -31,10 +31,6 @@ func SpanFromToken(tok antlr.Token) source.Span {
 	return source.Span{Start: tok.GetStart(), End: tok.GetStop() + 1}
 }
 
-func hasRangeToken(message string) bool {
-	return has(strings.ReplaceAll(message, "'...'", ""), "..")
-}
-
 func spanFromTokenSafe(tok antlr.Token, src source.Source) source.Span {
 	if tok == nil {
 		return source.Span{Start: 0, End: 0}
@@ -82,6 +78,7 @@ func lexerAtRune(src source.Source, tok antlr.Token, start int) *fql.FqlLexer {
 	}
 
 	text := input.GetText(start, input.Size()-1)
+
 	return fql.NewFqlLexer(antlr.NewInputStream(asciiUpper(text)))
 }
 
@@ -234,20 +231,28 @@ func has(msg string, substr string) bool {
 	return strings.Contains(strings.ToLower(msg), strings.ToLower(substr))
 }
 
+// ANTLR excerpts contain user text. Only the leading report identifies the
+// inline-recovery family or a missing token.
+func reportStartsWith(msg, prefix string) bool {
+	msg = strings.TrimPrefix(msg, "Syntax error: ")
+
+	return len(msg) >= len(prefix) && strings.EqualFold(msg[:len(prefix)], prefix)
+}
+
 func isMismatched(msg string) bool {
-	return has(msg, "mismatched input")
+	return reportStartsWith(msg, "mismatched input ")
 }
 
 func isNoAlternative(msg string) bool {
-	return has(msg, "no viable alternative at input")
+	return reportStartsWith(msg, "no viable alternative at input ")
 }
 
 func isMissing(msg string) bool {
-	return has(msg, "missing")
+	return reportStartsWith(msg, "missing ")
 }
 
 func isMissingToken(msg string, token string) bool {
-	return has(msg, "missing") && has(msg, token)
+	return reportStartsWith(msg, "missing '"+token+"' at ")
 }
 
 func extractNoAlternativeInput(msg string) string {
@@ -277,7 +282,7 @@ func extractNoAlternativeInputs(msg string) []string {
 }
 
 func isExtraneous(msg string) bool {
-	return has(msg, "extraneous input")
+	return reportStartsWith(msg, "extraneous input ")
 }
 
 func extractExtraneousInput(msg string) string {
@@ -308,4 +313,38 @@ func extractMismatchedInput(msg string) string {
 	input = strings.TrimSuffix(input, "'")
 
 	return input
+}
+
+func expectsToken(p antlr.Parser, token int) bool {
+	for _, interval := range p.GetExpectedTokens().GetIntervals() {
+		if interval.Contains(token) {
+			return true
+		}
+	}
+	return false
+}
+
+// A rejected suffix can surface after its owning rule returned. Follow only the
+// right edge whose last consumed token is immediately before the failure.
+func completedRule(p antlr.Parser, rule int) antlr.ParserRuleContext {
+	previous := p.GetTokenStream().LT(-1)
+	ctx := p.GetParserRuleContext()
+	for ctx != nil && ctx.GetChildCount() > 0 {
+		if ctx.GetRuleIndex() == rule && ctx.GetStop() == previous {
+			return ctx
+		}
+
+		ctx, _ = ctx.GetChild(ctx.GetChildCount() - 1).(antlr.ParserRuleContext)
+	}
+
+	return nil
+}
+
+func atStatementBoundary(kind int) bool {
+	switch kind {
+	case antlr.TokenEOF, fql.FqlParserLet, fql.FqlParserVar, fql.FqlParserReturn:
+		return true
+	}
+
+	return false
 }

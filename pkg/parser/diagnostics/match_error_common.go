@@ -2,7 +2,6 @@ package diagnostics
 
 import (
 	"fmt"
-	"regexp"
 
 	"github.com/antlr4-go/antlr/v4"
 
@@ -42,41 +41,6 @@ func matchCommonErrors(src source.Source, err *diagnostics.Diagnostic, offending
 	}
 
 	if isNoAlternative(err.Message) {
-		if span, missingArgument, ok := malformedFunctionCallInsertionSpan(src, err); ok {
-			if missingArgument {
-				err.Message = "Expected a valid list of arguments"
-				err.Hint = "Did you forget to provide a value?"
-				err.Spans = []diagnostics.ErrorSpan{
-					diagnostics.NewMainErrorSpan(span, "missing value"),
-				}
-			} else {
-				err.Message = "Unclosed function call"
-				err.Hint = "Add a closing ')' to complete the function call."
-				err.Spans = []diagnostics.ErrorSpan{
-					diagnostics.NewMainErrorSpan(span, "missing ')'"),
-				}
-			}
-
-			return true
-		}
-
-		if has(err.Message, "(,") {
-			spanNode := offending
-			if is(offending.Prev(), ",") {
-				spanNode = offending.Prev()
-			}
-
-			span := insertionSpanAfterToken(spanNode.Token(), src)
-
-			err.Message = "Expected a valid list of arguments"
-			err.Hint = "Did you forget to provide a value?"
-			err.Spans = []diagnostics.ErrorSpan{
-				diagnostics.NewMainErrorSpan(span, "missing value"),
-			}
-
-			return true
-		}
-
 		prevLogical := isLogicalOperator(offending.Prev())
 		if prevLogical && !isExpressionStart(offending) {
 			span := insertionSpanAfterToken(offending.Prev().Token(), src)
@@ -86,18 +50,6 @@ func matchCommonErrors(src source.Source, err *diagnostics.Diagnostic, offending
 			err.Hint = fmt.Sprintf("Provide an expression after the logical operator, e.g. (a %s b).", operator)
 			err.Spans = []diagnostics.ErrorSpan{
 				diagnostics.NewMainErrorSpan(span, "missing expression"),
-			}
-
-			return true
-		}
-
-		if groupParen := findGroupingParen(offending, 8); groupParen != nil {
-			span := insertionSpanAfterToken(offending.Token(), src)
-
-			err.Message = "Unclosed parenthesized expression"
-			err.Hint = "Add a closing ')' to complete the expression."
-			err.Spans = []diagnostics.ErrorSpan{
-				diagnostics.NewMainErrorSpan(span, "missing ')'"),
 			}
 
 			return true
@@ -114,75 +66,10 @@ func matchCommonErrors(src source.Source, err *diagnostics.Diagnostic, offending
 
 			return true
 		}
-
-		// Ternary operator, incomplete expression
-		if is(offending.Prev(), "?") {
-			span := insertionSpanAfterToken(offending.Prev().Token(), src)
-
-			err.Message = "Expected expression after '?' in ternary operator"
-			err.Hint = "Provide an expression after the question mark to complete the ternary operation."
-			err.Spans = []diagnostics.ErrorSpan{
-				diagnostics.NewMainErrorSpan(span, "missing expression"),
-			}
-
-			return true
-		}
-
-		// Ternary operator, missing the right-hand expression
-		if is(offending.Prev(), ":") {
-			span := insertionSpanAfterToken(offending.Prev().Token(), src)
-
-			err.Message = "Expected expression after ':' in ternary operator"
-			err.Hint = "Provide an expression after the colon to complete the ternary operation."
-			err.Spans = []diagnostics.ErrorSpan{
-				diagnostics.NewMainErrorSpan(span, "missing expression"),
-			}
-
-			return true
-		}
 	}
 
-	if isMissing(err.Message) {
-		if is(offending.Prev(), "..") || is(offending, "..") || hasRangeToken(err.Message) {
-			span := rangeEndInsertionSpan(src, err, offending)
-
-			start := ""
-			if is(offending, "..") && offending.Prev() != nil {
-				start = offending.Prev().GetText()
-			} else if is(offending.Prev(), "..") && offending.Prev().Prev() != nil {
-				start = offending.Prev().Prev().GetText()
-			} else {
-				start = extractRangeStart(err.Message)
-			}
-
-			err.Message = "Expected end value after '..' in range expression"
-			err.Hint = fmt.Sprintf("Provide an end value to complete the range, e.g. %s..10.", start)
-			err.Spans = []diagnostics.ErrorSpan{
-				diagnostics.NewMainErrorSpan(span, "missing value"),
-			}
-
-			return true
-		}
-	}
-
-	if isNoAlternative(err.Message) || isMissing(err.Message) {
-		if is(offending.Prev(), "(") {
-			var span source.Span
-
-			if isKeyword(offending) {
-				span = insertionSpanAfterToken(offending.Prev().Token(), src)
-			} else {
-				span = insertionSpanAfterToken(offending.Token(), src)
-			}
-
-			err.Message = "Unclosed function call"
-			err.Hint = "Add a closing ')' to complete the function call."
-			err.Spans = []diagnostics.ErrorSpan{
-				diagnostics.NewMainErrorSpan(span, "missing ')'"),
-			}
-
-			return true
-		}
+	if isMissing(err.Message) && matchRangeEnd(src, err, offending) {
+		return true
 	}
 
 	if isMissing(err.Message) {
@@ -197,130 +84,41 @@ func matchCommonErrors(src source.Source, err *diagnostics.Diagnostic, offending
 
 			return true
 		}
-
-		if is(offending.Prev(), "..") {
-			span := insertionSpanAfterToken(offending.Prev().Token(), src)
-
-			start := ""
-			if prevPrev := offending.Prev().Prev(); prevPrev != nil {
-				start = prevPrev.GetText()
-			}
-
-			err.Message = "Expected end value after '..' in range expression"
-			err.Hint = fmt.Sprintf("Provide an end value to complete the range, e.g. %s..10.", start)
-			err.Spans = []diagnostics.ErrorSpan{
-				diagnostics.NewMainErrorSpan(span, "missing value"),
-			}
-
-			return true
-		}
-
-		if is(offending, "..") || hasRangeToken(err.Message) {
-			span := rangeEndInsertionSpan(src, err, offending)
-
-			start := ""
-			if is(offending, "..") && offending.Prev() != nil {
-				start = offending.Prev().GetText()
-			} else {
-				start = extractRangeStart(err.Message)
-			}
-
-			err.Message = "Expected end value after '..' in range expression"
-			err.Hint = fmt.Sprintf("Provide an end value to complete the range, e.g. %s..10.", start)
-			err.Spans = []diagnostics.ErrorSpan{
-				diagnostics.NewMainErrorSpan(span, "missing value"),
-			}
-
-			return true
-		}
 	}
 
 	if isExtraneous(err.Message) {
-		if is(offending, "(") {
-			span := insertionSpanAfterToken(offending.Token(), src)
-
-			err.Message = "Expected a valid list of arguments"
-			err.Hint = "Did you forget to provide a value?"
-			err.Spans = []diagnostics.ErrorSpan{
-				diagnostics.NewMainErrorSpan(span, "missing value"),
-			}
-
-			return true
-		}
-
 		if is(offending, "..") {
-			span := insertionSpanAfterToken(offending.Token(), src)
-
-			start := offending.Prev().GetText()
-			err.Message = "Expected end value after '..' in range expression"
-			err.Hint = fmt.Sprintf("Provide an end value to complete the range, e.g. %s..10.", start)
-			err.Spans = []diagnostics.ErrorSpan{
-				diagnostics.NewMainErrorSpan(span, "missing value"),
-			}
-
-			return true
+			return matchRangeEnd(src, err, offending)
 		}
 	}
 
 	return false
 }
 
-func rangeEndInsertionSpan(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) source.Span {
-	for _, node := range []*TokenNode{offending, offending.Next(), offending.Prev()} {
-		if is(node, "..") {
-			return insertionSpanAfterToken(node.Token(), src)
-		}
+func matchRangeEnd(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) bool {
+	// A prediction excerpt may contain ".." in a string, comment or earlier
+	// expression. Only the adjacent range token locates this repair.
+	rangeOp := anyIs(offending, offending.Prev(), "..")
+	start := ""
+	if rangeOp != nil {
+		start = rangeOp.Prev().GetText()
+	} else if is(offending.Next(), "..") {
+		rangeOp = offending.Next()
+	} else {
+		return false
 	}
 
-	// The parser can report the range token without retaining it in history.
-	span := spanFromTokenSafe(offending.Token(), src)
-	if len(err.Spans) > 0 {
-		span = err.Spans[0].Span
+	if rangeOp.Token().GetTokenType() != fql.FqlLexerRange {
+		return false
 	}
 
-	span.Start = span.End
-
-	return span
-}
-
-func malformedFunctionCallInsertionSpan(src source.Source, err *diagnostics.Diagnostic) (source.Span, bool, bool) {
-	if src.Empty() || err == nil || extractNoAlternativeInput(err.Message) != "(" {
-		return source.Span{}, false, false
+	err.Message = "Expected end value after '..' in range expression"
+	err.Hint = fmt.Sprintf("Provide an end value to complete the range, e.g. %s..10.", start)
+	err.Spans = []diagnostics.ErrorSpan{
+		diagnostics.NewMainErrorSpan(insertionSpanAfterToken(rangeOp.Token(), src), "missing value"),
 	}
 
-	tokens := lexDefaultTokens(src.Content())
-	idx := findDiagnosticSpanTokenIndex(tokens, err)
-	if idx <= 0 || idx >= len(tokens) || !isTokenText(tokens[idx], "(") {
-		return source.Span{}, false, false
-	}
-
-	functionNameType := tokens[idx-1].GetTokenType()
-	if functionNameType != fql.FqlLexerIdentifier &&
-		(functionNameType < fql.FqlLexerMatch || functionNameType > fql.FqlLexerWhile) {
-		return source.Span{}, false, false
-	}
-
-	missingArgument := idx+1 < len(tokens) && isTokenText(tokens[idx+1], ",")
-	span := insertionSpanAfterToken(tokens[idx], src)
-	if missingArgument || idx+1 == len(tokens) {
-		return span, missingArgument, true
-	}
-
-	// Locate the end of the arguments using the grammar, including multiline
-	// and nested expressions. The original diagnostic can point at the opener.
-	text := []rune(src.Content())
-	lexer := fql.NewFqlLexer(antlr.NewInputStream(string(text[span.End:])))
-	lexer.RemoveErrorListeners()
-	stream := antlr.NewCommonTokenStream(lexer, antlr.TokenDefaultChannel)
-	p := fql.NewFqlParser(stream)
-	p.RemoveErrorListeners()
-	arguments := p.ArgumentList()
-	if stop := arguments.GetStop(); stop != nil {
-		end := span.End + stop.GetStop() + 1
-		span = source.Span{Start: end, End: end}
-	}
-
-	return span, false, true
+	return true
 }
 
 func isArrowBodyStart(arrow, offending *TokenNode) bool {
@@ -334,25 +132,6 @@ func isArrowBodyStart(arrow, offending *TokenNode) bool {
 	default:
 		return isExpressionStart(offending)
 	}
-}
-
-func findGroupingParen(node *TokenNode, max int) *TokenNode {
-	current := node
-
-	for i := 0; i < max && current != nil; i++ {
-		if is(current, "(") {
-			prev := current.Prev()
-			if isIdentifier(prev) {
-				return nil
-			}
-
-			return current
-		}
-
-		current = current.Prev()
-	}
-
-	return nil
 }
 
 func isLogicalOperator(node *TokenNode) bool {
@@ -379,22 +158,11 @@ func isExpressionStart(node *TokenNode) bool {
 	return is(node, "(") || is(node, "[") || is(node, "{") || is(node, "@") || is(node, "FOR") || is(node, "WAITFOR") || is(node, "DISPATCH") || is(node, "QUERY")
 }
 
-var rangeStartRe = regexp.MustCompile(`([A-Za-z0-9_]+)\\.\\.`)
-
-func extractRangeStart(msg string) string {
-	if msg == "" {
-		return ""
+func unclosedCall(anchor antlr.Token) syntaxProblem {
+	return syntaxProblem{
+		token:   anchor,
+		message: "Unclosed function call",
+		hint:    "Add a closing ')' to complete the function call.",
+		label:   "missing ')'",
 	}
-
-	matches := rangeStartRe.FindAllStringSubmatch(msg, -1)
-	if len(matches) == 0 {
-		return ""
-	}
-
-	last := matches[len(matches)-1]
-	if len(last) < 2 {
-		return ""
-	}
-
-	return last[1]
 }

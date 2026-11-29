@@ -63,6 +63,7 @@ func TestFormatterDiagnosticByteSpans(t *testing.T) {
 	}
 
 	for _, input := range []string{
+		"RETURN {a: F()?", "RETURN {'é': [1 ??, 2 ??]}", "LET a = ] RETURN 1 ??",
 		"", "RETURN 1 +", `RETURN "é" +`, `RETURN "😀" +`,
 		"// é😀\nRETURN \"中\" +", "// é😀\r\nRETURN \"中\" +",
 		`RETURN ["😀"`, "RETURN [\"é😀\"\r\n", "RETURN",
@@ -95,8 +96,8 @@ func TestFormatterDiagnosticByteSpans(t *testing.T) {
 			}
 
 			if input == `RETURN "😀" +` {
-				if got := formatted[0].Spans[0].Span; got != (source.Span{Start: 14, End: 15}) {
-					t.Fatalf("operator byte span = %+v, want [14,15)", got)
+				if got := formatted[0].Spans[0].Span; got != (source.Span{Start: 15, End: 15}) {
+					t.Fatalf("missing operand byte span = %+v, want [15,15)", got)
 				}
 			}
 
