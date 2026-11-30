@@ -65,7 +65,7 @@ func BenchmarkParserDiagnosticInputSize(b *testing.B) {
 }
 
 // A single large token can be the offender, sit inside a failed prediction, or
-// be the name a specialized diagnostic quotes.
+// be the name that a specialized or semantic diagnostic quotes.
 func BenchmarkParserDiagnosticLargeToken(b *testing.B) {
 	c := mustNewCompiler(b)
 	str := `"` + strings.Repeat("x", 64<<10) + `"`
@@ -77,6 +77,8 @@ func BenchmarkParserDiagnosticLargeToken(b *testing.B) {
 		{"extraneous", "RETURN 1 " + str, true},
 		{"prediction", "RETURN {a: " + str + " b: 1}", true},
 		{"name", "LET " + name + " =", true},
+		{"dialect", "LET doc = {} RETURN doc[~ " + name + "()]", true},
+		{"undefined", "RETURN " + name, true},
 		{"valid", "RETURN " + str, false},
 	} {
 		b.Run(test.name, func(b *testing.B) {

@@ -136,8 +136,25 @@ func tokenDisplay(token antlr.Token) string {
 	}
 
 	n := tokenLength(token)
-	text := tokenRange(token, 0, min(n, tokenDisplayRunes))
 
+	return displayText(tokenRange(token, 0, min(n, tokenDisplayRunes)), n > tokenDisplayRunes)
+}
+
+// textDisplay displays text that a diagnostic receives as a string, such as a
+// binding name, the way tokenDisplay displays a token. It decodes at most
+// tokenDisplayRunes runes.
+func textDisplay(text string) string {
+	end := 0
+	for runes := 0; end < len(text) && runes < tokenDisplayRunes; runes++ {
+		_, size := utf8.DecodeRuneInString(text[end:])
+		end += size
+	}
+
+	return displayText(text[:end], end < len(text))
+}
+
+// displayText escapes characters that would not display and marks elided text.
+func displayText(text string, elided bool) string {
 	var display strings.Builder
 	for _, r := range text {
 		switch {
@@ -156,7 +173,7 @@ func tokenDisplay(token antlr.Token) string {
 		}
 	}
 
-	if n > tokenDisplayRunes {
+	if elided {
 		display.WriteString(elision)
 	}
 

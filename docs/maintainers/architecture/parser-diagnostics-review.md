@@ -630,7 +630,7 @@ A differential test parses the review corpus, its 727 edits and large malformed 
 
 | Limit | Value | Basis |
 | --- | --- | --- |
-| Failed-prediction excerpt | First 32 and last 64 runes, joined by `…` | Matchers inspect a keyword at the start (`DO WHILE`, `COLLECT =`) and the final tokens (a quote, a trailing comma, a lone bracket or `INTO`). In the named cases and edits, 351 of 500 reported failed predictions quote at most 96 runes. The longest quotes 229, so 149 reports are elided, and all of them classify as before. Token text is read from the character stream by range, so one large token is never copied in full. |
+| Failed-prediction excerpt | First 32 and last 64 runes, joined by `…` | Matchers that read the excerpt inspect its final tokens (a quote, a trailing comma, a lone bracket or `INTO`); the Task 2.1 follow-up below lists them. In the named cases and edits, 351 of 500 reported failed predictions quote at most 96 runes. The longest quotes 229, so 149 reports are elided, and all of them classify as before. Token text is read from the character stream by range, so one large token is never copied in full. |
 | Other recognition reports | First and last 2,048 bytes when longer than 4,096 | The only unbounded part is the quoted offender. A test checks that the full vocabulary's expected set (920 bytes) and the report family fit in one edge. |
 | Quoted token in a published message | 32 runes, then `…` | Line breaks and tabs are escaped, as are other non-graphic characters, which become `\uXXXX`, or `\UXXXXXXXX` above U+FFFF. Applies to the fallback, the Task 1 local `Unexpected token` diagnostic, quoted variable and property names, and the standalone-assignment hint. |
 | Expected tokens in a fallback hint | End of input, or one or two literal tokens | ANTLR returns the same set of more than 60 names where an operand is required and after a complete loop expression where `RETURN` is missing, so broad sets name nothing actionable. Symbolic token names stay internal. |
@@ -717,7 +717,7 @@ Each malformed program below has one defect at the end of an expression that gro
 | Unexpected token after entries | 1.67 → 1.45 ms (~) | 7.41 → 5.23 ms | 49.2 → 19.3 ms | 331 → 72.7 ms | 1.96 s → 264 ms |
 | Operand missing at the end of a `+` chain | 3.73 → 3.67 ms (~) | 14.5 ms (~) | 57.9 → 59.5 ms (~) | 250 → 254 ms (~) | → 1.02 s |
 
-Before the change, each fourfold increase in size multiplied bytes by 9–15 for the first five constructs. After it, bytes and time grow about fourfold, so cost is linear in the input. The 256 KiB column ran outside `BenchmarkParserDiagnosticInputSize`, three iterations after and one before, and only for two constructs before, because each baseline iteration allocated about 20 GB. The message for the unexpected token fell from 1,078, 4,147, 16,434, 65,584 and 262,195 bytes to 20 bytes at every size. The other messages were already constant (22–41 bytes) after Task 1. The operand chain never reached report construction. Its cost is ANTLR prediction over the chain and did not change. Each valid counterpart showed no significant timing difference and at most 0.03% more bytes. Long argument lists and `+` chains are capped at 1 KiB because the compiler's register-coalescing and concatenation passes are superlinear on valid input (see limitations).
+Before the change, each fourfold increase in size multiplied bytes by 9–15 for the first five constructs. After it, bytes and time grow about fourfold, so for these constructs cost grows linearly with the input. The 256 KiB column ran outside `BenchmarkParserDiagnosticInputSize`, three iterations after and one before, and only for two constructs before, because each baseline iteration allocated about 20 GB. The message for the unexpected token fell from 1,078, 4,147, 16,434, 65,584 and 262,195 bytes to 20 bytes at every size. The other messages were already constant (22–41 bytes) after Task 1. The operand chain never reached report construction. Its cost is ANTLR prediction over the chain and did not change. Each valid counterpart showed no significant timing difference and at most 0.03% more bytes. Long argument lists and `+` chains are capped at 1 KiB because the compiler's register-coalescing and concatenation passes are superlinear on valid input (see limitations).
 
 | Workload | Time | Bytes | Allocations | Published message |
 | --- | ---: | ---: | ---: | ---: |
@@ -786,10 +786,10 @@ The new tests are in the [strategy](../../../pkg/parser/diagnostics/error_strate
 
 - **Inline reports quote one token in full.** ANTLR's static `ReportUnwantedToken`, `ReportMissingToken` and `ReportInputMisMatch` read and escape the whole offending token once, which is linear in its length. The listener bounds the report on receipt. Bounding the copy itself would require a copied strategy.
 - **Full-source helpers still dominate some malformed inputs.** `lexDefaultTokens` and the WAITFOR source checks re-lex the whole source per candidate. They account for most remaining cost in the large-token, repeated and editing workloads. The original review identified them; they remain separate work.
-- **Ambiguity reports.** `DiagnosticErrorListener.ReportAmbiguity` still requests interval text. No suite, corpus input or benchmark reaches it, because the listener filters the known ambiguous decisions first. If one were reached, its report would now appear as an unexpected token without an expected-token hint.
+- **Ambiguity reports.** At this commit, `DiagnosticErrorListener.ReportAmbiguity` still requested interval text for an ambiguity that passed the listener's filters. The Task 2.1 follow-up removes that request.
 - **Superlinear valid compilation (found while sizing benchmarks).** A valid `SUM(1, …)` with 16 KiB of arguments takes about 7 s to compile and 64 KiB about 190 s. About 70% of CPU is `RegisterCoalescingPass.buildInterferenceGraph`. A valid `1 + 1 + …` chain takes about 1.7 s at 16 KiB and 32 s at 64 KiB, mostly in `inferConcatAtomType`. This compiler optimization behavior is outside parser diagnostics.
 - **Fallback specificity follows recovery.** A fallback names the token where ANTLR's recovery stopped, which can follow the actual mistake: `return fo product …` reports `product`, and `return f(1 2)` reports `(` with the complete-query hint because `return f` is complete. Whitespace-only input remains generic.
-- **Other quoted names.** Semantic diagnostics such as unknown or duplicate variables still quote whole identifiers. The cost is linear and occurs once per diagnostic, and the compiler owns those messages.
+- **Other quoted names.** At this commit, semantic diagnostics such as unknown or duplicate variables still quoted whole identifiers. The Task 2.1 follow-up bounds the messages that `pkg/parser/diagnostics` formats.
 - **Lexer output (Task 3).** Lexer errors still go to standard error; for example, a dangling template escape prints `token recognition error` lines.
 
 ### Self-review
@@ -803,3 +803,135 @@ The review checked ANTLR's dispatch and recovery paths, every Ferret caller of t
 - The editing benchmark was renamed `BenchmarkParserDiagnosticSnapshots` to keep it distinct from `BenchmarkParserDiagnosticEdits`.
 
 Earlier passes removed an expression-start hint because ANTLR returns the same broad set after a complete loop expression where `RETURN` is missing, added a guard for a parser that has not entered a rule, and reduced the sizes of the large-input tests for race runs.
+
+## Task 2.1 follow-up
+
+The review of `932cf72e` found four gaps:
+- specialized and semantic messages still quoted whole tokens;
+- ANTLR's ambiguity report still built interval text;
+- a matcher read the elided excerpt as if it were the source;
+- the test helper bounded only `Unexpected…` and `Expected…` messages.
+
+This follow-up closes them within the Task 2 architecture. The Task 2 sections above describe `932cf72e`, except for corrected statements about head checks, ambiguity reports and quoted names.
+
+### Source text in published diagnostics
+
+Every message, hint, note and span label that `pkg/parser/diagnostics` formats was audited. These sites quoted unbounded text:
+
+| Site | Quoted text at `932cf72e` | Now |
+| --- | --- | --- |
+| `match_error_array_ops.go`, both query-string paths | Query dialect identifier | Bounded display. Reached by `doc[~ css()]` and `doc[~ css "x" y]`. |
+| `match_error_literals.go`, property hint | Property name | Bounded display. Reached by `RETURN ({ a: })`. |
+| `match_error_common.go`, range hint | Range start operand | Fixed example `e.g. 1..10.` The tested paths had printed `e.g. ..10.` |
+| `match_error_literals.go`, computed-property hint | Receiver text, twice | Removed as unreachable |
+| `match_error_waitfor.go`, token-path group mode | Up to two arbitrary tokens | Removed as unreachable. The source scan validates the mode and classifies every empty group. |
+| `handler.go`, name and regex messages | Whole binding names and regular expressions | Bounded display through `textDisplay` |
+| `handler.go`, `InvalidToken` and `MissingReturnValue` | ANTLR's token debug string; rule context text | Bounded display of the token |
+
+`textDisplay` applies the escaping and 32-rune limit of `tokenDisplay` to text that a diagnostic receives as a string. These values were already bounded:
+- operators and clause keywords, which the vocabulary limits;
+- quote characters and closing delimiters;
+- expected-token summaries;
+- the Task 2 sites;
+- the only note, which is constant.
+
+Text used only for classification is never displayed and keeps its full content: `is()`, `tokenText` and the WAITFOR source scan.
+
+Instrumented builds checked reachability across:
+- every suite;
+- about 8,000 prefixes and deletions of the corpus and Task 1 sources;
+- a 120-second fuzz run of 897,793 executions that panicked if either removed branch was reached.
+
+Neither removed branch was reached:
+- **Computed-property branch.** It needs an extraneous or mismatched `]` after a consumed `[`. A `[` is followed by a predicted expression, so the parser reports a failed prediction instead, and the "Unclosed computed property expression" branch classifies it.
+- **WAITFOR token path.** It needs a consumed `{`, but prediction rewinds before the brace.
+
+Compiler-internal messages still quote whole names once per diagnostic, in `udf_collect.go`, `binding_compiler.go`, `expr_call_compiler.go` and `name_collision_validator.go`. They are outside this subsystem.
+
+### Ambiguity reports
+
+ANTLR's `DiagnosticErrorListener.ReportAmbiguity` passes the interval from the decision's start token to the detection point to `GetTextFromInterval`, then notifies the listeners. Ferret never read that text: the report has no exception, matches no report family, and reaches the fallback.
+
+The listener now formats the report itself as `reportAmbiguity in <rule>: ambigAlts=<alternatives>`, with no excerpt. It keeps the rule-stack filters and the coalescing filter for inexact ambiguities. The embedded `DiagnosticErrorListener` remains part of the exported type.
+
+The parser, compiler, formatter, integration and spec suites sent 6,027 ambiguity callbacks to the listener. All were inexact, none spanned more than 57 tokens, and the filters dropped every one. No FQL program found here passes the filters, so `TestReportAmbiguityDoesNotRequestInterval` calls the listener directly over a 24 KiB input behind probe streams:
+- the report requests no interval text and reads no more than a token display;
+- an expression-atom context and an inexact coalescing ambiguity stay filtered, while an exact one is reported;
+- ANTLR's own listener on the same input does request the text.
+
+The other runtime readers of token intervals are:
+- `ReportAttemptingFullContext` and `ReportContextSensitivity`, which the listener already implements as no-ops;
+- `ParserATNSimulator` debug output, which is disabled;
+- the lexer's token-recognition error text, which belongs to Task 3.
+
+### Recognition text and excerpt limits
+
+| Consumers | Examples | Effect of excerpt limits |
+| --- | --- | --- |
+| Report family | `isNoAlternative`, `isMissing`, `isMismatched`, `isExtraneous`, `isMissingToken` | Read only the prefix |
+| Grammar text | Predicate names, `stringliteral`, `']'` in a mismatch, the `'=>'`/`'{'` expected set | Always within the kept 2,048-byte edge |
+| Quoted source | The last word of a failed-prediction excerpt as quote evidence; `COLLECT =`; a trailing LIMIT comma; whole-excerpt `INTO` and `[` | Quote evidence affected; the others read the excerpt's end or its whole short text |
+
+A metamorphic comparison took every corpus, edit and Task 1 source with a syntax diagnostic. It produced 15,844 variants by:
+- lengthening string literals with ASCII and multibyte text;
+- adding report-like text to strings;
+- lengthening identifiers;
+- widening whitespace;
+- inserting comments before delimiters.
+
+Padding ran from 1 to 200 runes, around the 32- and 64-rune limits. The comparison checked wording (with quoted tokens and padding removed), labels, and spans mapped into each variant. It ran on `52041372` (no limits), on `932cf72e` and on the follow-up:
+
+- **The only defect introduced by the limits** came from the Playground edit that drops the comma before `'$'`. Once that string grew by 63 runes or more, the excerpt's last word became a fragment such as `` css`…xxxx' ``. The quote heuristic read it as an unopened string and reported "Unclosed string literal".
+  - **Fix:** the literal matcher now receives the parser and skips its quote heuristics when the failed prediction ends with a complete string literal. A closed string cannot lack a quote. The excerpt limits did not change.
+- **After the fix,** the only differences that `52041372` lacks are 14 variants whose lengthened offending token is now quoted with a bounded display. The fix also removes eight older mismatches, in which spaces inside a string changed the excerpt's last word.
+- **One remaining difference predates Task 2:** in one edit, whitespace inside a string before a lone quote changes the quote heuristic's result.
+
+`TestParserDiagnosticsAcrossExcerptLimits` applies the same transformations to 15 representative programs at the same limits. The programs exercise the reproduced defect, both quote heuristics, the LIMIT, FUNC and COLLECT clauses, object, array and argument failures, independent errors and report-like string content. The test fails without the fix.
+
+### Published text checks
+
+`checkPublishedSyntaxDiagnostic` runs on every corpus, edit, regression and fuzz input. It now:
+- bounds the message, hint, note and every span label of each syntax diagnostic. The bound is a token display (32 runes of at most ten bytes, plus an elision) plus 256 bytes of wording.
+- rejects the listener's seed message and hint, and any field that begins with an ANTLR report form: no viable alternative, extraneous, mismatched, `missing … at`, failed predicate, `reportAmbiguity` or token recognition error.
+- accepts Ferret messages that quote report-like source text.
+
+`TestPublishedSyntaxDiagnosticCheck` covers both sides with constructed diagnostics and a compiled query that contains report text. `TestParserDiagnosticsQuoteLargeTokensBriefly` now covers 64 KiB values in each of these positions:
+- query dialects and property names;
+- range operands;
+- undefined, redefined and forward-referenced variables;
+- duplicate destructuring and MATCH bindings;
+- a regular expression with a tab and an accented character;
+- string offenders with multibyte and supplementary characters.
+
+### Bounded construction and the remaining exception
+
+- **Excerpt construction is bounded.** Failed-prediction and ambiguity reports read no more of the source than the excerpt limits.
+- **Published text is bounded.** Every message, hint, note and label that `pkg/parser/diagnostics` formats quotes at most one bounded token display.
+- **ANTLR's inline reports are the exception.** `ReportUnwantedToken`, `ReportMissingToken` and `ReportInputMisMatch` copy and escape the whole offending token once before the listener runs. That cost grows with one token's length, not with an interval. The listener trims the report on receipt and does not copy the token again.
+
+This does not make diagnostic allocations constant. Lexing, prediction, Task 1 validation and the full-source helpers still grow with the input. Some malformed inputs, such as a long `+` chain, cost what ANTLR prediction costs.
+
+### Behavioral comparison with `932cf72e`
+
+The audit compiled 1,616 inputs with Compile and Analyze on both builds:
+- the 115 named cases;
+- 706 edits not otherwise used by a test;
+- both Playground sources;
+- 793 inputs used by the compiler diagnostic tests, which include the Task 1, Task 2 and metamorphic cases.
+
+Compile and Analyze agreed on every input. 1,561 inputs were unchanged and 55 changed, with no change to diagnostic counts, kinds, order or spans:
+
+| Change | Inputs |
+| --- | ---: |
+| Range hint now shows the fixed example | 24 |
+| Long name, dialect or regular expression now shown as a bounded display | 19 |
+| Lengthened Playground string no longer misread as an unopened string | 12 |
+
+### Remaining findings
+
+- **Compile and Analyze disagree on `FUNC f() {A0000000}`.** Compile accepts it, while Analyze reports an undefined variable. The same happens on `52041372`. Fuzzing found it; the input is not committed, because it would fail the existing fuzz target.
+- **`expectsKeyword(msg, "in")` always matches**, because every report contains "input".
+- **Grammar-text substring checks can match quoted source text.** For example, `has(msg, "stringliteral")` matches a token with that text.
+- **Whitespace inside a string before a lone quote changes the quote heuristic**, because it splits the excerpt's last word.
+- **Some messages outside this subsystem still quote whole names:** the compiler-internal name messages listed above.
+- **Unchanged from Task 2:** the full-source helpers, superlinear valid compilation and Task 3 lexer output.

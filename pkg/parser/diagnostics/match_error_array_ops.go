@@ -91,7 +91,7 @@ func matchQueryOperatorErrors(src source.Source, err *diagnostics.Diagnostic, of
 
 	if prev := offending.Prev(); prev != nil && is(prev, operator) {
 		if isIdentifier(offending) {
-			queryType := offending.GetText()
+			queryType := tokenDisplay(offending.Token())
 			span := insertionSpanAfterToken(offending.Token(), src)
 
 			err.Message = fmt.Sprintf("Expected query string after '%s'", queryType)
@@ -115,7 +115,7 @@ func matchQueryOperatorErrors(src source.Source, err *diagnostics.Diagnostic, of
 	}
 
 	if prev := offending.Prev(); prev != nil && isIdentifier(prev) && hasPrevToken(prev, operator, 4) {
-		queryType := prev.GetText()
+		queryType := tokenDisplay(prev.Token())
 		span := insertionSpanAfterToken(prev.Token(), src)
 
 		err.Message = fmt.Sprintf("Expected query string after '%s'", queryType)

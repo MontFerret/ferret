@@ -148,6 +148,10 @@ func TestTokenDisplay(t *testing.T) {
 		if chars.longest > tokenDisplayRunes {
 			t.Fatalf("%.40q: read %d runes", tc.input, chars.longest)
 		}
+
+		if got := textDisplay(stream.Get(0).GetText()); got != tc.want {
+			t.Fatalf("%.40q: text display %q, want %q", tc.input, got, tc.want)
+		}
 	}
 
 	stream, _ := lexedTokens("")
@@ -155,5 +159,20 @@ func TestTokenDisplay(t *testing.T) {
 	missing.SetText("<missing ')'>")
 	if got := tokenDisplay(stream.Get(0)) + tokenDisplay(nil) + tokenDisplay(missing); got != "<missing ')'>" {
 		t.Fatalf("EOF, nil and synthetic tokens: %q", got)
+	}
+}
+
+// The longest display escapes every rune in ten bytes, the size of the largest
+// code point escape.
+func TestDisplayWorstCase(t *testing.T) {
+	text := strings.Repeat(string(rune(0x10fffd)), 2*tokenDisplayRunes)
+	want := tokenDisplayRunes*len(`\U0010FFFD`) + len(elision)
+	if got := textDisplay(text); len(got) != want || !strings.HasSuffix(got, elision) {
+		t.Fatalf("display of %d bytes, want %d: %q", len(got), want, got)
+	}
+
+	stream, _ := lexedTokens(`"` + text + `"`)
+	if got := tokenDisplay(stream.Get(0)); len(got) != want-len(`\U0010FFFD`)+1 {
+		t.Fatalf("token display of %d bytes: %q", len(got), got)
 	}
 }

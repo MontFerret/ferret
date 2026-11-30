@@ -102,7 +102,7 @@ func (h *ErrorHandler) HasErrorOnLine(line int) bool {
 func (h *ErrorHandler) VariableNotUnique(ctx antlr.ParserRuleContext, name string) {
 	// TODO: Add information where the variable was defined
 	h.Add(&diagnostics.Diagnostic{
-		Message: fmt.Sprintf("Variable '%s' is already defined", name),
+		Message: fmt.Sprintf("Variable '%s' is already defined", textDisplay(name)),
 		Source:  h.src,
 		Spans:   []diagnostics.ErrorSpan{diagnostics.NewMainErrorSpan(SpanFromRuleContext(ctx), "")},
 		Kind:    NameError,
@@ -111,7 +111,7 @@ func (h *ErrorHandler) VariableNotUnique(ctx antlr.ParserRuleContext, name strin
 
 func (h *ErrorHandler) VariableNotFound(token antlr.Token, name string) {
 	h.Add(&diagnostics.Diagnostic{
-		Message: fmt.Sprintf("Variable '%s' is not defined", name),
+		Message: fmt.Sprintf("Variable '%s' is not defined", textDisplay(name)),
 		Source:  h.src,
 		Spans:   []diagnostics.ErrorSpan{diagnostics.NewMainErrorSpan(SpanFromToken(token), "undefined variable")},
 		Kind:    NameError,
@@ -131,7 +131,7 @@ func (h *ErrorHandler) VariableUsedBeforeDeclaration(token antlr.Token, name str
 	}
 
 	h.Add(&diagnostics.Diagnostic{
-		Message: fmt.Sprintf("Variable '%s' is used before declaration", name),
+		Message: fmt.Sprintf("Variable '%s' is used before declaration", textDisplay(name)),
 		Source:  h.src,
 		Spans:   spans,
 		Kind:    NameError,
@@ -141,7 +141,7 @@ func (h *ErrorHandler) VariableUsedBeforeDeclaration(token antlr.Token, name str
 
 func (h *ErrorHandler) DuplicateMatchBinding(ctx antlr.ParserRuleContext, name string) {
 	h.Add(&diagnostics.Diagnostic{
-		Message: fmt.Sprintf("duplicate binding '%s' in MATCH pattern", name),
+		Message: fmt.Sprintf("duplicate binding '%s' in MATCH pattern", textDisplay(name)),
 		Source:  h.src,
 		Spans:   []diagnostics.ErrorSpan{diagnostics.NewMainErrorSpan(SpanFromRuleContext(ctx), "")},
 		Kind:    NameError,
@@ -162,7 +162,7 @@ func (h *ErrorHandler) DuplicateDestructuringBinding(
 	}
 
 	h.Add(&diagnostics.Diagnostic{
-		Message: fmt.Sprintf("duplicate binding \"%s\" in destructuring pattern", name),
+		Message: fmt.Sprintf("duplicate binding \"%s\" in destructuring pattern", textDisplay(name)),
 		Source:  h.src,
 		Spans:   spans,
 		Kind:    NameError,
@@ -171,7 +171,7 @@ func (h *ErrorHandler) DuplicateDestructuringBinding(
 
 func (h *ErrorHandler) MissingReturnValue(ctx antlr.ParserRuleContext) {
 	h.Add(&diagnostics.Diagnostic{
-		Message: fmt.Sprintf("Expected expression after '%s'", ctx.GetText()),
+		Message: fmt.Sprintf("Expected expression after '%s'", tokenDisplay(ctx.GetStart())),
 		Hint:    "Did you forget to provide a value to return?",
 		Source:  h.src,
 		Spans: []diagnostics.ErrorSpan{
@@ -182,7 +182,7 @@ func (h *ErrorHandler) MissingReturnValue(ctx antlr.ParserRuleContext) {
 
 func (h *ErrorHandler) InvalidRegexExpression(ctx antlr.ParserRuleContext, expression string) {
 	h.Add(&diagnostics.Diagnostic{
-		Message: fmt.Sprintf("Invalid regular expression: %s", expression),
+		Message: fmt.Sprintf("Invalid regular expression: %s", textDisplay(expression)),
 		Hint:    "Check the syntax of the regular expression.",
 		Source:  h.src,
 		Spans: []diagnostics.ErrorSpan{
@@ -193,7 +193,7 @@ func (h *ErrorHandler) InvalidRegexExpression(ctx antlr.ParserRuleContext, expre
 
 func (h *ErrorHandler) InvalidToken(token antlr.Token) {
 	h.Add(&diagnostics.Diagnostic{
-		Message: fmt.Sprintf("Invalid token: %s", token),
+		Message: fmt.Sprintf("Invalid token: %s", tokenDisplay(token)),
 		Hint:    "Check the syntax of the literal.",
 		Source:  h.src,
 		Spans: []diagnostics.ErrorSpan{

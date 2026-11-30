@@ -14,6 +14,8 @@ import (
 type (
 	ErrorListener struct {
 		previous recoveryEvent
+		// The embedded listener remains part of the exported type. ErrorListener
+		// implements every listener method itself.
 		*antlr.DiagnosticErrorListener
 		handler  *ErrorHandler
 		history  *TokenHistory
@@ -47,11 +49,12 @@ func (d *ErrorListener) ReportContextSensitivity(recognizer antlr.Parser, dfa *a
 }
 
 func (d *ErrorListener) ReportAmbiguity(recognizer antlr.Parser, dfa *antlr.DFA, startIndex, stopIndex int, exact bool, ambigAlts *antlr.BitSet, configs *antlr.ATNConfigSet) {
-	if recognizer == nil || dfa == nil || d.DiagnosticErrorListener == nil {
+	if recognizer == nil || dfa == nil {
 		return
 	}
 
-	if ctx := recognizer.GetParserRuleContext(); ctx != nil {
+	ctx := recognizer.GetParserRuleContext()
+	if ctx != nil {
 		for _, rule := range recognizer.GetRuleInvocationStack(ctx) {
 			switch rule {
 			case "expressionAtom", "functionStatement", "assignmentTarget", "limitClauseValue",
@@ -65,7 +68,24 @@ func (d *ErrorListener) ReportAmbiguity(recognizer antlr.Parser, dfa *antlr.DFA,
 		}
 	}
 
-	d.DiagnosticErrorListener.ReportAmbiguity(recognizer, dfa, startIndex, stopIndex, exact, ambigAlts, configs)
+	// ANTLR's DiagnosticErrorListener would quote the text of every token in the
+	// ambiguous interval. Nothing reads that text, so the report names only the
+	// rule and the alternatives.
+	rule := "unknown rule"
+	if names := recognizer.GetRuleNames(); ctx != nil && ctx.GetRuleIndex() >= 0 && ctx.GetRuleIndex() < len(names) {
+		rule = names[ctx.GetRuleIndex()]
+	}
+
+	if ambigAlts == nil && configs != nil {
+		ambigAlts = configs.Alts()
+	}
+
+	alts := "{}"
+	if ambigAlts != nil {
+		alts = ambigAlts.String()
+	}
+
+	recognizer.NotifyErrorListeners("reportAmbiguity in "+rule+": ambigAlts="+alts, nil, nil)
 }
 
 // isCoalesceAmbiguity identifies the non-exact SLL conflict produced by the

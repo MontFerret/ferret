@@ -7,6 +7,7 @@ import (
 	"github.com/antlr4-go/antlr/v4"
 
 	"github.com/MontFerret/ferret/v2/pkg/parser/fql"
+	"github.com/MontFerret/ferret/v2/pkg/source"
 )
 
 type (
@@ -89,5 +90,61 @@ func TestErrorStrategyNeverRequestsPredictionInterval(t *testing.T) {
 	stream, _, recorder = reportFailedPrediction(antlr.NewDefaultErrorStrategy(), input)
 	if stream.requests == 0 || len(recorder.reports) != 1 || len(recorder.reports[0]) < len(entries) {
 		t.Fatalf("default strategy no longer quotes the prediction interval: %d requests", stream.requests)
+	}
+}
+
+func ambiguityListener(input string) (*fql.FqlParser, *intervalProbe, *readProbe, *ErrorHandler, *ErrorListener) {
+	tokens, chars := lexedTokens(input)
+	stream := &intervalProbe{TokenStream: tokens}
+	p := fql.NewFqlParser(stream)
+	src := source.NewAnonymous(input)
+	handler := NewErrorHandler(src, 10)
+	listener := NewErrorListener(src, handler, nil).(*ErrorListener)
+	p.RemoveErrorListeners()
+	p.AddErrorListener(listener)
+
+	return p, stream, chars, handler, listener
+}
+
+// ANTLR's DiagnosticErrorListener quotes every token in an ambiguous interval.
+// The listener reports an ambiguity that passes its filters without requesting
+// that text, and keeps the filters themselves.
+func TestReportAmbiguityDoesNotRequestInterval(t *testing.T) {
+	input := "RETURN " + strings.Repeat("a ?? ", 1<<12) + "b"
+	for _, tc := range []struct {
+		name    string
+		context func(antlr.Parser) antlr.ParserRuleContext
+		exact   bool
+		reports int
+	}{
+		{"outside a rule", func(antlr.Parser) antlr.ParserRuleContext { return nil }, true, 1},
+		{"expression atom", func(p antlr.Parser) antlr.ParserRuleContext { return fql.NewExpressionAtomContext(p, nil, -1) }, true, 0},
+		{"inexact coalescing", func(p antlr.Parser) antlr.ParserRuleContext { return fql.NewExpressionContext(p, nil, -1) }, false, 0},
+		{"exact coalescing", func(p antlr.Parser) antlr.ParserRuleContext { return fql.NewExpressionContext(p, nil, -1) }, true, 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			p, stream, chars, handler, listener := ambiguityListener(input)
+			if ctx := tc.context(p); ctx != nil {
+				p.SetParserRuleContext(ctx)
+			}
+
+			dfa := antlr.NewDFA(p.GetATN().DecisionToState[0], 0)
+			listener.ReportAmbiguity(p, dfa, 0, stream.Size()-1, tc.exact, antlr.NewBitSet(), nil)
+			if stream.requests != 0 || chars.longest > tokenDisplayRunes || handler.Errors().Size() != tc.reports {
+				t.Fatalf("interval requests %d, longest read %d, diagnostics %d", stream.requests, chars.longest, handler.Errors().Size())
+			}
+
+			if tc.reports > 0 {
+				if d := handler.Errors().First(); strings.Contains(d.Message, "reportAmbiguity") || len(d.Message) > 2*predictionExcerptTail {
+					t.Fatalf("published %q", d.Message)
+				}
+			}
+		})
+	}
+
+	p, stream, _, _, _ := ambiguityListener(input)
+	antlr.NewDiagnosticErrorListener(false).ReportAmbiguity(p, antlr.NewDFA(p.GetATN().DecisionToState[0], 0), 0, stream.Size()-1, true, antlr.NewBitSet(), nil)
+	if stream.requests == 0 {
+		t.Fatal("ANTLR's ambiguity report no longer requests the interval text")
 	}
 }
