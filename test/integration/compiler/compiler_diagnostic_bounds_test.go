@@ -201,23 +201,23 @@ func TestPublishedSyntaxDiagnosticCheck(t *testing.T) {
 	}
 
 	for _, tc := range []struct {
-		name     string
 		d        *diagnostics.Diagnostic
+		name     string
 		accepted bool
 	}{
-		{"seed message", syntax(seedMessagePrefix+"no viable alternative at input 'x'", unexpectedTokenHint, "", ""), false},
-		{"seed hint", syntax("Unexpected token 'x'", seedHint, "", ""), false},
-		{"mismatch report", syntax("mismatched input 'x' expecting 'y'", unexpectedTokenHint, "", ""), false},
-		{"missing report", syntax("Unexpected token 'x'", "missing ')' at 'x'", "", ""), false},
-		{"predicate report", syntax("rule forExpressionBody failed predicate: {p.x()}?", "", "", ""), false},
-		{"ambiguity report", syntax("reportAmbiguity in expression: ambigAlts={1, 2}", "", "", ""), false},
-		{"long message", syntax(long, "", "", ""), false},
-		{"long hint", syntax("Unexpected token 'x'", long, "", ""), false},
-		{"long note", syntax("Unexpected token 'x'", "", long, ""), false},
-		{"long label", syntax("Unexpected token 'x'", "", "", long), false},
-		{"quoted report text", syntax(`Unexpected token '"no viable alternative at input…'`, unexpectedTokenHint, "", "unexpected token"), true},
-		{"specialized", syntax("Unclosed object literal", "Add a closing '}' to complete the object.", "", "missing '}'"), true},
-		{"other kind", &diagnostics.Diagnostic{Kind: parserd.NameError, Message: long}, true},
+		{syntax(seedMessagePrefix+"no viable alternative at input 'x'", unexpectedTokenHint, "", ""), "seed message", false},
+		{syntax("Unexpected token 'x'", seedHint, "", ""), "seed hint", false},
+		{syntax("mismatched input 'x' expecting 'y'", unexpectedTokenHint, "", ""), "mismatch report", false},
+		{syntax("Unexpected token 'x'", "missing ')' at 'x'", "", ""), "missing report", false},
+		{syntax("rule forExpressionBody failed predicate: {p.x()}?", "", "", ""), "predicate report", false},
+		{syntax("reportAmbiguity in expression: ambigAlts={1, 2}", "", "", ""), "ambiguity report", false},
+		{syntax(long, "", "", ""), "long message", false},
+		{syntax("Unexpected token 'x'", long, "", ""), "long hint", false},
+		{syntax("Unexpected token 'x'", "", long, ""), "long note", false},
+		{syntax("Unexpected token 'x'", "", "", long), "long label", false},
+		{syntax(`Unexpected token '"no viable alternative at input…'`, unexpectedTokenHint, "", "unexpected token"), "quoted report text", true},
+		{syntax("Unclosed object literal", "Add a closing '}' to complete the object.", "", "missing '}'"), "specialized", true},
+		{&diagnostics.Diagnostic{Kind: parserd.NameError, Message: long}, "other kind", true},
 	} {
 		if err := checkPublishedSyntaxDiagnostic(tc.d); (err == nil) != tc.accepted {
 			t.Errorf("%s: accepted %v, error %v", tc.name, err == nil, err)

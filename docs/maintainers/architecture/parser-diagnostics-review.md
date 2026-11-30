@@ -927,6 +927,67 @@ Compile and Analyze agreed on every input. 1,561 inputs were unchanged and 55 ch
 | Long name, dialect or regular expression now shown as a bounded display | 19 |
 | Lengthened Playground string no longer misread as an unopened string | 12 |
 
+### Performance
+
+The comparison used the same method as Task 2:
+- six alternating rounds of a `932cf72e` binary and a follow-up binary, both compiled with the same benchmark file;
+- `-test.cpu=1 -test.benchmem`, 200 ms per benchmark, and three iterations at 64 KiB;
+- benchstat medians.
+
+A focused test run overlapped round 5, which can only add timing noise. Allocation results are unaffected.
+
+| Workload | `932cf72e` | Follow-up | Published message |
+| --- | ---: | ---: | ---: |
+| Open object, 1,024 properties | 4.79 ms, 3,123,112 B | 4.80 ms (~), 3,123,118 B | 23 B, unchanged |
+| Open object, 64 KiB | 30.1 ms, 21.8 MB | 30.5 ms (~), 21.8 MB | 23 B, unchanged |
+| Open array, 64 KiB | 56.2 ms, 45.6 MB | 55.6 ms (~), 45.6 MB | 22 B, unchanged |
+| 64 KiB query dialect identifier | 3.44 ms, 507 KB | 3.07 ms, 286 KB | 65,566 → 65 B |
+| 64 KiB undefined variable | 3.41 ms, 499 KB | 3.33 ms (~), 352 KB | 65,562 → 61 B |
+| 64 KiB extraneous string | 8.75 ms, 1.91 MB | 8.77 ms (~), 1.91 MB | 54 B, unchanged |
+| Ten Playground editing snapshots | 57.0 ms, 55.2 MB | 57.0 ms (~), 55.2 MB | not measured |
+
+In the other diagnostic benchmarks, including the repeated errors, nested edits and the 4,096-entry array, every significant allocation change was 0.3% or less. None showed a significant slowdown.
+
+Of the 118 valid compiler benchmarks in `test/benchmarks`, 13 differed significantly in time, all 0.7–2.6% faster, which is within run-to-run noise. Allocation counts did not change. The Task 2 improvements over `52041372` are intact. No ambiguity benchmark was added, because no FQL program reaches an unfiltered ambiguity.
+
+### Validation
+
+The following checks passed on the follow-up with Go 1.27.4:
+- **`make test`**, which runs the race, integration and security targets.
+- **The changed packages under the race detector**, rerun after formatting reordered three test tables.
+- **Formatting and lint**, run on a clean copy of the tracked sources. `make fmt` reordered fields in three test tables; the committed tables use that order.
+- **Fuzzing:** a 60-second run with two workers completed 193,189 executions.
+- **Linux/386:** validation compiled the packages and test binaries.
+
+Hosted CI runs on the pull request.
+
+```sh
+go test -count=1 ./pkg/parser/... ./test/integration/compiler
+GOTOOLCHAIN=go1.26.9 go test -count=1 ./pkg/parser/... ./pkg/compiler ./pkg/formatter ./test/integration/compiler
+go test ./test/integration/compiler -run '^$' -fuzz '^FuzzParserDiagnosticEdits$' -fuzztime=60s -parallel=2
+CGO_ENABLED=1 go test -race -count=1 ./pkg/parser/diagnostics ./test/integration/compiler
+make test
+make fmt
+make lint
+make compile-32bit
+```
+
+### Self-review
+
+The self-review covered:
+- every source-derived string in messages, hints, notes and labels;
+- every consumer of recognition text;
+- ANTLR's remaining interval readers;
+- the filters and exactness handling of ambiguity reports;
+- the reachability of the removed branches;
+- the assertions of the new tests.
+
+It corrected these problems:
+- **The trailing-whitespace walk in `endsWithStringLiteral` had no effective cap.** Its bound was recomputed from the token it was reassigning, so it never stopped a long run of whitespace. The walk now stops after the tail limit.
+- **A metamorphic harness defect.** The first version lexed without case folding and renamed keywords as identifiers. It also placed inserted comments inside the following token's span. Both produced false mismatches, which the corrected harness removed.
+
+The excerpt limits, the strategy, the public API and the grammar are unchanged.
+
 ### Remaining findings
 
 - **Compile and Analyze disagree on `FUNC f() {A0000000}`.** Compile accepts it, while Analyze reports an undefined variable. The same happens on `52041372`. Fuzzing found it; the input is not committed, because it would fail the existing fuzz target.

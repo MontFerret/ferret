@@ -25,9 +25,9 @@ type (
 	// excerptVariant is a transformed program and the mapping of byte offsets
 	// from the original program into it.
 	excerptVariant struct {
-		text   string
 		starts map[int]int
 		ends   map[int]int
+		text   string
 	}
 )
 
@@ -171,10 +171,10 @@ func TestParserDiagnosticsAcrossExcerptLimits(t *testing.T) {
 	c := mustNewCompiler(t)
 	pad := strings.Repeat
 	transforms := []struct {
-		name string
 		edit func(n int) func(excerptPiece) (string, string)
+		name string
 	}{
-		{"string", func(n int) func(excerptPiece) (string, string) {
+		{name: "string", edit: func(n int) func(excerptPiece) (string, string) {
 			return func(p excerptPiece) (string, string) {
 				if p.kind == fql.FqlLexerStringLiteral {
 					return "", p.text[:len(p.text)-1] + pad("¤", n) + p.text[len(p.text)-1:]
@@ -182,7 +182,7 @@ func TestParserDiagnosticsAcrossExcerptLimits(t *testing.T) {
 				return "", p.text
 			}
 		}},
-		{"unicode", func(n int) func(excerptPiece) (string, string) {
+		{name: "unicode", edit: func(n int) func(excerptPiece) (string, string) {
 			return func(p excerptPiece) (string, string) {
 				if p.kind == fql.FqlLexerStringLiteral {
 					return "", p.text[:len(p.text)-1] + pad("é😀", (n+1)/2) + p.text[len(p.text)-1:]
@@ -190,7 +190,7 @@ func TestParserDiagnosticsAcrossExcerptLimits(t *testing.T) {
 				return "", p.text
 			}
 		}},
-		{"report text", func(n int) func(excerptPiece) (string, string) {
+		{name: "report text", edit: func(n int) func(excerptPiece) (string, string) {
 			return func(p excerptPiece) (string, string) {
 				if p.kind == fql.FqlLexerStringLiteral && p.text[0] == '"' {
 					return "", p.text[:len(p.text)-1] + "no_viable_alternative_at_input_'x'_mismatched_input…" + pad("¤", n) + p.text[len(p.text)-1:]
@@ -198,7 +198,7 @@ func TestParserDiagnosticsAcrossExcerptLimits(t *testing.T) {
 				return "", p.text
 			}
 		}},
-		{"identifier", func(n int) func(excerptPiece) (string, string) {
+		{name: "identifier", edit: func(n int) func(excerptPiece) (string, string) {
 			return func(p excerptPiece) (string, string) {
 				if p.kind == fql.FqlLexerIdentifier && !p.softIdentifier {
 					return "", p.text + pad("_", n)
@@ -206,7 +206,7 @@ func TestParserDiagnosticsAcrossExcerptLimits(t *testing.T) {
 				return "", p.text
 			}
 		}},
-		{"whitespace", func(n int) func(excerptPiece) (string, string) {
+		{name: "whitespace", edit: func(n int) func(excerptPiece) (string, string) {
 			return func(p excerptPiece) (string, string) {
 				if p.kind == fql.FqlLexerWhiteSpaces {
 					return "", p.text + pad(" ", n)
@@ -214,7 +214,7 @@ func TestParserDiagnosticsAcrossExcerptLimits(t *testing.T) {
 				return "", p.text
 			}
 		}},
-		{"comment", func(n int) func(excerptPiece) (string, string) {
+		{name: "comment", edit: func(n int) func(excerptPiece) (string, string) {
 			return func(p excerptPiece) (string, string) {
 				switch p.kind {
 				case fql.FqlLexerComma, fql.FqlLexerCloseParen, fql.FqlLexerCloseBracket, fql.FqlLexerCloseBrace:

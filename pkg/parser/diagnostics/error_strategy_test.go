@@ -112,15 +112,15 @@ func ambiguityListener(input string) (*fql.FqlParser, *intervalProbe, *readProbe
 func TestReportAmbiguityDoesNotRequestInterval(t *testing.T) {
 	input := "RETURN " + strings.Repeat("a ?? ", 1<<12) + "b"
 	for _, tc := range []struct {
-		name    string
 		context func(antlr.Parser) antlr.ParserRuleContext
-		exact   bool
+		name    string
 		reports int
+		exact   bool
 	}{
-		{"outside a rule", func(antlr.Parser) antlr.ParserRuleContext { return nil }, true, 1},
-		{"expression atom", func(p antlr.Parser) antlr.ParserRuleContext { return fql.NewExpressionAtomContext(p, nil, -1) }, true, 0},
-		{"inexact coalescing", func(p antlr.Parser) antlr.ParserRuleContext { return fql.NewExpressionContext(p, nil, -1) }, false, 0},
-		{"exact coalescing", func(p antlr.Parser) antlr.ParserRuleContext { return fql.NewExpressionContext(p, nil, -1) }, true, 1},
+		{func(antlr.Parser) antlr.ParserRuleContext { return nil }, "outside a rule", 1, true},
+		{func(p antlr.Parser) antlr.ParserRuleContext { return fql.NewExpressionAtomContext(p, nil, -1) }, "expression atom", 0, true},
+		{func(p antlr.Parser) antlr.ParserRuleContext { return fql.NewExpressionContext(p, nil, -1) }, "inexact coalescing", 0, false},
+		{func(p antlr.Parser) antlr.ParserRuleContext { return fql.NewExpressionContext(p, nil, -1) }, "exact coalescing", 1, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			p, stream, chars, handler, listener := ambiguityListener(input)
