@@ -278,6 +278,7 @@ func waitForEventMissingInSpan(src source.Source, event, first antlr.Token) sour
 	tokens := antlr.NewCommonTokenStream(lexer, antlr.TokenDefaultChannel)
 	parser := fql.NewFqlParser(tokens)
 	parser.RemoveErrorListeners()
+	parser.SetErrorHandler(NewErrorStrategy())
 	parser.Expression()
 
 	next := tokens.LT(1)

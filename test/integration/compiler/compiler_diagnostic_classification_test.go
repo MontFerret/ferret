@@ -251,6 +251,9 @@ func diagnosticsForEdit(t *testing.T, c *compiler.Compiler, q string) []*diagnos
 			if d.Kind == diagnostics.UnexpectedError {
 				t.Fatalf("%q: internal error: %v", q, d)
 			}
+			if err := checkPublishedSyntaxDiagnostic(d); err != nil {
+				t.Fatalf("%q: %v", q, err)
+			}
 			for _, s := range d.Spans {
 				if s.Span.Start < 0 || s.Span.End < s.Span.Start || s.Span.End > len(q) || !utf8.ValidString(q[:s.Span.Start]) || !utf8.ValidString(q[s.Span.Start:s.Span.End]) {
 					t.Fatalf("%q: invalid byte span %+v", q, s)
@@ -316,7 +319,7 @@ func TestParserDiagnosticOwnership(t *testing.T) {
 			}
 			issue := ds[0]
 			s := issue.Spans[0].Span
-			if tc.query[s.Start:s.End] != tc.token || !(strings.HasPrefix(issue.Message, "Syntax error:") || strings.HasPrefix(issue.Message, "Unexpected token")) {
+			if tc.query[s.Start:s.End] != tc.token || issue.Message != "Unexpected token '"+tc.token+"'" {
 				t.Fatalf("expected a local syntax error on %q, got %q at %+v", tc.token, issue.Message, s)
 			}
 			if ds := diagnosticsForEdit(t, c, tc.repair); len(ds) != 0 {
@@ -341,7 +344,7 @@ func TestParserUnclassifiedEntryPreservesSiblingRepairs(t *testing.T) {
 	c := mustNewCompiler(t)
 	q := "RETURN [@,1+,2+]"
 	ds := diagnosticsForEdit(t, c, q)
-	if len(ds) != 3 || !strings.HasPrefix(ds[0].Message, "Syntax error:") || ds[0].Spans[0].Span != (source.Span{Start: 9, End: 10}) {
+	if len(ds) != 3 || ds[0].Message != "Unexpected token ','" || ds[0].Spans[0].Span != (source.Span{Start: 9, End: 10}) {
 		t.Fatalf("missing original callback or sibling repairs: %v", ds)
 	}
 	for i, end := range []int{12, 15} {
@@ -395,7 +398,7 @@ func TestUnfinishedRecoveryKeywordAfterProperty(t *testing.T) {
 	c := mustNewCompiler(t)
 	q := "RETURN {a: FAIL() o"
 	ds := diagnosticsForEdit(t, c, q)
-	if len(ds) != 1 || !strings.HasPrefix(ds[0].Message, "Syntax error:") || ds[0].Spans[0].Span != (source.Span{Start: len(q), End: len(q)}) {
+	if len(ds) != 1 || ds[0].Message != "Unexpected end of input" || ds[0].Spans[0].Span != (source.Span{Start: len(q), End: len(q)}) {
 		t.Fatalf("ambiguous property suffix: %v", ds)
 	}
 	if ds := diagnosticsForEdit(t, c, q+"n error return 0}"); len(ds) != 0 {

@@ -204,15 +204,19 @@ func isValidString(input string) bool {
 }
 
 func is(node *TokenNode, expected string) bool {
-	if node == nil {
+	if node == nil || node.token == nil {
 		return false
 	}
 
-	if node.GetText() == "" {
+	// Reading token text copies it, so reject longer tokens first. Case
+	// conversion keeps the rune count, and expected has no more runes than bytes.
+	if tokenLength(node.token) > len(expected) {
 		return false
 	}
 
-	return strings.ToUpper(node.GetText()) == expected
+	text := node.GetText()
+
+	return text != "" && strings.ToUpper(text) == expected
 }
 
 func anyIs(first, second *TokenNode, expected string) *TokenNode {

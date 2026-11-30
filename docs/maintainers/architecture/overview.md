@@ -265,6 +265,16 @@ non-literal brackets must not become an outer-array closing diagnosis. Missing
 closers use zero-width spans after the last syntactic token, before trailing
 whitespace or comments, while preserving the compiler's coordinate conversion.
 
+Every FQL parser uses the error strategy from `pkg/parser/diagnostics`. It keeps
+ANTLR's recognition and recovery, but a failed prediction quotes a bounded
+excerpt read from the source instead of ANTLR's concatenation of every token in
+the attempted alternative. Classification still reads ANTLR-shaped recognition
+reports. A report that no matcher classifies is published by what the parser
+found: `Unexpected token '…'` or `Unexpected end of input`, with the offender's
+range. Its hint names expected tokens only when they are the end of input or
+one or two literal tokens. Published messages quote at most a bounded prefix of
+a token's text. All of these limits are in `report_bounds.go`.
+
 `pkg/formatter` consumes current parser semantics and owns canonical FQL layout.
 Formatter changes must preserve executable meaning and should be covered by
 focused fixtures or integration tests. A syntax change should update formatter

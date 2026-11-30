@@ -82,6 +82,7 @@ func (v *ruleValidation) parseWithMode(start, end, rule, mode int) (*ruleTokenSt
 	if v.parser == nil {
 		v.parser = fql.NewFqlParser(v.stream)
 		v.parser.BuildParseTrees = false
+		v.parser.SetErrorHandler(NewErrorStrategy())
 		v.parser.RemoveErrorListeners()
 		v.parser.AddErrorListener(v.errors)
 	} else {

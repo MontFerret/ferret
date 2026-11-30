@@ -235,6 +235,7 @@ func queryInvalidDialectLiteralSpan(src source.Source, offending *TokenNode, str
 	case fql.FqlLexerBacktickOpen:
 		p := fql.NewFqlParser(tokens)
 		p.RemoveErrorListeners()
+		p.SetErrorHandler(NewErrorStrategy())
 		last = p.TemplateLiteral().GetStop()
 	default:
 		// An unclosed single or double quote is lexed separately. Keep

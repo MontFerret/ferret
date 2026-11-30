@@ -107,6 +107,7 @@ func (d *ErrorListener) SyntaxError(recognizer antlr.Recognizer, offendingSymbol
 		return
 	}
 
+	msg = boundedReport(msg)
 	offending, _ := offendingSymbol.(antlr.Token)
 	p, _ := recognizer.(antlr.Parser)
 	if p != nil && (p.GetTokenStream() == nil || p.GetCurrentToken() == nil || p.GetParserRuleContext() == nil) {
@@ -156,6 +157,8 @@ func (d *ErrorListener) addSyntaxError(err *diagnostics.Diagnostic) {
 func (d *ErrorListener) reportSyntaxError(msg string, offending antlr.Token, p antlr.Parser, e antlr.RecognitionException) {
 	span := spanFromTokenSafe(offending, d.src)
 
+	// Matchers classify the recognition report itself. A report that remains
+	// unclassified is published in terms of its offender instead.
 	err := &diagnostics.Diagnostic{
 		Kind:    SyntaxError,
 		Source:  d.src,
@@ -185,8 +188,12 @@ func (d *ErrorListener) reportSyntaxError(msg string, offending antlr.Token, p a
 
 		if d.analysis != nil {
 			if literal := d.analysis.matchLiteral(msg, p.GetParserRuleContext(), offending.GetTokenIndex()); len(literal.problems) > 0 {
-				// Preserve the raw callback when its entry could not be classified.
+				// Preserve the callback when its entry could not be classified.
 				keep := slices.ContainsFunc(literal.unresolved, func(r antlr.Interval) bool { return r.Contains(offending.GetTokenIndex()) })
+				if keep {
+					unclassifiedProblem(msg, offending, p, e).apply(d.src, err)
+				}
+
 				for _, problem := range literal.problems {
 					if d.handler.errors.Size() >= d.handler.threshold {
 						return
@@ -211,10 +218,14 @@ func (d *ErrorListener) reportSyntaxError(msg string, offending antlr.Token, p a
 		}
 	}
 
+	classified := false
 	if node := analyzedTokenNode(d.history, offending); node != nil {
-		if d.analysis == nil || p == nil || !d.matchArrayOperatorErrors(err, node, offending, p) {
+		classified = d.analysis != nil && p != nil && d.matchArrayOperatorErrors(err, node, offending, p) ||
 			analyzeSyntaxError(d.src, err, node, p)
-		}
+	}
+
+	if !classified {
+		unclassifiedProblem(msg, offending, p, e).apply(d.src, err)
 	}
 
 	d.addSyntaxError(err)
@@ -261,7 +272,7 @@ func (d *ErrorListener) matchRecognition(p antlr.Parser, offender antlr.Token, e
 			for owner := ctx; owner != nil; owner, _ = owner.GetParent().(antlr.ParserRuleContext) {
 				decl, ok := owner.(fql.IVariableDeclarationContext)
 				if ok && decl.Assign() != nil && decl.Assign().GetSymbol() == previous && decl.GetId() != nil {
-					return missingAssignmentProblem(decl.GetId().GetText(), previous)
+					return missingAssignmentProblem(decl.GetId(), previous)
 				}
 			}
 		}

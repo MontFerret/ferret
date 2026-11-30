@@ -5,6 +5,7 @@ package parser
 import (
 	antlr "github.com/antlr4-go/antlr/v4"
 
+	"github.com/MontFerret/ferret/v2/pkg/parser/diagnostics"
 	"github.com/MontFerret/ferret/v2/pkg/parser/fql"
 )
 
@@ -30,6 +31,7 @@ func New(query string, tr ...TokenStreamTransformer) *Parser {
 
 	p := fql.NewFqlParser(stream)
 	p.BuildParseTrees = true
+	p.SetErrorHandler(diagnostics.NewErrorStrategy())
 
 	return &Parser{tree: p}
 }
