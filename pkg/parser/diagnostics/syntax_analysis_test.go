@@ -144,7 +144,19 @@ func TestSyntaxErrorWithoutActiveRule(t *testing.T) {
 	listener := NewErrorListener(src, handler, nil)
 	listener.SyntaxError(p, p.GetCurrentToken(), 1, 0, "unknown token", nil)
 	issue := handler.Errors().First()
-	if issue == nil || issue.Message != "Syntax error: unknown token" || len(issue.Spans) != 1 || issue.Spans[0].Span != (source.Span{Start: 0, End: 1}) {
+	if issue == nil || issue.Message != "Unexpected token '§'" || issue.Hint != unexpectedTokenHint || len(issue.Spans) != 1 ||
+		issue.Spans[0].Span != (source.Span{Start: 0, End: 1}) || issue.Spans[0].Label != "unexpected token" {
 		t.Fatalf("missing context fallback: %+v", issue)
+	}
+}
+
+func TestSyntaxErrorWithoutOffender(t *testing.T) {
+	src := source.NewAnonymous("RETURN 1")
+	handler := NewErrorHandler(src, 10)
+	listener := NewErrorListener(src, handler, nil)
+	listener.SyntaxError(nil, nil, 1, 0, "unknown token", nil)
+	issue := handler.Errors().First()
+	if issue == nil || issue.Message != "Invalid syntax" || issue.Hint != "Check your syntax." || len(issue.Spans) != 1 || !issue.Spans[0].Main {
+		t.Fatalf("missing offender fallback: %+v", issue)
 	}
 }

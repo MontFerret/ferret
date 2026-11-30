@@ -35,12 +35,7 @@ func matchMissingAssignmentValue(src source.Source, err *diagnostics.Diagnostic,
 			return false
 		}
 
-		name := ""
-		if variable := node.Prev(); variable != nil {
-			name = variable.GetText()
-		}
-
-		missingAssignmentProblem(name, node.Token()).apply(src, err)
+		missingAssignmentProblem(node.Prev().Token(), node.Token()).apply(src, err)
 
 		return true
 	}
@@ -121,7 +116,7 @@ func matchAssignmentExpression(src source.Source, err *diagnostics.Diagnostic, o
 	span := spanFromTokenSafe(operator.Token(), src)
 
 	err.Message = "Assignment is only allowed as a standalone statement"
-	err.Hint = fmt.Sprintf("Move '%s %s ...' to its own statement. Assignment cannot be used inside expressions.", prev.GetText(), operator.GetText())
+	err.Hint = fmt.Sprintf("Move '%s %s ...' to its own statement. Assignment cannot be used inside expressions.", tokenDisplay(prev.Token()), operator.GetText())
 	err.Spans = []diagnostics.ErrorSpan{
 		diagnostics.NewMainErrorSpan(span, "assignment is not an expression"),
 	}
@@ -659,10 +654,10 @@ func isAssignmentOperatorText(text string) bool {
 	}
 }
 
-func missingAssignmentProblem(name string, operator antlr.Token) syntaxProblem {
+func missingAssignmentProblem(name, operator antlr.Token) syntaxProblem {
 	return syntaxProblem{
 		token:   operator,
-		message: fmt.Sprintf("Expected expression after '%s' for variable '%s'", operator.GetText(), name),
+		message: fmt.Sprintf("Expected expression after '%s' for variable '%s'", operator.GetText(), tokenDisplay(name)),
 		hint:    "Did you forget to provide a value?",
 		label:   "missing value",
 	}

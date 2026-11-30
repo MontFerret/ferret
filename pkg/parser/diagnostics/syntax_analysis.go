@@ -373,7 +373,7 @@ func (a *syntaxAnalysis) markNonOperator(token antlr.Token) {
 }
 
 func unexpectedToken(token antlr.Token) syntaxProblem {
-	return syntaxProblem{token: token, message: fmt.Sprintf("Unexpected token '%s'", token.GetText()), hint: "Check the syntax at this token.", label: "unexpected token", highlight: true}
+	return syntaxProblem{token: token, message: fmt.Sprintf("Unexpected token '%s'", tokenDisplay(token)), hint: unexpectedTokenHint, label: "unexpected token", highlight: true}
 }
 
 func (a *syntaxAnalysis) next(index int) int {
@@ -498,7 +498,7 @@ func (a *syntaxAnalysis) entry(start, end, rule int) (syntaxProblem, bool) {
 		return syntaxProblem{
 			token:   last,
 			message: "Expected value after object property name",
-			hint:    fmt.Sprintf("Provide a value for the property, e.g. { %s: 123 }.", a.tokens.Get(start).GetText()),
+			hint:    fmt.Sprintf("Provide a value for the property, e.g. { %s: 123 }.", tokenDisplay(a.tokens.Get(start))),
 			label:   "missing value",
 		}, false
 	}

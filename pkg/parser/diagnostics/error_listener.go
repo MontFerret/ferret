@@ -14,6 +14,8 @@ import (
 type (
 	ErrorListener struct {
 		previous recoveryEvent
+		// The embedded listener remains part of the exported type. ErrorListener
+		// implements every listener method itself.
 		*antlr.DiagnosticErrorListener
 		handler  *ErrorHandler
 		history  *TokenHistory
@@ -47,11 +49,12 @@ func (d *ErrorListener) ReportContextSensitivity(recognizer antlr.Parser, dfa *a
 }
 
 func (d *ErrorListener) ReportAmbiguity(recognizer antlr.Parser, dfa *antlr.DFA, startIndex, stopIndex int, exact bool, ambigAlts *antlr.BitSet, configs *antlr.ATNConfigSet) {
-	if recognizer == nil || dfa == nil || d.DiagnosticErrorListener == nil {
+	if recognizer == nil || dfa == nil {
 		return
 	}
 
-	if ctx := recognizer.GetParserRuleContext(); ctx != nil {
+	ctx := recognizer.GetParserRuleContext()
+	if ctx != nil {
 		for _, rule := range recognizer.GetRuleInvocationStack(ctx) {
 			switch rule {
 			case "expressionAtom", "functionStatement", "assignmentTarget", "limitClauseValue",
@@ -65,7 +68,24 @@ func (d *ErrorListener) ReportAmbiguity(recognizer antlr.Parser, dfa *antlr.DFA,
 		}
 	}
 
-	d.DiagnosticErrorListener.ReportAmbiguity(recognizer, dfa, startIndex, stopIndex, exact, ambigAlts, configs)
+	// ANTLR's DiagnosticErrorListener would quote the text of every token in the
+	// ambiguous interval. Nothing reads that text, so the report names only the
+	// rule and the alternatives.
+	rule := "unknown rule"
+	if names := recognizer.GetRuleNames(); ctx != nil && ctx.GetRuleIndex() >= 0 && ctx.GetRuleIndex() < len(names) {
+		rule = names[ctx.GetRuleIndex()]
+	}
+
+	if ambigAlts == nil && configs != nil {
+		ambigAlts = configs.Alts()
+	}
+
+	alts := "{}"
+	if ambigAlts != nil {
+		alts = ambigAlts.String()
+	}
+
+	recognizer.NotifyErrorListeners("reportAmbiguity in "+rule+": ambigAlts="+alts, nil, nil)
 }
 
 // isCoalesceAmbiguity identifies the non-exact SLL conflict produced by the
@@ -107,6 +127,7 @@ func (d *ErrorListener) SyntaxError(recognizer antlr.Recognizer, offendingSymbol
 		return
 	}
 
+	msg = boundedReport(msg)
 	offending, _ := offendingSymbol.(antlr.Token)
 	p, _ := recognizer.(antlr.Parser)
 	if p != nil && (p.GetTokenStream() == nil || p.GetCurrentToken() == nil || p.GetParserRuleContext() == nil) {
@@ -156,6 +177,8 @@ func (d *ErrorListener) addSyntaxError(err *diagnostics.Diagnostic) {
 func (d *ErrorListener) reportSyntaxError(msg string, offending antlr.Token, p antlr.Parser, e antlr.RecognitionException) {
 	span := spanFromTokenSafe(offending, d.src)
 
+	// Matchers classify the recognition report itself. A report that remains
+	// unclassified is published in terms of its offender instead.
 	err := &diagnostics.Diagnostic{
 		Kind:    SyntaxError,
 		Source:  d.src,
@@ -185,8 +208,12 @@ func (d *ErrorListener) reportSyntaxError(msg string, offending antlr.Token, p a
 
 		if d.analysis != nil {
 			if literal := d.analysis.matchLiteral(msg, p.GetParserRuleContext(), offending.GetTokenIndex()); len(literal.problems) > 0 {
-				// Preserve the raw callback when its entry could not be classified.
+				// Preserve the callback when its entry could not be classified.
 				keep := slices.ContainsFunc(literal.unresolved, func(r antlr.Interval) bool { return r.Contains(offending.GetTokenIndex()) })
+				if keep {
+					unclassifiedProblem(msg, offending, p, e).apply(d.src, err)
+				}
+
 				for _, problem := range literal.problems {
 					if d.handler.errors.Size() >= d.handler.threshold {
 						return
@@ -211,10 +238,14 @@ func (d *ErrorListener) reportSyntaxError(msg string, offending antlr.Token, p a
 		}
 	}
 
+	classified := false
 	if node := analyzedTokenNode(d.history, offending); node != nil {
-		if d.analysis == nil || p == nil || !d.matchArrayOperatorErrors(err, node, offending, p) {
+		classified = d.analysis != nil && p != nil && d.matchArrayOperatorErrors(err, node, offending, p) ||
 			analyzeSyntaxError(d.src, err, node, p)
-		}
+	}
+
+	if !classified {
+		unclassifiedProblem(msg, offending, p, e).apply(d.src, err)
 	}
 
 	d.addSyntaxError(err)
@@ -261,7 +292,7 @@ func (d *ErrorListener) matchRecognition(p antlr.Parser, offender antlr.Token, e
 			for owner := ctx; owner != nil; owner, _ = owner.GetParent().(antlr.ParserRuleContext) {
 				decl, ok := owner.(fql.IVariableDeclarationContext)
 				if ok && decl.Assign() != nil && decl.Assign().GetSymbol() == previous && decl.GetId() != nil {
-					return missingAssignmentProblem(decl.GetId().GetText(), previous)
+					return missingAssignmentProblem(decl.GetId(), previous)
 				}
 			}
 		}

@@ -25,7 +25,9 @@ func analyzeSyntaxError(src source.Source, err *diagnostics.Diagnostic, offendin
 		matchSpreadEntryErrors,
 		matchArrayLiteralSeparatorErrors,
 		matchMixedFunctionBodySyntax,
-		matchLiteralErrors,
+		func(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) bool {
+			return matchLiteralErrors(src, err, offending, p)
+		},
 		matchMissingAssignmentValue,
 		matchDeleteStatementErrors,
 		matchForLoopErrors,

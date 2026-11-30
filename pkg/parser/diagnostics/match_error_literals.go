@@ -3,6 +3,8 @@ package diagnostics
 import (
 	"fmt"
 
+	"github.com/antlr4-go/antlr/v4"
+
 	"github.com/MontFerret/ferret/v2/pkg/diagnostics"
 	"github.com/MontFerret/ferret/v2/pkg/parser/fql"
 	"github.com/MontFerret/ferret/v2/pkg/source"
@@ -26,7 +28,7 @@ func isComputedPropertyPrefix(node *TokenNode) bool {
 	return false
 }
 
-func matchLiteralErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) bool {
+func matchLiteralErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, p antlr.Parser) bool {
 	if isUnclosedTemplateLiteral(offending) {
 		span := insertionSpanAfterToken(offending.Token(), src)
 
@@ -51,7 +53,7 @@ func matchLiteralErrors(src source.Source, err *diagnostics.Diagnostic, offendin
 		return true
 	}
 
-	if isNoAlternative(err.Message) {
+	if isNoAlternative(err.Message) && !endsWithStringLiteral(offending, p) {
 		input := extractNoAlternativeInputs(err.Message)
 		if len(input) == 0 {
 			return false
@@ -161,7 +163,7 @@ func matchLiteralErrors(src source.Source, err *diagnostics.Diagnostic, offendin
 
 		if is(offending, ":") && isIdentifier(offending.Prev()) {
 			span := insertionSpanAfterToken(offending.Token(), src)
-			property := offending.Prev().GetText()
+			property := tokenDisplay(offending.Prev().Token())
 
 			err.Message = "Expected value after object property name"
 			err.Hint = fmt.Sprintf("Provide a value for the property, e.g. { %s: 123 }.", property)
@@ -210,22 +212,40 @@ func matchLiteralErrors(src source.Source, err *diagnostics.Diagnostic, offendin
 
 			return true
 		}
-
-		if is(offending, "[") && token == "]" {
-			span := insertionSpanAfterToken(offending.Token(), src)
-
-			val := offending.Prev().String()
-			err.Message = "Expected expression inside computed property brackets"
-			err.Hint = fmt.Sprintf("Provide a property key or index inside '[ ]', e.g. %s[0] or %s[\"key\"].", val, val)
-			err.Spans = []diagnostics.ErrorSpan{
-				diagnostics.NewMainErrorSpan(span, "missing expression"),
-			}
-
-			return true
-		}
 	}
 
 	return false
+}
+
+// endsWithStringLiteral reports whether a failed prediction ends with a complete
+// string literal, which cannot lack a quote. The report's excerpt may elide the
+// start of that literal and then quote what looks like an unopened string.
+func endsWithStringLiteral(offending *TokenNode, p antlr.Parser) bool {
+	last := offending
+	if next := offending.Next(); next != nil {
+		last = next
+	}
+
+	token := last.Token()
+	if token == nil {
+		return false
+	}
+
+	// The excerpt stops before EOF, so its last token precedes the offender.
+	// A longer run of trailing whitespace fills the quoted tail, which then
+	// shows no literal.
+	if token.GetTokenType() == antlr.TokenEOF && p != nil && p.GetTokenStream() != nil {
+		stream := p.GetTokenStream()
+		eof := token.GetTokenIndex()
+		for i := eof - 1; i >= 0 && i >= eof-predictionExcerptTail; i-- {
+			token = stream.Get(i)
+			if kind := token.GetTokenType(); kind != fql.FqlLexerWhiteSpaces && kind != fql.FqlLexerLineTerminator {
+				break
+			}
+		}
+	}
+
+	return token.GetTokenType() == fql.FqlLexerStringLiteral
 }
 
 func quotedLiteralInsertionSpan(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, opening bool) source.Span {

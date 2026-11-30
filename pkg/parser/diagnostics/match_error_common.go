@@ -99,13 +99,12 @@ func matchRangeEnd(src source.Source, err *diagnostics.Diagnostic, offending *To
 	// A prediction excerpt may contain ".." in a string, comment or earlier
 	// expression. Only the adjacent range token locates this repair.
 	rangeOp := anyIs(offending, offending.Prev(), "..")
-	start := ""
-	if rangeOp != nil {
-		start = rangeOp.Prev().GetText()
-	} else if is(offending.Next(), "..") {
+	if rangeOp == nil {
+		if !is(offending.Next(), "..") {
+			return false
+		}
+
 		rangeOp = offending.Next()
-	} else {
-		return false
 	}
 
 	if rangeOp.Token().GetTokenType() != fql.FqlLexerRange {
@@ -113,7 +112,7 @@ func matchRangeEnd(src source.Source, err *diagnostics.Diagnostic, offending *To
 	}
 
 	err.Message = "Expected end value after '..' in range expression"
-	err.Hint = fmt.Sprintf("Provide an end value to complete the range, e.g. %s..10.", start)
+	err.Hint = "Provide an end value to complete the range, e.g. 1..10."
 	err.Spans = []diagnostics.ErrorSpan{
 		diagnostics.NewMainErrorSpan(insertionSpanAfterToken(rangeOp.Token(), src), "missing value"),
 	}

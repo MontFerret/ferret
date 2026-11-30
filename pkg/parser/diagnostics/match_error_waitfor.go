@@ -16,18 +16,7 @@ func matchWaitForErrors(src source.Source, err *diagnostics.Diagnostic, offendin
 		return false
 	}
 
-	mode, synchronization, open, close := waitForEmptyGroup(offending)
-	var openSpan source.Span
-	ok := open != nil
-	if ok {
-		first := spanFromTokenSafe(open.Token(), src)
-		last := spanFromTokenSafe(close.Token(), src)
-		openSpan = source.Span{Start: first.Start, End: last.End}
-	} else {
-		mode, synchronization, openSpan, ok = waitForEmptyGroupInSource(src, offending.Token())
-	}
-
-	if ok {
+	if mode, synchronization, openSpan, ok := waitForEmptyGroupInSource(src, offending.Token()); ok {
 		err.Message = fmt.Sprintf("WAITFOR %s%s group requires at least one arm", mode, synchronization)
 		err.Hint = "Add at least one expression or event subscription between the braces."
 		err.Spans = []diagnostics.ErrorSpan{
@@ -278,6 +267,7 @@ func waitForEventMissingInSpan(src source.Source, event, first antlr.Token) sour
 	tokens := antlr.NewCommonTokenStream(lexer, antlr.TokenDefaultChannel)
 	parser := fql.NewFqlParser(tokens)
 	parser.RemoveErrorListeners()
+	parser.SetErrorHandler(NewErrorStrategy())
 	parser.Expression()
 
 	next := tokens.LT(1)
@@ -412,56 +402,6 @@ func waitForEmptyGroupDistance(tokens []antlr.Token, waitForIndex, closeIndex in
 	}
 
 	return 0, false
-}
-
-func waitForEmptyGroup(offending *TokenNode) (string, string, *TokenNode, *TokenNode) {
-	if offending == nil {
-		return "", "", nil, nil
-	}
-
-	close := offending
-	if !is(close, "}") {
-		close = offending.Next()
-	}
-
-	if !is(close, "}") || !is(close.Prev(), "{") {
-		return "", "", nil, nil
-	}
-
-	open := close.Prev()
-	synchronizationNode := open.Prev()
-	if !is(synchronizationNode, "ANY") && !is(synchronizationNode, "ALL") {
-		return "", "", nil, nil
-	}
-
-	var modeParts []string
-	foundWaitFor := false
-
-	for curr := synchronizationNode.Prev(); curr != nil; curr = curr.Prev() {
-		if is(curr, "WAITFOR") {
-			foundWaitFor = true
-
-			break
-		}
-
-		if len(modeParts) == 2 {
-			return "", "", nil, nil
-		}
-
-		modeParts = append([]string{strings.ToUpper(curr.GetText())}, modeParts...)
-	}
-
-	if !foundWaitFor {
-		return "", "", nil, nil
-	}
-
-	mode := ""
-
-	if len(modeParts) > 0 {
-		mode = strings.Join(modeParts, " ") + " "
-	}
-
-	return mode, strings.ToUpper(synchronizationNode.GetText()), open, close
 }
 
 func waitForPredicateKeyword(offending *TokenNode) (string, *TokenNode) {
