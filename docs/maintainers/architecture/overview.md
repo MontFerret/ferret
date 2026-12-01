@@ -275,6 +275,21 @@ range. Its hint names expected tokens only when they are the end of input or
 one or two literal tokens. Published messages quote at most a bounded prefix of
 a token's text. All of these limits are in `report_bounds.go`.
 
+Lexical failures use the same listener and handler. `Parser.AddErrorListener`
+and `Parser.RemoveErrorListeners` cover the parser's lexer too, so an operation
+that takes over diagnostics also removes ANTLR's console listener from the lexer
+and receives its failures. `parser.New` reads no tokens, and token-stream
+transformers must not either, so listeners added before parsing see every
+failure. The default lexer mode ends in a catch-all rule, so the only failure
+FQL can produce is a template that ends in a backslash. It is reported at the
+backslash as an incomplete escape sequence; any other failure is reported as an
+unexpected character. The handler records a lexical failure as soon as the lexer
+reaches it and keeps syntax errors that start earlier ahead of it, because the
+lexer reads ahead of the parser. A parser report whose offender is the first
+token after the skipped input loses its repairs at that boundary, which only
+restate the lexical failure; repairs anchored earlier are kept. Diagnostic
+helpers that lex the source again use `inspectionLexer`, which reports nothing.
+
 `pkg/formatter` consumes current parser semantics and owns canonical FQL layout.
 Formatter changes must preserve executable meaning and should be covered by
 focused fixtures or integration tests. A syntax change should update formatter

@@ -65,6 +65,16 @@ func spanFromTokenSafe(tok antlr.Token, src source.Source) source.Span {
 	return source.Span{Start: start, End: end}
 }
 
+// inspectionLexer lexes text for diagnostic inspection. It reports nothing:
+// lexical failures belong to the operation's own lexer, which has already
+// reported any failure in the same source.
+func inspectionLexer(text string) *fql.FqlLexer {
+	lexer := fql.NewFqlLexer(antlr.NewInputStream(text))
+	lexer.RemoveErrorListeners()
+
+	return lexer
+}
+
 // Lex a suffix without moving the original parser's cursor. The new tokens
 // have local rune coordinates relative to start.
 func lexerAtRune(src source.Source, tok antlr.Token, start int) *fql.FqlLexer {
@@ -79,7 +89,7 @@ func lexerAtRune(src source.Source, tok antlr.Token, start int) *fql.FqlLexer {
 
 	text := input.GetText(start, input.Size()-1)
 
-	return fql.NewFqlLexer(antlr.NewInputStream(asciiUpper(text)))
+	return inspectionLexer(asciiUpper(text))
 }
 
 // Insertion points do not consume source characters, including at EOF. Keep

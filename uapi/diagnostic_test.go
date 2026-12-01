@@ -178,3 +178,36 @@ func TestCompilationProducesPortableByteCoordinates(t *testing.T) {
 		}
 	}
 }
+
+func TestCompilationProjectsLexicalDiagnostics(t *testing.T) {
+	runtime := newTestRuntime(t)
+	src := api.NewSource("buffer://lexical", "LET a = [1 2]\nRETURN `é\\")
+	plan, err := runtime.Compile(t.Context(), src)
+	if plan != nil {
+		_ = plan.Close()
+		t.Fatal("a lexical failure published a plan")
+	}
+
+	var portable apidiagnostics.Diagnostics
+	if !errors.As(err, &portable) || len(portable) != 2 {
+		t.Fatalf("compiler diagnostics=%+v error=%v", portable, err)
+	}
+
+	if portable[0].Message != "Expected ',' between array items" || portable[1].Source != src {
+		t.Fatalf("diagnostic order or source=%+v", portable)
+	}
+
+	lexical := portable[1]
+	if lexical.Kind != "SyntaxError" || lexical.Message != "Incomplete escape sequence in template literal" ||
+		lexical.Hint != "Complete the escape sequence or remove the trailing backslash, then add a closing '`'." || len(lexical.Annotations) != 1 {
+		t.Fatalf("lexical diagnostic=%+v", lexical)
+	}
+
+	start := strings.LastIndex(src.Content, `\`)
+	if annotation := lexical.Annotations[0]; !annotation.Primary || annotation.Message != "incomplete escape sequence" || annotation.Range != (api.Range{
+		Location: api.Location{SourceName: src.Name, Position: api.Position{Line: 2, Column: 11}},
+		Span:     api.Span{Start: start, End: start + 1},
+	}) {
+		t.Fatalf("lexical annotation=%+v", annotation)
+	}
+}

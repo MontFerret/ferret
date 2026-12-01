@@ -10,10 +10,15 @@ import (
 )
 
 type Parser struct {
+	lexer   *fql.FqlLexer
 	tree    *fql.FqlParser
 	program *fql.ProgramContext
 }
 
+// New prepares query for parsing without reading any tokens. Lexing starts with
+// the first call to Program or Expression, so listeners added before it observe
+// every lexical and syntax error. Until RemoveErrorListeners is called, both
+// recognizers keep ANTLR's console listener.
 func New(query string, tr ...TokenStreamTransformer) *Parser {
 	input := antlr.NewInputStream(query)
 	// converts tokens to upper case, so now it doesn't matter
@@ -33,7 +38,7 @@ func New(query string, tr ...TokenStreamTransformer) *Parser {
 	p.BuildParseTrees = true
 	p.SetErrorHandler(diagnostics.NewErrorStrategy())
 
-	return &Parser{tree: p}
+	return &Parser{lexer: lexer, tree: p}
 }
 
 // Expression parses a standalone expression.
@@ -50,11 +55,18 @@ func (p *Parser) GetLiteralNames() []string {
 	return p.tree.GetLiteralNames()[:]
 }
 
+// AddErrorListener adds listener to the lexer and the parser. A lexical failure
+// is reported with the lexer as recognizer and a nil offending symbol; a syntax
+// error is reported with the parser and its offending token.
 func (p *Parser) AddErrorListener(listener antlr.ErrorListener) {
+	p.lexer.AddErrorListener(listener)
 	p.tree.AddErrorListener(listener)
 }
 
+// RemoveErrorListeners removes every listener from the lexer and the parser,
+// including ANTLR's console listeners.
 func (p *Parser) RemoveErrorListeners() {
+	p.lexer.RemoveErrorListeners()
 	p.tree.RemoveErrorListeners()
 }
 

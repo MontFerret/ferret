@@ -181,3 +181,17 @@ func TestEvaluateDebugExpressionRejectsExecutionAndCollectionExpressions(t *test
 		})
 	}
 }
+
+// The evaluator's listener receives the lexer's report as well as the
+// parser's, so a dangling template escape names its cause.
+func TestEvaluateDebugExpressionReportsLexicalFailure(t *testing.T) {
+	t.Parallel()
+
+	_, err := evaluateExpression(context.Background(), "`a\\", evalScope{
+		params: runtime.NewParams(),
+		values: vm.NewDebugValueAccess(),
+	})
+	if err == nil || !strings.HasPrefix(err.Error(), "line 1:3 token recognition error at: '\\'\n") {
+		t.Fatalf("lexical failure = %v", err)
+	}
+}

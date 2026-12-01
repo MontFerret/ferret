@@ -996,3 +996,205 @@ The excerpt limits, the strategy, the public API and the grammar are unchanged.
 - **Whitespace inside a string before a lone quote changes the quote heuristic**, because it splits the excerpt's last word.
 - **Some messages outside this subsystem still quote whole names:** the compiler-internal name messages listed above.
 - **Unchanged from Task 2:** the full-source helpers, superlinear valid compilation and Task 3 lexer output.
+
+## Task 3 implementation outcome
+
+Task 3 routes lexical failures into the parser diagnostic pipeline. It was compared with Core at `2fe9804c`, after Task 2.1. The sections above, including their baselines, are unchanged.
+
+### Baseline at `2fe9804c`
+
+| Input | Standard error | Published diagnostics |
+| --- | --- | --- |
+| ``return `abc\`` and ``return `a\`` | Three `token recognition error` lines for each Compile, Analyze, Format, engine Compile and UAPI Compile | `Unclosed string literal` at `[11,11)` and `[9,9)`, before the backslash. A backtick inserted there or at the end of input does not fix the program. |
+| ``LET a = [1 2]\nRETURN `x\`` and ``return ] `a\`` | One and three lines | Only the earlier error. ANTLR is still in recovery mode at the end of input, so the parser never reports the template, and the lexical failure is lost. |
+| ``RETURN WAITFOR EVENT `a\`` | Four lines, one of them `line 1:2` in the coordinates of a suffix | `Expected 'IN'` only |
+
+The probe recorded the callbacks for each input. A lexical failure arrives with the `*antlr.BaseLexer` as recognizer, a nil offending symbol and a `LexerNoViableAltException`. `TokenStartCharIndex` is the backslash and `GetCharIndex()` is the input size. ANTLR's recovery then emits EOF, so the tokens are the template's opener and characters followed by EOF. The parser's report has EOF as its offender.
+
+**Which lexical failures exist.** The default lexer mode ends in `UnknownIdentifier: .`, which matches any character, so it cannot fail; malformed text there reaches the parser as tokens. The template mode accepts every character except a backslash with nothing after it. Lexing every string of up to six characters drawn from `` ` \ $ { } a ``, space, newline, `" ' ´ / *` produced 5,229,043 inputs. 101,280 of them failed, every one at a final backslash, with one callback and a one-character interval. Three consequences follow:
+
+- A source has at most one lexical failure.
+- Nothing can follow it; any character after a backslash completes the escape.
+- ANTLR builds its report from that one-character interval, so message construction outside Ferret is constant.
+
+### Lexer construction and ownership
+
+| Site | Role | Input | Case folding | Listeners before → after | Coordinates |
+| --- | --- | --- | --- | --- | --- |
+| `parser.New` (compiler Compile and Analyze, formatter, debugger, ferretd, CLI migration) | Authoritative | Source or expression | Case-changing stream | ANTLR console → the operation's listener | Source runes |
+| `lexDefaultTokens` (MATCH, array, literal, spread, FOR and assignment matchers) | Inspection | Source | None | None → none | Source runes |
+| `waitForEventOperandError`, `waitForEmptyGroupInSource` | Inspection | Source | ASCII upper | ANTLR console → none | Source runes |
+| `lexerAtRune` (query dialect span, WAITFOR missing-`IN` span, WAITFOR `EVERY` scan) | Inspection | Suffix | ASCII upper | ANTLR console → none | Suffix runes plus its offset |
+| Literal entry validation, query and WAITFOR helper parsers | Inspection parsers over existing tokens | — | — | Parser listeners already removed | Token coordinates |
+
+**Authoritative lexer.** `Parser.AddErrorListener` and `Parser.RemoveErrorListeners` now apply to the lexer as well as the parser. Core, ferretd and the CLI migration tool already remove the listeners and add their own, so they receive lexical failures and stop writing to standard error without code changes. `parser.New` reads no tokens: ANTLR's `SetTokenStream` resets the parser before it attaches the stream. Listeners added after `New` therefore precede every token, including tokens that the Task 1 analyzer later buffers with `Fill()`. Token-stream transformers must not read tokens either. A caller that never removes the listeners keeps ANTLR's console output from both recognizers, as before.
+
+**Inspection lexers.** All inspection lexers are created by `inspectionLexer`, which removes ANTLR's listeners. Each site keeps its source representation; unifying case folding would change classification (see limitations). The two WAITFOR scans keep their own token loops. Calling `lexDefaultTokens` instead would cost two heap allocations per scan, because a returned slice cannot use the stack buffer that Go gives a local `append` loop. Inspection lexers never reach the handler. Because the only failure ends the input, their token sequences are faithful prefixes of the source. A classification made while handling the parser's report of that failure is rejected through the authoritative record described below, whatever helper produced it.
+
+### Integration
+
+The operation's `ErrorListener` receives lexer callbacks through the same `SyntaxError` method. `pkg/parser/diagnostics/lexical_error.go` records the input the lexer skipped as `[TokenStartCharIndex, resume)`. `resume` is the input size when the failed match reached it, and the next character otherwise, as in ANTLR's `Recover`. Classification reads the source, not ANTLR's message:
+
+| Failure | Message | Hint | Label and span |
+| --- | --- | --- | --- |
+| A backslash that ends the input | `Incomplete escape sequence in template literal` | ``Complete the escape sequence or remove the trailing backslash, then add a closing '`'.`` | `incomplete escape sequence`, on the backslash |
+| Any other failure (unreachable in FQL) | `Unexpected character '<first skipped character>'` | `Remove or replace this character.` | `unexpected character`, on the skipped input |
+
+The hint also asks for the closing backtick, because the template is still open when the input ends. A tripwire test fails if the lexer gains another mode or the default mode stops tokenizing a backslash. The diagnostic uses the existing `SyntaxError` kind, the operation's source, the handler's limit and the compiler's and formatter's existing conversion from rune offsets to bytes. Its text is constant, apart from one character shown with `textDisplay`.
+
+**Publication and order.** The handler records a lexical failure as soon as the lexer reports it, so the operation fails even if the parser never reports the template. The lexer reads ahead of the parser, and the Task 1 analyzer can call `Fill()` while handling an earlier report. For that reason, `ErrorHandler.Add` places a diagnostic that starts before a recorded lexical failure ahead of it, keeping the collection's identity and the summary of the error limit last. Without a lexical failure, `Add` appends as before.
+
+**Derivative reports.** When the offending token of a parser report starts at a failure's `resume`, the parser is reporting the token sequence without the skipped input. The listener drops that report's diagnostics whose primary span starts within `[start, resume]`. For a dangling escape those are `Unclosed string literal` before the backslash, `Unexpected end of input` and the like, which repeat the lexical failure with a wrong repair. Repairs that the same report anchors earlier, such as a missing comma in an earlier array entry, are kept. Reports with any other offender are not affected. The rule depends on how ANTLR recovered, not on diagnostic origin, line, overlap or order.
+
+### Before and after
+
+| Source | `2fe9804c` | Now |
+| --- | --- | --- |
+| ``return `abc\`` | `Unclosed string literal` `[11,11)`, 3 lines on stderr | `Incomplete escape sequence in template literal` `[11,12)` |
+| ``return `a\`` | `Unclosed string literal` `[9,9)`, 3 lines | Incomplete escape `[9,10)` |
+| ``return `é😀\`` | `Unclosed string literal` `[14,14)`, 3 lines | Incomplete escape `[14,15)` |
+| ``LET a = [1 2]\nRETURN `x\`` | Missing comma `[10,10)`, 1 line | Missing comma `[10,10)`, then incomplete escape `[23,24)` |
+| ``return ] `a\`` | Unexpected `]` `[7,8)`, 3 lines | Unexpected `]` `[7,8)`, then incomplete escape `[11,12)` |
+| ``RETURN [1 2, `a\`` | Missing comma `[9,9)`, 3 lines | Missing comma `[9,9)`, then incomplete escape `[15,16)` |
+| ``RETURN WAITFOR EVENT `a\`` | `Expected 'IN'` `[15,20)`, 4 lines | `Expected 'IN'` `[15,20)`, then incomplete escape `[23,24)` |
+| ``LET x =\nRETURN `a\`` | Missing value `[7,7)`, then `Unclosed string literal` `[17,17)` | Missing value `[7,7)`, then incomplete escape `[17,18)` |
+| ``return `a${1\`` | `Unexpected token '\'` `[12,13)`, no output | Unchanged: the default mode tokenizes the backslash |
+
+The debugger's evaluator collects ANTLR's messages through its own listener. For ``"`a\"`` its error now begins with `line 1:3 token recognition error at: '\'`, followed by the parser's report, and nothing reaches standard error.
+
+### Output isolation
+
+A child process runs Compile, Analyze, Format, the engine's Compile and UAPI Compile on:
+
+- both reproductions;
+- an independent error followed by an escape;
+- valid controls;
+- inputs that reach both WAITFOR scans, all three suffix lexers and four `lexDefaultTokens` matchers.
+
+The child checks each operation's diagnostics, and that malformed input yields no program, plan or formatted output. The parent requires an empty standard error. A second child in `pkg/parser` parses the reproduction after `RemoveErrorListeners` and must write nothing. Its control keeps the default listeners and must write ANTLR's line, which shows the check can see the output. Child processes avoid replacing `os.Stderr` in a test process that may run tests in parallel or under the race detector.
+
+| Probe of 31 inputs (24 lexical failures, 7 controls), five operations each | `2fe9804c` | Now |
+| --- | ---: | ---: |
+| Operations that wrote to standard error | 120 of 155 | 0 |
+| Lines written | 340 | 0 |
+
+### Behavioral comparison with `2fe9804c`
+
+The comparison compiled and analyzed 1,650 inputs on both builds:
+
+- the 115 named cases;
+- 706 generated edits not otherwise used by a test;
+- both Playground sources;
+- 827 inputs logged from every `diagnosticsForEdit` call in the compiler diagnostic tests, including the Task 1, Task 2, Task 2.1 metamorphic and fuzz seed cases and the new lexical cases.
+
+It compared kind, message, hint, note, labels, spans and order. Compile and Analyze agreed on every input in both builds, and no input changed acceptance. 1,625 inputs were unchanged. All 25 changed inputs end in a template backslash:
+
+| Change | Inputs |
+| --- | ---: |
+| Derivative parser report replaced by the lexical diagnostic at the backslash | 18 |
+| Earlier independent errors kept; lexical failure newly published after them | 7 |
+| Any other change, lost diagnostic or regression | 0 |
+
+The two named cases are `tplbackslash` and `failtpl`, which the original review rated poor. In the 64 KiB valid-prefix case, an `Unexpected end of input` at EOF became the incomplete escape on the backslash before it. The known `FUNC f() {A0000000}` disagreement was not among these inputs and is unchanged.
+
+### Performance
+
+The comparison ran on an Apple M2 Max with Go 1.27.4. It used a binary built from an archive of `2fe9804c` with the new benchmark file added, and one built from this branch. Six rounds alternated the two binaries with `-test.cpu=1 -test.benchmem` and 200 ms per benchmark; tables use benchstat medians.
+
+The machine was noisy, with time intervals of ±19% to ±200%. Benchstat found no significant time difference in any diagnostic benchmark. In the 117 valid compiler benchmarks of `test/benchmarks`, three timings differed significantly, all faster, which is noise. Allocation counts are deterministic. The figures below come from the final code; a late change touched only the WAITFOR scans' allocations.
+
+| Workload | Bytes per compile | Allocations | Diagnostics | Longest message |
+| --- | ---: | ---: | ---: | ---: |
+| ``RETURN `abc\`` | 34,577 → 34,736 | 493 → 493 | 1 → 1 | 23 → 46 B |
+| ``LET a = [1 2]\nRETURN `x\`` | 27,281 → 27,584 | 306 → 311 | 1 → 2 | 32 → 46 B |
+| 64 KiB template ending in a backslash | 1,410,347 → 1,410,482 | 460 → 457 | 1 → 1 | 23 → 46 B |
+| 64 KiB of string and template entries, then a dangling escape | 87,840,880 → 87,840,424 | 880,487 → 880,477 | 1 → 1 | 23 → 46 B |
+| Valid counterparts of the above | +80 to +88 | +1 | 0 | — |
+| Ten Playground editing snapshots through `Analyze` | 55,164,856 → 55,175,038 | 721,397 → 721,400 | 0 | — |
+
+**Cost on valid programs.** A compile now makes one more allocation, the lexer's listener slice, and about 88 more bytes, which includes the new parser, listener and handler fields. In the valid compiler suite, every significant allocation change was that constant: at most 0.40% of bytes and 0.31% of allocations. `BenchmarkCompilerCompileUdfMemberStatements_None` once reported 1.45 million allocations instead of 145,000. Its first compile builds ANTLR's prediction cache and takes about 182 ms in both binaries, and when it exceeded the 200 ms budget, the harness reported that single iteration. With a fixed 20 iterations, both binaries made 145,096 to 145,098 allocations in about 12 ms.
+
+**Cost on malformed programs.** The published message is the 46-byte constant at every size. A 64 KiB template ending in a backslash costs about 2.3 times its valid control, in both builds:
+
+- Rune copies from `antlr.NewInputStream` account for 61% of its bytes and ASCII-uppercased copies for 17%. They come from the inspection helpers that lex the whole source again: the WAITFOR scans, the spread and array scans, and others.
+- The lexical path itself does not appear in the profile.
+- ANTLR's own lexer report copies one character.
+
+#### Commands
+
+```sh
+go test -C "$baseline" -overlay="$scratch/overlay.json" -c -o "$scratch/before.test" ./test/integration/compiler
+go test -c -o "$scratch/after.test" ./test/integration/compiler
+"$binary" -test.run='^$' -test.benchmem -test.cpu=1 -test.benchtime=200ms \
+  -test.bench='^(BenchmarkLexicalDiagnostic|BenchmarkUnclosedObjectDiagnostic|BenchmarkParserDiagnosticEdits|BenchmarkParserDiagnosticSnapshots|BenchmarkDiagnosticCoordinates|BenchmarkParserDiagnosticRepeated|BenchmarkParserDiagnosticLargeToken|BenchmarkIncompleteArrayDiagnostic)$'
+"$binary" -test.run='^$' -test.benchmem -test.cpu=1 -test.benchtime=200ms -test.bench='^BenchmarkParserDiagnosticInputSize$/^object$/^(1|4|16)KiB$'
+"$valid_binary" -test.run='^$' -test.benchmem -test.cpu=1 -test.benchtime=200ms -test.bench='^BenchmarkCompiler'   # built from ./test/benchmarks
+"$valid_binary" -test.run='^$' -test.benchmem -test.cpu=1 -test.benchtime=20x -test.bench='^BenchmarkCompilerCompileUdfMemberStatements_None$'
+benchstat before.txt after.txt
+"$binary" -test.run='^$' -test.bench='^BenchmarkLexicalDiagnostic$/^template$/^64KiB$/^open$' -test.benchtime=40x -test.memprofile=template.mem -test.memprofilerate=1
+```
+
+### Validation
+
+The following passed on the final implementation with Go 1.27.4, unless noted:
+
+- **The suites below**, and the same packages on Go 1.26.9.
+- **`make test`**, which runs the race, integration and security targets. It ran before the last two changes: the WAITFOR scans went back to their own token loops, and a test loop was rewritten for lint. Both are behavior-neutral, and the affected packages were rerun under the race detector afterwards.
+- **Fuzzing:** two 60-second runs with two workers completed 40,050 and about 113,000 executions with no failure. Throughput fell as the fuzzer reached expensive inputs.
+- **Formatting and lint**, on a clean copy of the tracked and new files.
+- **Linux/386**, which compiled the packages and test binaries.
+
+Hosted CI runs on the pull request.
+
+```sh
+go test -count=1 ./pkg/parser/... ./pkg/compiler/... ./pkg/formatter/... ./pkg/debugger/... ./uapi . ./test/integration/compiler ./test/integration/formatter ./test/spec/...
+GOTOOLCHAIN=go1.26.9 go test -count=1 ./pkg/parser/... ./pkg/compiler ./pkg/formatter ./pkg/debugger ./uapi . ./test/integration/compiler
+CGO_ENABLED=1 go test -race -count=1 ./pkg/parser/... ./pkg/formatter/... ./pkg/debugger/... ./uapi . ./test/integration/compiler ./test/integration/formatter
+go test ./test/integration/compiler -run '^$' -fuzz '^FuzzParserDiagnosticEdits$' -fuzztime=60s -parallel=2
+make test
+make fmt
+make lint
+make compile-32bit
+git diff --check
+```
+
+The new tests are:
+
+- [parser listener and lexer grammar tests](../../../pkg/parser/lexer_listener_test.go);
+- [lexical diagnostic and handler unit tests](../../../pkg/parser/diagnostics/lexical_error_test.go);
+- [compiler integration tests](../../../test/integration/compiler/compiler_lexical_diagnostic_test.go) and [benchmarks](../../../test/integration/compiler/compiler_lexical_diagnostic_bench_test.go);
+- [public output isolation test](../../../lexical_output_public_test.go);
+- added cases in the formatter coordinate, UAPI projection and debugger evaluation tests, and two fuzz seeds.
+
+Every regression test except the controls and the concurrency test fails on `2fe9804c`. Public FQL syntax, the diagnostic kinds and the representation keep their contracts. The public documentation names neither parser listeners nor this message, so it needs no change. ferretd and the CLI migration tool need no change.
+
+### Limitations and new findings
+
+- **Unreachable cases.** A source cannot contain two lexical failures, or one followed by more input. The tests demonstrate this and do not exercise those cases.
+- **Inspection lexers still fold case differently.** `lexDefaultTokens` lexes the raw source, so lowercase keywords become identifiers. The WAITFOR and suffix lexers uppercase ASCII only. The main lexer folds Unicode lookahead, which maps `ſ` to `S`. Aligning them changes classification and belongs with the remaining matcher work.
+- **Full-source rescans.** The inspection helpers still dominate the cost of malformed input, as in Task 2.
+- **ANTLR report construction.** ANTLR still builds its one-character report before calling the listener. Ferret does not read it.
+- **Runtime coupling.** The listener relies on ANTLR passing its `*antlr.BaseLexer`. `TestNewReadsNoTokens` fails if a runtime upgrade changes that.
+- **Intentional output is unchanged.** Callers that keep ANTLR's default listeners still get console output from both recognizers. Debugger evaluation errors remain ANTLR-formatted text.
+- **Benchmark harness finding.** A benchmark whose first compile builds ANTLR's prediction cache can report that single iteration when the machine is slow. `BenchmarkCompilerCompileUdfMemberStatements_None` showed this.
+- **Unchanged from Task 2.1:** the `FUNC f() {A0000000}` Compile/Analyze disagreement, `expectsKeyword(msg, "in")`, grammar-text substring checks, the whitespace-sensitive quote heuristic and compiler-internal name messages.
+
+### Self-review
+
+The review covered:
+
+- recognizer dispatch;
+- the failure range against ANTLR's `Recover`;
+- the reach of the derivative rule, including the Task 1 problems anchored earlier in the same report;
+- re-entrant `Fill()` and the ordering of publication;
+- the error limit and the collection's identity;
+- every lexer construction site and the inputs that reach each inspection site;
+- coordinate conversion, published text bounds and concurrency;
+- the complete diff and documentation.
+
+It corrected these problems:
+
+- **A dropped comment.** `make fmt` reordered the listener's fields and dropped an existing comment on the embedded ANTLR listener. The comment is restored, and the field order is stable.
+- **Extra allocations in the WAITFOR scans.** Folding their token loops into `lexDefaultTokens` added two heap allocations per scan. A loop whose slice is returned cannot use the stack buffer Go gives a local `append` loop. The scans keep their loops and only switch to `inspectionLexer`.
+- **Needless rebuilds.** The handler rebuilt its collection even when appending; it now rebuilds only to insert.
+- **Lint.** A test lexing loop had an empty body.

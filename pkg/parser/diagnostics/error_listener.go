@@ -20,8 +20,12 @@ type (
 		handler  *ErrorHandler
 		history  *TokenHistory
 		analysis *syntaxAnalysis
-		suffix   validatedSuffix
-		src      source.Source
+		// The failure whose skipped input precedes the offender of the report
+		// being processed, if any.
+		derived *lexicalFailure
+		lexical []lexicalFailure
+		suffix  validatedSuffix
+		src     source.Source
 	}
 
 	// Exactly one callback can supply the immediately preceding prediction or
@@ -123,6 +127,12 @@ func (d *ErrorListener) isCoalesceAmbiguity(recognizer antlr.Parser, startIndex,
 }
 
 func (d *ErrorListener) SyntaxError(recognizer antlr.Recognizer, offendingSymbol interface{}, line, column int, msg string, e antlr.RecognitionException) {
+	if lexer, ok := recognizer.(*antlr.BaseLexer); ok {
+		d.lexicalError(lexer)
+
+		return
+	}
+
 	if d.handler.errors.Size() >= d.handler.threshold {
 		return
 	}
@@ -159,10 +169,16 @@ func (d *ErrorListener) SyntaxError(recognizer antlr.Recognizer, offendingSymbol
 		}
 	}
 
+	d.derived = d.failureResumedBy(offending)
 	d.reportSyntaxError(msg, offending, p, e)
+	d.derived = nil
 }
 
 func (d *ErrorListener) addSyntaxError(err *diagnostics.Diagnostic) {
+	if d.derived != nil && d.derived.explains(err) {
+		return
+	}
+
 	// The same localized repair can surface during prediction and inline recovery.
 	// Distinct corrections at one position have different labels or messages.
 	for _, other := range d.handler.Errors().Errors() {

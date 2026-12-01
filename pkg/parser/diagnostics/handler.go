@@ -2,6 +2,7 @@ package diagnostics
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/antlr4-go/antlr/v4"
 
@@ -13,9 +14,12 @@ import (
 type ErrorHandler struct {
 	errors          *diagnostics.Diagnostics[*diagnostics.Diagnostic]
 	linesWithErrors map[int]bool
-	lineOffsets     sourceoffset.Prefix
-	src             source.Source
-	threshold       int
+	// Lexical failures recorded by addLexical. The lexer reads ahead of the
+	// parser, so syntax errors that precede them can still be reported.
+	lexical     []*diagnostics.Diagnostic
+	lineOffsets sourceoffset.Prefix
+	src         source.Source
+	threshold   int
 }
 
 func NewErrorHandler(src source.Source, threshold int) *ErrorHandler {
@@ -50,7 +54,18 @@ func (h *ErrorHandler) Unwrap() error {
 	return h.errors
 }
 
+// Add records err in encounter order, except that a diagnostic starting before
+// a recorded lexical failure is placed ahead of it.
 func (h *ErrorHandler) Add(err *diagnostics.Diagnostic) {
+	h.add(err, false)
+}
+
+// addLexical records a lexical failure as soon as the lexer reaches it.
+func (h *ErrorHandler) addLexical(err *diagnostics.Diagnostic) {
+	h.add(err, true)
+}
+
+func (h *ErrorHandler) add(err *diagnostics.Diagnostic, lexical bool) {
 	if err == nil {
 		return
 	}
@@ -75,7 +90,10 @@ func (h *ErrorHandler) Add(err *diagnostics.Diagnostic) {
 		}
 	}
 
-	h.errors.Add(err)
+	h.insert(err)
+	if lexical {
+		h.lexical = append(h.lexical, err)
+	}
 
 	if h.errors.Size() == h.threshold {
 		h.errors.Add(&diagnostics.Diagnostic{
@@ -84,6 +102,47 @@ func (h *ErrorHandler) Add(err *diagnostics.Diagnostic) {
 			Hint:    "Too many errors encountered during compilation.",
 		})
 	}
+}
+
+func (h *ErrorHandler) insert(err *diagnostics.Diagnostic) {
+	at := h.errors.Size()
+	if start, ok := mainSpanStart(err); ok && len(h.lexical) > 0 {
+		for i, item := range h.errors.Errors() {
+			if !slices.Contains(h.lexical, item) {
+				continue
+			}
+
+			if lexicalStart, _ := mainSpanStart(item); start < lexicalStart {
+				at = i
+
+				break
+			}
+		}
+	}
+
+	if at == h.errors.Size() {
+		h.errors.Add(err)
+
+		return
+	}
+
+	items := make([]*diagnostics.Diagnostic, 0, h.errors.Size()+1)
+	for _, item := range h.errors.Errors() {
+		items = append(items, item)
+	}
+
+	// Keep the collection identity: callers may already hold it.
+	*h.errors = *diagnostics.NewDiagnosticsOf(slices.Insert(items, at, err))
+}
+
+func mainSpanStart(err *diagnostics.Diagnostic) (int, bool) {
+	for _, span := range err.Spans {
+		if span.Main {
+			return span.Span.Start, true
+		}
+	}
+
+	return 0, false
 }
 
 func (h *ErrorHandler) Create(kind diagnostics.Kind, ctx antlr.ParserRuleContext, msg string) *diagnostics.Diagnostic {

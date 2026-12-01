@@ -6,7 +6,6 @@ import (
 	"github.com/antlr4-go/antlr/v4"
 
 	"github.com/MontFerret/ferret/v2/pkg/diagnostics"
-	"github.com/MontFerret/ferret/v2/pkg/parser/fql"
 	"github.com/MontFerret/ferret/v2/pkg/source"
 )
 
@@ -62,9 +61,7 @@ func matchMatchArmSeparatorErrors(src source.Source, err *diagnostics.Diagnostic
 }
 
 func lexDefaultTokens(input string) []antlr.Token {
-	stream := antlr.NewInputStream(input)
-	lexer := fql.NewFqlLexer(stream)
-	lexer.RemoveErrorListeners()
+	lexer := inspectionLexer(input)
 	tokens := make([]antlr.Token, 0)
 
 	for {

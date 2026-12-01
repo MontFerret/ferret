@@ -129,7 +129,7 @@ func waitForEventOperandError(src source.Source, offending antlr.Token) (waitFor
 		return waitForEventOperandIssue{}, false
 	}
 
-	lexer := fql.NewFqlLexer(antlr.NewInputStream(asciiUpper(src.Content())))
+	lexer := inspectionLexer(asciiUpper(src.Content()))
 	var tokens []antlr.Token
 
 	for {
@@ -286,7 +286,7 @@ func waitForEmptyGroupInSource(src source.Source, offending antlr.Token) (string
 		return "", "", source.Span{}, false
 	}
 
-	lexer := fql.NewFqlLexer(antlr.NewInputStream(asciiUpper(src.Content())))
+	lexer := inspectionLexer(asciiUpper(src.Content()))
 	var tokens []antlr.Token
 
 	for {
