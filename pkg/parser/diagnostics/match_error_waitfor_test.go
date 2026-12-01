@@ -194,3 +194,42 @@ func TestWaitForOperandStopsAtEnclosingInterpolation(t *testing.T) {
 		t.Fatalf("outer IN accepted as inner delimiter: %+v", issue)
 	}
 }
+
+func TestWaitForEventOperandEventIndexRespectsGroups(t *testing.T) {
+	for _, tc := range []struct {
+		name, query, offender string
+		event                 int
+	}{
+		{"completed parentheses", "RETURN WAITFOR EVENT (WAITFOR VALUE true) @outer", "@outer", 0},
+		{"completed array", "RETURN WAITFOR EVENT [WAITFOR VALUE true] @outer", "@outer", 0},
+		{"completed object", "RETURN WAITFOR EVENT {x: WAITFOR VALUE true} @outer", "@outer", 0},
+		{"completed inner event", "RETURN WAITFOR EVENT (WAITFOR EVENT 'inner' IN @s) @outer", "@outer", 0},
+		{"mixed nesting", "RETURN WAITFOR EVENT `a${({x: [WAITFOR VALUE true]})}` @outer", "@outer", 0},
+		{"inner parenthesis closer", "RETURN WAITFOR EVENT (WAITFOR EVENT IN) IN @s", ")", 1},
+		{"inner array closer", "RETURN WAITFOR EVENT [WAITFOR EVENT IN] IN @s", "]", 1},
+		{"inner object closer", "RETURN WAITFOR EVENT {x: WAITFOR EVENT IN} IN @s", "}", 1},
+		{"inner interpolation closer", "RETURN WAITFOR EVENT `a${WAITFOR EVENT IN}` IN @s", "}", 1},
+		{"active predicate wait", "RETURN WAITFOR EVENT (WAITFOR VALUE @bad) IN @s", "@bad", -1},
+		{"unmatched enclosing opener", "RETURN WAITFOR EVENT (@bad) IN @s", "@bad", -1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			_, tokens := waitForInspectionTokens(tc.query, nil)
+			offending := waitForTestTokenAt(t, tc.query, strings.Index(tc.query, tc.offender))
+			want := -1
+			event := 0
+			for idx, token := range tokens {
+				if token.GetTokenType() == fql.FqlLexerEvent {
+					if event == tc.event {
+						want = idx
+					}
+
+					event++
+				}
+			}
+
+			if got := waitForEventOperandEventIndex(tokens, offending); got != want {
+				t.Fatalf("event index = %d, want %d", got, want)
+			}
+		})
+	}
+}

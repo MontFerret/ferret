@@ -12,8 +12,8 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/source"
 )
 
-func matchWaitForErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, stream *antlr.CommonTokenStream) bool {
-	if err == nil || offending == nil {
+func matchWaitForErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, stream *antlr.CommonTokenStream, analysis *syntaxAnalysis) bool {
+	if err == nil || offending == nil || offending.Token() == nil {
 		return false
 	}
 
@@ -32,7 +32,25 @@ func matchWaitForErrors(src source.Source, err *diagnostics.Diagnostic, offendin
 		return true
 	}
 
-	if issue, ok := waitForEventOperandError(src, tokens, stream, offending.Token()); ok {
+	// History can end at a completed group after prediction rewinds. A repair
+	// at the earlier offender wins only when its operand parsed without recovery;
+	// otherwise the inspected inner expression still owns its failure.
+	operandOffender := offending.Token()
+	if next := offending.Next(); next != nil && next.Token() != nil {
+		operandOffender = next.Token()
+	}
+
+	issue, ok := waitForEventOperandError(src, tokens, stream, operandOffender)
+	rewound := operandOffender.GetStart() < offending.Token().GetStart()
+	if operandOffender != offending.Token() && (!ok || rewound && issue.verified.Stop <= issue.verified.Start) {
+		issue, ok = waitForEventOperandError(src, tokens, stream, offending.Token())
+	}
+
+	if ok {
+		if analysis != nil && issue.verified.Stop > issue.verified.Start {
+			analysis.verified = append(analysis.verified, issue.verified)
+		}
+
 		err.Message = issue.message
 		err.Hint = issue.hint
 		err.Spans = []diagnostics.ErrorSpan{
@@ -124,10 +142,11 @@ func matchWaitForErrors(src source.Source, err *diagnostics.Diagnostic, offendin
 }
 
 type waitForEventOperandIssue struct {
-	message string
-	hint    string
-	label   string
-	span    source.Span
+	message  string
+	hint     string
+	label    string
+	span     source.Span
+	verified antlr.Interval
 }
 
 // All WAITFOR inspections share one tokenization from the start of the source,
@@ -183,11 +202,14 @@ func waitForEventOperandError(src source.Source, tokens []antlr.Token, stream *a
 
 	inIndex := waitForEventOperandInIndex(tokens, eventIndex+1)
 	if inIndex < 0 {
+		span, verified := waitForEventMissingInBoundary(src, stream, event, first)
+
 		return waitForEventOperandIssue{
-			message: "Expected 'IN' after event expression in WAITFOR EVENT",
-			hint:    `Add IN <expression> after the event expression, e.g. WAITFOR EVENT "message" IN source.`,
-			label:   "missing IN",
-			span:    waitForEventMissingInSpan(src, stream, event, first),
+			message:  "Expected 'IN' after event expression in WAITFOR EVENT",
+			hint:     `Add IN <expression> after the event expression, e.g. WAITFOR EVENT "message" IN source.`,
+			label:    "missing IN",
+			span:     span,
+			verified: verified,
 		}, true
 	}
 
@@ -205,8 +227,8 @@ func waitForEventOperandError(src source.Source, tokens []antlr.Token, stream *a
 }
 
 func waitForEventOperandEventIndex(tokens []antlr.Token, offending antlr.Token) int {
-	// A completed interpolation no longer owns failures in the surrounding
-	// expression. At the closing brace itself an inner operand may be missing.
+	// A completed group no longer owns failures in the surrounding expression.
+	// At the closing token itself an inner operand may still be missing.
 	depth := 0
 	for idx := len(tokens) - 1; idx > 0; idx-- {
 		tok := tokens[idx]
@@ -214,11 +236,13 @@ func waitForEventOperandEventIndex(tokens []antlr.Token, offending antlr.Token) 
 			continue
 		}
 		switch tok.GetTokenType() {
-		case fql.FqlLexerTemplateExprEnd:
+		case fql.FqlLexerCloseParen, fql.FqlLexerCloseBracket, fql.FqlLexerCloseBrace,
+			fql.FqlLexerTemplateExprEnd:
 			if tok.GetStart() < offending.GetStart() {
 				depth++
 			}
-		case fql.FqlLexerTemplateExprStart:
+		case fql.FqlLexerOpenParen, fql.FqlLexerOpenBracket, fql.FqlLexerOpenBrace,
+			fql.FqlLexerTemplateExprStart:
 			if depth == 0 {
 				return -1
 			}
@@ -279,16 +303,17 @@ func waitForEventOperandStatementBoundary(token antlr.Token) bool {
 	}
 }
 
-func waitForEventMissingInSpan(src source.Source, stream *antlr.CommonTokenStream, event, first antlr.Token) source.Span {
+func waitForEventMissingInBoundary(src source.Source, stream *antlr.CommonTokenStream, event, first antlr.Token) (source.Span, antlr.Interval) {
 	// Only a real token following a recovery-free expression proves the
 	// insertion boundary. A skipped terminal escape can only precede EOF.
 	validation := newRuleValidation(stream)
 	cursor, valid := validation.parse(first.GetTokenIndex(), stream.Size()-1, fql.FqlParserRULE_expression)
 	if next := cursor.LT(1); valid && next.GetTokenType() != antlr.TokenEOF {
-		return spanFromTokenSafe(next, src)
+		// Recovery may later reject a closer inside this already valid operand.
+		return spanFromTokenSafe(next, src), antlr.NewInterval(first.GetTokenIndex(), next.GetTokenIndex())
 	}
 
-	return spanFromTokenSafe(event, src)
+	return spanFromTokenSafe(event, src), antlr.Interval{}
 }
 
 func waitForEmptyGroup(tokens []antlr.Token, offending antlr.Token) (string, string, source.Span, bool) {

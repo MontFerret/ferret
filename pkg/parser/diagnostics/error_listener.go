@@ -256,7 +256,7 @@ func (d *ErrorListener) reportSyntaxError(msg string, offending antlr.Token, p a
 	classified := false
 	if node := analyzedTokenNode(d.history, offending, p); node != nil {
 		classified = d.analysis != nil && p != nil && d.matchArrayOperatorErrors(err, node, offending, p) ||
-			analyzeSyntaxError(d.src, err, node, p)
+			analyzeSyntaxError(d.src, err, node, p, d.analysis)
 	}
 
 	if !classified {

@@ -300,7 +300,14 @@ after a later failure. With a parser buffer, WAITFOR and QUERY validate the
 original tokens on a separate cursor, including case-folded keywords inside
 template interpolation. The source-only diagnostic API retains silent lexical
 inspection. WAITFOR validates an expression boundary before using it as an
-insertion point and skips completed interpolations when locating the event.
+insertion point and skips completed parentheses, arrays, objects, and template
+interpolations when locating the event. A failure at a closing token still
+belongs to the inner expression; an unmatched enclosing opener or active inner
+wait prevents selecting an outer event.
+A missing-IN repair at a rewound offender takes precedence over the inspected
+inner expression only after the event operand parses without recovery. That
+operand also supplies the verified token interval used to suppress later
+recovery complaints inside it; independent reports outside it remain visible.
 QUERY template inspection extends an invalid-dialect span from its opener only
 through a real closing token reached without parser recovery or skipped input
 in the literal.
