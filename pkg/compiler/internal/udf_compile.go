@@ -31,7 +31,28 @@ func (c *UDFCompiler) CompileAll() {
 		return
 	}
 
+	output := c.ctx.Program.loweringOutput
+	defer func() {
+		c.ctx.Program.loweringOutput = output
+	}()
+
+	var omitted *loweringOutput
+
 	for _, fn := range c.ctx.Program.UDFs.Functions {
+		if fn == nil {
+			continue
+		}
+
+		if fn.ID == bytecode.NoFunction {
+			if omitted == nil {
+				omitted = newLoweringOutput(core.NewPositionOnlyEmitter())
+			}
+
+			c.ctx.Program.loweringOutput = omitted
+		} else {
+			c.ctx.Program.loweringOutput = output
+		}
+
 		c.compile(fn)
 	}
 }

@@ -2,6 +2,8 @@ package core
 
 import (
 	"fmt"
+	"maps"
+	"slices"
 
 	"github.com/MontFerret/ferret/v2/pkg/bytecode"
 )
@@ -10,6 +12,22 @@ type LoopTable struct {
 	registers *RegisterAllocator
 	ordinals  map[int]int
 	stack     []*Loop
+}
+
+// Fork preserves enclosing loops while isolating loop state changes.
+func (lt *LoopTable) Fork(registers *RegisterAllocator) *LoopTable {
+	copyTable := &LoopTable{
+		registers: registers,
+		ordinals:  maps.Clone(lt.ordinals),
+		stack:     make([]*Loop, 0, len(lt.stack)),
+	}
+	for _, loop := range lt.stack {
+		entry := *loop
+		entry.resetRegs = slices.Clone(loop.resetRegs)
+		copyTable.stack = append(copyTable.stack, &entry)
+	}
+
+	return copyTable
 }
 
 func NewLoopTable(registers *RegisterAllocator) *LoopTable {

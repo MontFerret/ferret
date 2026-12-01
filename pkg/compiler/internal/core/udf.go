@@ -27,7 +27,6 @@ type (
 	UDFScope struct {
 		Parent    *UDFScope
 		Functions map[string]*UDFInfo
-		Declared  map[string]*UDFInfo
 	}
 
 	UDFInfo struct {
@@ -38,7 +37,7 @@ type (
 		DisplayName string
 		Params      []UDFParam
 		Captures    []UDFCapture
-		ID          bytecode.FunctionID
+		ID          bytecode.FunctionID // NoFunction for declarations omitted from the executable.
 		Entry       int
 		Registers   int
 	}
@@ -48,7 +47,6 @@ func NewUDFScope(parent *UDFScope) *UDFScope {
 	return &UDFScope{
 		Parent:    parent,
 		Functions: make(map[string]*UDFInfo),
-		Declared:  make(map[string]*UDFInfo),
 	}
 }
 
@@ -63,9 +61,9 @@ func (t *UDFTable) Metadata() []bytecode.UDF {
 		return nil
 	}
 
-	out := make([]bytecode.UDF, 0, len(t.Functions))
+	var out []bytecode.UDF
 	for _, fn := range t.Functions {
-		if fn == nil {
+		if fn == nil || fn.ID == bytecode.NoFunction {
 			continue
 		}
 
@@ -88,22 +86,6 @@ func (t *UDFTable) Resolve(name string, scope *UDFScope) (*UDFInfo, bool) {
 
 	for s := scope; s != nil; s = s.Parent {
 		if fn, ok := s.Functions[name]; ok {
-			return fn, true
-		}
-	}
-
-	return nil, false
-}
-
-// ResolveDeclared finds a source-level UDF declaration even after optimization
-// pruning has removed it from the executable function set.
-func (t *UDFTable) ResolveDeclared(name string, scope *UDFScope) (*UDFInfo, bool) {
-	if scope == nil {
-		return nil, false
-	}
-
-	for s := scope; s != nil; s = s.Parent {
-		if fn, ok := s.Declared[name]; ok {
 			return fn, true
 		}
 	}

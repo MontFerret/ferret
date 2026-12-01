@@ -1410,3 +1410,167 @@ set -- '-test.run=^$' -test.cpu=1 -test.benchmem -test.benchtime=200ms
 ./debug "$@" '-test.bench=^BenchmarkEvaluateExpression$'
 benchstat before-paired.txt after-paired.txt
 ```
+
+## Task 4.1 — Compile and Analyze semantic consistency
+
+### Baseline and root causes
+
+The public compiler API probe ran on GitHub main at
+`9d94d9db8f41b4340bcf3af389c0f5ee062817b8` with Go 1.27.4. The source
+named `probe.fql` contained this program.
+
+```fql
+FUNC f() {
+    A0000000
+}
+```
+
+Default, Basic, and Full compilation returned no error and published one
+implicit `RET` with no UDF metadata. None and debug returned no program and
+reported a `NameError` on bytes `[15,23)` with the label “undefined variable.”
+Analyze returned the same diagnostic with a partial snapshot in every
+configuration. The snapshot retained the function declaration, the unresolved
+token, and its unknown expression type. There was no definition or reference
+at the unresolved token. Appending `RETURN f()` made every configuration reject
+the program.
+
+Both APIs call the same frontend after parsing. Previously, the UDF catalog
+pruned functions from both code emission and lexical lookup at Basic and Full
+before capture analysis and function lowering. As a result, the undefined
+identifier never reached normal name resolution. The grammar permits a
+standalone expression in a block, and the existing execution tests establish
+that its value is discarded. Its identifier still requires a binding.
+
+Two further paths could change the source result. An unused nested declaration
+could make its parent forward a capture even when the parent never called it.
+Omitting that declaration could also change cell promotion and the type facts
+used by another binding. Separately, MATCH folding selected an arm before
+lowering the others, and result merging compiled only one occurrence of
+certain expressions. Analyze bypassed both MATCH shortcuts to collect
+per-occurrence source information.
+
+### Implementation and examples
+
+The shared frontend keeps the lexical catalog intact, reuses the capture call
+graph to pick executable UDFs, and checks omitted bodies with temporary output
+tables and a position-only emitter. Capture requirements follow calls and
+storage promotion considers all source bodies. Constant MATCH uses the same
+lowerer for skipped arms that need validation. Each such arm starts from the
+same lexical and type state, and its direct host calls, parameter loads, and
+other executable metadata stay out of VM warmup. Scalar arm merging uses the
+existing literal decoder. See the [shared frontend contract](overview.md#shared-source-validation)
+and [source-level regressions](../../../test/integration/compiler/compiler_semantic_consistency_test.go).
+
+| Example | On main | After Task 4.1 |
+| --- | --- | --- |
+| Original unused block and corresponding arrow, nested, and called variants | Basic and Full could publish a program for an invalid unused body. | All configurations reject with the normal binding diagnostic. |
+| Call a parent function before a binding captured only by an unused child is initialized | None, debug, and Analyze wrongly required the capture. | All configurations accept. Calling the child restores the legitimate missing-capture error. |
+| Folded MATCH with an unresolved result or guard, or an out-of-range later pattern | Compile could publish bytecode while Analyze rejected the program. | Both diagnose the affected source occurrence. |
+| Two nonconstant MATCH arms refer to the same unresolved name | Compile reported one span. Analyze reported two. | Both report both spans in source order. |
+| Folded MATCH with a later arm that would divide by zero or require an unregistered host call and parameter | The selected arm executed normally. | The selected arm still executes normally. Evaluating the division in the selected arm still raises the runtime error. |
+
+The public language reference already describes expression statements and
+lexical captures. The implementation adds no syntax or language restriction.
+
+### Differential qualification
+
+The existing diagnostic comparison covered 1,826 baseline invocations across
+1,735 distinct sources, including the 115 named cases, 727 generated edits,
+the Playground examples, and the classification, construction, metamorphic,
+and lexical regressions. The patched run adds two fuzz seeds. Every shared
+source retained identical acceptance, program publication, and serialized
+diagnostics from both operations. The existing bounds, byte ranges, and
+error-preservation checks still ran.
+
+The focused semantic table covers 38 sources in four configurations. Compared
+with main, Compile rejects 52 previously accepted source/configuration pairs
+with valid source diagnostics and accepts two that had a false capture error.
+Analyze loses the false capture error in all four configurations and now
+catches the invalid augmented assignment in each configuration regardless
+of the order of folded-away arms. Four pairs keep their rejection and gain
+the missing MATCH diagnostic occurrence. The analyzer still returns the
+partial tokens, declarations, scopes, and resolved references that tooling
+needs. A canceled compilation of valid source remains a separate API outcome.
+
+### Performance
+
+The comparison used Go 1.27.4 on an Apple M2 Max. The baseline was an archive
+of the main revision with the same benchmark source. Six rounds alternated
+the order of the baseline and patched binaries. Figures are benchstat medians.
+
+| Workload | Time/op | Bytes/op | Allocs/op |
+| --- | ---: | ---: | ---: |
+| Compile ordinary bindings, Full | 2.245 → 2.243 ms | 2.055 → 2.055 MiB | 28.72k → 28.71k |
+| Analyze semantic snapshot | 2.160 → 2.177 ms | 2.033 → 2.036 MiB | 28.61k → 28.66k |
+| Compile UDF lifecycle, Full | 1.958 → 1.957 ms | 1.842 → 1.844 MiB | 26.04k → 26.07k |
+| Compile transitive captures, Full | 3.150 → 3.161 ms | 3.070 → 3.069 MiB | 42.25k → 42.24k |
+| Compile 64 reachable functions | 23.51 → 23.26 ms | 21.51 → 21.49 MiB | 301.4k → 301.1k |
+| Analyze 64 reachable functions | 21.38 → 21.25 ms | 20.31 → 20.29 MiB | 277.5k → 277.4k |
+| Compile 64 unused functions | 20.54 → 20.60 ms | 19.74 → 19.92 MiB | 273.5k → 276.3k |
+| Analyze 64 unused functions | 20.90 → 20.81 ms | 20.06 → 20.04 MiB | 275.0k → 274.8k |
+| Compile an invalid unused body | 57.91 → 56.18 µs | 39.91 → 37.00 KiB | 588 → 534 |
+| Analyze an invalid unused body | 61.33 → 60.63 µs | 42.05 → 41.76 KiB | 595 → 593 |
+| Compile a folded MATCH with a nonliteral omitted result | 62.22 → 65.63 µs | 38.15 → 40.95 KiB | 611 → 661 |
+| Analyze the same MATCH | 55.13 → 57.05 µs | 32.85 → 33.26 KiB | 457 → 488 |
+| Compile 128 scalar MATCH arms and one nonliteral omission | 2.065 → 2.148 ms | 1.150 → 1.195 MiB | 13.10k → 13.91k |
+| Analyze the same mixed MATCH | 2.168 → 2.256 ms | 1.327 → 1.264 MiB | 11.53k → 12.32k |
+| Compile malformed nested operands | 457.3 → 465.3 µs | 480.5 → 480.6 KiB | 6.324k → 6.324k |
+| Compile an unclosed nested object | 35.82 → 35.71 µs | 27.56 → 27.56 KiB | 363 → 363 |
+
+Benchstat found no significant timing change for ordinary bindings, the
+existing Analyze snapshot, or the UDF workloads with valid source
+(`p >= 0.05`). Checking 64 unused bodies added 0.92% bytes and 1.02%
+allocations to Compile. The invalid unused-body case also stops before program
+construction and optimization now. MATCH with an omitted nonliteral result
+takes 5.47% more time in Compile because it now checks the arm in its own
+binding and type state. Compile's scalar-only MATCH control took 44.69 → 44.45
+µs. Analyze's scalar control took 39.92 → 41.21 µs. Across the five diagnostic
+workloads, allocation differences were statistically insignificant and timing
+changes ranged from statistically insignificant to a 1.76% increase.
+
+```sh
+go test -c ./test/benchmarks -o "$revision/bench.test"
+go test -c ./test/integration/compiler -o "$revision/diagnostic.test"
+"$revision/bench.test" -test.run '^$' \
+  -test.bench 'BenchmarkCompiler(SemanticConsistency|AnalyzeSemanticSnapshot|Compile(VarBindings|UdfLifecycle|UdfTransitiveCapture|MatchQueryMix)_Full)$' \
+  -test.benchmem -test.cpu 1 -test.benchtime 175ms
+"$revision/diagnostic.test" -test.run '^$' -test.bench '^BenchmarkParserDiagnosticEdits$' \
+  -test.benchmem -test.cpu 1 -test.benchtime 175ms
+benchstat base/bench.txt final/bench.txt
+```
+
+### Review, validation, and remaining findings
+
+The final implementation and diff were checked for scope identity, capture
+forwarding, error order, instruction positions, output isolation, and published
+metadata. Independent review reproduced the capture-cell inconsistency and a
+folded MATCH case where one omitted arm could mask a type error in another.
+Those cases now have regression tests. Review also found quadratic allocations
+in a mixed MATCH probe with many scalar arms. The final implementation skips
+proven scalar omissions in Compile and uses a reusable scope for their
+metadata in Analyze. At 512 arms the corrected probe used about 5 MiB per
+operation for each API, down from about 48 MiB in the first implementation.
+
+The validation used the commands below. Formatting and lint ran on a clean
+copy of the candidate sources because the working directory contains an
+ignored website build with its own generated parser. The formatted Go
+sources matched the candidate. The compiler diagnostic and lexer fuzz runs
+completed 82,565 and 32,208 executions, respectively.
+
+```sh
+make test
+make fmt
+make lint
+make compile-32bit
+go test ./test/integration/compiler -run '^$' -fuzz '^FuzzParserDiagnosticEdits$' -fuzztime=60s -parallel=2
+go test ./pkg/parser -run '^$' -fuzz '^FuzzLexerRecognitionBoundary$' -fuzztime=30s -parallel=2
+git diff --check
+```
+
+A separate pre-existing order dependency remains in general, nonconstant
+MATCH lowering. With `VAR x = true` and `MATCH @key`, an arm containing
+`x = 1` in a loop can widen the type used to validate another arm's `x -= 1`.
+Swapping the arms changes the diagnostic result on both main and this
+revision. Compile and Analyze agree in both orders. This case belongs to the
+broader language semantics qualification in issue #1078. Hosted CI status is
+unavailable for the local candidate.

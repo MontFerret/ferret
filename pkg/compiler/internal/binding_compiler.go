@@ -695,7 +695,7 @@ func (c *BindingCompiler) reportFunctionAssignmentTarget(target assignmentTarget
 		return false
 	}
 
-	fn, found := c.ctx.Program.UDFs.ResolveDeclared(target.Root, c.ctx.Function.UDFScope)
+	fn, found := c.ctx.Program.UDFs.Resolve(target.Root, c.ctx.Function.UDFScope)
 	if !found {
 		return false
 	}
@@ -722,7 +722,7 @@ func (c *BindingCompiler) reportFunctionDeleteTarget(target assignmentTarget) bo
 		return false
 	}
 
-	fn, found := c.ctx.Program.UDFs.ResolveDeclared(target.Root, c.ctx.Function.UDFScope)
+	fn, found := c.ctx.Program.UDFs.Resolve(target.Root, c.ctx.Function.UDFScope)
 	if !found {
 		return false
 	}

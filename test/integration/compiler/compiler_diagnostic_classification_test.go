@@ -209,7 +209,7 @@ func TestParserDiagnosticReviewEdits(t *testing.T) {
 }
 
 func FuzzParserDiagnosticEdits(f *testing.F) {
-	for _, q := range []string{"RETURN {a: [1 ??, 2 ??]}", "RETURN [1 +, 2 +, 3 4]", "RETURN {a: F()?, b:2", "", "  \n", "LET a =\nRETURN 1 ??", playgroundObject, "return [{a: 'é'", "return @doc[~? css`.x`", "return (true ? 1 :", "FUNC f(x {RETURN x}", "return `abc\\", "LET a = [1 2]\nRETURN `x\\"} {
+	for _, q := range []string{"RETURN {a: [1 ??, 2 ??]}", "RETURN [1 +, 2 +, 3 4]", "RETURN {a: F()?, b:2", "", "  \n", "LET a =\nRETURN 1 ??", playgroundObject, "return [{a: 'é'", "return @doc[~? css`.x`", "return (true ? 1 :", "FUNC f(x {RETURN x}", "return `abc\\", "LET a = [1 2]\nRETURN `x\\", unusedUndefinedFunction, "RETURN MATCH 1 {1 => 7, 2 => missing, _ => 0}"} {
 		f.Add(q)
 	}
 	c := mustNewCompiler(f)
@@ -226,7 +226,11 @@ func diagnosticsForEdit(t *testing.T, c *compiler.Compiler, q string) []*diagnos
 	src := source.New("edit.fql", q)
 	var first []*diagnostics.Diagnostic
 	for attempt := range 2 {
-		_, err := c.Compile(t.Context(), src)
+		program, err := c.Compile(t.Context(), src)
+		if (program != nil) != (err == nil) {
+			t.Fatalf("%q: Compile returned program=%t with error %v", q, program != nil, err)
+		}
+
 		var ds []*diagnostics.Diagnostic
 		var set *diagnostics.DiagnosticSet
 		var one *diagnostics.Diagnostic

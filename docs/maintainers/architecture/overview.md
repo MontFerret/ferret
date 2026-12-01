@@ -379,6 +379,39 @@ source semantics.
 
 ## Compiler lowering and optimization
 
+### Shared source validation
+
+`Compile` and `Analyze` use the same lexer, parser, diagnostics handler, and
+frontend. After a successful parse, the frontend resolves declarations, bindings,
+and captures and validates expressions through the same lowering code. A source
+error produces the same ordered diagnostics with the same source ranges in
+both operations. Standalone expressions, unused functions, and unselected
+branches are subject to the same binding and validation rules. Runtime faults
+such as division by zero remain execution errors.
+
+The UDF catalog retains every source declaration. Its lexical call graph
+determines both the captures a call needs and the executable function set at
+`Basic` and `Full`. A nested declaration alone creates no capture requirement
+for its parent. Captured binding storage is determined across the whole source
+before executable reachability is applied. Omitted bodies use the normal
+frontend with isolated temporary tables and instruction positions. Their code
+and environment requirements stay out of the resulting program.
+
+Constant `MATCH` folding retains the selected arm's executable behavior.
+Skipped expressions that can contain diagnostics use the same arm lowerer with
+independent copies of the enclosing binding and type state. Direct host calls
+and parameter loads in skipped arms stay out of VM warmup. Result merging uses
+validated scalar literals, so each binding and member expression is checked at
+its source occurrence.
+
+Semantic recording observes frontend decisions and supplies Analyze's tokens,
+symbols, scopes, references, and expression facts. Analyze returns that partial
+snapshot alongside source errors. Compile alone constructs an executable
+program and runs the optimizer. Compile can also return cancellation or
+backend failures, including control-flow graph and optimization pass errors.
+
+### Optimization policy
+
 Lowering produces correct executable behavior without optional tail-call
 elimination: UDF calls evaluate their arguments, call the function, and return
 its result through the ordinary expression path. The optimization pipeline owns

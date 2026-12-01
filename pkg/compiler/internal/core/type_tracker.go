@@ -1,11 +1,18 @@
 package core
 
 import (
+	"maps"
+
 	"github.com/MontFerret/ferret/v2/pkg/bytecode"
 )
 
 type TypeTracker struct {
 	regs map[bytecode.Operand]ValueType
+}
+
+// Fork copies the type facts at the point an isolated expression begins.
+func (t *TypeTracker) Fork() *TypeTracker {
+	return &TypeTracker{regs: maps.Clone(t.regs)}
 }
 
 func NewTypeTracker() *TypeTracker {

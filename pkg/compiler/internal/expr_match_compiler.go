@@ -55,7 +55,7 @@ func (c *exprMatchCompiler) compileMatchExpression(ctx fql.IMatchExpressionConte
 			return bytecode.NoopOperand
 		}
 
-		if !c.ctx.Program.DisableMatchFolding && c.tryCompileMatchConstantFold(scrutinee, arms, dst) {
+		if c.tryCompileMatchConstantFold(scrutinee, arms, dst) {
 			c.ctx.Function.Types.Set(dst, core.TypeAny)
 
 			return dst
@@ -85,7 +85,7 @@ func (c *exprMatchCompiler) compileMatchPatternArms(scrReg bytecode.Operand, ctx
 	var mergeLabels map[int]core.Label
 	var mergeGroups []matchResultGroup
 
-	if !c.ctx.Program.DisableMatchFolding {
+	if c.ctx.Program.Semantics == nil {
 		mergeLabels, mergeGroups = collectMatchResultMerges(c.ctx, arms)
 	}
 
@@ -309,20 +309,96 @@ func (c *exprMatchCompiler) tryCompileMatchConstantFold(scrutinee fql.IExpressio
 		return false
 	}
 
-	selected, ok := selectMatchConstantFoldExpression(scrutineeVal, arms, armsCtx.MatchDefaultArm())
+	defaultArm := armsCtx.MatchDefaultArm()
+	selected, ok := selectMatchConstantFoldExpression(scrutineeVal, arms, defaultArm)
 	if !ok {
 		return false
 	}
 
-	return c.emitMatchConstantFoldExpression(selected, dst)
-}
+	if foldedMatchOmissionsAreScalar(arms, defaultArm, selected) {
+		// Full arm lowering preserves source metadata for scalar-only omissions.
+		if c.ctx.Program.Semantics != nil {
+			return false
+		}
 
-func (c *exprMatchCompiler) emitMatchConstantFoldExpression(expr fql.IExpressionContext, dst bytecode.Operand) bool {
-	if expr == nil {
-		return false
+		c.emitMatchConstantFoldExpression(selected, dst, nil)
+
+		return true
 	}
 
+	c.compileFoldedMatchArms(scrutinee, arms, defaultArm, selected, dst)
+
+	return true
+}
+
+func (c *exprMatchCompiler) compileFoldedMatchArms(
+	scrutinee fql.IExpressionContext,
+	arms []fql.IMatchPatternArmContext,
+	defaultArm fql.IMatchDefaultArmContext,
+	selected fql.IExpressionContext,
+	dst bytecode.Operand,
+) {
+	// An omitted arm still uses the enclosing lexical scope. Its type changes,
+	// instructions, and environment requirements must stay out of the selected path.
+	output := newLoweringOutput(core.NewPositionOnlyEmitter())
+	function := c.ctx.Function.fork(output)
+	var scrReg bytecode.Operand
+	c.ctx.withLoweringState(output, function, func() {
+		scrReg = ensureOperandRegister(c.ctx, c.facts, c.callbacks.compileExpr(scrutinee))
+	})
+	var scalarFunction *FunctionContext
+	lowerOmitted := func(scalar bool, lower func()) {
+		if scalar {
+			if c.ctx.Program.Semantics != nil {
+				// Literal-only arms can share a scope for recording because they
+				// cannot change the types or bindings of other arms.
+				if scalarFunction == nil {
+					scalarFunction = function.fork(output)
+				}
+
+				c.ctx.withLoweringState(output, scalarFunction, lower)
+			}
+
+			return
+		}
+
+		c.ctx.withLoweringState(output, function.fork(output), lower)
+	}
+
+	end := output.Emitter.NewLabel()
+	for _, arm := range arms {
+		if arm.Expression() == selected {
+			c.emitMatchConstantFoldExpression(selected, dst, arm)
+			continue
+		}
+
+		lowerOmitted(foldedMatchArmIsScalar(arm), func() {
+			c.compileMatchPatternArm(scrReg, arm, 0, nil, dst, end)
+		})
+	}
+
+	if defaultArm == nil {
+		return
+	}
+
+	if defaultArm.Expression() == selected {
+		c.emitMatchConstantFoldExpression(selected, dst, nil)
+
+		return
+	}
+
+	_, scalar := matchLiteralValueFromExpression(defaultArm.Expression())
+	lowerOmitted(scalar, func() {
+		c.compileMatchPatternDefaultArm(defaultArm, dst)
+	})
+}
+
+func (c *exprMatchCompiler) emitMatchConstantFoldExpression(expr fql.IExpressionContext, dst bytecode.Operand, arm fql.IMatchPatternArmContext) {
 	c.ctx.Function.Symbols.EnterScope()
+	recorder := c.ctx.Program.Semantics
+	if recorder != nil && arm != nil {
+		recorder.EnterScope(diagnostics.SpanFromRuleContext(arm.(antlr.ParserRuleContext)))
+	}
 
 	out := ensureOperandRegister(c.ctx, c.facts, c.callbacks.compileExpr(expr))
 	if out != bytecode.NoopOperand && out != dst {
@@ -330,8 +406,9 @@ func (c *exprMatchCompiler) emitMatchConstantFoldExpression(expr fql.IExpression
 	}
 
 	c.ctx.Function.Symbols.ExitScope()
-
-	return true
+	if recorder != nil && arm != nil {
+		recorder.ExitScope()
+	}
 }
 
 func (c *exprMatchCompiler) compileMatchObjectPattern(valueReg bytecode.Operand, ctx fql.IMatchObjectPatternContext, onFail core.Label) {
