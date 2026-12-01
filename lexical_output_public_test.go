@@ -36,7 +36,7 @@ func TestPublicOperationsReportLexicalFailuresWithoutOutput(t *testing.T) {
 		return
 	}
 
-	cmd := exec.Command(os.Args[0], "-test.run=^TestPublicOperationsReportLexicalFailuresWithoutOutput$", "-test.count=1")
+	cmd := exec.CommandContext(t.Context(), os.Args[0], "-test.run=^TestPublicOperationsReportLexicalFailuresWithoutOutput$", "-test.count=1")
 	cmd.Env = append(os.Environ(), lexicalOutputChild+"=1", "GOCOVERDIR="+t.TempDir())
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr

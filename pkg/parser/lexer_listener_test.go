@@ -16,69 +16,19 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/source"
 )
 
+const lexicalOutputChild = "FERRET_PARSER_LEXICAL_OUTPUT_CHILD"
+
 type (
 	lexicalEvent struct {
 		start, index int
 	}
 
 	listenerRecorder struct {
-		*antlr.DefaultErrorListener
+		antlr.DefaultErrorListener
 		lexical []lexicalEvent
 		syntax  int
 	}
 )
-
-func (r *listenerRecorder) SyntaxError(recognizer antlr.Recognizer, offender any, _, _ int, _ string, _ antlr.RecognitionException) {
-	if lexer, ok := recognizer.(*antlr.BaseLexer); ok {
-		if offender != nil {
-			panic("a lexer report carries an offending symbol")
-		}
-
-		r.lexical = append(r.lexical, lexicalEvent{start: lexer.TokenStartCharIndex, index: lexer.GetCharIndex()})
-
-		return
-	}
-
-	if _, ok := recognizer.(antlr.Parser); !ok {
-		panic("unexpected syntax recognizer")
-	}
-
-	if _, ok := offender.(antlr.Token); !ok {
-		panic("missing parser offending token")
-	}
-
-	r.syntax++
-}
-
-// lexWithListener lexes query through New's lexer and returns its default-channel
-// token types and lexical failures.
-func lexWithListener(query string) ([]string, []lexicalEvent) {
-	var tokens *antlr.CommonTokenStream
-	p := New(query, func(stream antlr.TokenStream) antlr.TokenStream {
-		tokens = stream.(*antlr.CommonTokenStream)
-
-		return stream
-	})
-	recorder := &listenerRecorder{DefaultErrorListener: antlr.NewDefaultErrorListener()}
-	p.RemoveErrorListeners()
-	p.AddErrorListener(recorder)
-	tokens.Fill()
-
-	var types []string
-	for _, token := range tokens.GetAllTokens() {
-		if token.GetChannel() != antlr.TokenDefaultChannel {
-			continue
-		}
-
-		if token.GetTokenType() == antlr.TokenEOF {
-			types = append(types, "EOF")
-		} else {
-			types = append(types, fql.FqlLexerLexerStaticData.SymbolicNames[token.GetTokenType()])
-		}
-	}
-
-	return types, recorder.lexical
-}
 
 // A lazy transformer leaves tokenization under the caller's control.
 func TestNewReadsNoTokens(t *testing.T) {
@@ -92,7 +42,7 @@ func TestNewReadsNoTokens(t *testing.T) {
 		t.Fatalf("New buffered %d tokens", tokens.Size())
 	}
 
-	recorder := &listenerRecorder{DefaultErrorListener: antlr.NewDefaultErrorListener()}
+	recorder := &listenerRecorder{}
 	p.RemoveErrorListeners()
 	p.AddErrorListener(recorder)
 	p.Program()
@@ -152,8 +102,6 @@ func TestLexerRecognition(t *testing.T) {
 	}
 }
 
-const lexicalOutputChild = "FERRET_PARSER_LEXICAL_OUTPUT_CHILD"
-
 // Removing listeners also removes ANTLR's console listener from the lexer.
 // Leaving them in place keeps ANTLR's output, which shows the check can see it.
 func TestRemoveErrorListenersSilencesLexer(t *testing.T) {
@@ -203,7 +151,7 @@ func TestRemoveErrorListenersSilencesLexer(t *testing.T) {
 		{"opaque", ""},
 		{"default", "line 1:11 token recognition error at: '\\'\n"},
 	} {
-		cmd := exec.Command(os.Args[0], "-test.run=^TestRemoveErrorListenersSilencesLexer$", "-test.count=1")
+		cmd := exec.CommandContext(t.Context(), os.Args[0], "-test.run=^TestRemoveErrorListenersSilencesLexer$", "-test.count=1")
 		cmd.Env = append(os.Environ(), lexicalOutputChild+"="+tc.mode, "GOCOVERDIR="+t.TempDir())
 		var stdout, stderr bytes.Buffer
 		cmd.Stdout, cmd.Stderr = &stdout, &stderr
@@ -229,9 +177,11 @@ func TestEagerTransformerListenerOwnership(t *testing.T) {
 		lexer := stream.GetTokenSource().(antlr.Lexer)
 		lexer.RemoveErrorListeners()
 		lexer.AddErrorListener(first)
+
 		return stream
 	}, func(stream antlr.TokenStream) antlr.TokenStream {
 		stream.(*antlr.CommonTokenStream).Fill()
+
 		return stream
 	})
 
@@ -251,6 +201,7 @@ func TestAtEOFCanBeFirstTokenRead(t *testing.T) {
 	var stream antlr.TokenStream
 	p := New("RETURN 1", func(s antlr.TokenStream) antlr.TokenStream {
 		stream = s
+
 		return s
 	})
 	if stream.Size() != 0 || p.AtEOF() || stream.Size() == 0 {
@@ -263,7 +214,7 @@ func TestTemplateEscapeWithFollowingRuneAlwaysTokenizes(t *testing.T) {
 		for _, prefix := range []string{"`", "`a${`b"} {
 			query := prefix + "\\" + string(ch)
 			types, failures := lexWithListener(query)
-			if len(failures) != 0 || types[len(types)-1] != "EOF" {
+			if len(failures) != 0 || len(types) == 0 || types[len(types)-1] != "EOF" {
 				t.Errorf("%q: %v, failures %v", query, types, failures)
 			}
 		}
@@ -291,6 +242,7 @@ func TestLexicalLookaheadAndErrorLimit(t *testing.T) {
 			var tokens *antlr.CommonTokenStream
 			p := New(src.Content(), func(stream antlr.TokenStream) antlr.TokenStream {
 				tokens = stream.(*antlr.CommonTokenStream)
+
 				return parserd.NewTrackingTokenStream(stream, history)
 			})
 			p.RemoveErrorListeners()
@@ -324,8 +276,60 @@ func FuzzLexerRecognitionBoundary(f *testing.F) {
 		}
 
 		end := utf8.RuneCountInString(query)
-		if len(events) != 1 || events[0] != (lexicalEvent{end - 1, end}) || !strings.HasSuffix(query, "\\") || types[len(types)-1] != "EOF" {
+		if len(events) != 1 || events[0] != (lexicalEvent{end - 1, end}) || !strings.HasSuffix(query, "\\") || len(types) == 0 || types[len(types)-1] != "EOF" {
 			t.Fatalf("%.100q: unexpected lexical failure %v", query, events)
 		}
 	})
+}
+
+func (r *listenerRecorder) SyntaxError(recognizer antlr.Recognizer, offender any, _, _ int, _ string, _ antlr.RecognitionException) {
+	if lexer, ok := recognizer.(*antlr.BaseLexer); ok {
+		if offender != nil {
+			panic("a lexer report carries an offending symbol")
+		}
+
+		r.lexical = append(r.lexical, lexicalEvent{start: lexer.TokenStartCharIndex, index: lexer.GetCharIndex()})
+
+		return
+	}
+
+	if _, ok := recognizer.(antlr.Parser); !ok {
+		panic("unexpected syntax recognizer")
+	}
+
+	if _, ok := offender.(antlr.Token); !ok {
+		panic("missing parser offending token")
+	}
+
+	r.syntax++
+}
+
+// lexWithListener lexes query through New's lexer and returns its default-channel
+// token types and lexical failures.
+func lexWithListener(query string) ([]string, []lexicalEvent) {
+	var tokens *antlr.CommonTokenStream
+	p := New(query, func(stream antlr.TokenStream) antlr.TokenStream {
+		tokens = stream.(*antlr.CommonTokenStream)
+
+		return stream
+	})
+	recorder := &listenerRecorder{}
+	p.RemoveErrorListeners()
+	p.AddErrorListener(recorder)
+	tokens.Fill()
+
+	var types []string
+	for _, token := range tokens.GetAllTokens() {
+		if token.GetChannel() != antlr.TokenDefaultChannel {
+			continue
+		}
+
+		if token.GetTokenType() == antlr.TokenEOF {
+			types = append(types, "EOF")
+		} else {
+			types = append(types, fql.FqlLexerLexerStaticData.SymbolicNames[token.GetTokenType()])
+		}
+	}
+
+	return types, recorder.lexical
 }

@@ -21,18 +21,16 @@ type Parser struct {
 // callers can install listeners before the first token read (including AtEOF).
 func New(query string, tr ...TokenStreamTransformer) *Parser {
 	input := antlr.NewInputStream(query)
-	// converts tokens to upper case, so now it doesn't matter
-	// in which case the tokens were entered
+	// Fold characters for recognition while retaining the original token text.
 	upper := newCaseChangingStream(input, true)
 	var lexer antlr.Lexer = fql.NewFqlLexer(upper)
 
-	var stream antlr.TokenStream
-	stream = antlr.NewCommonTokenStream(lexer, antlr.TokenDefaultChannel)
+	var stream antlr.TokenStream = antlr.NewCommonTokenStream(lexer, antlr.TokenDefaultChannel)
 
-	// Apply all transformations to the token stream
 	for _, transform := range tr {
 		stream = transform(stream)
 	}
+
 	if active, ok := stream.GetTokenSource().(antlr.Lexer); ok {
 		lexer = active
 	}
@@ -58,9 +56,9 @@ func (p *Parser) GetLiteralNames() []string {
 	return p.tree.GetLiteralNames()[:]
 }
 
-// AddErrorListener adds listener to the lexer and the parser. A lexical failure
-// is reported with ANTLR's base lexer as recognizer and a nil offending symbol; a syntax
-// error is reported with the parser and its offending token.
+// AddErrorListener adds listener to the lexer and the parser. A lexical
+// failure supplies ANTLR's base lexer and a nil offending symbol. A syntax
+// error supplies the parser and its offending token.
 func (p *Parser) AddErrorListener(listener antlr.ErrorListener) {
 	p.lexer.AddErrorListener(listener)
 	p.tree.AddErrorListener(listener)

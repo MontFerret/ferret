@@ -372,3 +372,85 @@ func TestSyntaxErrorsWaitforIncompleteInnerWaitOwnsFailure(t *testing.T) {
 		})
 	}
 }
+
+func TestSyntaxErrorsWaitforNestedClauseOwnership(t *testing.T) {
+	c := mustNewCompiler(t)
+
+	for _, group := range []struct{ open, close string }{
+		{"(", ")"},
+		{"[", "]"},
+		{"{x: ", "}"},
+		{"`x${", "}`"},
+	} {
+		const innerWait = "WAITFOR VALUE true EVERY 1s"
+		prefix := "// é😀\nRETURN WAITFOR EVENT 'outer' IN " + group.open + innerWait + group.close
+		for _, tc := range []struct {
+			tail, message, keyword, label, repairedTail string
+		}{
+			{" EVERY 2s", "EVERY is not valid for WAITFOR EVENT", "EVERY", "unsupported clause", ""},
+			{" TIMEOUT", "Expected value after 'TIMEOUT' in WAITFOR clause", "TIMEOUT", "missing value", " TIMEOUT 1s"},
+		} {
+			t.Run(group.open+"/"+tc.keyword, func(t *testing.T) {
+				query := prefix + tc.tail
+				start := strings.LastIndex(query, tc.keyword)
+				want := pkgdiagnostics.NewMainErrorSpan(source.Span{Start: start, End: start + len(tc.keyword)}, tc.label)
+				assertWaitForDiagnostic(t, diagnosticsForEdit(t, c, query), tc.message, want)
+
+				if ds := diagnosticsForEdit(t, c, prefix+tc.repairedTail); len(ds) != 0 {
+					t.Fatalf("repaired wait: %v", ds)
+				}
+			})
+		}
+	}
+}
+
+func TestSyntaxErrorsWaitforInnerSourceEndsAtCloser(t *testing.T) {
+	c := mustNewCompiler(t)
+
+	for _, group := range []struct{ open, close string }{
+		{"(", ")"},
+		{"[", "]"},
+		{"{x: ", "}"},
+		{"`x${", "}`"},
+	} {
+		t.Run(group.open, func(t *testing.T) {
+			prefix := "// é😀\nRETURN WAITFOR EVENT " + group.open + "WAITFOR EVENT 'inner' IN"
+			suffix := group.close + " IN @outer"
+			start := len(prefix) - len("IN")
+			want := pkgdiagnostics.NewMainErrorSpan(source.Span{Start: start, End: len(prefix)}, "missing source expression")
+			assertWaitForDiagnostic(t, diagnosticsForEdit(t, c, prefix+suffix), "Expected source expression after 'IN' in WAITFOR EVENT", want)
+
+			if ds := diagnosticsForEdit(t, c, prefix+" @inner"+suffix); len(ds) != 0 {
+				t.Fatalf("repaired inner source: %v", ds)
+			}
+		})
+	}
+}
+
+func TestSyntaxErrorsWaitforNestedOperandKeepsOuterClauseLookahead(t *testing.T) {
+	c := mustNewCompiler(t)
+	operand := "[" + strings.Repeat("true, ", 12) + "WAITFOR VALUE true EVERY 1s]"
+	repaired := "RETURN WAITFOR EVENT 'outer' IN " + operand
+	query := repaired + " EVERY 2s"
+	start := strings.LastIndex(query, "EVERY")
+	want := pkgdiagnostics.NewMainErrorSpan(source.Span{Start: start, End: start + len("EVERY")}, "unsupported clause")
+	assertWaitForDiagnostic(t, diagnosticsForEdit(t, c, query), "EVERY is not valid for WAITFOR EVENT", want)
+
+	if ds := diagnosticsForEdit(t, c, repaired); len(ds) != 0 {
+		t.Fatalf("repaired wait: %v", ds)
+	}
+}
+
+func assertWaitForDiagnostic(t *testing.T, ds []*pkgdiagnostics.Diagnostic, message string, span pkgdiagnostics.ErrorSpan) {
+	t.Helper()
+
+	if len(ds) != 1 {
+		t.Fatalf("expected one diagnostic, got %v", ds)
+	}
+
+	diagnostic := ds[0]
+	if diagnostic.Kind != parserd.SyntaxError || diagnostic.Message != message ||
+		len(diagnostic.Spans) != 1 || diagnostic.Spans[0] != span {
+		t.Fatalf("got %+v, want %q at %+v", *diagnostic, message, span)
+	}
+}

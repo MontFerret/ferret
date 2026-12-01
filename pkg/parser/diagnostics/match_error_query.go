@@ -37,25 +37,19 @@ func matchQueryErrors(src source.Source, err *diagnostics.Diagnostic, offending 
 		return false
 	}
 
-	if (is(offending, "WITH") || is(offending, "OPTIONS")) && !hasPrevToken(offending, "USING", 2) {
-		clause := offending.GetText()
-		span := spanFromTokenSafe(offending.Token(), src)
-		err.Message = fmt.Sprintf("Expected query %s expression after %s", queryClauseValueName(clause), clause)
-		err.Hint = queryClauseHint(clause)
-		err.Spans = []diagnostics.ErrorSpan{
-			diagnostics.NewMainErrorSpan(span, "missing expression"),
-		}
-		return true
+	clauseNode := offending
+	if !isQueryValueClause(clauseNode) || hasPrevToken(offending, "USING", 2) {
+		clauseNode = offending.Prev()
 	}
 
-	if prev := offending.Prev(); prev != nil && (is(prev, "WITH") || is(prev, "OPTIONS")) {
-		span := spanFromTokenSafe(prev.Token(), src)
-		clause := prev.GetText()
+	if isQueryValueClause(clauseNode) {
+		clause := clauseNode.GetText()
 		err.Message = fmt.Sprintf("Expected query %s expression after %s", queryClauseValueName(clause), clause)
 		err.Hint = queryClauseHint(clause)
 		err.Spans = []diagnostics.ErrorSpan{
-			diagnostics.NewMainErrorSpan(span, "missing expression"),
+			diagnostics.NewMainErrorSpan(spanFromTokenSafe(clauseNode.Token(), src), "missing expression"),
 		}
+
 		return true
 	}
 
@@ -98,22 +92,14 @@ func matchQueryErrors(src source.Source, err *diagnostics.Diagnostic, offending 
 	}
 
 	if span, ok := queryInvalidDialectLiteralSpan(src, offending, tokens); ok {
-		err.Message = "Dialect after USING must be an identifier"
-		err.Hint = "Provide a dialect identifier such as css or xpath."
-		err.Spans = []diagnostics.ErrorSpan{
-			diagnostics.NewMainErrorSpan(span, "invalid dialect"),
-		}
+		reportInvalidQueryDialect(err, span)
 
 		return true
 	}
 
 	if invalidDialect := queryInvalidDialectStringNode(offending); invalidDialect != nil {
 		span := spanFromTokenSafe(invalidDialect.Token(), src)
-		err.Message = "Dialect after USING must be an identifier"
-		err.Hint = "Provide a dialect identifier such as css or xpath."
-		err.Spans = []diagnostics.ErrorSpan{
-			diagnostics.NewMainErrorSpan(span, "invalid dialect"),
-		}
+		reportInvalidQueryDialect(err, span)
 
 		return true
 	}
@@ -123,41 +109,25 @@ func matchQueryErrors(src source.Source, err *diagnostics.Diagnostic, offending 
 			if next := offending.Next(); next != nil {
 				if isEOF(next) {
 					span := spanFromTokenSafe(offending.Token(), src)
-					err.Message = "Expected dialect identifier after USING"
-					err.Hint = "Provide a dialect identifier, e.g. USING css."
-					err.Spans = []diagnostics.ErrorSpan{
-						diagnostics.NewMainErrorSpan(span, "missing dialect"),
-					}
+					reportMissingQueryDialect(err, span)
 
 					return true
 				}
 
 				if !isIdentifier(next) {
 					span := spanFromTokenSafe(next.Token(), src)
-					err.Message = "Dialect after USING must be an identifier"
-					err.Hint = "Provide a dialect identifier such as css or xpath."
-					err.Spans = []diagnostics.ErrorSpan{
-						diagnostics.NewMainErrorSpan(span, "invalid dialect"),
-					}
+					reportInvalidQueryDialect(err, span)
 
 					return true
 				}
 			} else if dialectTokenInMessage(err.Message) {
 				span := spanFromTokenSafe(offending.Token(), src)
-				err.Message = "Dialect after USING must be an identifier"
-				err.Hint = "Provide a dialect identifier such as css or xpath."
-				err.Spans = []diagnostics.ErrorSpan{
-					diagnostics.NewMainErrorSpan(span, "invalid dialect"),
-				}
+				reportInvalidQueryDialect(err, span)
 
 				return true
-			} else if next := offending.Next(); next == nil || isEOF(next) || is(next, "WITH") || is(next, "OPTIONS") {
+			} else {
 				span := spanFromTokenSafe(offending.Token(), src)
-				err.Message = "Expected dialect identifier after USING"
-				err.Hint = "Provide a dialect identifier, e.g. USING css."
-				err.Spans = []diagnostics.ErrorSpan{
-					diagnostics.NewMainErrorSpan(span, "missing dialect"),
-				}
+				reportMissingQueryDialect(err, span)
 
 				return true
 			}
@@ -165,36 +135,39 @@ func matchQueryErrors(src source.Source, err *diagnostics.Diagnostic, offending 
 
 		if is(offending, "WITH") || is(offending, "OPTIONS") || isEOF(offending) {
 			span := spanFromTokenSafe(offending.Token(), src)
-			err.Message = "Expected dialect identifier after USING"
-			err.Hint = "Provide a dialect identifier, e.g. USING css."
-			err.Spans = []diagnostics.ErrorSpan{
-				diagnostics.NewMainErrorSpan(span, "missing dialect"),
-			}
+			reportMissingQueryDialect(err, span)
+
 			return true
 		}
 
 		if !isIdentifier(offending) {
 			span := spanFromTokenSafe(offending.Token(), src)
-			err.Message = "Dialect after USING must be an identifier"
-			err.Hint = "Provide a dialect identifier such as css or xpath."
-			err.Spans = []diagnostics.ErrorSpan{
-				diagnostics.NewMainErrorSpan(span, "invalid dialect"),
-			}
+			reportInvalidQueryDialect(err, span)
+
 			return true
 		}
 	}
 
 	if (is(offending, ".") || isStringLiteral(offending)) && hasPrevToken(offending, "USING", 4) {
 		span := spanFromTokenSafe(offending.Token(), src)
-		err.Message = "Dialect after USING must be an identifier"
-		err.Hint = "Provide a dialect identifier such as css or xpath."
-		err.Spans = []diagnostics.ErrorSpan{
-			diagnostics.NewMainErrorSpan(span, "invalid dialect"),
-		}
+		reportInvalidQueryDialect(err, span)
+
 		return true
 	}
 
 	return false
+}
+
+func reportInvalidQueryDialect(err *diagnostics.Diagnostic, span source.Span) {
+	err.Message = "Dialect after USING must be an identifier"
+	err.Hint = "Provide a dialect identifier such as css or xpath."
+	err.Spans = []diagnostics.ErrorSpan{diagnostics.NewMainErrorSpan(span, "invalid dialect")}
+}
+
+func reportMissingQueryDialect(err *diagnostics.Diagnostic, span source.Span) {
+	err.Message = "Expected dialect identifier after USING"
+	err.Hint = "Provide a dialect identifier, e.g. USING css."
+	err.Spans = []diagnostics.ErrorSpan{diagnostics.NewMainErrorSpan(span, "missing dialect")}
 }
 
 func queryInvalidDialectLiteralSpan(src source.Source, offending *TokenNode, tokens *antlr.CommonTokenStream) (source.Span, bool) {
@@ -274,6 +247,10 @@ func queryInvalidDialectStringNode(offending *TokenNode) *TokenNode {
 	}
 
 	return nil
+}
+
+func isQueryValueClause(node *TokenNode) bool {
+	return is(node, "WITH") || is(node, "OPTIONS")
 }
 
 func queryClauseHint(clause string) string {

@@ -1,6 +1,7 @@
 package diagnostics
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -170,14 +171,12 @@ func TestWaitForEveryInspectionPreservesTemplateMode(t *testing.T) {
 	} {
 		q := "RETURN WAITFOR EVENT 'x' IN " + tc.tail
 		_, tokens := waitForInspectionTokens(q, nil)
-		history := NewTokenHistory(64)
-		for _, tok := range tokens {
-			history.Add(tok)
-			if tok.GetTokenType() == fql.FqlLexerBacktickOpen {
-				break
-			}
+		opener := slices.IndexFunc(tokens, func(tok antlr.Token) bool { return tok.GetTokenType() == fql.FqlLexerBacktickOpen })
+		if opener < 0 {
+			t.Fatalf("%q: expected a template opening token", q)
 		}
-		span, ok := waitForEventEveryClause(tokens, history.Last())
+
+		span, ok := waitForEventEveryClause(tokens, tokens[opener])
 		if ok != tc.want || ok && span.Start != strings.LastIndex(q, "EVERY") {
 			t.Errorf("%q: span %+v, present %v", q, span, ok)
 		}

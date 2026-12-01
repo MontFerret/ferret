@@ -60,24 +60,6 @@ func matchMatchArmSeparatorErrors(src source.Source, err *diagnostics.Diagnostic
 	return false
 }
 
-func lexDefaultTokens(input string) []antlr.Token {
-	lexer := inspectionLexer(input)
-	tokens := make([]antlr.Token, 0)
-
-	for {
-		token := lexer.NextToken()
-		if token == nil || token.GetTokenType() == antlr.TokenEOF {
-			break
-		}
-
-		if token.GetChannel() == antlr.TokenDefaultChannel {
-			tokens = append(tokens, token)
-		}
-	}
-
-	return tokens
-}
-
 func findLexedTokenIndex(tokens []antlr.Token, token antlr.Token) int {
 	if token == nil {
 		return -1

@@ -9,7 +9,6 @@ import (
 
 const (
 	unexpectedTokenHint = "Check the syntax at this token."
-	unexpectedEndLabel  = "unexpected end of input"
 	unexpectedEndHint   = "Complete the unfinished syntax before the end of the query."
 	completeQueryHint   = "The query is already complete before this token."
 
@@ -63,7 +62,7 @@ func unclassifiedProblem(msg string, offending antlr.Token, p antlr.Parser, e an
 	if atEnd {
 		problem.message = "Unexpected end of input"
 		problem.hint = unexpectedEndHint
-		problem.label = unexpectedEndLabel
+		problem.label = "unexpected end of input"
 	} else {
 		problem.message = fmt.Sprintf("Unexpected token '%s'", tokenDisplay(offending))
 		problem.hint = unexpectedTokenHint
@@ -72,6 +71,9 @@ func unclassifiedProblem(msg string, offending antlr.Token, p antlr.Parser, e an
 
 	switch expected {
 	case "":
+		if atEnd {
+			problem.repair = genericEOFRepair
+		}
 	case expectedEnd:
 		problem.hint = completeQueryHint
 	default:

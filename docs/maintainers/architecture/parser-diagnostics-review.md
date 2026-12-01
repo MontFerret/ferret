@@ -1348,3 +1348,65 @@ The [benchmark commands above](#performance-against-23e75686) ran in six alterna
 Successful variable-binding and WAITFOR compilations retained 28,718 and 8,686 allocations, respectively. The valid 64 KiB template retained 280 allocations and used eight more bytes per operation. Benchstat found no significant timing change for those three workloads, the 1,024-entry malformed object or the incomplete debugger call. The original `23e75686` measurements for the malformed 64 KiB template were 9.33 ms, 1,377.7 KiB and 458 allocations.
 
 The final PR review traced lexer registration, token buffering during error publication, speculative cursor isolation, repaired-source acceptance and debugger evaluation. It found the additional raw-token limit between a callee and its opener. The public debugger regression with 65 intervening newlines covers that correction. The grammar, public diagnostic types and debugger error categories retain their existing contracts. The source-only fallback still uses ASCII folding, and a transformer hiding a replacement lexer is responsible for configuring it.
+
+### Review fixes after `666bec00`
+
+The parser listener identifies a repeated template escape repair by its
+classification and insertion span. The terminal escape suppresses a
+closing-backtick insertion or a generic EOF report at the escape boundary.
+The shared inspection lexer remains silent, and speculative validation over a
+live parser's buffer still uses a separate cursor.
+
+WAITFOR inspection now follows matching delimiters in parentheses, arrays,
+objects, and templates. Inner polling clauses retain their scope, and the
+lookahead budget counts tokens at the enclosing event wait's level. If the
+outer wait has its own `EVERY`, the unsupported-clause report highlights
+that token, including after a long operand. If the outer `TIMEOUT`
+has no value, the report highlights `TIMEOUT`. An inner event wait ending
+with `IN` before an enclosing closer highlights its own `IN`. A proven
+event name also lets syntax analysis ignore a later recovery callback on
+that name's closer when the source is missing.
+
+The compiler integration fixtures assert one diagnostic with the relevant
+byte span and exercise the repaired query through both Compile and Analyze.
+The debugger's syntax listener remains lazy and its error text keeps
+one-based character columns.
+
+An Analyze comparison against `666bec00` covered 1,148 distinct fixture and
+edited inputs. Acceptance matched in all cases. Four serialized diagnostic
+results changed, all involving outer WAITFOR clauses or recovery callbacks.
+The final lexer and compiler fuzz runs completed 7,461 and 65,840 executions.
+An earlier run found a Compile/Analyze disagreement on
+`FUNC f() {RETUR%A0}`, which also reproduces at `666bec00`.
+
+Six alternating benchmark rounds compared `666bec00` with the review fixes
+on an Apple M2 Max with Go 1.27.4. Benchstat detected no significant timing
+changes. Valid compiler and debugger workloads showed no significant allocation
+changes. Selected medians are below.
+
+| Workload | Time/op | KiB/op | Allocs/op |
+| --- | ---: | ---: | ---: |
+| Valid WAITFOR EVENT | 822.1 → 801.3 µs | 614.2 → 614.2 | 8,686 → 8,686 |
+| Missing IN | 21.05 → 20.76 µs | 10.93 → 10.93 | 176 → 176 |
+| EVERY with a 32 KiB tail | 1.527 → 1.497 ms | 411.0 → 410.8 | 3,928 → 3,905 |
+| QUERY dialect with a terminal escape | 39.87 → 39.53 µs | 18.86 → 18.85 | 348.5 → 348 |
+| Malformed 64 KiB template | 6.265 → 6.210 ms | 558.0 → 558.0 | 400 → 396 |
+| Debugger value | 3.459 → 3.351 µs | 2.956 → 2.950 | 48.5 → 48 |
+| Debugger terminal escape | 42.59 → 43.29 µs | 33.83 → 33.79 | 496 → 491 |
+
+The binaries came from `go test -c -o valid ./test/benchmarks`,
+`go test -c -o compiler ./test/integration/compiler`, and
+`go test -c -o debug ./pkg/debugger` for each source tree. Each benchmark
+invocation ran once per round on both trees. Benchstat compared the
+resulting six samples per side.
+
+```sh
+set -- '-test.run=^$' -test.cpu=1 -test.benchmem -test.benchtime=200ms
+./valid "$@" '-test.bench=^BenchmarkCompilerCompile(VarBindings|WaitForEvent)_Full$'
+./compiler "$@" '-test.bench=^BenchmarkDiagnosticCoordinates$/^ASCII$/^(Every|EveryTrailing32KiB|MissingIn)$'
+./compiler "$@" '-test.bench=^BenchmarkLexicalDiagnostic$/^(escape|independent)$'
+./compiler "$@" '-test.bench=^BenchmarkLexicalDiagnostic$/^template$/^(1|64)KiB$'
+./compiler "$@" '-test.bench=^BenchmarkQueryDialectTemplateInspection$'
+./debug "$@" '-test.bench=^BenchmarkEvaluateExpression$'
+benchstat before-paired.txt after-paired.txt
+```

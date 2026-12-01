@@ -7,25 +7,31 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/source"
 )
 
-type SyntaxErrorMatcher func(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) bool
+type (
+	SyntaxErrorMatcher func(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) bool
+
+	syntaxMatch struct {
+		verified antlr.Interval
+		repair   syntaxRepair
+		matched  bool
+	}
+)
 
 func AnalyzeSyntaxError(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) bool {
-	return analyzeSyntaxError(src, err, offending, nil, nil)
+	return analyzeSyntaxError(src, err, offending, nil, nil).matched
 }
 
-func analyzeSyntaxError(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, p antlr.Parser, analysis *syntaxAnalysis) bool {
-	var tokens *antlr.CommonTokenStream
-	if p != nil {
-		tokens = bufferedTokenStream(p.GetTokenStream())
-	}
-
+func analyzeSyntaxError(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, p antlr.Parser, tokens *antlr.CommonTokenStream) syntaxMatch {
+	var result syntaxMatch
 	matchers := []SyntaxErrorMatcher{
 		matchErrorPolicyErrors,
 		func(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) bool {
 			return matchQueryErrors(src, err, offending, p, tokens)
 		},
 		func(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) bool {
-			return matchWaitForErrors(src, err, offending, tokens, analysis)
+			result = matchWaitForErrors(src, err, offending, tokens)
+
+			return result.matched
 		},
 		matchWhileLoopErrors,
 		matchDispatchErrors,
@@ -33,7 +39,9 @@ func analyzeSyntaxError(src source.Source, err *diagnostics.Diagnostic, offendin
 		matchArrayLiteralSeparatorErrors,
 		matchMixedFunctionBodySyntax,
 		func(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) bool {
-			return matchLiteralErrors(src, err, offending, p)
+			result = matchLiteralErrors(src, err, offending, p)
+
+			return result.matched
 		},
 		matchMissingAssignmentValue,
 		matchDeleteStatementErrors,
@@ -46,9 +54,11 @@ func analyzeSyntaxError(src source.Source, err *diagnostics.Diagnostic, offendin
 
 	for _, matcher := range matchers {
 		if matcher(src, err, offending) {
-			return true
+			result.matched = true
+
+			return result
 		}
 	}
 
-	return false
+	return syntaxMatch{}
 }

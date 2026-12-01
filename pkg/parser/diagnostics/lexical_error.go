@@ -9,6 +9,14 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/source"
 )
 
+type syntaxRepair uint8
+
+const (
+	noSyntaxRepair syntaxRepair = iota
+	templateClosingRepair
+	genericEOFRepair
+)
+
 const (
 	incompleteTemplateEscapeMessage = "Incomplete escape sequence in template literal"
 	incompleteTemplateEscapeHint    = "Complete the escape sequence or remove the trailing backslash, then add a closing '`'."
@@ -46,17 +54,21 @@ func (d *ErrorListener) lexicalError(lexer *antlr.BaseLexer) {
 // Prediction can report an earlier token while a matcher repairs the final
 // template. Compare the actual proposed correction at admission, after any
 // lookahead performed during classification has had a chance to report the escape.
-func explainsTemplateRepair(end int, err *diagnostics.Diagnostic) bool {
+func (d *ErrorListener) explainsTemplateRepair(repair syntaxRepair, err *diagnostics.Diagnostic) bool {
+	if d.escapeEnd == 0 || repair == noSyntaxRepair {
+		return false
+	}
+
 	for _, span := range err.Spans {
 		if !span.Main || span.Span.Start != span.Span.End {
 			continue
 		}
 
-		switch span.Label {
-		case missingBacktickLabel:
-			return span.Span.Start == end-1 || span.Span.Start == end
-		case unexpectedEndLabel:
-			return span.Span.Start == end && err.Hint == unexpectedEndHint
+		switch repair {
+		case templateClosingRepair:
+			return span.Span.Start == d.escapeEnd-1 || span.Span.Start == d.escapeEnd
+		case genericEOFRepair:
+			return span.Span.Start == d.escapeEnd
 		}
 	}
 

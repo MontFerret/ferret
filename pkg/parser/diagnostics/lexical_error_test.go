@@ -12,49 +12,6 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/source"
 )
 
-func lexWithErrorListener(t *testing.T, query string) *ErrorHandler {
-	t.Helper()
-
-	src := source.New("lexical.fql", query)
-	handler := NewErrorHandler(src, 10)
-	lexer := fql.NewFqlLexer(antlr.NewInputStream(query))
-	lexer.RemoveErrorListeners()
-	lexer.AddErrorListener(NewErrorListener(src, handler, NewTokenHistory(64)))
-
-	lexer.GetAllTokens()
-
-	return handler
-}
-
-func syntaxAt(start, end int) *diagnostics.Diagnostic {
-	return &diagnostics.Diagnostic{
-		Kind:    SyntaxError,
-		Message: "syntax",
-		Spans:   []diagnostics.ErrorSpan{diagnostics.NewMainErrorSpan(source.Span{Start: start, End: end}, "")},
-	}
-}
-
-func lexicalAt(start int) *diagnostics.Diagnostic {
-	d := syntaxAt(start, start+1)
-	d.Message = "lexical"
-
-	return d
-}
-
-func mainStarts(handler *ErrorHandler) []int {
-	var starts []int
-	for _, d := range handler.Errors().Errors() {
-		start, ok := mainSpanStart(d)
-		if !ok {
-			start = -1
-		}
-
-		starts = append(starts, start)
-	}
-
-	return starts
-}
-
 // The listener reports the backslash itself, in rune offsets of the source.
 func TestLexicalErrorReportsIncompleteTemplateEscape(t *testing.T) {
 	for _, tc := range []struct {
@@ -116,25 +73,29 @@ func TestLexicalErrorDescribesOtherFailures(t *testing.T) {
 
 // An independent delimiter repair at exactly the same insertion point survives.
 func TestTemplateEscapeExplainsOnlyMatchingRepairs(t *testing.T) {
+	listener := ErrorListener{escapeEnd: 11}
+
 	for _, tc := range []struct {
-		label string
-		hint  string
-		start int
-		want  bool
+		name       string
+		start, end int
+		repair     syntaxRepair
+		want       bool
 	}{
-		{start: 10, label: missingBacktickLabel, hint: "", want: true},
-		{start: 11, label: unexpectedEndLabel, hint: unexpectedEndHint, want: true},
-		{start: 11, label: unexpectedEndLabel, hint: "Expected ')'.", want: false},
-		{start: 10, label: "missing comma", hint: "", want: false},
-		{start: 11, label: "missing '}'", hint: "", want: false},
-		{start: 9, label: missingBacktickLabel, hint: "", want: false},
+		{"template closer before escape", 10, 10, templateClosingRepair, true},
+		{"template closer after escape", 11, 11, templateClosingRepair, true},
+		{"generic EOF", 11, 11, genericEOFRepair, true},
+		{"independent repair at EOF", 11, 11, noSyntaxRepair, false},
+		{"highlighted failure", 10, 11, genericEOFRepair, false},
+		{"earlier template closer", 9, 9, templateClosingRepair, false},
 	} {
-		d := syntaxAt(tc.start, tc.start)
-		d.Spans[0].Label = tc.label
-		d.Hint = tc.hint
-		if explainsTemplateRepair(11, d) != tc.want {
-			t.Errorf("repair %+v: want explained=%v", tc, tc.want)
-		}
+		t.Run(tc.name, func(t *testing.T) {
+			diagnostic := syntaxAt(tc.start, tc.end)
+			diagnostic.Spans[0].Label = "label independent of repair"
+
+			if got := listener.explainsTemplateRepair(tc.repair, diagnostic); got != tc.want {
+				t.Errorf("repair explained = %v, want %v", got, tc.want)
+			}
+		})
 	}
 }
 
@@ -197,4 +158,47 @@ func TestLexerReportReadsOnlyTerminalEscape(t *testing.T) {
 			t.Fatalf("%d runes: prefix end %d, longest read %d, index %d", n, local.end, input.longest, input.Index())
 		}
 	}
+}
+
+func lexWithErrorListener(t *testing.T, query string) *ErrorHandler {
+	t.Helper()
+
+	src := source.New("lexical.fql", query)
+	handler := NewErrorHandler(src, 10)
+	lexer := fql.NewFqlLexer(antlr.NewInputStream(query))
+	lexer.RemoveErrorListeners()
+	lexer.AddErrorListener(NewErrorListener(src, handler, NewTokenHistory(64)))
+
+	lexer.GetAllTokens()
+
+	return handler
+}
+
+func syntaxAt(start, end int) *diagnostics.Diagnostic {
+	return &diagnostics.Diagnostic{
+		Kind:    SyntaxError,
+		Message: "syntax",
+		Spans:   []diagnostics.ErrorSpan{diagnostics.NewMainErrorSpan(source.Span{Start: start, End: end}, "")},
+	}
+}
+
+func lexicalAt(start int) *diagnostics.Diagnostic {
+	d := syntaxAt(start, start+1)
+	d.Message = "lexical"
+
+	return d
+}
+
+func mainStarts(handler *ErrorHandler) []int {
+	var starts []int
+	for _, d := range handler.Errors().Errors() {
+		start, ok := mainSpanStart(d)
+		if !ok {
+			start = -1
+		}
+
+		starts = append(starts, start)
+	}
+
+	return starts
 }

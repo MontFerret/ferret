@@ -81,7 +81,7 @@ func TestLexicalDiagnosticKeepsIndependentErrors(t *testing.T) {
 	} {
 		t.Run(tc.query, func(t *testing.T) {
 			ds := diagnosticsForEdit(t, c, tc.query)
-			if len(ds) != 2 || ds[0].Message != tc.first.message || ds[0].Spans[0].Span != (source.Span{Start: tc.first.start, End: tc.first.end}) {
+			if len(ds) != 2 || ds[0].Message != tc.first.message || len(ds[0].Spans) != 1 || ds[0].Spans[0].Span != (source.Span{Start: tc.first.start, End: tc.first.end}) {
 				t.Fatalf("got %v", ds)
 			}
 
@@ -123,7 +123,7 @@ func TestLexicalDiagnosticControls(t *testing.T) {
 		{"RETURN `a\\\nRETURN 1", expectedSyntaxIssue{"Unclosed string literal", 19, 19}},
 	} {
 		ds := diagnosticsForEdit(t, c, tc.query)
-		if len(ds) != 1 || ds[0].Message != tc.issue.message || ds[0].Spans[0].Span != (source.Span{Start: tc.issue.start, End: tc.issue.end}) {
+		if len(ds) != 1 || ds[0].Message != tc.issue.message || len(ds[0].Spans) != 1 || ds[0].Spans[0].Span != (source.Span{Start: tc.issue.start, End: tc.issue.end}) {
 			t.Fatalf("%q: got %v", tc.query, ds)
 		}
 	}
@@ -235,8 +235,13 @@ func TestLexicalDiagnosticKeepsPartialAnalysis(t *testing.T) {
 	}
 
 	want := closed.SyntaxTokens()
-	if got := broken.SyntaxTokens(); len(want) == 0 || !slices.Equal(got, want[:len(want)-1]) {
-		t.Fatalf("syntax tokens %+v, want %+v", got, want[:len(want)-1])
+	if len(want) == 0 {
+		t.Fatal("the closed template returned no syntax tokens")
+	}
+
+	want = want[:len(want)-1]
+	if got := broken.SyntaxTokens(); !slices.Equal(got, want) {
+		t.Fatalf("syntax tokens %+v, want %+v", got, want)
 	}
 }
 
