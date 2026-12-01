@@ -9,6 +9,7 @@ import (
 	"github.com/antlr4-go/antlr/v4"
 
 	"github.com/MontFerret/ferret/v2/pkg/diagnostics"
+	"github.com/MontFerret/ferret/v2/pkg/parser"
 	parserd "github.com/MontFerret/ferret/v2/pkg/parser/diagnostics"
 	"github.com/MontFerret/ferret/v2/pkg/parser/fql"
 )
@@ -41,16 +42,13 @@ var excerptSoftKeywords = map[string]bool{
 var excerptPadding = strings.NewReplacer("_", "", "¤", "", "é", "", "😀", "", "…", "")
 
 func excerptPieces(q string) []excerptPiece {
-	// Keywords are case-insensitive, so lex an ASCII upper-case copy.
-	upper := []byte(q)
-	for i, b := range upper {
-		if b >= 'a' && b <= 'z' {
-			upper[i] = b - 'a' + 'A'
-		}
-	}
+	var lexer antlr.TokenSource
+	p := parser.New(q, func(stream antlr.TokenStream) antlr.TokenStream {
+		lexer = stream.GetTokenSource()
 
-	lexer := fql.NewFqlLexer(antlr.NewInputStream(string(upper)))
-	lexer.RemoveErrorListeners()
+		return stream
+	})
+	p.RemoveErrorListeners()
 	offsets := make([]int, 0, len(q)+1)
 	for i := range q {
 		offsets = append(offsets, i)
@@ -147,14 +145,16 @@ func compareExcerptVariant(base, got []*diagnostics.Diagnostic, v excerptVariant
 
 	for i, want := range base {
 		d := got[i]
-		if excerptText(d.Message) != excerptText(want.Message) || excerptText(d.Hint) != excerptText(want.Hint) || len(d.Spans) != len(want.Spans) {
+		if d.Kind != want.Kind || d.Note != want.Note || excerptText(d.Message) != excerptText(want.Message) ||
+			excerptText(d.Hint) != excerptText(want.Hint) || len(d.Spans) != len(want.Spans) {
 			return fmt.Errorf("diagnostic %d: %q / %q instead of %q / %q", i, d.Message, d.Hint, want.Message, want.Hint)
 		}
 
 		for j, span := range want.Spans {
 			insertion := span.Span.Start == span.Span.End
 			start, end := v.offset(span.Span.Start, insertion), v.offset(span.Span.End, true)
-			if excerptText(d.Spans[j].Label) != excerptText(span.Label) || d.Spans[j].Span.Start != start || d.Spans[j].Span.End != end {
+			if d.Spans[j].Main != span.Main || excerptText(d.Spans[j].Label) != excerptText(span.Label) ||
+				d.Spans[j].Span.Start != start || d.Spans[j].Span.End != end {
 				return fmt.Errorf("diagnostic %d span %d: %q at %v instead of %q at [%d,%d)", i, j, d.Spans[j].Label, d.Spans[j].Span, span.Label, start, end)
 			}
 		}

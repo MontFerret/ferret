@@ -14,12 +14,12 @@ const (
 	mixedFunctionBodyHint    = "Use either 'FUNC f(x) => expr' or 'FUNC f(x) { ... RETURN expr }'."
 )
 
-func matchMixedFunctionBodySyntax(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) bool {
+func matchMixedFunctionBodySyntax(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, event recognition) bool {
 	if src.Empty() || err == nil || offending == nil {
 		return false
 	}
 
-	if !isNoAlternative(err.Message) && !isMissing(err.Message) && !isMismatched(err.Message) {
+	if !event.is(predictionFailure | missingTokenReport | inputMismatch) {
 		return false
 	}
 

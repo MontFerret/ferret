@@ -10,7 +10,8 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/source"
 )
 
-func (d *ErrorListener) matchArrayOperatorErrors(err *diagnostics.Diagnostic, offending *TokenNode, offender antlr.Token, p antlr.Parser) bool {
+func (d *ErrorListener) matchArrayOperatorErrors(err *diagnostics.Diagnostic, offending *TokenNode, event recognition) bool {
+	offender, p := event.offender, event.parser
 	if offender == nil {
 		return false
 	}
@@ -47,11 +48,11 @@ func (d *ErrorListener) matchArrayOperatorErrors(err *diagnostics.Diagnostic, of
 
 			switch token := a.tokens.Get(op); token.GetTokenType() {
 			case fql.FqlParserTildeQuestion, fql.FqlParserTilde:
-				return matchQueryOperatorErrors(d.src, err, offending, token.GetText())
+				return matchQueryOperatorErrors(d.src, err, offending, token.GetText(), event)
 			case fql.FqlParserMulti:
-				return matchArrayInlineReturnErrors(d.src, err, offending) || matchArrayOperatorUnclosed(d.src, err, offending)
+				return matchArrayInlineReturnErrors(d.src, err, offending) || matchArrayOperatorUnclosed(d.src, err, offending, event)
 			case fql.FqlParserQuestionMark:
-				if a.matchArrayQuestionQuantifierErrors(d.src, err, offender, op) {
+				if a.matchArrayQuestionQuantifierErrors(d.src, err, event, op) {
 					if offender.GetTokenType() == fql.FqlParserCloseBracket {
 						d.suffix = validatedSuffix{operator: a.tokens.Get(op), first: op + 1, close: idx, rule: fql.FqlParserRULE_arrayQuestionQuantifier}
 					}
@@ -59,7 +60,7 @@ func (d *ErrorListener) matchArrayOperatorErrors(err *diagnostics.Diagnostic, of
 					return true
 				}
 
-				return matchArrayOperatorUnclosed(d.src, err, offending)
+				return matchArrayOperatorUnclosed(d.src, err, offending, event)
 			}
 
 			return false
@@ -69,8 +70,8 @@ func (d *ErrorListener) matchArrayOperatorErrors(err *diagnostics.Diagnostic, of
 	return false
 }
 
-func matchQueryOperatorErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, operator string) bool {
-	if !isMismatched(err.Message) && !isMissing(err.Message) && !isNoAlternative(err.Message) {
+func matchQueryOperatorErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, operator string, event recognition) bool {
+	if !event.is(inputMismatch | missingTokenReport | predictionFailure) {
 		return false
 	}
 
@@ -127,7 +128,8 @@ func matchQueryOperatorErrors(src source.Source, err *diagnostics.Diagnostic, of
 		return true
 	}
 
-	if hasMissingClosingBracket(err.Message) {
+	if event.missingToken(fql.FqlParserCloseBracket, "]") ||
+		event.is(inputMismatch) && event.expects(fql.FqlParserCloseBracket) {
 		span := insertionSpanAfterToken(offending.Token(), src)
 
 		err.Message = "Unclosed query operator"
@@ -171,11 +173,12 @@ func matchArrayInlineReturnErrors(src source.Source, err *diagnostics.Diagnostic
 	return true
 }
 
-func (a *syntaxAnalysis) matchArrayQuestionQuantifierErrors(src source.Source, err *diagnostics.Diagnostic, offender antlr.Token, op int) bool {
-	if !isMismatched(err.Message) && !isMissing(err.Message) && !isNoAlternative(err.Message) {
+func (a *syntaxAnalysis) matchArrayQuestionQuantifierErrors(src source.Source, err *diagnostics.Diagnostic, event recognition, op int) bool {
+	if !event.is(inputMismatch | missingTokenReport | predictionFailure) {
 		return false
 	}
 
+	offender := event.offender
 	end := offender.GetTokenIndex()
 	if offender.GetTokenType() != fql.FqlParserCloseBracket && offender.GetTokenType() != antlr.TokenEOF || !a.complete(op+1, end, fql.FqlParserRULE_arrayQuestionQuantifier, false) {
 		return false
@@ -193,12 +196,9 @@ func (a *syntaxAnalysis) matchArrayQuestionQuantifierErrors(src source.Source, e
 	return true
 }
 
-func matchArrayOperatorUnclosed(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) bool {
-	if !isMismatched(err.Message) && !isMissing(err.Message) && !isNoAlternative(err.Message) {
-		return false
-	}
-
-	if !hasMissingClosingBracket(err.Message) {
+func matchArrayOperatorUnclosed(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, event recognition) bool {
+	if !event.missingToken(fql.FqlParserCloseBracket, "]") &&
+		!(event.is(inputMismatch) && event.expects(fql.FqlParserCloseBracket)) {
 		return false
 	}
 
@@ -219,14 +219,6 @@ func isStringLiteral(node *TokenNode) bool {
 	}
 
 	return node.Token().GetTokenType() == fql.FqlLexerStringLiteral
-}
-
-func hasMissingClosingBracket(msg string) bool {
-	if isMissingToken(msg, "]") {
-		return true
-	}
-
-	return isMismatched(msg) && has(msg, "']'")
 }
 
 func prevTokenDistance(node *TokenNode, token string, max int) (int, *TokenNode) {

@@ -13,16 +13,16 @@ const (
 	missingArrayItemCommaHint    = "Separate array items with commas, e.g. [1, 2, 3]."
 )
 
-func matchArrayLiteralSeparatorErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) bool {
+func matchArrayLiteralSeparatorErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, event recognition, inspect func() []antlr.Token) bool {
 	if src.Empty() || err == nil || offending == nil || offending.Token() == nil {
 		return false
 	}
 
-	if !isNoAlternative(err.Message) && !isMissing(err.Message) && !isMismatched(err.Message) {
+	if !event.is(predictionFailure | missingTokenReport | inputMismatch) {
 		return false
 	}
 
-	tokens := lexDefaultTokens(src.Content())
+	tokens := inspect()
 	offendingIdx := findLexedTokenIndex(tokens, offending.Token())
 	if offendingIdx < 0 {
 		offendingIdx = findDiagnosticSpanTokenIndex(tokens, err)

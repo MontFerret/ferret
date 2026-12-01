@@ -10,8 +10,8 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/source"
 )
 
-func matchCommonErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) bool {
-	if isNoAlternative(err.Message) || isMissing(err.Message) || isMismatched(err.Message) || isExtraneous(err.Message) {
+func matchCommonErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, event recognition) bool {
+	if event.is(predictionFailure | missingTokenReport | inputMismatch | extraTokenReport) {
 		prev := offending.Prev()
 		if node := anyIs(prev, offending, "=>"); node != nil && !isArrowBodyStart(node, offending) {
 			span := insertionSpanAfterToken(node.Token(), src)
@@ -25,9 +25,10 @@ func matchCommonErrors(src source.Source, err *diagnostics.Diagnostic, offending
 			return true
 		}
 
-		if has(err.Message, "=>") && has(err.Message, "'{'") && hasPrevToken(offending, "FUNC", 12) {
-			if paren := findPrevToken(offending, ")", 8); paren != nil {
-				span := insertionSpanAfterToken(paren.Token(), src)
+		if event.expects(fql.FqlParserArrow) && expectsToken(event.parser, fql.FqlParserOpenBrace) &&
+			event.parser.GetParserRuleContext().GetRuleIndex() == fql.FqlParserRULE_functionBody {
+			if paren := event.neighbor(event.offender, -1); tokenKind(paren) == fql.FqlParserCloseParen {
+				span := insertionSpanAfterToken(paren, src)
 
 				err.Message = "Expected '=>' or '{' after function declaration"
 				err.Hint = "Use 'FUNC f(x) => expr' or 'FUNC f(x) { ... RETURN expr }'."
@@ -40,7 +41,7 @@ func matchCommonErrors(src source.Source, err *diagnostics.Diagnostic, offending
 		}
 	}
 
-	if isNoAlternative(err.Message) {
+	if event.is(predictionFailure) {
 		prevLogical := isLogicalOperator(offending.Prev())
 		if prevLogical && !isExpressionStart(offending) {
 			span := insertionSpanAfterToken(offending.Prev().Token(), src)
@@ -68,12 +69,12 @@ func matchCommonErrors(src source.Source, err *diagnostics.Diagnostic, offending
 		}
 	}
 
-	if isMissing(err.Message) && matchRangeEnd(src, err, offending) {
+	if event.is(missingTokenReport) && matchRangeEnd(src, err, offending) {
 		return true
 	}
 
-	if isMissing(err.Message) {
-		if isMissingToken(err.Message, ")") {
+	if event.is(missingTokenReport) {
+		if event.missingToken(fql.FqlParserCloseParen, ")") {
 			span := insertionSpanAfterToken(offending.Token(), src)
 
 			err.Message = "Unclosed parenthesized expression"
@@ -86,7 +87,7 @@ func matchCommonErrors(src source.Source, err *diagnostics.Diagnostic, offending
 		}
 	}
 
-	if isExtraneous(err.Message) {
+	if event.is(extraTokenReport) {
 		if is(offending, "..") {
 			return matchRangeEnd(src, err, offending)
 		}

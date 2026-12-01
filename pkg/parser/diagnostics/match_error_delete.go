@@ -7,12 +7,12 @@ import (
 
 const deleteTargetMessage = "DELETE requires a property or computed-key target"
 
-func matchDeleteStatementErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) bool {
+func matchDeleteStatementErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, event recognition) bool {
 	if offending == nil || isEOF(offending) {
 		return false
 	}
 
-	if !isNoAlternative(err.Message) && !isMismatched(err.Message) && !isExtraneous(err.Message) && !isMissing(err.Message) {
+	if !event.is(predictionFailure | inputMismatch | extraTokenReport | missingTokenReport) {
 		return false
 	}
 
@@ -22,7 +22,7 @@ func matchDeleteStatementErrors(src source.Source, err *diagnostics.Diagnostic, 
 	}
 
 	span := spanFromTokenSafe(offending.Token(), src)
-	if isMissing(err.Message) || (is(offending, "DELETE") && isEOF(offending.Next())) {
+	if event.is(missingTokenReport) || (is(offending, "DELETE") && isEOF(offending.Next())) {
 		span = insertionSpanAfterToken(deleteToken.Token(), src)
 	}
 

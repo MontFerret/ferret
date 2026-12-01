@@ -96,8 +96,8 @@ func TestSyntaxErrorsQueryExpression(t *testing.T) {
 			"RETURN QUERY enabled ? primary : fallback IN page",
 			E{
 				Kind:    parserd.SyntaxError,
-				Message: "Expected IN after query expression",
-				Hint:    "Add IN <expr> after the query expression. Wrap computed query payloads in parentheses, e.g. QUERY (prefix + selector) IN doc.",
+				Message: "Parenthesize the computed QUERY payload",
+				Hint:    "Wrap the query expression in parentheses before IN.",
 			},
 			"Unparenthesized ternary query payload",
 		),

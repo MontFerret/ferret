@@ -27,7 +27,7 @@ func TestMatchDeleteStatementErrorsUsesPreviousDeleteToken(t *testing.T) {
 		Source:  src,
 	}
 
-	if !matchDeleteStatementErrors(src, err, history.Last()) {
+	if !matchDeleteStatementErrors(src, err, history.Last(), newRecognition(nil, nil, history.Last().Token(), err.Message)) {
 		t.Fatal("expected DELETE matcher to handle invalid target")
 	}
 

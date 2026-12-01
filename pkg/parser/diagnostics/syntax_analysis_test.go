@@ -36,7 +36,7 @@ func TestLiteralAnalysisRecoveryAnchors(t *testing.T) {
 					Kind: SyntaxError, Message: "no viable alternative at input 'unrelated recovery text'", Source: src,
 					Spans: []diagnostics.ErrorSpan{diagnostics.NewMainErrorSpan(SpanFromToken(stream.Get(anchor)), "")},
 				}
-				issues := analysis.matchLiteral(diagnostic.Message, ctx, anchor).problems
+				issues := analysis.matchLiteral(newRecognition(nil, nil, nil, diagnostic.Message), ctx, anchor).problems
 				if len(issues) != 1 {
 					t.Fatal("expected unclosed array independent of recovery anchor")
 				}

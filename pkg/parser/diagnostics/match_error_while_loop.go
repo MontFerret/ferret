@@ -1,29 +1,15 @@
 package diagnostics
 
 import (
-	"regexp"
-	"sort"
-	"strings"
-	"unicode/utf8"
+	"github.com/antlr4-go/antlr/v4"
 
 	"github.com/MontFerret/ferret/v2/pkg/diagnostics"
+	"github.com/MontFerret/ferret/v2/pkg/parser/fql"
 	"github.com/MontFerret/ferret/v2/pkg/source"
 )
 
-var invalidWhileLoopBindingPatterns = []*regexp.Regexp{
-	regexp.MustCompile(`(?is)\bFOR\b\s+([^\s]+)\s+WHILE\b`),
-	regexp.MustCompile(`(?is)\bFOR\b\s+([^\s]+)\s+DO\s+WHILE\b`),
-}
-
-type whileLoopBindingMatch struct {
-	binding     string
-	bindingByte int
-	headerStart int
-	skipDo      bool
-}
-
-func matchWhileLoopErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) bool {
-	if matchInvalidWhileLoopBinding(src, err, offending) {
+func matchWhileLoopErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, event recognition, inspect func() []antlr.Token) bool {
+	if matchInvalidWhileLoopBinding(src, err, offending, event, inspect) {
 		return true
 	}
 
@@ -31,104 +17,57 @@ func matchWhileLoopErrors(src source.Source, err *diagnostics.Diagnostic, offend
 		return true
 	}
 
-	if matchStandaloneWhileLoop(src, err, offending) {
+	if matchStandaloneWhileLoop(src, err, offending, event) {
 		return true
 	}
 
 	return false
 }
 
-func matchInvalidWhileLoopBinding(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) bool {
-	span, ok := findInvalidWhileLoopBindingSpan(src)
-	if !ok {
+func matchInvalidWhileLoopBinding(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, event recognition, inspect func() []antlr.Token) bool {
+	head := findPrevToken(offending, "FOR", 4)
+	if head == nil && is(offending.Next(), "FOR") {
+		head = offending.Next()
+	}
+	if head == nil {
+		return false
+	}
+
+	tokens := inspect()
+	at := findLexedTokenIndex(tokens, head.Token())
+	if at < 0 || at+2 >= len(tokens) {
+		return false
+	}
+
+	binding := tokens[at+1]
+	if binding.GetTokenType() == fql.FqlLexerDo || binding.GetTokenType() == fql.FqlLexerWhile ||
+		isLoopVariableToken(&TokenNode{token: binding}) {
+		return false
+	}
+
+	while := at + 2
+	if tokens[while].GetTokenType() == fql.FqlLexerDo {
+		while++
+	}
+	if while >= len(tokens) || tokens[while].GetTokenType() != fql.FqlLexerWhile {
+		return false
+	}
+
+	reported := event.offender
+	if reported == nil {
+		reported = offending.Token()
+	}
+	if reported == nil || reported.GetStart() < tokens[at].GetStart() || reported.GetStart() > tokens[while].GetStart() {
 		return false
 	}
 
 	err.Message = "Expected identifier before 'WHILE'"
 	err.Hint = "Use 'FOR WHILE [condition]' or 'FOR x WHILE [condition]' syntax."
 	err.Spans = []diagnostics.ErrorSpan{
-		diagnostics.NewMainErrorSpan(span, "invalid binding"),
+		diagnostics.NewMainErrorSpan(spanFromTokenSafe(binding, src), "invalid binding"),
 	}
 
 	return true
-}
-
-func findInvalidWhileLoopBindingSpan(src source.Source) (source.Span, bool) {
-	if src.Empty() {
-		return source.Span{}, false
-	}
-
-	content := src.Content()
-	matches := make([]whileLoopBindingMatch, 0, len(invalidWhileLoopBindingPatterns))
-
-	for i, pattern := range invalidWhileLoopBindingPatterns {
-		for _, indexes := range pattern.FindAllStringSubmatchIndex(content, -1) {
-			if len(indexes) < 4 {
-				continue
-			}
-
-			matches = append(matches, whileLoopBindingMatch{
-				headerStart: indexes[0],
-				bindingByte: indexes[2],
-				binding:     content[indexes[2]:indexes[3]],
-				skipDo:      i == 0,
-			})
-		}
-	}
-
-	sort.Slice(matches, func(i, j int) bool {
-		if matches[i].headerStart != matches[j].headerStart {
-			return matches[i].headerStart < matches[j].headerStart
-		}
-
-		return matches[i].bindingByte < matches[j].bindingByte
-	})
-
-	for _, match := range matches {
-		if match.skipDo && strings.EqualFold(match.binding, "DO") {
-			continue
-		}
-
-		if isValidWhileLoopBindingText(match.binding) {
-			continue
-		}
-
-		start := utf8.RuneCountInString(content[:match.bindingByte])
-		return source.Span{Start: start, End: start + utf8.RuneCountInString(match.binding)}, true
-	}
-
-	return source.Span{}, false
-}
-
-func isValidWhileLoopBindingText(text string) bool {
-	if text == "_" {
-		return true
-	}
-
-	if text == "" {
-		return false
-	}
-
-	for i, ch := range text {
-		if i == 0 {
-			if ch != '_' && (ch < 'A' || ch > 'Z') && (ch < 'a' || ch > 'z') {
-				return false
-			}
-			continue
-		}
-
-		if ch != '_' && (ch < '0' || ch > '9') && (ch < 'A' || ch > 'Z') && (ch < 'a' || ch > 'z') {
-			return false
-		}
-	}
-
-	switch strings.ToUpper(text) {
-	case "RETURN", "DISPATCH", "QUERY", "USING", "NONE", "NULL", "LET", "VAR", "USE", "WAITFOR",
-		"WHILE", "DO", "IN", "LIKE", "NOT", "FOR", "TRUE", "FALSE", "MATCH", "WHEN", "FUNC":
-		return false
-	default:
-		return true
-	}
 }
 
 func matchMissingWhileLoopCondition(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) bool {
@@ -147,8 +86,8 @@ func matchMissingWhileLoopCondition(src source.Source, err *diagnostics.Diagnost
 	return true
 }
 
-func matchStandaloneWhileLoop(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) bool {
-	loopKind, span, ok := findStandaloneWhileLoopSpan(src, err, offending)
+func matchStandaloneWhileLoop(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, event recognition) bool {
+	loopKind, span, ok := findStandaloneWhileLoopSpan(src, offending, event)
 	if !ok {
 		return false
 	}
@@ -169,11 +108,16 @@ func matchStandaloneWhileLoop(src source.Source, err *diagnostics.Diagnostic, of
 	return true
 }
 
-func findStandaloneWhileLoopSpan(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) (string, source.Span, bool) {
+func findStandaloneWhileLoopSpan(src source.Source, offending *TokenNode, event recognition) (string, source.Span, bool) {
 	whileToken := findStandaloneWhileLoopToken(offending)
 	if whileToken == nil {
-		if is(offending, "DO") && err != nil && isNoAlternative(err.Message) && has(err.Message, "do while") && !hasPrevToken(offending, "FOR", 4) {
-			return "DO WHILE", spanFromTokenSafe(offending.Token(), src), true
+		if is(offending, "DO") && !hasPrevToken(offending, "FOR", 4) {
+			if next := event.neighbor(offending.Token(), 1); tokenKind(next) == fql.FqlParserWhile {
+				span := spanFromTokenSafe(offending.Token(), src)
+				span.End = spanFromTokenSafe(next, src).End
+
+				return "DO WHILE", span, true
+			}
 		}
 
 		return "", source.Span{}, false

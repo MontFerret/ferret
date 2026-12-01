@@ -86,7 +86,7 @@ func TestMatchFilterAssignmentExpressionFlexibleTargets(t *testing.T) {
 				Source:  src,
 			}
 
-			if !matchFilterAssignmentExpression(src, err, &TokenNode{token: tokens[offendingIdx]}) {
+			if !matchFilterAssignmentExpression(src, err, &TokenNode{token: tokens[offendingIdx]}, func() []antlr.Token { return tokens }) {
 				t.Fatal("expected FILTER assignment matcher to handle diagnostic")
 			}
 
@@ -150,7 +150,7 @@ func TestMatchFilterAssignmentExpressionRejectsNonCandidates(t *testing.T) {
 				Source:  src,
 			}
 
-			if matchFilterAssignmentExpression(src, err, &TokenNode{token: tokens[operatorIdx]}) {
+			if matchFilterAssignmentExpression(src, err, &TokenNode{token: tokens[operatorIdx]}, func() []antlr.Token { return tokens }) {
 				t.Fatal("expected FILTER assignment matcher to ignore diagnostic")
 			}
 		})

@@ -18,47 +18,58 @@ type (
 )
 
 func AnalyzeSyntaxError(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) bool {
-	return analyzeSyntaxError(src, err, offending, nil, nil).matched
+	if err == nil {
+		return false
+	}
+
+	return analyzeSyntaxError(src, err, offending, newRecognition(nil, nil, offending.Token(), err.Message), nil).matched
 }
 
-func analyzeSyntaxError(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, p antlr.Parser, tokens *antlr.CommonTokenStream) syntaxMatch {
-	var result syntaxMatch
-	matchers := []SyntaxErrorMatcher{
-		matchErrorPolicyErrors,
-		func(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) bool {
-			return matchQueryErrors(src, err, offending, p, tokens)
-		},
-		func(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) bool {
-			result = matchWaitForErrors(src, err, offending, tokens)
-
-			return result.matched
-		},
-		matchWhileLoopErrors,
-		matchDispatchErrors,
-		matchSpreadEntryErrors,
-		matchArrayLiteralSeparatorErrors,
-		matchMixedFunctionBodySyntax,
-		func(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) bool {
-			result = matchLiteralErrors(src, err, offending, p)
-
-			return result.matched
-		},
-		matchMissingAssignmentValue,
-		matchDeleteStatementErrors,
-		matchForLoopErrors,
-		matchMatchArmSeparatorErrors,
-		matchMissingReturnDistinctValue,
-		matchCommonErrors,
-		matchMissingReturnValue,
-	}
-
-	for _, matcher := range matchers {
-		if matcher(src, err, offending) {
-			result.matched = true
-
-			return result
+func analyzeSyntaxError(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, event recognition, analysis *syntaxAnalysis) syntaxMatch {
+	var stream *antlr.CommonTokenStream
+	var inspected []antlr.Token
+	tokens := func() []antlr.Token {
+		if analysis != nil {
+			return analysis.defaultTokens()
 		}
+
+		if inspected == nil {
+			inspected = lexDefaultTokens(src.Content())
+		}
+
+		return inspected
 	}
 
-	return syntaxMatch{}
+	if analysis != nil {
+		stream = analysis.tokens
+	}
+
+	if matchErrorPolicyErrors(src, err, offending, event) ||
+		matchQueryErrors(src, err, offending, event, analysis) {
+		return syntaxMatch{matched: true}
+	}
+
+	if result := matchWaitForErrors(src, err, offending, stream, event, tokens); result.matched {
+		return result
+	}
+
+	if matchWhileLoopErrors(src, err, offending, event, tokens) ||
+		matchDispatchErrors(src, err, offending, event) ||
+		matchSpreadEntryErrors(src, err, offending, event, tokens) ||
+		matchArrayLiteralSeparatorErrors(src, err, offending, event, tokens) ||
+		matchMixedFunctionBodySyntax(src, err, offending, event) {
+		return syntaxMatch{matched: true}
+	}
+
+	if result := matchLiteralErrors(src, err, offending, event, tokens); result.matched {
+		return result
+	}
+
+	return syntaxMatch{matched: matchMissingAssignmentValue(src, err, offending, event, tokens) ||
+		matchDeleteStatementErrors(src, err, offending, event) ||
+		matchForLoopErrors(src, err, offending, event, tokens) ||
+		matchMatchArmSeparatorErrors(src, err, offending, event, tokens) ||
+		matchMissingReturnDistinctValue(src, err, offending) ||
+		matchCommonErrors(src, err, offending, event) ||
+		matchMissingReturnValue(src, err, offending)}
 }

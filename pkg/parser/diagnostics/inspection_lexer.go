@@ -4,20 +4,21 @@ import (
 	"github.com/antlr4-go/antlr/v4"
 
 	"github.com/MontFerret/ferret/v2/pkg/parser/fql"
+	"github.com/MontFerret/ferret/v2/pkg/parser/internal/lexinput"
 	"github.com/MontFerret/ferret/v2/pkg/source"
 )
 
 // inspectionLexer creates a silent lexer for diagnostic token inspection.
 // Validators can attach a local recorder before reading tokens.
 func inspectionLexer(text string) *fql.FqlLexer {
-	lexer := fql.NewFqlLexer(antlr.NewInputStream(text))
+	lexer := fql.NewFqlLexer(lexinput.Upper(antlr.NewInputStream(text)))
 	lexer.RemoveErrorListeners()
 
 	return lexer
 }
 
-// Lex a suffix without moving the original parser's cursor. The new tokens
-// have local rune coordinates relative to start.
+// Lex a fragment that starts in default mode, such as a dialect after USING.
+// The new tokens have local rune coordinates relative to start.
 func lexerAtRune(src source.Source, tok antlr.Token, start int) *fql.FqlLexer {
 	input := tok.GetInputStream()
 	if input == nil {
@@ -30,19 +31,7 @@ func lexerAtRune(src source.Source, tok antlr.Token, start int) *fql.FqlLexer {
 
 	text := input.GetText(start, input.Size()-1)
 
-	return inspectionLexer(asciiUpper(text))
-}
-
-func asciiUpper(input string) string {
-	out := []byte(input)
-
-	for i, ch := range out {
-		if ch >= 'a' && ch <= 'z' {
-			out[i] = ch - ('a' - 'A')
-		}
-	}
-
-	return string(out)
+	return inspectionLexer(text)
 }
 
 func lexDefaultTokens(input string) []antlr.Token {
@@ -66,7 +55,7 @@ func lexDefaultTokens(input string) []antlr.Token {
 func bufferedDefaultTokens(stream *antlr.CommonTokenStream) []antlr.Token {
 	stream.Fill()
 
-	var tokens []antlr.Token
+	tokens := make([]antlr.Token, 0)
 	for _, token := range stream.GetAllTokens() {
 		if token.GetChannel() == antlr.TokenDefaultChannel && token.GetTokenType() != antlr.TokenEOF {
 			tokens = append(tokens, token)

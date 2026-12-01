@@ -16,6 +16,7 @@ type (
 		tokens       *antlr.CommonTokenStream
 		results      map[int]literalResult
 		validation   *ruleValidation
+		defaultView  []antlr.Token
 		nonOperators map[int]bool
 		verified     []antlr.Interval
 	}
@@ -51,6 +52,16 @@ func newSyntaxAnalysis(stream antlr.TokenStream) *syntaxAnalysis {
 	return &syntaxAnalysis{tokens: tokens, results: make(map[int]literalResult)}
 }
 
+// defaultTokens is built lazily for matchers that need to inspect complete
+// constructs. Filling the original stream never advances its parser cursor.
+func (a *syntaxAnalysis) defaultTokens() []antlr.Token {
+	if a.defaultView == nil {
+		a.defaultView = bufferedDefaultTokens(a.tokens)
+	}
+
+	return a.defaultView
+}
+
 func (a *syntaxAnalysis) verify(tokens antlr.Interval) {
 	if tokens.Start < tokens.Stop {
 		a.verified = append(a.verified, tokens)
@@ -67,8 +78,8 @@ func (a *syntaxAnalysis) isVerified(token antlr.Token) bool {
 	return false
 }
 
-func (a *syntaxAnalysis) matchLiteral(msg string, ctx antlr.ParserRuleContext, offender int) literalResult {
-	if !isNoAlternative(msg) && !isMissing(msg) && !isMismatched(msg) {
+func (a *syntaxAnalysis) matchLiteral(event recognition, ctx antlr.ParserRuleContext, offender int) literalResult {
+	if !event.is(predictionFailure | missingTokenReport | inputMismatch) {
 		return literalResult{}
 	}
 

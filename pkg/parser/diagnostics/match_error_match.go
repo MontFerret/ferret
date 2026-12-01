@@ -6,6 +6,7 @@ import (
 	"github.com/antlr4-go/antlr/v4"
 
 	"github.com/MontFerret/ferret/v2/pkg/diagnostics"
+	"github.com/MontFerret/ferret/v2/pkg/parser/fql"
 	"github.com/MontFerret/ferret/v2/pkg/source"
 )
 
@@ -14,8 +15,8 @@ const (
 	missingMatchArmCommaHint    = "Separate MATCH arms with commas, e.g. 0 => 0, 1 => 1, _ => 0."
 )
 
-func matchMatchArmSeparatorErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) bool {
-	if !(isNoAlternative(err.Message) || isMissing(err.Message) || isMismatched(err.Message)) {
+func matchMatchArmSeparatorErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, event recognition, inspect func() []antlr.Token) bool {
+	if !(event.is(predictionFailure | missingTokenReport | inputMismatch)) {
 		return false
 	}
 
@@ -23,7 +24,7 @@ func matchMatchArmSeparatorErrors(src source.Source, err *diagnostics.Diagnostic
 		return false
 	}
 
-	tokens := lexDefaultTokens(src.Content())
+	tokens := inspect()
 	offendingIdx := findLexedTokenIndex(tokens, offending.Token())
 	if offendingIdx < 0 {
 		return false
@@ -197,7 +198,9 @@ func isTokenText(token antlr.Token, expected string) bool {
 }
 
 func tokenText(token antlr.Token) string {
-	if token == nil {
+	// Template chunks can consist entirely of the spelling of a keyword or
+	// delimiter. Their contents are opaque to syntax matching.
+	if token == nil || token.GetTokenType() == fql.FqlLexerTemplateChars {
 		return ""
 	}
 
