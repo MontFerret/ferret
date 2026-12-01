@@ -1198,3 +1198,106 @@ It corrected these problems:
 - **Extra allocations in the WAITFOR scans.** Folding their token loops into `lexDefaultTokens` added two heap allocations per scan. A loop whose slice is returned cannot use the stack buffer Go gives a local `append` loop. The scans keep their loops and only switch to `inspectionLexer`.
 - **Needless rebuilds.** The handler rebuilt its collection even when appending; it now rebuilds only to insert.
 - **Lint.** A test lexing loop had an empty body.
+
+## Task 3.1 — Lexer ownership and diagnostic integration
+
+The review baseline is `23e75686` on PR #1074. Its findings and measurements above describe that revision.
+
+### Auxiliary lexer consumer audit
+
+| Consumer | Evidence used and failure handling |
+| --- | --- |
+| MATCH separator, array separator, missing spread operand | `lexDefaultTokens` uses raw source. These matchers require real arrows, entries, separators or closers. A truncated token list ends the search and cannot create those witnesses. |
+| FILTER assignment, FOR variable, quoted-literal insertion | The same raw scan locates the assignment operator and its target, tokens around the FOR header, or identifiers preceding a quote on its line. The end of the list bounds inspection. It does not validate a complete expression. |
+| Empty WAITFOR group and missing operands | One ASCII-folded full-source stream retains mode transitions and original rune coordinates. An actual pair of braces proves an empty group. EVENT and IN, real statement boundaries, and the event operand's tokens establish which part is missing. A template opener necessarily precedes a failed escape, so a skipped backslash cannot make a present operand disappear. |
+| WAITFOR missing-IN location | The existing rule validator parses an independent cursor over those buffered tokens. A recovery-free expression followed by a **real** token establishes the insertion anchor. EOF, recovery or an incomplete operand uses the EVENT token. A later malformed template can coexist with a proven earlier anchor. An IN inside template interpolation cannot stand in for the outer delimiter. |
+| WAITFOR EVERY | The scan examines the same tokens through at most 16 default-channel tokens beyond the offender. Template text and interpolated expressions retain their lexical roles. Restarting a suffix lexer at a backtick opener used to let text spelling EVERY become a clause keyword. |
+| QUERY dialect literal | A real USING token establishes the suffix's starting mode. An authoritative buffered string token supplies a complete span directly. The template fallback uses a silent lexer recorder for the first skipped rune and a local parser recovery recorder. A real, recovery-free closer before the first skipped rune proves the full span. Otherwise the opener proves the independent dialect error. An unclosed single or double quote uses only a contiguous real-token prefix. Suffix runes are rebased once before publication. |
+| Literal entry and expression validation | Bounded cursors share already buffered tokens and retain their original coordinates. They start no lexer. An artificial EOF bounds the rule being tested. It does not certify successful tokenization of the containing source. |
+
+The main lexer retains its case-changing character stream. Raw and ASCII-folded inspection paths retain their existing case policies. Auxiliary listeners publish no diagnostics. Lexer grammar and dependencies are unchanged.
+
+### Low-level parser compatibility
+
+Before PR #1074, `AddErrorListener` and `RemoveErrorListeners` applied only to the parser. During alpha they now apply to both recognizers, giving embedders ownership of lexical failures. A lexer callback receives ANTLR's base lexer and a nil offending symbol. Parser callbacks receive an ANTLR parser and its offending token. Custom listeners that cast either argument unconditionally must distinguish the recognizer first. Keeping the defaults preserves ANTLR console output.
+
+Transformers still run synchronously in the order supplied to `New`. A lazy caller installs its listeners after construction and before `Program`, `Expression`, `AtEOF`, or reading a captured stream. For eager consumption, obtain the original token source as `antlr.Lexer` in the first transformer, remove its console listener and install the desired listener before reading. After `New` returns, remove both recognizers' listeners and add the desired listener once. Earlier events were delivered during construction. The [executable example](../../../pkg/parser/example_test.go) buffers the complete stream and observes its lexical error before parsing.
+
+Core's compiler and formatter wrap the stream lazily. The accessible ferretd workspace document parser and CLI migration parser use the same tracking wrapper and install the shared listener before parsing. They can keep their existing calls. The sibling assessment covered source usage. The tests below exercised Core.
+
+### Reconciliation and debugger results
+
+A callback trace for `RETURN WAITFOR EVENT 'ready' IN` followed by a template ending in a backslash identified EVENT as the parser offender. Its classified repair requested a closing backtick at the backslash. Closing the template made the program valid. Requiring the parser offender to be EOF therefore retained a duplicate. The listener now checks the actual repair at publication, after any re-entrant token buffering, using the recorded end of the terminal escape. A closing backtick there and a generic unexpected EOF repeat the lexical repair. Other delimiters, a specific expected token, or an earlier insertion retain their own meaning.
+
+The listener needs one rune offset for this grammar. The handler separately tracks **admitted** lexical diagnostics to maintain insertion order. It keeps the collection object held by callers, rebuilding the small backing collection only for a middle insertion. Lexical errors take a normal slot. The limit summary remains last and a full handler admits no further diagnostics. Real parser tests exercise lazy and prefilled streams at limits one, two and three.
+
+| Input or defect | Review baseline | Follow-up |
+| --- | --- | --- |
+| WAITFOR source operand ending in a template escape | Incomplete escape and unclosed string at the same backslash | One incomplete escape. Closing the template repairs the program. |
+| Missing comma in an array before an unfinished template | Missing comma, then incomplete escape | Both remain. Each single repair removes only its own diagnostic. |
+| QUERY dialect consisting of an opening backtick, `css` and a terminal backslash | Invalid dialect covered the recovered prefix `[44,48)` in the LET/QUERY fixture | Invalid dialect on the opener `[44,45)`, plus the escape at `[48,49)`. Closing the template restores its full invalid-dialect span. |
+| Debugger template consisting of an opening backtick, `a` and a terminal backslash | Raw lexer recognition report and parser recovery text | `line 1:3 Incomplete escape sequence in template literal` |
+| Debugger `[1 2, 3 4]` | ANTLR recovery text | Two missing-comma diagnostics, in order, at character columns 3 and 8. |
+| Debugger `F(1,` and `(missing +` | ANTLR recognition text | Unclosed function call and missing right-hand expression, respectively. |
+
+Debugger evaluation keeps its standalone grammar entry, safe expression subset, cancellation and runtime error wrapping. It defers source and diagnostic allocation until an actual recognition failure. An optional history on the shared listener can be reconstructed from buffered tokens at the parser cursor, avoiding tracking every speculative consume on successful evaluations. Native and portable callers continue to receive debugger text for syntax failures. The existing trailing-input category still applies where the expression rule returns a prefix, including `F(1` and `1 +`. An expression with a parse error or trailing input never reaches evaluation.
+
+### Qualification against `23e75686`
+
+The compiler integration suite exercised the 115 named cases, 727 generated edits, Playground reproductions and Task 1–3 regressions, including the Task 2.1 repair variants. A temporary overlay recorded a hash of each input and its complete serialized diagnostic sequence at the return from `diagnosticsForEdit`. That helper runs Compile and Analyze twice, checks acceptance and diagnostic equality, and verifies order, text bounds and UTF-8 byte spans.
+
+The baseline recorded 1,737 calls on 1,650 distinct inputs. The follow-up recorded 1,746 calls on 1,658 distinct inputs. All 1,650 baseline inputs were present, with identical acceptance. Of those, 1,649 had identical diagnostics. The sole change was the QUERY opener span shown above. The new WAITFOR duplicate regression was reproduced separately on the baseline. Subprocess tests checked stdout and stderr for Core entry points, including the debugger and malformed QUERY, and separately exercised intentional low-level console output. The race suite includes concurrent compilation and analysis of distinct sources.
+
+The following checks passed on Go 1.27.4. Formatting, lint and Linux/386 compilation used a copy of the working sources without the ignored website snapshot. Formatted Go files matched the submitted files. The two final fuzz runs completed 30,384 compiler edits and 53,322 lexer inputs, respectively.
+
+```sh
+make fmt
+make lint
+make test
+make compile-32bit
+go test ./test/integration/compiler -run '^$' -fuzz '^FuzzParserDiagnosticEdits$' -fuzztime=60s -parallel=2
+go test -run '^$' -fuzz '^FuzzLexerRecognitionBoundary$' -fuzztime=30s -parallel=2 ./pkg/parser
+git diff --check
+```
+
+### Performance against `23e75686`
+
+Both revisions used the same benchmark sources and Go toolchain on an Apple M2 Max. Each benchmark ran once per round with one CPU and a 200 ms measurement interval. Six rounds alternated which revision went first. The table reports medians, with baseline on the left. Timing varied appreciably between rounds. Benchstat found significant time reductions for the two malformed template sizes, missing IN and EVERY with the 32 KiB tail. The successful compilation and debugger timings were inconclusive.
+
+| Workload | Time/op | Bytes/op | Allocs/op |
+| --- | ---: | ---: | ---: |
+| Successful variable bindings | 2.89 → 2.73 ms | 2.055 → 2.055 MiB | 28,718 → 28,718 |
+| Successful WAITFOR EVENT | 867 → 819 µs | 614.2 → 614.2 KiB | 8,686 → 8,686 |
+| Valid template, 64 KiB | 3.93 → 3.88 ms | 599.2 → 599.1 KiB | 280 → 280 |
+| Malformed template, 1 KiB | 197 → 173 µs | 56.91 → 48.48 KiB | 457 → 433 |
+| Malformed template, 64 KiB | 9.33 → 7.73 ms | 1,377.7 → 968.2 KiB | 458 → 434 |
+| Missing IN | 28.1 → 25.1 µs | 15.58 → 13.77 KiB | 233 → 207 |
+| EVERY with 32 KiB tail | 3.13 → 2.17 ms | 1,107 → 631 KiB | 4,069 → 3,976 |
+| QUERY dialect, complete template | 46.4 → 46.1 µs | 21.45 → 21.52 KiB | 383 → 388 |
+| QUERY dialect, terminal escape | 41.2 → 42.7 µs | 18.72 → 18.77 KiB | 348 → 352 |
+| Unclosed object, 1,024 entries | 5.43 → 5.39 ms | 2.978 → 2.978 MiB | 37,326 → 37,324 |
+| Debugger value | 3.59 → 3.55 µs | 2.93 → 2.94 KiB | 48.5 → 48.5 |
+| Debugger incomplete call | 29.2 → 38.2 µs | 26.28 → 35.97 KiB | 252 → 362 |
+| Debugger terminal escape | 30.5 → 51.5 µs | 26.38 → 38.40 KiB | 319 → 569 |
+
+The extra QUERY allocations are local to validating a dialect template. WAITFOR saves a repeated full-source scan. The 8-, 256- and 1,024-entry malformed-object workloads retained the bounded construction behavior. Successful debugger evaluation and trailing-input rejection showed no significant allocation difference. On actual debugger syntax failures, constructing and rendering Ferret diagnostics added 110 allocations for the incomplete call and 250 for the terminal escape.
+
+For each revision the benchmark binaries were built with `go test -c -o valid ./test/benchmarks`, `go test -c -o compiler ./test/integration/compiler` and `go test -c -o debug ./pkg/debugger`. The following are the invocations for one round, using those binaries. Benchstat compared all six samples.
+
+```sh
+set -- '-test.run=^$' -test.cpu=1 -test.benchmem -test.benchtime=200ms
+./valid "$@" '-test.bench=^BenchmarkCompilerCompile(VarBindings|WaitForEvent)_Full$'
+./compiler "$@" '-test.bench=^BenchmarkLexicalDiagnostic$/^(escape|independent)$'
+./compiler "$@" '-test.bench=^BenchmarkLexicalDiagnostic$/^(template|literals)$/^1KiB$'
+./compiler "$@" '-test.bench=^BenchmarkLexicalDiagnostic$/^template$/^64KiB$'
+./compiler "$@" '-test.bench=^BenchmarkDiagnosticCoordinates$/^ASCII$/^(Query|Every|MissingIn|EveryTrailing32KiB)$'
+./compiler "$@" '-test.bench=^BenchmarkUnclosedObjectDiagnostic$/^(8|256|1024)$/^open$'
+./compiler "$@" '-test.bench=^BenchmarkQueryDialectTemplateInspection$'
+./debug "$@" '-test.bench=^BenchmarkEvaluateExpression$'
+```
+
+### Final self-review and remaining limits
+
+The second pass covered the complete PR from its base, including the original handler, API projections and output checks. It traced authoritative and auxiliary callbacks through eager and lazy buffering, admission at the error limit, stable collection identity, rune-to-byte projection and debugger error wrapping. It also checked the first skipped rune, parser recovery tokens and the cursor that supplies a missing-IN location. Review fixes narrowed suppression to insertion repairs, stopped WAITFOR keyword inspection from crossing a template interpolation boundary, and moved debugger history work off successful evaluations. Tests exercise the counterexamples and the final checks and measurements above include these fixes.
+
+The grammar probe checks the exact interval ANTLR reads for the lexical report. Tests and fuzzing also require every observed recognition failure to be a single final template backslash, with EOF following it. A grammar or runtime change that admits another kind of failure requires reconsidering the one-offset reconciliation rule. Full-source inspection costs and the previously recorded semantic disagreement on `FUNC f() {A0000000}` remain outside this task. The parser and debugger maintainer guides and the exported Go documentation now describe ownership and debugger text. Public FQL syntax and the public diagnostic representation retain their existing contracts.

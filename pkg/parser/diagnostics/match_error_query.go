@@ -202,7 +202,7 @@ func matchQueryErrors(src source.Source, err *diagnostics.Diagnostic, offending 
 
 func queryInvalidDialectLiteralSpan(src source.Source, offending *TokenNode, stream antlr.TokenStream) (source.Span, bool) {
 	using := findPrevToken(offending, "USING", 64)
-	if using == nil || src.Empty() {
+	if using == nil || using.Token().GetTokenType() != fql.FqlLexerUsing || src.Empty() {
 		return source.Span{}, false
 	}
 
@@ -236,7 +236,16 @@ func queryInvalidDialectLiteralSpan(src source.Source, offending *TokenNode, str
 		p := fql.NewFqlParser(tokens)
 		p.RemoveErrorListeners()
 		p.SetErrorHandler(NewErrorStrategy())
-		last = p.TemplateLiteral().GetStop()
+		// The opener already rules out an identifier. Extend the span only
+		// through a real closer reached without recovery.
+		problems := &ruleErrors{}
+		lexical := &inspectionLexicalLimit{end: lexer.GetInputStream().Size()}
+		lexer.AddErrorListener(lexical)
+		p.AddErrorListener(problems)
+		literal := p.TemplateLiteral()
+		if close := literal.BacktickClose(); !problems.failed && close != nil && close.GetSymbol().GetTokenIndex() >= 0 && close.GetSymbol().GetStop() < lexical.end {
+			last = close.GetSymbol()
+		}
 	default:
 		// An unclosed single or double quote is lexed separately. Keep
 		// the contiguous fragment as the invalid dialect in that case.

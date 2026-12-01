@@ -29,6 +29,7 @@ func TestLexicalDiagnosticReplacesDerivedParserReport(t *testing.T) {
 		start, end int
 	}{
 		{"return `abc\\", 11, 12},
+		{"RETURN WAITFOR EVENT 'ready' IN `a\\", 34, 35},
 		{"return `a\\", 9, 10},
 		{"return `\\", 8, 9},
 		{"return `é😀\\", 14, 15},
@@ -76,7 +77,7 @@ func TestLexicalDiagnosticKeepsIndependentErrors(t *testing.T) {
 		{"LET x =\nRETURN `a\\", expectedSyntaxIssue{"Expected expression after '=' for variable 'x'", 7, 7}, 17},
 		{"RETURN WAITFOR EVENT `a\\", expectedSyntaxIssue{"Expected 'IN' after event expression in WAITFOR EVENT", 15, 20}, 23},
 		{"RETURN MATCH 1 { 1 => 2 3 => `a\\", expectedSyntaxIssue{"Expected ',' between MATCH arms", 23, 23}, 31},
-		{"LET doc = {}\nRETURN QUERY `.x` IN doc USING `css\\", expectedSyntaxIssue{"Dialect after USING must be an identifier", 44, 48}, 48},
+		{"LET doc = {}\nRETURN QUERY `.x` IN doc USING `css\\", expectedSyntaxIssue{"Dialect after USING must be an identifier", 44, 45}, 48},
 	} {
 		t.Run(tc.query, func(t *testing.T) {
 			ds := diagnosticsForEdit(t, c, tc.query)
@@ -124,6 +125,32 @@ func TestLexicalDiagnosticControls(t *testing.T) {
 		ds := diagnosticsForEdit(t, c, tc.query)
 		if len(ds) != 1 || ds[0].Message != tc.issue.message || ds[0].Spans[0].Span != (source.Span{Start: tc.issue.start, End: tc.issue.end}) {
 			t.Fatalf("%q: got %v", tc.query, ds)
+		}
+	}
+}
+
+// Fixing one defect must leave the other repair in place.
+func TestLexicalDiagnosticIndependentRepairs(t *testing.T) {
+	c := mustNewCompiler(t)
+	for _, tc := range []struct {
+		q        string
+		messages []string
+	}{
+		{"RETURN [1 2, `a\\", []string{"Expected ',' between array items", incompleteEscape}},
+		{"RETURN [1, 2, `a\\", []string{incompleteEscape}},
+		{"RETURN [1 2, `a`]", []string{"Expected ',' between array items"}},
+		{"RETURN [1, 2, `a`]", nil},
+		{"RETURN WAITFOR EVENT `a`", []string{"Expected 'IN' after event expression in WAITFOR EVENT"}},
+		{"RETURN WAITFOR EVENT 'ready' IN `a`", nil},
+		{"RETURN QUERY `.x` IN @doc USING `css`", []string{"Dialect after USING must be an identifier"}},
+		{"RETURN QUERY `.x` IN @doc USING css", nil},
+	} {
+		var messages []string
+		for _, d := range diagnosticsForEdit(t, c, tc.q) {
+			messages = append(messages, d.Message)
+		}
+		if !slices.Equal(messages, tc.messages) {
+			t.Errorf("%q: got %v, want %v", tc.q, messages, tc.messages)
 		}
 	}
 }

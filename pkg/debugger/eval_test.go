@@ -182,16 +182,35 @@ func TestEvaluateDebugExpressionRejectsExecutionAndCollectionExpressions(t *test
 	}
 }
 
-// The evaluator's listener receives the lexer's report as well as the
-// parser's, so a dangling template escape names its cause.
-func TestEvaluateDebugExpressionReportsLexicalFailure(t *testing.T) {
+func TestEvaluateExpressionSyntaxDiagnostics(t *testing.T) {
 	t.Parallel()
+	for _, tc := range []struct{ text, want string }{
+		{"`a\\", "line 1:3 Incomplete escape sequence in template literal"},
+		{"`é😀\\", "line 1:4 Incomplete escape sequence in template literal"},
+		{"`a\r\n😀\\", "line 2:2 Incomplete escape sequence in template literal"},
+		{"`abc", "line 1:5 Unclosed string literal"},
+		{"F(1,", "line 1:5 Unclosed function call"},
+		{"(missing +", "line 1:11 Expected right-hand expression after '+'"},
+		{"]", "line 1:1 Unexpected token ']'"},
+		{"(1 " + strings.Repeat("x", 64<<10) + ")", "line 1:4 Unexpected token '" + strings.Repeat("x", 32) + "…'"},
+		{"[1 2, 3 4]", "line 1:3 Expected ',' between array items\nline 1:8 Expected ',' between array items"},
+	} {
+		value, err := evaluateExpression(t.Context(), tc.text, evalScope{})
+		if value != nil || err == nil {
+			t.Fatalf("%.32q: value %v, error %v", tc.text, value, err)
+		}
+		msg := err.Error()
+		if msg != tc.want {
+			t.Errorf("%.32q: got %.550q, want %q", tc.text, msg, tc.want)
+		}
+	}
+}
 
-	_, err := evaluateExpression(context.Background(), "`a\\", evalScope{
-		params: runtime.NewParams(),
-		values: vm.NewDebugValueAccess(),
-	})
-	if err == nil || !strings.HasPrefix(err.Error(), "line 1:3 token recognition error at: '\\'\n") {
-		t.Fatalf("lexical failure = %v", err)
+func TestEvaluateIncompleteTrailingInput(t *testing.T) {
+	for _, expression := range []string{"1 2", "missing +", "F(1"} {
+		value, err := evaluateExpression(t.Context(), expression, evalScope{})
+		if value != nil || !errors.Is(err, runtime.ErrInvalidArgument) {
+			t.Errorf("%q: value %v, error %v", expression, value, err)
+		}
 	}
 }

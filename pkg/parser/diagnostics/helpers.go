@@ -65,9 +65,20 @@ func spanFromTokenSafe(tok antlr.Token, src source.Source) source.Span {
 	return source.Span{Start: start, End: end}
 }
 
-// inspectionLexer lexes text for diagnostic inspection. It reports nothing:
-// lexical failures belong to the operation's own lexer, which has already
-// reported any failure in the same source.
+// end is the exclusive end of the faithfully tokenized prefix. A speculative
+// parser may look past the fragment it ultimately consumes.
+type inspectionLexicalLimit struct {
+	*antlr.DefaultErrorListener
+	end int
+}
+
+func (l *inspectionLexicalLimit) SyntaxError(recognizer antlr.Recognizer, _ any, _, _ int, _ string, _ antlr.RecognitionException) {
+	lexer := recognizer.(*antlr.BaseLexer)
+	l.end = min(l.end, lexer.TokenStartCharIndex)
+}
+
+// inspectionLexer lexes text for diagnostic inspection. It has no console or publishing
+// listener. Validators can attach a local recorder before reading tokens.
 func inspectionLexer(text string) *fql.FqlLexer {
 	lexer := fql.NewFqlLexer(antlr.NewInputStream(text))
 	lexer.RemoveErrorListeners()

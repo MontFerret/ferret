@@ -7,10 +7,13 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"unicode/utf8"
 
 	antlr "github.com/antlr4-go/antlr/v4"
 
+	parserd "github.com/MontFerret/ferret/v2/pkg/parser/diagnostics"
 	"github.com/MontFerret/ferret/v2/pkg/parser/fql"
+	"github.com/MontFerret/ferret/v2/pkg/source"
 )
 
 type (
@@ -34,6 +37,14 @@ func (r *listenerRecorder) SyntaxError(recognizer antlr.Recognizer, offender any
 		r.lexical = append(r.lexical, lexicalEvent{start: lexer.TokenStartCharIndex, index: lexer.GetCharIndex()})
 
 		return
+	}
+
+	if _, ok := recognizer.(antlr.Parser); !ok {
+		panic("unexpected syntax recognizer")
+	}
+
+	if _, ok := offender.(antlr.Token); !ok {
+		panic("missing parser offending token")
 	}
 
 	r.syntax++
@@ -69,7 +80,7 @@ func lexWithListener(query string) ([]string, []lexicalEvent) {
 	return types, recorder.lexical
 }
 
-// Callers install listeners after New, so New must not read tokens.
+// A lazy transformer leaves tokenization under the caller's control.
 func TestNewReadsNoTokens(t *testing.T) {
 	var tokens *antlr.CommonTokenStream
 	p := New("RETURN `abc\\", func(stream antlr.TokenStream) antlr.TokenStream {
@@ -180,4 +191,111 @@ func TestRemoveErrorListenersSilencesLexer(t *testing.T) {
 			t.Fatalf("%s: stderr %q", tc.mode, stderr.String())
 		}
 	}
+}
+
+func TestEagerTransformerListenerOwnership(t *testing.T) {
+	first, later := &listenerRecorder{}, &listenerRecorder{}
+	p := New("RETURN ] `abc\\", func(stream antlr.TokenStream) antlr.TokenStream {
+		lexer := stream.GetTokenSource().(antlr.Lexer)
+		lexer.RemoveErrorListeners()
+		lexer.AddErrorListener(first)
+		return stream
+	}, func(stream antlr.TokenStream) antlr.TokenStream {
+		stream.(*antlr.CommonTokenStream).Fill()
+		return stream
+	})
+
+	if len(first.lexical) != 1 || first.syntax != 0 {
+		t.Fatalf("during New: %+v", first)
+	}
+
+	p.RemoveErrorListeners()
+	p.AddErrorListener(later)
+	p.Program()
+	if len(first.lexical) != 1 || first.syntax != 0 || len(later.lexical) != 0 || later.syntax == 0 {
+		t.Fatalf("after parsing: early %+v, later %+v", first, later)
+	}
+}
+
+func TestAtEOFCanBeFirstTokenRead(t *testing.T) {
+	var stream antlr.TokenStream
+	p := New("RETURN 1", func(s antlr.TokenStream) antlr.TokenStream {
+		stream = s
+		return s
+	})
+	if stream.Size() != 0 || p.AtEOF() || stream.Size() == 0 {
+		t.Fatalf("AtEOF did not buffer the first token")
+	}
+}
+
+func TestTemplateEscapeWithFollowingRuneAlwaysTokenizes(t *testing.T) {
+	for _, ch := range []rune{'a', '\n', '\r', 0, '\u2028', '😀', '`', '$', '{', '}', '\\'} {
+		for _, prefix := range []string{"`", "`a${`b"} {
+			query := prefix + "\\" + string(ch)
+			types, failures := lexWithListener(query)
+			if len(failures) != 0 || types[len(types)-1] != "EOF" {
+				t.Errorf("%q: %v, failures %v", query, types, failures)
+			}
+		}
+	}
+}
+
+// With an unfilled stream, classification of the first parser error can read
+// ahead to the escape. With Fill, the same failure precedes every parser callback.
+func TestLexicalLookaheadAndErrorLimit(t *testing.T) {
+	const escape = "Incomplete escape sequence in template literal"
+	const comma = "Expected ',' between array items"
+	src := source.NewAnonymous("LET a = [1 2] RETURN `x\\")
+	for _, fill := range []bool{false, true} {
+		for _, tc := range []struct {
+			want  []string
+			limit int
+		}{
+			{limit: 1, want: []string{escape, "Too many errors"}},
+			{limit: 2, want: []string{comma, escape, "Too many errors"}},
+			{limit: 3, want: []string{comma, escape}},
+		} {
+			handler := parserd.NewErrorHandler(src, tc.limit)
+			history := parserd.NewTokenHistory(64)
+			listener := parserd.NewErrorListener(src, handler, history)
+			var tokens *antlr.CommonTokenStream
+			p := New(src.Content(), func(stream antlr.TokenStream) antlr.TokenStream {
+				tokens = stream.(*antlr.CommonTokenStream)
+				return parserd.NewTrackingTokenStream(stream, history)
+			})
+			p.RemoveErrorListeners()
+			p.AddErrorListener(listener)
+			if fill {
+				tokens.Fill()
+			}
+			p.Program()
+
+			var messages []string
+			for _, d := range handler.Errors().Errors() {
+				messages = append(messages, d.Message)
+			}
+			if !slices.Equal(messages, tc.want) {
+				t.Errorf("fill %v, limit %d: %v, want %v", fill, tc.limit, messages, tc.want)
+			}
+		}
+	}
+}
+
+// The terminal-only failure makes prefix inspection and constant-size ANTLR
+// report construction possible. Revisit those contracts if this fuzz test fails.
+func FuzzLexerRecognitionBoundary(f *testing.F) {
+	for _, seed := range []string{"\\", "`a\\", "`x${`😀\\", "`x${1\\", "`a\\\n`", "\x00ÿ", "'unclosed"} {
+		f.Add(seed)
+	}
+	f.Fuzz(func(t *testing.T, query string) {
+		types, events := lexWithListener(query)
+		if len(events) == 0 {
+			return
+		}
+
+		end := utf8.RuneCountInString(query)
+		if len(events) != 1 || events[0] != (lexicalEvent{end - 1, end}) || !strings.HasSuffix(query, "\\") || types[len(types)-1] != "EOF" {
+			t.Fatalf("%.100q: unexpected lexical failure %v", query, events)
+		}
+	})
 }

@@ -16,7 +16,13 @@ func matchWaitForErrors(src source.Source, err *diagnostics.Diagnostic, offendin
 		return false
 	}
 
-	if mode, synchronization, openSpan, ok := waitForEmptyGroupInSource(src, offending.Token()); ok {
+	var stream *antlr.CommonTokenStream
+	var tokens []antlr.Token
+	if !src.Empty() && offending.Token() != nil {
+		stream, tokens = waitForInspectionTokens(src.Content())
+	}
+
+	if mode, synchronization, openSpan, ok := waitForEmptyGroup(tokens, offending.Token()); ok {
 		err.Message = fmt.Sprintf("WAITFOR %s%s group requires at least one arm", mode, synchronization)
 		err.Hint = "Add at least one expression or event subscription between the braces."
 		err.Spans = []diagnostics.ErrorSpan{
@@ -26,7 +32,7 @@ func matchWaitForErrors(src source.Source, err *diagnostics.Diagnostic, offendin
 		return true
 	}
 
-	if issue, ok := waitForEventOperandError(src, offending.Token()); ok {
+	if issue, ok := waitForEventOperandError(src, tokens, stream, offending.Token()); ok {
 		err.Message = issue.message
 		err.Hint = issue.hint
 		err.Spans = []diagnostics.ErrorSpan{
@@ -84,7 +90,7 @@ func matchWaitForErrors(src source.Source, err *diagnostics.Diagnostic, offendin
 		return true
 	}
 
-	if span, ok := waitForEventEveryClause(src, offending); ok {
+	if span, ok := waitForEventEveryClause(tokens, offending); ok {
 		err.Message = "EVERY is not valid for WAITFOR EVENT"
 		err.Hint = "Remove EVERY; event waits subscribe to the event stream and use TIMEOUT as the wait deadline. Use WAITFOR VALUE ... EVERY ... for polling expressions."
 		err.Spans = []diagnostics.ErrorSpan{
@@ -124,25 +130,23 @@ type waitForEventOperandIssue struct {
 	span    source.Span
 }
 
-func waitForEventOperandError(src source.Source, offending antlr.Token) (waitForEventOperandIssue, bool) {
-	if src.Empty() || offending == nil {
-		return waitForEventOperandIssue{}, false
-	}
-
-	lexer := inspectionLexer(asciiUpper(src.Content()))
+// All WAITFOR inspections share one tokenization from the start of the source,
+// including template mode transitions and the original rune offsets.
+func waitForInspectionTokens(text string) (*antlr.CommonTokenStream, []antlr.Token) {
+	lexer := inspectionLexer(asciiUpper(text))
+	stream := antlr.NewCommonTokenStream(lexer, antlr.TokenDefaultChannel)
+	stream.Fill()
 	var tokens []antlr.Token
-
-	for {
-		token := lexer.NextToken()
-		if token == nil || token.GetTokenType() == antlr.TokenEOF {
-			break
-		}
-
-		if token.GetChannel() == antlr.TokenDefaultChannel {
-			tokens = append(tokens, token)
+	for _, tok := range stream.GetAllTokens() {
+		if tok.GetChannel() == antlr.TokenDefaultChannel && tok.GetTokenType() != antlr.TokenEOF {
+			tokens = append(tokens, tok)
 		}
 	}
 
+	return stream, tokens
+}
+
+func waitForEventOperandError(src source.Source, tokens []antlr.Token, stream *antlr.CommonTokenStream, offending antlr.Token) (waitForEventOperandIssue, bool) {
 	eventIndex := waitForEventOperandEventIndex(tokens, offending)
 	if eventIndex < 0 {
 		return waitForEventOperandIssue{}, false
@@ -178,7 +182,7 @@ func waitForEventOperandError(src source.Source, offending antlr.Token) (waitFor
 			message: "Expected 'IN' after event expression in WAITFOR EVENT",
 			hint:    `Add IN <expression> after the event expression, e.g. WAITFOR EVENT "message" IN source.`,
 			label:   "missing IN",
-			span:    waitForEventMissingInSpan(src, event, first),
+			span:    waitForEventMissingInSpan(src, stream, event, first),
 		}, true
 	}
 
@@ -196,6 +200,10 @@ func waitForEventOperandError(src source.Source, offending antlr.Token) (waitFor
 }
 
 func waitForEventOperandEventIndex(tokens []antlr.Token, offending antlr.Token) int {
+	if len(tokens) == 0 {
+		return -1
+	}
+
 	selected := -1
 	offendingStart := offending.GetStart()
 
@@ -226,9 +234,9 @@ func waitForEventOperandInIndex(tokens []antlr.Token, start int) int {
 		}
 
 		switch token.GetTokenType() {
-		case fql.FqlLexerOpenParen, fql.FqlLexerOpenBracket, fql.FqlLexerOpenBrace:
+		case fql.FqlLexerOpenParen, fql.FqlLexerOpenBracket, fql.FqlLexerOpenBrace, fql.FqlLexerBacktickOpen:
 			depth++
-		case fql.FqlLexerCloseParen, fql.FqlLexerCloseBracket, fql.FqlLexerCloseBrace:
+		case fql.FqlLexerCloseParen, fql.FqlLexerCloseBracket, fql.FqlLexerCloseBrace, fql.FqlLexerBacktickClose:
 			if depth > 0 {
 				depth--
 			}
@@ -244,7 +252,7 @@ func waitForEventOperandInIndex(tokens []antlr.Token, start int) int {
 
 func waitForEventOperandStatementBoundary(token antlr.Token) bool {
 	switch token.GetTokenType() {
-	case fql.FqlLexerWhen,
+	case fql.FqlLexerTemplateExprEnd, fql.FqlLexerWhen,
 		fql.FqlLexerSemiColon,
 		fql.FqlLexerReturn,
 		fql.FqlLexerLet,
@@ -257,49 +265,19 @@ func waitForEventOperandStatementBoundary(token antlr.Token) bool {
 	}
 }
 
-func waitForEventMissingInSpan(src source.Source, event, first antlr.Token) source.Span {
-	start := first.GetStart()
-	lexer := lexerAtRune(src, first, start)
-	if lexer == nil {
-		return spanFromTokenSafe(event, src)
+func waitForEventMissingInSpan(src source.Source, stream *antlr.CommonTokenStream, event, first antlr.Token) source.Span {
+	// Only a real token following a recovery-free expression proves the
+	// insertion boundary. A skipped terminal escape can only precede EOF.
+	validation := newRuleValidation(stream)
+	cursor, valid := validation.parse(first.GetTokenIndex(), stream.Size()-1, fql.FqlParserRULE_expression)
+	if next := cursor.LT(1); valid && next.GetTokenType() != antlr.TokenEOF {
+		return spanFromTokenSafe(next, src)
 	}
 
-	tokens := antlr.NewCommonTokenStream(lexer, antlr.TokenDefaultChannel)
-	parser := fql.NewFqlParser(tokens)
-	parser.RemoveErrorListeners()
-	parser.SetErrorHandler(NewErrorStrategy())
-	parser.Expression()
-
-	next := tokens.LT(1)
-	if next == nil || next.GetTokenType() == antlr.TokenEOF {
-		return spanFromTokenSafe(event, src)
-	}
-
-	return source.Span{
-		Start: start + next.GetStart(),
-		End:   start + next.GetStop() + 1,
-	}
+	return spanFromTokenSafe(event, src)
 }
 
-func waitForEmptyGroupInSource(src source.Source, offending antlr.Token) (string, string, source.Span, bool) {
-	if src.Empty() || offending == nil {
-		return "", "", source.Span{}, false
-	}
-
-	lexer := inspectionLexer(asciiUpper(src.Content()))
-	var tokens []antlr.Token
-
-	for {
-		token := lexer.NextToken()
-		if token == nil || token.GetTokenType() == antlr.TokenEOF {
-			break
-		}
-
-		if token.GetChannel() == antlr.TokenDefaultChannel {
-			tokens = append(tokens, token)
-		}
-	}
-
+func waitForEmptyGroup(tokens []antlr.Token, offending antlr.Token) (string, string, source.Span, bool) {
 	type candidate struct {
 		mode            string
 		synchronization string
@@ -475,69 +453,45 @@ func waitForTriggerInvalidBody(offending *TokenNode) *TokenNode {
 	return nil
 }
 
-func waitForEventEveryClause(src source.Source, offending *TokenNode) (source.Span, bool) {
-	if src.Empty() || offending == nil || !hasWaitForEventBefore(offending) {
+func waitForEventEveryClause(tokens []antlr.Token, offending *TokenNode) (source.Span, bool) {
+	if !hasWaitForEventBefore(offending) {
 		return source.Span{}, false
 	}
 
-	if node := waitForEventEveryNode(offending); node != nil {
-		return spanFromTokenSafe(node.Token(), src), true
-	}
-
-	return waitForEventEverySpanAfter(src, offending)
-}
-
-func waitForEventEveryNode(offending *TokenNode) *TokenNode {
-	for curr := offending; curr != nil; curr = curr.Prev() {
-		if is(curr, "WAITFOR") {
-			return nil
-		}
-
-		if is(curr, "EVERY") {
-			return curr
-		}
-	}
-
-	return nil
-}
-
-func waitForEventEverySpanAfter(src source.Source, offending *TokenNode) (source.Span, bool) {
-	tok := offending.Token()
-	if tok == nil {
+	event := waitForEventOperandEventIndex(tokens, offending.Token())
+	if event < 0 {
 		return source.Span{}, false
 	}
 
-	start := tok.GetStop() + 1
-	if start < 0 {
-		start = tok.GetStart()
-	}
-
-	if start < 0 {
-		start = 0
-	}
-
-	lexer := lexerAtRune(src, tok, start)
-	if lexer == nil {
-		return source.Span{}, false
-	}
-
-	for i := 0; i < 16; {
-		next := lexer.NextToken()
-		if next == nil || next.GetTokenType() == antlr.TokenEOF {
-			return source.Span{}, false
+	// Count lookahead in default-channel tokens. A keyword inside template
+	// interpolation belongs to that expression, even when it spells EVERY.
+	templateDepth, ahead := 0, 0
+	for _, tok := range tokens[event+1:] {
+		after := tok.GetStart() > offending.Token().GetStop()
+		if after {
+			ahead++
+			if ahead > 16 {
+				break
+			}
 		}
 
-		if next.GetChannel() != antlr.TokenDefaultChannel {
-			continue
-		}
-
-		i++
-		if next.GetTokenType() == fql.FqlLexerEvery {
-			return source.Span{Start: start + next.GetStart(), End: start + next.GetStop() + 1}, true
-		}
-
-		if stopsWaitForEventEveryScan(next) {
-			return source.Span{}, false
+		switch tok.GetTokenType() {
+		case fql.FqlLexerBacktickOpen:
+			templateDepth++
+		case fql.FqlLexerBacktickClose:
+			templateDepth--
+		case fql.FqlLexerTemplateExprEnd:
+			if templateDepth == 0 {
+				return source.Span{}, false
+			}
+		case fql.FqlLexerEvery:
+			if templateDepth == 0 {
+				return SpanFromToken(tok), true
+			}
+		default:
+			if after && templateDepth == 0 && stopsWaitForEventEveryScan(tok) {
+				return source.Span{}, false
+			}
 		}
 	}
 

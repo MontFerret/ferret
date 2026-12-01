@@ -275,20 +275,28 @@ range. Its hint names expected tokens only when they are the end of input or
 one or two literal tokens. Published messages quote at most a bounded prefix of
 a token's text. All of these limits are in `report_bounds.go`.
 
-Lexical failures use the same listener and handler. `Parser.AddErrorListener`
-and `Parser.RemoveErrorListeners` cover the parser's lexer too, so an operation
-that takes over diagnostics also removes ANTLR's console listener from the lexer
-and receives its failures. `parser.New` reads no tokens, and token-stream
-transformers must not either, so listeners added before parsing see every
-failure. The default lexer mode ends in a catch-all rule, so the only failure
-FQL can produce is a template that ends in a backslash. It is reported at the
-backslash as an incomplete escape sequence; any other failure is reported as an
-unexpected character. The handler records a lexical failure as soon as the lexer
-reaches it and keeps syntax errors that start earlier ahead of it, because the
-lexer reads ahead of the parser. A parser report whose offender is the first
-token after the skipped input loses its repairs at that boundary, which only
-restate the lexical failure; repairs anchored earlier are kept. Diagnostic
-helpers that lex the source again use `inspectionLexer`, which reports nothing.
+Lexical and parser recognition failures share one operation-owned listener and
+error limit. `Parser.AddErrorListener` and `RemoveErrorListeners` apply to both
+recognizers. `New` runs token-stream transformers synchronously in order.
+Callers using lazy wrappers can take ownership after construction, before any
+token read. Eager callers can replace the original lexer's console listener in
+their first transformer. The [compatibility note and example](parser-diagnostics-review.md#low-level-parser-compatibility)
+show how to register for both phases.
+
+Default mode has a catch-all token. The only current lexical failure is a
+terminal backslash in template mode. The handler publishes it immediately,
+ordering subsequently discovered earlier repairs ahead of it. During parser
+classification, a closing-backtick insertion at the failed escape or a generic
+EOF report at its end can repeat the same repair. Each classified correction
+is checked individually at publication, including when lookahead reports a
+lexical failure during classification. A specific repair at the same location
+can still be independent.
+
+Inspection lexers are silent. Token patterns in a valid prefix remain evidence
+after a later failure. WAITFOR inspections share full-source tokens and validate
+an expression boundary before using it as an insertion point. QUERY template
+inspection extends an invalid-dialect span from its opener only through a real
+closing token reached without parser recovery or skipped input in the literal.
 
 `pkg/formatter` consumes current parser semantics and owns canonical FQL layout.
 Formatter changes must preserve executable meaning and should be covered by

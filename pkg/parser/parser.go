@@ -15,10 +15,10 @@ type Parser struct {
 	program *fql.ProgramContext
 }
 
-// New prepares query for parsing without reading any tokens. Lexing starts with
-// the first call to Program or Expression, so listeners added before it observe
-// every lexical and syntax error. Until RemoveErrorListeners is called, both
-// recognizers keep ANTLR's console listener.
+// New applies transformers synchronously, in order, to the query's token stream.
+// With lazy transformers, listeners installed before the first token read
+// (including AtEOF) observe every recognition failure. Both recognizers keep
+// their ANTLR console listeners until the caller removes them.
 func New(query string, tr ...TokenStreamTransformer) *Parser {
 	input := antlr.NewInputStream(query)
 	// converts tokens to upper case, so now it doesn't matter
@@ -56,7 +56,7 @@ func (p *Parser) GetLiteralNames() []string {
 }
 
 // AddErrorListener adds listener to the lexer and the parser. A lexical failure
-// is reported with the lexer as recognizer and a nil offending symbol; a syntax
+// is reported with ANTLR's base lexer as recognizer and a nil offending symbol; a syntax
 // error is reported with the parser and its offending token.
 func (p *Parser) AddErrorListener(listener antlr.ErrorListener) {
 	p.lexer.AddErrorListener(listener)

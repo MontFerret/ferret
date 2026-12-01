@@ -10,6 +10,8 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/source"
 )
 
+const missingBacktickLabel = "missing closing '`'"
+
 func isComputedPropertyPrefix(node *TokenNode) bool {
 	if node == nil {
 		return false
@@ -35,7 +37,7 @@ func matchLiteralErrors(src source.Source, err *diagnostics.Diagnostic, offendin
 		err.Message = "Unclosed string literal"
 		err.Hint = "Add a matching '`' to close the string."
 		err.Spans = []diagnostics.ErrorSpan{
-			diagnostics.NewMainErrorSpan(span, "missing closing '`'"),
+			diagnostics.NewMainErrorSpan(span, missingBacktickLabel),
 		}
 
 		return true
@@ -47,7 +49,7 @@ func matchLiteralErrors(src source.Source, err *diagnostics.Diagnostic, offendin
 		err.Message = "Unclosed string literal"
 		err.Hint = "Add a matching '`' to close the string."
 		err.Spans = []diagnostics.ErrorSpan{
-			diagnostics.NewMainErrorSpan(span, "missing closing '`'"),
+			diagnostics.NewMainErrorSpan(span, missingBacktickLabel),
 		}
 
 		return true

@@ -20,12 +20,10 @@ type (
 		handler  *ErrorHandler
 		history  *TokenHistory
 		analysis *syntaxAnalysis
-		// The failure whose skipped input precedes the offender of the report
-		// being processed, if any.
-		derived *lexicalFailure
-		lexical []lexicalFailure
-		suffix  validatedSuffix
-		src     source.Source
+		suffix   validatedSuffix
+		src      source.Source
+		// Rune boundary after the terminal template escape, or zero before one is seen.
+		escapeEnd int
 	}
 
 	// Exactly one callback can supply the immediately preceding prediction or
@@ -37,6 +35,9 @@ type (
 	}
 )
 
+// NewErrorListener collects recognition errors for src. A tracking history
+// includes speculative consumption. Without one, matchers use the tokens
+// buffered immediately before the parser cursor when a failure occurs.
 func NewErrorListener(src source.Source, handler *ErrorHandler, history *TokenHistory) antlr.ErrorListener {
 	return &ErrorListener{
 		DiagnosticErrorListener: antlr.NewDiagnosticErrorListener(false),
@@ -169,13 +170,11 @@ func (d *ErrorListener) SyntaxError(recognizer antlr.Recognizer, offendingSymbol
 		}
 	}
 
-	d.derived = d.failureResumedBy(offending)
 	d.reportSyntaxError(msg, offending, p, e)
-	d.derived = nil
 }
 
 func (d *ErrorListener) addSyntaxError(err *diagnostics.Diagnostic) {
-	if d.derived != nil && d.derived.explains(err) {
+	if d.escapeEnd != 0 && explainsTemplateRepair(d.escapeEnd, err) {
 		return
 	}
 
@@ -255,7 +254,7 @@ func (d *ErrorListener) reportSyntaxError(msg string, offending antlr.Token, p a
 	}
 
 	classified := false
-	if node := analyzedTokenNode(d.history, offending); node != nil {
+	if node := analyzedTokenNode(d.history, offending, p); node != nil {
 		classified = d.analysis != nil && p != nil && d.matchArrayOperatorErrors(err, node, offending, p) ||
 			analyzeSyntaxError(d.src, err, node, p)
 	}
@@ -353,10 +352,21 @@ func (d *ErrorListener) matchRecognition(p antlr.Parser, offender antlr.Token, e
 	return syntaxProblem{}
 }
 
-func analyzedTokenNode(history *TokenHistory, offending antlr.Token) *TokenNode {
+func analyzedTokenNode(history *TokenHistory, offending antlr.Token, p antlr.Parser) *TokenNode {
 	var node *TokenNode
 	if history != nil {
 		node = cloneTokenChain(history.Last())
+	} else if p != nil {
+		stream := p.GetTokenStream()
+		end := stream.Index()
+		buffered := NewTokenHistory(recoveryWindow)
+		for i := max(0, end-recoveryWindow); i < end; i++ {
+			if token := stream.Get(i); token.GetChannel() == antlr.TokenDefaultChannel {
+				buffered.Add(token)
+			}
+		}
+
+		node = buffered.Last()
 	}
 
 	if node == nil {

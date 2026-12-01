@@ -6,6 +6,7 @@ import (
 	"github.com/antlr4-go/antlr/v4"
 
 	"github.com/MontFerret/ferret/v2/pkg/diagnostics"
+	"github.com/MontFerret/ferret/v2/pkg/parser/fql"
 	"github.com/MontFerret/ferret/v2/pkg/source"
 )
 
@@ -95,5 +96,30 @@ func TestQuotedLiteralInsertionSpanOpeningAnchor(t *testing.T) {
 				t.Fatalf("insertion = %+v, want %+v", got, want)
 			}
 		})
+	}
+}
+
+func TestQueryDialectInspectionExtendsOnlyThroughRealCloser(t *testing.T) {
+	const prefix = "// 😀\r\nRETURN QUERY `.x` IN @doc USING "
+	for _, tc := range []struct{ tail, want string }{
+		{"`é${1}`", "`é${1}`"},
+		{"`é` `later\\", "`é`"},
+		{"`é\\", "`"},
+		{"`é", "`"},
+		{"`é${1 + }`", "`"},
+	} {
+		q := prefix + tc.tail
+		stream, tokens := waitForInspectionTokens(q)
+		var using *TokenNode
+		for _, token := range tokens {
+			if token.GetTokenType() == fql.FqlLexerUsing {
+				using = &TokenNode{token: token}
+				break
+			}
+		}
+		span, ok := queryInvalidDialectLiteralSpan(source.NewAnonymous(q), using, stream)
+		if !ok || string([]rune(q)[span.Start:span.End]) != tc.want {
+			t.Errorf("%q: span %+v, want %q", tc.tail, span, tc.want)
+		}
 	}
 }

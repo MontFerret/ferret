@@ -3,6 +3,7 @@ package ferret_test
 import (
 	"bytes"
 	"errors"
+	"fmt"
 	"os"
 	"os/exec"
 	"slices"
@@ -30,11 +31,12 @@ const (
 func TestPublicOperationsReportLexicalFailuresWithoutOutput(t *testing.T) {
 	if os.Getenv(lexicalOutputChild) != "" {
 		checkLexicalFailureReports(t)
+		fmt.Println("checked public operations")
 
 		return
 	}
 
-	cmd := exec.Command(os.Args[0], "-test.run=^TestPublicOperationsReportLexicalFailuresWithoutOutput$", "-test.count=1", "-test.v")
+	cmd := exec.Command(os.Args[0], "-test.run=^TestPublicOperationsReportLexicalFailuresWithoutOutput$", "-test.count=1")
 	cmd.Env = append(os.Environ(), lexicalOutputChild+"=1", "GOCOVERDIR="+t.TempDir())
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
@@ -46,8 +48,8 @@ func TestPublicOperationsReportLexicalFailuresWithoutOutput(t *testing.T) {
 		t.Fatalf("unsolicited output: %q", stderr.String())
 	}
 
-	if !strings.Contains(stdout.String(), "--- PASS: TestPublicOperationsReportLexicalFailuresWithoutOutput") {
-		t.Fatalf("child did not run the checks:\n%s", stdout.String())
+	if !strings.HasPrefix(stdout.String(), "checked public operations\nPASS\n") {
+		t.Fatalf("unexpected child stdout: %q", stdout.String())
 	}
 }
 
@@ -68,6 +70,26 @@ func checkLexicalFailureReports(t *testing.T) {
 	}
 	defer engine.Close()
 
+	plan, err := engine.CompileDebug(t.Context(), ferret.NewAnonymousSource("RETURN 1"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer plan.Close()
+
+	session, err := plan.NewDebugSession(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer session.Close()
+
+	if _, err := session.Start(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+
+	if value, err := session.EvaluateFrame(t.Context(), 0, "`a\\"); err == nil || err.Error() != "line 1:3 "+incompleteEscape || value != (ferret.DebugValue{}) {
+		t.Fatalf("public debugger lexical failure: %+v, %v", value, err)
+	}
+
 	portableRuntime, err := uapi.New("dev")
 	if err != nil {
 		t.Fatal(err)
@@ -81,8 +103,8 @@ func checkLexicalFailureReports(t *testing.T) {
 		{"return `abc\\", []string{incompleteEscape}},
 		{"return `a\\", []string{incompleteEscape}},
 		{"LET a = [1 2]\nRETURN `x\\", []string{"Expected ',' between array items", incompleteEscape}},
-		// These reach the diagnostic helpers that lex the source again: both
-		// WAITFOR scans, every suffix lexer and the MATCH, array, spread and
+		// These reach the diagnostic helpers that lex the source again: the
+		// WAITFOR and QUERY inspections and the MATCH, array, spread and
 		// assignment token scans.
 		{"RETURN WAITFOR EVENT `a\\", []string{"Expected 'IN' after event expression in WAITFOR EVENT", incompleteEscape}},
 		{"RETURN WAITFOR EVENT `x` IN @obs EVERY `a\\", []string{"EVERY is not valid for WAITFOR EVENT", incompleteEscape}},

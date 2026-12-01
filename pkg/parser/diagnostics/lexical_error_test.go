@@ -114,24 +114,26 @@ func TestLexicalErrorDescribesOtherFailures(t *testing.T) {
 	}
 }
 
-// A parser report whose offender follows the skipped input loses only the
-// repairs at that boundary.
-func TestLexicalFailureExplainsOnlyItsBoundary(t *testing.T) {
-	failure := lexicalFailure{start: 10, resume: 11}
+// An independent delimiter repair at exactly the same insertion point survives.
+func TestTemplateEscapeExplainsOnlyMatchingRepairs(t *testing.T) {
 	for _, tc := range []struct {
-		d     *diagnostics.Diagnostic
-		wants bool
+		label string
+		hint  string
+		start int
+		want  bool
 	}{
-		{syntaxAt(10, 10), true},
-		{syntaxAt(11, 11), true},
-		{syntaxAt(10, 11), true},
-		{syntaxAt(9, 9), false},
-		{syntaxAt(3, 12), false},
-		{syntaxAt(12, 12), false},
-		{&diagnostics.Diagnostic{Message: "no location"}, false},
+		{start: 10, label: missingBacktickLabel, hint: "", want: true},
+		{start: 11, label: unexpectedEndLabel, hint: unexpectedEndHint, want: true},
+		{start: 11, label: unexpectedEndLabel, hint: "Expected ')'.", want: false},
+		{start: 10, label: "missing comma", hint: "", want: false},
+		{start: 11, label: "missing '}'", hint: "", want: false},
+		{start: 9, label: missingBacktickLabel, hint: "", want: false},
 	} {
-		if got := failure.explains(tc.d); got != tc.wants {
-			t.Fatalf("%+v: explains = %v", tc.d.Spans, got)
+		d := syntaxAt(tc.start, tc.start)
+		d.Spans[0].Label = tc.label
+		d.Hint = tc.hint
+		if explainsTemplateRepair(11, d) != tc.want {
+			t.Errorf("repair %+v: want explained=%v", tc, tc.want)
 		}
 	}
 }
@@ -177,5 +179,22 @@ func TestErrorHandlerLimitIncludesLexicalFailures(t *testing.T) {
 
 	if last := handler.Errors().Last(); last.Message != "Too many errors" {
 		t.Fatalf("last diagnostic %q", last.Message)
+	}
+}
+
+func TestLexerReportReadsOnlyTerminalEscape(t *testing.T) {
+	for _, n := range []int{0, 8, 64 << 10} {
+		q := "`" + strings.Repeat("😀", n) + "\\"
+		input := &readProbe{CharStream: antlr.NewInputStream(q)}
+		lexer := fql.NewFqlLexer(input)
+		lexer.RemoveErrorListeners()
+		local := &inspectionLexicalLimit{end: input.Size()}
+		lexer.AddErrorListener(local)
+		lexer.GetAllTokens()
+		// ANTLR requests the inclusive interval [backslash, EOF]; the
+		// input stream clamps the second boundary to the end of the text.
+		if local.end != n+1 || input.longest != 2 || input.Index() != n+2 {
+			t.Fatalf("%d runes: prefix end %d, longest read %d, index %d", n, local.end, input.longest, input.Index())
+		}
 	}
 }

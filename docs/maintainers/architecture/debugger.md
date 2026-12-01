@@ -243,6 +243,15 @@ frame bindings and supports the documented expression subset; calls, mutation,
 queries, async/event behavior, and full collection execution remain outside the
 debug evaluator.
 
+The evaluator parses the standalone expression once. Its first recognition
+failure creates an operation-local Ferret diagnostic handler. Matchers can read
+bounded token history from the parser's buffer. The debugger joins the ordered
+messages and formats primary locations as one-based lines and character columns.
+A prefix left by the expression rule still produces the trailing-input
+`ErrInvalidArgument`. Only a complete expression without syntax diagnostics
+can reach binding lookup and safe evaluation. Unsupported operations and runtime
+failures retain their existing error identities.
+
 ## Completion and cleanup
 
 Debug session services apply the same before-run, after-run, encoding,

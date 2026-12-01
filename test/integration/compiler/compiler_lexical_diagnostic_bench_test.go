@@ -43,3 +43,17 @@ func BenchmarkLexicalDiagnostic(b *testing.B) {
 		}
 	}
 }
+
+// Both dialects are invalid identifiers. The complete and broken templates
+// exercise the same speculative span inspection with and without recovery.
+func BenchmarkQueryDialectTemplateInspection(b *testing.B) {
+	c := mustNewCompiler(b)
+	for _, tc := range []struct{ name, dialect string }{
+		{"complete", "`css${1}`"}, {"escape", "`css\\"},
+	} {
+		b.Run(tc.name, func(b *testing.B) {
+			src := source.NewAnonymous("RETURN QUERY `.x` IN @doc USING " + tc.dialect)
+			benchmarkCompileDiagnostics(b, c, src, true)
+		})
+	}
+}
