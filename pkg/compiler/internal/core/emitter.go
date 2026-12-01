@@ -18,6 +18,8 @@ type Emitter struct {
 	spans             []source.Span
 	currentSpan       source.Span
 	nextLabelID       labelID
+	position          int
+	positionOnly      bool
 }
 
 func NewEmitter() *Emitter {
@@ -25,6 +27,12 @@ func NewEmitter() *Emitter {
 		instructions: make([]bytecode.Instruction, 0, 8),
 		currentSpan:  source.Span{Start: -1, End: -1},
 	}
+}
+
+// NewPositionOnlyEmitter tracks instruction counts for lowering omitted bodies.
+// Operations that only affect executable instructions and metadata are inert.
+func NewPositionOnlyEmitter() *Emitter {
+	return &Emitter{positionOnly: true}
 }
 
 func (e *Emitter) Bytecode() []bytecode.Instruction {
@@ -90,15 +98,25 @@ func (e *Emitter) WithSpan(span source.Span, fn func()) {
 	e.currentSpan = prev
 }
 
-// Size returns the number of instructions currently stored in the Emitter.
+// Size returns the current instruction count.
 func (e *Emitter) Size() int {
+	if e.positionOnly {
+		return e.position
+	}
+
 	return len(e.instructions)
 }
 
 // Truncate removes instructions and their parallel metadata from size onward.
 func (e *Emitter) Truncate(size int) {
-	if size < 0 || size > len(e.instructions) {
+	if size < 0 || size > e.Size() {
 		PanicInvariantf("invalid emitter truncate size: %d", size)
+	}
+
+	if e.positionOnly {
+		e.position = size
+
+		return
 	}
 
 	e.instructions = e.instructions[:size]
@@ -143,6 +161,10 @@ func (e *Emitter) NewLabel(name ...string) Label {
 }
 
 func (e *Emitter) MarkLabel(label Label) {
+	if e.positionOnly {
+		return
+	}
+
 	if e.labels == nil {
 		e.labels = make(map[labelID]Label)
 	}
@@ -178,7 +200,7 @@ func (e *Emitter) LabelPosition(label Label) (int, bool) {
 }
 
 func (e *Emitter) Position() int {
-	return len(e.instructions) - 1
+	return e.Size() - 1
 }
 
 // Emit emits an opcode with no arguments.
@@ -273,6 +295,12 @@ func (e *Emitter) emitInstructionWithMatchFailTarget(ins bytecode.Instruction, m
 }
 
 func (e *Emitter) emitInstructionWithMetadata(ins bytecode.Instruction, selectorSlot, matchFailTarget int, callArgumentSpans []source.Span) {
+	if e.positionOnly {
+		e.position++
+
+		return
+	}
+
 	e.instructions = append(e.instructions, ins)
 	e.selectorSlots = append(e.selectorSlots, selectorSlot)
 	e.matchFailTargets = append(e.matchFailTargets, matchFailTarget)
@@ -341,6 +369,10 @@ func (e *Emitter) InsertAxy(label Label, op bytecode.Opcode, dst bytecode.Operan
 }
 
 func (e *Emitter) Patchx(label Label, arg int) {
+	if e.positionOnly {
+		return
+	}
+
 	pos, ok := e.LabelPosition(label)
 
 	if !ok {
@@ -360,6 +392,10 @@ func (e *Emitter) Patchx(label Label, arg int) {
 
 // addLabelRef adds a reference to a label at a specific position and field in the instruction set.
 func (e *Emitter) addLabelRef(pos int, field int, label Label) {
+	if e.positionOnly {
+		return
+	}
+
 	if e.labels == nil {
 		e.labels = make(map[labelID]Label)
 	}
@@ -391,6 +427,10 @@ func (e *Emitter) swapInstruction(label Label, ins bytecode.Instruction) {
 }
 
 func (e *Emitter) swapInstructionWithSelectorSlot(label Label, ins bytecode.Instruction, selectorSlot int) {
+	if e.positionOnly {
+		return
+	}
+
 	pos, ok := e.LabelPosition(label)
 
 	if !ok {
@@ -409,6 +449,12 @@ func (e *Emitter) insertInstruction(label Label, ins bytecode.Instruction) {
 }
 
 func (e *Emitter) insertInstructionWithSelectorSlot(label Label, ins bytecode.Instruction, selectorSlot int) {
+	if e.positionOnly {
+		e.position++
+
+		return
+	}
+
 	pos, ok := e.LabelPosition(label)
 
 	if !ok {
@@ -480,6 +526,10 @@ func (e *Emitter) insertInstructionWithSelectorSlot(label Label, ins bytecode.In
 }
 
 func (e *Emitter) addMatchFailLabelRef(pos int, label Label) {
+	if e.positionOnly {
+		return
+	}
+
 	if e.labels == nil {
 		e.labels = make(map[labelID]Label)
 	}

@@ -165,6 +165,36 @@ func matchConstantFoldArmExpression(arm fql.IMatchPatternArmContext) (runtime.Va
 	return patternValue, arm.Expression(), true
 }
 
+func foldedMatchOmissionsAreScalar(arms []fql.IMatchPatternArmContext, def fql.IMatchDefaultArmContext, selected fql.IExpressionContext) bool {
+	for _, arm := range arms {
+		if arm.Expression() == selected {
+			continue
+		}
+
+		if !foldedMatchArmIsScalar(arm) {
+			return false
+		}
+	}
+
+	if def != nil && def.Expression() != selected {
+		_, ok := matchLiteralValueFromExpression(def.Expression())
+
+		return ok
+	}
+
+	return true
+}
+
+func foldedMatchArmIsScalar(arm fql.IMatchPatternArmContext) bool {
+	_, expression, ok := matchConstantFoldArmExpression(arm)
+	if !ok {
+		return false
+	}
+
+	_, ok = matchLiteralValueFromExpression(expression)
+	return ok
+}
+
 func matchLiteralValueFromExpression(expr fql.IExpressionContext) (runtime.Value, bool) {
 	atom, ok := matchPureResultAtom(expr)
 	if !ok {
@@ -248,32 +278,6 @@ func matchPureResultKeyFromAtom(atom fql.IExpressionAtomContext) (string, bool) 
 		return matchPureLiteralKey(val)
 	}
 
-	if v := atom.Variable(); v != nil {
-		name := matchVariableName(v)
-		if name == "" {
-			return "", false
-		}
-
-		return "var:" + name, true
-	}
-
-	if p := atom.Param(); p != nil {
-		name := matchParamName(p)
-		if name == "" {
-			return "", false
-		}
-
-		return "param:" + name, true
-	}
-
-	if m := atom.MemberExpression(); m != nil {
-		return matchMemberExpressionKey(m)
-	}
-
-	if im := atom.ImplicitMemberExpression(); im != nil {
-		return matchImplicitMemberExpressionKey(im)
-	}
-
 	return "", false
 }
 
@@ -304,145 +308,4 @@ func matchPureLiteralKey(val runtime.Value) (string, bool) {
 	default:
 		return "", false
 	}
-}
-
-func matchVariableName(ctx fql.IVariableContext) string {
-	if ctx == nil {
-		return ""
-	}
-
-	if id := ctx.Identifier(); id != nil {
-		return id.GetText()
-	}
-
-	if srw := ctx.SafeReservedWord(); srw != nil {
-		return srw.GetText()
-	}
-
-	return ""
-}
-
-func matchParamName(ctx fql.IParamContext) string {
-	if ctx == nil {
-		return ""
-	}
-
-	var name string
-	if id := ctx.Identifier(); id != nil {
-		name = id.GetText()
-	} else if srw := ctx.SafeReservedWord(); srw != nil {
-		name = srw.GetText()
-	}
-
-	if name == "" {
-		return ""
-	}
-
-	return "@" + name
-}
-
-func matchMemberExpressionKey(ctx fql.IMemberExpressionContext) (string, bool) {
-	if ctx == nil {
-		return "", false
-	}
-
-	source := ctx.MemberExpressionSource()
-	if source == nil {
-		return "", false
-	}
-
-	var base string
-	if v := source.Variable(); v != nil {
-		name := matchVariableName(v)
-		if name == "" {
-			return "", false
-		}
-
-		base = "var:" + name
-	} else if p := source.Param(); p != nil {
-		name := matchParamName(p)
-		if name == "" {
-			return "", false
-		}
-
-		base = "param:" + name
-	} else {
-		return "", false
-	}
-
-	paths := ctx.AllMemberExpressionPath()
-	if len(paths) != 1 {
-		return "", false
-	}
-
-	prop, ok := matchMemberExpressionPathKey(paths[0])
-	if !ok {
-		return "", false
-	}
-
-	return "member:" + base + "." + prop, true
-}
-
-func matchImplicitMemberExpressionKey(ctx fql.IImplicitMemberExpressionContext) (string, bool) {
-	if ctx == nil {
-		return "", false
-	}
-
-	if len(ctx.AllMemberExpressionPath()) > 0 {
-		return "", false
-	}
-
-	start := ctx.ImplicitMemberExpressionStart()
-	if start == nil {
-		return "", false
-	}
-
-	if start.ErrorOperator() != nil || start.ComputedPropertyName() != nil || start.ArrayExpansion() != nil || start.ArrayContraction() != nil || start.ArrayQuestionMark() != nil || start.ArrayApply() != nil {
-		return "", false
-	}
-
-	prop, ok := matchPropertyNameKey(start.PropertyName())
-	if !ok {
-		return "", false
-	}
-
-	return "member:implicit:." + prop, true
-}
-
-func matchMemberExpressionPathKey(ctx fql.IMemberExpressionPathContext) (string, bool) {
-	if ctx == nil {
-		return "", false
-	}
-
-	if ctx.ErrorOperator() != nil || ctx.ComputedPropertyName() != nil || ctx.ArrayContraction() != nil || ctx.ArrayExpansion() != nil || ctx.ArrayQuestionMark() != nil || ctx.ArrayApply() != nil {
-		return "", false
-	}
-
-	return matchPropertyNameKey(ctx.PropertyName())
-}
-
-func matchPropertyNameKey(ctx fql.IPropertyNameContext) (string, bool) {
-	if ctx == nil {
-		return "", false
-	}
-
-	var name string
-
-	if id := ctx.Identifier(); id != nil {
-		name = id.GetText()
-	} else if srw := ctx.SafeReservedWord(); srw != nil {
-		name = srw.GetText()
-	} else if urw := ctx.UnsafeReservedWord(); urw != nil {
-		name = urw.GetText()
-	} else if sl := ctx.StringLiteral(); sl != nil {
-		if val, ok := parseStringLiteralConst(sl); ok {
-			name = string(val)
-		}
-	}
-
-	if name == "" {
-		return "", false
-	}
-
-	return strconv.Quote(name), true
 }

@@ -16,28 +16,29 @@ type (
 	// ProgramContext holds state that lives for the entire compilation of one
 	// source file. It is shared across the main body and all UDF compilations.
 	//
-	// Everything in ProgramContext is program-wide: writes from any function
-	// compile (top-level body or a nested UDF body) are observable globally and
-	// persist for the whole compilation. The final bytecode.Program reads its
-	// metadata almost entirely from here.
+	// Source state is shared across all bodies. Lowering output is shared across
+	// executable bodies and isolated while checking omitted functions.
 	ProgramContext struct {
+		Semantics       *SemanticRecorder
+		UDFs            *core.UDFTable
+		ForwardBindings *ForwardBindingIndex
+		UseAliases      map[string]string
+		Errors          *diagnostics.ErrorHandler
+		*loweringOutput
+		Source            source.Source
+		OptimizationLevel optimization.Level
+		DebugInfo         bool
+	}
+
+	loweringOutput struct {
 		aggregatePlanByHash map[uint64][]int
-		Semantics           *SemanticRecorder
+		Emitter             *core.Emitter
+		Constants           *core.ConstantPool
 		CatchTable          *core.CatchStack
-		UDFs                *core.UDFTable
 		HostParams          *core.HostParamTable
 		HostFunctions       *core.HostFunctionTable
-		Constants           *core.ConstantPool
-		ForwardBindings     *ForwardBindingIndex
-		UseAliases          map[string]string
-		Errors              *diagnostics.ErrorHandler
-		Emitter             *core.Emitter
 		aggregatePlans      []*bytecode.AggregatePlan
 		DebugPoints         []bytecode.DebugPoint
-		Source              source.Source
-		OptimizationLevel   optimization.Level
-		DebugInfo           bool
-		DisableMatchFolding bool
 	}
 
 	// FunctionContext holds state that is local to a single function body
@@ -65,8 +66,8 @@ type (
 
 	// CompilationSession is the thin coordinator passed to all compilers.
 	// It provides access to both program-wide and function-local state.
-	// The Function pointer is swapped by withFunctionCompileState during UDF
-	// compilation; the Program pointer never changes during a single Compile.
+	// Function state is swapped while lowering UDFs or isolated expressions.
+	// The Program pointer stays stable throughout a compilation.
 
 	CompilationSession struct {
 		Program  *ProgramContext
@@ -110,27 +111,49 @@ func newCompilationSession(
 	recorder *SemanticRecorder,
 ) *CompilationSession {
 	program := &ProgramContext{
-		Source:              src,
-		Errors:              errors,
-		OptimizationLevel:   level,
-		Semantics:           recorder,
-		DisableMatchFolding: recorder != nil,
-
-		Emitter:       core.NewEmitter(),
-		Constants:     core.NewConstantPool(),
-		CatchTable:    core.NewCatchStack(),
-		HostParams:    core.NewHostParamTable(),
-		HostFunctions: core.NewHostFunctionTable(),
-
-		UseAliases: make(map[string]string),
-
-		aggregatePlans:      make([]*bytecode.AggregatePlan, 0),
-		aggregatePlanByHash: make(map[uint64][]int),
+		Source:            src,
+		Errors:            errors,
+		OptimizationLevel: level,
+		Semantics:         recorder,
+		loweringOutput:    newLoweringOutput(core.NewEmitter()),
+		UseAliases:        make(map[string]string),
 	}
 
 	return &CompilationSession{
 		Program:  program,
 		Function: NewFunctionContext(program.Constants),
+	}
+}
+
+func (c *FunctionContext) fork(output *loweringOutput) *FunctionContext {
+	function := *c
+	registers := *function.Registers
+	function.Registers = &registers
+	function.Symbols = function.Symbols.Fork(&registers, output.Constants)
+	function.Types = function.Types.Fork()
+	function.Loops = function.Loops.Fork(&registers)
+
+	return &function
+}
+
+func (c *CompilationSession) withLoweringState(output *loweringOutput, function *FunctionContext, lower func()) {
+	previousOutput, previousFunction := c.Program.loweringOutput, c.Function
+	c.Program.loweringOutput, c.Function = output, function
+	defer func() {
+		c.Program.loweringOutput, c.Function = previousOutput, previousFunction
+	}()
+
+	lower()
+}
+
+func newLoweringOutput(emitter *core.Emitter) *loweringOutput {
+	return &loweringOutput{
+		Emitter:             emitter,
+		Constants:           core.NewConstantPool(),
+		CatchTable:          core.NewCatchStack(),
+		HostParams:          core.NewHostParamTable(),
+		HostFunctions:       core.NewHostFunctionTable(),
+		aggregatePlanByHash: make(map[uint64][]int),
 	}
 }
 

@@ -73,7 +73,8 @@ func bareThrowAtomNode(atom fql.IExpressionAtomContext) antlr.ParserRuleContext 
 	}
 
 	variable := atom.Variable()
-	if variable == nil || !strings.EqualFold(matchVariableName(variable), "THROW") {
+	name, _ := variableName(variable)
+	if !strings.EqualFold(name, "THROW") {
 		return nil
 	}
 

@@ -3,7 +3,9 @@ package internal
 import (
 	"github.com/antlr4-go/antlr/v4"
 
+	"github.com/MontFerret/ferret/v2/pkg/bytecode"
 	"github.com/MontFerret/ferret/v2/pkg/compiler/internal/core"
+	"github.com/MontFerret/ferret/v2/pkg/compiler/internal/optimization"
 	"github.com/MontFerret/ferret/v2/pkg/parser/fql"
 )
 
@@ -54,6 +56,10 @@ func (c *CaptureAnalyzer) AnalyzeProgram(body *fql.BodyContext) {
 	}
 
 	c.collectCallGraph()
+	if c.ctx.Program.OptimizationLevel > optimization.None {
+		c.selectExecutableFunctions(body)
+	}
+
 	c.propagateCallCaptures()
 	c.publishCaptures()
 }
@@ -108,18 +114,6 @@ func (c *CaptureAnalyzer) analyzeFunction(fn *core.UDFInfo, env *udfCaptureEnv) 
 
 					if nested, ok := fn.BodyScope.Functions[name]; ok {
 						c.analyzeFunction(nested, env)
-						for _, capture := range nested.Captures {
-							if _, ok := state.owned[capture.ID]; ok {
-								continue
-							}
-
-							if _, ok := state.outer[capture.ID]; !ok {
-								continue
-							}
-
-							capture.Visible = false
-							addUDFCapture(state.captures, &state.order, capture)
-						}
 					}
 				case stmt.ForExpression() != nil:
 					c.collectForExpression(stmt.ForExpression(), env, state)
@@ -133,8 +127,6 @@ func (c *CaptureAnalyzer) analyzeFunction(fn *core.UDFInfo, env *udfCaptureEnv) 
 			}
 		}
 	}
-
-	fn.Captures = orderedUDFCaptures(state.captures, state.order)
 
 	env.pop()
 }
@@ -442,6 +434,8 @@ func (c *CaptureAnalyzer) collectAssignment(
 		storage = core.BindingStorageCell
 
 		if binding.Decl != nil {
+			// Storage affects the binding type facts used during lowering and
+			// must be decided before selecting bodies for emission.
 			c.bindings.PromoteDeclaration(binding.Decl)
 		}
 	}
@@ -481,6 +475,50 @@ func (c *CaptureAnalyzer) collectCallGraph() {
 
 			seen[callee] = struct{}{}
 			state.callees = append(state.callees, callee)
+		}
+	}
+}
+
+// selectExecutableFunctions marks which declarations contribute executable code.
+// The same lexical call edges still participate in validation for every body.
+func (c *CaptureAnalyzer) selectExecutableFunctions(body *fql.BodyContext) {
+	table := c.ctx.Program.UDFs
+	if len(table.Functions) == 0 {
+		return
+	}
+
+	var calls []*fql.FunctionCallContext
+	findFunctionCallRefs(body, &calls)
+	reachable := make(map[*core.UDFInfo]struct{})
+	var pending []*core.UDFInfo
+
+	for _, call := range calls {
+		if fn, ok := c.calls.ResolveUDFInScope(call, table.GlobalScope); ok {
+			pending = append(pending, fn)
+		}
+	}
+
+	for len(pending) > 0 {
+		last := len(pending) - 1
+		fn := pending[last]
+		pending = pending[:last]
+		if _, seen := reachable[fn]; seen {
+			continue
+		}
+
+		reachable[fn] = struct{}{}
+		if state := c.states[fn]; state != nil {
+			pending = append(pending, state.callees...)
+		}
+	}
+
+	var nextID bytecode.FunctionID
+	for _, fn := range table.Functions {
+		if _, ok := reachable[fn]; ok {
+			fn.ID = nextID
+			nextID++
+		} else {
+			fn.ID = bytecode.NoFunction
 		}
 	}
 }

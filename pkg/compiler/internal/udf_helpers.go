@@ -7,7 +7,7 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/parser/fql"
 )
 
-func variableName(ctx *fql.VariableContext) (string, antlr.Token) {
+func variableName(ctx fql.IVariableContext) (string, antlr.Token) {
 	if ctx == nil {
 		return "", nil
 	}
@@ -99,19 +99,6 @@ func orderedUDFCaptures(captures map[core.BindingID]core.UDFCapture, order []cor
 		}
 
 		out = append(out, capture)
-	}
-
-	return out
-}
-
-func udfSetToSlice(set map[*core.UDFInfo]struct{}) []*core.UDFInfo {
-	if len(set) == 0 {
-		return nil
-	}
-
-	out := make([]*core.UDFInfo, 0, len(set))
-	for fn := range set {
-		out = append(out, fn)
 	}
 
 	return out

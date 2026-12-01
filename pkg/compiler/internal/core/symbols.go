@@ -120,6 +120,28 @@ func NewSymbolTable(registers *RegisterAllocator, constants *ConstantPool) *Symb
 	}
 }
 
+// Fork copies lexical state for lowering an expression with isolated output.
+func (st *SymbolTable) Fork(registers *RegisterAllocator, constants *ConstantPool) *SymbolTable {
+	copyTable := &SymbolTable{
+		registers: registers,
+		constants: constants,
+		globals:   make(map[string]*Variable, len(st.globals)),
+		locals:    make([]*Variable, 0, len(st.locals)),
+		scope:     st.scope,
+	}
+	for name, binding := range st.globals {
+		variable := *binding
+		copyTable.globals[name] = &variable
+	}
+
+	for _, binding := range st.locals {
+		variable := *binding
+		copyTable.locals = append(copyTable.locals, &variable)
+	}
+
+	return copyTable
+}
+
 func (st *SymbolTable) Scope() int {
 	return st.scope
 }
