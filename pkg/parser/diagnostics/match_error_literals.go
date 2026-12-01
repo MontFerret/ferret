@@ -28,35 +28,21 @@ func isComputedPropertyPrefix(node *TokenNode) bool {
 	return false
 }
 
-func matchLiteralErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, p antlr.Parser) bool {
-	if isUnclosedTemplateLiteral(offending) {
-		span := insertionSpanAfterToken(offending.Token(), src)
-
+func matchLiteralErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, p antlr.Parser) syntaxMatch {
+	if isUnclosedTemplateLiteral(offending) || isMissingToken(err.Message, "`") {
 		err.Message = "Unclosed string literal"
 		err.Hint = "Add a matching '`' to close the string."
 		err.Spans = []diagnostics.ErrorSpan{
-			diagnostics.NewMainErrorSpan(span, "missing closing '`'"),
+			diagnostics.NewMainErrorSpan(insertionSpanAfterToken(offending.Token(), src), "missing closing '`'"),
 		}
 
-		return true
-	}
-
-	if isMissingToken(err.Message, "`") {
-		span := insertionSpanAfterToken(offending.Token(), src)
-
-		err.Message = "Unclosed string literal"
-		err.Hint = "Add a matching '`' to close the string."
-		err.Spans = []diagnostics.ErrorSpan{
-			diagnostics.NewMainErrorSpan(span, "missing closing '`'"),
-		}
-
-		return true
+		return syntaxMatch{matched: true, repair: templateClosingRepair}
 	}
 
 	if isNoAlternative(err.Message) && !endsWithStringLiteral(offending, p) {
 		input := extractNoAlternativeInputs(err.Message)
 		if len(input) == 0 {
-			return false
+			return syntaxMatch{}
 		}
 
 		token := input[len(input)-1]
@@ -93,7 +79,11 @@ func matchLiteralErrors(src source.Source, err *diagnostics.Diagnostic, offendin
 				}
 			}
 
-			return true
+			if isMissingClosingQuote && quote == "`" {
+				return syntaxMatch{matched: true, repair: templateClosingRepair}
+			}
+
+			return syntaxMatch{matched: true}
 		}
 	}
 
@@ -117,7 +107,7 @@ func matchLiteralErrors(src source.Source, err *diagnostics.Diagnostic, offendin
 				diagnostics.NewMainErrorSpan(span, "missing ']'"),
 			}
 
-			return true
+			return syntaxMatch{matched: true}
 		}
 
 		if is(offending, "[") || extractNoAlternativeInput(err.Message) == "[" {
@@ -133,7 +123,7 @@ func matchLiteralErrors(src source.Source, err *diagnostics.Diagnostic, offendin
 					diagnostics.NewMainErrorSpan(span, "missing ']'"),
 				}
 
-				return true
+				return syntaxMatch{matched: true}
 			}
 
 			err.Message = "Expected a valid list of values"
@@ -142,7 +132,7 @@ func matchLiteralErrors(src source.Source, err *diagnostics.Diagnostic, offendin
 				diagnostics.NewMainErrorSpan(span, "missing value"),
 			}
 
-			return true
+			return syntaxMatch{matched: true}
 		}
 
 		if is(offending, "{") && is(offending.Next(), ":") && isNoAlternative(err.Message) {
@@ -158,7 +148,7 @@ func matchLiteralErrors(src source.Source, err *diagnostics.Diagnostic, offendin
 				diagnostics.NewMainErrorSpan(span, "missing property name"),
 			}
 
-			return true
+			return syntaxMatch{matched: true}
 		}
 
 		if is(offending, ":") && isIdentifier(offending.Prev()) {
@@ -171,7 +161,7 @@ func matchLiteralErrors(src source.Source, err *diagnostics.Diagnostic, offendin
 				diagnostics.NewMainErrorSpan(span, "missing value"),
 			}
 
-			return true
+			return syntaxMatch{matched: true}
 		}
 	}
 
@@ -210,11 +200,11 @@ func matchLiteralErrors(src source.Source, err *diagnostics.Diagnostic, offendin
 				}
 			}
 
-			return true
+			return syntaxMatch{matched: true}
 		}
 	}
 
-	return false
+	return syntaxMatch{}
 }
 
 // endsWithStringLiteral reports whether a failed prediction ends with a complete

@@ -71,6 +71,9 @@ func unclassifiedProblem(msg string, offending antlr.Token, p antlr.Parser, e an
 
 	switch expected {
 	case "":
+		if atEnd {
+			problem.repair = genericEOFRepair
+		}
 	case expectedEnd:
 		problem.hint = completeQueryHint
 	default:

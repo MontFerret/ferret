@@ -5,10 +5,9 @@ import (
 
 	"github.com/antlr4-go/antlr/v4"
 
+	"github.com/MontFerret/ferret/v2/pkg/diagnostics"
 	"github.com/MontFerret/ferret/v2/pkg/parser/fql"
 	"github.com/MontFerret/ferret/v2/pkg/source"
-
-	"github.com/MontFerret/ferret/v2/pkg/diagnostics"
 )
 
 type (
@@ -22,6 +21,8 @@ type (
 		analysis *syntaxAnalysis
 		suffix   validatedSuffix
 		src      source.Source
+		// Rune boundary after the terminal template escape, or zero before one is seen.
+		escapeEnd int
 	}
 
 	// Exactly one callback can supply the immediately preceding prediction or
@@ -33,6 +34,9 @@ type (
 	}
 )
 
+// NewErrorListener collects recognition errors for src. A tracking history
+// includes speculative consumption. Without one, matchers use the tokens
+// buffered immediately before the parser cursor when a failure occurs.
 func NewErrorListener(src source.Source, handler *ErrorHandler, history *TokenHistory) antlr.ErrorListener {
 	return &ErrorListener{
 		DiagnosticErrorListener: antlr.NewDiagnosticErrorListener(false),
@@ -88,6 +92,48 @@ func (d *ErrorListener) ReportAmbiguity(recognizer antlr.Parser, dfa *antlr.DFA,
 	recognizer.NotifyErrorListeners("reportAmbiguity in "+rule+": ambigAlts="+alts, nil, nil)
 }
 
+func (d *ErrorListener) SyntaxError(recognizer antlr.Recognizer, offendingSymbol any, _, _ int, msg string, e antlr.RecognitionException) {
+	if lexer, ok := recognizer.(*antlr.BaseLexer); ok {
+		d.lexicalError(lexer)
+
+		return
+	}
+
+	if d.handler.errors.Size() >= d.handler.threshold {
+		return
+	}
+
+	msg = boundedReport(msg)
+	offending, _ := offendingSymbol.(antlr.Token)
+	p, _ := recognizer.(antlr.Parser)
+	if p != nil && (p.GetTokenStream() == nil || p.GetCurrentToken() == nil || p.GetParserRuleContext() == nil) {
+		p = nil
+	}
+
+	if p != nil {
+		if d.analysis == nil {
+			d.analysis = newSyntaxAnalysis(p.GetTokenStream())
+		}
+
+		if d.analysis != nil && offending != nil && p.GetCurrentToken() == offending && d.analysis.isVerified(offending) {
+			return
+		}
+
+		if d.suffix.explains(p, offending) || d.isRecoveredDeclaration(p, offending, e) || d.recoveredOperator(p) {
+			return
+		}
+
+		d.previous = recoveryEvent{offender: offending}
+		if _, ok := e.(*antlr.NoViableAltException); ok {
+			d.previous.predictionStart = p.GetCurrentToken()
+		} else if e == nil && isExtraneous(msg) {
+			d.previous.deletedFrom = p.GetParserRuleContext()
+		}
+	}
+
+	d.reportSyntaxError(msg, offending, p, e)
+}
+
 // isCoalesceAmbiguity identifies the non-exact SLL conflict produced by the
 // right-associative expression alternative. Exact ambiguities remain errors.
 func (d *ErrorListener) isCoalesceAmbiguity(recognizer antlr.Parser, startIndex, stopIndex int) bool {
@@ -122,47 +168,11 @@ func (d *ErrorListener) isCoalesceAmbiguity(recognizer antlr.Parser, startIndex,
 	return false
 }
 
-func (d *ErrorListener) SyntaxError(recognizer antlr.Recognizer, offendingSymbol interface{}, line, column int, msg string, e antlr.RecognitionException) {
-	if d.handler.errors.Size() >= d.handler.threshold {
+func (d *ErrorListener) addSyntaxError(err *diagnostics.Diagnostic, repair syntaxRepair) {
+	if d.explainsTemplateRepair(repair, err) {
 		return
 	}
 
-	msg = boundedReport(msg)
-	offending, _ := offendingSymbol.(antlr.Token)
-	p, _ := recognizer.(antlr.Parser)
-	if p != nil && (p.GetTokenStream() == nil || p.GetCurrentToken() == nil || p.GetParserRuleContext() == nil) {
-		p = nil
-	}
-
-	if p != nil {
-		if d.analysis == nil {
-			d.analysis = newSyntaxAnalysis(p.GetTokenStream())
-		}
-
-		if d.analysis != nil && offending != nil && p.GetCurrentToken() == offending {
-			for _, v := range d.analysis.verified {
-				if v.Contains(offending.GetTokenIndex()) {
-					return
-				}
-			}
-		}
-
-		if d.suffix.explains(p, offending) || d.isRecoveredDeclaration(p, offending, e) || d.recoveredOperator(p) {
-			return
-		}
-
-		d.previous = recoveryEvent{offender: offending}
-		if _, ok := e.(*antlr.NoViableAltException); ok {
-			d.previous.predictionStart = p.GetCurrentToken()
-		} else if e == nil && isExtraneous(msg) {
-			d.previous.deletedFrom = p.GetParserRuleContext()
-		}
-	}
-
-	d.reportSyntaxError(msg, offending, p, e)
-}
-
-func (d *ErrorListener) addSyntaxError(err *diagnostics.Diagnostic) {
 	// The same localized repair can surface during prediction and inline recovery.
 	// Distinct corrections at one position have different labels or messages.
 	for _, other := range d.handler.Errors().Errors() {
@@ -193,7 +203,7 @@ func (d *ErrorListener) reportSyntaxError(msg string, offending antlr.Token, p a
 		if d.analysis != nil {
 			if problem := d.conflictingSuffix(p, offending); problem.token != nil {
 				problem.apply(d.src, err)
-				d.addSyntaxError(err)
+				d.addSyntaxError(err, problem.repair)
 
 				return
 			}
@@ -201,7 +211,7 @@ func (d *ErrorListener) reportSyntaxError(msg string, offending antlr.Token, p a
 
 		if problem := d.matchRecognition(p, offending, e); problem.token != nil {
 			problem.apply(d.src, err)
-			d.addSyntaxError(err)
+			d.addSyntaxError(err, problem.repair)
 
 			return
 		}
@@ -210,8 +220,11 @@ func (d *ErrorListener) reportSyntaxError(msg string, offending antlr.Token, p a
 			if literal := d.analysis.matchLiteral(msg, p.GetParserRuleContext(), offending.GetTokenIndex()); len(literal.problems) > 0 {
 				// Preserve the callback when its entry could not be classified.
 				keep := slices.ContainsFunc(literal.unresolved, func(r antlr.Interval) bool { return r.Contains(offending.GetTokenIndex()) })
+				fallbackRepair := noSyntaxRepair
 				if keep {
-					unclassifiedProblem(msg, offending, p, e).apply(d.src, err)
+					fallback := unclassifiedProblem(msg, offending, p, e)
+					fallback.apply(d.src, err)
+					fallbackRepair = fallback.repair
 				}
 
 				for _, problem := range literal.problems {
@@ -220,17 +233,17 @@ func (d *ErrorListener) reportSyntaxError(msg string, offending antlr.Token, p a
 					}
 
 					if keep && problem.token.GetTokenIndex() >= offending.GetTokenIndex() {
-						d.addSyntaxError(err)
+						d.addSyntaxError(err, fallbackRepair)
 						keep = false
 					}
 
 					issue := *err
 					problem.apply(d.src, &issue)
-					d.addSyntaxError(&issue)
+					d.addSyntaxError(&issue, problem.repair)
 				}
 
 				if keep {
-					d.addSyntaxError(err)
+					d.addSyntaxError(err, fallbackRepair)
 				}
 
 				return
@@ -238,17 +251,30 @@ func (d *ErrorListener) reportSyntaxError(msg string, offending antlr.Token, p a
 		}
 	}
 
-	classified := false
-	if node := analyzedTokenNode(d.history, offending); node != nil {
-		classified = d.analysis != nil && p != nil && d.matchArrayOperatorErrors(err, node, offending, p) ||
-			analyzeSyntaxError(d.src, err, node, p)
+	var match syntaxMatch
+	if node := analyzedTokenNode(d.history, offending, p); node != nil {
+		var tokens *antlr.CommonTokenStream
+		if d.analysis != nil && p != nil {
+			tokens = d.analysis.tokens
+			match.matched = d.matchArrayOperatorErrors(err, node, offending, p)
+		}
+
+		if !match.matched {
+			match = analyzeSyntaxError(d.src, err, node, p, tokens)
+		}
 	}
 
-	if !classified {
-		unclassifiedProblem(msg, offending, p, e).apply(d.src, err)
+	if !match.matched {
+		problem := unclassifiedProblem(msg, offending, p, e)
+		problem.apply(d.src, err)
+		match.repair = problem.repair
 	}
 
-	d.addSyntaxError(err)
+	if d.analysis != nil {
+		d.analysis.verify(match.verified)
+	}
+
+	d.addSyntaxError(err, match.repair)
 }
 
 func (d *ErrorListener) matchRecognition(p antlr.Parser, offender antlr.Token, e antlr.RecognitionException) syntaxProblem {
@@ -335,56 +361,4 @@ func (d *ErrorListener) matchRecognition(p antlr.Parser, offender antlr.Token, e
 	}
 
 	return syntaxProblem{}
-}
-
-func analyzedTokenNode(history *TokenHistory, offending antlr.Token) *TokenNode {
-	var node *TokenNode
-	if history != nil {
-		node = cloneTokenChain(history.Last())
-	}
-
-	if node == nil {
-		if offending == nil {
-			return nil
-		}
-
-		return &TokenNode{token: offending}
-	}
-
-	if offending == nil || sameToken(node.token, offending) {
-		return node
-	}
-
-	offendingNode := &TokenNode{token: offending, prev: node}
-	node.next = offendingNode
-
-	return node
-}
-
-func cloneTokenChain(head *TokenNode) *TokenNode {
-	if head == nil {
-		return nil
-	}
-
-	clonedHead := &TokenNode{token: head.token}
-	clonedPrev := clonedHead
-
-	for curr := head.Prev(); curr != nil; curr = curr.Prev() {
-		cloned := &TokenNode{token: curr.token}
-		clonedPrev.prev = cloned
-		cloned.next = clonedPrev
-		clonedPrev = cloned
-	}
-
-	return clonedHead
-}
-
-func sameToken(a, b antlr.Token) bool {
-	if a == nil || b == nil {
-		return a == b
-	}
-
-	return a.GetTokenType() == b.GetTokenType() &&
-		a.GetStart() == b.GetStart() &&
-		a.GetStop() == b.GetStop()
 }

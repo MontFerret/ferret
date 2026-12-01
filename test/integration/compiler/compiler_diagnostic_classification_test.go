@@ -209,7 +209,7 @@ func TestParserDiagnosticReviewEdits(t *testing.T) {
 }
 
 func FuzzParserDiagnosticEdits(f *testing.F) {
-	for _, q := range []string{"RETURN {a: [1 ??, 2 ??]}", "RETURN [1 +, 2 +, 3 4]", "RETURN {a: F()?, b:2", "", "  \n", "LET a =\nRETURN 1 ??", playgroundObject, "return [{a: 'é'", "return @doc[~? css`.x`", "return (true ? 1 :", "FUNC f(x {RETURN x}"} {
+	for _, q := range []string{"RETURN {a: [1 ??, 2 ??]}", "RETURN [1 +, 2 +, 3 4]", "RETURN {a: F()?, b:2", "", "  \n", "LET a =\nRETURN 1 ??", playgroundObject, "return [{a: 'é'", "return @doc[~? css`.x`", "return (true ? 1 :", "FUNC f(x {RETURN x}", "return `abc\\", "LET a = [1 2]\nRETURN `x\\"} {
 		f.Add(q)
 	}
 	c := mustNewCompiler(f)

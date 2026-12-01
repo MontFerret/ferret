@@ -2,6 +2,7 @@ package diagnostics
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/antlr4-go/antlr/v4"
@@ -11,54 +12,69 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/source"
 )
 
-func matchWaitForErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) bool {
-	if err == nil || offending == nil {
-		return false
+type waitForEventOperandIssue struct {
+	message  string
+	hint     string
+	label    string
+	span     source.Span
+	verified antlr.Interval
+}
+
+func matchWaitForErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, stream *antlr.CommonTokenStream) syntaxMatch {
+	if err == nil || offending == nil || offending.Token() == nil {
+		return syntaxMatch{}
 	}
 
-	if mode, synchronization, openSpan, ok := waitForEmptyGroupInSource(src, offending.Token()); ok {
+	var tokens []antlr.Token
+	if !src.Empty() {
+		stream, tokens = waitForInspectionTokens(src.Content(), stream)
+	}
+
+	if mode, synchronization, openSpan, ok := waitForEmptyGroup(tokens, offending.Token()); ok {
 		err.Message = fmt.Sprintf("WAITFOR %s%s group requires at least one arm", mode, synchronization)
 		err.Hint = "Add at least one expression or event subscription between the braces."
 		err.Spans = []diagnostics.ErrorSpan{
 			diagnostics.NewMainErrorSpan(openSpan, "empty synchronization group"),
 		}
 
-		return true
+		return syntaxMatch{matched: true}
 	}
 
-	if issue, ok := waitForEventOperandError(src, offending.Token()); ok {
+	// History can end at a completed group after prediction rewinds. A repair
+	// at the earlier offender wins only when its operand parsed without recovery;
+	// otherwise the inspected inner expression still owns its failure.
+	last := offending.Token()
+	reported := last
+	if next := offending.Next(); next != nil && next.Token() != nil {
+		reported = next.Token()
+	}
+
+	issue, ok := waitForEventOperandError(src, tokens, stream, reported)
+	rewound := reported.GetStart() < last.GetStart()
+	if reported != last && (!ok || rewound && issue.verified.Stop <= issue.verified.Start) {
+		issue, ok = waitForEventOperandError(src, tokens, stream, last)
+	}
+
+	if ok {
 		err.Message = issue.message
 		err.Hint = issue.hint
 		err.Spans = []diagnostics.ErrorSpan{
 			diagnostics.NewMainErrorSpan(issue.span, issue.label),
 		}
 
-		return true
+		return syntaxMatch{matched: true, verified: issue.verified}
 	}
 
-	if has(err.Message, "waitforpredicate failed predicate") {
-		if keyword, spanNode := waitForPredicateKeyword(offending); keyword != "" {
-			span := spanFromTokenSafe(spanNode.Token(), src)
+	if has(err.Message, "waitforpredicate failed predicate") || is(offending, "RETURN") || isMissing(err.Message) || isNoAlternative(err.Message) {
+		if keyword, node := waitForPredicateKeyword(offending); keyword != "" {
+			span := spanFromTokenSafe(node.Token(), src)
 			err.Message = fmt.Sprintf("Expected expression after '%s' in WAITFOR predicate", keyword)
 			err.Hint = fmt.Sprintf("Provide an expression after %s, e.g. WAITFOR %s x.", keyword, keyword)
 			err.Spans = []diagnostics.ErrorSpan{
 				diagnostics.NewMainErrorSpan(span, "missing expression"),
 			}
 
-			return true
-		}
-	}
-
-	if keyword, spanNode := waitForPredicateKeyword(offending); keyword != "" {
-		if is(offending, "RETURN") || isMissing(err.Message) || isNoAlternative(err.Message) {
-			span := spanFromTokenSafe(spanNode.Token(), src)
-			err.Message = fmt.Sprintf("Expected expression after '%s' in WAITFOR predicate", keyword)
-			err.Hint = fmt.Sprintf("Provide an expression after %s, e.g. WAITFOR %s x.", keyword, keyword)
-			err.Spans = []diagnostics.ErrorSpan{
-				diagnostics.NewMainErrorSpan(span, "missing expression"),
-			}
-
-			return true
+			return syntaxMatch{matched: true}
 		}
 	}
 
@@ -70,7 +86,7 @@ func matchWaitForErrors(src source.Source, err *diagnostics.Diagnostic, offendin
 			diagnostics.NewMainErrorSpan(span, "parenthesize nested wait"),
 		}
 
-		return true
+		return syntaxMatch{matched: true}
 	}
 
 	if spanNode := waitForTriggerInvalidBody(offending); spanNode != nil {
@@ -81,17 +97,27 @@ func matchWaitForErrors(src source.Source, err *diagnostics.Diagnostic, offendin
 			diagnostics.NewMainErrorSpan(span, "missing trigger statement"),
 		}
 
-		return true
+		return syntaxMatch{matched: true}
 	}
 
-	if span, ok := waitForEventEveryClause(src, offending); ok {
+	var every source.Span
+	var unsupportedEvery bool
+	if rewound {
+		every, unsupportedEvery = waitForEventEveryClause(tokens, last)
+	}
+
+	if !unsupportedEvery {
+		every, unsupportedEvery = waitForEventEveryClause(tokens, reported)
+	}
+
+	if unsupportedEvery {
 		err.Message = "EVERY is not valid for WAITFOR EVENT"
 		err.Hint = "Remove EVERY; event waits subscribe to the event stream and use TIMEOUT as the wait deadline. Use WAITFOR VALUE ... EVERY ... for polling expressions."
 		err.Spans = []diagnostics.ErrorSpan{
-			diagnostics.NewMainErrorSpan(span, "unsupported clause"),
+			diagnostics.NewMainErrorSpan(every, "unsupported clause"),
 		}
 
-		return true
+		return syntaxMatch{matched: true}
 	}
 
 	if clause, spanNode := waitForMissingClauseValue(offending); clause != "" {
@@ -111,45 +137,34 @@ func matchWaitForErrors(src source.Source, err *diagnostics.Diagnostic, offendin
 			diagnostics.NewMainErrorSpan(span, "missing value"),
 		}
 
-		return true
+		return syntaxMatch{matched: true}
 	}
 
-	return false
+	return syntaxMatch{}
 }
 
-type waitForEventOperandIssue struct {
-	message string
-	hint    string
-	label   string
-	span    source.Span
+// All WAITFOR inspections share one tokenization from the start of the source,
+// including template mode transitions and the original rune offsets.
+func waitForInspectionTokens(text string, stream *antlr.CommonTokenStream) (*antlr.CommonTokenStream, []antlr.Token) {
+	if stream == nil {
+		stream = antlr.NewCommonTokenStream(inspectionLexer(asciiUpper(text)), antlr.TokenDefaultChannel)
+	} else if !slices.ContainsFunc(stream.GetAllTokens(), func(tok antlr.Token) bool { return tok.GetTokenType() == fql.FqlLexerWaitfor }) {
+		// A wait owning this offender must already have been buffered.
+		return stream, nil
+	}
+
+	return stream, bufferedDefaultTokens(stream)
 }
 
-func waitForEventOperandError(src source.Source, offending antlr.Token) (waitForEventOperandIssue, bool) {
-	if src.Empty() || offending == nil {
-		return waitForEventOperandIssue{}, false
-	}
-
-	lexer := fql.NewFqlLexer(antlr.NewInputStream(asciiUpper(src.Content())))
-	var tokens []antlr.Token
-
-	for {
-		token := lexer.NextToken()
-		if token == nil || token.GetTokenType() == antlr.TokenEOF {
-			break
-		}
-
-		if token.GetChannel() == antlr.TokenDefaultChannel {
-			tokens = append(tokens, token)
-		}
-	}
-
+func waitForEventOperandError(src source.Source, tokens []antlr.Token, stream *antlr.CommonTokenStream, offending antlr.Token) (waitForEventOperandIssue, bool) {
 	eventIndex := waitForEventOperandEventIndex(tokens, offending)
 	if eventIndex < 0 {
 		return waitForEventOperandIssue{}, false
 	}
 
 	event := tokens[eventIndex]
-	if eventIndex+1 >= len(tokens) {
+	nameIndex := eventIndex + 1
+	if missingWaitForOperand(tokens, eventIndex, nameIndex) || tokens[nameIndex].GetTokenType() == fql.FqlLexerIn {
 		return waitForEventOperandIssue{
 			message: "Expected event expression after 'EVENT' in WAITFOR",
 			hint:    `Provide an event name expression, e.g. WAITFOR EVENT "message" IN source.`,
@@ -158,37 +173,43 @@ func waitForEventOperandError(src source.Source, offending antlr.Token) (waitFor
 		}, true
 	}
 
-	first := tokens[eventIndex+1]
+	first := tokens[nameIndex]
 	if first.GetTokenType() == fql.FqlLexerAny || first.GetTokenType() == fql.FqlLexerAll {
 		return waitForEventOperandIssue{}, false
 	}
 
-	if first.GetTokenType() == fql.FqlLexerIn || waitForEventOperandStatementBoundary(first) {
-		return waitForEventOperandIssue{
-			message: "Expected event expression after 'EVENT' in WAITFOR",
-			hint:    `Provide an event name expression, e.g. WAITFOR EVENT "message" IN source.`,
-			label:   "missing event expression",
-			span:    spanFromTokenSafe(event, src),
-		}, true
-	}
-
-	inIndex := waitForEventOperandInIndex(tokens, eventIndex+1)
+	inIndex := waitForEventOperandInIndex(tokens, nameIndex)
 	if inIndex < 0 {
+		span, verified := waitForEventMissingInBoundary(src, stream, event, first)
+
 		return waitForEventOperandIssue{
-			message: "Expected 'IN' after event expression in WAITFOR EVENT",
-			hint:    `Add IN <expression> after the event expression, e.g. WAITFOR EVENT "message" IN source.`,
-			label:   "missing IN",
-			span:    waitForEventMissingInSpan(src, event, first),
+			message:  "Expected 'IN' after event expression in WAITFOR EVENT",
+			hint:     `Add IN <expression> after the event expression, e.g. WAITFOR EVENT "message" IN source.`,
+			label:    "missing IN",
+			span:     span,
+			verified: verified,
 		}, true
 	}
 
 	delimiter := tokens[inIndex]
-	if inIndex+1 >= len(tokens) || waitForEventOperandStatementBoundary(tokens[inIndex+1]) {
+	if missingWaitForOperand(tokens, eventIndex, inIndex+1) {
+		var verified antlr.Interval
+		if inIndex > nameIndex && isScopeCloser(tokens[inIndex-1].GetTokenType()) {
+			// Prediction can report the verified name's closer again after
+			// rejecting the outer wait. Suppress that recovery callback.
+			start, end := first.GetTokenIndex(), delimiter.GetTokenIndex()
+			cursor, valid := newRuleValidation(stream).parse(start, end, fql.FqlParserRULE_expression)
+			if valid && cursor.LA(1) == antlr.TokenEOF {
+				verified = antlr.NewInterval(start, end)
+			}
+		}
+
 		return waitForEventOperandIssue{
-			message: "Expected source expression after 'IN' in WAITFOR EVENT",
-			hint:    `Provide an observable source expression, e.g. WAITFOR EVENT "message" IN source.`,
-			label:   "missing source expression",
-			span:    spanFromTokenSafe(delimiter, src),
+			message:  "Expected source expression after 'IN' in WAITFOR EVENT",
+			hint:     `Provide an observable source expression, e.g. WAITFOR EVENT "message" IN source.`,
+			label:    "missing source expression",
+			span:     spanFromTokenSafe(delimiter, src),
+			verified: verified,
 		}, true
 	}
 
@@ -196,55 +217,100 @@ func waitForEventOperandError(src source.Source, offending antlr.Token) (waitFor
 }
 
 func waitForEventOperandEventIndex(tokens []antlr.Token, offending antlr.Token) int {
-	selected := -1
-	offendingStart := offending.GetStart()
-
-	for idx := 0; idx+1 < len(tokens); idx++ {
-		if tokens[idx].GetTokenType() != fql.FqlLexerWaitfor || tokens[idx+1].GetTokenType() != fql.FqlLexerEvent {
+	// A completed group no longer owns failures in the surrounding expression.
+	// At the closing token itself an inner operand may still be missing.
+	depth := 0
+	for idx := len(tokens) - 1; idx > 0; idx-- {
+		tok := tokens[idx]
+		if tok.GetStart() > offending.GetStart() {
 			continue
 		}
-
-		eventIndex := idx + 1
-		if tokens[eventIndex].GetStart() > offendingStart {
-			continue
+		switch tok.GetTokenType() {
+		case fql.FqlLexerCloseParen, fql.FqlLexerCloseBracket, fql.FqlLexerCloseBrace,
+			fql.FqlLexerTemplateExprEnd:
+			if tok.GetStart() < offending.GetStart() {
+				depth++
+			}
+		case fql.FqlLexerOpenParen, fql.FqlLexerOpenBracket, fql.FqlLexerOpenBrace,
+			fql.FqlLexerTemplateExprStart:
+			if depth == 0 {
+				return -1
+			}
+			depth--
+		case fql.FqlLexerWaitfor:
+			if depth == 0 {
+				return -1
+			}
+		case fql.FqlLexerEvent:
+			if depth == 0 && tokens[idx-1].GetTokenType() == fql.FqlLexerWaitfor {
+				return idx
+			}
 		}
-
-		selected = eventIndex
 	}
 
-	return selected
+	return -1
 }
 
 func waitForEventOperandInIndex(tokens []antlr.Token, start int) int {
-	depth := 0
+	var delimiters [8]int
+	open := delimiters[:0]
 	selected := -1
 
 	for idx := start; idx < len(tokens); idx++ {
-		token := tokens[idx]
-		if depth == 0 && waitForEventOperandStatementBoundary(token) {
-			break
-		}
-
-		switch token.GetTokenType() {
-		case fql.FqlLexerOpenParen, fql.FqlLexerOpenBracket, fql.FqlLexerOpenBrace:
-			depth++
-		case fql.FqlLexerCloseParen, fql.FqlLexerCloseBracket, fql.FqlLexerCloseBrace:
-			if depth > 0 {
-				depth--
+		tokenType := tokens[idx].GetTokenType()
+		if len(open) == 0 {
+			if isWaitForOperandBoundary(tokenType) {
+				break
 			}
-		case fql.FqlLexerIn:
-			if depth == 0 {
+
+			if tokenType == fql.FqlLexerIn {
 				selected = idx
 			}
+		}
+
+		var inScope bool
+		open, inScope = advanceTokenScope(open, tokenType)
+		if !inScope {
+			break
 		}
 	}
 
 	return selected
 }
 
-func waitForEventOperandStatementBoundary(token antlr.Token) bool {
-	switch token.GetTokenType() {
-	case fql.FqlLexerWhen,
+func missingWaitForOperand(tokens []antlr.Token, event, operand int) bool {
+	if operand >= len(tokens) {
+		return true
+	}
+
+	tokenType := tokens[operand].GetTokenType()
+	if isWaitForOperandBoundary(tokenType) {
+		return true
+	}
+
+	if !isScopeCloser(tokenType) {
+		return false
+	}
+
+	// The closer supplies evidence only when it matches the wait's
+	// enclosing scope.
+	var delimiters [8]int
+	open := delimiters[:0]
+	for _, token := range tokens[:event] {
+		var inScope bool
+		open, inScope = advanceTokenScope(open, token.GetTokenType())
+		if !inScope {
+			open = open[:0]
+		}
+	}
+
+	return len(open) > 0 && open[len(open)-1] == tokenType
+}
+
+func isWaitForOperandBoundary(tokenType int) bool {
+	switch tokenType {
+	case fql.FqlLexerTemplateExprEnd,
+		fql.FqlLexerWhen,
 		fql.FqlLexerSemiColon,
 		fql.FqlLexerReturn,
 		fql.FqlLexerLet,
@@ -257,49 +323,20 @@ func waitForEventOperandStatementBoundary(token antlr.Token) bool {
 	}
 }
 
-func waitForEventMissingInSpan(src source.Source, event, first antlr.Token) source.Span {
-	start := first.GetStart()
-	lexer := lexerAtRune(src, first, start)
-	if lexer == nil {
-		return spanFromTokenSafe(event, src)
+func waitForEventMissingInBoundary(src source.Source, stream *antlr.CommonTokenStream, event, first antlr.Token) (source.Span, antlr.Interval) {
+	// Only a real token following a recovery-free expression proves the
+	// insertion boundary. A skipped terminal escape can only precede EOF.
+	validation := newRuleValidation(stream)
+	cursor, valid := validation.parse(first.GetTokenIndex(), stream.Size()-1, fql.FqlParserRULE_expression)
+	if next := cursor.LT(1); valid && next.GetTokenType() != antlr.TokenEOF {
+		// Recovery may later reject a closer inside this already valid operand.
+		return spanFromTokenSafe(next, src), antlr.NewInterval(first.GetTokenIndex(), next.GetTokenIndex())
 	}
 
-	tokens := antlr.NewCommonTokenStream(lexer, antlr.TokenDefaultChannel)
-	parser := fql.NewFqlParser(tokens)
-	parser.RemoveErrorListeners()
-	parser.SetErrorHandler(NewErrorStrategy())
-	parser.Expression()
-
-	next := tokens.LT(1)
-	if next == nil || next.GetTokenType() == antlr.TokenEOF {
-		return spanFromTokenSafe(event, src)
-	}
-
-	return source.Span{
-		Start: start + next.GetStart(),
-		End:   start + next.GetStop() + 1,
-	}
+	return spanFromTokenSafe(event, src), antlr.Interval{}
 }
 
-func waitForEmptyGroupInSource(src source.Source, offending antlr.Token) (string, string, source.Span, bool) {
-	if src.Empty() || offending == nil {
-		return "", "", source.Span{}, false
-	}
-
-	lexer := fql.NewFqlLexer(antlr.NewInputStream(asciiUpper(src.Content())))
-	var tokens []antlr.Token
-
-	for {
-		token := lexer.NextToken()
-		if token == nil || token.GetTokenType() == antlr.TokenEOF {
-			break
-		}
-
-		if token.GetChannel() == antlr.TokenDefaultChannel {
-			tokens = append(tokens, token)
-		}
-	}
-
+func waitForEmptyGroup(tokens []antlr.Token, offending antlr.Token) (string, string, source.Span, bool) {
 	type candidate struct {
 		mode            string
 		synchronization string
@@ -409,28 +446,18 @@ func waitForPredicateKeyword(offending *TokenNode) (string, *TokenNode) {
 		return "", nil
 	}
 
-	if is(offending, "EXISTS") {
-		if is(offending.Prev(), "NOT") {
-			return "NOT EXISTS", offending
+	for _, node := range [2]*TokenNode{offending, offending.Prev()} {
+		if is(node, "EXISTS") {
+			if is(node.Prev(), "NOT") {
+				return "NOT EXISTS", node
+			}
+
+			return "EXISTS", node
 		}
 
-		return "EXISTS", offending
-	}
-
-	if is(offending, "VALUE") {
-		return "VALUE", offending
-	}
-
-	if is(offending.Prev(), "EXISTS") {
-		if is(offending.Prev().Prev(), "NOT") {
-			return "NOT EXISTS", offending.Prev()
+		if is(node, "VALUE") {
+			return "VALUE", node
 		}
-
-		return "EXISTS", offending.Prev()
-	}
-
-	if is(offending.Prev(), "VALUE") {
-		return "VALUE", offending.Prev()
 	}
 
 	return "", nil
@@ -475,69 +502,36 @@ func waitForTriggerInvalidBody(offending *TokenNode) *TokenNode {
 	return nil
 }
 
-func waitForEventEveryClause(src source.Source, offending *TokenNode) (source.Span, bool) {
-	if src.Empty() || offending == nil || !hasWaitForEventBefore(offending) {
+func waitForEventEveryClause(tokens []antlr.Token, offending antlr.Token) (source.Span, bool) {
+	event := waitForEventOperandEventIndex(tokens, offending)
+	if event < 0 {
 		return source.Span{}, false
 	}
 
-	if node := waitForEventEveryNode(offending); node != nil {
-		return spanFromTokenSafe(node.Token(), src), true
-	}
+	// Prediction can rewind before a nested operand. Count lookahead at the
+	// wait's level so the operand neither supplies a clause nor hides one.
+	var delimiters [8]int
+	open := delimiters[:0]
+	ahead := 0
+	for _, tok := range tokens[event+1:] {
+		tokenType := tok.GetTokenType()
+		if len(open) == 0 {
+			if tok.GetStart() > offending.GetStop() {
+				ahead++
+				if ahead > 16 || stopsWaitForEventEveryScan(tok) {
+					break
+				}
+			}
 
-	return waitForEventEverySpanAfter(src, offending)
-}
-
-func waitForEventEveryNode(offending *TokenNode) *TokenNode {
-	for curr := offending; curr != nil; curr = curr.Prev() {
-		if is(curr, "WAITFOR") {
-			return nil
+			if tokenType == fql.FqlLexerEvery {
+				return SpanFromToken(tok), true
+			}
 		}
 
-		if is(curr, "EVERY") {
-			return curr
-		}
-	}
-
-	return nil
-}
-
-func waitForEventEverySpanAfter(src source.Source, offending *TokenNode) (source.Span, bool) {
-	tok := offending.Token()
-	if tok == nil {
-		return source.Span{}, false
-	}
-
-	start := tok.GetStop() + 1
-	if start < 0 {
-		start = tok.GetStart()
-	}
-
-	if start < 0 {
-		start = 0
-	}
-
-	lexer := lexerAtRune(src, tok, start)
-	if lexer == nil {
-		return source.Span{}, false
-	}
-
-	for i := 0; i < 16; {
-		next := lexer.NextToken()
-		if next == nil || next.GetTokenType() == antlr.TokenEOF {
-			return source.Span{}, false
-		}
-
-		if next.GetChannel() != antlr.TokenDefaultChannel {
-			continue
-		}
-
-		i++
-		if next.GetTokenType() == fql.FqlLexerEvery {
-			return source.Span{Start: start + next.GetStart(), End: start + next.GetStop() + 1}, true
-		}
-
-		if stopsWaitForEventEveryScan(next) {
-			return source.Span{}, false
+		var inScope bool
+		open, inScope = advanceTokenScope(open, tokenType)
+		if !inScope {
+			break
 		}
 	}
 
@@ -563,49 +557,18 @@ func stopsWaitForEventEveryScan(tok antlr.Token) bool {
 	}
 }
 
-func asciiUpper(input string) string {
-	out := []byte(input)
-
-	for i, ch := range out {
-		if ch >= 'a' && ch <= 'z' {
-			out[i] = ch - ('a' - 'A')
-		}
-	}
-
-	return string(out)
-}
-
 func waitForMissingClauseValue(offending *TokenNode) (string, *TokenNode) {
 	if offending == nil {
 		return "", nil
 	}
 
-	if is(offending, "TIMEOUT") || is(offending, "EVERY") || is(offending, "BACKOFF") || is(offending, "JITTER") {
-		if hasWaitforBefore(offending) {
-			return strings.ToUpper(offending.GetText()), offending
-		}
-	}
-
-	prev := offending.Prev()
-	if prev != nil {
-		if is(prev, "TIMEOUT") || is(prev, "EVERY") || is(prev, "BACKOFF") || is(prev, "JITTER") {
-			if hasWaitforBefore(prev) {
-				return strings.ToUpper(prev.GetText()), prev
-			}
+	for _, node := range [2]*TokenNode{offending, offending.Prev()} {
+		if (is(node, "TIMEOUT") || is(node, "EVERY") || is(node, "BACKOFF") || is(node, "JITTER")) && hasWaitforBefore(node) {
+			return strings.ToUpper(node.GetText()), node
 		}
 	}
 
 	return "", nil
-}
-
-func hasWaitForEventBefore(node *TokenNode) bool {
-	for curr := node; curr != nil; curr = curr.Prev() {
-		if is(curr, "WAITFOR") {
-			return is(curr.Next(), "EVENT")
-		}
-	}
-
-	return false
 }
 
 func hasWaitforBefore(node *TokenNode) bool {

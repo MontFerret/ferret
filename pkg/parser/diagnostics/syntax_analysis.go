@@ -25,6 +25,7 @@ type (
 		message   string
 		hint      string
 		label     string
+		repair    syntaxRepair
 		highlight bool
 	}
 
@@ -42,16 +43,28 @@ type (
 )
 
 func newSyntaxAnalysis(stream antlr.TokenStream) *syntaxAnalysis {
-	if tracking, ok := stream.(*TrackingTokenStream); ok {
-		stream = tracking.TokenStream
-	}
-
-	tokens, ok := stream.(*antlr.CommonTokenStream)
-	if !ok {
+	tokens := bufferedTokenStream(stream)
+	if tokens == nil {
 		return nil
 	}
 
 	return &syntaxAnalysis{tokens: tokens, results: make(map[int]literalResult)}
+}
+
+func (a *syntaxAnalysis) verify(tokens antlr.Interval) {
+	if tokens.Start < tokens.Stop {
+		a.verified = append(a.verified, tokens)
+	}
+}
+
+func (a *syntaxAnalysis) isVerified(token antlr.Token) bool {
+	for _, interval := range a.verified {
+		if interval.Contains(token.GetTokenIndex()) {
+			return true
+		}
+	}
+
+	return false
 }
 
 func (a *syntaxAnalysis) matchLiteral(msg string, ctx antlr.ParserRuleContext, offender int) literalResult {
@@ -276,7 +289,7 @@ func (a *syntaxAnalysis) literalEntries(result *literalResult, stack []literalFr
 	}
 
 	if verified && len(result.problems) != 0 {
-		a.verified = append(a.verified, antlr.NewInterval(stack[0].open+1, end+1))
+		a.verify(antlr.NewInterval(stack[0].open+1, end+1))
 	}
 
 	return len(result.unresolved) == 0

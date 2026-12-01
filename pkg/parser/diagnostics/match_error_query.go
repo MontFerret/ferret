@@ -11,7 +11,7 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/source"
 )
 
-func matchQueryErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, p antlr.Parser) bool {
+func matchQueryErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, p antlr.Parser, tokens *antlr.CommonTokenStream) bool {
 	if err == nil || offending == nil {
 		return false
 	}
@@ -20,14 +20,11 @@ func matchQueryErrors(src source.Source, err *diagnostics.Diagnostic, offending 
 		return false
 	}
 
-	var stream antlr.TokenStream
 	if p != nil {
 		query := failingQuery(p)
 		if query == nil {
 			return false
 		}
-
-		stream = p.GetTokenStream()
 
 		if with := p.GetCurrentToken(); with.GetTokenType() == fql.FqlParserWith && query.QueryOptionsOpt() != nil {
 			err.Message = "WITH must appear before OPTIONS in QUERY"
@@ -40,25 +37,19 @@ func matchQueryErrors(src source.Source, err *diagnostics.Diagnostic, offending 
 		return false
 	}
 
-	if (is(offending, "WITH") || is(offending, "OPTIONS")) && !hasPrevToken(offending, "USING", 2) {
-		clause := offending.GetText()
-		span := spanFromTokenSafe(offending.Token(), src)
-		err.Message = fmt.Sprintf("Expected query %s expression after %s", queryClauseValueName(clause), clause)
-		err.Hint = queryClauseHint(clause)
-		err.Spans = []diagnostics.ErrorSpan{
-			diagnostics.NewMainErrorSpan(span, "missing expression"),
-		}
-		return true
+	clauseNode := offending
+	if !isQueryValueClause(clauseNode) || hasPrevToken(offending, "USING", 2) {
+		clauseNode = offending.Prev()
 	}
 
-	if prev := offending.Prev(); prev != nil && (is(prev, "WITH") || is(prev, "OPTIONS")) {
-		span := spanFromTokenSafe(prev.Token(), src)
-		clause := prev.GetText()
+	if isQueryValueClause(clauseNode) {
+		clause := clauseNode.GetText()
 		err.Message = fmt.Sprintf("Expected query %s expression after %s", queryClauseValueName(clause), clause)
 		err.Hint = queryClauseHint(clause)
 		err.Spans = []diagnostics.ErrorSpan{
-			diagnostics.NewMainErrorSpan(span, "missing expression"),
+			diagnostics.NewMainErrorSpan(spanFromTokenSafe(clauseNode.Token(), src), "missing expression"),
 		}
+
 		return true
 	}
 
@@ -100,23 +91,15 @@ func matchQueryErrors(src source.Source, err *diagnostics.Diagnostic, offending 
 		return true
 	}
 
-	if span, ok := queryInvalidDialectLiteralSpan(src, offending, stream); ok {
-		err.Message = "Dialect after USING must be an identifier"
-		err.Hint = "Provide a dialect identifier such as css or xpath."
-		err.Spans = []diagnostics.ErrorSpan{
-			diagnostics.NewMainErrorSpan(span, "invalid dialect"),
-		}
+	if span, ok := queryInvalidDialectLiteralSpan(src, offending, tokens); ok {
+		reportInvalidQueryDialect(err, span)
 
 		return true
 	}
 
 	if invalidDialect := queryInvalidDialectStringNode(offending); invalidDialect != nil {
 		span := spanFromTokenSafe(invalidDialect.Token(), src)
-		err.Message = "Dialect after USING must be an identifier"
-		err.Hint = "Provide a dialect identifier such as css or xpath."
-		err.Spans = []diagnostics.ErrorSpan{
-			diagnostics.NewMainErrorSpan(span, "invalid dialect"),
-		}
+		reportInvalidQueryDialect(err, span)
 
 		return true
 	}
@@ -126,41 +109,25 @@ func matchQueryErrors(src source.Source, err *diagnostics.Diagnostic, offending 
 			if next := offending.Next(); next != nil {
 				if isEOF(next) {
 					span := spanFromTokenSafe(offending.Token(), src)
-					err.Message = "Expected dialect identifier after USING"
-					err.Hint = "Provide a dialect identifier, e.g. USING css."
-					err.Spans = []diagnostics.ErrorSpan{
-						diagnostics.NewMainErrorSpan(span, "missing dialect"),
-					}
+					reportMissingQueryDialect(err, span)
 
 					return true
 				}
 
 				if !isIdentifier(next) {
 					span := spanFromTokenSafe(next.Token(), src)
-					err.Message = "Dialect after USING must be an identifier"
-					err.Hint = "Provide a dialect identifier such as css or xpath."
-					err.Spans = []diagnostics.ErrorSpan{
-						diagnostics.NewMainErrorSpan(span, "invalid dialect"),
-					}
+					reportInvalidQueryDialect(err, span)
 
 					return true
 				}
 			} else if dialectTokenInMessage(err.Message) {
 				span := spanFromTokenSafe(offending.Token(), src)
-				err.Message = "Dialect after USING must be an identifier"
-				err.Hint = "Provide a dialect identifier such as css or xpath."
-				err.Spans = []diagnostics.ErrorSpan{
-					diagnostics.NewMainErrorSpan(span, "invalid dialect"),
-				}
+				reportInvalidQueryDialect(err, span)
 
 				return true
-			} else if next := offending.Next(); next == nil || isEOF(next) || is(next, "WITH") || is(next, "OPTIONS") {
+			} else {
 				span := spanFromTokenSafe(offending.Token(), src)
-				err.Message = "Expected dialect identifier after USING"
-				err.Hint = "Provide a dialect identifier, e.g. USING css."
-				err.Spans = []diagnostics.ErrorSpan{
-					diagnostics.NewMainErrorSpan(span, "missing dialect"),
-				}
+				reportMissingQueryDialect(err, span)
 
 				return true
 			}
@@ -168,85 +135,93 @@ func matchQueryErrors(src source.Source, err *diagnostics.Diagnostic, offending 
 
 		if is(offending, "WITH") || is(offending, "OPTIONS") || isEOF(offending) {
 			span := spanFromTokenSafe(offending.Token(), src)
-			err.Message = "Expected dialect identifier after USING"
-			err.Hint = "Provide a dialect identifier, e.g. USING css."
-			err.Spans = []diagnostics.ErrorSpan{
-				diagnostics.NewMainErrorSpan(span, "missing dialect"),
-			}
+			reportMissingQueryDialect(err, span)
+
 			return true
 		}
 
 		if !isIdentifier(offending) {
 			span := spanFromTokenSafe(offending.Token(), src)
-			err.Message = "Dialect after USING must be an identifier"
-			err.Hint = "Provide a dialect identifier such as css or xpath."
-			err.Spans = []diagnostics.ErrorSpan{
-				diagnostics.NewMainErrorSpan(span, "invalid dialect"),
-			}
+			reportInvalidQueryDialect(err, span)
+
 			return true
 		}
 	}
 
 	if (is(offending, ".") || isStringLiteral(offending)) && hasPrevToken(offending, "USING", 4) {
 		span := spanFromTokenSafe(offending.Token(), src)
-		err.Message = "Dialect after USING must be an identifier"
-		err.Hint = "Provide a dialect identifier such as css or xpath."
-		err.Spans = []diagnostics.ErrorSpan{
-			diagnostics.NewMainErrorSpan(span, "invalid dialect"),
-		}
+		reportInvalidQueryDialect(err, span)
+
 		return true
 	}
 
 	return false
 }
 
-func queryInvalidDialectLiteralSpan(src source.Source, offending *TokenNode, stream antlr.TokenStream) (source.Span, bool) {
+func reportInvalidQueryDialect(err *diagnostics.Diagnostic, span source.Span) {
+	err.Message = "Dialect after USING must be an identifier"
+	err.Hint = "Provide a dialect identifier such as css or xpath."
+	err.Spans = []diagnostics.ErrorSpan{diagnostics.NewMainErrorSpan(span, "invalid dialect")}
+}
+
+func reportMissingQueryDialect(err *diagnostics.Diagnostic, span source.Span) {
+	err.Message = "Expected dialect identifier after USING"
+	err.Hint = "Provide a dialect identifier, e.g. USING css."
+	err.Spans = []diagnostics.ErrorSpan{diagnostics.NewMainErrorSpan(span, "missing dialect")}
+}
+
+func queryInvalidDialectLiteralSpan(src source.Source, offending *TokenNode, tokens *antlr.CommonTokenStream) (source.Span, bool) {
 	using := findPrevToken(offending, "USING", 64)
-	if using == nil || src.Empty() {
+	if using == nil || using.Token().GetTokenType() != fql.FqlLexerUsing || src.Empty() {
 		return source.Span{}, false
 	}
 
-	if tok := nextBufferedToken(stream, using.Token()); tok != nil {
-		switch tok.GetTokenType() {
-		case fql.FqlLexerStringLiteral:
-			return SpanFromToken(tok), true
-		case fql.FqlLexerBacktickOpen, fql.FqlLexerUnknownIdentifier:
-			// The quoted fragment can extend beyond this token.
-		default:
+	// The parser owns token types and rune positions, including case folding
+	// inside interpolation. With history alone, inspect the suffix after USING.
+	base, start := 0, using.Token().GetTokenIndex()+1
+	var lexical *inspectionLexicalLimit
+	if tokens == nil || start <= 0 {
+		if next := using.Next(); isStringLiteral(next) {
+			return spanFromTokenSafe(next.Token(), src), true
+		}
+
+		base = using.Token().GetStop() + 1
+		lexer := lexerAtRune(src, using.Token(), base)
+		if lexer == nil {
 			return source.Span{}, false
 		}
-	} else if next := using.Next(); isStringLiteral(next) {
-		return spanFromTokenSafe(next.Token(), src), true
+
+		lexical = &inspectionLexicalLimit{end: lexer.GetInputStream().Size()}
+		lexer.AddErrorListener(lexical)
+		tokens = antlr.NewCommonTokenStream(lexer, antlr.TokenDefaultChannel)
+		start = 0
 	}
 
-	// A partial history or a template can require inspecting the source.
-	base := using.Token().GetStop() + 1
-	lexer := lexerAtRune(src, using.Token(), base)
-	if lexer == nil {
+	at := tokens.NextTokenOnChannel(start, antlr.TokenDefaultChannel)
+	if at < 0 {
 		return source.Span{}, false
 	}
 
-	tokens := antlr.NewCommonTokenStream(lexer, antlr.TokenDefaultChannel)
-	first := tokens.LT(1)
+	first := tokens.Get(at)
 	last := first
-
 	switch first.GetTokenType() {
 	case fql.FqlLexerStringLiteral:
 	case fql.FqlLexerBacktickOpen:
-		p := fql.NewFqlParser(tokens)
-		p.RemoveErrorListeners()
-		p.SetErrorHandler(NewErrorStrategy())
-		last = p.TemplateLiteral().GetStop()
+		// Copy only a fully buffered stream so the speculative parser can
+		// never fetch tokens independently from the live lexer.
+		tokens.Fill()
+		cursor, valid := newRuleValidation(tokens).parse(at, tokens.Size()-1, fql.FqlParserRULE_templateLiteral)
+		if close := cursor.LT(-1); valid && close != nil && close.GetTokenType() == fql.FqlLexerBacktickClose && (lexical == nil || close.GetStop() < lexical.end) {
+			last = close
+		}
 	default:
-		// An unclosed single or double quote is lexed separately. Keep
-		// the contiguous fragment as the invalid dialect in that case.
+		// An unclosed quote is lexed separately. Keep its contiguous prefix.
 		if first.GetText() != "'" && first.GetText() != `"` {
 			return source.Span{}, false
 		}
 
-		for {
-			tokens.Consume()
-			next := tokens.LT(1)
+		for i := tokens.NextTokenOnChannel(at+1, antlr.TokenDefaultChannel); i >= 0; i = tokens.NextTokenOnChannel(i+1, antlr.TokenDefaultChannel) {
+			next := tokens.Get(i)
 			if next.GetTokenType() == antlr.TokenEOF || next.GetStart() != last.GetStop()+1 {
 				break
 			}
@@ -256,22 +231,6 @@ func queryInvalidDialectLiteralSpan(src source.Source, offending *TokenNode, str
 	}
 
 	return source.Span{Start: base + first.GetStart(), End: base + last.GetStop() + 1}, true
-}
-
-// Lookahead can buffer a token without consuming it into history. Reading
-// only buffered tokens leaves both the lexer and parser cursors untouched.
-func nextBufferedToken(stream antlr.TokenStream, after antlr.Token) antlr.Token {
-	if stream == nil || after.GetTokenIndex() < 0 {
-		return nil
-	}
-
-	for i := after.GetTokenIndex() + 1; i < stream.Size(); i++ {
-		if tok := stream.Get(i); tok.GetChannel() == antlr.TokenDefaultChannel {
-			return tok
-		}
-	}
-
-	return nil
 }
 
 func queryInvalidDialectStringNode(offending *TokenNode) *TokenNode {
@@ -288,6 +247,10 @@ func queryInvalidDialectStringNode(offending *TokenNode) *TokenNode {
 	}
 
 	return nil
+}
+
+func isQueryValueClause(node *TokenNode) bool {
+	return is(node, "WITH") || is(node, "OPTIONS")
 }
 
 func queryClauseHint(clause string) string {

@@ -240,3 +240,217 @@ func TestSyntaxErrorsWaitforEmptyGroupsUseTheirOwnSpans(t *testing.T) {
 		}
 	}
 }
+
+func TestSyntaxErrorsWaitforNestedEventOperands(t *testing.T) {
+	c := mustNewCompiler(t)
+	for _, operand := range []string{
+		"(WAITFOR VALUE true)",
+		"((WAITFOR VALUE true))",
+		"(WAITFOR EVENT 'inner' IN @s)",
+		"[WAITFOR VALUE true]",
+		"{x: WAITFOR VALUE true}",
+		"`a${({x: [WAITFOR VALUE true]})}`",
+	} {
+		for _, prefix := range []string{"", "// é😀\n"} {
+			start := prefix + "RETURN WAITFOR EVENT " + operand
+			for _, tc := range []struct {
+				name, tail, message, hint, label, anchor string
+			}{
+				{
+					name:    "missing IN",
+					tail:    " @s",
+					message: "Expected 'IN' after event expression in WAITFOR EVENT",
+					hint:    `Add IN <expression> after the event expression, e.g. WAITFOR EVENT "message" IN source.`,
+					label:   "missing IN",
+					anchor:  "@",
+				},
+				{
+					name:    "missing source",
+					tail:    " IN",
+					message: "Expected source expression after 'IN' in WAITFOR EVENT",
+					hint:    `Provide an observable source expression, e.g. WAITFOR EVENT "message" IN source.`,
+					label:   "missing source expression",
+					anchor:  "IN",
+				},
+			} {
+				t.Run(prefix+operand+"/"+tc.name, func(t *testing.T) {
+					query := start + tc.tail
+					ds := diagnosticsForEdit(t, c, query)
+					if len(ds) != 1 {
+						t.Fatalf("expected one diagnostic, got %v", ds)
+					}
+
+					diag := ds[0]
+					if diag.Kind != parserd.SyntaxError || diag.Message != tc.message || diag.Hint != tc.hint {
+						t.Fatalf("unexpected diagnostic: %+v", diag)
+					}
+
+					offset := strings.LastIndex(query, tc.anchor)
+					want := pkgdiagnostics.NewMainErrorSpan(source.Span{Start: offset, End: offset + len(tc.anchor)}, tc.label)
+					if len(diag.Spans) != 1 || diag.Spans[0] != want {
+						t.Fatalf("spans = %+v, want %+v", diag.Spans, want)
+					}
+				})
+			}
+
+			t.Run(prefix+operand+"/repaired", func(t *testing.T) {
+				if ds := diagnosticsForEdit(t, c, start+" IN @s"); len(ds) != 0 {
+					t.Fatalf("repaired event operand: %v", ds)
+				}
+			})
+		}
+	}
+}
+
+func TestSyntaxErrorsWaitforPreservesInnerOperandErrors(t *testing.T) {
+	c := mustNewCompiler(t)
+	for _, group := range []struct{ open, close string }{
+		{"(", ")"},
+		{"[", "]"},
+		{"{x: ", "}"},
+		{"`a${", "}`"},
+	} {
+		t.Run(group.open, func(t *testing.T) {
+			prefix := "RETURN WAITFOR EVENT " + group.open
+			suffix := group.close + " IN @s"
+			query := prefix + "WAITFOR EVENT IN" + suffix
+			ds := diagnosticsForEdit(t, c, query)
+			if len(ds) != 1 || ds[0].Message != "Expected event expression after 'EVENT' in WAITFOR" {
+				t.Fatalf("expected inner operand error, got %v", ds)
+			}
+
+			offset := strings.LastIndex(query, "EVENT")
+			want := pkgdiagnostics.NewMainErrorSpan(source.Span{Start: offset, End: offset + len("EVENT")}, "missing event expression")
+			if len(ds[0].Spans) != 1 || ds[0].Spans[0] != want {
+				t.Fatalf("spans = %+v, want %+v", ds[0].Spans, want)
+			}
+
+			if ds := diagnosticsForEdit(t, c, prefix+"WAITFOR EVENT 'inner' IN @s"+suffix); len(ds) != 0 {
+				t.Fatalf("repaired inner operand: %v", ds)
+			}
+		})
+	}
+}
+
+func TestSyntaxErrorsWaitforMissingInKeepsIndependentErrors(t *testing.T) {
+	c := mustNewCompiler(t)
+	const query = "LET event = WAITFOR EVENT (WAITFOR EVENT 'inner' IN @s) @s\nRETURN `x\\"
+	ds := diagnosticsForEdit(t, c, query)
+	if len(ds) != 2 || ds[0].Message != "Expected 'IN' after event expression in WAITFOR EVENT" || ds[1].Message != "Incomplete escape sequence in template literal" {
+		t.Fatalf("expected missing IN and independent escape error, got %v", ds)
+	}
+
+	for i, anchor := range []string{"@", "\\"} {
+		offset := strings.LastIndex(query, anchor)
+		if len(ds[i].Spans) != 1 || ds[i].Spans[0].Span != (source.Span{Start: offset, End: offset + 1}) {
+			t.Fatalf("diagnostic %d spans = %+v", i, ds[i].Spans)
+		}
+	}
+
+	if ds := diagnosticsForEdit(t, c, "LET event = WAITFOR EVENT (WAITFOR EVENT 'inner' IN @s) IN @s\nRETURN `x\\\\`"); len(ds) != 0 {
+		t.Fatalf("repaired independent errors: %v", ds)
+	}
+}
+
+func TestSyntaxErrorsWaitforIncompleteInnerWaitOwnsFailure(t *testing.T) {
+	c := mustNewCompiler(t)
+	for _, tc := range []struct{ wait, message, anchor string }{
+		{"WAITFOR VALUE", "Expected expression after 'VALUE' in WAITFOR predicate", "VALUE"},
+		{"WAITFOR EVENT IN", "Expected event expression after 'EVENT' in WAITFOR", "EVENT"},
+	} {
+		t.Run(tc.wait, func(t *testing.T) {
+			query := "RETURN WAITFOR EVENT (" + tc.wait + ") @s"
+			ds := diagnosticsForEdit(t, c, query)
+			if len(ds) != 1 || ds[0].Message != tc.message {
+				t.Fatalf("expected inner operand error, got %v", ds)
+			}
+
+			offset := strings.LastIndex(query, tc.anchor)
+			if len(ds[0].Spans) != 1 || ds[0].Spans[0].Span != (source.Span{Start: offset, End: offset + len(tc.anchor)}) {
+				t.Fatalf("inner operand spans = %+v", ds[0].Spans)
+			}
+		})
+	}
+}
+
+func TestSyntaxErrorsWaitforNestedClauseOwnership(t *testing.T) {
+	c := mustNewCompiler(t)
+
+	for _, group := range []struct{ open, close string }{
+		{"(", ")"},
+		{"[", "]"},
+		{"{x: ", "}"},
+		{"`x${", "}`"},
+	} {
+		const innerWait = "WAITFOR VALUE true EVERY 1s"
+		prefix := "// é😀\nRETURN WAITFOR EVENT 'outer' IN " + group.open + innerWait + group.close
+		for _, tc := range []struct {
+			tail, message, keyword, label, repairedTail string
+		}{
+			{" EVERY 2s", "EVERY is not valid for WAITFOR EVENT", "EVERY", "unsupported clause", ""},
+			{" TIMEOUT", "Expected value after 'TIMEOUT' in WAITFOR clause", "TIMEOUT", "missing value", " TIMEOUT 1s"},
+		} {
+			t.Run(group.open+"/"+tc.keyword, func(t *testing.T) {
+				query := prefix + tc.tail
+				start := strings.LastIndex(query, tc.keyword)
+				want := pkgdiagnostics.NewMainErrorSpan(source.Span{Start: start, End: start + len(tc.keyword)}, tc.label)
+				assertWaitForDiagnostic(t, diagnosticsForEdit(t, c, query), tc.message, want)
+
+				if ds := diagnosticsForEdit(t, c, prefix+tc.repairedTail); len(ds) != 0 {
+					t.Fatalf("repaired wait: %v", ds)
+				}
+			})
+		}
+	}
+}
+
+func TestSyntaxErrorsWaitforInnerSourceEndsAtCloser(t *testing.T) {
+	c := mustNewCompiler(t)
+
+	for _, group := range []struct{ open, close string }{
+		{"(", ")"},
+		{"[", "]"},
+		{"{x: ", "}"},
+		{"`x${", "}`"},
+	} {
+		t.Run(group.open, func(t *testing.T) {
+			prefix := "// é😀\nRETURN WAITFOR EVENT " + group.open + "WAITFOR EVENT 'inner' IN"
+			suffix := group.close + " IN @outer"
+			start := len(prefix) - len("IN")
+			want := pkgdiagnostics.NewMainErrorSpan(source.Span{Start: start, End: len(prefix)}, "missing source expression")
+			assertWaitForDiagnostic(t, diagnosticsForEdit(t, c, prefix+suffix), "Expected source expression after 'IN' in WAITFOR EVENT", want)
+
+			if ds := diagnosticsForEdit(t, c, prefix+" @inner"+suffix); len(ds) != 0 {
+				t.Fatalf("repaired inner source: %v", ds)
+			}
+		})
+	}
+}
+
+func TestSyntaxErrorsWaitforNestedOperandKeepsOuterClauseLookahead(t *testing.T) {
+	c := mustNewCompiler(t)
+	operand := "[" + strings.Repeat("true, ", 12) + "WAITFOR VALUE true EVERY 1s]"
+	repaired := "RETURN WAITFOR EVENT 'outer' IN " + operand
+	query := repaired + " EVERY 2s"
+	start := strings.LastIndex(query, "EVERY")
+	want := pkgdiagnostics.NewMainErrorSpan(source.Span{Start: start, End: start + len("EVERY")}, "unsupported clause")
+	assertWaitForDiagnostic(t, diagnosticsForEdit(t, c, query), "EVERY is not valid for WAITFOR EVENT", want)
+
+	if ds := diagnosticsForEdit(t, c, repaired); len(ds) != 0 {
+		t.Fatalf("repaired wait: %v", ds)
+	}
+}
+
+func assertWaitForDiagnostic(t *testing.T, ds []*pkgdiagnostics.Diagnostic, message string, span pkgdiagnostics.ErrorSpan) {
+	t.Helper()
+
+	if len(ds) != 1 {
+		t.Fatalf("expected one diagnostic, got %v", ds)
+	}
+
+	diagnostic := ds[0]
+	if diagnostic.Kind != parserd.SyntaxError || diagnostic.Message != message ||
+		len(diagnostic.Spans) != 1 || diagnostic.Spans[0] != span {
+		t.Fatalf("got %+v, want %q at %+v", *diagnostic, message, span)
+	}
+}

@@ -2,13 +2,11 @@ package debugger
 
 import (
 	"context"
-	"errors"
 	"fmt"
 	"strconv"
 	"strings"
 
 	"github.com/MontFerret/ferret/v2/pkg/internal/operator"
-	"github.com/MontFerret/ferret/v2/pkg/parser"
 	"github.com/MontFerret/ferret/v2/pkg/parser/fql"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
@@ -26,18 +24,9 @@ func evaluateExpression(ctx context.Context, text string, scope evalScope) (runt
 		return nil, err
 	}
 
-	p := parser.New(text)
-	listener := newDebugEvalErrorListener()
-	p.RemoveErrorListeners()
-	p.AddErrorListener(listener)
-	expr := p.Expression()
-
-	if len(listener.errs) > 0 {
-		return nil, errors.Join(listener.errs...)
-	}
-
-	if !p.AtEOF() {
-		return nil, runtime.Error(runtime.ErrInvalidArgument, "debug expression contains unsupported trailing input")
+	expr, err := parseDebugExpression(text)
+	if err != nil {
+		return nil, err
 	}
 
 	return evalDebugExpression(ctx, expr, scope)

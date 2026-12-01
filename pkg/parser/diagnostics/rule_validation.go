@@ -134,6 +134,8 @@ func (v *ruleValidation) parseWithMode(start, end, rule, mode int) (*ruleTokenSt
 		v.parser.ReturnExpression()
 	case fql.FqlParserRULE_arrayQuestionQuantifier:
 		v.parser.ArrayQuestionQuantifier()
+	case fql.FqlParserRULE_templateLiteral:
+		v.parser.TemplateLiteral()
 	case fql.FqlParserRULE_queryLiteral:
 		v.parser.QueryLiteral()
 	case fql.FqlParserRULE_arrayEntry:

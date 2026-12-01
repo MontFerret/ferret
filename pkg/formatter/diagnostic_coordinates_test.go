@@ -47,6 +47,9 @@ func TestParserDiagnosticCoordinates(t *testing.T) {
 		{"// é\nRETURN QUERY `.x` IN @doc USING 'café", "'café", "invalid dialect", 37, 42, 38, 44},
 		{"RETURN QUERY `.x` IN @doc USING `a ${f(`中`)} b` /* ok */", "`a ${f(`中`)} b`", "invalid dialect", 32, 47, 32, 49},
 		{"// é😀\r\nRETURN", "", "missing return value", 13, 13, 17, 17},
+		{"return `abc\\", "\\", "incomplete escape sequence", 11, 12, 11, 12},
+		{"// é😀\r\nreturn `a\tb\\", "\\", "incomplete escape sequence", 18, 19, 22, 23},
+		{"return `中\n😀\\", "\\", "incomplete escape sequence", 11, 12, 16, 17},
 		{"", "", "", 0, 0, 0, 0},
 	} {
 		t.Run(test.input, func(t *testing.T) {

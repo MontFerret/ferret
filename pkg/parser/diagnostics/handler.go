@@ -2,6 +2,7 @@ package diagnostics
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/antlr4-go/antlr/v4"
 
@@ -13,9 +14,12 @@ import (
 type ErrorHandler struct {
 	errors          *diagnostics.Diagnostics[*diagnostics.Diagnostic]
 	linesWithErrors map[int]bool
-	lineOffsets     sourceoffset.Prefix
-	src             source.Source
-	threshold       int
+	// Lexical failures recorded by addLexical. The lexer reads ahead of the
+	// parser, so syntax errors that precede them can still be reported.
+	lexical     []*diagnostics.Diagnostic
+	lineOffsets sourceoffset.Prefix
+	src         source.Source
+	threshold   int
 }
 
 func NewErrorHandler(src source.Source, threshold int) *ErrorHandler {
@@ -50,40 +54,10 @@ func (h *ErrorHandler) Unwrap() error {
 	return h.errors
 }
 
+// Add records err in encounter order, except that a diagnostic starting before
+// a recorded lexical failure is placed ahead of it.
 func (h *ErrorHandler) Add(err *diagnostics.Diagnostic) {
-	if err == nil {
-		return
-	}
-
-	// If the number of errors exceeds the threshold, we stop adding new errors
-	if h.errors.Size() > h.threshold {
-		return
-	}
-
-	if err.Source.Empty() || err.Source.ID() != h.src.ID() {
-		err.Source = h.src
-	}
-
-	if len(err.Spans) != 0 && !h.src.Empty() {
-		if h.linesWithErrors == nil {
-			h.linesWithErrors = make(map[int]bool)
-		}
-
-		for _, span := range err.Spans {
-			pos := h.src.PositionAt(h.lineOffsets.Span(h.src.Content(), span.Span))
-			h.linesWithErrors[pos.Line] = true
-		}
-	}
-
-	h.errors.Add(err)
-
-	if h.errors.Size() == h.threshold {
-		h.errors.Add(&diagnostics.Diagnostic{
-			Message: "Too many errors",
-			Kind:    SemanticError,
-			Hint:    "Too many errors encountered during compilation.",
-		})
-	}
+	h.add(err, false)
 }
 
 func (h *ErrorHandler) Create(kind diagnostics.Kind, ctx antlr.ParserRuleContext, msg string) *diagnostics.Diagnostic {
@@ -200,4 +174,79 @@ func (h *ErrorHandler) InvalidToken(token antlr.Token) {
 			diagnostics.NewMainErrorSpan(SpanFromToken(token), "invalid token")},
 		Kind: SyntaxError,
 	})
+}
+
+// addLexical records a lexical failure as soon as the lexer reaches it.
+func (h *ErrorHandler) addLexical(err *diagnostics.Diagnostic) {
+	h.add(err, true)
+}
+
+func (h *ErrorHandler) add(err *diagnostics.Diagnostic, lexical bool) {
+	if err == nil {
+		return
+	}
+
+	// If the number of errors exceeds the threshold, we stop adding new errors
+	if h.errors.Size() > h.threshold {
+		return
+	}
+
+	if err.Source.Empty() || err.Source.ID() != h.src.ID() {
+		err.Source = h.src
+	}
+
+	if len(err.Spans) != 0 && !h.src.Empty() {
+		if h.linesWithErrors == nil {
+			h.linesWithErrors = make(map[int]bool)
+		}
+
+		for _, span := range err.Spans {
+			pos := h.src.PositionAt(h.lineOffsets.Span(h.src.Content(), span.Span))
+			h.linesWithErrors[pos.Line] = true
+		}
+	}
+
+	h.insert(err)
+	if lexical {
+		h.lexical = append(h.lexical, err)
+	}
+
+	if h.errors.Size() == h.threshold {
+		h.errors.Add(&diagnostics.Diagnostic{
+			Message: "Too many errors",
+			Kind:    SemanticError,
+			Hint:    "Too many errors encountered during compilation.",
+		})
+	}
+}
+
+func (h *ErrorHandler) insert(err *diagnostics.Diagnostic) {
+	at := h.errors.Size()
+	if start, ok := mainSpanStart(err); ok && len(h.lexical) > 0 {
+		for i, item := range h.errors.Errors() {
+			if !slices.Contains(h.lexical, item) {
+				continue
+			}
+
+			if lexicalStart, _ := mainSpanStart(item); start < lexicalStart {
+				at = i
+
+				break
+			}
+		}
+	}
+
+	if at == h.errors.Size() {
+		h.errors.Add(err)
+
+		return
+	}
+
+	items := make([]*diagnostics.Diagnostic, 0, h.errors.Size()+1)
+	for _, item := range h.errors.Errors() {
+		items = append(items, item)
+	}
+
+	// Keep the collection identity: callers may already hold it.
+	*h.errors = *diagnostics.NewDiagnosticsOf(slices.Insert(items, at, err))
 }

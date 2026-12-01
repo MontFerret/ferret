@@ -275,6 +275,48 @@ range. Its hint names expected tokens only when they are the end of input or
 one or two literal tokens. Published messages quote at most a bounded prefix of
 a token's text. All of these limits are in `report_bounds.go`.
 
+Lexical and parser recognition failures share one operation-owned listener and
+error limit. `Parser.AddErrorListener` and `RemoveErrorListeners` apply to both
+recognizers. `New` runs token-stream transformers synchronously in order.
+After transformation, listener methods target the lexer exposed by the final
+stream. If the token source hides its lexer, the methods still target the
+original lexer, and a transformer hiding a replacement owns its listeners.
+Callers using lazy wrappers can take ownership before the first read. Eager
+transformers configure the lexer they read before buffering tokens. The
+[compatibility note and example](parser-diagnostics-review.md#low-level-parser-compatibility)
+show how to register for both phases.
+
+Default mode has a catch-all token. The only current lexical failure is a
+terminal backslash in template mode. The handler publishes it immediately,
+ordering subsequently discovered earlier repairs ahead of it. During parser
+classification, a closing-backtick insertion at the failed escape or a generic
+EOF report at its end can repeat the same repair. The listener checks the
+private repair classification and insertion span at publication, including
+when lookahead reports a lexical failure during classification. A specific
+repair at the same location can still be independent.
+
+Inspection lexers are silent. Token patterns in a valid prefix remain evidence
+after a later failure. With a parser buffer, WAITFOR and QUERY validate the
+original tokens on a separate cursor, including case-folded keywords inside
+template interpolation. The source-only diagnostic API retains silent lexical
+inspection. WAITFOR validates an expression boundary before using it as an
+insertion point and skips completed parentheses, arrays, objects, and template
+interpolations when locating the event. A failure at a closing token still
+belongs to the inner expression; an unmatched enclosing opener or active inner
+wait prevents selecting an outer event.
+An enclosing closer ends a WAITFOR operand scan. If it immediately follows
+`IN`, the missing-source diagnostic points to that `IN`. The event-clause scan
+looks for `EVERY` at the enclosing event wait's nesting level, so a polling
+clause inside an operand keeps its own scope. When prediction rewinds, the
+listener considers both the reported token and the last inspected token.
+A missing-IN repair at a rewound offender takes precedence over the inspected
+inner expression only after the event operand parses without recovery. Syntax
+analysis records verified operand intervals to suppress later recovery
+complaints inside them. Independent reports outside them remain visible.
+QUERY template inspection extends an invalid-dialect span from its opener only
+through a real closing token reached without parser recovery or skipped input
+in the literal.
+
 `pkg/formatter` consumes current parser semantics and owns canonical FQL layout.
 Formatter changes must preserve executable meaning and should be covered by
 focused fixtures or integration tests. A syntax change should update formatter
