@@ -6,6 +6,7 @@ import (
 	"github.com/antlr4-go/antlr/v4"
 
 	"github.com/MontFerret/ferret/v2/pkg/diagnostics"
+	"github.com/MontFerret/ferret/v2/pkg/parser/fql"
 	"github.com/MontFerret/ferret/v2/pkg/source"
 )
 
@@ -15,16 +16,16 @@ const (
 	filterStatementAssignmentHint  = "Move the assignment to a standalone statement before FILTER. FILTER predicates must be expressions."
 )
 
-func matchMissingAssignmentValue(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) bool {
+func matchMissingAssignmentValue(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, event recognition, inspect func() []antlr.Token) bool {
 	if matchInvalidVarDiscard(src, err, offending) {
 		return true
 	}
 
-	if matchAssignmentExpression(src, err, offending) {
+	if matchAssignmentExpression(src, err, offending, event, inspect) {
 		return true
 	}
 
-	if isExtraneous(err.Message) {
+	if event.is(extraTokenReport) {
 		return false
 	}
 
@@ -83,13 +84,13 @@ func matchInvalidVarDiscard(src source.Source, err *diagnostics.Diagnostic, offe
 	return true
 }
 
-func matchAssignmentExpression(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) bool {
-	if offending == nil || (!isNoAlternative(err.Message) && !isMismatched(err.Message) && !isExtraneous(err.Message) && !isMissing(err.Message) &&
-		!has(err.Message, "forexpressionbody failed predicate")) {
+func matchAssignmentExpression(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, event recognition, inspect func() []antlr.Token) bool {
+	if offending == nil || (!event.is(predictionFailure|inputMismatch|extraTokenReport|missingTokenReport) &&
+		!event.failedPredicateIn(fql.FqlParserRULE_forExpressionBody)) {
 		return false
 	}
 
-	if matchFilterAssignmentExpression(src, err, offending) {
+	if matchFilterAssignmentExpression(src, err, offending, inspect) {
 		return true
 	}
 
@@ -124,12 +125,12 @@ func matchAssignmentExpression(src source.Source, err *diagnostics.Diagnostic, o
 	return true
 }
 
-func matchFilterAssignmentExpression(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) bool {
+func matchFilterAssignmentExpression(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, inspect func() []antlr.Token) bool {
 	if src.Empty() || err == nil || offending == nil || offending.Token() == nil {
 		return false
 	}
 
-	tokens := lexDefaultTokens(src.Content())
+	tokens := inspect()
 	offendingIdx := findFilterAssignmentOffendingIndex(tokens, offending)
 	if offendingIdx < 0 {
 		return false

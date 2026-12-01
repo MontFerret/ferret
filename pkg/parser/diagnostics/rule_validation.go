@@ -138,6 +138,8 @@ func (v *ruleValidation) parseWithMode(start, end, rule, mode int) (*ruleTokenSt
 		v.parser.TemplateLiteral()
 	case fql.FqlParserRULE_queryLiteral:
 		v.parser.QueryLiteral()
+	case fql.FqlParserRULE_queryPayload:
+		v.parser.QueryPayload()
 	case fql.FqlParserRULE_arrayEntry:
 		v.parser.ArrayEntry()
 	default:

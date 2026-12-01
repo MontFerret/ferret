@@ -29,6 +29,11 @@ func (a *syntaxAnalysis) expressionBoundary(p antlr.Parser, offender antlr.Token
 		return a.callAtOpener(idx)
 	}
 
+	if kind == fql.FqlParserOpenBracket && current == offender && p.GetParserRuleContext().GetRuleIndex() == fql.FqlParserRULE_body &&
+		a.hasReceiver(p, idx, false) {
+		return a.selectorBeforeStatement(idx)
+	}
+
 	if p.GetParserRuleContext().GetRuleIndex() == fql.FqlParserRULE_program && current == offender {
 		return a.trailingExpression(p, offender)
 	}
@@ -109,6 +114,35 @@ func (a *syntaxAnalysis) expressionBoundary(p antlr.Parser, offender antlr.Token
 			}
 
 			return a.parenthesis(i, end, call)
+		}
+	}
+
+	return syntaxProblem{}
+}
+
+// A body decision can report at an index opener before the following
+// statement. Validate the entire index before offering its missing closer.
+func (a *syntaxAnalysis) selectorBeforeStatement(open int) syntaxProblem {
+	var scope []int
+	for i := a.tokens.NextTokenOnChannel(open+1, antlr.TokenDefaultChannel); i >= 0 && i-open <= recoveryWindow; i = a.tokens.NextTokenOnChannel(i+1, antlr.TokenDefaultChannel) {
+		kind := a.tokens.Get(i).GetTokenType()
+		if len(scope) == 0 && atStatementBoundary(kind) {
+			if a.complete(open+1, i, fql.FqlParserRULE_expression, false) {
+				return syntaxProblem{
+					token:   a.tokens.Get(a.previous(i)),
+					message: "Unclosed computed property expression",
+					hint:    "Add a closing ']' to complete the computed property expression.",
+					label:   "missing ']'",
+				}
+			}
+
+			return syntaxProblem{}
+		}
+
+		var ok bool
+		scope, ok = advanceTokenScope(scope, kind)
+		if !ok {
+			return syntaxProblem{}
 		}
 	}
 

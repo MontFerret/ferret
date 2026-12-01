@@ -7,12 +7,12 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/source"
 )
 
-func matchDispatchErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) bool {
+func matchDispatchErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, event recognition) bool {
 	if err == nil || offending == nil {
 		return false
 	}
 
-	if !isMismatched(err.Message) && !isMissing(err.Message) && !isNoAlternative(err.Message) && !isExtraneous(err.Message) {
+	if !event.is(inputMismatch | missingTokenReport | predictionFailure | extraTokenReport) {
 		return false
 	}
 

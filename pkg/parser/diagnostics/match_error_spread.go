@@ -11,16 +11,16 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/source"
 )
 
-func matchSpreadEntryErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) bool {
+func matchSpreadEntryErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, event recognition, inspect func() []antlr.Token) bool {
 	if src.Empty() || err == nil || offending == nil {
 		return false
 	}
 
-	if !isNoAlternative(err.Message) && !isMissing(err.Message) && !isMismatched(err.Message) && !isExtraneous(err.Message) {
+	if !event.is(predictionFailure | missingTokenReport | inputMismatch | extraTokenReport) {
 		return false
 	}
 
-	ellipsis, target := findMissingSpread(src.Content(), err, offending)
+	ellipsis, target := findMissingSpread(inspect(), err, offending)
 	if target == "" {
 		return false
 	}
@@ -35,8 +35,7 @@ func matchSpreadEntryErrors(src source.Source, err *diagnostics.Diagnostic, offe
 	return true
 }
 
-func findMissingSpread(content string, err *diagnostics.Diagnostic, offending *TokenNode) (antlr.Token, string) {
-	tokens := lexDefaultTokens(content)
+func findMissingSpread(tokens []antlr.Token, err *diagnostics.Diagnostic, offending *TokenNode) (antlr.Token, string) {
 	offendingIdx := findLexedTokenIndex(tokens, offending.Token())
 	if offendingIdx < 0 {
 		offendingIdx = findDiagnosticSpanTokenIndex(tokens, err)

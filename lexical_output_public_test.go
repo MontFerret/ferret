@@ -91,6 +91,7 @@ func checkLexicalFailureReports(t *testing.T) {
 	}
 
 	for _, tc := range []struct{ expression, want string }{
+		{"[ 'é x'' ]", "line 1:8 Unexpected token '''"},
 		{"F(1,\n", "line 1:5 Unclosed function call"},
 		{"F(1," + strings.Repeat("\n", 64), "line 1:5 Unclosed function call"},
 		{"F(1," + strings.Repeat("/*c*/", 65), "line 1:5 Unclosed function call"},
@@ -108,6 +109,7 @@ func checkLexicalFailureReports(t *testing.T) {
 	}
 	defer portableRuntime.Close()
 
+	const reportLikeQuery = "// 😀\nRETURN QUERY `.x` \"stringliteral\" IN @doc"
 	for _, tc := range []struct {
 		query string
 		want  []string
@@ -120,6 +122,7 @@ func checkLexicalFailureReports(t *testing.T) {
 		{"RETURN WAITFOR EVENT `x` IN @obs EVERY `a\\", []string{"EVERY is not valid for WAITFOR EVENT", incompleteEscape}},
 		{"LET doc = {}\nRETURN QUERY `.x` IN doc USING `css\\", []string{"Dialect after USING must be an identifier", incompleteEscape}},
 		{"RETURN MATCH 1 { 1 => 2 3 => `a\\", []string{"Expected ',' between MATCH arms", incompleteEscape}},
+		{reportLikeQuery, []string{"Unexpected token '\"stringliteral\"'"}},
 		{"return `abc`", nil},
 		{"return `a${`b`}\\\\c`", nil},
 	} {
@@ -134,7 +137,8 @@ func checkLexicalFailureReports(t *testing.T) {
 			_ = plan.Close()
 		}
 
-		portablePlan, portableErr := portableRuntime.Compile(t.Context(), api.NewSource(src.Name(), tc.query))
+		portableSource := api.NewSource(src.Name(), tc.query)
+		portablePlan, portableErr := portableRuntime.Compile(t.Context(), portableSource)
 		if portablePlan != nil {
 			_ = portablePlan.Close()
 		}
@@ -158,6 +162,25 @@ func checkLexicalFailureReports(t *testing.T) {
 		for operation, got := range results {
 			if !slices.Equal(got, tc.want) {
 				t.Errorf("%q: %s reported %q, want %q", tc.query, operation, got, tc.want)
+			}
+		}
+
+		if tc.query == reportLikeQuery {
+			const token = "\"stringliteral\""
+			start := strings.Index(tc.query, token)
+			for _, ds := range [][]*diagnostics.Diagnostic{collectNative(compileErr), analysis.Diagnostics(), collectNative(formatErr)} {
+				if len(ds) != 1 || ds[0].Source.ID() != src.ID() || len(ds[0].Spans) != 1 {
+					t.Fatalf("native diagnostic source or spans: %+v", ds)
+				}
+
+				span := ds[0].Spans[0].Span
+				if span.Start != start || span.End != start+len(token) {
+					t.Errorf("native diagnostic range = %+v, want the extra token at %d", span, start)
+				}
+			}
+			if len(portable) != 1 || portable[0].Source != portableSource || len(portable[0].Annotations) != 1 ||
+				portable[0].Annotations[0].Range.Span != (api.Span{Start: start, End: start + len(token)}) {
+				t.Errorf("portable diagnostic source or range: %+v", portable)
 			}
 		}
 

@@ -21,24 +21,19 @@ const (
 
 // unclassifiedProblem describes a recognition error that no matcher classified
 // by what the parser found at the offender. It keeps the offender's range.
-func unclassifiedProblem(msg string, offending antlr.Token, p antlr.Parser, e antlr.RecognitionException) syntaxProblem {
+func unclassifiedProblem(event recognition) syntaxProblem {
+	offending := event.offender
 	if offending == nil {
 		return syntaxProblem{message: "Invalid syntax", hint: "Check your syntax.", highlight: true}
 	}
 
-	// Inline recovery and mismatched input are reported in the parser state that
-	// produced their expected tokens. A failed prediction's expected tokens
-	// describe the start of the alternative, not the offender. Other reports
-	// without an exception, such as ambiguities, arise during prediction.
-	inline := e == nil && (isMissing(msg) || isExtraneous(msg))
-	_, mismatched := e.(*antlr.InputMisMatchException)
 	var expected string
-	if p != nil && (inline || mismatched) {
-		expected = summarizeExpected(p)
+	if event.hasExpectedTokens() {
+		expected = summarizeExpected(event.parser)
 	}
 
 	atEnd := offending.GetTokenType() == antlr.TokenEOF
-	if e == nil && isMissing(msg) && expected != "" && expected != expectedEnd {
+	if event.is(missingTokenReport) && expected != "" && expected != expectedEnd {
 		if atEnd {
 			return syntaxProblem{
 				token:     offending,

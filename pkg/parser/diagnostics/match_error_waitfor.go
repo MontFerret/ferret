@@ -20,14 +20,18 @@ type waitForEventOperandIssue struct {
 	verified antlr.Interval
 }
 
-func matchWaitForErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, stream *antlr.CommonTokenStream) syntaxMatch {
+func matchWaitForErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, stream *antlr.CommonTokenStream, event recognition, authoritativeTokens func() []antlr.Token) syntaxMatch {
 	if err == nil || offending == nil || offending.Token() == nil {
 		return syntaxMatch{}
 	}
 
 	var tokens []antlr.Token
 	if !src.Empty() {
-		stream, tokens = waitForInspectionTokens(src.Content(), stream)
+		if stream == nil {
+			stream, tokens = waitForInspectionTokens(src.Content(), nil)
+		} else if hasBufferedWaitFor(stream) {
+			tokens = authoritativeTokens()
+		}
 	}
 
 	if mode, synchronization, openSpan, ok := waitForEmptyGroup(tokens, offending.Token()); ok {
@@ -65,7 +69,7 @@ func matchWaitForErrors(src source.Source, err *diagnostics.Diagnostic, offendin
 		return syntaxMatch{matched: true, verified: issue.verified}
 	}
 
-	if has(err.Message, "waitforpredicate failed predicate") || is(offending, "RETURN") || isMissing(err.Message) || isNoAlternative(err.Message) {
+	if event.failedPredicateIn(fql.FqlParserRULE_waitForPredicate) || is(offending, "RETURN") || event.is(missingTokenReport|predictionFailure) {
 		if keyword, node := waitForPredicateKeyword(offending); keyword != "" {
 			span := spanFromTokenSafe(node.Token(), src)
 			err.Message = fmt.Sprintf("Expected expression after '%s' in WAITFOR predicate", keyword)
@@ -147,13 +151,19 @@ func matchWaitForErrors(src source.Source, err *diagnostics.Diagnostic, offendin
 // including template mode transitions and the original rune offsets.
 func waitForInspectionTokens(text string, stream *antlr.CommonTokenStream) (*antlr.CommonTokenStream, []antlr.Token) {
 	if stream == nil {
-		stream = antlr.NewCommonTokenStream(inspectionLexer(asciiUpper(text)), antlr.TokenDefaultChannel)
-	} else if !slices.ContainsFunc(stream.GetAllTokens(), func(tok antlr.Token) bool { return tok.GetTokenType() == fql.FqlLexerWaitfor }) {
+		stream = antlr.NewCommonTokenStream(inspectionLexer(text), antlr.TokenDefaultChannel)
+	} else if !hasBufferedWaitFor(stream) {
 		// A wait owning this offender must already have been buffered.
 		return stream, nil
 	}
 
 	return stream, bufferedDefaultTokens(stream)
+}
+
+func hasBufferedWaitFor(stream *antlr.CommonTokenStream) bool {
+	return slices.ContainsFunc(stream.GetAllTokens(), func(tok antlr.Token) bool {
+		return tok.GetTokenType() == fql.FqlLexerWaitfor
+	})
 }
 
 func waitForEventOperandError(src source.Source, tokens []antlr.Token, stream *antlr.CommonTokenStream, offending antlr.Token) (waitForEventOperandIssue, bool) {

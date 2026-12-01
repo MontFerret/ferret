@@ -1,8 +1,6 @@
 package diagnostics
 
 import (
-	"strings"
-
 	"github.com/antlr4-go/antlr/v4"
 
 	"github.com/MontFerret/ferret/v2/pkg/parser/fql"
@@ -11,7 +9,7 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/source"
 )
 
-func matchForLoopErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) bool {
+func matchForLoopErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, event recognition, inspect func() []antlr.Token) bool {
 	prev := offending.Prev()
 
 	if eq := findPrevToken(offending, "=", 4); eq != nil && is(eq.Prev(), "COLLECT") {
@@ -61,12 +59,13 @@ func matchForLoopErrors(src source.Source, err *diagnostics.Diagnostic, offendin
 	}
 
 	if is(offending, "COLLECT") {
-		msg := err.Message
-
-		if has(msg, "COLLECT =") {
+		if following := event.neighbor(offending.Token(), 1); is(offending.Next(), "=") || tokenKind(following) == fql.FqlParserAssign {
 			span := insertionSpanAfterToken(offending.Token(), src)
 			if next := offending.Next(); is(next, "=") {
-				span = spanFromTokenSafe(next.Token(), src)
+				following = next.Token()
+			}
+			if following != nil {
+				span = spanFromTokenSafe(following, src)
 				span.End = span.Start
 			}
 
@@ -77,7 +76,7 @@ func matchForLoopErrors(src source.Source, err *diagnostics.Diagnostic, offendin
 			}
 
 			return true
-		} else if isNoAlternative(msg) {
+		} else if event.is(predictionFailure) {
 			span := insertionSpanAfterToken(offending.Token(), src)
 
 			err.Message = "Incomplete COLLECT clause"
@@ -90,37 +89,23 @@ func matchForLoopErrors(src source.Source, err *diagnostics.Diagnostic, offendin
 		}
 	}
 
-	if is(offending, "INTO") {
-		span := insertionSpanAfterToken(offending.Token(), src)
-
-		err.Message = "Expected variable name after INTO"
-		err.Hint = "Provide a variable name to store grouped values, e.g. INTO groups."
-		err.Spans = []diagnostics.ErrorSpan{
-			diagnostics.NewMainErrorSpan(span, "missing variable name"),
-		}
-
-		return true
+	into := offending.Token()
+	if event.is(predictionFailure) && tokenKind(event.offender) == fql.FqlParserInto && event.parser != nil &&
+		event.parser.GetParserRuleContext().GetRuleIndex() == fql.FqlParserRULE_forExpression {
+		into = event.offender
 	}
-
-	if isNoAlternative(err.Message) && extractNoAlternativeInput(err.Message) == "INTO" {
-		if len(err.Spans) == 0 {
-			return false
-		}
-
-		span := err.Spans[0].Span
-		span.Start = span.End
-
+	if tokenKind(into) == fql.FqlParserInto {
 		err.Message = "Expected variable name after INTO"
 		err.Hint = "Provide a variable name to store grouped values, e.g. INTO groups."
 		err.Spans = []diagnostics.ErrorSpan{
-			diagnostics.NewMainErrorSpan(span, "missing variable name"),
+			diagnostics.NewMainErrorSpan(insertionSpanAfterToken(into, src), "missing variable name"),
 		}
 
 		return true
 	}
 
 	if is(offending, "AGGREGATE") {
-		if isNoAlternative(err.Message) {
+		if event.is(predictionFailure) {
 			span := insertionSpanAfterToken(offending.Token(), src)
 
 			err.Message = "Expected variable assignment after AGGREGATE"
@@ -145,14 +130,12 @@ func matchForLoopErrors(src source.Source, err *diagnostics.Diagnostic, offendin
 		return true
 	}
 
-	if isExtraneous(err.Message) {
-		input := extractExtraneousInput(err.Message)
-
-		if input != "," {
+	if event.is(extraTokenReport) {
+		if tokenKind(event.offender) != fql.FqlParserComma {
 			return false
 		}
 
-		if is(prev, "LIMIT") || diagnosticImmediatelyFollowsToken(src, err, "LIMIT") {
+		if is(prev, "LIMIT") || diagnosticImmediatelyFollowsToken(err, "LIMIT", inspect) {
 			span := spanFromTokenSafe(offending.Token(), src)
 			if len(err.Spans) > 0 {
 				span = err.Spans[0].Span
@@ -192,7 +175,7 @@ func matchForLoopErrors(src source.Source, err *diagnostics.Diagnostic, offendin
 		}
 	}
 
-	if isNoAlternative(err.Message) {
+	if event.is(predictionFailure) {
 		if is(prev, ",") {
 			var steps int
 
@@ -213,14 +196,12 @@ func matchForLoopErrors(src source.Source, err *diagnostics.Diagnostic, offendin
 				return true
 			}
 		} else if is(offending, "LIMIT") {
-			input := extractNoAlternativeInput(err.Message)
-			if input == "" {
-				return false
+			comma := event.offender
+			if tokenKind(comma) != fql.FqlParserComma {
+				comma = event.neighbor(comma, -1)
 			}
-			tokens := strings.Fields(input)
-
-			if len(tokens) > 0 && has(tokens[len(tokens)-1], ",") {
-				span := insertionSpanAfterToken(offending.Token(), src)
+			if tokenKind(comma) == fql.FqlParserComma && comma.GetTokenIndex() > offending.Token().GetTokenIndex() {
+				span := insertionSpanAfterToken(comma, src)
 
 				err.Message = "Dangling comma in LIMIT clause"
 				err.Hint = "LIMIT accepts one or two arguments. Did you forget to add a value?"
@@ -260,12 +241,12 @@ func forClauseOperand(keyword antlr.Token) syntaxProblem {
 	return problem
 }
 
-func diagnosticImmediatelyFollowsToken(src source.Source, err *diagnostics.Diagnostic, expected string) bool {
-	if src.Empty() || err == nil {
+func diagnosticImmediatelyFollowsToken(err *diagnostics.Diagnostic, expected string, inspect func() []antlr.Token) bool {
+	if err == nil {
 		return false
 	}
 
-	tokens := lexDefaultTokens(src.Content())
+	tokens := inspect()
 	idx := findDiagnosticSpanTokenIndex(tokens, err)
 	if idx <= 0 {
 		return false

@@ -28,66 +28,27 @@ func isComputedPropertyPrefix(node *TokenNode) bool {
 	return false
 }
 
-func matchLiteralErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, p antlr.Parser) syntaxMatch {
-	if isUnclosedTemplateLiteral(offending) || isMissingToken(err.Message, "`") {
+func matchLiteralErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, event recognition, inspect func() []antlr.Token) syntaxMatch {
+	if anchor := templateClosingAnchor(offending, event, inspect); anchor != nil {
+		if tokenKind(event.offender) == fql.FqlLexerBacktickOpen && matchQuotedLiteral(src, err, event.offender, inspect) {
+			return syntaxMatch{matched: true}
+		}
+
 		err.Message = "Unclosed string literal"
 		err.Hint = "Add a matching '`' to close the string."
 		err.Spans = []diagnostics.ErrorSpan{
-			diagnostics.NewMainErrorSpan(insertionSpanAfterToken(offending.Token(), src), "missing closing '`'"),
+			diagnostics.NewMainErrorSpan(insertionSpanAfterToken(anchor, src), "missing closing '`'"),
 		}
 
 		return syntaxMatch{matched: true, repair: templateClosingRepair}
 	}
 
-	if isNoAlternative(err.Message) && !endsWithStringLiteral(offending, p) {
-		input := extractNoAlternativeInputs(err.Message)
-		if len(input) == 0 {
-			return syntaxMatch{}
-		}
-
-		token := input[len(input)-1]
-
-		isMissingClosingQuote := isQuote(token)
-		isMissingOpeningQuote := len(token) > 0 && isQuote(token[len(token)-1:]) && !isValidString(token)
-
-		if (isMissingClosingQuote || isMissingOpeningQuote) && !hasPrevTokenType(offending, fql.FqlLexerBacktickClose, 1) {
-			var span source.Span
-			var typeOfQuote string
-			var quote string
-
-			if isMissingClosingQuote {
-				quote = token
-				typeOfQuote = "closing"
-				span = quotedLiteralInsertionSpan(src, err, offending, false)
-			} else {
-				quote = token[len(token)-1:]
-				typeOfQuote = "opening"
-				span = quotedLiteralInsertionSpan(src, err, offending, true)
-			}
-
-			err.Message = "Unclosed string literal"
-
-			if quote == "'" {
-				err.Hint = fmt.Sprintf("Add a matching \"%s\" to close the string.", quote)
-				err.Spans = []diagnostics.ErrorSpan{
-					diagnostics.NewMainErrorSpan(span, fmt.Sprintf("missing %s \"%s\"", typeOfQuote, quote)),
-				}
-			} else {
-				err.Hint = fmt.Sprintf("Add a matching '%s' to close the string.", quote)
-				err.Spans = []diagnostics.ErrorSpan{
-					diagnostics.NewMainErrorSpan(span, fmt.Sprintf("missing %s '%s'", typeOfQuote, quote)),
-				}
-			}
-
-			if isMissingClosingQuote && quote == "`" {
-				return syntaxMatch{matched: true, repair: templateClosingRepair}
-			}
-
-			return syntaxMatch{matched: true}
-		}
+	if event.is(predictionFailure|inputMismatch|extraTokenReport) &&
+		matchQuotedLiteral(src, err, event.offender, inspect) {
+		return syntaxMatch{matched: true}
 	}
 
-	if isNoAlternative(err.Message) || isMissing(err.Message) || isMismatched(err.Message) {
+	if event.is(predictionFailure | missingTokenReport | inputMismatch) {
 		if is(offending.Prev(), "[") && !isKeyword(offending.PrevAt(2)) {
 			var span source.Span
 
@@ -110,7 +71,7 @@ func matchLiteralErrors(src source.Source, err *diagnostics.Diagnostic, offendin
 			return syntaxMatch{matched: true}
 		}
 
-		if is(offending, "[") || extractNoAlternativeInput(err.Message) == "[" {
+		if is(offending, "[") {
 			span := insertionSpanAfterToken(offending.Token(), src)
 			if next := offending.Next(); is(next, "[") {
 				span = insertionSpanAfterToken(next.Token(), src)
@@ -135,7 +96,7 @@ func matchLiteralErrors(src source.Source, err *diagnostics.Diagnostic, offendin
 			return syntaxMatch{matched: true}
 		}
 
-		if is(offending, "{") && is(offending.Next(), ":") && isNoAlternative(err.Message) {
+		if is(offending, "{") && is(offending.Next(), ":") && event.is(predictionFailure) {
 			span := insertionSpanAfterToken(offending.Token(), src)
 			if next := offending.Next(); is(next, ":") {
 				span = spanFromTokenSafe(next.Token(), src)
@@ -165,152 +126,160 @@ func matchLiteralErrors(src source.Source, err *diagnostics.Diagnostic, offendin
 		}
 	}
 
-	if isExtraneous(err.Message) || isMismatched(err.Message) {
-		var token string
-
-		if isExtraneous(err.Message) {
-			token = extractExtraneousInput(err.Message)
-		} else {
-			token = extractMismatchedInput(err.Message)
-		}
-
-		if isQuote(token) {
-			var span source.Span
-			var typeOfQuote string
-
-			if isKeyword(offending) {
-				span = quotedLiteralInsertionSpan(src, err, offending, false)
-				typeOfQuote = "closing"
-			} else {
-				span = quotedLiteralInsertionSpan(src, err, offending, true)
-				typeOfQuote = "opening"
-			}
-
-			err.Message = "Unclosed string literal"
-
-			if token == "'" {
-				err.Hint = fmt.Sprintf("Add a matching \"%s\" to close the string.", token)
-				err.Spans = []diagnostics.ErrorSpan{
-					diagnostics.NewMainErrorSpan(span, fmt.Sprintf("missing %s \"%s\"", typeOfQuote, token)),
-				}
-			} else {
-				err.Hint = fmt.Sprintf("Add a matching '%s' to close the string.", token)
-				err.Spans = []diagnostics.ErrorSpan{
-					diagnostics.NewMainErrorSpan(span, fmt.Sprintf("missing %s '%s'", typeOfQuote, token)),
-				}
-			}
-
-			return syntaxMatch{matched: true}
-		}
-	}
-
 	return syntaxMatch{}
 }
 
-// endsWithStringLiteral reports whether a failed prediction ends with a complete
-// string literal, which cannot lack a quote. The report's excerpt may elide the
-// start of that literal and then quote what looks like an unopened string.
-func endsWithStringLiteral(offending *TokenNode, p antlr.Parser) bool {
-	last := offending
-	if next := offending.Next(); next != nil {
-		last = next
-	}
-
-	token := last.Token()
-	if token == nil {
+func matchQuotedLiteral(src source.Source, err *diagnostics.Diagnostic, quote antlr.Token, inspect func() []antlr.Token) bool {
+	if tokenKind(quote) != fql.FqlLexerUnknownIdentifier && tokenKind(quote) != fql.FqlLexerBacktickOpen {
 		return false
 	}
 
-	// The excerpt stops before EOF, so its last token precedes the offender.
-	// A longer run of trailing whitespace fills the quoted tail, which then
-	// shows no literal.
-	if token.GetTokenType() == antlr.TokenEOF && p != nil && p.GetTokenStream() != nil {
-		stream := p.GetTokenStream()
-		eof := token.GetTokenIndex()
-		for i := eof - 1; i >= 0 && i >= eof-predictionExcerptTail; i-- {
-			token = stream.Get(i)
-			if kind := token.GetTokenType(); kind != fql.FqlLexerWhiteSpaces && kind != fql.FqlLexerLineTerminator {
+	mark := quote.GetText()
+	switch mark {
+	case "'", `"`, "´", "`":
+	default:
+		return false
+	}
+
+	tokens := inspect()
+	at := findLexedTokenIndex(tokens, quote)
+	if at < 0 {
+		return false
+	}
+
+	// A bare quote after a complete literal may simply be an extra token.
+	// Only diagnose across the quote when a local value or property can own it.
+	start := at
+	if at > 0 && tokens[at-1].GetStop()+1 == quote.GetStart() {
+		for start > 0 && at-start < recoveryWindow {
+			prev := tokens[start-1]
+			if prev.GetTokenType() != fql.FqlLexerIdentifier || prev.GetLine() != quote.GetLine() {
 				break
 			}
+
+			start--
 		}
 	}
 
-	return token.GetTokenType() == fql.FqlLexerStringLiteral
+	var before antlr.Token
+	if start > 0 {
+		before = tokens[start-1]
+	}
+
+	switch tokenKind(before) {
+	case antlr.TokenInvalidType, fql.FqlLexerAssign, fql.FqlLexerReturn, fql.FqlLexerArrow, fql.FqlLexerOpenBrace,
+		fql.FqlLexerOpenBracket, fql.FqlLexerOpenParen, fql.FqlLexerComma, fql.FqlLexerColon:
+	default:
+		return false
+	}
+
+	span := spanFromTokenSafe(tokens[start], src)
+	side := "opening"
+	if start == at {
+		if tokenKind(quote) == fql.FqlLexerBacktickOpen {
+			return false
+		}
+
+		side = "closing"
+		span = closingQuoteSpan(src, quote, before, tokens[at+1:])
+	} else {
+		span.End = span.Start
+	}
+
+	delimiter := "'" + mark + "'"
+	if mark == "'" {
+		delimiter = `"'"`
+	}
+	err.Message = "Unclosed string literal"
+	err.Hint = fmt.Sprintf("Add a matching %s to close the string.", delimiter)
+	err.Spans = []diagnostics.ErrorSpan{
+		diagnostics.NewMainErrorSpan(span, fmt.Sprintf("missing %s %s", side, delimiter)),
+	}
+
+	return true
 }
 
-func quotedLiteralInsertionSpan(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, opening bool) source.Span {
-	text := []rune(src.Content())
-	valid := func(span source.Span) bool {
-		return span.Start >= 0 && span.Start <= span.End && span.End <= len(text)
-	}
-
-	// Recovery metadata is optional and remains in ANTLR character coordinates.
-	// Reject unusable anchors before scanning instead of repairing their offsets.
-	var span source.Span
-	if err != nil && len(err.Spans) > 0 && valid(err.Spans[0].Span) {
-		span = err.Spans[0].Span
-	} else if offending != nil && offending.Token() != nil {
-		span = SpanFromToken(offending.Token())
-		if !valid(span) {
-			return source.Span{}
+// An existing delimiter can bound a quoted property or entry on the same
+// line. Otherwise the line end is the insertion point for the unfinished text.
+func closingQuoteSpan(src source.Source, quote, before antlr.Token, rest []antlr.Token) source.Span {
+	for _, token := range rest {
+		if token.GetLine() != quote.GetLine() {
+			break
 		}
-	} else {
-		return source.Span{}
+
+		switch kind := tokenKind(before); {
+		case kind == fql.FqlLexerOpenBrace && token.GetTokenType() == fql.FqlLexerColon,
+			kind == fql.FqlLexerOpenBracket && token.GetTokenType() == fql.FqlLexerCloseBracket,
+			kind == fql.FqlLexerOpenParen && token.GetTokenType() == fql.FqlLexerCloseParen:
+			return source.Span{Start: token.GetStart(), End: token.GetStart()}
+		}
 	}
 
-	if opening {
-		tokens := lexDefaultTokens(src.Content())
-		idx := findDiagnosticSpanTokenIndex(tokens, err)
-		if idx >= 0 && idx < len(tokens) {
-			for i := idx - 1; i >= 0 && tokens[i].GetTokenType() == fql.FqlLexerIdentifier; i-- {
-				if tokens[i].GetLine() != tokens[idx].GetLine() {
-					break
-				}
+	input := quote.GetInputStream()
+	if input == nil {
+		input = antlr.NewInputStream(src.Content())
+	}
 
-				span.Start = tokens[i].GetStart()
+	end := quote.GetStop() + 1
+	for end < input.Size() {
+		piece := input.GetText(end, min(end+127, input.Size()-1))
+		for _, ch := range piece {
+			if ch == '\n' || ch == '\r' {
+				return source.Span{Start: end, End: end}
 			}
+			end++
 		}
-
-		span.End = span.Start
-
-		return span
-	}
-
-	// Ordinary quoted strings end at the line boundary. Count ANTLR characters,
-	// not bytes or words from the human-readable parser error.
-	end := span.End
-	for end < len(text) && text[end] != '\n' && text[end] != '\r' {
-		end++
 	}
 
 	return source.Span{Start: end, End: end}
 }
 
-func isUnclosedTemplateLiteral(node *TokenNode) bool {
-	if node == nil || node.Token() == nil {
-		return false
-	}
-
-	// If we recently saw a closing backtick, don't treat it as unclosed.
-	if hasPrevTokenType(node, fql.FqlLexerBacktickClose, 12) {
-		return false
-	}
-
-	ttype := node.Token().GetTokenType()
-	if ttype == fql.FqlLexerBacktickOpen || ttype == fql.FqlLexerTemplateChars || ttype == fql.FqlLexerTemplateExprStart || ttype == fql.FqlLexerTemplateExprEnd {
-		return true
-	}
-
-	return false
-}
-
-func hasPrevTokenType(node *TokenNode, tokenType int, steps int) bool {
-	current := node
-	for i := 0; i < steps && current != nil; i++ {
-		if current.Token() != nil && current.Token().GetTokenType() == tokenType {
-			return true
+func templateClosingAnchor(offending *TokenNode, event recognition, inspect func() []antlr.Token) antlr.Token {
+	if event.missingToken(fql.FqlLexerBacktickClose, "`") || event.expects(fql.FqlLexerBacktickClose) && tokenKind(event.offender) == antlr.TokenEOF {
+		if event.parser == nil {
+			return offending.Token()
 		}
-		current = current.Prev()
+
+		return event.neighbor(event.offender, -1)
 	}
-	return false
+
+	anchor := event.offender
+	switch tokenKind(anchor) {
+	case fql.FqlLexerBacktickOpen, fql.FqlLexerTemplateChars, fql.FqlLexerTemplateExprEnd:
+	default:
+		anchor = offending.Token()
+	}
+	switch tokenKind(anchor) {
+	case fql.FqlLexerBacktickOpen, fql.FqlLexerTemplateChars, fql.FqlLexerTemplateExprEnd:
+	default:
+		return nil
+	}
+
+	tokens := inspect()
+	at := findLexedTokenIndex(tokens, anchor)
+	if at < 0 {
+		return nil
+	}
+
+	open := 1
+	for _, token := range tokens[at+1:] {
+		switch token.GetTokenType() {
+		case fql.FqlLexerBacktickOpen:
+			open++
+		case fql.FqlLexerBacktickClose:
+			open--
+			if open == 0 {
+				return nil
+			}
+		}
+
+		anchor = token
+	}
+
+	switch tokenKind(anchor) {
+	case fql.FqlLexerBacktickOpen, fql.FqlLexerTemplateChars, fql.FqlLexerTemplateExprEnd:
+		return anchor
+	default:
+		return nil
+	}
 }

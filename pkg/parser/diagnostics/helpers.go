@@ -1,7 +1,6 @@
 package diagnostics
 
 import (
-	"regexp"
 	"strings"
 	"unicode/utf8"
 
@@ -170,32 +169,6 @@ func isKeyword(node *TokenNode) bool {
 	return strings.HasPrefix(lit, "'") && strings.HasSuffix(lit, "'")
 }
 
-func isQuote(input string) bool {
-	if input == "\"" || input == "'" || input == "`" {
-		return true
-	}
-
-	return false
-}
-
-func isValidString(input string) bool {
-	if input == "" {
-		return false
-	}
-
-	if isQuote(input) {
-		return true
-	}
-
-	if len(input) >= 2 {
-		first := input[0:1]
-		last := input[len(input)-1:]
-		return isQuote(first) && isQuote(last) && first == last
-	}
-
-	return false
-}
-
 func is(node *TokenNode, expected string) bool {
 	if node == nil || node.token == nil {
 		return false
@@ -207,9 +180,7 @@ func is(node *TokenNode, expected string) bool {
 		return false
 	}
 
-	text := node.GetText()
-
-	return text != "" && strings.ToUpper(text) == expected
+	return tokenText(node.token) == expected
 }
 
 func anyIs(first, second *TokenNode, expected string) *TokenNode {
@@ -224,12 +195,8 @@ func anyIs(first, second *TokenNode, expected string) *TokenNode {
 	return nil
 }
 
-func has(msg string, substr string) bool {
-	return strings.Contains(strings.ToLower(msg), strings.ToLower(substr))
-}
-
-// ANTLR excerpts contain user text. Only the leading report identifies the
-// inline-recovery family or a missing token.
+// Keep ANTLR v4.13.1 report recognition at the fixed prefix. Inline
+// insertion and deletion are delivered without a recognition exception.
 func reportStartsWith(msg, prefix string) bool {
 	msg = strings.TrimPrefix(msg, "Syntax error: ")
 
@@ -252,64 +219,8 @@ func isMissingToken(msg string, token string) bool {
 	return reportStartsWith(msg, "missing '"+token+"' at ")
 }
 
-func extractNoAlternativeInput(msg string) string {
-	re := regexp.MustCompile(`no viable alternative at input\s+(?P<input>.+)`)
-	match := re.FindStringSubmatch(msg)
-
-	if match == nil || len(match) <= re.SubexpIndex("input") {
-		return ""
-	}
-
-	return strings.Trim(match[re.SubexpIndex("input")], "'")
-}
-
-func extractNoAlternativeInputs(msg string) []string {
-	re := regexp.MustCompile(`no viable alternative at input\s+(?P<input>.+)`)
-	match := re.FindStringSubmatch(msg)
-
-	if match == nil || len(match) <= re.SubexpIndex("input") {
-		return []string{}
-	}
-
-	input := match[re.SubexpIndex("input")]
-	input = strings.TrimPrefix(input, "'")
-	input = strings.TrimSuffix(input, "'")
-
-	return strings.Fields(input)
-}
-
 func isExtraneous(msg string) bool {
 	return reportStartsWith(msg, "extraneous input ")
-}
-
-func extractExtraneousInput(msg string) string {
-	re := regexp.MustCompile(`extraneous input\s+(?P<input>.+?)\s+expecting`)
-	match := re.FindStringSubmatch(msg)
-
-	if match == nil || len(match) <= re.SubexpIndex("input") {
-		return ""
-	}
-
-	input := match[re.SubexpIndex("input")]
-	input = strings.TrimPrefix(input, "'")
-	input = strings.TrimSuffix(input, "'")
-
-	return input
-}
-
-func extractMismatchedInput(msg string) string {
-	re := regexp.MustCompile(`mismatched input\s+(?P<input>.+?)\s+expecting`)
-	match := re.FindStringSubmatch(msg)
-
-	if match == nil || len(match) <= re.SubexpIndex("input") {
-		return ""
-	}
-
-	input := match[re.SubexpIndex("input")]
-	input = strings.TrimPrefix(input, "'")
-	input = strings.TrimSuffix(input, "'")
-
-	return input
 }
 
 func expectsToken(p antlr.Parser, token int) bool {

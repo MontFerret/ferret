@@ -1574,3 +1574,174 @@ Swapping the arms changes the diagnostic result on both main and this
 revision. Compile and Analyze agree in both orders. This case belongs to the
 broader language semantics qualification in issue #1078. Hosted CI status is
 unavailable for the local candidate.
+
+## Task 4.2 — Diagnostic classification and lexical evidence
+
+### Baseline and reproductions
+
+The baseline was GitHub `main` at
+`182059d9553ee0ff99eff69f9a0968fcf0b31b6f` with Go 1.27.4 on darwin/arm64.
+It includes #1083's shared source validation. A temporary listener overlay
+recorded the recognition exception, parser rule stack, current and reported
+tokens, expected set, report, and selected matcher. Compile on the baseline
+accepted the independently repaired controls below.
+
+| Baseline source and repair | Recognition and matcher | Published result before → after |
+| --- | --- | --- |
+| `` RETURN QUERY `x${1 + }` IN @doc `` → add `2` after `+` | Inline deletion, `templateElement`. Current and offender `+` at `[19,20)`, expected `TemplateExprEnd`. Report `extraneous input '+' expecting TemplateExprEnd`. The QUERY matcher found “in” in “input”. | “Expected IN after query expression” at `[19,20)`, with the missing-IN hint → “Unexpected token '+'” at the same range, with “Check the syntax at this token.” |
+| `` RETURN QUERY `x${QUERY `a` IN @inner}` @doc `` → insert outer `IN` | Inline insertion, `queryExpression`. Current and offender `@` at `[39,40)`, expected `IN`. Report `missing 'IN' at '@'`. The inner `IN` blocked the old QUERY matcher. | Generic “Expected 'IN' before '@'” at `[39,40)`, with “Check whether 'IN' is missing before this token.” → specialized missing-`IN` at `[38,38)` after the outer payload. |
+| `` RETURN QUERY `.x` "stringliteral" IN @doc `` → remove the extra string | Inline deletion, `queryExpression`. Current and offender `"stringliteral"` at `[18,33)`, expected `IN`. Report `extraneous input '"stringliteral"' expecting 'IN'`. The QUERY matcher read the literal's spelling as grammar metadata. `"backtickopen"` reproduced the same failure. | “QUERY requires a query expression” at `[16,17)` with a payload-example hint → unexpected extra token at `[18,33)` with “Expected 'IN'.” A neutral string had incorrectly received the missing-`IN` diagnosis. |
+| `RETURN [ 'xa'' ]` / `RETURN [ 'x a'' ]` → remove the stray quote | Failed prediction, `expressionAtom`. Current `[` at `[7,8)`, offender the catch-all quote token at `[13,14)` or `[14,15)`. The expected set describes expression-atom starts. Reports `no viable alternative at input '[ 'xa'''` and `no viable alternative at input '[ 'x a'''`. The quote matcher split the second excerpt inside the complete literal. | Only the spaced variant said “Unclosed string literal” at `[14,14)` with a missing-opening-quote label and a matching-quote hint. Both now highlight the stray quote and use the same unexpected-token hint. |
+| `` RETURN QUERY `.x` IN @doc USING `x${WAITFOR EVENT 'x' ın @s}` `` → use `css` | Mismatch, `program`. Current and offender `USING` at `[26,31)`, expected EOF. Report `mismatched input 'USING' expecting <EOF>`. The QUERY matcher used a template rule to decide the invalid dialect span. | The production parser highlighted the whole template at `[32,62)`. Source-only inspection highlighted just the opening backtick because ASCII folding split `ın` into different token kinds. Both paths now highlight the whole template. |
+
+A second source-content defect came from the raw FOR WHILE binding regexp.
+`LET text = "FOR 123 WHILE TRUE"\nRETURN ]` could highlight `123` inside the
+string. Inspection now uses a local sequence of real header tokens. The
+historical escaped-excerpt truncation of a complete string remained fixed at
+the baseline. The remaining excerpt consumers were inspected for exposure to
+elision even where no separate language-level failure was reproduced.
+
+### Recognition-message consumer audit
+
+| Consumer | Required evidence | Baseline source and risk | Disposition |
+| --- | --- | --- | --- |
+| Listener recovery bookkeeping, fallback, literal analysis, and matcher family gates | Report family | Anchored report prefixes. Inline callbacks supply a nil exception. | Use typed exceptions for native mismatch, predicate and prediction. Retain fixed prefixes for inline recovery and the source-only API. |
+| QUERY `expectsKeyword`, missing payload and dialect checks | A completed payload, the actual `IN`, owning rule, or dialect token | Whole-message substring matching and a nearby-token history window. Report boilerplate and quoted text could change the result. | Replace with callback-state expected kinds, generated rule contexts, and local tokens or validated syntax. |
+| QUERY, WAITFOR, recovery policy and assignment predicate gates | Failed predicate and rule identity | Rule names and “failed predicate” substrings. | Replace with the exception type and generated rule index. |
+| Function body and selector or array closers, common parens, template closer | Expected literal kind at the error | Substrings, exact missing-token prefix, or family and excerpt. Quoted tokens could contain the asserted syntax. | Replace with expected kinds where the parser state describes the offender. Retain exact missing-literal prefixes for the legacy source-only matcher. |
+| Literal matcher and old QUERY dialect fallback | Actual quote or bracket token and its role | `extractNoAlternativeInput(s)`, `extractExtraneousInput`, `extractMismatchedInput`, quote-fragment tests, and symbolic-name text. Excerpts may elide or split a token. | Replace with the callback token and buffered lexical context. Remove the extractors and quote-string recognizer. |
+| FOR `COLLECT`, `INTO`, and `LIMIT`, and standalone `DO WHILE` | Locally ordered keywords, separator and operand boundary | Substring, whole-excerpt equality, report regex, or final excerpt field. Comments, elision, and rewind could alter the apparent sequence. | Replace with actual neighboring tokens and rule identity where needed. |
+| FOR WHILE invalid binding | A binding slot in the reported header | Raw-source regular expressions and an independent ASCII spelling test. The first match anywhere could override the actual error. | Replace with the local token sequence and the existing loop-variable token check. |
+
+The report conventions depend on ANTLR Go v4.13.1. The fixed prefixes end
+before source content. Failed prediction excerpts and published diagnostic
+token displays retain their prior limits. Expected sets used for repairs
+come from inline recovery or a mismatch at the actual offender. The resolver
+for a rewound QUERY validates a complete payload on the existing separate
+cursor. That validation also distinguishes a complete unparenthesized ternary
+payload from a missing `IN`: when the actual delimiter follows a recoverable
+grouping mistake, the diagnostic points to the expression and asks for
+parentheses. A malformed inner expression falls back to its own error.
+
+### Lexical evidence and recovery
+
+Production inspection reuses the parser's buffer for separator, spread,
+loop-header, assignment, and quote checks. The default-channel view is
+materialized on error when a matcher needs it. Rule validation copies a
+fully buffered stream and seeks that copy. Source-only inspection uses a
+silent Unicode case-changing stream with original token spelling. The QUERY
+dialect fallback reads a fragment after the default-mode `USING` token and
+translates fragment-local rune offsets back to source coordinates. It extends
+a template span only through a real closing token in the validated fragment.
+
+A complete literal is one token, and a template chunk cannot supply a keyword
+or delimiter. An ordinary stray quote is anchored by its lexer catch-all
+token. Opening and closing repairs require a local value or property slot.
+The authoritative lexer still owns skipped template escapes, and parser
+diagnostics for independent or ordered sibling errors retain their ownership.
+EOF and insertion spans are published as UTF-8 byte ranges; the debugger
+renders character columns.
+
+### Performance
+
+On the same Apple M2 Max and Go 1.27.4, the two revisions used identical
+benchmark sources. Six rounds alternated the order of the baseline and
+candidate binaries. Each round used one CPU and 200 ms per subbenchmark.
+The table reports medians.
+
+| Workload | Time/op | Bytes/op | Allocs/op |
+| --- | ---: | ---: | ---: |
+| Valid variable-binding program | 2.341 → 2.388 ms | 2.055 → 2.055 MiB | 28.71k → 28.71k |
+| Valid WAITFOR EVENT program | 699 → 718 µs | 614.1 → 614.1 KiB | 8,685 → 8,685 |
+| Unclosed 16 KiB object | 8.277 → 8.462 ms | 5.206 → 5.206 MiB | 63.32k → 63.32k |
+| Unclosed 16 KiB array | 14.58 → 14.89 ms | 10.50 → 10.50 MiB | 120.5k → 120.5k |
+| Incomplete 1 KiB operand chain | 3.623 → 3.696 ms | 2.961 → 2.961 MiB | 38.92k → 38.92k |
+| 64 KiB extraneous token | 6.544 → 2.663 ms | 1,046.4 → 496.1 KiB | 298 → 170 |
+| 64 KiB token in a failed prediction | 2.253 → 2.322 ms | 288.8 → 288.8 KiB | 299 → 299 |
+| Invalid QUERY dialect | 30.55 → 27.49 µs | 13.22 → 12.58 KiB | 270 → 212.5 |
+| Unsupported WAITFOR EVERY | 299.3 → 301.5 µs | 274.9 → 274.9 KiB | 3,903 → 3,904 |
+| WAITFOR missing IN | 19.29 → 19.24 µs | 10.93 → 10.99 KiB | 176 → 178 |
+| Multiple errors | 166.1 → 154.0 µs | 76.05 → 70.92 KiB | 707 → 655 |
+| 1 KiB malformed template | 130.31 → 83.72 µs | 39.49 → 32.90 KiB | 396 → 369 |
+
+Benchstat detected time improvements for the large extraneous token
+(59%), invalid QUERY dialect (10%), and malformed template (36%). The large
+failed prediction measured 3% slower (p=0.041), with the same allocation count
+and 0.01% more bytes. Successful compilation timings were inconclusive.
+WAITFOR missing IN spent two additional allocations to retain the token view
+for the operation. The successful path creates the view only after an error.
+
+Both revisions built benchmark binaries with
+`go test -c -o "$scratch/compiler.test" ./test/integration/compiler` and
+`go test -c -o "$scratch/benchmarks.test" ./test/benchmarks`. Each binary used
+`-test.run=^$ -test.cpu=1 -test.benchmem -test.benchtime=200ms` with these
+`-test.bench` filters. Results were compared with `benchstat base.bench candidate.bench`.
+
+```text
+^BenchmarkCompilerCompile(VarBindings|WaitForEvent)_Full$
+^BenchmarkParserDiagnosticInputSize$/^(object|array)$/^16KiB$/^open$
+^BenchmarkParserDiagnosticInputSize$/^operand$/^1KiB$/^open$
+^BenchmarkParserDiagnosticLargeToken$/^(extraneous|prediction)$
+^BenchmarkDiagnosticCoordinates$/^ASCII$/^(Query|Every|MissingIn|Multiple)$
+^BenchmarkLexicalDiagnostic$/^template$/^1KiB$/^open$
+```
+
+### Qualification and review
+
+An integration-test overlay captured the full ordered Compile and Analyze
+diagnostics for 1,782 shared sources. This set includes the 115 named cases,
+727 generated edits, complete and partial Playground programs, and existing
+classification, ownership, and excerpt tests. The helper checks both APIs
+twice per input, including acceptance, kind, message, hint, note, labels,
+and UTF-8 byte spans. A second probe compared 327 sources extracted from the
+syntax and #1083 semantic consistency fixtures. Together the comparisons
+covered 2,069 distinct baseline sources. Source acceptance matched across
+both revisions.
+
+Seven sources changed in the first comparison. Six typo edits now highlight
+an unexpected token after a failed prediction involving a complete template.
+The seventh moves the opening quote insertion in `` return abc` `` from the
+statement start to the beginning of the text being quoted. In the second
+comparison, 14 sources changed only the repair span or its opening/closing
+label. The other source gained the parenthesize-QUERY-payload diagnostic.
+The before-and-after examples above cover new #1084 fixtures outside the
+baseline corpus.
+
+Permanent tests assert the exact diagnostics and repaired controls, including
+missing operands and delimiters that must not become missing `IN`. The excerpt
+variants cover the rune and byte limits, spelling and whitespace inside
+complete strings, Unicode, escape pairs, comments, and report-like text.
+The public subprocess test checks the fixes through Compile, Analyze,
+Formatter, debugger evaluation, and UAPI. It checks native source identity,
+portable source and byte range, debugger character columns, and both output
+streams.
+
+A second pass through the implementation used independent negative cases for
+nested waits, complete templates, rejected QUERY clauses, and interrupted
+index expressions. It caught an index repair that would insert the closer
+after the first operand of a multi-token selector. The matcher now validates
+the entire bounded selector and falls back when that selector is incomplete.
+The missing-`WITH` control at EOF also confirmed that a local lookahead was
+needed even when the initial buffered tokens stopped at the clause keyword.
+
+Two existing generic repair limitations remain. An incomplete WAITFOR operand
+can surface at `EVENT` after prediction rewinds. The ordinary string
+`RETURN 'abc\` still reports an unclosed string with a closing-quote hint.
+Its last backslash needs completing or removing before a closing quote can
+terminate the literal. The former belongs to broader recovery localization
+and the latter to ordinary-string escape repair.
+
+Final local checks used the following commands. Formatting and lint ran on
+a copy of the candidate sources without the ignored website checkout. The
+formatted Go files matched the candidate. The compiler and lexer fuzz runs
+completed 12,668 and 10,971 executions respectively.
+
+```sh
+make test
+make fmt
+make lint
+make compile-32bit
+go test ./test/integration/compiler -run '^$' -fuzz '^FuzzParserDiagnosticEdits$' -fuzztime=60s -parallel=2
+go test ./pkg/parser -run '^$' -fuzz '^FuzzLexerRecognitionBoundary$' -fuzztime=30s -parallel=2
+git diff --check
+```

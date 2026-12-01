@@ -268,12 +268,19 @@ whitespace or comments, while preserving the compiler's coordinate conversion.
 Every FQL parser uses the error strategy from `pkg/parser/diagnostics`. It keeps
 ANTLR's recognition and recovery, but a failed prediction quotes a bounded
 excerpt read from the source instead of ANTLR's concatenation of every token in
-the attempted alternative. Classification still reads ANTLR-shaped recognition
-reports. A report that no matcher classifies is published by what the parser
-found: `Unexpected token '…'` or `Unexpected end of input`, with the offender's
-range. Its hint names expected tokens only when they are the end of input or
+the attempted alternative. Classification reads fixed ANTLR report prefixes
+for inline insertion and deletion and for the source-only diagnostic API.
+Exception types identify failed predictions,
+mismatches, and failed predicates. Matchers use rule identity, expected tokens
+at the offender, and actual source tokens or validated rule boundaries to
+choose a repair. In a failed prediction, the expected set describes the
+rewound decision. Its excerpt is for display.
+
+A report that no matcher classifies is published by what the parser found.
+`Unexpected token '…'` and `Unexpected end of input` use the offender's range.
+Fallback hints name expected tokens only when the set is the end of input or
 one or two literal tokens. Published messages quote at most a bounded prefix of
-a token's text. All of these limits are in `report_bounds.go`.
+a token's text. These limits are in `report_bounds.go`.
 
 Lexical and parser recognition failures share one operation-owned listener and
 error limit. `Parser.AddErrorListener` and `RemoveErrorListeners` apply to both
@@ -295,12 +302,16 @@ private repair classification and insertion span at publication, including
 when lookahead reports a lexical failure during classification. A specific
 repair at the same location can still be independent.
 
-Inspection lexers are silent. Token patterns in a valid prefix remain evidence
-after a later failure. With a parser buffer, WAITFOR and QUERY validate the
-original tokens on a separate cursor, including case-folded keywords inside
-template interpolation. The source-only diagnostic API retains silent lexical
-inspection. WAITFOR validates an expression boundary before using it as an
-insertion point and skips completed parentheses, arrays, objects, and template
+Inspection lexers are silent and fold lookahead like the production lexer,
+preserving original spelling and rune offsets. Parser-backed matchers share
+the original token buffer and build a default-channel view on demand. Token
+patterns in a valid prefix remain evidence after a later failure. WAITFOR, QUERY
+and other speculative rule checks validate original tokens on a separate
+cursor. QUERY missing-`IN` repairs require an owning payload boundary.
+Quoted strings and template chunks supply literal content, and unmatched quote
+repairs are anchored to actual lexer tokens. WAITFOR validates an expression
+boundary before using it as an insertion point and skips completed parentheses,
+arrays, objects, and template
 interpolations when locating the event. A failure at a closing token still
 belongs to the inner expression; an unmatched enclosing opener or active inner
 wait prevents selecting an outer event.

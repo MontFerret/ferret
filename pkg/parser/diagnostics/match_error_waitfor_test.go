@@ -25,7 +25,7 @@ func TestWaitForEmptyGroupInSource(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.query, func(t *testing.T) {
 			offending := waitForTestTokenAt(t, test.query, strings.Index(test.query, "}"))
-			mode, synchronization, span, ok := waitForEmptyGroup(lexDefaultTokens(asciiUpper(test.query)), offending)
+			mode, synchronization, span, ok := waitForEmptyGroup(lexDefaultTokens(test.query), offending)
 			if !ok {
 				t.Fatal("expected empty WAITFOR group")
 			}
@@ -44,7 +44,7 @@ func TestWaitForEmptyGroupInSource(t *testing.T) {
 func TestWaitForEmptyGroupInSourceIgnoresUnrelatedError(t *testing.T) {
 	query := "RETURN [1,,2]\nRETURN WAITFOR ANY {}"
 	offending := waitForTestTokenAt(t, query, strings.Index(query, ",,"))
-	if _, _, _, ok := waitForEmptyGroup(lexDefaultTokens(asciiUpper(query)), offending); ok {
+	if _, _, _, ok := waitForEmptyGroup(lexDefaultTokens(query), offending); ok {
 		t.Fatal("unrelated syntax error matched later empty WAITFOR group")
 	}
 }
@@ -53,7 +53,7 @@ func TestWaitForEmptyGroupInSourceSelectsOffendingGroup(t *testing.T) {
 	query := "LET first = WAITFOR ANY {}\nRETURN WAITFOR VALUE ALL {}"
 	secondOpen := strings.LastIndex(query, "{}")
 	offending := waitForTestTokenAt(t, query, secondOpen+1)
-	mode, synchronization, span, ok := waitForEmptyGroup(lexDefaultTokens(asciiUpper(query)), offending)
+	mode, synchronization, span, ok := waitForEmptyGroup(lexDefaultTokens(query), offending)
 	if !ok {
 		t.Fatal("expected localized empty WAITFOR group")
 	}
@@ -124,7 +124,7 @@ func TestWaitForEventOperandErrorAllowsSafeReservedOperands(t *testing.T) {
 
 func waitForTestTokenAt(t *testing.T, query string, offset int) antlr.Token {
 	t.Helper()
-	lexer := fql.NewFqlLexer(antlr.NewInputStream(asciiUpper(query)))
+	lexer := fql.NewFqlLexer(antlr.NewInputStream(query))
 	for {
 		token := lexer.NextToken()
 		if token == nil || token.GetTokenType() == antlr.TokenEOF {

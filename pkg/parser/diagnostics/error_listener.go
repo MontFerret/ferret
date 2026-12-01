@@ -110,6 +110,7 @@ func (d *ErrorListener) SyntaxError(recognizer antlr.Recognizer, offendingSymbol
 		p = nil
 	}
 
+	event := newRecognition(p, e, offending, msg)
 	if p != nil {
 		if d.analysis == nil {
 			d.analysis = newSyntaxAnalysis(p.GetTokenStream())
@@ -124,14 +125,14 @@ func (d *ErrorListener) SyntaxError(recognizer antlr.Recognizer, offendingSymbol
 		}
 
 		d.previous = recoveryEvent{offender: offending}
-		if _, ok := e.(*antlr.NoViableAltException); ok {
+		if event.is(predictionFailure) {
 			d.previous.predictionStart = p.GetCurrentToken()
-		} else if e == nil && isExtraneous(msg) {
+		} else if event.is(extraTokenReport) {
 			d.previous.deletedFrom = p.GetParserRuleContext()
 		}
 	}
 
-	d.reportSyntaxError(msg, offending, p, e)
+	d.reportSyntaxError(msg, event, e)
 }
 
 // isCoalesceAmbiguity identifies the non-exact SLL conflict produced by the
@@ -184,11 +185,12 @@ func (d *ErrorListener) addSyntaxError(err *diagnostics.Diagnostic, repair synta
 	d.handler.Add(err)
 }
 
-func (d *ErrorListener) reportSyntaxError(msg string, offending antlr.Token, p antlr.Parser, e antlr.RecognitionException) {
+func (d *ErrorListener) reportSyntaxError(msg string, event recognition, e antlr.RecognitionException) {
+	offending, p := event.offender, event.parser
 	span := spanFromTokenSafe(offending, d.src)
 
-	// Matchers classify the recognition report itself. A report that remains
-	// unclassified is published in terms of its offender instead.
+	// The initial message carries the recognition report family. A report
+	// that remains unclassified is published in terms of its offender.
 	err := &diagnostics.Diagnostic{
 		Kind:    SyntaxError,
 		Source:  d.src,
@@ -217,12 +219,12 @@ func (d *ErrorListener) reportSyntaxError(msg string, offending antlr.Token, p a
 		}
 
 		if d.analysis != nil {
-			if literal := d.analysis.matchLiteral(msg, p.GetParserRuleContext(), offending.GetTokenIndex()); len(literal.problems) > 0 {
+			if literal := d.analysis.matchLiteral(event, p.GetParserRuleContext(), offending.GetTokenIndex()); len(literal.problems) > 0 {
 				// Preserve the callback when its entry could not be classified.
 				keep := slices.ContainsFunc(literal.unresolved, func(r antlr.Interval) bool { return r.Contains(offending.GetTokenIndex()) })
 				fallbackRepair := noSyntaxRepair
 				if keep {
-					fallback := unclassifiedProblem(msg, offending, p, e)
+					fallback := unclassifiedProblem(event)
 					fallback.apply(d.src, err)
 					fallbackRepair = fallback.repair
 				}
@@ -253,19 +255,17 @@ func (d *ErrorListener) reportSyntaxError(msg string, offending antlr.Token, p a
 
 	var match syntaxMatch
 	if node := analyzedTokenNode(d.history, offending, p); node != nil {
-		var tokens *antlr.CommonTokenStream
 		if d.analysis != nil && p != nil {
-			tokens = d.analysis.tokens
-			match.matched = d.matchArrayOperatorErrors(err, node, offending, p)
+			match.matched = d.matchArrayOperatorErrors(err, node, event)
 		}
 
 		if !match.matched {
-			match = analyzeSyntaxError(d.src, err, node, p, tokens)
+			match = analyzeSyntaxError(d.src, err, node, event, d.analysis)
 		}
 	}
 
 	if !match.matched {
-		problem := unclassifiedProblem(msg, offending, p, e)
+		problem := unclassifiedProblem(event)
 		problem.apply(d.src, err)
 		match.repair = problem.repair
 	}

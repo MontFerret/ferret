@@ -2,15 +2,18 @@ package diagnostics
 
 import (
 	"github.com/MontFerret/ferret/v2/pkg/diagnostics"
+	"github.com/MontFerret/ferret/v2/pkg/parser/fql"
 	"github.com/MontFerret/ferret/v2/pkg/source"
 )
 
-func matchErrorPolicyErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) bool {
+func matchErrorPolicyErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, event recognition) bool {
 	if err == nil || offending == nil {
 		return false
 	}
 
-	if !isMismatched(err.Message) && !isMissing(err.Message) && !isNoAlternative(err.Message) && !isExtraneous(err.Message) && !isErrorPolicyPredicateFailure(err.Message) {
+	if !event.is(inputMismatch|missingTokenReport|predictionFailure|extraTokenReport) &&
+		!event.failedPredicateIn(fql.FqlParserRULE_errorKeyword, fql.FqlParserRULE_timeoutKeyword,
+			fql.FqlParserRULE_failKeyword, fql.FqlParserRULE_returnKeyword, fql.FqlParserRULE_retryKeyword, fql.FqlParserRULE_delayKeyword) {
 		return false
 	}
 
@@ -40,15 +43,6 @@ func matchErrorPolicyErrors(src source.Source, err *diagnostics.Diagnostic, offe
 	}
 
 	return false
-}
-
-func isErrorPolicyPredicateFailure(msg string) bool {
-	return has(msg, "errorkeyword failed predicate") ||
-		has(msg, "timeoutkeyword failed predicate") ||
-		has(msg, "failkeyword failed predicate") ||
-		has(msg, "returnkeyword failed predicate") ||
-		has(msg, "retrykeyword failed predicate") ||
-		has(msg, "delaykeyword failed predicate")
 }
 
 func errorPolicyMissingErrorNode(offending *TokenNode) *TokenNode {
