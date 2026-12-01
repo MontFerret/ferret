@@ -109,7 +109,7 @@ func TestQueryDialectInspectionExtendsOnlyThroughRealCloser(t *testing.T) {
 		{"`é${1 + }`", "`"},
 	} {
 		q := prefix + tc.tail
-		stream, tokens := waitForInspectionTokens(q)
+		stream, tokens := waitForInspectionTokens(q, nil)
 		var using *TokenNode
 		for _, token := range tokens {
 			if token.GetTokenType() == fql.FqlLexerUsing {
@@ -117,9 +117,11 @@ func TestQueryDialectInspectionExtendsOnlyThroughRealCloser(t *testing.T) {
 				break
 			}
 		}
-		span, ok := queryInvalidDialectLiteralSpan(source.NewAnonymous(q), using, stream)
-		if !ok || string([]rune(q)[span.Start:span.End]) != tc.want {
-			t.Errorf("%q: span %+v, want %q", tc.tail, span, tc.want)
+		for _, input := range []*antlr.CommonTokenStream{stream, nil} {
+			span, ok := queryInvalidDialectLiteralSpan(source.NewAnonymous(q), using, input)
+			if !ok || string([]rune(q)[span.Start:span.End]) != tc.want {
+				t.Errorf("%q (buffered=%v): span %+v, want %q", tc.tail, input != nil, span, tc.want)
+			}
 		}
 	}
 }

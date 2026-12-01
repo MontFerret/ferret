@@ -1201,7 +1201,7 @@ It corrected these problems:
 
 ## Task 3.1 — Lexer ownership and diagnostic integration
 
-The review baseline is `23e75686` on PR #1074. Its findings and measurements above describe that revision.
+The review baseline is `23e75686` on PR #1074. The following audit and measurements describe the initial integration at `6f813492`. See [the subsequent review fixes](#review-fixes-after-6f813492) for the updated listener contract, validation and measurements.
 
 ### Auxiliary lexer consumer audit
 
@@ -1301,3 +1301,50 @@ set -- '-test.run=^$' -test.cpu=1 -test.benchmem -test.benchtime=200ms
 The second pass covered the complete PR from its base, including the original handler, API projections and output checks. It traced authoritative and auxiliary callbacks through eager and lazy buffering, admission at the error limit, stable collection identity, rune-to-byte projection and debugger error wrapping. It also checked the first skipped rune, parser recovery tokens and the cursor that supplies a missing-IN location. Review fixes narrowed suppression to insertion repairs, stopped WAITFOR keyword inspection from crossing a template interpolation boundary, and moved debugger history work off successful evaluations. Tests exercise the counterexamples and the final checks and measurements above include these fixes.
 
 The grammar probe checks the exact interval ANTLR reads for the lexical report. Tests and fuzzing also require every observed recognition failure to be a single final template backslash, with EOF following it. A grammar or runtime change that admits another kind of failure requires reconsidering the one-offset reconciliation rule. Full-source inspection costs and the previously recorded semantic disagreement on `FUNC f() {A0000000}` remain outside this task. The parser and debugger maintainer guides and the exported Go documentation now describe ownership and debugger text. Public FQL syntax and the public diagnostic representation retain their existing contracts.
+
+### Review fixes after `6f813492`
+
+A lazy transformer can replace the token stream or call `SetTokenSource` on the existing stream. In both cases the parser now registers and removes listeners on the lexer exposed by the final stream. If a token source hides its lexer, listener methods continue to reach the original lexer. A transformer hiding a replacement owns that lexer's listeners. An eager transformer must configure the lexer it reads before its first read. The subprocess tests exercise both replacement forms, an opaque wrapper around the original, caller-installed listeners and the default console behavior.
+
+The compiler, formatter and debugger supply a common token buffer directly or through the tracking stream. WAITFOR and QUERY now use the original token types and absolute rune positions for validation. A speculative parser receives a separate cursor only after the lexer has finished filling the buffer. This preserves Unicode case folding inside interpolation and keeps syntax recovery local. The source-only matcher retains its silent lexical inspection and suffix offset conversion. For WAITFOR, the backwards search skips completed interpolations and can still select an inner wait at its closing brace.
+
+| Reproduction | At `6f813492` | With the review fixes |
+| --- | --- | --- |
+| A valid nested WAITFOR in the event name or source, followed by outer `EVERY 1s` | Unexpected-token reports on the valid outer `IN` and on `EVERY` | One unsupported-clause diagnostic on `EVERY`. Removing the clause compiles. An invalid inner clause is still diagnosed inside the interpolation. |
+| `` RETURN QUERY `.x` IN @doc USING `x${falſe}` `` | Invalid dialect covers only the opening backtick at bytes `[32,33)` | Invalid dialect covers the complete template at `[32,44)`. |
+| `` RETURN WAITFOR EVENT `x${falſe}` @source `` | Missing `IN` highlights `EVENT` at `[15,20)` | The anchor is `@` at `[34,35)`. Inserting `IN` compiles. |
+| Debugger `EvaluateFrame` on `F(1,` followed by 64 newlines | `line 65:1 Unexpected end of input` | `line 1:5 Unclosed function call`, including with 65 trailing comments. The insertion stays after the comma. |
+
+The debugger regression exposed two lookbehind limits. Reconstructing recent history counted hidden tokens, as did the expression matcher when seeking the opener and callee. Both now count significant tokens within the existing 64-token budget. The lexer-mode guard initializes the generated lexer through its own probe and passes by itself and under shuffled package order.
+
+The final corpus recorded 1,762 Compile/Analyze comparisons across 1,671 distinct sources. All 1,658 sources shared with `6f813492` produced identical serialized diagnostics. All 1,650 sources shared with `23e75686` retained their acceptance and 1,649 retained identical diagnostics. The one difference is the previously documented opener-only span for the dialect ending in a backslash. The new fixtures separately assert the repaired diagnostics, byte spans, accepted edits, and debugger character coordinates.
+
+The isolated grammar guard, shuffled parser tests, focused race checks and the repository targets below passed with Go 1.27.4. The final compiler and lexer fuzz runs completed 31,375 and 3,841 executions, respectively. Formatting, lint and Linux/386 compilation used a copy of the tracked sources. A checksum comparison verified that all formatted Go files matched the submitted tree.
+
+```sh
+go test ./pkg/parser -run '^TestOnlyTemplateModeCanFailToLex$' -count=1
+go test ./pkg/parser -shuffle=on -count=1
+go test -race . ./pkg/parser/diagnostics ./pkg/parser ./pkg/debugger -count=1
+make fmt
+make lint
+make compile-32bit
+make test
+go test ./test/integration/compiler -run '^$' -fuzz '^FuzzParserDiagnosticEdits$' -fuzztime=60s -parallel=2
+go test -run '^$' -fuzz '^FuzzLexerRecognitionBoundary$' -fuzztime=30s -parallel=2 ./pkg/parser
+git diff --check
+```
+
+The [benchmark commands above](#performance-against-23e75686) ran in six alternating rounds on the same Apple M2 Max with Go 1.27.4. The table gives medians for the newly paired comparison from `6f813492` to the review fixes. Benchstat compared the six samples in each group.
+
+| Workload | Time/op | KiB/op | Allocs/op |
+| --- | ---: | ---: | ---: |
+| Malformed template, 64 KiB | 7.49 → 6.31 ms | 968.2 → 558.2 | 434 → 400 |
+| WAITFOR missing IN | 25.05 → 21.44 µs | 13.77 → 10.92 | 207 → 175 |
+| WAITFOR EVERY with 32 KiB tail | 2.19 → 1.53 ms | 631.2 → 411.0 | 3,976 → 3,928 |
+| QUERY dialect, complete template | 46.45 → 39.50 µs | 21.51 → 17.65 | 387.5 → 327.5 |
+| QUERY dialect, terminal escape | 41.19 → 39.31 µs | 18.77 → 18.27 | 351.5 → 346.5 |
+| Debugger terminal escape | 51.71 → 44.25 µs | 38.40 → 33.83 | 569 → 496 |
+
+Successful variable-binding and WAITFOR compilations retained 28,718 and 8,686 allocations, respectively. The valid 64 KiB template retained 280 allocations and used eight more bytes per operation. Benchstat found no significant timing change for those three workloads, the 1,024-entry malformed object or the incomplete debugger call. The original `23e75686` measurements for the malformed 64 KiB template were 9.33 ms, 1,377.7 KiB and 458 allocations.
+
+The final PR review traced lexer registration, token buffering during error publication, speculative cursor isolation, repaired-source acceptance and debugger evaluation. It found the additional raw-token limit between a callee and its opener. The public debugger regression with 65 intervening newlines covers that correction. The grammar, public diagnostic types and debugger error categories retain their existing contracts. The source-only fallback still uses ASCII folding, and a transformer hiding a replacement lexer is responsible for configuring it.

@@ -60,7 +60,8 @@ func (a *syntaxAnalysis) expressionBoundary(p antlr.Parser, offender antlr.Token
 	}
 
 	var closed []antlr.Token
-	for i := end - 1; i >= start && i >= end-recoveryWindow; i-- {
+	windowStart := recoveryWindowStart(stream, start, end)
+	for i := end - 1; i >= windowStart; i-- {
 		t := a.tokens.Get(i)
 		switch t.GetTokenType() {
 		case fql.FqlParserCloseParen, fql.FqlParserCloseBracket, fql.FqlParserCloseBrace:
@@ -207,11 +208,12 @@ func (a *syntaxAnalysis) hasReceiver(p antlr.Parser, open int, call bool) bool {
 		}
 	}
 
-	if start < open && (p.GetCurrentToken().GetTokenIndex() == open || open-start <= recoveryWindow) && a.complete(start, open, rule, false) {
+	windowStart := recoveryWindowStart(a.tokens, start, open)
+	if start < open && (p.GetCurrentToken().GetTokenIndex() == open || start == windowStart) && a.complete(start, open, rule, false) {
 		return true
 	}
 
-	for i := open - 1; i > start && i >= open-recoveryWindow; i-- {
+	for i := open - 1; i > start && i >= windowStart; i-- {
 		switch a.tokens.Get(i).GetTokenType() {
 		case fql.FqlParserColon, fql.FqlParserComma, fql.FqlParserOpenBracket, fql.FqlParserOpenParen:
 			return a.complete(i+1, open, rule, false)

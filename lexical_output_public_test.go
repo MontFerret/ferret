@@ -90,6 +90,18 @@ func checkLexicalFailureReports(t *testing.T) {
 		t.Fatalf("public debugger lexical failure: %+v, %v", value, err)
 	}
 
+	for _, tc := range []struct{ expression, want string }{
+		{"F(1,\n", "line 1:5 Unclosed function call"},
+		{"F(1," + strings.Repeat("\n", 64), "line 1:5 Unclosed function call"},
+		{"F(1," + strings.Repeat("/*c*/", 65), "line 1:5 Unclosed function call"},
+		{"F" + strings.Repeat("\n", 65) + "(1,", "line 66:4 Unclosed function call"},
+	} {
+		value, err := session.EvaluateFrame(t.Context(), 0, tc.expression)
+		if err == nil || err.Error() != tc.want || value != (ferret.DebugValue{}) {
+			t.Errorf("incomplete call: %+v, %v, want %q", value, err, tc.want)
+		}
+	}
+
 	portableRuntime, err := uapi.New("dev")
 	if err != nil {
 		t.Fatal(err)
@@ -103,9 +115,7 @@ func checkLexicalFailureReports(t *testing.T) {
 		{"return `abc\\", []string{incompleteEscape}},
 		{"return `a\\", []string{incompleteEscape}},
 		{"LET a = [1 2]\nRETURN `x\\", []string{"Expected ',' between array items", incompleteEscape}},
-		// These reach the diagnostic helpers that lex the source again: the
-		// WAITFOR and QUERY inspections and the MATCH, array, spread and
-		// assignment token scans.
+		// Exercise both buffered-token matchers and silent source inspections.
 		{"RETURN WAITFOR EVENT `a\\", []string{"Expected 'IN' after event expression in WAITFOR EVENT", incompleteEscape}},
 		{"RETURN WAITFOR EVENT `x` IN @obs EVERY `a\\", []string{"EVERY is not valid for WAITFOR EVENT", incompleteEscape}},
 		{"LET doc = {}\nRETURN QUERY `.x` IN doc USING `css\\", []string{"Dialect after USING must be an identifier", incompleteEscape}},

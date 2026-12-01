@@ -155,6 +155,50 @@ func TestLexicalDiagnosticIndependentRepairs(t *testing.T) {
 	}
 }
 
+func TestWaitForEveryInNestedTemplate(t *testing.T) {
+	c := mustNewCompiler(t)
+	for _, q := range []string{
+		"RETURN WAITFOR EVENT `a${WAITFOR VALUE true}` IN @s EVERY 1s",
+		"RETURN WAITFOR EVENT `a${WAITFOR EVENT 'x' IN @s}` IN @s EVERY 1s",
+		"RETURN WAITFOR EVENT 'outer' IN `a${WAITFOR EVENT 'x' IN @s}` EVERY 1s",
+		"RETURN WAITFOR EVENT 'outer' IN `a${WAITFOR EVENT 'x' IN @s EVERY 1s}`",
+	} {
+		t.Run(q, func(t *testing.T) {
+			ds := diagnosticsForEdit(t, c, q)
+			start := strings.Index(q, "EVERY")
+			if len(ds) != 1 || ds[0].Message != "EVERY is not valid for WAITFOR EVENT" || len(ds[0].Spans) != 1 || ds[0].Spans[0].Span != (source.Span{Start: start, End: start + len("EVERY")}) {
+				t.Fatalf("unexpected diagnostics: %v", ds)
+			}
+
+			if ds := diagnosticsForEdit(t, c, strings.Replace(q, " EVERY 1s", "", 1)); len(ds) != 0 {
+				t.Fatalf("repaired wait: %v", ds)
+			}
+		})
+	}
+}
+
+func TestTemplateOperandDiagnosticUsesParserTokens(t *testing.T) {
+	c := mustNewCompiler(t)
+	for _, literal := range []string{"`x${false}`", "`x${falſe}`"} {
+		for _, tc := range []struct{ query, message, anchor, repair string }{
+			{"RETURN QUERY `.x` IN @doc USING " + literal, "Dialect after USING must be an identifier", literal, "RETURN QUERY `.x` IN @doc USING css"},
+			{"RETURN WAITFOR EVENT " + literal + " @source", "Expected 'IN' after event expression in WAITFOR EVENT", "@", "RETURN WAITFOR EVENT " + literal + " IN @source"},
+		} {
+			t.Run(tc.query, func(t *testing.T) {
+				ds := diagnosticsForEdit(t, c, tc.query)
+				start := strings.Index(tc.query, tc.anchor)
+				if len(ds) != 1 || ds[0].Message != tc.message || len(ds[0].Spans) != 1 || ds[0].Spans[0].Span != (source.Span{Start: start, End: start + len(tc.anchor)}) {
+					t.Fatalf("unexpected diagnostics: %v", ds)
+				}
+
+				if ds := diagnosticsForEdit(t, c, tc.repair); len(ds) != 0 {
+					t.Fatalf("repaired query: %v", ds)
+				}
+			})
+		}
+	}
+}
+
 // The diagnostic does not grow with the template or the source before it.
 func TestLexicalDiagnosticIndependentOfInputSize(t *testing.T) {
 	c := mustNewCompiler(t)

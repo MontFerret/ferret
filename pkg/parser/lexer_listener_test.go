@@ -105,11 +105,12 @@ func TestNewReadsNoTokens(t *testing.T) {
 // The lexical diagnostic wording depends on template mode being the only mode
 // in which the lexer can fail. Revisit lexical_error.go if this changes.
 func TestOnlyTemplateModeCanFailToLex(t *testing.T) {
+	types, failures := lexWithListener(`\`)
 	if modes := fql.FqlLexerLexerStaticData.ModeNames; !slices.Equal(modes, []string{"DEFAULT_MODE", "TEMPLATE"}) {
 		t.Fatalf("lexer modes changed: %v", modes)
 	}
 
-	if types, failures := lexWithListener(`\`); !slices.Equal(types, []string{"UnknownIdentifier", "EOF"}) || len(failures) != 0 {
+	if !slices.Equal(types, []string{"UnknownIdentifier", "EOF"}) || len(failures) != 0 {
 		t.Fatalf("default-mode backslash: %v %v", types, failures)
 	}
 }
@@ -157,12 +158,38 @@ const lexicalOutputChild = "FERRET_PARSER_LEXICAL_OUTPUT_CHILD"
 // Leaving them in place keeps ANTLR's output, which shows the check can see it.
 func TestRemoveErrorListenersSilencesLexer(t *testing.T) {
 	if mode := os.Getenv(lexicalOutputChild); mode != "" {
-		p := New("RETURN `abc\\")
-		if mode == "remove" {
+		const query = "RETURN `abc\\"
+		var transforms []TokenStreamTransformer
+		if mode == "replace" || mode == "set-source" || mode == "opaque" {
+			transforms = append(transforms, func(stream antlr.TokenStream) antlr.TokenStream {
+				if mode == "opaque" {
+					stream.SetTokenSource(struct{ antlr.TokenSource }{stream.GetTokenSource()})
+
+					return stream
+				}
+
+				replacement := fql.NewFqlLexer(antlr.NewInputStream(query))
+				if mode == "replace" {
+					return antlr.NewCommonTokenStream(replacement, antlr.TokenDefaultChannel)
+				}
+
+				stream.SetTokenSource(replacement)
+
+				return stream
+			})
+		}
+
+		p := New(query, transforms...)
+		recorder := &listenerRecorder{}
+		if mode != "default" {
 			p.RemoveErrorListeners()
+			p.AddErrorListener(recorder)
 		}
 
 		p.Program()
+		if mode != "default" && (len(recorder.lexical) != 1 || recorder.syntax != 1) {
+			t.Fatalf("%s: lexical %+v, syntax %d", mode, recorder.lexical, recorder.syntax)
+		}
 
 		return
 	}
@@ -171,14 +198,17 @@ func TestRemoveErrorListenersSilencesLexer(t *testing.T) {
 		mode, stderr string
 	}{
 		{"remove", ""},
+		{"replace", ""},
+		{"set-source", ""},
+		{"opaque", ""},
 		{"default", "line 1:11 token recognition error at: '\\'\n"},
 	} {
 		cmd := exec.Command(os.Args[0], "-test.run=^TestRemoveErrorListenersSilencesLexer$", "-test.count=1")
 		cmd.Env = append(os.Environ(), lexicalOutputChild+"="+tc.mode, "GOCOVERDIR="+t.TempDir())
-		var stderr bytes.Buffer
-		cmd.Stderr = &stderr
+		var stdout, stderr bytes.Buffer
+		cmd.Stdout, cmd.Stderr = &stdout, &stderr
 		if err := cmd.Run(); err != nil {
-			t.Fatalf("%s: %v\n%s", tc.mode, err, stderr.String())
+			t.Fatalf("%s: %v\n%s%s", tc.mode, err, stdout.String(), stderr.String())
 		}
 
 		got := stderr.String()

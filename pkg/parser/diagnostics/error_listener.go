@@ -352,6 +352,23 @@ func (d *ErrorListener) matchRecognition(p antlr.Parser, offender antlr.Token, e
 	return syntaxProblem{}
 }
 
+// Trivia does not consume the lookbehind budget for a parser decision.
+func recoveryWindowStart(stream antlr.TokenStream, start, end int) int {
+	if end-start <= recoveryWindow {
+		return start
+	}
+
+	i := end
+	for left := recoveryWindow; i > start && left > 0; {
+		i--
+		if stream.Get(i).GetChannel() == antlr.TokenDefaultChannel {
+			left--
+		}
+	}
+
+	return i
+}
+
 func analyzedTokenNode(history *TokenHistory, offending antlr.Token, p antlr.Parser) *TokenNode {
 	var node *TokenNode
 	if history != nil {
@@ -360,7 +377,7 @@ func analyzedTokenNode(history *TokenHistory, offending antlr.Token, p antlr.Par
 		stream := p.GetTokenStream()
 		end := stream.Index()
 		buffered := NewTokenHistory(recoveryWindow)
-		for i := max(0, end-recoveryWindow); i < end; i++ {
+		for i := recoveryWindowStart(stream, 0, end); i < end; i++ {
 			if token := stream.Get(i); token.GetChannel() == antlr.TokenDefaultChannel {
 				buffered.Add(token)
 			}

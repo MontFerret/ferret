@@ -244,8 +244,10 @@ queries, async/event behavior, and full collection execution remain outside the
 debug evaluator.
 
 The evaluator parses the standalone expression once. Its first recognition
-failure creates an operation-local Ferret diagnostic handler. Matchers can read
-bounded token history from the parser's buffer. The debugger joins the ordered
+failure creates an operation-local Ferret diagnostic handler. The handler can
+reconstruct up to 64 preceding default-channel tokens from the parser's buffer.
+The search for an incomplete call uses the same budget, so whitespace and
+comments do not displace its opener or callee. The debugger joins the ordered
 messages and formats primary locations as one-based lines and character columns.
 A prefix left by the expression rule still produces the trailing-input
 `ErrInvalidArgument`. Only a complete expression without syntax diagnostics

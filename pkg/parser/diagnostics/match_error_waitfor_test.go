@@ -137,7 +137,7 @@ func waitForTestTokenAt(t *testing.T, query string, offset int) antlr.Token {
 }
 
 func inspectEventOperand(query string, offending antlr.Token) (waitForEventOperandIssue, bool) {
-	stream, tokens := waitForInspectionTokens(query)
+	stream, tokens := waitForInspectionTokens(query, nil)
 
 	return waitForEventOperandError(source.NewAnonymous(query), tokens, stream, offending)
 }
@@ -169,7 +169,7 @@ func TestWaitForEveryInspectionPreservesTemplateMode(t *testing.T) {
 		{"`a${`EVERY`}b` EVERY 1s", true},
 	} {
 		q := "RETURN WAITFOR EVENT 'x' IN " + tc.tail
-		_, tokens := waitForInspectionTokens(q)
+		_, tokens := waitForInspectionTokens(q, nil)
 		history := NewTokenHistory(64)
 		for _, tok := range tokens {
 			history.Add(tok)

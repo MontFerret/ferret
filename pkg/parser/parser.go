@@ -10,21 +10,21 @@ import (
 )
 
 type Parser struct {
-	lexer   *fql.FqlLexer
+	lexer   antlr.Lexer
 	tree    *fql.FqlParser
 	program *fql.ProgramContext
 }
 
 // New applies transformers synchronously, in order, to the query's token stream.
-// With lazy transformers, listeners installed before the first token read
-// (including AtEOF) observe every recognition failure. Both recognizers keep
-// their ANTLR console listeners until the caller removes them.
+// Listener methods configure the parser and the final stream's lexer. If the
+// stream hides its lexer, they configure the original lexer. With lazy streams,
+// callers can install listeners before the first token read (including AtEOF).
 func New(query string, tr ...TokenStreamTransformer) *Parser {
 	input := antlr.NewInputStream(query)
 	// converts tokens to upper case, so now it doesn't matter
 	// in which case the tokens were entered
 	upper := newCaseChangingStream(input, true)
-	lexer := fql.NewFqlLexer(upper)
+	var lexer antlr.Lexer = fql.NewFqlLexer(upper)
 
 	var stream antlr.TokenStream
 	stream = antlr.NewCommonTokenStream(lexer, antlr.TokenDefaultChannel)
@@ -32,6 +32,9 @@ func New(query string, tr ...TokenStreamTransformer) *Parser {
 	// Apply all transformations to the token stream
 	for _, transform := range tr {
 		stream = transform(stream)
+	}
+	if active, ok := stream.GetTokenSource().(antlr.Lexer); ok {
+		lexer = active
 	}
 
 	p := fql.NewFqlParser(stream)

@@ -14,12 +14,19 @@ func AnalyzeSyntaxError(src source.Source, err *diagnostics.Diagnostic, offendin
 }
 
 func analyzeSyntaxError(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, p antlr.Parser) bool {
+	var tokens *antlr.CommonTokenStream
+	if p != nil {
+		tokens = bufferedTokenStream(p.GetTokenStream())
+	}
+
 	matchers := []SyntaxErrorMatcher{
 		matchErrorPolicyErrors,
 		func(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) bool {
-			return matchQueryErrors(src, err, offending, p)
+			return matchQueryErrors(src, err, offending, p, tokens)
 		},
-		matchWaitForErrors,
+		func(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode) bool {
+			return matchWaitForErrors(src, err, offending, tokens)
+		},
 		matchWhileLoopErrors,
 		matchDispatchErrors,
 		matchSpreadEntryErrors,

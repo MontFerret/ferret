@@ -42,16 +42,22 @@ type (
 )
 
 func newSyntaxAnalysis(stream antlr.TokenStream) *syntaxAnalysis {
-	if tracking, ok := stream.(*TrackingTokenStream); ok {
-		stream = tracking.TokenStream
-	}
-
-	tokens, ok := stream.(*antlr.CommonTokenStream)
-	if !ok {
+	tokens := bufferedTokenStream(stream)
+	if tokens == nil {
 		return nil
 	}
 
 	return &syntaxAnalysis{tokens: tokens, results: make(map[int]literalResult)}
+}
+
+func bufferedTokenStream(stream antlr.TokenStream) *antlr.CommonTokenStream {
+	if tracking, ok := stream.(*TrackingTokenStream); ok {
+		stream = tracking.TokenStream
+	}
+
+	tokens, _ := stream.(*antlr.CommonTokenStream)
+
+	return tokens
 }
 
 func (a *syntaxAnalysis) matchLiteral(msg string, ctx antlr.ParserRuleContext, offender int) literalResult {
