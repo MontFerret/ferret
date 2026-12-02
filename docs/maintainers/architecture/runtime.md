@@ -317,6 +317,8 @@ overrides do not mutate the engine default. Unsupported levels are rejected.
 `CompileDebug` accepts omission or None. Compiler instances remain immutable and
 safe for shared use.
 
+### Output lifecycle
+
 `Output`, `Content`, `Metadata`, and `Consumer` alias `api/result` types. Native
 `Session` owns preparation, VM admission, hooks, and outcome assembly. VM entry
 is the boundary after which terminal failures belong to output consumption.
@@ -341,8 +343,10 @@ prefix written before an encoding error remains available with unknown total
 length; a zero-byte failure means no content. Encoding failures remain separate
 from vm.Materialize's ownership conversion.
 See [codec I/O](codecs.md) for hooks, cancellation, buffering, and I/O ownership.
-See [consumable-output migration](consumable-output-migration.md) for context,
-closure, presence, and serialization contracts.
+The [original consumable-output migration report](https://github.com/MontFerret/ferret/blob/35693eb380d10bd80de76208b95e7598307e34d6/docs/maintainers/architecture/consumable-output-migration.md)
+records the earlier design, validation, and downstream migration requirements.
+
+### Errors and hooks
 
 Diagnostic aggregates expose `Unwrap() []error`, and runtime errors unwrap to
 their underlying diagnostic, which in turn retains its cause.

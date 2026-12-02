@@ -152,7 +152,7 @@ func main() {
 obtained; `Collect` or `Consume` reports terminal execution and cleanup errors.
 Keep the invocation context alive through consumption. Available content may
 accompany an error. Consume outputs used only for side effects, and close outputs
-you abandon. See the [consumable-output migration](docs/maintainers/architecture/consumable-output-migration.md).
+you abandon. See the [output lifecycle](docs/maintainers/architecture/runtime.md#output-lifecycle).
 
 ### Migration from v1
 

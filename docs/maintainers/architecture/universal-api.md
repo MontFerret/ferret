@@ -218,8 +218,9 @@ behavior, deferred option validation at the point of use (including output encod
 portable translation before operation-context checks. `Runtime.Run` and
 `Session.Run` return `(Output, error)`. The native output owns one-shot consumption,
 context coordination, and cancel-and-wait closure. `Collect` transfers owned bytes;
-`Consume` borrows them during synchronous callbacks. `Close` returns cleanup errors,
-not execution success. See the [migration notes](consumable-output-migration.md).
+`Consume` borrows them during synchronous callbacks. `Close` reports cleanup
+errors. Obtain the execution outcome by consuming the output. See the
+[output lifecycle](runtime.md#output-lifecycle).
 
 Validate the root module and both tool modules with `GOWORK=off` to check their
 independent module metadata against published dependencies. When root dependency
