@@ -12,15 +12,21 @@ import (
 )
 
 type ErrorHandler struct {
-	errors          *diagnostics.Diagnostics[*diagnostics.Diagnostic]
-	linesWithErrors map[int]bool
-	// Lexical failures recorded by addLexical. The lexer reads ahead of the
-	// parser, so syntax errors that precede them can still be reported.
-	lexical     []*diagnostics.Diagnostic
-	lineOffsets sourceoffset.Prefix
-	src         source.Source
-	threshold   int
+	errors        *diagnostics.Diagnostics[*diagnostics.Diagnostic]
+	lexical       []*diagnostics.Diagnostic
+	limitNotice   *diagnostics.Diagnostic
+	src           source.Source
+	threshold     int
+	parserReports int
+	// Lexer recognition stays authoritative even if admission omits its diagnostic.
+	sawLexical bool
 }
+
+const (
+	additionalParserReports = 8
+	tooManyErrors           = "Too many errors"
+	processingLimitReached  = "Diagnostic processing limit reached"
+)
 
 func NewErrorHandler(src source.Source, threshold int) *ErrorHandler {
 	if threshold <= 0 {
@@ -39,7 +45,7 @@ func (h *ErrorHandler) Errors() *diagnostics.Diagnostics[*diagnostics.Diagnostic
 }
 
 func (h *ErrorHandler) HasErrors() bool {
-	return h.errors.Size() > 0
+	return h.sawLexical || h.errors.Size() > 0
 }
 
 func (h *ErrorHandler) Unwrap() error {
@@ -54,8 +60,8 @@ func (h *ErrorHandler) Unwrap() error {
 	return h.errors
 }
 
-// Add records err in encounter order, except that a diagnostic starting before
-// a recorded lexical failure is placed ahead of it.
+// Add admits an independent diagnostic. When the collection is full, earlier
+// primary spans take precedence. Admission and publication order are separate.
 func (h *ErrorHandler) Add(err *diagnostics.Diagnostic) {
 	h.add(err, false)
 }
@@ -70,7 +76,21 @@ func (h *ErrorHandler) Create(kind diagnostics.Kind, ctx antlr.ParserRuleContext
 }
 
 func (h *ErrorHandler) HasErrorOnLine(line int) bool {
-	return h.linesWithErrors[line]
+	if h.src.Empty() {
+		return false
+	}
+
+	var offsets sourceoffset.Prefix
+	for _, issue := range h.errors.Errors() {
+		for _, span := range issue.Spans {
+			pos := h.src.PositionAt(offsets.Span(h.src.Content(), span.Span))
+			if pos.Line == line {
+				return true
+			}
+		}
+	}
+
+	return false
 }
 
 func (h *ErrorHandler) VariableNotUnique(ctx antlr.ParserRuleContext, name string) {
@@ -176,9 +196,35 @@ func (h *ErrorHandler) InvalidToken(token antlr.Token) {
 	})
 }
 
-// addLexical records a lexical failure as soon as the lexer reaches it.
+// countParserReport bounds classification without depending on when the lexer
+// runs. Reaching the allowance is reported only when a callback is skipped.
+func (h *ErrorHandler) countParserReport() bool {
+	if h.parserReports-h.threshold >= additionalParserReports {
+		h.reportLimit(false)
+
+		return false
+	}
+
+	h.parserReports++
+
+	return true
+}
+
 func (h *ErrorHandler) addLexical(err *diagnostics.Diagnostic) {
-	h.add(err, true)
+	h.sawLexical = true
+	h.addRecognition(err, true)
+}
+
+func (h *ErrorHandler) addRecognition(err *diagnostics.Diagnostic, lexical bool) {
+	// A localized correction can surface repeatedly during recovery. Distinct
+	// corrections at one position can differ in their message or annotations.
+	for _, other := range h.errors.Errors() {
+		if err.Kind == other.Kind && err.Message == other.Message && err.Hint == other.Hint && err.Note == other.Note && slices.Equal(err.Spans, other.Spans) {
+			return
+		}
+	}
+
+	h.add(err, lexical)
 }
 
 func (h *ErrorHandler) add(err *diagnostics.Diagnostic, lexical bool) {
@@ -186,67 +232,132 @@ func (h *ErrorHandler) add(err *diagnostics.Diagnostic, lexical bool) {
 		return
 	}
 
-	// If the number of errors exceeds the threshold, we stop adding new errors
-	if h.errors.Size() > h.threshold {
-		return
+	count := h.errors.Size()
+	if h.limitNotice != nil {
+		count--
+	}
+
+	evict := -1
+	if count >= h.threshold {
+		// Among equally ranked candidates, discard the last one encountered.
+		var latest *diagnostics.Diagnostic
+		var latestLexical bool
+		for i, item := range h.errors.Errors() {
+			if i == count {
+				break
+			}
+
+			itemLexical := slices.Contains(h.lexical, item)
+			if latest == nil || !earlierDiagnostic(item, itemLexical, latest, latestLexical) {
+				evict, latest, latestLexical = i, item, itemLexical
+			}
+		}
+
+		h.reportLimit(true)
+		if !earlierDiagnostic(err, lexical, latest, latestLexical) {
+			return
+		}
+
+		if latestLexical {
+			i := slices.Index(h.lexical, latest)
+			h.lexical = slices.Delete(h.lexical, i, i+1)
+		}
 	}
 
 	if err.Source.Empty() || err.Source.ID() != h.src.ID() {
 		err.Source = h.src
 	}
 
-	if len(err.Spans) != 0 && !h.src.Empty() {
-		if h.linesWithErrors == nil {
-			h.linesWithErrors = make(map[int]bool)
-		}
-
-		for _, span := range err.Spans {
-			pos := h.src.PositionAt(h.lineOffsets.Span(h.src.Content(), span.Span))
-			h.linesWithErrors[pos.Line] = true
-		}
-	}
-
-	h.insert(err)
+	h.insert(err, lexical, evict)
 	if lexical {
 		h.lexical = append(h.lexical, err)
 	}
+}
 
-	if h.errors.Size() == h.threshold {
-		h.errors.Add(&diagnostics.Diagnostic{
-			Message: "Too many errors",
-			Kind:    SemanticError,
-			Hint:    "Too many errors encountered during compilation.",
-		})
+func earlierDiagnostic(a *diagnostics.Diagnostic, aLexical bool, b *diagnostics.Diagnostic, bLexical bool) bool {
+	aStart, aLocated := mainSpanStart(a)
+	bStart, bLocated := mainSpanStart(b)
+	switch {
+	case aLocated != bLocated:
+		return aLocated
+	case aStart != bStart:
+		return aStart < bStart
+	default:
+		return aLexical && !bLexical
 	}
 }
 
-func (h *ErrorHandler) insert(err *diagnostics.Diagnostic) {
-	at := h.errors.Size()
-	if start, ok := mainSpanStart(err); ok && len(h.lexical) > 0 {
-		for i, item := range h.errors.Errors() {
-			if !slices.Contains(h.lexical, item) {
-				continue
-			}
-
-			if lexicalStart, _ := mainSpanStart(item); start < lexicalStart {
-				at = i
-
-				break
-			}
-		}
+func (h *ErrorHandler) reportLimit(overflow bool) {
+	if h.limitNotice == nil {
+		h.limitNotice = NewError(h.src, SemanticError, processingLimitReached)
+		h.limitNotice.Hint = "Some parser reports were not classified."
+		h.errors.Add(h.limitNotice)
 	}
 
-	if at == h.errors.Size() {
+	if h.sawLexical || h.parserReports > 0 {
+		h.limitNotice.Kind = SyntaxError
+	}
+
+	if overflow {
+		h.limitNotice.Message = tooManyErrors
+		h.limitNotice.Hint = "Additional diagnostics were omitted."
+	}
+}
+
+func (h *ErrorHandler) insert(err *diagnostics.Diagnostic, lexical bool, evict int) {
+	if evict < 0 && h.limitNotice == nil && len(h.lexical) == 0 && (!lexical || h.errors.Size() == 0) {
 		h.errors.Add(err)
 
 		return
 	}
 
 	items := make([]*diagnostics.Diagnostic, 0, h.errors.Size()+1)
-	for _, item := range h.errors.Errors() {
-		items = append(items, item)
+	for i, item := range h.errors.Errors() {
+		if i != evict && item != h.limitNotice {
+			items = append(items, item)
+		}
+	}
+
+	// A lexical boundary separates repairs that start before it from those at
+	// or after it. Keep encounter order within each side, even when that
+	// boundary arrives after the parser candidates.
+	first, last := 0, len(items)
+	for i, item := range items {
+		if !slices.Contains(h.lexical, item) {
+			continue
+		}
+
+		if earlierDiagnostic(err, lexical, item, true) {
+			last = i
+
+			break
+		}
+
+		first = i + 1
+	}
+
+	items = slices.Insert(items, last, err)
+	if lexical && first < last {
+		slices.SortStableFunc(items[first:last+1], func(a, b *diagnostics.Diagnostic) int {
+			return lexicalOrder(a, err) - lexicalOrder(b, err)
+		})
+	}
+
+	if h.limitNotice != nil {
+		items = append(items, h.limitNotice)
 	}
 
 	// Keep the collection identity: callers may already hold it.
-	*h.errors = *diagnostics.NewDiagnosticsOf(slices.Insert(items, at, err))
+	*h.errors = *diagnostics.NewDiagnosticsOf(items)
+}
+
+func lexicalOrder(item, lexical *diagnostics.Diagnostic) int {
+	switch {
+	case item == lexical:
+		return 1
+	case earlierDiagnostic(item, false, lexical, true):
+		return 0
+	default:
+		return 2
+	}
 }

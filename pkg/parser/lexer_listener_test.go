@@ -2,6 +2,7 @@ package parser
 
 import (
 	"bytes"
+	"fmt"
 	"os"
 	"os/exec"
 	"slices"
@@ -11,6 +12,7 @@ import (
 
 	antlr "github.com/antlr4-go/antlr/v4"
 
+	"github.com/MontFerret/ferret/v2/pkg/diagnostics"
 	parserd "github.com/MontFerret/ferret/v2/pkg/parser/diagnostics"
 	"github.com/MontFerret/ferret/v2/pkg/parser/fql"
 	"github.com/MontFerret/ferret/v2/pkg/source"
@@ -226,41 +228,118 @@ func TestTemplateEscapeWithFollowingRuneAlwaysTokenizes(t *testing.T) {
 func TestLexicalLookaheadAndErrorLimit(t *testing.T) {
 	const escape = "Incomplete escape sequence in template literal"
 	const comma = "Expected ',' between array items"
-	src := source.NewAnonymous("LET a = [1 2] RETURN `x\\")
+	const plus = "Expected right-hand expression after '+'"
+	const summary = "Too many errors"
 	for _, fill := range []bool{false, true} {
 		for _, tc := range []struct {
+			query string
 			want  []string
+			spans []source.Span
 			limit int
 		}{
-			{limit: 1, want: []string{escape, "Too many errors"}},
-			{limit: 2, want: []string{comma, escape, "Too many errors"}},
-			{limit: 3, want: []string{comma, escape}},
+			{"LET a = [1 2]\nRETURN `x\\", []string{comma, summary}, []source.Span{{Start: 10, End: 10}}, 1},
+			{"LET a = [1 2]\nRETURN `x\\", []string{comma, escape}, []source.Span{{Start: 10, End: 10}, {Start: 23, End: 24}}, 2},
+			{"LET a = [1 2]\nRETURN `x\\", []string{comma, escape}, []source.Span{{Start: 10, End: 10}, {Start: 23, End: 24}}, 3},
+			{"LET a = [1 2, 3 4]\nRETURN `x\\", []string{comma, comma, summary}, []source.Span{{Start: 10, End: 10}, {Start: 15, End: 15}}, 2},
+			{"LET a = {a: 1 +, b: 2 +}\nRETURN `x\\", []string{plus, plus, escape}, []source.Span{{Start: 15, End: 15}, {Start: 23, End: 23}, {Start: 34, End: 35}}, 3},
+			{"RETURN WAITFOR EVENT 'ready' IN `x\\", []string{escape}, []source.Span{{Start: 34, End: 35}}, 1},
 		} {
-			handler := parserd.NewErrorHandler(src, tc.limit)
-			history := parserd.NewTokenHistory(64)
-			listener := parserd.NewErrorListener(src, handler, history)
-			var tokens *antlr.CommonTokenStream
-			p := New(src.Content(), func(stream antlr.TokenStream) antlr.TokenStream {
-				tokens = stream.(*antlr.CommonTokenStream)
-
-				return parserd.NewTrackingTokenStream(stream, history)
-			})
-			p.RemoveErrorListeners()
-			p.AddErrorListener(listener)
-			if fill {
-				tokens.Fill()
+			src := source.New("lookahead.fql", tc.query)
+			issues := parseBudgetedDiagnostics(t, src, tc.limit, fill)
+			if issues.Size() != len(tc.want) {
+				t.Fatalf("%q with fill %v and limit %d: got %d diagnostics, want %d", tc.query, fill, tc.limit, issues.Size(), len(tc.want))
 			}
-			p.Program()
 
-			var messages []string
-			for _, d := range handler.Errors().Errors() {
-				messages = append(messages, d.Message)
-			}
-			if !slices.Equal(messages, tc.want) {
-				t.Errorf("fill %v, limit %d: %v, want %v", fill, tc.limit, messages, tc.want)
+			for i, want := range tc.want {
+				issue := issues.Get(i)
+				if issue.Message != want || issue.Kind != parserd.SyntaxError || issue.Source.ID() != src.ID() {
+					t.Fatalf("%q with fill %v and limit %d: diagnostic %d = %+v, want %q", tc.query, fill, tc.limit, i, *issue, want)
+				}
+				if i < len(tc.spans) {
+					if len(issue.Spans) != 1 || !issue.Spans[0].Main || issue.Spans[0].Span != tc.spans[i] {
+						t.Fatalf("%q, diagnostic %d: spans %v, want %v", tc.query, i, issue.Spans, tc.spans[i])
+					}
+				} else if len(issue.Spans) != 0 || issue.Hint != "Additional diagnostics were omitted." {
+					t.Fatalf("%q: overflow notice = %+v", tc.query, *issue)
+				}
 			}
 		}
 	}
+}
+
+func TestParserDiagnosticBudgets(t *testing.T) {
+	for _, limit := range []int{0, 1, 2, 3, 10} {
+		budget := limit
+		if limit == 0 {
+			budget = 10
+		}
+
+		counts := []int{0, budget, budget + 1, budget + 40}
+		if budget > 1 {
+			counts = append(counts, budget-1)
+		}
+		for _, count := range counts {
+			for _, fill := range []bool{false, true} {
+				t.Run(fmt.Sprintf("limit_%d/errors_%d/fill_%v", limit, count, fill), func(t *testing.T) {
+					var query strings.Builder
+					var starts []int
+					for i := range count {
+						fmt.Fprintf(&query, "LET x%d =", i)
+						starts = append(starts, query.Len())
+						query.WriteByte('\n')
+					}
+					query.WriteString("RETURN 1")
+					src := source.New("limits.fql", query.String())
+					ds := parseBudgetedDiagnostics(t, src, limit, fill)
+					wantCount := min(count, budget)
+					if count > budget {
+						wantCount++
+					}
+					if ds.Size() != wantCount {
+						t.Fatalf("published %d diagnostics, want %d", ds.Size(), wantCount)
+					}
+					for i := range min(count, budget) {
+						issue := ds.Get(i)
+						want := fmt.Sprintf("Expected expression after '=' for variable 'x%d'", i)
+						span := diagnostics.NewMainErrorSpan(source.Span{Start: starts[i], End: starts[i]}, "missing value")
+						if issue.Message != want || issue.Kind != parserd.SyntaxError || issue.Source.ID() != src.ID() || !slices.Equal(issue.Spans, []diagnostics.ErrorSpan{span}) {
+							t.Fatalf("diagnostic %d = %+v", i, *issue)
+						}
+					}
+					if count > budget {
+						last := ds.Last()
+						if last.Message != "Too many errors" || last.Kind != parserd.SyntaxError || last.Source.ID() != src.ID() || len(last.Spans) != 0 {
+							t.Fatalf("overflow notice = %+v", *last)
+						}
+					}
+				})
+			}
+		}
+	}
+}
+
+func parseBudgetedDiagnostics(t *testing.T, src source.Source, limit int, fill bool) *diagnostics.DiagnosticSet {
+	t.Helper()
+	handler := parserd.NewErrorHandler(src, limit)
+	collection := handler.Errors()
+	history := parserd.NewTokenHistory(64)
+	var tokens *antlr.CommonTokenStream
+	p := New(src.Content(), func(stream antlr.TokenStream) antlr.TokenStream {
+		tokens = stream.(*antlr.CommonTokenStream)
+
+		return parserd.NewTrackingTokenStream(stream, history)
+	})
+	p.RemoveErrorListeners()
+	p.AddErrorListener(parserd.NewErrorListener(src, handler, history))
+	if fill {
+		tokens.Fill()
+	}
+	p.Program()
+	if handler.Errors() != collection || handler.HasErrors() != (collection.Size() > 0) {
+		t.Fatal("collection identity or error state changed")
+	}
+
+	return collection
 }
 
 // The terminal-only failure makes prefix inspection and constant-size ANTLR

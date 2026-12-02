@@ -211,3 +211,43 @@ func TestCompilationProjectsLexicalDiagnostics(t *testing.T) {
 		t.Fatalf("lexical annotation=%+v", annotation)
 	}
 }
+
+func TestCompilationProjectsDiagnosticOverflow(t *testing.T) {
+	runtime := newTestRuntime(t)
+	var query strings.Builder
+	query.WriteString("// é\n")
+	for i := range 10 {
+		fmt.Fprintf(&query, "LET x%d =\n", i)
+	}
+	query.WriteString("RETURN `é\\")
+	src := api.NewSource("buffer://diagnostic-limit", query.String())
+	plan, err := runtime.Compile(t.Context(), src)
+	if plan != nil {
+		_ = plan.Close()
+		t.Fatal("compilation published a plan")
+	}
+
+	var portable apidiagnostics.Diagnostics
+	var native *diagnostics.DiagnosticSet
+	if !errors.As(err, &portable) || !errors.As(err, &native) || len(portable) != 11 || native.Size() != len(portable) {
+		t.Fatalf("native=%v portable=%v error=%v", native, portable, err)
+	}
+
+	start := strings.IndexByte(src.Content, '=') + 1
+	first := portable[0]
+	if first.Message != "Expected expression after '=' for variable 'x0'" || len(first.Annotations) != 1 || first.Annotations[0].Range != (api.Range{
+		Location: api.Location{SourceName: src.Name, Position: api.Position{Line: 2, Column: 9}},
+		Span:     api.Span{Start: start, End: start},
+	}) {
+		t.Fatalf("first portable diagnostic = %+v", first)
+	}
+
+	notice := portable[10]
+	if notice.Kind != "SyntaxError" || notice.Message != "Too many errors" || notice.Hint != "Additional diagnostics were omitted." || notice.Source != src || len(notice.Annotations) != 0 {
+		t.Fatalf("portable notice = %+v", notice)
+	}
+	last := native.Last()
+	if last.Kind.String() != string(notice.Kind) || last.Message != notice.Message || last.Hint != notice.Hint || last.Source.Name() != src.Name || last.Source.Content() != src.Content || len(last.Spans) != 0 {
+		t.Fatalf("native notice = %+v", *last)
+	}
+}
