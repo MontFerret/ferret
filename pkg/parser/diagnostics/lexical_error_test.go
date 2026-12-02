@@ -106,14 +106,14 @@ func TestErrorHandlerOrdersSyntaxErrorsAroundLexicalFailures(t *testing.T) {
 	handler := NewErrorHandler(src, 10)
 	collection := handler.Errors()
 
-	handler.Add(syntaxAt(2, 3))
+	handler.addRecognition(syntaxAt(2, 3), false)
 	handler.addLexical(lexicalAt(20))
 	handler.addLexical(lexicalAt(40))
-	handler.Add(syntaxAt(30, 30))
-	handler.Add(syntaxAt(5, 6))
-	handler.Add(syntaxAt(40, 41))
-	handler.Add(syntaxAt(50, 50))
-	handler.Add(&diagnostics.Diagnostic{Message: "no location"})
+	handler.addRecognition(syntaxAt(30, 30), false)
+	handler.addRecognition(syntaxAt(5, 6), false)
+	handler.addRecognition(syntaxAt(40, 41), false)
+	handler.addRecognition(syntaxAt(50, 50), false)
+	handler.addRecognition(&diagnostics.Diagnostic{Message: "no location"}, false)
 
 	if got, want := mainStarts(handler), []int{2, 5, 20, 30, 40, 40, 50, -1}; !slices.Equal(got, want) {
 		t.Fatalf("order %v, want %v", got, want)
@@ -130,17 +130,68 @@ func TestErrorHandlerLimitIncludesLexicalFailures(t *testing.T) {
 	handler := NewErrorHandler(src, 3)
 
 	handler.addLexical(lexicalAt(50))
-	handler.Add(syntaxAt(1, 2))
-	handler.Add(syntaxAt(2, 3))
-	handler.Add(syntaxAt(3, 4))
+	handler.addRecognition(syntaxAt(1, 2), false)
+	handler.addRecognition(syntaxAt(2, 3), false)
+	handler.addRecognition(syntaxAt(3, 4), false)
 
-	if got, want := mainStarts(handler), []int{1, 2, 50, -1}; !slices.Equal(got, want) {
+	if got, want := mainStarts(handler), []int{1, 2, 3, -1}; !slices.Equal(got, want) {
 		t.Fatalf("order %v, want %v", got, want)
 	}
 
-	if last := handler.Errors().Last(); last.Message != "Too many errors" {
-		t.Fatalf("last diagnostic %q", last.Message)
+	assertLimitNotice(t, handler.Errors().Last(), src, SyntaxError, tooManyErrors, "Additional diagnostics were omitted.")
+}
+
+func TestErrorHandlerPublicationIsIndependentOfLexicalArrival(t *testing.T) {
+	src := source.New("lexical.fql", strings.Repeat("x", 64))
+	for _, limit := range []int{2, 4, 5, 10} {
+		for _, eager := range []bool{false, true} {
+			h := NewErrorHandler(src, limit)
+			if eager {
+				h.addLexical(lexicalAt(20))
+			}
+
+			for _, start := range []int{30, 15, 20, 5, 25} {
+				h.addRecognition(syntaxAt(start, start), false)
+			}
+			if !eager {
+				h.addLexical(lexicalAt(20))
+			}
+
+			want := map[int][]int{
+				2:  {15, 5, -1},
+				4:  {15, 5, 20, 20, -1},
+				5:  {15, 5, 20, 20, 25, -1},
+				10: {15, 5, 20, 30, 20, 25},
+			}[limit]
+			if got := mainStarts(h); !slices.Equal(got, want) {
+				t.Fatalf("limit %d, eager %v: order %v, want %v", limit, eager, got, want)
+			}
+			if limit > 2 && h.Errors().Get(2).Message != "lexical" {
+				t.Fatalf("limit %d, eager %v: lexical boundary follows a tied parser repair", limit, eager)
+			}
+			if limit < 10 {
+				assertLimitNotice(t, h.Errors().Last(), src, SyntaxError, tooManyErrors, "Additional diagnostics were omitted.")
+			}
+		}
 	}
+}
+
+func TestTemplateReconciliationAtCapacity(t *testing.T) {
+	src := source.New("lexical.fql", "1234567890\\")
+	h := NewErrorHandler(src, 1)
+	listener := ErrorListener{handler: h, escapeEnd: 11}
+	h.addLexical(lexicalAt(10))
+	listener.addSyntaxError(syntaxAt(10, 10), templateClosingRepair)
+	listener.addSyntaxError(syntaxAt(11, 11), genericEOFRepair)
+	if h.Errors().Size() != 1 {
+		t.Fatalf("derivative repairs overflowed the limit: %v", h.Errors())
+	}
+
+	listener.addSyntaxError(syntaxAt(10, 10), noSyntaxRepair)
+	if h.Errors().Size() != 2 || h.Errors().First().Message != "lexical" {
+		t.Fatalf("same-position independent repair: %v", h.Errors())
+	}
+	assertLimitNotice(t, h.Errors().Last(), src, SyntaxError, tooManyErrors, "Additional diagnostics were omitted.")
 }
 
 func TestLexerReportReadsOnlyTerminalEscape(t *testing.T) {

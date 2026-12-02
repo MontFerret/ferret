@@ -99,7 +99,7 @@ func (d *ErrorListener) SyntaxError(recognizer antlr.Recognizer, offendingSymbol
 		return
 	}
 
-	if d.handler.errors.Size() >= d.handler.threshold {
+	if !d.handler.countParserReport() {
 		return
 	}
 
@@ -174,15 +174,7 @@ func (d *ErrorListener) addSyntaxError(err *diagnostics.Diagnostic, repair synta
 		return
 	}
 
-	// The same localized repair can surface during prediction and inline recovery.
-	// Distinct corrections at one position have different labels or messages.
-	for _, other := range d.handler.Errors().Errors() {
-		if err.Kind == other.Kind && err.Message == other.Message && err.Hint == other.Hint && err.Note == other.Note && slices.Equal(err.Spans, other.Spans) {
-			return
-		}
-	}
-
-	d.handler.Add(err)
+	d.handler.addRecognition(err, false)
 }
 
 func (d *ErrorListener) reportSyntaxError(msg string, event recognition, e antlr.RecognitionException) {
@@ -230,10 +222,6 @@ func (d *ErrorListener) reportSyntaxError(msg string, event recognition, e antlr
 				}
 
 				for _, problem := range literal.problems {
-					if d.handler.errors.Size() >= d.handler.threshold {
-						return
-					}
-
 					if keep && problem.token.GetTokenIndex() >= offending.GetTokenIndex() {
 						d.addSyntaxError(err, fallbackRepair)
 						keep = false

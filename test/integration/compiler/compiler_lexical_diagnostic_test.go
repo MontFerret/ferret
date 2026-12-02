@@ -245,6 +245,53 @@ func TestLexicalDiagnosticKeepsPartialAnalysis(t *testing.T) {
 	}
 }
 
+func TestDiagnosticBudgetKeepsPartialAnalysisWhenLexicalDiagnosticIsOmitted(t *testing.T) {
+	c := mustNewCompiler(t)
+	var prefix strings.Builder
+	prefix.WriteString("// é\n")
+	var starts []int
+	for i := range 10 {
+		fmt.Fprintf(&prefix, "LET x%d =", i)
+		starts = append(starts, prefix.Len())
+		prefix.WriteByte('\n')
+	}
+
+	query := prefix.String() + "RETURN `é\\"
+	ds := diagnosticsForEdit(t, c, query)
+	if len(ds) != 11 {
+		t.Fatalf("diagnostics = %v", ds)
+	}
+	for i, issue := range ds[:10] {
+		span := diagnostics.NewMainErrorSpan(source.Span{Start: starts[i], End: starts[i]}, "missing value")
+		if issue.Message != fmt.Sprintf("Expected expression after '=' for variable 'x%d'", i) || !slices.Equal(issue.Spans, []diagnostics.ErrorSpan{span}) {
+			t.Fatalf("diagnostic %d = %+v", i, *issue)
+		}
+	}
+	notice := ds[10]
+	if notice.Kind != parserd.SyntaxError || notice.Message != "Too many errors" || len(notice.Spans) != 0 || notice.Source.Content() != query {
+		t.Fatalf("overflow notice = %+v", *notice)
+	}
+
+	analysis, err := c.Analyze(source.New("edit.fql", query))
+	if err == nil || analysis == nil || !slices.EqualFunc(ds, analysis.Diagnostics(), sameEditDiagnostic) {
+		t.Fatalf("partial analysis = %v, error = %v", analysis, err)
+	}
+	tokens := analysis.SyntaxTokens()
+	repairedEscape, err := c.Analyze(source.New("edit.fql", prefix.String()+"RETURN `é`"))
+	if err == nil || repairedEscape == nil || len(repairedEscape.Diagnostics()) != 10 {
+		t.Fatalf("source at the exact budget = %v, error = %v", repairedEscape, err)
+	}
+	if !slices.EqualFunc(ds[:10], repairedEscape.Diagnostics(), func(a, b *diagnostics.Diagnostic) bool {
+		return a.Kind == b.Kind && a.Message == b.Message && a.Hint == b.Hint && slices.Equal(a.Spans, b.Spans)
+	}) {
+		t.Fatalf("repair changed independent diagnostics: %v", repairedEscape.Diagnostics())
+	}
+	closedTokens := repairedEscape.SyntaxTokens()
+	if len(closedTokens) == 0 || !slices.Equal(tokens, closedTokens[:len(closedTokens)-1]) {
+		t.Fatalf("partial analysis lost tokens after saturation: %v", tokens)
+	}
+}
+
 // Concurrent operations share no diagnostic state.
 func TestLexicalDiagnosticsAreIsolatedAcrossOperations(t *testing.T) {
 	c := mustNewCompiler(t)

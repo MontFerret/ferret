@@ -1745,3 +1745,258 @@ go test ./test/integration/compiler -run '^$' -fuzz '^FuzzParserDiagnosticEdits$
 go test ./pkg/parser -run '^$' -fuzz '^FuzzLexerRecognitionBoundary$' -fuzztime=30s -parallel=2
 git diff --check
 ```
+
+## Task 4.3 — Diagnostic aggregation and error limits
+
+### Baseline and ownership
+
+The baseline was `573b29493ec8a448234fac0d630cdb57a13e673d`, including
+#1093 (shared Compile and Analyze validation, tracked by #1083) and #1094
+(recognition and lexical evidence, tracked by #1084). The qualification is
+tracked by [#1085](https://github.com/MontFerret/ferret/issues/1085).
+
+For the following input, the first parser prediction fails on `2` on line 1.
+On a lazy stream, classification fills the token buffer and the authoritative
+lexer reports the terminal escape reentrantly before the array matcher can
+publish the missing comma. On a prefilled stream, the lexer reports before the
+parser callback starts.
+
+```fql
+LET a = [1 2]
+RETURN `x\
+```
+
+At limit one, lazy classification found the comma. The literal emission gate
+returned before `ErrorHandler.Add` could consider it because the escape used the
+last slot. With prefill the listener's threshold check skipped classification
+entirely. `ErrorHandler.Add` also rejected additions once the summary was
+present. Its insertion rule could only reorder candidates that had survived
+both gates. The literal gate could also stop a single callback midway through
+its independent repairs.
+
+The baseline appended a source-less `SemanticError` when the collection first
+reached its cap. Ten independent missing assignment values produced the same
+notice as eleven. Both native and portable consumers received the semantic kind
+and lacked a source association for the notice, even for a syntax-only failure.
+
+### Admission and publication
+
+This section records the initial qualification. The follow-up review below
+supersedes its callback allowance and clarifies lowering and internal failures.
+
+ANTLR drives recognition and recovery. The listener and existing matchers
+classify each callback and suppress derivative repairs using parser context and
+authoritative lexical evidence. Exact duplicate recognition diagnostics are
+filtered before the handler spends a slot. The handler owns selection, ordering
+around lexical failures, and notices. A full collection can admit an earlier
+primary span by evicting the latest-ranked retained candidate. A lexical report
+wins a tie with a parser report at the same offset, and encounter order breaks
+the remaining ties. Within the regions separated by retained lexical reports,
+the published sequence preserves encounter order.
+
+The handler keeps up to *N* actionable diagnostics and one notice in the existing
+collection. Failed lexical recognition remains recorded independently of the
+retained items. The parser classifies at most *N* + 8 callbacks. This allowance
+does not depend on how many lexical reports have arrived or on when individual
+callbacks yield several repairs. The additional calls let recovery and
+deduplication distinguish exact capacity from actual truncation and allow a
+later callback to propose an earlier repair. A further callback that exceeds
+the allowance can produce a locationless processing-limit notice. Confirmed
+overflow takes precedence and produces `Too many errors`. Both parser notices
+carry `SyntaxError`, the operation's source identity, and zero annotations.
+A lowering overflow retains `SemanticError` with the same source and annotation
+contract. Compile, Analyze, Formatter, and the Universal API keep their existing
+diagnostic representations.
+
+| Input and limit | Baseline sequence | Qualified sequence |
+| --- | --- | --- |
+| Missing comma and escape, 1 | Escape `[23,24)`, semantic summary | Comma `[10,10)`, syntax overflow notice |
+| Missing comma and escape, 2 | Comma, escape, semantic summary | Comma, escape |
+| Missing comma and escape, 3 | Comma, escape | Comma, escape |
+| `LET a = [1 2, 3 4]` followed by the same template, 2 | First comma, escape, semantic summary | Both commas `[10,10)` and `[15,15)`, syntax overflow notice |
+| Exactly ten missing assignment values, 10 | Ten assignments, semantic summary | Ten assignments |
+| Eleven missing assignment values, 10 | Ten assignments, semantic summary | Ten assignments, syntax overflow notice |
+
+### Recovery controls and corpus
+
+- `LET x = LET y = RETURN 1 +` retains three diagnoses. Supplying the value
+  for `x`, the value for `y`, or the operand independently removes its own
+  diagnostic. A broken function parameter list preceding an incomplete
+  assignment and return operand also retains all three on the baseline and
+  candidate. `LET a = ]` followed by a valid `RETURN FOR` raises two raw
+  callbacks and retains only the broken declaration. The second callback is
+  derivative. Repairing the declaration makes the program valid.
+- `RETURN {a: [1 +, 2 +], b: 3 +}` retains three operand repairs. Repairing the
+  first nested entry leaves the other two. For a WAITFOR operand ending in a
+  template escape, lazy prediction reaches the escape before its parser
+  callback. Reconciliation still publishes only the escape, including at
+  limit one. A specific independent repair at that insertion point remains
+  eligible.
+- `LET a = [1 2]` followed by `LET b =` and `RETURN 1 +` still reports the comma
+  alone. The raw trace contains one callback. Repairing the separator exposes
+  both later errors. Likewise, an unfinished index after this array may require
+  a second edit before the parser reaches it. These are recovery discovery
+  limits. The first repair remains actionable for beta, and recovering the later
+  statements in the same pass would need broader parser changes.
+
+Compile and Analyze were each called twice per source in a differential run of
+2,161 shared inputs. This covered the 115 named cases, all 727 generated edits,
+the Playground fixtures, the classification, recovery, bound and excerpt
+regressions, the Task 2.1 metamorphic regression, the lexical regressions, the
+#1083 and #1084 cases, and new saturation cases. Both versions accepted the same
+260 sources and rejected the remaining 1,901. The complete sequences matched
+for 2,139 sources. All 22 differences concerned the limit notice:
+
+- Five exact-capacity inputs lost the premature notice. These were two literals,
+  a ten-declaration source, and two nine-declaration sources ending in an
+  incomplete return operand or template escape.
+- Seventeen actual-overflow inputs retained the same actionable diagnostics and
+  gained the syntax kind, source identity, and accurate hint on the notice.
+
+A separate low-level probe parsed all 2,161 sources with both lazy and prefilled
+streams at limits 1, 2, 3, and 10. The complete sequences matched for all 8,644
+pairs. The focused tests cover collection identity, independent repairs, the
+recognition cutoff, Unicode source ranges, and the portable notice with no
+annotations. Compile and Analyze both fail when a terminal lexical error is
+omitted at the limit, and Analyze keeps the syntax tokens in its partial
+snapshot. Debugger and formatter regressions exercise the shared listener.
+
+### Bounded work and performance
+
+The default ten-slot budget retained at most ten actionable diagnostics in the
+probe. The optional notice accounts for the eleventh published item. The
+classification ceiling counts parser reports, including duplicates that pass
+through classification. It leaves ANTLR's recognition, token buffering, and
+recovery intact. Measurements on missing assignment values were:
+
+| Recognition callbacks | Baseline classified | Candidate classified | Candidate classified after ten retained | Candidate published |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 1 | 1 | 0 | 1 |
+| 10 | 10 | 10 | 0 | 10 |
+| 11 | 10 | 11 | 1 | 11 |
+| 64 | 10 | 18 | 8 | 11 |
+| 256 | 10 | 18 | 8 | 11 |
+
+The 12-entry array and object cases each produced one callback and retained
+ten repairs and a notice. The existing literal validation window limits
+recovery for the 128-entry cases. Each retained one repair from its sole
+callback on both revisions. The work cap bounds classification and retention.
+ANTLR prediction and individual existing matchers still incur source-dependent
+costs, including the known full-source inspections tracked by #1088.
+
+The benchmark used Go 1.27.4 on Darwin/ARM64. The same benchmark suite was
+compiled in each revision. Six alternating runs measured time, bytes,
+allocations, and published counts with `GOMAXPROCS=1`:
+
+```sh
+go test -c -o "$binary" ./test/integration/compiler
+GOMAXPROCS=1 "$binary" -test.run '^$' -test.bench '^(BenchmarkParserDiagnosticAggregation|BenchmarkParserDiagnosticRepeated)$' -test.benchmem -test.benchtime=150ms
+benchstat baseline.txt candidate.txt
+```
+
+The valid workload published zero diagnostics and had the same allocation count.
+At 64 and 256 independent errors, allocated bytes increased by 1.13% and 0.28%
+and allocations by 1.96% and 0.51%. The additional eight classifications are
+bounded in both cases. The 12-entry literal benchmarks varied between processes.
+Their paired medians increased by under 0.5% in bytes and by about 7–8% in
+allocation count. Host contention made the paired wall-clock timings
+inconclusive, so the timing follow-up alternated three fixed-iteration samples
+per isolated workload with `GOMAXPROCS=1 /usr/bin/time -p "$binary"`, the
+same benchmark flags, and `-test.benchtime=<iterations>x`. Median paired
+process CPU deltas (user plus system time) were:
+
+| Workload | Iterations per sample | CPU delta | Allocations per operation, baseline → candidate |
+| --- | ---: | ---: | ---: |
+| Valid prefix and return | 300 | −4.1% | 19,783 → 19,783 |
+| 256 independent errors | 250 | +5.7% | 16,341 → 16,424 |
+| 12 malformed array entries | 200 | +1.4% | 10,249 → 10,251 |
+| 12 malformed object entries | 200 | +8.3% | 12,053 → 12,895 |
+| Repeated operator errors | 500 | −4.8% | 4,326 → 4,324 |
+| Large repeated errors | 16 | +3.0% | 254,052 → 254,050 |
+
+The isolated object allocation profiles (`-test.memprofile` at 200 iterations,
+examined with `go tool pprof -top -alloc_space`) attributed over 84% of bytes on
+both revisions to ANTLR prediction configuration storage. The larger isolated
+allocation sample was concentrated there. The collector handled one callback
+on both revisions, and its retained count stayed at ten.
+
+### Final review and validation
+
+The second review used separately constructed saturated sources and traced
+matching, recovery suppression, and publication for lazy and prefilled streams.
+It checked out-of-order replacement and both notice transitions. The review
+also moved line lookup to the retained spans so evictions leave no stale
+line markers and repeated readers do not mutate the handler. All affected
+checks were rerun on the resulting implementation.
+
+```sh
+make test
+make compile-32bit
+make fmt
+make lint
+go test ./test/integration/compiler -run '^$' -fuzz '^FuzzParserDiagnosticEdits$' -fuzztime=60s -parallel=2
+go test ./pkg/parser -run '^$' -fuzz '^FuzzLexerRecognitionBoundary$' -fuzztime=30s -parallel=2
+git diff --check
+```
+
+All commands passed. Formatting and lint used Go 1.26 and the pinned tools on
+a copy of the tracked candidate, which excluded a generated website snapshot
+in the local checkout. The formatter produced an identical Go tree. The full
+test suite ran with local listener access and included race and security
+coverage. The compiler and lexer fuzz runs completed 29,576 and 22,752
+executions, respectively. The Linux/386 check was a cross-build locally.
+
+### Follow-up review
+
+Ten functions with bodies shaped like `LET y = ] RETURN FOR x IN [1] RETURN x`
+produce 20 callbacks for ten independent assignment errors. The initial
+18-callback allowance stopped after nine repairs because each error was
+followed by a derivative callback. The allowance is now `N + max(N, 8)`.
+Compile and Analyze report all ten bracket locations without a notice. Repairing
+the first assignment leaves nine repairs, including the last one. Eleven broken
+assignments in the same pattern report ten repairs and the processing cutoff.
+Nine broken assignments plus a terminal escape report ten actionable diagnostics
+without a notice in both lazy and prefilled parser runs.
+
+Only lexer and parser admission ranks candidates by source. Lowering retains
+diagnostics in encounter order. When an early undefined variable is followed by
+ten duplicate-function errors discovered in the catalog pass, both compiler
+operations retain the duplicate-function diagnostics and a semantic overflow
+notice. Repairing the undefined variable leaves the same ten reports with no
+notice.
+
+The handler keeps recovered internal failures outside the ordinary budget,
+preserving their cause. The compiler and formatter use the same handler entry
+point. An existing collection reference stays valid. If a caller appends
+directly after a notice, the handler restores the notice to the end on its next
+admission or cutoff operation. The notice and internal failures are ineligible
+for source-ranked eviction.
+
+The follow-up benchmark compared the initial PR head (`ad25cec9`) and the
+fixed code using Go 1.27.4 on Darwin/ARM64. Each revision used its own test
+binary, with six alternating samples and the same flags:
+
+```sh
+go test -c -o "$binary" ./test/integration/compiler
+GOMAXPROCS=1 "$binary" -test.run '^$' -test.bench '^BenchmarkParserDiagnosticAggregation$' -test.benchmem -test.benchtime=100ms
+benchstat baseline.txt candidate.txt
+```
+
+Published counts matched for every workload. The valid workload had the same
+allocation count and no detected timing change. At 64 and 256 independent
+errors, the two additional classifications increased allocated bytes by 0.32%
+and 0.08% and allocations by 0.51% and 0.13%, respectively. Timing for both
+workloads was within the variation between samples.
+
+The first terminal-escape comparison measured a 3.08% timing increase. Eight
+alternating samples of that case measured 1.037 ms before and 1.041 ms after
+(`p=0.505`). Allocation counts matched. The follow-up used
+`-test.bench '^BenchmarkParserDiagnosticAggregation$/^terminal-escape$'` and
+`-test.benchtime=250ms`.
+
+The second review checked the complete diff, including the compiler and
+formatter recovery callers. The focused regressions, `make test`,
+`make compile-32bit`, `make fmt`, `make lint`, and `git diff --check` passed.
+The compiler and lexer fuzz runs completed 38,076 and 26,207 executions in
+60 and 30 seconds, respectively. The 2,161-source corpus again matched in
+all 8,644 lazy and prefilled comparisons at limits 1, 2, 3, and 10.
