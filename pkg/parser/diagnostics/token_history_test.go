@@ -11,8 +11,8 @@ func TestTokenHistoryIterate(t *testing.T) {
 	tests := []struct {
 		name     string
 		input    string
-		capacity int
 		want     []string
+		capacity int
 	}{
 		{name: "empty", capacity: 3},
 		{name: "zero capacity", input: "one", capacity: 0},
