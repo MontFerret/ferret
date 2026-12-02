@@ -4,6 +4,7 @@ import (
 	_ "embed"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"maps"
 	"slices"
 	"strings"
@@ -370,6 +371,58 @@ func TestParserLiteralDiagnosticLimit(t *testing.T) {
 		if d.Message != "Expected right-hand expression after '+'" || d.Spans[0].Span != (source.Span{Start: end, End: end}) {
 			t.Fatalf("diagnostic %d: %+v", i, d)
 		}
+	}
+}
+
+func TestDiagnosticBudgetAllowsRecoveryCallbacks(t *testing.T) {
+	c := mustNewCompiler(t)
+	for _, tc := range []struct {
+		name        string
+		functions   int
+		repairFirst bool
+		wantCutoff  bool
+	}{
+		{"exact limit", 10, false, false},
+		{"first repaired", 10, true, false},
+		{"processing cutoff", 11, false, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var query strings.Builder
+			var starts []int
+			for i := range tc.functions {
+				fmt.Fprintf(&query, "FUNC f%d() { LET y = ", i)
+				if i == 0 && tc.repairFirst {
+					query.WriteString("[]")
+				} else {
+					starts = append(starts, query.Len())
+					query.WriteByte(']')
+				}
+				query.WriteString(" RETURN FOR x IN [1] RETURN x }\n")
+			}
+			query.WriteString("RETURN 1")
+			q := query.String()
+			issues := diagnosticsForEdit(t, c, q)
+			wantCount := min(10, len(starts))
+			if tc.wantCutoff {
+				wantCount++
+			}
+			if len(issues) != wantCount {
+				t.Fatalf("diagnostics = %v, want %d", issues, wantCount)
+			}
+			if tc.wantCutoff {
+				notice := issues[len(issues)-1]
+				if notice.Kind != parserd.SyntaxError || notice.Message != "Diagnostic processing limit reached" || notice.Hint != "Some parser reports were not classified." || notice.Source.Content() != q || len(notice.Spans) != 0 {
+					t.Fatalf("cutoff notice = %+v", *notice)
+				}
+				issues = issues[:len(issues)-1]
+			}
+			for i, issue := range issues {
+				want := diagnostics.NewMainErrorSpan(source.Span{Start: starts[i], End: starts[i] + 1}, "unexpected token")
+				if issue.Kind != parserd.SyntaxError || issue.Message != "Unexpected token ']'" || !slices.Equal(issue.Spans, []diagnostics.ErrorSpan{want}) {
+					t.Fatalf("diagnostic %d = %+v", i, *issue)
+				}
+			}
+		})
 	}
 }
 

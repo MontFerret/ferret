@@ -318,6 +318,35 @@ func TestParserDiagnosticBudgets(t *testing.T) {
 	}
 }
 
+func TestDiagnosticBudgetAllowsRecoveryBeforeTerminalEscape(t *testing.T) {
+	var query strings.Builder
+	var starts []int
+	for i := range 9 {
+		fmt.Fprintf(&query, "FUNC f%d() { LET y = ", i)
+		starts = append(starts, query.Len())
+		query.WriteString("] RETURN FOR x IN [1] RETURN x }\n")
+	}
+	query.WriteString("RETURN `end\\")
+	src := source.New("limits.fql", query.String())
+	escape := diagnostics.NewMainErrorSpan(source.Span{Start: query.Len() - 1, End: query.Len()}, "incomplete escape sequence")
+	for _, fill := range []bool{false, true} {
+		ds := parseBudgetedDiagnostics(t, src, 10, fill)
+		if ds.Size() != 10 {
+			t.Fatalf("fill %v: got %d diagnostics, want 10", fill, ds.Size())
+		}
+		for i, start := range starts {
+			issue := ds.Get(i)
+			want := diagnostics.NewMainErrorSpan(source.Span{Start: start, End: start + 1}, "unexpected token")
+			if issue.Message != "Unexpected token ']'" || !slices.Equal(issue.Spans, []diagnostics.ErrorSpan{want}) {
+				t.Fatalf("fill %v, diagnostic %d = %+v", fill, i, *issue)
+			}
+		}
+		if last := ds.Last(); last.Message != "Incomplete escape sequence in template literal" || last.Kind != parserd.SyntaxError || last.Source.ID() != src.ID() || !slices.Equal(last.Spans, []diagnostics.ErrorSpan{escape}) {
+			t.Fatalf("fill %v, terminal escape = %+v", fill, *last)
+		}
+	}
+}
+
 func parseBudgetedDiagnostics(t *testing.T, src source.Source, limit int, fill bool) *diagnostics.DiagnosticSet {
 	t.Helper()
 	handler := parserd.NewErrorHandler(src, limit)

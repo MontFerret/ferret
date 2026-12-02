@@ -23,9 +23,9 @@ type ErrorHandler struct {
 }
 
 const (
-	additionalParserReports = 8
-	tooManyErrors           = "Too many errors"
-	processingLimitReached  = "Diagnostic processing limit reached"
+	minimumAdditionalParserReports = 8
+	tooManyErrors                  = "Too many errors"
+	processingLimitReached         = "Diagnostic processing limit reached"
 )
 
 func NewErrorHandler(src source.Source, threshold int) *ErrorHandler {
@@ -60,10 +60,10 @@ func (h *ErrorHandler) Unwrap() error {
 	return h.errors
 }
 
-// Add admits an independent diagnostic. When the collection is full, earlier
-// primary spans take precedence. Admission and publication order are separate.
+// Add retains ordinary diagnostics in encounter order up to the limit.
+// Internal failures survive independently of that budget.
 func (h *ErrorHandler) Add(err *diagnostics.Diagnostic) {
-	h.add(err, false)
+	h.add(err, SemanticError, false)
 }
 
 func (h *ErrorHandler) Create(kind diagnostics.Kind, ctx antlr.ParserRuleContext, msg string) *diagnostics.Diagnostic {
@@ -199,8 +199,9 @@ func (h *ErrorHandler) InvalidToken(token antlr.Token) {
 // countParserReport bounds classification without depending on when the lexer
 // runs. Reaching the allowance is reported only when a callback is skipped.
 func (h *ErrorHandler) countParserReport() bool {
-	if h.parserReports-h.threshold >= additionalParserReports {
-		h.reportLimit(false)
+	h.restoreLimitNotice()
+	if h.parserReports-h.threshold >= max(h.threshold, minimumAdditionalParserReports) {
+		h.reportLimit(SyntaxError, false)
 
 		return false
 	}
@@ -219,48 +220,53 @@ func (h *ErrorHandler) addRecognition(err *diagnostics.Diagnostic, lexical bool)
 	// A localized correction can surface repeatedly during recovery. Distinct
 	// corrections at one position can differ in their message or annotations.
 	for _, other := range h.errors.Errors() {
-		if err.Kind == other.Kind && err.Message == other.Message && err.Hint == other.Hint && err.Note == other.Note && slices.Equal(err.Spans, other.Spans) {
+		if other != nil && err.Kind == other.Kind && err.Message == other.Message && err.Hint == other.Hint && err.Note == other.Note && slices.Equal(err.Spans, other.Spans) {
+			h.restoreLimitNotice()
 			return
 		}
 	}
 
-	h.add(err, lexical)
+	h.add(err, SyntaxError, lexical)
 }
 
-func (h *ErrorHandler) add(err *diagnostics.Diagnostic, lexical bool) {
+func (h *ErrorHandler) add(err *diagnostics.Diagnostic, noticeKind diagnostics.Kind, lexical bool) {
+	h.restoreLimitNotice()
 	if err == nil {
 		return
 	}
 
-	count := h.errors.Size()
-	if h.limitNotice != nil {
-		count--
-	}
-
 	evict := -1
-	if count >= h.threshold {
-		// Among equally ranked candidates, discard the last one encountered.
+	if err.Kind != diagnostics.UnexpectedError && h.errors.Size() >= h.threshold {
+		var count int
 		var latest *diagnostics.Diagnostic
+		var latestIndex int
 		var latestLexical bool
 		for i, item := range h.errors.Errors() {
-			if i == count {
-				break
+			if item == h.limitNotice || item == nil || item.Kind == diagnostics.UnexpectedError {
+				continue
 			}
+			count++
 
-			itemLexical := slices.Contains(h.lexical, item)
-			if latest == nil || !earlierDiagnostic(item, itemLexical, latest, latestLexical) {
-				evict, latest, latestLexical = i, item, itemLexical
+			if noticeKind == SyntaxError {
+				// Among equally ranked candidates, discard the last one encountered.
+				itemLexical := slices.Contains(h.lexical, item)
+				if latest == nil || !earlierDiagnostic(item, itemLexical, latest, latestLexical) {
+					latestIndex, latest, latestLexical = i, item, itemLexical
+				}
 			}
 		}
 
-		h.reportLimit(true)
-		if !earlierDiagnostic(err, lexical, latest, latestLexical) {
-			return
-		}
+		if count >= h.threshold {
+			h.reportLimit(noticeKind, true)
+			if latest == nil || !earlierDiagnostic(err, lexical, latest, latestLexical) {
+				return
+			}
 
-		if latestLexical {
-			i := slices.Index(h.lexical, latest)
-			h.lexical = slices.Delete(h.lexical, i, i+1)
+			evict = latestIndex
+			if latestLexical {
+				i := slices.Index(h.lexical, latest)
+				h.lexical = slices.Delete(h.lexical, i, i+1)
+			}
 		}
 	}
 
@@ -287,14 +293,14 @@ func earlierDiagnostic(a *diagnostics.Diagnostic, aLexical bool, b *diagnostics.
 	}
 }
 
-func (h *ErrorHandler) reportLimit(overflow bool) {
+func (h *ErrorHandler) reportLimit(kind diagnostics.Kind, overflow bool) {
 	if h.limitNotice == nil {
-		h.limitNotice = NewError(h.src, SemanticError, processingLimitReached)
+		h.limitNotice = NewError(h.src, kind, processingLimitReached)
 		h.limitNotice.Hint = "Some parser reports were not classified."
 		h.errors.Add(h.limitNotice)
 	}
 
-	if h.sawLexical || h.parserReports > 0 {
+	if kind == SyntaxError {
 		h.limitNotice.Kind = SyntaxError
 	}
 
@@ -302,6 +308,22 @@ func (h *ErrorHandler) reportLimit(overflow bool) {
 		h.limitNotice.Message = tooManyErrors
 		h.limitNotice.Hint = "Additional diagnostics were omitted."
 	}
+}
+
+// Errors exposes a mutable collection. A direct append can put another
+// diagnostic after the notice before the handler receives its next report.
+func (h *ErrorHandler) restoreLimitNotice() {
+	if h.limitNotice == nil || h.errors.Last() == h.limitNotice {
+		return
+	}
+
+	items := make([]*diagnostics.Diagnostic, 0, h.errors.Size())
+	for _, item := range h.errors.Errors() {
+		if item != h.limitNotice {
+			items = append(items, item)
+		}
+	}
+	*h.errors = *diagnostics.NewDiagnosticsOf(append(items, h.limitNotice))
 }
 
 func (h *ErrorHandler) insert(err *diagnostics.Diagnostic, lexical bool, evict int) {

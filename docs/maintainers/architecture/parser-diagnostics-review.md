@@ -1781,6 +1781,9 @@ and lacked a source association for the notice, even for a syntax-only failure.
 
 ### Admission and publication
 
+This section records the initial qualification. The follow-up review below
+supersedes its callback allowance and clarifies lowering and internal failures.
+
 ANTLR drives recognition and recovery. The listener and existing matchers
 classify each callback and suppress derivative repairs using parser context and
 authoritative lexical evidence. Exact duplicate recognition diagnostics are
@@ -1942,3 +1945,58 @@ in the local checkout. The formatter produced an identical Go tree. The full
 test suite ran with local listener access and included race and security
 coverage. The compiler and lexer fuzz runs completed 29,576 and 22,752
 executions, respectively. The Linux/386 check was a cross-build locally.
+
+### Follow-up review
+
+Ten functions with bodies shaped like `LET y = ] RETURN FOR x IN [1] RETURN x`
+produce 20 callbacks for ten independent assignment errors. The initial
+18-callback allowance stopped after nine repairs because each error was
+followed by a derivative callback. The allowance is now `N + max(N, 8)`.
+Compile and Analyze report all ten bracket locations without a notice. Repairing
+the first assignment leaves nine repairs, including the last one. Eleven broken
+assignments in the same pattern report ten repairs and the processing cutoff.
+Nine broken assignments plus a terminal escape report ten actionable diagnostics
+without a notice in both lazy and prefilled parser runs.
+
+Only lexer and parser admission ranks candidates by source. Lowering retains
+diagnostics in encounter order. When an early undefined variable is followed by
+ten duplicate-function errors discovered in the catalog pass, both compiler
+operations retain the duplicate-function diagnostics and a semantic overflow
+notice. Repairing the undefined variable leaves the same ten reports with no
+notice.
+
+The handler keeps recovered internal failures outside the ordinary budget,
+preserving their cause. The compiler and formatter use the same handler entry
+point. An existing collection reference stays valid. If a caller appends
+directly after a notice, the handler restores the notice to the end on its next
+admission or cutoff operation. The notice and internal failures are ineligible
+for source-ranked eviction.
+
+The follow-up benchmark compared the initial PR head (`ad25cec9`) and the
+fixed code using Go 1.27.4 on Darwin/ARM64. Each revision used its own test
+binary, with six alternating samples and the same flags:
+
+```sh
+go test -c -o "$binary" ./test/integration/compiler
+GOMAXPROCS=1 "$binary" -test.run '^$' -test.bench '^BenchmarkParserDiagnosticAggregation$' -test.benchmem -test.benchtime=100ms
+benchstat baseline.txt candidate.txt
+```
+
+Published counts matched for every workload. The valid workload had the same
+allocation count and no detected timing change. At 64 and 256 independent
+errors, the two additional classifications increased allocated bytes by 0.32%
+and 0.08% and allocations by 0.51% and 0.13%, respectively. Timing for both
+workloads was within the variation between samples.
+
+The first terminal-escape comparison measured a 3.08% timing increase. Eight
+alternating samples of that case measured 1.037 ms before and 1.041 ms after
+(`p=0.505`). Allocation counts matched. The follow-up used
+`-test.bench '^BenchmarkParserDiagnosticAggregation$/^terminal-escape$'` and
+`-test.benchtime=250ms`.
+
+The second review checked the complete diff, including the compiler and
+formatter recovery callers. The focused regressions, `make test`,
+`make compile-32bit`, `make fmt`, `make lint`, and `git diff --check` passed.
+The compiler and lexer fuzz runs completed 38,076 and 26,207 executions in
+60 and 30 seconds, respectively. The 2,161-source corpus again matched in
+all 8,644 lazy and prefilled comparisons at limits 1, 2, 3, and 10.

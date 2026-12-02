@@ -106,14 +106,14 @@ func TestErrorHandlerOrdersSyntaxErrorsAroundLexicalFailures(t *testing.T) {
 	handler := NewErrorHandler(src, 10)
 	collection := handler.Errors()
 
-	handler.Add(syntaxAt(2, 3))
+	handler.addRecognition(syntaxAt(2, 3), false)
 	handler.addLexical(lexicalAt(20))
 	handler.addLexical(lexicalAt(40))
-	handler.Add(syntaxAt(30, 30))
-	handler.Add(syntaxAt(5, 6))
-	handler.Add(syntaxAt(40, 41))
-	handler.Add(syntaxAt(50, 50))
-	handler.Add(&diagnostics.Diagnostic{Message: "no location"})
+	handler.addRecognition(syntaxAt(30, 30), false)
+	handler.addRecognition(syntaxAt(5, 6), false)
+	handler.addRecognition(syntaxAt(40, 41), false)
+	handler.addRecognition(syntaxAt(50, 50), false)
+	handler.addRecognition(&diagnostics.Diagnostic{Message: "no location"}, false)
 
 	if got, want := mainStarts(handler), []int{2, 5, 20, 30, 40, 40, 50, -1}; !slices.Equal(got, want) {
 		t.Fatalf("order %v, want %v", got, want)
@@ -130,9 +130,9 @@ func TestErrorHandlerLimitIncludesLexicalFailures(t *testing.T) {
 	handler := NewErrorHandler(src, 3)
 
 	handler.addLexical(lexicalAt(50))
-	handler.Add(syntaxAt(1, 2))
-	handler.Add(syntaxAt(2, 3))
-	handler.Add(syntaxAt(3, 4))
+	handler.addRecognition(syntaxAt(1, 2), false)
+	handler.addRecognition(syntaxAt(2, 3), false)
+	handler.addRecognition(syntaxAt(3, 4), false)
 
 	if got, want := mainStarts(handler), []int{1, 2, 3, -1}; !slices.Equal(got, want) {
 		t.Fatalf("order %v, want %v", got, want)
@@ -151,7 +151,7 @@ func TestErrorHandlerPublicationIsIndependentOfLexicalArrival(t *testing.T) {
 			}
 
 			for _, start := range []int{30, 15, 20, 5, 25} {
-				h.Add(syntaxAt(start, start))
+				h.addRecognition(syntaxAt(start, start), false)
 			}
 			if !eager {
 				h.addLexical(lexicalAt(20))

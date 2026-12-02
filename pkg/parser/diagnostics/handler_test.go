@@ -213,7 +213,7 @@ func TestParserReportAllowanceIsIndependentOfPublication(t *testing.T) {
 
 	// The same source-only callback always describes the same repair. The
 	// allowance includes the first one, and equality alone does not overflow.
-	for range 1 + additionalParserReports {
+	for range 1 + minimumAdditionalParserReports {
 		listener.SyntaxError(nil, nil, 1, 0, "ignored", nil)
 		if collection.Size() != 1 {
 			t.Fatalf("duplicate callback spent a publication slot: %v", collection)
@@ -224,7 +224,7 @@ func TestParserReportAllowanceIsIndependentOfPublication(t *testing.T) {
 		listener.SyntaxError(nil, nil, 1, 0, "ignored", nil)
 	}
 	notice := collection.Last()
-	if h.parserReports != 1+additionalParserReports || collection.Size() != 2 {
+	if h.parserReports != 1+minimumAdditionalParserReports || collection.Size() != 2 {
 		t.Fatalf("classified %d callbacks and published %d diagnostics", h.parserReports, collection.Size())
 	}
 	assertLimitNotice(t, notice, src, SyntaxError, processingLimitReached, "Some parser reports were not classified.")
@@ -246,9 +246,75 @@ func TestErrorHandlerLineLookupReflectsRetainedSpans(t *testing.T) {
 		t.Fatal("expected the retained escape on line 3")
 	}
 
-	h.Add(syntaxAt(2, 3))
+	h.addRecognition(syntaxAt(2, 3), false)
 	if !h.HasErrorOnLine(2) || h.HasErrorOnLine(3) || !h.HasErrors() || !h.sawLexical {
 		t.Fatalf("retained lines or lexical state after eviction: %v", h.Errors())
+	}
+}
+
+func TestErrorHandlerInternalFailureSurvivesTheLimit(t *testing.T) {
+	src := source.New("limit.fql", "0123")
+	cause := errors.New("recovered failure")
+	t.Run("failure does not fill the budget", func(t *testing.T) {
+		h := NewErrorHandler(src, 1)
+		failure := diagnostics.NewUnexpectedErrorWith(src, "internal failure", cause)
+		ordinary := syntaxAt(1, 2)
+		h.Add(failure)
+		h.addRecognition(ordinary, false)
+		if collection := h.Errors(); collection.Size() != 2 || collection.First() != failure || collection.Last() != ordinary {
+			t.Fatalf("internal failure prevented admission: %v", mainStarts(h))
+		}
+	})
+
+	for _, mode := range []string{"handler", "direct append"} {
+		t.Run(mode, func(t *testing.T) {
+			for _, next := range []struct {
+				name  string
+				start int
+			}{
+				{"admitted", 0},
+				{"rejected", 3},
+			} {
+				t.Run(next.name, func(t *testing.T) {
+					h := NewErrorHandler(src, 1)
+					collection := h.Errors()
+					first := syntaxAt(1, 2)
+					h.addRecognition(first, false)
+					h.addRecognition(syntaxAt(2, 3), false)
+					notice := collection.Last()
+					failure := diagnostics.NewUnexpectedErrorWith(src, "internal failure", cause)
+					if mode == "handler" {
+						h.Add(failure)
+						if collection.Size() != 3 || collection.Get(1) != failure || collection.Last() != notice {
+							t.Fatalf("internal failure did not precede the notice: %v", mainStarts(h))
+						}
+					} else {
+						collection.Add(failure)
+					}
+
+					candidate := syntaxAt(next.start, next.start+1)
+					h.addRecognition(candidate, false)
+					want := first
+					if next.start == 0 {
+						want = candidate
+					}
+					if h.Errors() != collection || h.Unwrap() != collection || collection.Size() != 3 || collection.Last() != notice {
+						t.Fatalf("retained count, trailing notice, or collection changed: %v", mainStarts(h))
+					}
+					ordinary, internal := collection.Get(0), collection.Get(1)
+					if ordinary == failure {
+						ordinary, internal = internal, ordinary
+					}
+					if ordinary != want || internal != failure {
+						t.Fatalf("wrong ordinary error or lost the internal failure: %v", mainStarts(h))
+					}
+					if !errors.Is(h.Unwrap(), cause) {
+						t.Fatal("internal failure lost its cause")
+					}
+					assertLimitNotice(t, notice, src, SyntaxError, tooManyErrors, "Additional diagnostics were omitted.")
+				})
+			}
+		})
 	}
 }
 

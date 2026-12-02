@@ -73,9 +73,7 @@ func (fmt *Formatter) Format(out io.Writer, src source.Source) (err error) {
 				e = diagnostics.NewUnexpectedError(src, "unhandled panic\n"+stackTrace)
 			}
 
-			// An internal failure must survive even if syntax diagnostics already
-			// exhausted the handler's ordinary error limit.
-			errorHandler.Errors().Add(e)
+			errorHandler.Add(e)
 			err = errorHandler.Unwrap()
 		}
 
