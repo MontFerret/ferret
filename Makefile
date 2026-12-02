@@ -8,6 +8,7 @@ DIR_UAPI = ./uapi
 DIR_TOOLS = ./tools
 DIR_TOOL_APIREF = ${DIR_TOOLS}/apiref
 DIR_TOOL_APIPUBLISH = ${DIR_TOOLS}/apipublish
+DIR_TOOL_BENCHMONITOR = ${DIR_TOOLS}/benchmonitor
 DIR_COMPAT = ./compat
 DIR_SCRIPTS = ./scripts
 DIR_TEST = ./test
@@ -16,6 +17,7 @@ DIR_BENCH = ${DIR_TEST}/benchmarks
 DIR_SEC = ${DIR_TEST}/security
 BENCH_RUN ?= '^$$'
 BENCH_FILTER ?= .
+BENCH_TIME ?= 1s
 BENCH_COUNT ?= 1
 BENCH_TIMEOUT ?= 30m
 STATICCHECK_VERSION = v0.7.0
@@ -81,7 +83,8 @@ test-32bit:
 	GOOS=linux GOARCH=386 CGO_ENABLED=0 go test -count=1 ./... && \
 	GOOS=linux GOARCH=386 CGO_ENABLED=0 go -C ${DIR_TOOL_APIREF} env GOMOD GOVERSION && \
 	GOOS=linux GOARCH=386 CGO_ENABLED=0 go -C ${DIR_TOOL_APIREF} test -count=1 ./... && \
-	GOOS=linux GOARCH=386 CGO_ENABLED=0 go -C ${DIR_TOOL_APIPUBLISH} test -count=1 ./...
+	GOOS=linux GOARCH=386 CGO_ENABLED=0 go -C ${DIR_TOOL_APIPUBLISH} test -count=1 ./... && \
+	GOOS=linux GOARCH=386 CGO_ENABLED=0 go -C ${DIR_TOOL_BENCHMONITOR} test -count=1 ./...
 
 # Serialize go/packages type checking in apiref tests until https://go.dev/issue/81122 is fixed.
 test-unit:
@@ -89,6 +92,7 @@ test-unit:
 	CGO_ENABLED=1 go -C ${DIR_TOOL_APIREF} env GOMOD GOVERSION && \
 	CGO_ENABLED=1 GOMAXPROCS=1 go -C ${DIR_TOOL_APIREF} test -race ./... && \
 	CGO_ENABLED=1 go -C ${DIR_TOOL_APIPUBLISH} test -race ./... && \
+	CGO_ENABLED=1 go -C ${DIR_TOOL_BENCHMONITOR} test -race ./... && \
 	CGO_ENABLED=1 go test -race ${DIR_COMPAT}/... .
 
 test-integration:
@@ -106,11 +110,16 @@ cover:
 	go test -coverprofile=coverage.txt -covermode=atomic ${DIR_PKG}/... ${DIR_UAPI}/... && \
 	curl -s https://codecov.io/bash | bash
 
-bench-unit:
-	go test ${DIR_PKG}/... ${DIR_UAPI}/... -run ${BENCH_RUN} -bench ${BENCH_FILTER} -benchmem -count=${BENCH_COUNT} -timeout ${BENCH_TIMEOUT}
+bench-unit bench-config-unit: BENCH_PACKAGES ?= ${DIR_PKG}/... ${DIR_UAPI}/...
+bench-integration bench-config-integration: BENCH_PACKAGES ?= ${DIR_BENCH}/...
+bench-config-unit: BENCH_TIME = 500ms
+bench-config-integration: BENCH_TIME = 1s
+bench-config-unit bench-config-integration: BENCH_TIMEOUT = 55m
+bench-config-unit bench-config-integration:
+	@printf '%s\n' '${BENCH_TIME}' '${BENCH_TIMEOUT}' '${BENCH_PACKAGES}'
 
-bench-integration:
-	go test ${DIR_BENCH}/... -run ${BENCH_RUN} -bench ${BENCH_FILTER} -benchmem -count=${BENCH_COUNT} -timeout ${BENCH_TIMEOUT}
+bench-unit bench-integration:
+	go test ${BENCH_PACKAGES} -run ${BENCH_RUN} -bench '${BENCH_FILTER}' -benchmem -benchtime=${BENCH_TIME} -count=${BENCH_COUNT} -timeout ${BENCH_TIMEOUT}
 
 bench: bench-unit bench-integration
 
@@ -126,9 +135,11 @@ fmt:
 	fieldalignment --fix  ./... && \
 	(cd ${DIR_TOOL_APIREF} && fieldalignment --fix ./...) && \
 	(cd ${DIR_TOOL_APIPUBLISH} && fieldalignment --fix ./...) && \
+	(cd ${DIR_TOOL_BENCHMONITOR} && fieldalignment --fix ./...) && \
 	go fmt ./... && \
 	go -C ${DIR_TOOL_APIREF} fmt ./... && \
 	go -C ${DIR_TOOL_APIPUBLISH} fmt ./... && \
+	go -C ${DIR_TOOL_BENCHMONITOR} fmt ./... && \
 	goimports -w -local github.com/MontFerret ./*.go ${DIR_PKG} ${DIR_UAPI} ${DIR_TOOLS} ${DIR_INTEG} ${DIR_E2E}
 
 # https://github.com/mgechev/revive
@@ -137,4 +148,5 @@ lint:
 	staticcheck ${STATICCHECK_FLAGS} $$(go list . ${DIR_PKG}/... ${DIR_UAPI}/... | grep -v /fql) && \
 	(cd ${DIR_TOOL_APIREF} && staticcheck ${STATICCHECK_FLAGS} $$(go list ./...)) && \
 	(cd ${DIR_TOOL_APIPUBLISH} && staticcheck ${STATICCHECK_FLAGS} $$(go list ./...)) && \
+	(cd ${DIR_TOOL_BENCHMONITOR} && staticcheck ${STATICCHECK_FLAGS} $$(go list ./...)) && \
 	revive -config revive.toml -formatter stylish -exclude ./pkg/parser/fql/... -exclude ./vendor/... -exclude ./*_test.go ./...

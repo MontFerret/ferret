@@ -94,9 +94,9 @@ preserves immutable version history and pushes the explicit branch ref. It does
 not use Barn, modify the release tag checkout, or write partial artifacts when
 validation fails.
 
-`publish-core-api.yml` and the benchmark workflow both write to `gh-pages`. They
-share the `gh-pages-writer` concurrency group with cancellation disabled so one
-writer cannot discard another writer's completed history.
+`publish-core-api.yml`, nightly benchmark publishing, and approved baseline
+maintenance share the non-cancelling `gh-pages-writer` queue. The release
+workflow publishes API artifacts independently of benchmark execution.
 
 ## Security and failure boundaries
 

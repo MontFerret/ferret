@@ -14,8 +14,8 @@ For focused, pre-PR, and higher-risk checks, see the
 * `Makefile` defines local commands and pins the auxiliary Go tools used by its
   targets.
 * `.github/workflows/build.yml` defines the main CI matrix and validation path.
-* `.github/workflows/benchmark.yml` defines automated benchmark collection and
-  comparison.
+* `.github/workflows/benchmark-nightly.yml` owns scheduled monitoring.
+  `.github/workflows/benchmark.yml` owns on-demand diagnostics.
 * `.github/workflows/codeql.yml` defines CodeQL setup and its generation path.
 
 Go is required. Make is the preferred entry point for repository-composed
@@ -153,8 +153,8 @@ make test-32bit
 ```
 
 The test target sets `GOOS=linux GOARCH=386 CGO_ENABLED=0` and runs
-`go test -count=1 ./...` in the root module and both independent API tooling
-modules, `tools/apiref` and `tools/apipublish`. This includes unit, integration,
+`go test -count=1 ./...` in the root module and the independent
+tooling modules `tools/apiref`, `tools/apipublish`, and `tools/benchmonitor`. This includes unit, integration,
 security, compatibility, script, and tool tests. Test caching is disabled;
 benchmarks and extended fuzzing remain separate.
 
@@ -169,6 +169,7 @@ The benchmark targets accept these Make variables:
 * `BENCH_FILTER` selects benchmark names and defaults to all.
 * `BENCH_COUNT` controls repetitions.
 * `BENCH_TIMEOUT` controls the Go test timeout.
+* `BENCH_TIME` sets the measurement duration per benchmark and defaults to `1s` locally.
 
 Examples:
 
@@ -177,17 +178,133 @@ make bench-unit BENCH_FILTER='Comparison' BENCH_COUNT=5
 make bench-integration BENCH_FILTER='Compiler' BENCH_COUNT=5 BENCH_TIMEOUT=15m
 ```
 
-Baseline and comparison requirements live in the
-[benchmark policy](testing.md#significant-changes-and-benchmarks). The benchmark
-workflow records main baselines on `gh-pages`, runs unit comparisons
-for pull requests, and gates integration comparisons behind its configured
-label or manual inputs. On a main push, five independent jobs per suite each
-run one complete sample. The publisher collects all ten successful jobs,
-combines each suite in sample order, and publishes both baselines in one push.
-For unit comparisons, the run summary contains the
-full table and the run artifacts include the raw Go output. Same-repository
-pull requests receive a link to the run. The workflow file owns the current
-labels, thresholds, and artifact names.
+See the [benchmark policy](testing.md#significant-changes-and-benchmarks) for
+before-and-after validation of performance-sensitive changes.
+
+### Nightly monitoring and on-demand diagnostics
+
+The nightly monitor runs on `main` at 07:27 UTC. It collects five fresh process
+samples for each suite, pins the scheduled commit, and records the Go toolchain,
+runner image and revision, CPU, architecture, and execution settings. Its
+summary explains what it compared or skipped. Raw Go output, metadata, diagnostic
+logs, and targeted confirmation samples are downloadable from the workflow run.
+The monitor reuses a complete measurement for the same SHA and compatible
+environment. If a confirmation remains pending, it reruns only the affected
+benchmarks. The hosted monitoring workflow lives outside required merge and
+release checks.
+
+Unit and integration publish independently. Each suite validates all five samples,
+screens against its previous successful result, and commits its chart and
+updated reference together. A failed suite retains its partial raw files and
+leaves its chart and references in place. The run shows the failed job even
+when the other suite publishes. Use **Re-run failed jobs** to retry the same
+scheduled SHA. The publisher uses the successful producer's artifact ID and
+attempt. An older retry can fill a chart point without moving a newer reference
+backward.
+
+The Make targets `bench-config-unit` and `bench-config-integration` print the
+monitor's benchtime, per-package timeout, and package selection. The hosted
+pilot uses `500ms` for unit and `1s` for integration. A change to the timing
+settings starts a separate comparison cohort. Cutover requires five successful
+unit samples within 300 minutes and a check of repeatability for
+`BenchmarkSessionRun` and `BenchmarkReusableSession`. The charts retain
+custom metrics such as `MB/s` and `output-B` from the combined Go output.
+
+For an opt-in PR run, apply `ci/run-bench-unit` or `ci/run-bench-integration`.
+Each label application measures the current PR head once. Remove and reapply
+the label to repeat the run. For more samples, dispatch **Benchmark diagnostics**
+from `main` and choose the target branch or full commit SHA, suite, and 1–20
+samples. Requests above five run in batches of at most five, each with its own
+runner metadata and raw artifact. Supply the PR number to associate a run with its verified head.
+Diagnostics compare descriptively when a compatible nightly reference is
+available. They publish their results to the workflow summary and artifacts.
+
+To replay archived samples locally, set `BENCH_REPLAY_ARCHIVE` to the
+directory containing the ten extracted sample artifacts, `BENCH_REPLAY_ACTION`
+to a checkout of the chart action at the revision in `benchmark-suite.yml`,
+and `BENCH_REPLAY_PAGES_REF` to the matching historical Pages commit. Run
+`go -C tools/benchmonitor test -run TestArchivedChartReplay -count=1 -v`.
+The test writes both charts into temporary Git history and checks the series
+names and 20-point windows.
+
+### Thresholds and qualification
+
+[The reviewed policy](../../../.github/benchmark-policy.json) specifies
+qualified scopes, environment compatibility, and threshold overrides. The
+default warning and significant increases are 10% and 25% for `ns/op`,
+`B/op`, and `allocs/op`. Critical families use 5% and 15%. Each comparison also
+requires a one-unit absolute difference by default. For a zero baseline, the
+absolute floor applies and the report omits the relative delta. Compare reports
+against both the previous successful measurement and the accepted baseline.
+When the first stable v2 release is available, the nightly workflow also
+measures and compares against its exact published tag in a separate job. A
+release that finishes later triggers comparison with the stored candidate.
+
+Threshold overrides specify `warning`, `significant`, and `floor` for a named
+metric. Scope a rule by the package import path and optionally a benchmark family
+or family glob. Use `name` for an exact series-level threshold override, including
+the sub-benchmark path. Put more specific overrides after broader rules.
+
+The first complete nightly run bootstraps existing workloads. A new series or
+changed methodology appears in **Unqualified** results until reviewed. To
+qualify a package or family, add a `qualified` rule with the run ID and attempt
+shown in its complete nightly measurement, such as `12345678-1`. The rule
+qualifies the series and methodologies that run contained. An `unqualified` rule
+continues collection and chart publication, while `disabled` excludes an entire
+family or package. Record a reason and an issue link where available. The
+current compiler exceptions track [#1092](https://github.com/MontFerret/ferret/issues/1092).
+Give separate cold-start and steady-state workloads distinct benchmark names.
+Set `phase` and declare additional repository-relative workload files in
+`inputs` when needed. Set `input_import` to apply those inputs only to
+families that reach a particular imported helper package. An explicit `renames` entry maps the old
+`package#BenchmarkName` to its replacement for reporting.
+
+### Reproduction and incident handling
+
+The monitor screens the five samples with the same distribution-free method
+used by benchstat. It confirms significant candidates with 16 alternating pairs
+on one runner, precompiling both revisions and running only the affected
+selectors. A paired sign test and Holm correction determine statistical
+confirmation. Each complete 16-pair selector is checkpointed. Subsequent runs
+rotate among families and resume unfinished selectors. A family becomes
+eligible for reporting when all of its requested comparisons have evidence.
+Pending checks retain the thresholds and references from screening. If recovery
+was measured while confirmation was delayed, the monitor checks that recovery
+against the original incident baseline.
+Incidents include both SHAs, the suspected commit range, matching
+environment details, raw artifacts, and an exact Go benchmark selector.
+Reproduce from separate checkouts with the recorded Go version and settings.
+Compile benchmark binaries with `go test -c` and alternate fresh processes from
+their package directories to reproduce the confirmation. Inspect raw samples
+and measurement failures before tuning thresholds.
+
+Confirmed regressions open or update one GitHub issue per package and benchmark
+family. The reporter groups sub-benchmarks and metrics and adds
+`performance`, `regression`, and `automated` labels. A confirmed recovery updates
+the issue and maintainers decide when to close it. Resolve related issues
+together once their cause is known.
+
+### Accepted baseline maintenance
+
+The accepted baseline is independent of newly observed chart history.
+Dispatch **Benchmark baseline maintenance** on `main` with the successful
+nightly `run_id`, comma-separated `suite:package#BenchmarkFamily` or
+`suite:package#BenchmarkFamily/sub-benchmark` selectors, and a reason. Choose
+`accept` for an intentional change within the same environment and methodology.
+Choose `reset` for a newly qualified series or an incompatible environment or
+methodology. For a deliberate runner compatibility change, update `epoch` in
+the reviewed policy, collect a successful nightly run, and reset the affected
+series. The operation records the exact old and new references, requester,
+approver, timestamp, and reason in `gh-pages`.
+
+Before using maintenance, create a GitHub Environment named
+`benchmark-maintenance`, restrict deployments to `main`, and configure
+required reviewers. Leave Prevent self-review disabled if one maintainer
+handles dispatch and approval. The workflow verifies the approval record before
+writing. Baseline maintenance, chart updates, and Core API publication use the
+same non-cancelling `gh-pages-writer` queue. Nightly publication reads the
+current references after acquiring the queue, preserving an approval that
+completed while measurements were running.
 
 ## Documentation-only changes
 

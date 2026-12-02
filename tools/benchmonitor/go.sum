@@ -1,0 +1,6 @@
+github.com/Masterminds/semver/v3 v3.5.0 h1:kQceYJfbupGfZOKZQg0kou0DgAKhzDg2NZPAwZ/2OOE=
+github.com/Masterminds/semver/v3 v3.5.0/go.mod h1:4V+yj/TJE1HU9XfppCwVMZq3I84lprf4nC11bSS5beM=
+github.com/aclements/go-moremath v0.0.0-20210112150236-f10218a38794 h1:xlwdaKcTNVW4PtpQb8aKA4Pjy0CdJHEqvFbAnvR5m2g=
+github.com/aclements/go-moremath v0.0.0-20210112150236-f10218a38794/go.mod h1:7e+I0LQFUI9AXWxOfsQROs9xPhoJtbsyWcjJqDd4KPY=
+golang.org/x/perf v0.0.0-20260813145340-fd4a688df892 h1:8JnbXYh9JMQyXJp/KAWlih9THSE1GyHvDJgFHQE3BGo=
+golang.org/x/perf v0.0.0-20260813145340-fd4a688df892/go.mod h1:8Y7UW412a7NvaKap2kLOPIcLNFEEtHuNIKnXGBMarj0=
