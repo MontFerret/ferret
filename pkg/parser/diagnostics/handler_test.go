@@ -178,37 +178,149 @@ func TestErrorHandler_ExceedThreshold(t *testing.T) {
 
 	// Add errors up to threshold
 	err1 := &diagnostics.Diagnostic{
-		Kind:    SyntaxError,
+		Kind:    NameError,
 		Message: "error 1",
 	}
 	err2 := &diagnostics.Diagnostic{
-		Kind:    SyntaxError,
+		Kind:    NameError,
 		Message: "error 2",
 	}
 
 	handler.Add(err1)
 	handler.Add(err2)
 
-	// At exactly threshold, should trigger "too many errors" message
 	errs := handler.Errors()
-	if errs.Size() != 3 { // 2 actual errors + 1 "too many" message
-		t.Errorf("Handler should have 3 errors (2 + 'too many' message), got %d", errs.Size())
+	if errs.Size() != 2 || errs.First() != err1 || errs.Last() != err2 {
+		t.Fatalf("exactly two errors: %v", errs)
 	}
 
-	// Last error should be "Too many errors"
-	lastErr := errs.Last()
-	if lastErr.Message != "Too many errors" {
-		t.Errorf("Last error should be 'Too many errors', got %q", lastErr.Message)
-	}
-
-	// Adding more errors should be ignored (since len(errors) > threshold now)
-	err3 := &diagnostics.Diagnostic{
-		Kind:    SyntaxError,
-		Message: "ignored",
-	}
+	err3 := NewError(src, NameError, "omitted")
 	handler.Add(err3)
+	handler.Add(NewError(src, NameError, "also omitted"))
 
-	if handler.Errors().Size() != 3 {
-		t.Errorf("Handler should still have 3 errors, got %d", handler.Errors().Size())
+	if errs.Size() != 3 || errs.First() != err1 || errs.Get(1) != err2 || handler.Unwrap() != errs {
+		t.Fatalf("overflow changed the retained errors or collection: %v", errs)
+	}
+
+	assertLimitNotice(t, errs.Last(), src, SemanticError, tooManyErrors, "Additional diagnostics were omitted.")
+}
+
+func TestParserReportAllowanceIsIndependentOfPublication(t *testing.T) {
+	src := source.New("limit.fql", "first\nlater")
+	h := NewErrorHandler(src, 1)
+	listener := NewErrorListener(src, h, nil)
+	collection := h.Errors()
+
+	// The same source-only callback always describes the same repair. The
+	// allowance includes the first one, and equality alone does not overflow.
+	for range 1 + minimumAdditionalParserReports {
+		listener.SyntaxError(nil, nil, 1, 0, "ignored", nil)
+		if collection.Size() != 1 {
+			t.Fatalf("duplicate callback spent a publication slot: %v", collection)
+		}
+	}
+
+	for range 40 {
+		listener.SyntaxError(nil, nil, 1, 0, "ignored", nil)
+	}
+	notice := collection.Last()
+	if h.parserReports != 1+minimumAdditionalParserReports || collection.Size() != 2 {
+		t.Fatalf("classified %d callbacks and published %d diagnostics", h.parserReports, collection.Size())
+	}
+	assertLimitNotice(t, notice, src, SyntaxError, processingLimitReached, "Some parser reports were not classified.")
+
+	// A lexical failure still reaches admission. It supplies confirmed overflow
+	// and can replace the tied repair despite the processing cutoff.
+	h.addLexical(lexicalAt(0))
+	if collection.Size() != 2 || h.Unwrap() != collection || collection.First().Message != "lexical" || collection.Last() != notice {
+		t.Fatalf("late lexer report: %v", collection)
+	}
+	assertLimitNotice(t, notice, src, SyntaxError, tooManyErrors, "Additional diagnostics were omitted.")
+}
+
+func TestErrorHandlerLineLookupReflectsRetainedSpans(t *testing.T) {
+	src := source.New("limit.fql", "é\nß\n\\")
+	h := NewErrorHandler(src, 1)
+	h.addLexical(lexicalAt(4))
+	if !h.HasErrorOnLine(3) {
+		t.Fatal("expected the retained escape on line 3")
+	}
+
+	h.addRecognition(syntaxAt(2, 3), false)
+	if !h.HasErrorOnLine(2) || h.HasErrorOnLine(3) || !h.HasErrors() || !h.sawLexical {
+		t.Fatalf("retained lines or lexical state after eviction: %v", h.Errors())
+	}
+}
+
+func TestErrorHandlerInternalFailureSurvivesTheLimit(t *testing.T) {
+	src := source.New("limit.fql", "0123")
+	cause := errors.New("recovered failure")
+	t.Run("failure does not fill the budget", func(t *testing.T) {
+		h := NewErrorHandler(src, 1)
+		failure := diagnostics.NewUnexpectedErrorWith(src, "internal failure", cause)
+		ordinary := syntaxAt(1, 2)
+		h.Add(failure)
+		h.addRecognition(ordinary, false)
+		if collection := h.Errors(); collection.Size() != 2 || collection.First() != failure || collection.Last() != ordinary {
+			t.Fatalf("internal failure prevented admission: %v", mainStarts(h))
+		}
+	})
+
+	for _, mode := range []string{"handler", "direct append"} {
+		t.Run(mode, func(t *testing.T) {
+			for _, next := range []struct {
+				name  string
+				start int
+			}{
+				{"admitted", 0},
+				{"rejected", 3},
+			} {
+				t.Run(next.name, func(t *testing.T) {
+					h := NewErrorHandler(src, 1)
+					collection := h.Errors()
+					first := syntaxAt(1, 2)
+					h.addRecognition(first, false)
+					h.addRecognition(syntaxAt(2, 3), false)
+					notice := collection.Last()
+					failure := diagnostics.NewUnexpectedErrorWith(src, "internal failure", cause)
+					if mode == "handler" {
+						h.Add(failure)
+						if collection.Size() != 3 || collection.Get(1) != failure || collection.Last() != notice {
+							t.Fatalf("internal failure did not precede the notice: %v", mainStarts(h))
+						}
+					} else {
+						collection.Add(failure)
+					}
+
+					candidate := syntaxAt(next.start, next.start+1)
+					h.addRecognition(candidate, false)
+					want := first
+					if next.start == 0 {
+						want = candidate
+					}
+					if h.Errors() != collection || h.Unwrap() != collection || collection.Size() != 3 || collection.Last() != notice {
+						t.Fatalf("retained count, trailing notice, or collection changed: %v", mainStarts(h))
+					}
+					ordinary, internal := collection.Get(0), collection.Get(1)
+					if ordinary == failure {
+						ordinary, internal = internal, ordinary
+					}
+					if ordinary != want || internal != failure {
+						t.Fatalf("wrong ordinary error or lost the internal failure: %v", mainStarts(h))
+					}
+					if !errors.Is(h.Unwrap(), cause) {
+						t.Fatal("internal failure lost its cause")
+					}
+					assertLimitNotice(t, notice, src, SyntaxError, tooManyErrors, "Additional diagnostics were omitted.")
+				})
+			}
+		})
+	}
+}
+
+func assertLimitNotice(t *testing.T, d *diagnostics.Diagnostic, src source.Source, kind diagnostics.Kind, message, hint string) {
+	t.Helper()
+	if d.Kind != kind || d.Message != message || d.Hint != hint || d.Source.ID() != src.ID() || len(d.Spans) != 0 {
+		t.Fatalf("limit notice = %+v", *d)
 	}
 }

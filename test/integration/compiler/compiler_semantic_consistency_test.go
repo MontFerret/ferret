@@ -3,6 +3,7 @@ package compiler_test
 import (
 	"context"
 	"errors"
+	"slices"
 	"strings"
 	"testing"
 
@@ -85,6 +86,44 @@ func TestCompilerSourceSemanticConsistency(t *testing.T) {
 				t.Run(tc.name, func(t *testing.T) {
 					checkSemanticCase(t, c, tc)
 				})
+			}
+		})
+	}
+}
+
+func TestSemanticDiagnosticBudgetPreservesEncounterOrder(t *testing.T) {
+	c := mustNewCompiler(t)
+	const function = "FUNC duplicate() => 1\n"
+	for _, tc := range []struct {
+		value        string
+		wantOverflow bool
+	}{
+		{"unknown", true},
+		{"0", false},
+	} {
+		t.Run(tc.value, func(t *testing.T) {
+			prefix := "LET first = " + tc.value + "\n"
+			q := prefix + strings.Repeat(function, 11) + "RETURN 0"
+			issues := diagnosticsForEdit(t, c, q)
+			want := 10
+			if tc.wantOverflow {
+				want++
+			}
+			if len(issues) != want {
+				t.Fatalf("diagnostics = %v, want %d", issues, want)
+			}
+			for i, issue := range issues[:10] {
+				start := len(prefix) + (i+1)*len(function)
+				span := diagnostics.NewMainErrorSpan(source.Span{Start: start, End: start + len(function) - 1}, "")
+				if issue.Kind != parserd.NameError || issue.Message != "Function 'duplicate' is already defined" || !slices.Equal(issue.Spans, []diagnostics.ErrorSpan{span}) {
+					t.Fatalf("diagnostic %d = %+v", i, *issue)
+				}
+			}
+			if tc.wantOverflow {
+				notice := issues[10]
+				if notice.Kind != parserd.SemanticError || notice.Message != "Too many errors" || notice.Hint != "Additional diagnostics were omitted." || notice.Source.Content() != q || len(notice.Spans) != 0 {
+					t.Fatalf("semantic overflow notice = %+v", *notice)
+				}
 			}
 		})
 	}

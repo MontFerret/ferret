@@ -294,13 +294,32 @@ transformers configure the lexer they read before buffering tokens. The
 show how to register for both phases.
 
 Default mode has a catch-all token. The only current lexical failure is a
-terminal backslash in template mode. The handler publishes it immediately,
-ordering subsequently discovered earlier repairs ahead of it. During parser
-classification, a closing-backtick insertion at the failed escape or a generic
-EOF report at its end can repeat the same repair. The listener checks the
-private repair classification and insertion span at publication, including
-when lookahead reports a lexical failure during classification. A specific
-repair at the same location can still be independent.
+terminal backslash in template mode. The listener records the escape before
+admission, including when lookahead reports it during parser classification. A
+closing-backtick insertion at the escape or a generic EOF report at its end can
+repeat the same repair. The listener reconciles these using the repair kind and
+insertion span. A specific repair at the same location can still be independent.
+
+The handler retains up to ten actionable diagnostics by default. When lexer or
+parser candidates compete for a slot, an earlier primary span takes precedence
+after recovery suppression and deduplication. Ties favor a lexical failure,
+then encounter order. Unlocated candidates follow located ones for recognition
+admission. Publication preserves encounter order among retained repairs on each
+side of a lexical failure. An omitted lexical diagnostic still records a failed
+parse. Lowering retains diagnostics in encounter order up to the same cap.
+Recovered internal failures bypass the cap and precede any limit notice. The
+collection keeps its identity.
+
+For a publication limit of `N`, the parser listener classifies at most
+`N + max(N, 8)` recognition callbacks. Lexical callbacks have their own path,
+so eager buffering does not consume this allowance. One callback can contribute
+several repairs through the existing bounded literal analysis. The handler
+appends `Too many errors` only after it omits an eligible diagnostic. If a
+callback is skipped because the classification allowance ran out, it appends
+`Diagnostic processing limit reached`. The notice follows the actionable
+diagnoses, carries the operation's source, and has no annotations. Recognition
+notices have syntax kind and lowering overflow retains semantic kind. The
+compiler and Universal API publish the same sequence and source identity.
 
 Inspection lexers are silent and fold lookahead like the production lexer,
 preserving original spelling and rune offsets. Parser-backed matchers share
