@@ -1,0 +1,28 @@
+{
+  "epoch": "1",
+  "rules": [
+    {
+      "package": "github.com/MontFerret/ferret/v2/pkg/engine",
+      "family": "BenchmarkSessionRun",
+      "critical": true
+    },
+    {
+      "package": "github.com/MontFerret/ferret/v2/uapi",
+      "family": "BenchmarkReusableSession",
+      "critical": true
+    },
+    {
+      "package": "github.com/MontFerret/ferret/v2/test/benchmarks",
+      "family": "BenchmarkCompilerCompile*",
+      "status": "unqualified",
+      "reason": "Cold ANTLR prediction-cache cost can skew these compiler measurements. See https://github.com/MontFerret/ferret/issues/1092."
+    },
+    {
+      "package": "github.com/MontFerret/ferret/v2/test/benchmarks",
+      "input_import": "github.com/MontFerret/ferret/v2/test/spec",
+      "inputs": [
+        "test/spec/bench_runner.go"
+      ]
+    }
+  ]
+}

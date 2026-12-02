@@ -1,424 +1,183 @@
-name: benchmark
+name: Benchmark diagnostics
 
 on:
-  push:
-    branches:
-      - main
   pull_request:
-    branches:
-      - main
-    types:
-      - opened
-      - synchronize
-      - reopened
-      - labeled
-      - unlabeled
+    branches: [main]
+    types: [labeled]
   workflow_dispatch:
     inputs:
-      run_unit:
-        description: Run unit benchmarks
-        required: false
-        default: true
-        type: boolean
-      run_integration_compare:
-        description: Run integration benchmark comparison against main baseline
-        required: false
-        default: false
-        type: boolean
       target_ref:
-        description: Branch or commit SHA to benchmark
-        required: false
-        default: main
+        description: Branch or full commit SHA. Defaults to the associated PR head or main.
         type: string
+      suite:
+        description: Benchmark suite
+        type: choice
+        options: [unit, integration, both]
+        default: both
+      sample_count:
+        description: Number of fresh samples per suite (1–20)
+        type: number
+        default: 5
       pr_number:
-        description: PR number to comment on
-        required: false
-        default: ""
-        type: string
-      bench_count:
-        description: Benchmark count
-        required: false
-        default: "1"
+        description: Optional PR number to associate with the result
         type: string
 
 permissions:
   contents: read
 
-env:
-  UNIT_BENCHMARK_NAME: Ferret Go Benchmarks - Unit
-  INTEGRATION_BENCHMARK_NAME: Ferret Go Benchmarks - Integration
-
-  UNIT_BENCHMARK_OUTPUT: benchmark-unit-output.txt
-  INTEGRATION_BENCHMARK_OUTPUT: benchmark-integration-output.txt
-
-concurrency:
-  group: benchmark-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref || inputs.target_ref }}
-  cancel-in-progress: ${{ !(github.event_name == 'push' && github.ref == 'refs/heads/main') }}
-
 jobs:
-  main-baseline:
-    name: Run main ${{ matrix.suite }} benchmark baseline (sample ${{ matrix.sample }})
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
-    strategy:
-      matrix:
-        suite: [unit, integration]
-        sample: [1, 2, 3, 4, 5]
-    env:
-      SUITE: ${{ matrix.suite }}
-      OUTPUT: benchmark-${{ matrix.suite }}-output.txt
+  resolve:
+    name: Validate diagnostic inputs
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'pull_request' &&
+       (github.event.label.name == 'ci/run-bench-unit' || github.event.label.name == 'ci/run-bench-integration'))
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.target.outputs.matrix }}
+      sha: ${{ steps.target.outputs.sha }}
+      repository: ${{ steps.target.outputs.repository }}
+      pr: ${{ steps.target.outputs.pr }}
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Go
-        uses: actions/setup-go@v6
-        with:
-          go-version-file: go.mod
-          cache: true
-
-      - name: Run one complete benchmark sample
-        shell: bash
-        run: |
-          set -euo pipefail
-          make "bench-${SUITE}" BENCH_COUNT=1 BENCH_TIMEOUT=110m | tee "${OUTPUT}"
-
-      - name: Upload raw benchmark output
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: benchmark-output-main-${{ matrix.suite }}-${{ matrix.sample }}
-          overwrite: true
-          path: ${{ env.OUTPUT }}
-          if-no-files-found: error
-
-  persist-main-baselines:
-    name: Persist main benchmark baselines
-    needs: main-baseline
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    permissions:
-      contents: write
-    concurrency:
-      group: gh-pages-writer
-      cancel-in-progress: false
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Download baseline samples
-        uses: actions/download-artifact@v5
-        with:
-          pattern: benchmark-output-main-*
-          path: baseline-samples
-
-      - name: Combine five complete samples for each suite
-        run: |
-          bash scripts/combine-benchmark-samples.sh baseline-samples unit "${UNIT_BENCHMARK_OUTPUT}"
-          bash scripts/combine-benchmark-samples.sh baseline-samples integration "${INTEGRATION_BENCHMARK_OUTPUT}"
-
-      - name: Store unit benchmark result
-        uses: benchmark-action/github-action-benchmark@v1
-        with:
-          name: ${{ env.UNIT_BENCHMARK_NAME }}
-          tool: go
-          output-file-path: ${{ env.UNIT_BENCHMARK_OUTPUT }}
-          benchmark-data-dir-path: dev/bench/unit
-          gh-pages-branch: gh-pages
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          ref: refs/heads/main
-          auto-push: false
-          max-items-in-chart: 20
-          summary-always: true
-
-      - name: Store integration benchmark result
-        uses: benchmark-action/github-action-benchmark@v1
-        with:
-          name: ${{ env.INTEGRATION_BENCHMARK_NAME }}
-          tool: go
-          output-file-path: ${{ env.INTEGRATION_BENCHMARK_OUTPUT }}
-          benchmark-data-dir-path: dev/bench/integration
-          gh-pages-branch: gh-pages
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          ref: refs/heads/main
-          auto-push: false
-          max-items-in-chart: 20
-          skip-fetch-gh-pages: true
-          summary-always: true
-
-      - name: Push both benchmark baseline commits
-        run: git push origin gh-pages:gh-pages
-
-  pr-compare-unit:
-    name: Compare PR unit benchmarks
-    if: github.event_name == 'pull_request' && github.base_ref == 'main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 120
-    permissions:
-      contents: read
-      pull-requests: write
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Go
-        uses: actions/setup-go@v6
-        with:
-          go-version-file: go.mod
-          cache: true
-
-      - name: Run unit benchmarks
-        shell: bash
-        run: |
-          set -euo pipefail
-          make bench-unit BENCH_COUNT=1 BENCH_TIMEOUT=10m | tee "${UNIT_BENCHMARK_OUTPUT}"
-
-      - name: Upload raw unit benchmark output
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: benchmark-output-pr-unit-${{ github.event.pull_request.number }}
-          path: ${{ env.UNIT_BENCHMARK_OUTPUT }}
-          if-no-files-found: warn
-
-      - name: Compare unit benchmarks
-        uses: benchmark-action/github-action-benchmark@v1
-        with:
-          name: ${{ env.UNIT_BENCHMARK_NAME }}
-          tool: go
-          output-file-path: ${{ env.UNIT_BENCHMARK_OUTPUT }}
-          benchmark-data-dir-path: dev/bench/unit
-          gh-pages-branch: gh-pages
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          ref: refs/heads/main
-          auto-push: false
-          save-data-file: false
-          summary-always: true
-          fail-on-alert: false
-          alert-threshold: '150%'
-
-      - name: Link the benchmark summary on same-repo PRs
-        if: github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
+      - id: target
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          run_url="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
-          gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --body "[Unit benchmark comparison and raw results]($run_url)"
-
-  pr-compare-integration:
-    name: Compare PR integration benchmarks
-    if: >
-      github.event_name == 'pull_request' &&
-      github.base_ref == 'main' &&
-      contains(github.event.pull_request.labels.*.name, 'ci/run-bench-integration')
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    permissions:
-      contents: read
-      pull-requests: write
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Go
-        uses: actions/setup-go@v6
-        with:
-          go-version-file: go.mod
-          cache: true
-
-      - name: Run integration benchmarks
-        shell: bash
+          GH_TOKEN: ${{ github.token }}
+          EVENT_LABEL: ${{ github.event.label.name }}
+          HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          TARGET: ${{ inputs.target_ref }}
+          SUITE: ${{ inputs.suite }}
+          COUNT: ${{ inputs.sample_count }}
+          PR: ${{ inputs.pr_number }}
         run: |
           set -euo pipefail
-          make bench-integration BENCH_COUNT=1 BENCH_TIMEOUT=30m | tee "${INTEGRATION_BENCHMARK_OUTPUT}"
+          repository="$GITHUB_REPOSITORY"
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]]; then
+            suite=unit
+            if [[ "$EVENT_LABEL" == ci/run-bench-integration ]]; then
+              suite=integration
+            fi
+            count=1
+            sha="$HEAD_SHA"
+            repository="$HEAD_REPOSITORY"
+          else
+            suite="$SUITE"
+            count="$COUNT"
+            [[ "$count" =~ ^([1-9]|1[0-9]|20)$ ]] || { echo 'sample_count must be an integer from 1 to 20'; exit 1; }
+            if [[ -n "$PR" ]]; then
+              [[ "$PR" =~ ^[1-9][0-9]{0,9}$ ]] || { echo 'Invalid PR number'; exit 1; }
+              details=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR")
+              head_sha=$(jq -er '.head.sha' <<< "$details")
+              head_repository=$(jq -er '.head.repo.full_name' <<< "$details")
+              if [[ -z "$TARGET" || "$TARGET" == "$head_sha" ]]; then
+                TARGET="$head_sha"
+                repository="$head_repository"
+              fi
+            fi
+            target="${TARGET:-main}"
+            if [[ "$target" =~ ^[a-f0-9]{40}$ ]]; then
+              sha=$(gh api "repos/$repository/commits/$target" --jq .sha)
+            else
+              git check-ref-format "refs/heads/$target" || { echo 'Invalid target branch'; exit 1; }
+              encoded=$(jq -nr --arg target "refs/heads/$target" '$target | @uri')
+              sha=$(gh api "repos/$repository/commits/$encoded" --jq .sha)
+            fi
+            if [[ -n "$PR" && "$sha" != "$head_sha" ]]; then
+              echo 'The selected target must match the associated PR head.'
+              exit 1
+            fi
+          fi
+          [[ "$sha" =~ ^[a-f0-9]{40}$ && "$repository" =~ ^[a-zA-Z0-9-]+/[a-zA-Z0-9._-]+$ ]]
+          case "$suite" in
+            unit) suites='["unit"]' ;;
+            integration) suites='["integration"]' ;;
+            both) suites='["unit","integration"]' ;;
+            *) echo 'Invalid suite'; exit 1 ;;
+          esac
+          matrix=$(jq -cn --argjson suites "$suites" --argjson count "$count" \
+            '{include: [$suites[] as $suite | range(0; $count; 5) as $start | {suite:$suite, first:($start+1), count:([5, $count-$start]|min)}]}')
+          printf 'matrix=%s\nsha=%s\nrepository=%s\npr=%s\n' "$matrix" "$sha" "$repository" "$PR" >> "$GITHUB_OUTPUT"
 
-      - name: Upload raw integration benchmark output
+  measure:
+    name: Diagnostic ${{ matrix.suite }} benchmarks from sample ${{ matrix.first }}
+    needs: resolve
+    runs-on: ubuntu-24.04
+    timeout-minutes: 345
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.resolve.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ needs.resolve.outputs.repository }}
+          ref: ${{ needs.resolve.outputs.sha }}
+          path: candidate
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: pages
+          sparse-checkout: dev/bench/monitor/v1
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: candidate/go.mod
+          cache: false
+      - name: Build the trusted reporting tool
+        run: go -C tools/benchmonitor build -o "$RUNNER_TEMP/benchmonitor" .
+      - name: Run diagnostic samples
+        timeout-minutes: 325
+        env:
+          SUITE: ${{ matrix.suite }}
+          TARGET_SHA: ${{ needs.resolve.outputs.sha }}
+          COUNT: ${{ matrix.count }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/results"
+          "$RUNNER_TEMP/benchmonitor" diagnostic -source candidate -suite "$SUITE" -sha "$TARGET_SHA" -samples "$COUNT" \
+            -output "$RUNNER_TEMP/results" 2> >(tee "$RUNNER_TEMP/results/diagnostics.log" >&2) |
+            tee "$RUNNER_TEMP/results/report.md"
+      - name: Summarize results
+        if: always()
+        run: |
+          report="$RUNNER_TEMP/results/report.md"
+          if [[ -f "$report" ]]; then
+            head -c 900000 "$report" >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [[ "${{ job.status }}" == failure ]]; then
+            printf '\nBenchmark or infrastructure failure. See diagnostics and partial evidence in the artifacts.\n' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload raw diagnostic output
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: benchmark-output-pr-integration-${{ github.event.pull_request.number }}
-          path: ${{ env.INTEGRATION_BENCHMARK_OUTPUT }}
+          name: diagnostic-${{ matrix.suite }}-from-${{ matrix.first }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/results
           if-no-files-found: warn
 
-      - name: Compare integration benchmark result and comment on same-repo PRs
-        if: github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
-        uses: benchmark-action/github-action-benchmark@v1
-        with:
-          name: ${{ env.INTEGRATION_BENCHMARK_NAME }}
-          tool: go
-          output-file-path: ${{ env.INTEGRATION_BENCHMARK_OUTPUT }}
-          benchmark-data-dir-path: dev/bench/integration
-          gh-pages-branch: gh-pages
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          ref: refs/heads/main
-          auto-push: false
-          save-data-file: false
-          comment-always: true
-          summary-always: true
-          fail-on-alert: false
-          alert-threshold: '150%'
-
-      - name: Compare integration benchmark result without PR comment
-        if: github.event.pull_request.head.repo.full_name != github.repository || github.actor == 'dependabot[bot]'
-        uses: benchmark-action/github-action-benchmark@v1
-        with:
-          name: ${{ env.INTEGRATION_BENCHMARK_NAME }}
-          tool: go
-          output-file-path: ${{ env.INTEGRATION_BENCHMARK_OUTPUT }}
-          benchmark-data-dir-path: dev/bench/integration
-          gh-pages-branch: gh-pages
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          ref: refs/heads/main
-          auto-push: false
-          save-data-file: false
-          summary-always: true
-          fail-on-alert: false
-          alert-threshold: '150%'
-
-  manual-compare-unit:
-    name: Manual unit benchmark comparison
-    if: github.event_name == 'workflow_dispatch' && inputs.run_unit
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
+  link-pr:
+    name: Link manual benchmark results on the PR
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && needs.resolve.outputs.pr != ''
+    needs: [resolve, measure]
+    runs-on: ubuntu-24.04
     permissions:
-      contents: read
       pull-requests: write
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ inputs.target_ref }}
-
-      - name: Set up Go
-        uses: actions/setup-go@v6
-        with:
-          go-version-file: go.mod
-          cache: true
-
-      - name: Run unit benchmarks
-        shell: bash
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ needs.resolve.outputs.pr }}
+          TARGET_SHA: ${{ needs.resolve.outputs.sha }}
         run: |
           set -euo pipefail
-          make bench-unit BENCH_COUNT=${{ inputs.bench_count }} BENCH_TIMEOUT=10m | tee "${UNIT_BENCHMARK_OUTPUT}"
-
-      - name: Upload raw unit benchmark output
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: benchmark-output-manual-unit
-          path: ${{ env.UNIT_BENCHMARK_OUTPUT }}
-          if-no-files-found: warn
-
-      - name: Compare unit benchmark result
-        if: ${{ inputs.pr_number == '' }}
-        uses: benchmark-action/github-action-benchmark@v1
-        with:
-          name: ${{ env.UNIT_BENCHMARK_NAME }}
-          tool: go
-          output-file-path: ${{ env.UNIT_BENCHMARK_OUTPUT }}
-          benchmark-data-dir-path: dev/bench/unit
-          gh-pages-branch: gh-pages
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          ref: refs/heads/main
-          auto-push: false
-          save-data-file: false
-          summary-always: true
-          fail-on-alert: false
-          alert-threshold: '150%'
-
-      - name: Compare unit benchmark result and comment on PR
-        if: ${{ inputs.pr_number != '' }}
-        uses: benchmark-action/github-action-benchmark@v1
-        with:
-          name: ${{ env.UNIT_BENCHMARK_NAME }}
-          tool: go
-          output-file-path: ${{ env.UNIT_BENCHMARK_OUTPUT }}
-          benchmark-data-dir-path: dev/bench/unit
-          gh-pages-branch: gh-pages
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          ref: refs/heads/main
-          auto-push: false
-          save-data-file: false
-          comment-always: true
-          summary-always: true
-          fail-on-alert: false
-          alert-threshold: '150%'
-
-  manual-compare-integration:
-    name: Manual integration benchmark comparison
-    if: github.event_name == 'workflow_dispatch' && inputs.run_integration_compare
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    permissions:
-      contents: read
-      pull-requests: write
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ inputs.target_ref }}
-
-      - name: Set up Go
-        uses: actions/setup-go@v6
-        with:
-          go-version-file: go.mod
-          cache: true
-
-      - name: Run integration benchmarks
-        shell: bash
-        run: |
-          set -euo pipefail
-          make bench-integration BENCH_COUNT=${{ inputs.bench_count }} BENCH_TIMEOUT=30m | tee "${INTEGRATION_BENCHMARK_OUTPUT}"
-
-      - name: Upload raw integration benchmark output
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: benchmark-output-manual-integration
-          path: ${{ env.INTEGRATION_BENCHMARK_OUTPUT }}
-          if-no-files-found: warn
-
-      - name: Compare integration benchmark result
-        if: ${{ inputs.pr_number == '' }}
-        uses: benchmark-action/github-action-benchmark@v1
-        with:
-          name: ${{ env.INTEGRATION_BENCHMARK_NAME }}
-          tool: go
-          output-file-path: ${{ env.INTEGRATION_BENCHMARK_OUTPUT }}
-          benchmark-data-dir-path: dev/bench/integration
-          gh-pages-branch: gh-pages
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          ref: refs/heads/main
-          auto-push: false
-          save-data-file: false
-          summary-always: true
-          fail-on-alert: false
-          alert-threshold: '150%'
-
-      - name: Compare integration benchmark result and comment on PR
-        if: ${{ inputs.pr_number != '' }}
-        uses: benchmark-action/github-action-benchmark@v1
-        with:
-          name: ${{ env.INTEGRATION_BENCHMARK_NAME }}
-          tool: go
-          output-file-path: ${{ env.INTEGRATION_BENCHMARK_OUTPUT }}
-          benchmark-data-dir-path: dev/bench/integration
-          gh-pages-branch: gh-pages
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          ref: refs/heads/main
-          auto-push: false
-          save-data-file: false
-          comment-always: true
-          summary-always: true
-          fail-on-alert: false
-          alert-threshold: '150%'
+          [[ "$PR" =~ ^[1-9][0-9]{0,9}$ && "$TARGET_SHA" =~ ^[0-9a-f]{40}$ ]]
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .head.sha)
+          if [[ "$latest" != "$TARGET_SHA" ]]; then
+            echo 'The PR head advanced during measurement. Results remain available from this run.'
+            exit 0
+          fi
+          body="[Benchmark results and raw samples for \`$TARGET_SHA\`]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"
+          gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$body" > /dev/null

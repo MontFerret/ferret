@@ -1,0 +1,156 @@
+name: Nightly benchmark monitoring
+
+on:
+  schedule:
+    - cron: '27 7 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: benchmark-nightly
+  cancel-in-progress: false
+
+jobs:
+  stable:
+    name: Resolve the latest stable v2 release
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.release.outputs.tag }}
+      sha: ${{ steps.release.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: false
+      - id: release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=$(gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases?per_page=100" |
+            go -C tools/benchmonitor run . latest-release)
+          if [[ -z "$tag" ]]; then
+            exit 0
+          fi
+          refs=$(git ls-remote --exit-code "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "refs/tags/$tag" "refs/tags/$tag^{}")
+          sha=$(awk '$2 ~ /\^\{\}$/ {print $1; found=1} NR == 1 {first=$1} END {if (!found) print first}' <<< "$refs")
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          printf 'tag=%s\nsha=%s\n' "$tag" "$sha" >> "$GITHUB_OUTPUT"
+
+  unit:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+      actions: read
+    uses: ./.github/workflows/benchmark-suite.yml
+    with:
+      role: candidate
+      suite: unit
+
+  confirm-unit:
+    needs: [unit, release-unit]
+    if: "!cancelled() && needs.unit.result == 'success'"
+    permissions:
+      contents: write
+      actions: read
+    uses: ./.github/workflows/benchmark-suite.yml
+    with:
+      role: confirm
+      suite: unit
+
+  release-unit:
+    needs: stable
+    if: needs.stable.outputs.tag != ''
+    permissions:
+      contents: write
+      actions: read
+    uses: ./.github/workflows/benchmark-suite.yml
+    with:
+      role: release
+      suite: unit
+      stable-tag: ${{ needs.stable.outputs.tag }}
+      stable-sha: ${{ needs.stable.outputs.sha }}
+
+  integration:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+      actions: read
+    uses: ./.github/workflows/benchmark-suite.yml
+    with:
+      role: candidate
+      suite: integration
+
+  confirm-integration:
+    needs: [integration, release-integration]
+    if: "!cancelled() && needs.integration.result == 'success'"
+    permissions:
+      contents: write
+      actions: read
+    uses: ./.github/workflows/benchmark-suite.yml
+    with:
+      role: confirm
+      suite: integration
+
+  release-integration:
+    needs: stable
+    if: needs.stable.outputs.tag != ''
+    permissions:
+      contents: write
+      actions: read
+    uses: ./.github/workflows/benchmark-suite.yml
+    with:
+      role: release
+      suite: integration
+      stable-tag: ${{ needs.stable.outputs.tag }}
+      stable-sha: ${{ needs.stable.outputs.sha }}
+
+  report:
+    name: Reconcile benchmark regression issues
+    if: github.ref == 'refs/heads/main' && !cancelled()
+    needs: [unit, integration, confirm-unit, confirm-integration, release-unit, release-integration]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      issues: write
+    concurrency:
+      group: gh-pages-writer
+      cancel-in-progress: false
+      queue: max
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: pages
+          sparse-checkout: dev/bench/monitor/v1
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Summarize suite publication
+        env:
+          UNIT: ${{ needs.unit.result }}
+          INTEGRATION: ${{ needs.integration.result }}
+        run: |
+          printf 'Unit publication: %s. Integration publication: %s.\n' "$UNIT" "$INTEGRATION" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$UNIT" != "$INTEGRATION" && ( "$UNIT" == failure || "$INTEGRATION" == failure ) ]]; then
+            echo 'Partial failure. Rerun the failed jobs to complete the missing suite.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Create or update confirmed incidents
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          go -C tools/benchmonitor build -o "$RUNNER_TEMP/benchmonitor" .
+          "$RUNNER_TEMP/benchmonitor" report -pages pages

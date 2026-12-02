@@ -1,0 +1,94 @@
+name: Benchmark baseline maintenance
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Accept a compatible baseline or reset an incompatible one
+        type: choice
+        required: true
+        options: [accept, reset]
+      run_id:
+        description: Successful nightly measurement ID (Actions run ID and attempt, joined with a hyphen)
+        type: string
+        required: true
+      series:
+        description: Comma-separated suite:package#BenchmarkFamily or suite:package#BenchmarkFamily/sub-benchmark selectors
+        type: string
+        required: true
+      reason:
+        description: Justification for the audit record
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  authorize:
+    name: Approve the baseline operation
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    environment: benchmark-maintenance
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Verify GitHub recorded an Environment approval
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: go -C tools/benchmonitor run . approve
+
+  update:
+    name: Update the selected accepted baselines
+    if: github.ref == 'refs/heads/main'
+    needs: authorize
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      actions: read
+      contents: write
+    concurrency:
+      group: gh-pages-writer
+      cancel-in-progress: false
+      queue: max
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: pages
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Validate the exact measurement, write the audit record and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OPERATION: ${{ inputs.operation }}
+          SOURCE_RUN: ${{ inputs.run_id }}
+          SERIES: ${{ inputs.series }}
+          REASON: ${{ inputs.reason }}
+        run: |
+          set -euo pipefail
+          go -C tools/benchmonitor build -o "$RUNNER_TEMP/benchmonitor" .
+          "$RUNNER_TEMP/benchmonitor" maintenance -pages pages -operation "$OPERATION" -run-id "$SOURCE_RUN" \
+            -series "$SERIES" -reason "$REASON"
+          git -C pages add -- dev/bench/monitor/v1
+          if git -C pages diff --cached --quiet; then
+            exit 0
+          fi
+          git -C pages -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m "Record benchmark baseline operation for run $GITHUB_RUN_ID"
+          git -C pages push origin HEAD:refs/heads/gh-pages

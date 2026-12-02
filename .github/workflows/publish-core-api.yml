@@ -24,6 +24,7 @@ jobs:
     concurrency:
       group: gh-pages-writer
       cancel-in-progress: false
+      queue: max
 
     steps:
       - name: Validate published v2 release

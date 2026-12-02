@@ -15,21 +15,55 @@ func TestEveryPagesWriterUsesRepositoryWideSerialization(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	benchmark := readWorkflow(t, root, "benchmark.yml")
-	publication := readWorkflow(t, root, "publish-core-api.yml")
-	for name, workflow := range map[string]string{"benchmark": benchmark, "publication": publication} {
-		if !strings.Contains(workflow, "group: gh-pages-writer\n") || !strings.Contains(workflow, "cancel-in-progress: false\n") {
-			t.Fatalf("%s workflow does not use the shared non-cancelling Pages writer key", name)
+	for _, name := range []string{"benchmark-suite.yml", "benchmark-maintenance.yml", "publish-core-api.yml"} {
+		workflow := readWorkflow(t, root, name)
+		for _, required := range []string{"group: gh-pages-writer", "cancel-in-progress: false", "queue: max"} {
+			if !strings.Contains(workflow, required) {
+				t.Fatalf("%s does not use the shared non-cancelling Pages queue: missing %q", name, required)
+			}
 		}
 	}
 
-	if strings.Contains(benchmark, "auto-push: true") {
-		t.Fatal("benchmark workflow still contains an independent auto-push writer")
+	nightly := readWorkflow(t, root, "benchmark-nightly.yml")
+	for _, required := range []string{
+		"cron: '27 7 * * *'", "group: benchmark-nightly", "suite: unit", "suite: integration",
+		"needs: [unit, release-unit]", "needs: [integration, release-integration]", "uses: ./.github/workflows/benchmark-suite.yml", "issues: write",
+	} {
+		if !strings.Contains(nightly, required) {
+			t.Fatalf("nightly benchmark workflow is missing %q", required)
+		}
 	}
 
-	for _, required := range []string{"needs: main-baseline", "suite: [unit, integration]", "sample: [1, 2, 3, 4, 5]"} {
-		if !strings.Contains(benchmark, required) {
-			t.Fatalf("baseline publication is missing %q", required)
+	for _, forbidden := range []string{"workflow_dispatch:", "pull_request:", "auto-push: true", "\n  push:", "\n  release:"} {
+		if strings.Contains(nightly, forbidden) {
+			t.Fatalf("nightly benchmark workflow contains %q", forbidden)
+		}
+	}
+}
+
+func TestBenchmarkDiagnosticsOnlyAcceptOneShotOptIns(t *testing.T) {
+	root, err := filepath.Abs("..")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	diagnostics := readWorkflow(t, root, "benchmark.yml")
+	for _, required := range []string{"types: [labeled]", "ci/run-bench-unit", "ci/run-bench-integration", "workflow_dispatch:", "cache: false", "persist-credentials: false"} {
+		if !strings.Contains(diagnostics, required) {
+			t.Fatalf("diagnostic benchmark workflow is missing %q", required)
+		}
+	}
+
+	for _, forbidden := range []string{"synchronize", "pull_request_target:", "workflow_run:", "contents: write", "issues: write", `benchmonitor" publish`} {
+		if strings.Contains(diagnostics, forbidden) {
+			t.Fatalf("diagnostic benchmark workflow contains %q", forbidden)
+		}
+	}
+
+	maintenance := readWorkflow(t, root, "benchmark-maintenance.yml")
+	for _, required := range []string{"environment: benchmark-maintenance", "needs: authorize", "run . approve", "refs/heads/main"} {
+		if !strings.Contains(maintenance, required) {
+			t.Fatalf("baseline maintenance workflow is missing %q", required)
 		}
 	}
 }
