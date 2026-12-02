@@ -4,6 +4,9 @@ import (
 	"github.com/antlr4-go/antlr/v4"
 )
 
+// TokenHistory retains a bounded sequence of parser tokens. Consecutive tokens
+// with the same source position and token type are stored only once. Iteration
+// visits retained tokens from oldest to newest.
 type TokenHistory struct {
 	head *TokenNode
 	tail *TokenNode
@@ -11,16 +14,21 @@ type TokenHistory struct {
 	cap  int
 }
 
+// NewTokenHistory creates a token history retaining at most cap tokens. A
+// non-positive capacity retains no tokens.
 func NewTokenHistory(cap int) *TokenHistory {
 	return &TokenHistory{cap: cap}
 }
 
+// Size reports the number of tokens currently retained.
 func (h *TokenHistory) Size() int {
 	return h.size
 }
 
+// Add appends token unless it duplicates the newest token by source position
+// and token type. A nil token is ignored.
 func (h *TokenHistory) Add(token antlr.Token) {
-	if token == nil {
+	if token == nil || h.cap <= 0 {
 		return
 	}
 
@@ -62,6 +70,7 @@ func (h *TokenHistory) Add(token antlr.Token) {
 	}
 }
 
+// Last returns the newest retained token, or nil when the history is empty.
 func (h *TokenHistory) Last() *TokenNode {
 	if h.head == nil {
 		return nil
@@ -70,6 +79,8 @@ func (h *TokenHistory) Last() *TokenNode {
 	return h.head
 }
 
+// Iterate calls yield for each retained token from oldest to newest. Returning
+// false stops iteration immediately.
 func (h *TokenHistory) Iterate(yield func(token antlr.Token) bool) {
 	curr := h.tail
 
@@ -78,6 +89,6 @@ func (h *TokenHistory) Iterate(yield func(token antlr.Token) bool) {
 			break
 		}
 
-		curr = curr.prev
+		curr = curr.next
 	}
 }
