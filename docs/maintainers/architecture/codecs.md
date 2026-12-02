@@ -171,10 +171,12 @@ Query execution, record iteration, and the output lifecycle are unchanged.
 
 JSON/MessagePack encoding and decoding, borrowed I/O, iterator ownership, and
 native materialization benchmarks are recorded in the linked
-[codec streaming migration report](codec-streaming-migration.md). The report
+[historical codec streaming migration report](https://github.com/MontFerret/ferret/blob/e45153dfd59c98b85313f4fa64fb9bf6fa6c854f/docs/maintainers/architecture/codec-streaming-migration.md). The report
 separates collecting buffers, cancellation, hooks, callback registration, and
 stored discovery costs from the durable contracts above.
 
-The [encoder performance recovery report](codec-encoder-performance.md) compares
-the pre-migration revision, merged migration, and subsequent encoder
-optimizations, including remaining overhead and allocation controls.
+The [subsequent encoder optimizations](https://github.com/MontFerret/ferret/commit/3995763121b92b67f07484af1ca766e5c5235e80)
+introduced reusable encoder configuration and a JSON ASCII fast path. The
+current [collecting](../../../pkg/encoding/encode_bench_test.go) and
+[writer](../../../pkg/encoding/io_bench_test.go) benchmarks cover codec interface
+conversion, buffer collection, and writes to caller-owned destinations.

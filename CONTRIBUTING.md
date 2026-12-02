@@ -34,14 +34,19 @@ go build ./...
 
 ### Running Tests
 
-```bash
-go test ./...
-```
+Start with the checks closest to your change and broaden them according to the
+[testing policy](docs/maintainers/engineering/testing.md#validation).
+`go test ./...` runs a broad check for the root Go module. Use `make test` when
+the wider repository suites are relevant and `make lint` when the code or public
+API change calls for linting. The
+[development workflow](docs/maintainers/engineering/workflow.md) explains the
+scope and prerequisites of these commands.
 
-Or using Make:
-```bash
-make test
-```
+### Documentation-only changes
+
+Check relative links and referenced paths, run `git diff --check`, and inspect
+the complete diff. See the
+[documentation-only workflow](docs/maintainers/engineering/workflow.md#documentation-only-changes).
 
 ## How to Contribute
 
@@ -69,24 +74,17 @@ make test
 
 2. Make your changes following the coding guidelines below
 
-3. Write or update tests as needed
+3. Write or update tests for behavior changes and run the applicable checks above
 
-4. Ensure all tests pass:
-   ```bash
-   make test
-   ```
+4. Review the complete diff using [REVIEW.md](REVIEW.md) and record what you verified
 
-5. Run the linter:
-   ```bash
-   make lint
-   ```
-
-6. Commit your changes with a clear message:
+5. Commit your changes with a clear message:
    ```bash
    git commit -m "Add feature X that does Y"
    ```
 
-7. Push to your fork and create a Pull Request
+6. Push to your fork and open a pull request. Include the verification results
+   and any skipped or blocked checks.
 
 ### Coding Guidelines
 

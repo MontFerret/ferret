@@ -14,7 +14,7 @@ user-facing guides are maintained on the [Ferret documentation website](https://
 - [Modules, SDK, and standard library](architecture/modules.md) — Module bootstrap, extension authoring, and built-in function contracts.
 - [Universal API](architecture/universal-api.md) — Native-to-Universal adaptation, options, and lifecycle contracts.
 - [Codec I/O](architecture/codecs.md) — Context-aware reader/writer contracts, hooks, buffering, and materialization.
-- [Consumable output migration](architecture/consumable-output-migration.md) — Error timing, content ownership, consumption, and downstream migration requirements.
+- [Output lifecycle](architecture/runtime.md#output-lifecycle) — Error timing, content ownership, consumption, and closure.
 - [Engine boundaries](architecture/engine-boundaries.md) — Native exports, internal ownership, and dependency direction.
 
 ## Engineering
@@ -23,6 +23,7 @@ user-facing guides are maintained on the [Ferret documentation website](https://
 - [Go code style](engineering/code-style.md) — Handwritten Go organization, declarations, comments, and spacing.
 - [Testing and performance](engineering/testing.md) — Contract coverage, validation requirements, and benchmark policy.
 - [Development workflow](engineering/workflow.md) — Build, generation, testing, lint, and benchmark entry points.
+- [Review checklist](../../REVIEW.md) — Checks by change, independent review, and evidence.
 
 ## Standard Library
 
