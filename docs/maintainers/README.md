@@ -23,6 +23,7 @@ user-facing guides are maintained on the [Ferret documentation website](https://
 - [Go code style](engineering/code-style.md) — Handwritten Go organization, declarations, comments, and spacing.
 - [Testing and performance](engineering/testing.md) — Contract coverage, validation requirements, and benchmark policy.
 - [Development workflow](engineering/workflow.md) — Build, generation, testing, lint, and benchmark entry points.
+- [Local verification](engineering/verification.md) — Fast, standard, and full local checks, prerequisites, and reporting.
 - [Review checklist](../../REVIEW.md) — Checks by change, independent review, and evidence.
 
 ## Standard Library

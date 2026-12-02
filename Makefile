@@ -1,4 +1,5 @@
 .PHONY: build install compile compile-32bit test test-32bit doc fmt lint vet release bench
+.PHONY: verify-fast verify verify-full verify-go
 export CGO_ENABLED=0
 
 DIR_BIN = ./bin
@@ -23,9 +24,38 @@ GO_PERF_VERSION = v0.0.0-20260813145340-fd4a688df892
 REVIVE_VERSION = v1.15.0
 STATICCHECK_FLAGS = -tests=false -checks=all,-U1000,-ST1000,-ST1001,-ST1020,-ST1022,-S1002
 
+VERIFY_MODULE ?= .
+VERIFY_PACKAGE ?= ./pkg/parser
+VERIFY_TEST ?= TestQueryPayloadDirectAtomicFormsParse
+unexport VERIFY_MODULE VERIFY_PACKAGE VERIFY_TEST
+
 default: build
 
 build: lint generate test compile
+
+# See docs/maintainers/engineering/verification.md for scope and prerequisites.
+# Copy literal values to separate environment variables so command-line Make
+# variables cannot expand dollar signs in test names or paths.
+verify-fast: export FERRET_VERIFY_MODULE_ARG := $(value VERIFY_MODULE)
+verify-fast: export FERRET_VERIFY_PACKAGE_ARG := $(value VERIFY_PACKAGE)
+verify-fast: export FERRET_VERIFY_TEST_ARG := $(value VERIFY_TEST)
+verify-fast: verify-go
+	go run ./scripts/verify-test "$$FERRET_VERIFY_MODULE_ARG" "$$FERRET_VERIFY_PACKAGE_ARG" "$$FERRET_VERIFY_TEST_ARG"
+
+verify: verify-go
+	go test ./...
+
+verify-full: verify-go
+	@for tool in staticcheck revive; do \
+		command -v "$$tool" >/dev/null || { printf 'Verification blocked: %s is required on PATH.\n' "$$tool" >&2; exit 1; }; \
+	done
+	$(MAKE) test
+	go test ./test/spec/...
+	$(MAKE) lint
+	$(MAKE) compile
+
+verify-go:
+	@command -v go >/dev/null || { printf 'Verification blocked: go is required on PATH.\n' >&2; exit 1; }
 
 install-tools:
 	go install honnef.co/go/tools/cmd/staticcheck@${STATICCHECK_VERSION} && \
