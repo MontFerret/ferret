@@ -35,12 +35,13 @@ go build ./...
 ### Running Tests
 
 Start with the checks closest to your change and broaden them according to the
-[testing policy](docs/maintainers/engineering/testing.md#validation).
-`go test ./...` runs a broad check for the root Go module. Use `make test` when
-the wider repository suites are relevant and `make lint` when the code or public
-API change calls for linting. The
-[development workflow](docs/maintainers/engineering/workflow.md) explains the
-scope and prerequisites of these commands.
+[testing policy](docs/maintainers/engineering/testing.md#validation). Use
+`make verify-fast` for a focused Go test, `make verify` for root-module
+verification, and `make verify-full` when the change calls for race tests,
+independent API tooling tests, lint, and a CLI harness build. The
+[local verification guide](docs/maintainers/engineering/verification.md)
+covers prerequisites, targeted test examples, and results to report.
+You can also run the standard suite directly with `CGO_ENABLED=0 go test ./...`.
 
 ### Documentation-only changes
 

@@ -31,9 +31,9 @@ and review the source and generated changes together.
 ## Verify
 
 Use the [testing and performance policy](docs/maintainers/engineering/testing.md)
-and [development workflow](docs/maintainers/engineering/workflow.md). Add or update
-tests at the owning layer for behavior changes. Run focused checks first, broaden
-them in proportion to risk, and benchmark significant changes under the policy.
+and [local verification guide](docs/maintainers/engineering/verification.md).
+Add or update tests at the owning layer for behavior changes. Benchmark
+significant changes under the policy.
 For [docs-only changes](docs/maintainers/engineering/workflow.md#documentation-only-changes),
 check links and paths, run `git diff --check`, and inspect the complete diff.
 

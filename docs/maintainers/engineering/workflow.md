@@ -5,6 +5,9 @@ entry points. It describes the current workflows; `go.mod`, `Makefile`, and the
 GitHub Actions definitions remain authoritative when versions or commands
 change.
 
+For focused, pre-PR, and higher-risk checks, see the
+[local verification tiers](verification.md).
+
 ## Authorities and prerequisites
 
 * `go.mod` declares the minimum Go version and root module dependencies.
@@ -123,6 +126,16 @@ Race-enabled Make targets require CGO for the race detector.
 not cover the independent tool modules or reproduce the full race and security
 composition of `make test`.
 
+`go test ./scripts/...` exercises repository tooling and workflow contracts,
+including the benchmark sample combiner and Core API publisher. These tests use
+temporary files, a local Git remote, Bash, and checked-in Go and workflow
+sources. The shell scripts in `scripts/` implement the existing hosted
+benchmark and publication paths.
+
+Ordinary Go test runs execute fuzz seeds. Sustained fuzzing selects a specific
+target with `go test -fuzz`. Targets live in `pkg/parser`,
+`test/integration/compiler`, and `pkg/net/http`.
+
 ## Linux/386 validation
 
 The main CI workflow has a separate Linux/386 matrix matching the root-module
@@ -189,6 +202,7 @@ generated artifacts, or command behavior.
 * [Engineering principles](principles.md)
 * [Go code style](code-style.md)
 * [Testing and performance](testing.md)
+* [Local verification](verification.md)
 * [Architecture](../architecture/overview.md)
 * [Runtime and lifecycle](../architecture/runtime.md)
 * [Debugger architecture](../architecture/debugger.md)

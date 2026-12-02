@@ -24,9 +24,10 @@ contract and add integration coverage when behavior crosses package boundaries:
 ## Validation
 
 Run the narrowest relevant command first, then broaden validation in proportion
-to risk. Use `Makefile` and `.github/workflows/build.yml` to select current
-repository-level commands. Changes that cross packages or match CI coverage
-should finish with the corresponding repository-level test target.
+to risk. Use the [local verification tiers](verification.md) and existing
+`Makefile` and `.github/workflows/build.yml` commands. Changes that cross
+packages or match CI coverage should finish with the corresponding
+repository-level test target.
 
 For generator-input changes, follow the
 [parser generation workflow](workflow.md#parser-generation). Re-run affected
