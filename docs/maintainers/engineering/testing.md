@@ -33,6 +33,10 @@ Choose the observation that the case promises.
 | Execution error | `exec.Error` checks presence. `ErrorAs(query, target)` and optimizer `OpcodeErr` use `errors.Is` for identity or a sentinel category, including wrapped causes. `ErrorStr` compares the entire `err.Error()` string. Use `ShouldBeRuntimeError` for a typed VM diagnostic and its exact message, note or rendering. Use its explicit `Contains` fields for promised fragments of formatted output. |
 | Failure phase | Only `VM.Run` supplies execution faults, including its binding and warmup diagnostics. Check invalid environments and rejected bytecode at their constructors. Program-builder errors are fixture failures. Observation and result/VM close errors independently fail the test. Sequence panic expectations cover the call to `VM.Run`. |
 
+Ordinary specs and sequence steps close the VM result after encoding and before
+invoking result assertion callbacks. They also close the result if encoding
+fails or panics.
+
 The [harness qualification](core-testing-specification.md#12-task-21-harness-qualification) records the paired controls and the boundary of observable cleanup errors.
 
 ## Validation

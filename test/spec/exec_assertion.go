@@ -34,13 +34,12 @@ func assertExecution(t *testing.T, instance executionVM, env *vm.Environment, ra
 		}
 		t.Fatalf("unexpected runtime error: %v", err)
 	}
-	defer reportClose(t, "result", out.Close)
 
 	if outcomes.Error.Defined() {
 		t.Error("expected runtime error, got none")
 	}
 
-	data, err := encodeResult(ctx, out)
+	data, err := encodeAssertionResult(t, ctx, out)
 	if err != nil {
 		t.Fatalf("result materialization: %v", err)
 	}
@@ -51,6 +50,12 @@ func assertExecution(t *testing.T, instance executionVM, env *vm.Environment, ra
 	if outcomes.Result.Defined() {
 		outcomes.Result.Assert(t, actual)
 	}
+}
+
+func encodeAssertionResult(t *testing.T, ctx context.Context, out *vm.Result) ([]byte, error) {
+	t.Helper()
+	defer reportClose(t, "result", out.Close)
+	return encodeResult(ctx, out)
 }
 
 func reportClose(t *testing.T, owner string, closeResource func() error) {

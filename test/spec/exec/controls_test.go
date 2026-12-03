@@ -22,14 +22,23 @@ type controlResource struct {
 	encodeErr error
 	closeErr  error
 	data      string
+	closes    int
 }
 
 func (r *controlResource) MarshalJSON() ([]byte, error) { return []byte(r.data), r.encodeErr }
-func (r *controlResource) Close() error                 { return r.closeErr }
+
+func (r *controlResource) Close() error {
+	r.closes++
+	return r.closeErr
+}
 
 type panickingMarshaler struct{ runtime.Value }
 
 func (*panickingMarshaler) MarshalJSON() ([]byte, error) { panic("encoding panic") }
+
+type panickingResource struct{ *controlResource }
+
+func (*panickingResource) MarshalJSON() ([]byte, error) { panic("resource encoding panic") }
 
 func TestExecutionAssertionControls(t *testing.T) {
 	const selector = "FERRET_TEST_EXEC_CONTROL"
@@ -41,25 +50,50 @@ func TestExecutionAssertionControls(t *testing.T) {
 		return nil, fmt.Errorf("wrapped: %w", sentinel)
 	})
 
+	var returnedResource *controlResource
 	resource := func(data string, encodeErr, closeErr error) vm.EnvironmentOption {
 		return vm.WithFunction("RESOURCE", func(context.Context, ...runtime.Value) (runtime.Value, error) {
 			hostCalls++
-			return &controlResource{Value: runtime.String("resource"), data: data, encodeErr: encodeErr, closeErr: closeErr}, nil
+			returnedResource = &controlResource{Value: runtime.String("resource"), data: data, encodeErr: encodeErr, closeErr: closeErr}
+			return returnedResource, nil
 		})
 	}
+	assertResourceClosed := func(actual any) error {
+		if returnedResource == nil {
+			return errors.New("assertion ran before the resource was returned")
+		}
+		if returnedResource.closes != 1 {
+			return fmt.Errorf("resource closes in result assertion = %d, want 1", returnedResource.closes)
+		}
+		return assert.Equal(actual, 7)
+	}
+	closeErr := errors.New("close refused")
+	panicResource := vm.WithFunction("RESOURCE", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+		hostCalls++
+		return &panickingResource{&controlResource{Value: runtime.String("resource"), closeErr: closeErr}}, nil
+	})
 	fixture := spec.NewProgramSourceInput(spec.ProgramSource{Name: "broken fixture", Build: func(string, *compiler.Compiler) (*bytecode.Program, error) {
 		return nil, errors.New("fixture refused")
 	}})
 
 	errorStep := spec.ErrorStep("fault", assert.ShouldBeError)
 	panicStep := spec.PanicStep("panic", assert.ShouldEqual, "encoding panic")
+	resourceStep := spec.ResultStep("result", assert.NewUnaryAssertion(assertResourceClosed))
+	closedResource := Fn("RETURN RESOURCE()", assertResourceClosed).Env(resource("7", nil, nil))
+	closeFailure := spec.NewSpec("RETURN RESOURCE()").Env(resource("7", nil, closeErr)).Expect().Exec(func(t *testing.T, actual any, _ ...any) {
+		if err := assertResourceClosed(actual); err != nil {
+			t.Fatal(err)
+		}
+		t.Log("result assertion ran after failed close")
+	})
 	for _, tc := range []struct {
-		step      *spec.SequenceStep
-		name      string
-		failure   string
-		s         spec.Spec
-		calls     int
-		roundTrip bool
+		step         *spec.SequenceStep
+		name         string
+		failure      string
+		alsoContains string
+		s            spec.Spec
+		calls        int
+		roundTrip    bool
 	}{
 		{name: "equal_integer", s: S("RETURN 9007199254740993", large)},
 		{name: "adjacent_integer", s: S("RETURN 9007199254740992", large), failure: "9007199254740993"},
@@ -72,10 +106,12 @@ func TestExecutionAssertionControls(t *testing.T) {
 		{name: "invalid_environment", s: Error("RETURN FAULT()").Env(host, vm.WithParam("", runtime.None)), failure: "param name cannot be empty"},
 		{name: "unexpected_presence_target", s: spec.NewSpec("RETURN 1 % 0").Expect().ExecError(assert.ShouldBeError, "division by zero"), failure: "error presence assertion takes no expected value"},
 		{name: "invalid_encoded_document", s: JSON("RETURN RESOURCE()", "bogus").Env(resource("bogus", nil, nil)), failure: "actual value is not JSON-comparable", calls: 2},
-		{name: "valid_resource", s: S("RETURN RESOURCE()", 7).Env(resource("7", nil, nil)), calls: 2},
-		{name: "result_close", s: S("RETURN RESOURCE()", 7).Env(resource("7", nil, errors.New("close refused"))), failure: "result close: close refused", calls: 2},
-		{name: "close_as_execution_error", s: Error("RETURN RESOURCE()").Env(resource("7", nil, errors.New("close refused"))), failure: "result close: close refused", calls: 2},
-		{name: "materialization", s: Error("RETURN RESOURCE()").Env(resource("", errors.New("encode refused"), nil)), failure: "result materialization: encode refused", calls: 2},
+		{name: "result_closed_before_assertion", s: closedResource, calls: 2},
+		{name: "sequence_result_closed_before_assertion", s: closedResource, step: &resourceStep, calls: 2},
+		{name: "result_close", s: closeFailure, failure: "result close: close refused", alsoContains: "result assertion ran after failed close", calls: 2},
+		{name: "close_as_execution_error", s: Error("RETURN RESOURCE()").Env(resource("7", nil, closeErr)), failure: "result close: close refused", calls: 2},
+		{name: "materialization", s: Error("RETURN RESOURCE()").Env(resource("", errors.New("encode refused"), closeErr)), failure: "result materialization: encode refused", alsoContains: "result close: close refused", calls: 2},
+		{name: "materialization_panic", s: S("RETURN RESOURCE()", 7).Env(panicResource), failure: "panic: resource encoding panic", alsoContains: "result close: close refused", calls: 2},
 		{name: "decoding", s: Error("RETURN RESOURCE()").Env(resource("1 2", nil, nil)), failure: "result decoding: invalid JSON document", calls: 2},
 		{name: "compile_as_execution_error", s: Error("RETURN +"), failure: "unexpected compilation error"},
 		{name: "compile_failure_with_unreachable_execution", s: Error("RETURN +").Expect().CompileError(assert.ShouldBeError), failure: "fixture expects both compilation failure and successful compilation"},
@@ -88,7 +124,7 @@ func TestExecutionAssertionControls(t *testing.T) {
 		{name: "wrong_round_trip_result", s: S("RETURN 9007199254740992", large), roundTrip: true, failure: "9007199254740993"},
 		{name: "round_trip_result", s: S("RETURN 9007199254740993", large), roundTrip: true},
 		{name: "sequence_materialization_as_fault", s: Error("RETURN RESOURCE()").Env(resource("", errors.New("encode refused"), nil)), step: &errorStep, failure: "result materialization: encode refused", calls: 2},
-		{name: "sequence_close_as_fault", s: Error("RETURN RESOURCE()").Env(resource("7", nil, errors.New("close refused"))), step: &errorStep, failure: "result close: close refused", calls: 2},
+		{name: "sequence_close_as_fault", s: Error("RETURN RESOURCE()").Env(resource("7", nil, closeErr)), step: &errorStep, failure: "result close: close refused", calls: 2},
 		{name: "sequence_materialization_as_panic", s: spec.NewSpec("RETURN @value").Env(vm.WithParam("value", &panickingMarshaler{runtime.String("value")})), step: &panicStep, failure: "expected execution panic, got none"},
 	} {
 		if selected := os.Getenv(selector); selected != "" {
@@ -133,6 +169,9 @@ func TestExecutionAssertionControls(t *testing.T) {
 				body, _, _ = strings.Cut(body, "\n===")
 				if !found || !strings.Contains(body, tc.failure) {
 					t.Fatalf("missing diagnostic %q for %s\n%s", tc.failure, leaf, log)
+				}
+				if !strings.Contains(body, tc.alsoContains) {
+					t.Fatalf("missing output %q for %s\n%s", tc.alsoContains, leaf, log)
 				}
 			}
 			if !strings.Contains(log, fmt.Sprintf("host entries = %d\n", tc.calls)) {
