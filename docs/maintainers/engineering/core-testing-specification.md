@@ -358,6 +358,42 @@ For the 32-bit numeric check, `GOOS=linux GOARCH=386 CGO_ENABLED=0 go test -c -o
 
 Independent review reproduced two harness regressions in the first candidate. Repeating the VM-close control reused a closed VM. Comparing recursive Go maps exhausted the stack. The revised code isolates each cleanup control in a child process and applies the numeric comparer inside go-cmp's cycle-aware traversal. The reviewer replayed both cases, checked 14,000 numeric comparisons against an independent reference, and checked the child exit status and named diagnostics directly. A fresh review of the complete revised code found no remaining material issues.
 
+## 13. Task 2.2 grouping scope qualification
+
+On base `01e18f735020b2776b267d226b2c705b632c3681` (Go 1.27.4,
+darwin/arm64), the section 4 `TestAuditCollect` overlay reproduced all three
+failures in 1.98 s. Each `RETURN i` compiled and returned `[[1],[2]]`. The
+group-key and undefined-name controls passed at None, Basic and Full.
+Enabling the four skipped acceptance sources with explicit undefined-name
+expectations produced 12 failures on that base, each with successful
+compilation. The new outer-shadowing case expected `42` and instead read
+the old iterator register containing a group of values.
+
+The [grouping scope contract](../architecture/overview.md#grouping-scope)
+specifies the transition at clause end and the output-name restriction.
+The [compiler diagnostics](../../../test/integration/compiler/compiler_collect_scope_test.go)
+exercise Compile and Analyze, including folded expressions and unused functions.
+For the audit source, both report one `NameError`, `Variable 'i' is not defined`,
+at byte range `[45,46)`. The [FOR IN](../../../test/integration/vm/vm_for_in_collect_test.go)
+and [FOR WHILE](../../../test/integration/vm/vm_for_while_collect_test.go)
+suites now execute all four restored sources at None, Basic and Full.
+[Additional execution cases](../../../test/integration/vm/vm_collect_scope_test.go)
+cover enclosing values, mutable captures, repeated grouping, projection,
+sort restoration and native resource identity through materialization.
+They use explicit sorting when a comparison requires group order.
+
+The published [FOR guide][for] already specifies loop-variable and destructured
+binding expiry. A public clarification should cover row-local declarations,
+the output-name restriction and subsequent name reuse. Queries that depended
+on the expired row now need `INTO`, a projection, or an aggregate. Two
+independent base defects were reproduced during qualification. In one case a
+custom projection overwrites the input register holding the grouping key.
+In the other, three owned resources in a discarded projection receive zero
+close calls after returning only a scalar group key. Escaping projected
+resources can be adopted and closed by the result consumer.
+[Grouping key overwrite](https://github.com/MontFerret/ferret/issues/1123) ·
+[Discarded projection ownership](https://github.com/MontFerret/ferret/issues/1124)
+
 [parent]: https://github.com/MontFerret/ferret/issues/1115
 [s1]: https://github.com/MontFerret/ferret/issues/1116
 [s2]: https://github.com/MontFerret/ferret/issues/1117

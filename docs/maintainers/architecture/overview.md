@@ -440,6 +440,26 @@ snapshot alongside source errors. Compile alone constructs an executable
 program and runs the optimizer. Compile can also return cancellation or
 backend failures, including control-flow graph and optimization pass errors.
 
+### Grouping scope
+
+A `COLLECT` clause reads the current row for grouping keys, aggregate arguments,
+and group projections (including `KEEP`). The end of the complete clause
+closes that row scope. The next statement sees the grouping keys, aggregates,
+projection or counter, and enclosing lexical bindings. Each additional
+`COLLECT` repeats this transition. Output names must be distinct and cannot
+reuse a declaration from the incoming row scope. A later `LET` can reuse an
+expired name. A shadowed enclosing name becomes visible again, including when
+it is an enclosing function capture.
+
+The original compiler finalized the input iterator and reused its registers
+for the grouped iterator while keeping the input names in the loop's symbol
+table. A reference to the old iterator could therefore read a group of values.
+The correction is to finish row expressions first, replace the current
+lexical scope with a sibling, and bind the group results there. The same
+boundary applies to capture discovery, forward diagnostics, name collisions,
+source visibility, and debugger stops. Iterator finalization retains ownership
+of runtime resources.
+
 ### Optimization policy
 
 Lowering produces correct executable behavior without optional tail-call

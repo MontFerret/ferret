@@ -296,7 +296,7 @@ RETURN inspect(x)`
 	requireAnalysisSymbol(t, analysis, "left", SymbolKindBinding)
 	requireAnalysisSymbol(t, analysis, "right", SymbolKindBinding)
 	item := requireAnalysisSymbol(t, analysis, "item", SymbolKindLoopBinding)
-	requireAnalysisSymbol(t, analysis, "index", SymbolKindLoopBinding)
+	index := requireAnalysisSymbol(t, analysis, "index", SymbolKindLoopBinding)
 	group := requireAnalysisSymbol(t, analysis, "group", SymbolKindCollectBinding)
 	count := requireAnalysisSymbol(t, analysis, "count", SymbolKindCollectBinding)
 	bound := requireAnalysisSymbol(t, analysis, "bound", SymbolKindMatchBinding)
@@ -316,6 +316,15 @@ RETURN inspect(x)`
 		t.Fatalf("COLLECT bindings visible before clause end: %+v", visible)
 	}
 
+	boundary := strings.Index(query, "INTO count") + len("INTO count")
+	for _, offset := range []int{boundary - 1, boundary} {
+		visible := analysis.VisibleSymbols(offset)
+		row := offset < boundary
+		if hasAnalysisSymbol(visible, item.ID) != row || hasAnalysisSymbol(visible, index.ID) != row || hasAnalysisSymbol(visible, group.ID) == row || hasAnalysisSymbol(visible, count.ID) == row {
+			t.Fatalf("visible symbols at byte %d = %+v", offset, visible)
+		}
+	}
+	assertAnalysisReferenceSymbol(t, analysis, collectExprPos, item.ID)
 	matchPos := strings.Index(query, "MATCH group") + len("MATCH ")
 	visibleAtMatch := analysis.VisibleSymbols(matchPos)
 	if !hasAnalysisSymbol(visibleAtMatch, group.ID) || !hasAnalysisSymbol(visibleAtMatch, count.ID) || hasAnalysisSymbol(visibleAtMatch, bound.ID) {

@@ -3,6 +3,7 @@ package compiler
 import (
 	"fmt"
 	"reflect"
+	"slices"
 	"testing"
 
 	"github.com/MontFerret/ferret/v2/pkg/bytecode"
@@ -300,5 +301,27 @@ func assertSourcePointsMatchDebugPoints(t *testing.T, program *bytecode.Program)
 		if inst.Opcode != bytecode.OpSourcePoint || bytecode.DebugPointID(inst.Operands[0]) != point.ID {
 			t.Fatalf("debug point %d does not match source point at pc %d: %#v", point.ID, point.PC, inst)
 		}
+	}
+}
+
+func TestDebugCollectScope(t *testing.T) {
+	const q = `RETURN FOR row IN [1] {
+ LET x = row
+ COLLECT g = x
+ RETURN g
+}`
+	program, err := mustNewCompiler(t, WithDebugInfo()).Compile(t.Context(), source.NewAnonymous(q))
+	if err != nil {
+		t.Fatal(err)
+	}
+	stops := map[int][]string{}
+	for _, point := range program.Metadata.DebugPoints {
+		line := program.Source.PositionAt(point.Span).Line
+		for _, binding := range point.Bindings {
+			stops[line] = append(stops[line], binding.Name)
+		}
+	}
+	if !slices.Contains(stops[3], "row") || !slices.Contains(stops[3], "x") || slices.Contains(stops[3], "g") || !slices.Equal(stops[4], []string{"g"}) {
+		t.Fatalf("bindings by source line = %v", stops)
 	}
 }

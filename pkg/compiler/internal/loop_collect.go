@@ -3,6 +3,7 @@ package internal
 import (
 	"github.com/MontFerret/ferret/v2/pkg/bytecode"
 	"github.com/MontFerret/ferret/v2/pkg/compiler/internal/core"
+	parserd "github.com/MontFerret/ferret/v2/pkg/parser/diagnostics"
 	"github.com/MontFerret/ferret/v2/pkg/parser/fql"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
@@ -38,9 +39,20 @@ func (c *CollectCompiler) bind(bindings *BindingCompiler, calls *CallResolver, e
 // Compile processes a COLLECT clause from the FQL AST and generates the appropriate VM instructions.
 // It first compiles the collector specification and then compiles the loop operations based on that spec.
 func (c *CollectCompiler) Compile(ctx fql.ICollectClauseContext) {
-	scope := c.compileCollector(ctx)
+	spec := c.compileCollector(ctx)
 
-	c.compileLoop(scope)
+	// The input loop has been finalized, including all grouping expressions and projections.
+	c.ctx.Function.Symbols.ExitScope()
+	c.ctx.Function.Symbols.EnterScope()
+	if r := c.ctx.Program.Semantics; r != nil {
+		r.SplitScope(parserd.SpanFromRuleContext(ctx).End)
+	}
+
+	loop := c.ctx.Function.Loops.Current()
+	loop.ValueName = ""
+	loop.KeyName = ""
+	loop.Destructured = false
+	c.compileLoop(spec)
 }
 
 // compileCollector processes the COLLECT clause components and creates a Collector.
@@ -202,6 +214,9 @@ func (c *CollectCompiler) compileLoop(spec *core.Collector) {
 		}
 
 		loop.EmitInitialization(c.ctx.Function.Registers, c.ctx.Program.Emitter)
+		// The grouped iterator can produce different types in the same registers.
+		c.ctx.Function.Types.Set(loop.Key, core.TypeUnknown)
+		c.ctx.Function.Types.Set(loop.Value, core.TypeUnknown)
 
 		if spec.HasProjection() && loop.Value.IsRegister() {
 			if spec.Projection().IsCounted() {

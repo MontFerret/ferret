@@ -177,7 +177,14 @@ func (v *NameCollisionValidator) validateForExpression(parent *nameCollisionScop
 	}
 
 	for _, body := range ctx.AllForExpressionBody() {
-		v.collectForExpressionBody(scope, body)
+		if stmt := body.ForExpressionStatement(); stmt != nil {
+			v.collectForExpressionStatement(scope, stmt)
+		} else if clause := body.ForExpressionClause(); clause != nil {
+			v.collectCallsInNode(scope, clause)
+			if collect := clause.CollectClause(); collect != nil {
+				scope = v.groupedScope(scope, collect)
+			}
+		}
 	}
 
 	if ret := ctx.ReturnExpression(); ret != nil {
@@ -187,21 +194,6 @@ func (v *NameCollisionValidator) validateForExpression(parent *nameCollisionScop
 	}
 
 	v.collectForExpressionReturn(scope, ctx.ForExpressionReturn())
-}
-
-func (v *NameCollisionValidator) collectForExpressionBody(scope *nameCollisionScope, ctx fql.IForExpressionBodyContext) {
-	if ctx == nil {
-		return
-	}
-
-	if stmt := ctx.ForExpressionStatement(); stmt != nil {
-		v.collectForExpressionStatement(scope, stmt)
-		return
-	}
-
-	if clause := ctx.ForExpressionClause(); clause != nil {
-		v.collectForExpressionClause(scope, clause)
-	}
 }
 
 func (v *NameCollisionValidator) collectForExpressionStatement(scope *nameCollisionScope, ctx fql.IForExpressionStatementContext) {
@@ -221,20 +213,6 @@ func (v *NameCollisionValidator) collectForExpressionStatement(scope *nameCollis
 	case ctx.ExpressionStatement() != nil:
 		v.collectCallsInNode(scope, ctx.ExpressionStatement())
 	}
-}
-
-func (v *NameCollisionValidator) collectForExpressionClause(scope *nameCollisionScope, ctx fql.IForExpressionClauseContext) {
-	if ctx == nil {
-		return
-	}
-
-	if collect := ctx.CollectClause(); collect != nil {
-		v.collectCallsInNode(scope, collect)
-		v.collectCollectBindings(scope, collect)
-		return
-	}
-
-	v.collectCallsInNode(scope, ctx)
 }
 
 func (v *NameCollisionValidator) collectForExpressionReturn(scope *nameCollisionScope, ctx fql.IForExpressionReturnContext) {
@@ -285,43 +263,16 @@ func (v *NameCollisionValidator) collectVariableDeclaration(scope *nameCollision
 	v.collectCallsInNode(scope, ctx.Expression())
 }
 
-func (v *NameCollisionValidator) collectCollectBindings(scope *nameCollisionScope, ctx fql.ICollectClauseContext) {
-	if ctx == nil {
-		return
-	}
-
-	if grouping := ctx.CollectGrouping(); grouping != nil {
-		for _, selector := range grouping.AllCollectSelector() {
-			v.recordCollectSelectorBinding(scope, selector)
+func (v *NameCollisionValidator) groupedScope(row *nameCollisionScope, ctx fql.ICollectClauseContext) *nameCollisionScope {
+	grouped := v.newScope()
+	collectOutputBindings(ctx, func(id fql.IBindingIdentifierContext) {
+		name := textOfBindingIdentifier(id)
+		if _, exists := row.bindings[name]; exists {
+			v.ctx.Program.Errors.VariableNotUnique(id, name)
 		}
-	}
-
-	if aggregator := ctx.CollectAggregator(); aggregator != nil {
-		for _, selector := range aggregator.AllCollectAggregateSelector() {
-			v.recordBinding(scope, textOfBindingIdentifier(selector.BindingIdentifier()), v.ruleContext(selector.BindingIdentifier()))
-		}
-	}
-
-	if projection := ctx.CollectGroupProjection(); projection != nil {
-		if selector := projection.CollectSelector(); selector != nil {
-			v.recordCollectSelectorBinding(scope, selector)
-		} else if id := projection.BindingIdentifier(); id != nil {
-			v.recordBinding(scope, textOfBindingIdentifier(id), v.ruleContext(id))
-		}
-	}
-
-	if counter := ctx.CollectCounter(); counter != nil {
-		v.recordBinding(scope, textOfBindingIdentifier(counter.BindingIdentifier()), v.ruleContext(counter.BindingIdentifier()))
-	}
-}
-
-func (v *NameCollisionValidator) recordCollectSelectorBinding(scope *nameCollisionScope, selector fql.ICollectSelectorContext) {
-	if selector == nil {
-		return
-	}
-
-	id := selector.BindingIdentifier()
-	v.recordBinding(scope, textOfBindingIdentifier(id), v.ruleContext(id))
+		v.recordBinding(grouped, name, id)
+	})
+	return grouped
 }
 
 func (v *NameCollisionValidator) collectCallsInNode(scope *nameCollisionScope, node antlr.Tree) {

@@ -244,6 +244,16 @@ func (r *SemanticRecorder) EnterScope(span source.Span) SemanticScopeID {
 	return id
 }
 
+// SplitScope ends the current scope and starts a sibling at the same source boundary.
+func (r *SemanticRecorder) SplitScope(offset int) {
+	current := r.CurrentScope()
+	previous := r.scope(current)
+	boundary := r.normalizeOffset(offset)
+	r.scopes[int(current)-1].Span.End = boundary
+	next := r.newScope(source.Span{Start: boundary, End: previous.Span.End}, previous.Parent)
+	r.scopeStack[len(r.scopeStack)-1] = next
+}
+
 func (r *SemanticRecorder) ExitScope() {
 	if r == nil || len(r.scopeStack) <= 1 {
 		return
