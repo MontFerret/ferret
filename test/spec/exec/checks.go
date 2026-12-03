@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/MontFerret/ferret/v2/pkg/vm"
+	"github.com/MontFerret/ferret/v2/test/spec/assert"
 )
 
 func IsRuntimeError(actual, expected any) error {
@@ -15,14 +16,21 @@ func IsRuntimeError(actual, expected any) error {
 	}
 
 	var rtErr *vm.RuntimeError
-	if !errors.As(err, &rtErr) {
+	if !errors.As(err, &rtErr) || rtErr == nil || rtErr.Diagnostic == nil {
 		return errors.New("expected a VM runtime error")
 	}
 
 	switch ex := expected.(type) {
 	case *ExpectedRuntimeError:
+		if ex == nil {
+			return errors.New("nil runtime error expectation")
+		}
 		if ex.Message != "" && rtErr.Message != ex.Message {
 			return fmt.Errorf("expected runtime error message '%s', got '%s'", ex.Message, rtErr.Message)
+		}
+
+		if ex.Note != "" && rtErr.Note != ex.Note {
+			return fmt.Errorf("expected runtime error note %q, got %q", ex.Note, rtErr.Note)
 		}
 
 		formatted := rtErr.Format()
@@ -43,13 +51,11 @@ func IsRuntimeError(actual, expected any) error {
 			}
 		}
 	case error:
-		if ex.Error() != "" && rtErr.Message != ex.Error() {
-			return fmt.Errorf("expected runtime error message '%s', got '%s'", ex.Error(), rtErr.Message)
-		}
+		return assert.ErrorIs(err, ex)
 	case string:
-		if ex != "" && rtErr.Message != ex {
-			return fmt.Errorf("expected runtime error message '%s', got '%s'", ex, rtErr.Message)
-		}
+		return assert.ErrorMessage(rtErr, ex)
+	default:
+		return fmt.Errorf("unsupported runtime error expectation %T", expected)
 	}
 
 	return nil

@@ -1,6 +1,11 @@
 package assert
 
-import "github.com/MontFerret/ferret/v2/pkg/diagnostics"
+import (
+	"errors"
+	"fmt"
+
+	"github.com/MontFerret/ferret/v2/pkg/diagnostics"
+)
 
 type (
 	ExpectedError struct {
@@ -36,4 +41,24 @@ func CastExpectedMultiError(err any) (*ExpectedMultiError, bool) {
 	default:
 		return nil, false
 	}
+}
+
+// ErrorIs checks the identity or category of an error, including wrapped causes.
+func ErrorIs(actual, expected any) error {
+	err, ok := actual.(error)
+	target, valid := expected.(error)
+	if !ok || err == nil || !valid || target == nil || !errors.Is(err, target) {
+		return fmt.Errorf("expected error matching %v, got %v", expected, actual)
+	}
+	return nil
+}
+
+// ErrorMessage checks the complete string returned by Error.
+func ErrorMessage(actual, expected any) error {
+	err, ok := actual.(error)
+	message, valid := expected.(string)
+	if !ok || err == nil || !valid || err.Error() != message {
+		return fmt.Errorf("expected error message %q, got %v", expected, actual)
+	}
+	return nil
 }

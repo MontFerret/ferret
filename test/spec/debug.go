@@ -12,6 +12,9 @@ import (
 
 func PrintDebug(t *testing.T, name string, prog *bytecode.Program) {
 	t.Helper()
+	if prog == nil {
+		return
+	}
 	var b strings.Builder
 	b.WriteString("\n")
 	b.WriteString(fmt.Sprintf("Suite: %s\n", name))

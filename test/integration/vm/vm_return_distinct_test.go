@@ -51,7 +51,8 @@ RETURN unique()
 `, []any{1, 2}, "supports UDF block returns"),
 		Array("RETURN DISTINCT @values", []any{1, 2, 3}, "supports runtime array values").
 			Env(spec.WithParam("values", []int{1, 2, 1, 3})),
-		ErrorStr("RETURN DISTINCT @value", "invalid type: expected List, but got Int", "rejects runtime scalar values").
+		spec.NewSpec("RETURN DISTINCT @value", "rejects runtime scalar values").
+			Expect().ExecError(ShouldBeRuntimeError, &ExpectedRuntimeError{Message: "invalid type", Note: "expected List, but got Int"}).
 			Env(spec.WithParam("value", 42)),
 	})
 }

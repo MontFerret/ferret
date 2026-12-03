@@ -24,8 +24,8 @@ func OpcodeNotExists(expression string, expectation []bytecode.Opcode, out any, 
 	return Opcode(expression, compile.OpcodeExistence{NotExists: expectation}, out, desc...)
 }
 
-func OpcodeErr[T compile.OpcodeExpectation](expression string, expectation T, out any, desc ...string) spec.Spec {
-	return compile.Opcode(expression, expectation, desc...).Expect().ExecError(assert.ShouldBeError, out)
+func OpcodeErr[T compile.OpcodeExpectation](expression string, expectation T, out error, desc ...string) spec.Spec {
+	return compile.Opcode(expression, expectation, desc...).Expect().ExecError(assert.ShouldMatchError, out)
 }
 
 func Registers(expression string, num int, output any, desc ...string) spec.Spec {

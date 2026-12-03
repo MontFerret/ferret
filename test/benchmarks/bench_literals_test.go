@@ -2,6 +2,7 @@ package benchmarks_test
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"strconv"
 	"strings"
@@ -172,7 +173,7 @@ func BenchmarkObjectDictionaryReads_None(b *testing.B) {
 			for i, value := range values {
 				var want any
 				if tc.name == "hit" {
-					want = float64(i % size)
+					want = json.Number(strconv.Itoa(i % size))
 				}
 				if value != want {
 					b.Fatalf("read %d: got %v, want %v", i, value, want)

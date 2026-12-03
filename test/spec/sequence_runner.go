@@ -46,7 +46,7 @@ func (r *SequenceRunner) Run(t *testing.T, sequences []Sequence) {
 				}
 			}()
 
-			prog, err := sequence.Base.Input.ResolveProgram(suiteName, r.Compiler)
+			prog, err := sequence.Base.Input.resolveFixture(t, suiteName, r.Compiler)
 			if err != nil {
 				if sequence.Base.DebugOutput {
 					PrintError(t, err)
@@ -59,9 +59,7 @@ func (r *SequenceRunner) Run(t *testing.T, sequences []Sequence) {
 			if err != nil {
 				t.Fatalf("unexpected VM constructor error: %v", err)
 			}
-			defer func() {
-				_ = instance.Close()
-			}()
+			defer reportClose(t, "VM", instance.Close)
 
 			for i, step := range sequence.Steps {
 				stepName := step.Name
@@ -96,16 +94,6 @@ func (r *SequenceRunner) runStep(
 		t.Fatal("sequence step must define exactly one of result, error, or panic expectation")
 	}
 
-	env, err := r.newStepEnvironment(std, sequence, step)
-	if err != nil {
-		t.Fatalf("unexpected environment error: %v", err)
-	}
-
-	if step.Panic.Defined() {
-		r.runPanicStep(t, instance, env, step)
-		return
-	}
-
 	defer func() {
 		if recovered := recover(); recovered != nil {
 			PrintDebug(t, suiteName, prog)
@@ -113,26 +101,25 @@ func (r *SequenceRunner) runStep(
 		}
 	}()
 
-	actual, err := ExecInstance(instance, false, env)
+	env, err := r.newStepEnvironment(std, sequence, step)
 	if err != nil {
-		if step.Error.Defined() {
-			step.Error.Assert(t, err)
-			return
-		}
-
-		t.Fatalf("unexpected runtime error: %v", err)
+		t.Fatalf("environment construction: %v", err)
 	}
 
-	if step.Error.Defined() {
-		t.Fatal("expected runtime error, got none")
+	if step.Panic.Defined() {
+		r.runPanicStep(t, instance, env, step)
+		return
 	}
-
-	step.Result.Assert(t, actual)
+	assertExecution(t, instance, env, false, Outcomes{Result: step.Result, Error: step.Error})
 }
 
 func (r *SequenceRunner) newStepEnvironment(ns runtime.Namespace, sequence Sequence, step SequenceStep) (*vm.Environment, error) {
 	if step.EnvFactory != nil {
-		return step.EnvFactory()
+		env, err := step.EnvFactory()
+		if env == nil && err == nil {
+			return nil, fmt.Errorf("step environment factory returned nil")
+		}
+		return env, err
 	}
 
 	opts := []vm.EnvironmentOption{
@@ -157,18 +144,24 @@ func (r *SequenceRunner) newStepEnvironment(ns runtime.Namespace, sequence Seque
 func (r *SequenceRunner) runPanicStep(t *testing.T, instance *vm.VM, env *vm.Environment, step SequenceStep) {
 	t.Helper()
 
-	defer func() {
-		recovered := recover()
-		if recovered == nil {
-			t.Fatal("expected panic, got none")
-		}
-
-		step.Panic.Assert(t, recovered)
+	ctx := newTestContext()
+	var out *vm.Result
+	var err error
+	var panicked any
+	func() {
+		defer func() { panicked = recover() }()
+		out, err = instance.Run(ctx, env)
 	}()
-
-	if _, err := ExecInstance(instance, false, env); err != nil {
+	if out != nil {
+		defer reportClose(t, "result", out.Close)
+	}
+	if err != nil {
 		t.Fatalf("unexpected runtime error: %v", err)
 	}
+	if panicked == nil {
+		t.Fatal("expected execution panic, got none")
+	}
+	step.Panic.Assert(t, panicked)
 }
 
 func countStepExpectations(step SequenceStep) int {

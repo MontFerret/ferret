@@ -289,6 +289,75 @@ The scoped foundation below is the proposed minimum before 2.0 Beta under [#1115
 
 Review replay used Go 1.27.4 and test-only overlays in the clean clone. With the embedded Go example overlaid at `test/spec/exec/audit_test.go`, `/usr/bin/time -p go test -overlay="$audit_dir/replay-overlay.json" -count=1 -v -run '^TestAudit(Controls|Collect)$' ./test/spec/exec` exited 1 in 2.49 s with the intended mismatches. With the one-line `RunSpecs` setup control in `TestAuditPhase`, `/usr/bin/time -p go test -overlay="$audit_dir/phase-overlay.json" -count=1 -v -run '^TestAuditPhase$' ./test/spec/exec` exited 0 in 1.64 s. The overlays only supplied temporary test files. The archive replay in section 4 gives the same inputs without an overlay.
 
+## 12. Task 2.1 harness qualification
+
+This follow-up covers the three false positives reproduced in section 4. The original audit and replay above describe `49c1ad8c`. The implementation and control baseline was `8248f70a2ffa3fcc0140e8ccec55863f74ea4cba`. [Assertion contracts](testing.md#fql-specification-assertions) · [Harness work][s2]
+
+### Paired controls
+
+The first change added `TestExecutionAssertionControls` without modifying the runner. Its parent starts an isolated test binary and checks the exit status, named None and Full results, failure text and host call count. On the baseline the four valid controls passed. Five broken specifications also passed at both levels, so the outer regression test correctly exited 1.
+
+| Control | Original observation | Corrected observation at None and Full |
+| --- | --- | --- |
+| Expect 9007199254740993 | Both this value and 9007199254740992 passed. The wrong integer also passed nested under an object key and array. | Equal integer passes. Both adjacent-integer substitutions fail with the expected digits. |
+| Expect division by zero | Both division by zero and modulo by zero passed. | Division passes. Modulo fails with its actual message. |
+| Expect a wrapped host error | A distinct error allocated with the same message passed. | Only the supplied identity passes. Each program enters the host function. |
+| Expect an FQL execution error | Invalid parameter registration passed with zero host entries. A genuine host fault also passed. | Invalid registration fails before host entry. The valid fault runs once per mode. |
+
+To replay just the original nine cases from the repository root, copy the permanent control file into an archive of the baseline. The command exits 1 on that revision.
+
+```sh
+base_dir=$(mktemp -d)
+git archive 8248f70a | tar -xf - -C "$base_dir"
+cp test/spec/exec/controls_test.go "$base_dir/test/spec/exec/"
+original='^(equal_integer|adjacent_integer|wrong_nested_integer|exact_message|wrong_message|wrapped_identity|unrelated_identity|execution_error|invalid_environment)$'
+(cd "$base_dir" && go test -count=1 -v -run "^TestExecutionAssertionControls$/$original" ./test/spec/exec)
+```
+
+The additional controls exercise source and VM construction, result encoding/decoding and close. The numeric tables cover signed and unsigned bounds, negative neighbors, exact and inexact mixed values, nested values, numeric strings and decimal exponents. Native type evidence reads the open VM result directly. Independent close checks pair a real division fault with success or an injected error at the runner-owned VM close. A real host value also returns an error from result cleanup. [Runner controls](../../../test/spec/exec/controls_test.go) · [Numeric boundaries](../../../test/spec/assert/numbers_test.go) · [VM close control](../../../test/spec/exec_assertion_test.go)
+
+### Downstream impact
+
+The first fresh integration run exposed ten failing leaves. The compiler and formatter packages passed. Each failure below is counted once per affected mode.
+
+| Cases | Classification and disposition |
+| --- | --- |
+| `TestConstantPropagationFull`, integer division by zero (1) | Incorrect expected identity. The VM publishes the division-specific sentinel. The case now requires that identity and still requires the division instruction. The neighboring string-divisor case retains invalid-operation identity. The [VM arithmetic contract](../../../test/integration/vm/vm_runtime_error_format_test.go) supplies the independent expectation. |
+| `TestRejectsUnsupportedBytecodeVersion` (1) | Incorrect fixture construction. Assert the constructor's nil instance, invalid-operation identity and full version message directly. Unknown-opcode execution retains its existing VM diagnostic check. |
+| `TestReturnDistinct`, scalar parameter (2) | Incorrect expectation for the diagnostic field. Require the exact message `invalid type` and the exact note `expected List, but got Int`. |
+| `TestWaitforEvent`, first match, second match and chained filters (6) | Harness compatibility regression. The mock helper enumerated Go number types. It now checks the exact result and retains the original expected read counts of one, two and two. |
+| Dictionary-read benchmark precheck | Harness compatibility regression found by inspection and replay. With the original benchmark file overlaid, the hit branch failed at read zero comparing a JSON number to a Go float. The miss branch passed. The corrected fixture checks every hit against its expected integer token and every miss against nil. |
+
+A raw VM drains resources internally on a failed run and can suppress a closer's error there. The harness reports failures returned by its own close calls. The [VM owner test](../../../pkg/vm/tail_call_test.go) specifies the internal teardown behavior. Changes to that contract belong with the [resource lifecycle owner][resources]. The `COLLECT` scope discrepancy remains with the language owner under [language semantics][language]. This qualification changes no FQL behavior.
+
+### Candidate verification and review
+
+The reviewed code was captured in clean local Git snapshot `c7a214de4048e307bc55d8ab7d106c00ef48fc1f` with `test/` tree `9f9246443efca5bf225f4c68bd9cda93fb971c82`. The base for the implementation and review policy is `8248f70a`. Verification ran on Darwin 25.6.0 arm64 with Go 1.27.4, no active Go workspace, and warm module/build caches. Full verification used Go 1.26.9 and the Makefile-pinned tools, including staticcheck 0.7.0 and revive 1.15.0. The timings below are wall times with some independent commands running concurrently.
+
+The focused and repeated runs used these selectors.
+
+```sh
+focused='^(TestNumericComparison|TestJSONNumberComparison|TestEqualHandlesRecursiveGoCollections|TestErrorMatchers|TestNativeNumericResultTypes|TestExpectedExecutionErrorAndVMClose|TestExecutionAssertionControls)$'
+repeated='^(TestExpectedExecutionErrorAndVMClose|TestEqualHandlesRecursiveGoCollections|TestExecutionAssertionControls)$'
+```
+
+| Command | Outcome |
+| --- | --- |
+| `go test -count=1 -v -run '^TestExecutionAssertionControls$' ./test/spec/exec` on the baseline with the original nine controls | Exit 1 as intended. Five invalid cases passed inside their child processes at both levels. Four valid cases passed. |
+| `go test -count=1 -json -run "$focused" ./test/spec ./test/spec/assert ./test/spec/exec` | Exit 0, 2.13 s. Seven parent tests, including 29 named execution controls. There were 66 named pass events counting parents. Zero skips. |
+| `go test -count=1 -json ./test/spec/...` | Exit 0, 2.47 s. Four packages passed and five have no test files. Zero skipped tests. The three failure events inside the existing unexpected-sequence-panic control are intentional. |
+| `go test -count=1 -json ./test/integration/...` | First unrestricted run exited 1 with the ten failures above. The reviewed run exited 0 in 19.02 s. Compiler, formatter, optimization and VM passed, with 7,502 named pass events including parents and 30 existing skips. |
+| `go test -count=2 -cpu=1,2 -run "$repeated" ./test/spec ./test/spec/assert ./test/spec/exec` | Exit 0, 5.74 s. Both CPU settings and both repetitions passed. |
+| `go test -count=1 -run '^$' -bench '^BenchmarkObjectDictionaryReads_None$' -benchtime=1x ./test/benchmarks` | Exit 0, 2.13 s. Both hit and miss prechecks passed. One iteration qualifies the benchmark fixture. There is no throughput comparison. |
+| `env PATH="$qual_tools:$PATH" GOTOOLCHAIN=go1.26.9 make fmt` | Exit 0. Used the pinned formatters in a disposable checkout and inspected their changes. |
+| `env PATH="$qual_tools:$PATH" GOTOOLCHAIN=go1.26.9 make verify-full` | Exit 0, 137.18 s on the reviewed clean snapshot. Race-enabled unit and integration suites, nested modules, security, harness checks, staticcheck, revive and the CLI build all passed. Normal Go cache policy applied. |
+
+`qual_tools` designates the directory with the tools pinned by the Makefile. The six compiler skips were five `TestLiteralsSyntaxErrors` cases and one `TestSyntaxErrors` case. The 24 VM skips were in `TestForCollect` (4), `TestForWhileCollect` (4), `TestForWhileDistinct` (8), `TestForWhileNested` (4) and `TestArrayComparisonOperator` (4). The initial sandboxed integration command stopped at a build-cache permission error before running cases. The recorded integration runs used normal cache access.
+
+For the 32-bit numeric check, `GOOS=linux GOARCH=386 CGO_ENABLED=0 go test -c -o assert-386.test ./test/spec/assert` produced a static test binary. It executed under Linux container emulation with `-test.v -test.run '^Test(NumericComparison|JSONNumberComparison|EqualHandlesRecursiveGoCollections)$'`. All 17 numeric boundary rows, the JSON comparisons and the recursive Go collection control passed.
+
+Independent review reproduced two harness regressions in the first candidate. Repeating the VM-close control reused a closed VM. Comparing recursive Go maps exhausted the stack. The revised code isolates each cleanup control in a child process and applies the numeric comparer inside go-cmp's cycle-aware traversal. The reviewer replayed both cases, checked 14,000 numeric comparisons against an independent reference, and checked the child exit status and named diagnostics directly. A fresh review of the complete revised code found no remaining material issues.
+
 [parent]: https://github.com/MontFerret/ferret/issues/1115
 [s1]: https://github.com/MontFerret/ferret/issues/1116
 [s2]: https://github.com/MontFerret/ferret/issues/1117

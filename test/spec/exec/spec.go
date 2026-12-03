@@ -18,25 +18,25 @@ func NotNil(expression string, desc ...string) spec.Spec {
 }
 
 func Error(expression string, desc ...string) spec.Spec {
-	return spec.NewSpec(expression, desc...).Expect().ExecError(assert.ShouldNotBeNil)
+	return spec.NewSpec(expression, desc...).Expect().ExecError(assert.ShouldBeError)
 }
 
 func ErrorAs(expression string, expected error, desc ...string) spec.Spec {
-	return spec.NewSpec(expression, desc...).Expect().ExecError(assert.ShouldBeError, expected)
+	return spec.NewSpec(expression, desc...).Expect().ExecError(assert.ShouldMatchError, expected)
 }
 
 func ErrorStr(expression string, expected string, desc ...string) spec.Spec {
-	return spec.NewSpec(expression, desc...).Expect().ExecError(assert.ShouldBeError, expected)
+	return spec.NewSpec(expression, desc...).Expect().ExecError(assert.ShouldHaveErrorMessage, expected)
 }
 
 func Object(expression string, expected map[string]any, desc ...string) spec.Spec {
-	s := spec.NewSpec(expression, desc...).Expect().Exec(assert.ShouldEqualJSON, expected)
+	s := spec.NewSpec(expression, desc...).Expect().Exec(shouldEqualEncodedJSON, expected)
 	s.Exec.RawOutput = true
 	return s
 }
 
 func Array(expression string, expected []any, desc ...string) spec.Spec {
-	s := spec.NewSpec(expression, desc...).Expect().Exec(assert.ShouldEqualJSON, expected)
+	s := spec.NewSpec(expression, desc...).Expect().Exec(shouldEqualEncodedJSON, expected)
 	s.Exec.RawOutput = true
 	return s
 }
@@ -50,7 +50,7 @@ func Fn(expression string, assertion assert.Unary, desc ...string) spec.Spec {
 }
 
 func JSON(expression string, expected string, desc ...string) spec.Spec {
-	s := spec.NewSpec(expression, desc...).Expect().Exec(assert.ShouldEqualJSON, expected)
+	s := spec.NewSpec(expression, desc...).Expect().Exec(shouldEqualEncodedJSON, expected)
 	s.Exec.RawOutput = true
 	return s
 }

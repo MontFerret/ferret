@@ -3,10 +3,10 @@ package vm_test
 import (
 	"errors"
 	"fmt"
-	"strings"
 	"testing"
 
 	"github.com/MontFerret/ferret/v2/pkg/bytecode"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
 	"github.com/MontFerret/ferret/v2/pkg/vm"
 	"github.com/MontFerret/ferret/v2/test/spec"
 	"github.com/MontFerret/ferret/v2/test/spec/assert"
@@ -25,21 +25,18 @@ func TestRejectsUnsupportedBytecodeVersion(t *testing.T) {
 		Registers:  1,
 	}
 
-	RunProgramSpecs(t, []spec.Spec{
-		spec.NewSpecWith(spec.NewProgramInput(program), "unsupported ISA version").
-			Expect().ExecError(assert.NewUnaryAssertion(func(actual any) error {
-			err, ok := actual.(error)
-			if !ok || err == nil {
-				return errors.New("expected version validation error")
+	instance, err := vm.New(program)
+	if instance != nil {
+		t.Cleanup(func() {
+			if err := instance.Close(); err != nil {
+				t.Error(err)
 			}
-
-			if !strings.Contains(err.Error(), "unsupported bytecode version; recompile query") {
-				return fmt.Errorf("unexpected error: %v", err)
-			}
-
-			return nil
-		})),
-	})
+		})
+		t.Fatal("constructor accepted an unsupported ISA version")
+	}
+	if !errors.Is(err, runtime.ErrInvalidOperation) || err.Error() != "invalid operation: unsupported bytecode version; recompile query" {
+		t.Fatalf("unexpected constructor error: %v", err)
+	}
 }
 
 func TestFailsOnUnknownOpcode(t *testing.T) {
