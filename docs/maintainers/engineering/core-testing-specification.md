@@ -493,6 +493,60 @@ The reviewer's focused compiler, analyzer, debug and VM checks and
 `git diff --check 01e18f73 fd699191` passed. No material findings remained.
 The two base issues above track the outstanding projection and ownership defects.
 
+### Follow-up review of SORT and COLLECT
+
+Review of PR head `5f5f6c62` reproduced two wrong results at None, Basic and
+Full. Nested `SORT` dropped a shadowed mutable capture and returned `[[1,1]]`
+instead of `[[1,2]]`. `COLLECT` after a sorted write returned `[[1,0]]`
+instead of `[[1,5]]`. The focused replay on that head failed 24 of 30 new VM
+cases and both new symbol-table cases. The corrected replay covers empty
+sorted input, filtered rows, repeated clauses and closure identity. Compiler
+tests check source visibility and the retained register in debugger metadata.
+
+Independent review of the working diff against `5f5f6c62` used the policy from
+`01e18f73`. It reproduced a cleanup regression when a newly retained hidden
+resource passed through the ownership-transferring array append. Boxed values
+in the sorter keep those resources owned by the VM frame. The reviewer ran
+18 execution checks across the three optimization levels and reran both resource
+probes at each level.
+The resource probes passed, including the case where the input overwrites the
+resource before sorting. A further review checked the VM frame change against
+normal return, tail calls, unwind and capacity growth and found no material
+issues. Permanent tests also assert exactly-once closure for register-backed
+and cell-backed resources and for caller and callee cells during unwind.
+
+| Verification command | Outcome |
+| --- | --- |
+| `make verify` | Passed with TCP and UDP loopback access. |
+| `CGO_ENABLED=1 go test -race -count=1 ./pkg/vm ./test/integration/vm` | Both race-enabled suites passed. |
+| `GOTOOLCHAIN=go1.26.9 make fmt` | Ran in a clean source copy with the candidate applied. A local test struct needed field ordering. The repeated run matched all changed Go files. |
+| `git diff --check` | Passed. |
+
+The same benchmark sources ran on `5f5f6c62` and the corrected working diff
+with Go 1.27.4 on darwin/arm64 (Apple M2 Max). The new workload sorts a mutable
+capture shadowed by an enclosing `LET` and reads it in the grouped phase.
+
+```sh
+CGO_ENABLED=0 go test ./test/benchmarks -run '^$' \
+  -bench '^(BenchmarkForSort_Full|BenchmarkCompilerCollectScope|BenchmarkSortCollectMutableCapture_Full)$' \
+  -benchmem -benchtime=250ms -count=6 -cpu=1
+benchstat base.txt candidate.txt
+```
+
+| Workload | Median time/op, base → candidate | B/op, base → candidate | Allocs/op, base → candidate |
+| --- | --- | --- | --- |
+| Compile ordinary loop | 104.18 → 94.84 µs | 69.62 → 69.62 KiB | 1,109 → 1,109 |
+| Compile grouped aggregate | 3.616 → 3.113 ms | 2.948 → 2.948 MiB | 41,244 → 41,244 |
+| Compile nested grouping | 170.9 → 150.1 µs | 97.86 → 97.86 KiB | 1,556 → 1,556 |
+| Execute ordinary sort | 2.414 → 2.260 µs | 1.086 → 1.086 KiB | 34 → 34 |
+| Execute sort and grouping with a shadowed capture | 76.84 → 101.29 µs | 18.76 → 20.77 KiB | 607 → 607 |
+
+The new workload costs 31.81% more time and 10.73% more bytes than the head
+that skipped the hidden capture. An intermediate boxed implementation that
+copied caller cell handles at each UDF call took 332.73 µs and used 659.40 KiB
+per operation. The VM now gives the callee the unused capacity beyond the
+caller's saved handles, so the fix retains resources without those copies.
+
 [parent]: https://github.com/MontFerret/ferret/issues/1115
 [s1]: https://github.com/MontFerret/ferret/issues/1116
 [s2]: https://github.com/MontFerret/ferret/issues/1117

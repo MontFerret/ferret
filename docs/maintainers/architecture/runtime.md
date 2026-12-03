@@ -129,6 +129,11 @@ when releasing that window, so repeated execution can reuse the original
 storage. Window storage never closes runtime resources; frame ownership and
 deferred cleanup retain that responsibility.
 
+A suspended UDF caller's cell handles occupy a saved prefix of the handle
+slice. The callee starts with the unused capacity after that prefix and may
+allocate its own backing storage as needed. Return and unwind clean up the
+callee's handles before resuming cleanup or execution of the caller.
+
 Generic `COLLECT AGGREGATE` finalization emits `OpAggregateReduce(dst, list,
 kind)` for built-in one-argument reductions. Its immediate `AggregateKind`
 selects the same state update/finalization logic as fused collectors. The

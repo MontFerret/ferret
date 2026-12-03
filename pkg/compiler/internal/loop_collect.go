@@ -42,8 +42,7 @@ func (c *CollectCompiler) Compile(ctx fql.ICollectClauseContext) {
 	spec := c.compileCollector(ctx)
 
 	// The input loop has been finalized, including all grouping expressions and projections.
-	c.ctx.Function.Symbols.ExitScope()
-	c.ctx.Function.Symbols.EnterScope()
+	c.ctx.Function.Symbols.ReplaceRowScope()
 	if r := c.ctx.Program.Semantics; r != nil {
 		r.SplitScope(parserd.SpanFromRuleContext(ctx).End)
 	}

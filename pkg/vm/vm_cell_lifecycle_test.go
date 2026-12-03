@@ -4,8 +4,66 @@ import (
 	"testing"
 
 	"github.com/MontFerret/ferret/v2/pkg/bytecode"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
 	"github.com/MontFerret/ferret/v2/pkg/vm/internal/mem"
 )
+
+func TestLifecycle_CalleeCellsPreserveCallerHandles(t *testing.T) {
+	for _, mode := range []struct {
+		name   string
+		unwind bool
+	}{
+		{"return", false},
+		{"protected unwind", true},
+	} {
+		t.Run(mode.name, func(t *testing.T) {
+			instance := mustNewVM(t, &bytecode.Program{ISAVersion: bytecode.Version, Registers: 3})
+			state := mustAcquireRunState(t, instance)
+			defer state.endRun()
+
+			state.cellHandles = make([]mem.CellHandle, 0, 2)
+			caller := newTrackingCloser("caller")
+			first := newTrackingCloser("first callee value")
+			second := newTrackingCloser("second callee value")
+			valueReg, cellReg := bytecode.NewRegister(0), bytecode.NewRegister(1)
+			state.writeProducedRegister(valueReg, caller)
+			callerHandle := state.makeCell(cellReg, caller).(mem.CellHandle)
+			state.clearRegister(valueReg)
+
+			state.enterUdfCall(&callDescriptor{Dst: bytecode.NoopOperand, RecoveryBoundary: mode.unwind}, &bytecode.UDF{Registers: 3})
+			// The first append fits in the caller's spare capacity. The second grows the slice.
+			state.writeProducedRegister(valueReg, first)
+			firstHandle := state.makeCell(cellReg, first).(mem.CellHandle)
+			state.writeProducedRegister(valueReg, second)
+			secondHandle := state.makeCell(cellReg, second).(mem.CellHandle)
+			state.clearRegister(valueReg)
+
+			var resumed bool
+			if mode.unwind {
+				resumed = state.unwindToProtected()
+			} else {
+				resumed = state.returnToCaller(runtime.None)
+			}
+
+			if !resumed || len(state.cellHandles) != 1 || state.cellHandles[0] != callerHandle {
+				t.Fatalf("restored caller handles = %v, want %v", state.cellHandles, callerHandle)
+			}
+			if value, ok := state.cells.Get(callerHandle); !ok || value != caller {
+				t.Fatalf("caller cell contains %v, want the original value", value)
+			}
+			for _, handle := range []mem.CellHandle{firstHandle, secondHandle} {
+				if _, ok := state.cells.Get(handle); ok {
+					t.Fatalf("callee handle %v survived cleanup", handle)
+				}
+			}
+
+			state.endRun()
+			if caller.closed != 1 || first.closed != 1 || second.closed != 1 {
+				t.Fatalf("close counts = %d, %d, %d, want one each", caller.closed, first.closed, second.closed)
+			}
+		})
+	}
+}
 
 func TestLifecycle_CellOverwriteAndCleanupCloseValuesExactlyOnce(t *testing.T) {
 	instance := mustNewVM(t, &bytecode.Program{

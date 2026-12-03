@@ -160,6 +160,9 @@ func (c *LoopSortCompiler) finalizeSorting(loop *core.Loop, kv *core.KV, sorter 
 
 	loop.Value = bytecode.NoopOperand
 	loop.Key = bytecode.NoopOperand
+	if scope != nil {
+		scope.PrepareArrayRestore()
+	}
 
 	// Reinitialize the loop to iterate over sorted data
 	loop.EmitInitialization(c.ctx.Function.Registers, c.ctx.Program.Emitter)

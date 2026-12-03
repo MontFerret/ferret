@@ -575,17 +575,6 @@ func (s *execState) retireOwnership(val runtime.Value) {
 	s.aliases.Delete(key)
 }
 
-func (s *execState) snapshotCellHandles() []mem.CellHandle {
-	if len(s.cellHandles) == 0 {
-		return nil
-	}
-
-	out := make([]mem.CellHandle, len(s.cellHandles))
-	copy(out, s.cellHandles)
-
-	return out
-}
-
 func (s *execState) cleanupCurrentCells() {
 	if len(s.cellHandles) == 0 {
 		return

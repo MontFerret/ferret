@@ -168,6 +168,40 @@ func TestSymbolTable_HiddenBindingIdentity(t *testing.T) {
 	})
 }
 
+func TestSymbolTable_ProjectionKeepsShadowedMutableBinding(t *testing.T) {
+	for _, outer := range []struct {
+		bind func(*core.SymbolTable, string, core.ValueType, core.BindingOptions) (bytecode.Operand, bool)
+		name string
+	}{
+		{name: "global", bind: (*core.SymbolTable).DeclareGlobalWithOptions},
+		{name: "local", bind: (*core.SymbolTable).DeclareLocalWithOptions},
+	} {
+		t.Run(outer.name, func(t *testing.T) {
+			st := newSymbolTable()
+			reg, ok := outer.bind(st, "value", core.TypeInt, core.BindingOptions{ID: 1, Mutable: true})
+			if !ok {
+				t.Fatal("expected mutable declaration")
+			}
+
+			st.EnterScope()
+			if _, ok := st.DeclareLocalWithOptions("value", core.TypeString, core.BindingOptions{ID: 2}); !ok {
+				t.Fatal("expected shadowing declaration")
+			}
+
+			st.EnterScope()
+			projected := st.ProjectionVariables()
+			if len(projected) != 1 || projected[0].Register != reg || projected[0].ID != 1 || !projected[0].Hidden {
+				t.Fatalf("projection = %+v, want one hidden snapshot of binding 1", projected)
+			}
+
+			visible, ok := st.ResolveBinding("value")
+			if !ok || visible.ID != 2 {
+				t.Fatalf("name lookup = %+v, want binding 2", visible)
+			}
+		})
+	}
+}
+
 func TestSymbolTable_GetVariableOrConstant(t *testing.T) {
 	Convey("SymbolTable should enforce duplicate checks for AssignLocal and AssignGlobal", t, func() {
 		st := newSymbolTable()

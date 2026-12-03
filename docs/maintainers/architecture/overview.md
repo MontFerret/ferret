@@ -458,9 +458,19 @@ The correction is to finish row expressions first, replace the current
 lexical scope with a sibling, and bind the group results there. The same
 boundary applies to capture discovery, forward diagnostics, name collisions,
 source visibility, and debugger stops. The grouped iterator preserves the
-input iterable's register for any enclosing binding. When `SORT` restores a
-per-row snapshot of an enclosing mutable variable, a later declaration can
-shadow it and closures can still find the snapshot by declaration identity.
+input iterable's register for any enclosing binding.
+
+`SORT` restores enclosing mutable bindings from each sorted row. A nearer
+declaration can shadow a snapshot by name while function calls still resolve
+it by declaration ID. The sorter stores hidden mutable values in private cells
+so the executing frame retains ownership of native resources. Each sort
+initializes its own bindings before it reads the first sorted row and reuses
+their storage during restoration. `COLLECT` carries those bindings
+into the grouped scope. Reads there see the last restored row's value and any
+writes made to it, even if a later `FILTER` skipped that row. If there were no
+sorted rows, reads use the value at the end of the sort's input phase. Writes
+to those snapshots stay within the `FOR`, and default `INTO` projections only
+include declarations from the incoming row scope.
 
 ### Optimization policy
 

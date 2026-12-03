@@ -325,3 +325,35 @@ func TestDebugCollectScope(t *testing.T) {
 		t.Fatalf("bindings by source line = %v", stops)
 	}
 }
+
+func TestDebugCollectScopePreservesSortedSnapshot(t *testing.T) {
+	const query = `VAR x = 0
+RETURN FOR row IN [1] {
+ SORT row
+ x = 5
+ COLLECT g = row
+ RETURN [g, x]
+}`
+	program, err := mustNewCompiler(t, WithDebugInfo()).Compile(t.Context(), source.NewAnonymous(query))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	bindings := map[int]map[string]bytecode.DebugBinding{}
+	for _, point := range program.Metadata.DebugPoints {
+		line := program.Source.PositionAt(point.Span).Line
+		bindings[line] = make(map[string]bytecode.DebugBinding, len(point.Bindings))
+		for _, binding := range point.Bindings {
+			bindings[line][binding.Name] = binding
+		}
+	}
+
+	before, beforeOK := bindings[5]["x"]
+	after, afterOK := bindings[6]["x"]
+	if !beforeOK || !afterOK || before.Register != after.Register || !after.Mutable {
+		t.Fatalf("bindings before and after COLLECT = %v, %v", bindings[5], bindings[6])
+	}
+	if _, hasRow := bindings[6]["row"]; hasRow {
+		t.Fatalf("expired row is still visible after COLLECT: %v", bindings[6])
+	}
+}

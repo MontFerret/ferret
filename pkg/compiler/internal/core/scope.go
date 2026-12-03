@@ -11,6 +11,7 @@ type ScopeProjection struct {
 	symbols   *SymbolTable
 	types     *TypeTracker
 	values    []Variable
+	restored  []*Variable
 }
 
 func NewScopeProjection(
@@ -41,7 +42,16 @@ func (sp *ScopeProjection) EmitAsArray(dst bytecode.Operand) {
 	sp.types.Set(buildDst, TypeArray)
 
 	for _, v := range sp.values {
-		sp.emitter.EmitArrayPush(buildDst, sp.projectedValue(v))
+		value := sp.projectedValue(v)
+		if v.Hidden && v.Mutable {
+			// Keep ownership in this frame while a hidden capture is in the sorter.
+			// Appending the value itself would transfer its ownership to the array.
+			handle := sp.registers.Allocate()
+			sp.emitter.EmitMakeCell(handle, value)
+			value = handle
+		}
+
+		sp.emitter.EmitArrayPush(buildDst, value)
 	}
 
 	if buildDst != dst {
@@ -82,35 +92,60 @@ func (sp *ScopeProjection) EmitAsObject(dst bytecode.Operand) {
 	}
 }
 
-func (sp *ScopeProjection) moveProjectedValue(dst, src bytecode.Operand) {
-	if sp.types.Resolve(src).IsUntracked() {
-		sp.emitter.EmitPlainMove(dst, src)
-	} else {
-		sp.emitter.EmitMoveTracked(dst, src)
-	}
+// PrepareArrayRestore allocates the sorted scope before starting its iterator.
+// Seed enclosing snapshots so a later COLLECT can read them even with no rows.
+func (sp *ScopeProjection) PrepareArrayRestore() {
+	sp.restored = make([]*Variable, len(sp.values))
+	for i, v := range sp.values {
+		binding := sp.symbols.restoreProjected(v)
+		sp.restored[i] = binding
+		if !binding.outerSnapshot {
+			continue
+		}
 
-	sp.types.Set(dst, sp.types.Resolve(src))
+		if v.Storage == BindingStorageCell {
+			sp.emitter.EmitMakeCell(binding.Register, sp.projectedValue(v))
+			sp.types.Set(binding.Register, TypeAny)
+
+			continue
+		}
+
+		sp.emitter.EmitMoveTracked(binding.Register, v.Register)
+	}
 }
 
 func (sp *ScopeProjection) RestoreFromArray(src bytecode.Operand) {
 	idx := sp.registers.Allocate()
 
-	for i, v := range sp.values {
+	for i, binding := range sp.restored {
+		variable := binding.Register
 		sp.emitter.EmitLoadConst(idx, sp.symbols.AddConstant(runtime.Int(i)))
 
-		if v.Storage == BindingStorageCell {
-			tmp := sp.registers.Allocate()
-			variable := sp.symbols.restoreProjected(v)
-			sp.emitter.EmitABC(bytecode.OpLoadIndex, tmp, src, idx)
-			sp.emitter.EmitMakeCell(variable, tmp)
-			sp.types.Set(tmp, v.Type)
-			sp.types.Set(variable, TypeAny)
-
-			continue
+		value := variable
+		if binding.Storage == BindingStorageCell {
+			value = sp.registers.Allocate()
 		}
 
-		variable := sp.symbols.restoreProjected(v)
-		sp.emitter.EmitABC(bytecode.OpLoadIndex, variable, src, idx)
+		if binding.Hidden && binding.Mutable {
+			handle := sp.registers.Allocate()
+			sp.emitter.EmitABC(bytecode.OpLoadIndex, handle, src, idx)
+			sp.emitter.EmitLoadCell(value, handle)
+		} else {
+			sp.emitter.EmitABC(bytecode.OpLoadIndex, value, src, idx)
+		}
+
+		if binding.Storage == BindingStorageCell {
+			if binding.outerSnapshot {
+				// The snapshot cell is private to this sorted phase. Calls borrow it
+				// synchronously, so the next row can replace its value in place.
+				sp.emitter.EmitStoreCell(variable, value)
+			} else {
+				sp.emitter.EmitMakeCell(variable, value)
+			}
+
+			sp.types.Set(value, binding.Type)
+			sp.types.Set(variable, TypeAny)
+		}
 	}
 }
 
@@ -122,7 +157,7 @@ func (sp *ScopeProjection) RestoreFromObject(src bytecode.Operand) {
 
 		if v.Storage == BindingStorageCell {
 			tmp := sp.registers.Allocate()
-			variable := sp.symbols.restoreProjected(v)
+			variable := sp.symbols.restoreProjected(v).Register
 			sp.emitter.EmitABC(bytecode.OpLoadKey, tmp, src, key)
 			sp.emitter.EmitMakeCell(variable, tmp)
 			sp.types.Set(tmp, v.Type)
@@ -131,9 +166,19 @@ func (sp *ScopeProjection) RestoreFromObject(src bytecode.Operand) {
 			continue
 		}
 
-		variable := sp.symbols.restoreProjected(v)
+		variable := sp.symbols.restoreProjected(v).Register
 		sp.emitter.EmitABC(bytecode.OpLoadKey, variable, src, key)
 	}
+}
+
+func (sp *ScopeProjection) moveProjectedValue(dst, src bytecode.Operand) {
+	if sp.types.Resolve(src).IsUntracked() {
+		sp.emitter.EmitPlainMove(dst, src)
+	} else {
+		sp.emitter.EmitMoveTracked(dst, src)
+	}
+
+	sp.types.Set(dst, sp.types.Resolve(src))
 }
 
 func (sp *ScopeProjection) projectedValue(v Variable) bytecode.Operand {

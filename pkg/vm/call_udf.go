@@ -152,11 +152,12 @@ func (s *execState) enterUdfCall(desc *callDescriptor, udf *bytecode.UDF) {
 	newRegs := s.windows.Acquire(udf.Registers)
 	copyUdfArgsToUdfRegisters(newRegs, s.registers, desc.ArgStart, desc.ArgCount)
 
+	callerCells := s.cellHandles
 	s.frames.Push(frame.CallFrame{
 		ReturnPC:         s.pc,
 		ReturnDest:       desc.Dst,
 		CallerRegisters:  s.registers,
-		CellHandles:      s.snapshotCellHandles(),
+		CellHandles:      callerCells,
 		OwnedResources:   s.owned,
 		Aliases:          s.aliases,
 		RecoveryBoundary: desc.RecoveryBoundary,
@@ -167,7 +168,9 @@ func (s *execState) enterUdfCall(desc *callDescriptor, udf *bytecode.UDF) {
 	})
 	s.owned = mem.OwnedResources{}
 	s.aliases = mem.AliasTracker{}
-	s.cellHandles = s.cellHandles[:0]
+	// Use the unused tail of the backing slice while the caller is suspended.
+	// The saved prefix remains intact even if the callee needs to grow its slice.
+	s.cellHandles = callerCells[len(callerCells):]
 	s.registers = newRegs
 	s.pc = udf.Entry
 }

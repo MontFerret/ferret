@@ -635,6 +635,33 @@ RETURN add(@value)`
 	}
 }
 
+func TestAnalyzeCollectScopeRestoresEnclosingNameAfterSort(t *testing.T) {
+	const query = `VAR x = 1
+RETURN FOR row IN [2] {
+ SORT row
+ LET x = row
+ COLLECT g = x
+ RETURN [g, x]
+}`
+	analysis, err := mustNewCompiler(t).Analyze(source.NewAnonymous(query))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	x := analysisSymbolsNamed(analysis.Symbols(), "x", SymbolKindBinding)
+	if len(x) != 2 || x[0].DeclarationSpan.Start >= x[1].DeclarationSpan.Start {
+		t.Fatalf("bindings named x = %+v, want enclosing declaration followed by row declaration", x)
+	}
+
+	input := strings.Index(query, "g = x") + len("g = ")
+	output := strings.Index(query, "g, x") + len("g, ")
+	assertAnalysisReferenceSymbol(t, analysis, input, x[1].ID)
+	assertAnalysisReferenceSymbol(t, analysis, output, x[0].ID)
+	if visible := analysis.VisibleSymbols(output); hasAnalysisSymbol(visible, x[1].ID) || !hasAnalysisSymbol(visible, x[0].ID) {
+		t.Fatalf("bindings after COLLECT = %+v", visible)
+	}
+}
+
 func requireAnalysisSymbol(t *testing.T, analysis *Analysis, name string, kind SymbolKind) Symbol {
 	t.Helper()
 

@@ -159,6 +159,27 @@ func (st *SymbolTable) ExitScope() {
 	}
 }
 
+// ReplaceRowScope expires row declarations and keeps snapshots of enclosing
+// bindings. An expired row declaration may have shadowed one of the snapshots.
+func (st *SymbolTable) ReplaceRowScope() {
+	first := len(st.locals)
+	for first > 0 && st.locals[first-1].Depth == st.scope {
+		first--
+	}
+
+	row := st.locals[first:]
+	st.locals = st.locals[:first]
+	for _, v := range row {
+		if !v.outerSnapshot {
+			continue
+		}
+
+		enclosing, found := st.ResolveBinding(v.Name)
+		v.Hidden = !found || enclosing.ID != v.ID
+		st.locals = append(st.locals, v)
+	}
+}
+
 func (st *SymbolTable) LocalVariables() []Variable {
 	// collect all local variables in the current scope
 	locals := make([]Variable, 0)
@@ -216,28 +237,39 @@ func (st *SymbolTable) ProjectionVariables() []Variable {
 	seenBindings := make(map[BindingID]struct{})
 
 	add := func(v *Variable, snapshot bool) {
-		if !v.Hidden {
+		hidden := v.Hidden
+		if !hidden {
 			if v.Name == IgnorePseudoVariable || v.Name == PseudoVariable {
 				return
 			}
-			if _, ok := seenNames[v.Name]; ok {
-				return
+
+			if _, shadowed := seenNames[v.Name]; shadowed {
+				if !v.Mutable || v.ID == InvalidBindingID {
+					return
+				}
+
+				// Calls can still refer to this declaration by ID.
+				hidden = true
+			} else {
+				seenNames[v.Name] = struct{}{}
 			}
-			// An enclosing immutable needs no copy, but it still shadows its name.
-			seenNames[v.Name] = struct{}{}
 		}
 
 		if !snapshot {
 			return
 		}
+
 		if v.ID != InvalidBindingID {
 			if _, ok := seenBindings[v.ID]; ok {
 				return
 			}
+
 			seenBindings[v.ID] = struct{}{}
 		}
 
-		vars = append(vars, *v)
+		projected := *v
+		projected.Hidden = hidden
+		vars = append(vars, projected)
 	}
 
 	for i := len(st.locals) - 1; i >= 0; i-- {
@@ -251,15 +283,9 @@ func (st *SymbolTable) ProjectionVariables() []Variable {
 
 	names := make([]string, 0, len(st.globals))
 	for name, v := range st.globals {
-		if v == nil || !v.Mutable {
-			continue
+		if v.Mutable {
+			names = append(names, name)
 		}
-
-		if _, ok := seenNames[name]; ok {
-			continue
-		}
-
-		names = append(names, name)
 	}
 
 	sort.Strings(names)
@@ -273,13 +299,14 @@ func (st *SymbolTable) ProjectionVariables() []Variable {
 
 // restoreProjected keeps an enclosing binding's per-row value addressable by
 // name and declaration ID without taking a declaration slot in this scope.
-func (st *SymbolTable) restoreProjected(v Variable) bytecode.Operand {
+func (st *SymbolTable) restoreProjected(v Variable) *Variable {
 	v.outerSnapshot = v.outerSnapshot || v.Kind == SymbolGlobal || v.Depth < st.scope
 	v.Kind = SymbolLocal
 	v.Depth = st.scope
 	v.Register = st.registers.Allocate()
 	st.locals = append(st.locals, &v)
-	return v.Register
+
+	return &v
 }
 
 func (st *SymbolTable) DeclareLocal(name string, typ ValueType) (bytecode.Operand, bool) {

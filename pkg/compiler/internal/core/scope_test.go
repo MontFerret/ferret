@@ -34,6 +34,7 @@ func TestScopeProjectionPreservesHiddenBindingIdentity(t *testing.T) {
 
 	symbols.ExitScope()
 	symbols.EnterScope()
+	projection.PrepareArrayRestore()
 	projection.RestoreFromArray(bytecode.NewRegister(20))
 
 	hidden, ok := symbols.ResolveBindingByID(core.BindingID(1))

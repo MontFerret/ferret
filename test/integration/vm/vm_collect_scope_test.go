@@ -2,6 +2,7 @@ package vm_test
 
 import (
 	"context"
+	"slices"
 	"sync/atomic"
 	"testing"
 
@@ -46,8 +47,159 @@ func TestCollectScope(t *testing.T) {
 	})
 }
 
+func TestCollectScopeSortSnapshots(t *testing.T) {
+	runCollectSpecs(t, []spec.Spec{
+		exec.JSON(`
+VAR x = 0
+FUNC set(v) { x = v }
+FUNC get() => x
+RETURN FOR i IN [0] {
+  LET x = 9
+  RETURN (FOR j IN [2,1] { set(j) SORT j RETURN get() })
+}`, `[[1,2]]`, "A nested SORT preserves the shadowed global capture"),
+		exec.JSON(`
+FUNC run() {
+  VAR x = 0
+  FUNC set(v) { x = v }
+  FUNC get() => x
+  RETURN FOR i IN [0] {
+    LET x = 9
+    RETURN (FOR j IN [2,1] { set(j) SORT j DESC SORT j RETURN [x,get()] })
+  }
+}
+RETURN run()`, `[[[9,1],[9,2]]]`, "Repeated sorts preserve both the nearer name and the hidden local capture"),
+		exec.JSON(`VAR x = 0 RETURN FOR r IN [1] { SORT r x = 5 COLLECT WITH COUNT INTO n RETURN [n,x] }`,
+			`[[1,5]]`, "A count sees writes made in the sorted row"),
+		exec.JSON(`VAR x = 0 RETURN FOR r IN [1] { SORT r x = 5 COLLECT AGGREGATE n = SUM(r) RETURN [n,x] }`,
+			`[[1,5]]`, "A global aggregate sees writes made in the sorted row"),
+		exec.JSON(`VAR x = 7 RETURN FOR r IN [2,1] { SORT r x = r * 10 FILTER r < 2 COLLECT WITH COUNT INTO n RETURN [n,x] }`,
+			`[[1,20]]`, "The snapshot includes writes from the last sorted row even when it is filtered"),
+		exec.JSON(`VAR x = 7 RETURN FOR r IN [] { SORT r x = 5 COLLECT WITH COUNT INTO n RETURN [n,x] }`,
+			`[[0,7]]`, "An empty sort initializes the register-backed snapshot"),
+		exec.JSON(`
+VAR x = 7
+FUNC set(v) { x = v }
+FUNC get() => x
+LET rows = (FOR r IN [] { SORT r COLLECT WITH COUNT INTO n set(get() + 5) RETURN [n,x,get()] })
+RETURN [rows,x,get()]`, `[[[0,12,12]],7,7]`, "An empty sort initializes an independent cell"),
+		exec.JSON(`
+VAR x = 0
+LET rows = (FOR r IN [1] { SORT r x = 5 COLLECT g = r COLLECT n = g x += 1 RETURN [n,x] })
+RETURN [rows,x]`, `[[[1,6]],0]`, "Successive grouping phases preserve writes within the FOR"),
+		exec.JSON(`
+VAR x = 0
+FUNC set(v) { x = v }
+FUNC get() => x
+RETURN FOR r IN [1] { SORT r set(5) LET x = 9 COLLECT g = x RETURN [g,x,get()] }`,
+			`[[9,5,5]]`, "Grouping makes an enclosing snapshot visible when its row shadow expires"),
+		exec.JSON(`
+VAR x = 0
+FUNC set(v) { x = v }
+FUNC get() => x
+RETURN FOR i IN [0] {
+  LET x = 9
+  RETURN (FOR r IN [1] { SORT r set(5) COLLECT g = r RETURN [g,x,get()] })
+}`, `[[[1,9,5]]]`, "Grouping keeps a snapshot hidden when its enclosing shadow still exists"),
+	})
+}
+
+func TestCollectScopeSortHiddenResources(t *testing.T) {
+	const query = `FUNC current() => x
+RETURN FOR r IN [2,1] {
+ x = RESOURCE(r)
+ LET x = 0
+ SORT r
+ RETURN USE_RESOURCE(current())
+}`
+	for _, fixture := range []struct{ name, prefix string }{
+		{"register", ""},
+		{"cell", `FUNC set(value) { x = value }` + "\n"},
+	} {
+		for _, level := range []compiler.OptimizationLevel{compiler.None, compiler.Basic, compiler.Full} {
+			t.Run(fixture.name+"/"+level.String(), func(t *testing.T) {
+				var closed [2]atomic.Int32
+				var seen []uint64
+				program, err := spec.Compile("VAR x = 0\n"+fixture.prefix+query, level)
+				if err != nil {
+					t.Fatal(err)
+				}
+
+				instance, err := vm.New(program)
+				if err != nil {
+					t.Fatal(err)
+				}
+				t.Cleanup(func() {
+					if err := instance.Close(); err != nil {
+						t.Error(err)
+					}
+				})
+
+				env, err := vm.NewEnvironment([]vm.EnvironmentOption{
+					vm.WithFunction("RESOURCE", func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
+						id := args[0].(runtime.Int)
+
+						return newBodyCompletionResource(uint64(id), &closed[id-1]), nil
+					}),
+					vm.WithFunction("USE_RESOURCE", func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
+						resource, ok := args[0].(*bodyCompletionResource)
+						if !ok || resource.closeCount.Load() != 0 {
+							t.Fatalf("expected an open resource, got %v", args[0])
+						}
+
+						seen = append(seen, resource.id)
+
+						return runtime.None, nil
+					}),
+				})
+				if err != nil {
+					t.Fatal(err)
+				}
+
+				result, err := instance.Run(t.Context(), env)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := result.Close(); err != nil {
+					t.Fatal(err)
+				}
+				if err := instance.Close(); err != nil {
+					t.Fatal(err)
+				}
+
+				if !slices.Equal(seen, []uint64{1, 2}) {
+					t.Fatalf("used resources %v, want [1 2]", seen)
+				}
+				for i := range closed {
+					if count := closed[i].Load(); count != 1 {
+						t.Fatalf("resource %d closed %d times, want once", i+1, count)
+					}
+				}
+			})
+		}
+	}
+}
+
 func TestCollectScopeProjectedResources(t *testing.T) {
-	const query = "RETURN FOR i IN 1..3 { LET h = RESOURCE(i) COLLECT g = 7 INTO hs = h RETURN [g, hs] }"
+	testCollectScopeProjectedResources(t, `RETURN FOR i IN 1..3 { LET h = RESOURCE(i) COLLECT g = 7 INTO hs = h RETURN [g, hs] }`)
+}
+
+func TestCollectScopeSortedProjectedResources(t *testing.T) {
+	testCollectScopeProjectedResources(t, `
+VAR h = NONE
+FUNC write(value) { h = value }
+FUNC read() => h
+write(NONE)
+RETURN FOR i IN 1..3 {
+ SORT i
+ h = RESOURCE(i)
+ COLLECT g = 7 INTO hs = read()
+ RETURN [g, hs]
+}`)
+}
+
+func testCollectScopeProjectedResources(t *testing.T, query string) {
+	t.Helper()
+
 	for _, level := range []compiler.OptimizationLevel{compiler.None, compiler.Basic, compiler.Full} {
 		t.Run(level.String(), func(t *testing.T) {
 			var closed [3]atomic.Int32
