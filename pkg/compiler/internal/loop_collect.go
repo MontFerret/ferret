@@ -206,7 +206,9 @@ func (c *CollectCompiler) compileLoop(spec *core.Collector) {
 
 	if doInit {
 		if loop.Allocate {
-			// Move the collector to the next loop source
+			// Preserve the collector before initialization reuses its destination.
+			// The input source may still belong to an enclosing binding.
+			loop.Src = c.ctx.Function.Registers.Allocate()
 			c.ctx.Program.Emitter.EmitMove(loop.Src, spec.Destination())
 		} else {
 			// We do not control the source of the loop, so we just set it to the destination

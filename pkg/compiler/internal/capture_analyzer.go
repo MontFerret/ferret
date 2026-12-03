@@ -327,6 +327,10 @@ func (c *CaptureAnalyzer) collectNodeUsage(
 			c.collectVariable(id.GetText(), env, state)
 		}
 		return
+	case *fql.DeleteStatementContext:
+		if target := typed.AssignmentTarget(); target != nil {
+			c.collectVariable(textOfBindingIdentifier(target.BindingIdentifier()), env, state)
+		}
 	case *fql.AssignmentStatementContext:
 		c.collectAssignment(typed, env, state)
 	}

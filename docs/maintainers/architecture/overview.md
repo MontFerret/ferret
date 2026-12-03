@@ -457,8 +457,10 @@ table. A reference to the old iterator could therefore read a group of values.
 The correction is to finish row expressions first, replace the current
 lexical scope with a sibling, and bind the group results there. The same
 boundary applies to capture discovery, forward diagnostics, name collisions,
-source visibility, and debugger stops. Iterator finalization retains ownership
-of runtime resources.
+source visibility, and debugger stops. The grouped iterator preserves the
+input iterable's register for any enclosing binding. When `SORT` restores a
+per-row snapshot of an enclosing mutable variable, a later declaration can
+shadow it and closures can still find the snapshot by declaration identity.
 
 ### Optimization policy
 

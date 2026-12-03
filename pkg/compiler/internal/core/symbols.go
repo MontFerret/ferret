@@ -85,15 +85,16 @@ func (t ValueType) IsUntracked() bool {
 
 type (
 	Variable struct {
-		Name     string
-		ID       BindingID
-		Kind     SymbolKind
-		Register bytecode.Operand
-		Depth    int
-		Type     ValueType
-		Storage  BindingStorage
-		Mutable  bool
-		Hidden   bool
+		Name          string
+		ID            BindingID
+		Kind          SymbolKind
+		Register      bytecode.Operand
+		Depth         int
+		Type          ValueType
+		Storage       BindingStorage
+		Mutable       bool
+		Hidden        bool
+		outerSnapshot bool
 	}
 
 	SymbolTable struct {
@@ -165,7 +166,7 @@ func (st *SymbolTable) LocalVariables() []Variable {
 	for i := len(st.locals) - 1; i >= 0; i-- {
 		v := st.locals[i]
 
-		if v.Depth == st.scope && !v.Hidden {
+		if v.Depth == st.scope && !v.Hidden && !v.outerSnapshot {
 			locals = append(locals, *v)
 		}
 	}
@@ -286,6 +287,17 @@ func (st *SymbolTable) ProjectionVariables() []Variable {
 	return vars
 }
 
+// restoreProjected keeps an enclosing binding's per-row value addressable by
+// name and declaration ID without taking a declaration slot in this scope.
+func (st *SymbolTable) restoreProjected(v Variable) bytecode.Operand {
+	v.outerSnapshot = v.outerSnapshot || v.Kind == SymbolGlobal || v.Depth < st.scope
+	v.Kind = SymbolLocal
+	v.Depth = st.scope
+	v.Register = st.registers.Allocate()
+	st.locals = append(st.locals, &v)
+	return v.Register
+}
+
 func (st *SymbolTable) DeclareLocal(name string, typ ValueType) (bytecode.Operand, bool) {
 	return st.DeclareLocalWithOptions(name, typ, BindingOptions{})
 }
@@ -311,7 +323,12 @@ func (st *SymbolTable) AssignLocalWithOptions(name string, typ ValueType, op byt
 			v := st.locals[i]
 
 			if v.Name == name && v.Depth == st.scope && !v.Hidden && !opts.Hidden {
-				return false
+				if !v.outerSnapshot {
+					return false
+				}
+				// Calls can still capture the shadowed snapshot by declaration ID.
+				v.Hidden = true
+				break
 			}
 		}
 	}
