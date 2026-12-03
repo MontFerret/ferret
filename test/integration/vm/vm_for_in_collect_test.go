@@ -3,13 +3,15 @@ package vm_test
 import (
 	"testing"
 
+	parserd "github.com/MontFerret/ferret/v2/pkg/parser/diagnostics"
 	"github.com/MontFerret/ferret/v2/test/spec"
 	"github.com/MontFerret/ferret/v2/test/spec/assert"
+	"github.com/MontFerret/ferret/v2/test/spec/compile"
 	. "github.com/MontFerret/ferret/v2/test/spec/exec"
 )
 
 func TestForCollect(t *testing.T) {
-	RunSpecs(t, []spec.Spec{
+	runCollectSpecs(t, []spec.Spec{
 		Array(`
 			LET users = [
 				{
@@ -47,7 +49,7 @@ func TestForCollect(t *testing.T) {
 				COLLECT gender = i.gender
 				RETURN CONCAT(gender, "0")
 `, []any{"f0", "m0"}),
-		S(`
+		compile.Failure(`
 			LET users = [
 				{
 					active: true,
@@ -86,8 +88,8 @@ func TestForCollect(t *testing.T) {
 					user: i,
 					gender: gender
 				}
-		`, "Should not have access to initial variables").Skip("TODO: Needs a fix").Expect().CompileError(assert.ShouldNotBeNil),
-		S(`
+		`, assert.ExpectedError{Kind: parserd.NameError, Message: "Variable 'i' is not defined"}, "Should not have access to initial variables"),
+		compile.Failure(`
 			LET users = [
 				{
 					active: true,
@@ -124,7 +126,7 @@ func TestForCollect(t *testing.T) {
 				LET x = "foo"
 				COLLECT gender = i.gender
 				RETURN {x, gender}
-		`, "Should not have access to variables defined before COLLECT").Skip("TODO: Needs a fix").Expect().CompileError(assert.ShouldNotBeNil),
+		`, assert.ExpectedError{Kind: parserd.NameError, Message: "Variable 'x' is not defined"}, "Should not have access to variables defined before COLLECT"),
 		Array(`
 			LET users = []
 			RETURN FOR i IN users

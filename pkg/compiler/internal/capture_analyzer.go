@@ -234,7 +234,10 @@ func (c *CaptureAnalyzer) collectForExpressionBody(
 		c.collectNodeUsage(clause, env, state)
 
 		if collect := clause.CollectClause(); collect != nil {
-			c.addCollectCaptureBindings(env, state, collect)
+			clear(env.scopes[len(env.scopes)-1])
+			collectOutputBindings(collect, func(id fql.IBindingIdentifierContext) {
+				c.addLoopCaptureBinding(env, state, id, textOfBindingIdentifier(id))
+			})
 		}
 	}
 }
@@ -302,37 +305,6 @@ func (c *CaptureAnalyzer) addLoopCaptureBinding(env *udfCaptureEnv, state *udfCa
 	state.owned[binding.ID] = binding
 }
 
-func (c *CaptureAnalyzer) addCollectCaptureBindings(env *udfCaptureEnv, state *udfCaptureState, ctx fql.ICollectClauseContext) {
-	if c == nil || env == nil || state == nil || ctx == nil {
-		return
-	}
-
-	if grouping := ctx.CollectGrouping(); grouping != nil {
-		for _, selector := range grouping.AllCollectSelector() {
-			c.addLoopCaptureBinding(env, state, selector.BindingIdentifier(), textOfBindingIdentifier(selector.BindingIdentifier()))
-		}
-	}
-
-	if aggregator := ctx.CollectAggregator(); aggregator != nil {
-		for _, selector := range aggregator.AllCollectAggregateSelector() {
-			c.addLoopCaptureBinding(env, state, selector.BindingIdentifier(), textOfBindingIdentifier(selector.BindingIdentifier()))
-		}
-	}
-
-	if projection := ctx.CollectGroupProjection(); projection != nil {
-		if selector := projection.CollectSelector(); selector != nil {
-			c.addLoopCaptureBinding(env, state, selector.BindingIdentifier(), textOfBindingIdentifier(selector.BindingIdentifier()))
-		} else if id := projection.BindingIdentifier(); id != nil {
-			c.addLoopCaptureBinding(env, state, id, textOfBindingIdentifier(id))
-		}
-	}
-
-	if counter := ctx.CollectCounter(); counter != nil && counter.BindingIdentifier() != nil {
-		id := counter.BindingIdentifier()
-		c.addLoopCaptureBinding(env, state, id, textOfBindingIdentifier(id))
-	}
-}
-
 func (c *CaptureAnalyzer) collectNodeUsage(
 	node antlr.Tree,
 	env *udfCaptureEnv,
@@ -348,7 +320,17 @@ func (c *CaptureAnalyzer) collectNodeUsage(
 
 		return
 	case *fql.VariableContext:
-		c.collectVariable(typed, env, state)
+		name, _ := variableName(typed)
+		c.collectVariable(name, env, state)
+	case *fql.CollectGroupProjectionFilterContext:
+		for _, id := range typed.AllIdentifier() {
+			c.collectVariable(id.GetText(), env, state)
+		}
+		return
+	case *fql.DeleteStatementContext:
+		if target := typed.AssignmentTarget(); target != nil {
+			c.collectVariable(textOfBindingIdentifier(target.BindingIdentifier()), env, state)
+		}
 	case *fql.AssignmentStatementContext:
 		c.collectAssignment(typed, env, state)
 	}
@@ -359,15 +341,10 @@ func (c *CaptureAnalyzer) collectNodeUsage(
 }
 
 func (c *CaptureAnalyzer) collectVariable(
-	ctx *fql.VariableContext,
+	name string,
 	env *udfCaptureEnv,
 	state *udfCaptureState,
 ) {
-	if c == nil || ctx == nil || env == nil || state == nil {
-		return
-	}
-
-	name, _ := variableName(ctx)
 	if name == "" || env.currentHas(name) {
 		return
 	}

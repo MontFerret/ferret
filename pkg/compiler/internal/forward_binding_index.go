@@ -170,6 +170,7 @@ func (i *ForwardBindingIndex) buildForExpression(ctx fql.IForExpressionContext, 
 	}
 
 	scope := i.loopScope(ctx, parent)
+	rowStart := len(i.declarations)
 
 	if src := ctx.ForExpressionSource(); src != nil {
 		i.collectNestedScopes(src, parent)
@@ -190,7 +191,18 @@ func (i *ForwardBindingIndex) buildForExpression(ctx fql.IForExpressionContext, 
 	}
 
 	for _, body := range ctx.AllForExpressionBody() {
-		i.buildForExpressionBody(body, scope)
+		if stmt := body.ForExpressionStatement(); stmt != nil {
+			i.buildForExpressionStatement(stmt, scope)
+		} else if clause := body.ForExpressionClause(); clause != nil {
+			i.collectNestedScopes(clause, scope)
+			if collect := clause.CollectClause(); collect != nil {
+				scope = i.endRowScope(rowStart, scope, parserd.SpanFromRuleContext(collect).End)
+				rowStart = len(i.declarations)
+				collectOutputBindings(collect, func(id fql.IBindingIdentifierContext) {
+					i.recordDeclaration(textOfBindingIdentifier(id), id, scope)
+				})
+			}
+		}
 	}
 
 	if ret := ctx.ReturnExpression(); ret != nil {
@@ -202,19 +214,17 @@ func (i *ForwardBindingIndex) buildForExpression(ctx fql.IForExpressionContext, 
 	i.buildForExpressionReturn(ctx.ForExpressionReturn(), scope)
 }
 
-func (i *ForwardBindingIndex) buildForExpressionBody(ctx fql.IForExpressionBodyContext, scope forwardBindingScope) {
-	if i == nil || ctx == nil {
-		return
+// endRowScope bounds the declarations owned by this row. Nested scopes already
+// have their own extents. The grouped scope has the same parent and depth.
+func (i *ForwardBindingIndex) endRowScope(first int, row forwardBindingScope, boundary int) forwardBindingScope {
+	for idx := first; idx < len(i.declarations); idx++ {
+		decl := &i.declarations[idx]
+		if decl.Scope == row {
+			decl.Scope.Span.End = boundary
+		}
 	}
-
-	if stmt := ctx.ForExpressionStatement(); stmt != nil {
-		i.buildForExpressionStatement(stmt, scope)
-		return
-	}
-
-	if clause := ctx.ForExpressionClause(); clause != nil {
-		i.buildForExpressionClause(clause, scope)
-	}
+	row.Span.Start = boundary
+	return row
 }
 
 func (i *ForwardBindingIndex) buildForExpressionStatement(ctx fql.IForExpressionStatementContext, scope forwardBindingScope) {
@@ -231,19 +241,6 @@ func (i *ForwardBindingIndex) buildForExpressionStatement(ctx fql.IForExpression
 	if nested := ctx.ForExpression(); nested != nil {
 		i.buildForExpression(nested, scope)
 
-		return
-	}
-
-	i.collectNestedScopes(ctx, scope)
-}
-
-func (i *ForwardBindingIndex) buildForExpressionClause(ctx fql.IForExpressionClauseContext, scope forwardBindingScope) {
-	if i == nil || ctx == nil {
-		return
-	}
-
-	if collect := ctx.CollectClause(); collect != nil {
-		i.buildCollectClause(collect, scope)
 		return
 	}
 
@@ -279,38 +276,6 @@ func (i *ForwardBindingIndex) buildReturnValue(ctx fql.IReturnValueContext, scop
 
 	if loop := ctx.ForExpression(); loop != nil {
 		i.buildForExpression(loop, scope)
-	}
-}
-
-func (i *ForwardBindingIndex) buildCollectClause(ctx fql.ICollectClauseContext, scope forwardBindingScope) {
-	if i == nil || ctx == nil {
-		return
-	}
-
-	i.collectNestedScopes(ctx, scope)
-
-	if grouping := ctx.CollectGrouping(); grouping != nil {
-		for _, selector := range grouping.AllCollectSelector() {
-			i.recordCollectSelector(selector, scope)
-		}
-	}
-
-	if aggregator := ctx.CollectAggregator(); aggregator != nil {
-		for _, selector := range aggregator.AllCollectAggregateSelector() {
-			i.recordBindingIdentifier(selector.BindingIdentifier(), scope)
-		}
-	}
-
-	if projection := ctx.CollectGroupProjection(); projection != nil {
-		if selector := projection.CollectSelector(); selector != nil {
-			i.recordCollectSelector(selector, scope)
-		} else {
-			i.recordBindingIdentifier(projection.BindingIdentifier(), scope)
-		}
-	}
-
-	if counter := ctx.CollectCounter(); counter != nil {
-		i.recordBindingIdentifier(counter.BindingIdentifier(), scope)
 	}
 }
 
@@ -397,22 +362,6 @@ func (i *ForwardBindingIndex) collectNestedScopes(node antlr.Tree, scope forward
 	for childIdx := 0; childIdx < node.GetChildCount(); childIdx++ {
 		i.collectNestedScopes(node.GetChild(childIdx), scope)
 	}
-}
-
-func (i *ForwardBindingIndex) recordCollectSelector(selector fql.ICollectSelectorContext, scope forwardBindingScope) {
-	if i == nil || selector == nil {
-		return
-	}
-
-	i.recordBindingIdentifier(selector.BindingIdentifier(), scope)
-}
-
-func (i *ForwardBindingIndex) recordBindingIdentifier(id fql.IBindingIdentifierContext, scope forwardBindingScope) {
-	if i == nil || id == nil {
-		return
-	}
-
-	i.recordDeclaration(textOfBindingIdentifier(id), i.ruleContext(id), scope)
 }
 
 func (i *ForwardBindingIndex) recordDeclaration(name string, ctx antlr.ParserRuleContext, scope forwardBindingScope) {

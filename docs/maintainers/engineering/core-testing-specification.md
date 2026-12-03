@@ -358,6 +358,141 @@ For the 32-bit numeric check, `GOOS=linux GOARCH=386 CGO_ENABLED=0 go test -c -o
 
 Independent review reproduced two harness regressions in the first candidate. Repeating the VM-close control reused a closed VM. Comparing recursive Go maps exhausted the stack. The revised code isolates each cleanup control in a child process and applies the numeric comparer inside go-cmp's cycle-aware traversal. The reviewer replayed both cases, checked 14,000 numeric comparisons against an independent reference, and checked the child exit status and named diagnostics directly. A fresh review of the complete revised code found no remaining material issues.
 
+## 13. Task 2.2 grouping scope qualification
+
+On base `01e18f735020b2776b267d226b2c705b632c3681` (Go 1.27.4,
+darwin/arm64), the section 4 `TestAuditCollect` overlay reproduced all three
+failures in 1.98 s. Each `RETURN i` compiled and returned `[[1],[2]]`. The
+group-key and undefined-name controls passed at None, Basic and Full.
+Enabling the four skipped acceptance sources with explicit undefined-name
+expectations produced 12 failures on that base, each with successful
+compilation. The new outer-shadowing case expected `42` and instead read
+the old iterator register containing a group of values.
+
+The [grouping scope contract](../architecture/overview.md#grouping-scope)
+specifies the transition at clause end and the output-name restriction.
+The [compiler diagnostics](../../../test/integration/compiler/compiler_collect_scope_test.go)
+exercise Compile and Analyze, including folded expressions and unused functions.
+For the audit source, both report one `NameError`, `Variable 'i' is not defined`,
+at byte range `[45,46)`. The [FOR IN](../../../test/integration/vm/vm_for_in_collect_test.go)
+and [FOR WHILE](../../../test/integration/vm/vm_for_while_collect_test.go)
+suites now execute all four restored sources at None, Basic and Full.
+[Additional execution cases](../../../test/integration/vm/vm_collect_scope_test.go)
+cover enclosing values, mutable captures, repeated grouping, projection,
+sort restoration and native resource identity through materialization.
+They use explicit sorting when a comparison requires group order.
+
+The published [FOR guide][for] already specifies loop-variable and destructured
+binding expiry. A public clarification should cover row-local declarations,
+the output-name restriction and subsequent name reuse. Queries that depended
+on the expired row now need `INTO`, a projection, or an aggregate. Two
+independent base defects were reproduced during qualification. In one case a
+projection overwrites the input register holding the grouping key.
+In the other, three owned resources in a discarded projection receive zero
+close calls after returning only a scalar group key. Escaping projected
+resources can be adopted and closed by the result consumer.
+[Grouping key overwrite](https://github.com/MontFerret/ferret/issues/1123) ·
+[Discarded projection ownership](https://github.com/MontFerret/ferret/issues/1124)
+
+### Verification on the reviewed code
+
+The code and permanent tests were qualified at
+`fd699191b00626650c7c5ee90ffac3937ef22c17`. Base `01e18f73` supplied
+the review policy. Runs used Darwin 25.6.0 arm64 on an Apple M2 Max with
+warm caches, no active Go workspace and Go 1.27.4 unless specified.
+Wall times include concurrent independent checks.
+
+```sh
+focused='^(TestCollectScope.*|TestFor(While)?Collect|TestCollectNameErrors|TestDebugCollectScope|TestAnalyzeVisibilityShadowingAndBindingKinds)$'
+bench='^(BenchmarkCompilerCollectScope|BenchmarkCollectProjection_Keep_Full|BenchmarkGroupedCollectAggregateLarge_Full)$'
+```
+
+| Command | Observed outcome |
+| --- | --- |
+| `go test -overlay="$audit" -count=1 -v -run '^TestAuditCollect$' ./test/spec/exec` | Base failed the three expired-name cases. Candidate passed all nine controls in 3.30 s. |
+| `go test -overlay="$baseTests" -count=1 -v -run "$focused" ./pkg/compiler ./test/integration/compiler ./test/integration/vm` | Base exited 1 in 6.69 s with 125 named failures counting parents. |
+| `go test -count=1 -v -run "$focused" ./pkg/compiler ./test/integration/compiler ./test/integration/vm` | Candidate passed all 278 named tests counting parents in 5.85 s, with zero skips. |
+| `go test -count=1 ./pkg/compiler/... ./pkg/vm/...` | All ten packages passed in 4.90 s. |
+| `go test -count=1 -json ./test/integration/compiler ./test/integration/vm ./test/spec/...` | Passed in 21.66 s. The 22 existing named-test skips cover unrelated syntax, DISTINCT, nested WHILE and array comparisons. The three failure events inside the harness's unexpected-panic control are intentional. |
+| `go test -overlay="$positive" -count=1 -v -run '^TestCollectScopeValidAnalysis$' ./test/integration/compiler` | All 22 positive VM sources also compiled and analyzed without diagnostics, twice in each of four configurations, in 1.84 s. |
+| `env PATH="$qual_tools:$PATH" GOTOOLCHAIN=go1.26.9 make verify-full` | Clean candidate passed in 185.97 s, including race-enabled unit and integration tests, nested modules, security tests, the harness, staticcheck, revive and the CLI build. |
+
+The audit overlay maps the section 4 Go fixture into `test/spec/exec` in
+each checkout. The base test overlay maps the candidate's changed
+`*_test.go` files onto their corresponding paths in the unchanged base.
+The positive replay passes the source strings from `TestCollectScope`
+through the existing `diagnosticsForEdit` helper with
+`semanticCompilerConfigs()`.
+
+Full verification used the Makefile-pinned staticcheck 0.7.0 and revive
+1.15.0 in `qual_tools`. An earlier run with Go 1.27.4 stopped at an
+unsupported staticcheck export format. Revive in the working checkout also
+scanned an ignored website snapshot under `bin/`. The successful run used
+a clean Git worktree of the reviewed revision and the complete Make target.
+
+For Linux/386, the following commands built and executed both static test
+binaries under Docker Desktop emulation. All 57 named compiler cases and 71
+VM cases passed, including the native projected-resource assertions. The
+compiler and VM test executions took 2.50 s and 3.79 s respectively.
+
+```sh
+for suite in compiler vm
+do
+  GOOS=linux GOARCH=386 CGO_ENABLED=0 go test -c -o "$D/$suite-386.test" "./test/integration/$suite"
+  docker run --rm --network none --platform linux/amd64 \
+    -v "$D/$suite-386.test:/scope.test:ro" --entrypoint /scope.test \
+    forge-windows-reference:latest -test.v -test.run '^TestCollectScope'
+done
+```
+
+### Benchmark comparison
+
+The pre-implementation baseline was retained. To compare the final code on
+the same machine, the base and final candidate were measured again in
+consecutive runs using the same benchmark functions, a single Go CPU and six
+250 ms samples per workload. The base used the candidate test overlay.
+The base run took 11.29 s and the candidate run took 14.55 s including build time.
+The table gives medians with bytes rounded to the nearest whole byte.
+
+```sh
+go test -overlay="$baseTests" ./test/benchmarks -run '^$' -bench "$bench" -benchmem -benchtime=250ms -count=6 -cpu=1
+go test ./test/benchmarks -run '^$' -bench "$bench" -benchmem -benchtime=250ms -count=6 -cpu=1
+benchstat final-base-bench.txt final-candidate-bench.txt
+```
+
+| Full optimization workload | Base time/op | Candidate time/op | B/op, base → candidate | Allocs/op, base → candidate |
+| --- | ---: | ---: | ---: | ---: |
+| Compile ordinary loop | 108.8 µs | 102.5 µs | 71,291 → 71,292 | 1,109 → 1,109 |
+| Compile grouped aggregate | 3.460 ms | 3.400 ms | 3,089,261 → 3,090,804 | 41,234 → 41,244 |
+| Compile nested grouping | 167.1 µs | 167.8 µs | 97,747 → 100,204 | 1,537 → 1,556 |
+| Execute large grouped aggregate | 3.401 ms | 3.389 ms | 259,530 → 259,529 | 21,419 → 21,419 |
+| Execute KEEP projection | 60.35 µs | 62.06 µs | 34,520 → 34,520 | 654 → 654 |
+
+Benchstat found no significant timing differences across these five workloads.
+Execution allocations were identical. Nested compilation used 2.51% more bytes
+and 19 additional allocations per compile. A second comparison of 100 nested
+compiles with `-memprofilerate=1` reproduced the allocation counts. The
+differential allocation profiles identify optimizer live intervals, register
+renumbering and grouped name-collision scopes among the increases. These
+costs occur during compilation.
+
+### Review and remaining scope
+
+Independent review of the full change found four defects during implementation.
+
+| Reproduction | Resolution |
+| --- | --- |
+| A grouped `SORT` snapshot rejected a later `LET` and included an enclosing variable in a second default `INTO`. | Keep the snapshot available by declaration ID and preserve the enclosing declaration's lexical scope. |
+| Grouping over an enclosing array overwrote the iterable when the grouped iterator started. | Preserve the collector in its own source register before reinitializing the result destination. |
+| A UDF whose only use of a re-exposed enclosing object was `DELETE i.a` reported an undefined name. | Capture the path root as a read, then visit any computed path expressions. |
+| A nested `SORT` after a new `LET i` resolved an older mutable `i`. | Walk declarations from inner to outer, mark visible names even for immutable enclosing values and copy each required declaration ID once. |
+
+The reviewer rechecked the complete code at `fd699191`. The rebuilt CLI passed
+21 independently specified output oracles across None, Basic and Full (63/63).
+The reviewer's focused compiler, analyzer, debug and VM checks and
+`git diff --check 01e18f73 fd699191` passed. No material findings remained.
+The two base issues above track the outstanding projection and ownership defects.
+
 [parent]: https://github.com/MontFerret/ferret/issues/1115
 [s1]: https://github.com/MontFerret/ferret/issues/1116
 [s2]: https://github.com/MontFerret/ferret/issues/1117

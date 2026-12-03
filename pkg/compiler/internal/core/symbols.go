@@ -85,15 +85,16 @@ func (t ValueType) IsUntracked() bool {
 
 type (
 	Variable struct {
-		Name     string
-		ID       BindingID
-		Kind     SymbolKind
-		Register bytecode.Operand
-		Depth    int
-		Type     ValueType
-		Storage  BindingStorage
-		Mutable  bool
-		Hidden   bool
+		Name          string
+		ID            BindingID
+		Kind          SymbolKind
+		Register      bytecode.Operand
+		Depth         int
+		Type          ValueType
+		Storage       BindingStorage
+		Mutable       bool
+		Hidden        bool
+		outerSnapshot bool
 	}
 
 	SymbolTable struct {
@@ -165,7 +166,7 @@ func (st *SymbolTable) LocalVariables() []Variable {
 	for i := len(st.locals) - 1; i >= 0; i-- {
 		v := st.locals[i]
 
-		if v.Depth == st.scope && !v.Hidden {
+		if v.Depth == st.scope && !v.Hidden && !v.outerSnapshot {
 			locals = append(locals, *v)
 		}
 	}
@@ -214,50 +215,34 @@ func (st *SymbolTable) ProjectionVariables() []Variable {
 	seenNames := make(map[string]struct{})
 	seenBindings := make(map[BindingID]struct{})
 
-	add := func(v *Variable) {
-		if v == nil {
-			return
-		}
-
-		if v.Hidden {
-			if v.ID != InvalidBindingID {
-				if _, ok := seenBindings[v.ID]; ok {
-					return
-				}
-
-				seenBindings[v.ID] = struct{}{}
+	add := func(v *Variable, snapshot bool) {
+		if !v.Hidden {
+			if v.Name == IgnorePseudoVariable || v.Name == PseudoVariable {
+				return
 			}
-
-			vars = append(vars, *v)
-			return
+			if _, ok := seenNames[v.Name]; ok {
+				return
+			}
+			// An enclosing immutable needs no copy, but it still shadows its name.
+			seenNames[v.Name] = struct{}{}
 		}
 
-		if v.Name == IgnorePseudoVariable || v.Name == PseudoVariable {
+		if !snapshot {
 			return
 		}
-
-		if _, ok := seenNames[v.Name]; ok {
-			return
+		if v.ID != InvalidBindingID {
+			if _, ok := seenBindings[v.ID]; ok {
+				return
+			}
+			seenBindings[v.ID] = struct{}{}
 		}
 
-		seenNames[v.Name] = struct{}{}
 		vars = append(vars, *v)
 	}
 
 	for i := len(st.locals) - 1; i >= 0; i-- {
 		v := st.locals[i]
-		if v.Depth == st.scope {
-			add(v)
-		}
-	}
-
-	for i := len(st.locals) - 1; i >= 0; i-- {
-		v := st.locals[i]
-		if v.Depth >= st.scope || !v.Mutable {
-			continue
-		}
-
-		add(v)
+		add(v, v.Depth == st.scope || v.Mutable)
 	}
 
 	if len(st.globals) == 0 {
@@ -280,10 +265,21 @@ func (st *SymbolTable) ProjectionVariables() []Variable {
 	sort.Strings(names)
 
 	for _, name := range names {
-		add(st.globals[name])
+		add(st.globals[name], true)
 	}
 
 	return vars
+}
+
+// restoreProjected keeps an enclosing binding's per-row value addressable by
+// name and declaration ID without taking a declaration slot in this scope.
+func (st *SymbolTable) restoreProjected(v Variable) bytecode.Operand {
+	v.outerSnapshot = v.outerSnapshot || v.Kind == SymbolGlobal || v.Depth < st.scope
+	v.Kind = SymbolLocal
+	v.Depth = st.scope
+	v.Register = st.registers.Allocate()
+	st.locals = append(st.locals, &v)
+	return v.Register
 }
 
 func (st *SymbolTable) DeclareLocal(name string, typ ValueType) (bytecode.Operand, bool) {
@@ -311,7 +307,12 @@ func (st *SymbolTable) AssignLocalWithOptions(name string, typ ValueType, op byt
 			v := st.locals[i]
 
 			if v.Name == name && v.Depth == st.scope && !v.Hidden && !opts.Hidden {
-				return false
+				if !v.outerSnapshot {
+					return false
+				}
+				// Calls can still capture the shadowed snapshot by declaration ID.
+				v.Hidden = true
+				break
 			}
 		}
 	}
