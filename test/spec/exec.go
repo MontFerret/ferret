@@ -1,9 +1,11 @@
 package spec
 
 import (
+	"bytes"
 	"context"
 	j "encoding/json"
 	"errors"
+	"fmt"
 
 	"github.com/MontFerret/ferret/v2/pkg/bytecode"
 	"github.com/MontFerret/ferret/v2/pkg/compiler"
@@ -41,8 +43,8 @@ func newTestContext() context.Context {
 	return ferretencoding.WithRegistry(ctx, ferretencoding.NewRegistry(encodingjson.Default, encodingmsgpack.Default))
 }
 
-func materializeJSONResult(ctx context.Context, out *vm.Result) ([]byte, error) {
-	data, materializeErr := vm.Materialize[[]byte](out, func(value runtime.Value) (vm.Materialized[[]byte], error) {
+func encodeResult(ctx context.Context, out *vm.Result) ([]byte, error) {
+	return vm.Materialize[[]byte](out, func(value runtime.Value) (vm.Materialized[[]byte], error) {
 		enc := encodingjson.Default.EncodeWith().PreHook(func(_ context.Context, value runtime.Value) error {
 			out.AdoptValue(value)
 			return nil
@@ -55,26 +57,38 @@ func materializeJSONResult(ctx context.Context, out *vm.Result) ([]byte, error) 
 
 		return vm.Materialized[[]byte]{Value: data}, nil
 	})
+}
 
-	return data, errors.Join(materializeErr, out.Close())
+func materializeJSONResult(ctx context.Context, out *vm.Result) (data []byte, err error) {
+	defer func() { err = joinCloseError(err, "result", out.Close()) }()
+	data, err = encodeResult(ctx, out)
+	if err != nil {
+		return nil, fmt.Errorf("result materialization: %w", err)
+	}
+	return data, nil
+}
+
+func joinCloseError(err error, owner string, closeErr error) error {
+	if closeErr == nil {
+		return err
+	}
+	return errors.Join(err, fmt.Errorf("%s close: %w", owner, closeErr))
 }
 
 func Run(p *bytecode.Program, opts ...vm.EnvironmentOption) ([]byte, error) {
 	return RunWith(p, nil, opts...)
 }
 
-func RunWith(p *bytecode.Program, vmOpts []vm.Option, opts ...vm.EnvironmentOption) ([]byte, error) {
+func RunWith(p *bytecode.Program, vmOpts []vm.Option, opts ...vm.EnvironmentOption) (data []byte, err error) {
 	instance, err := vm.NewWith(p, vmOpts...)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("VM construction: %w", err)
 	}
-	defer func() {
-		_ = instance.Close()
-	}()
+	defer func() { err = joinCloseError(err, "VM", instance.Close()) }()
 
 	env, err := vm.NewEnvironment(opts)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("environment construction: %w", err)
 	}
 
 	return RunInstance(instance, env)
@@ -101,40 +115,37 @@ func Exec(p *bytecode.Program, raw bool, opts ...vm.EnvironmentOption) (any, err
 }
 
 func ExecWith(p *bytecode.Program, raw bool, vmOpts []vm.Option, opts ...vm.EnvironmentOption) (any, error) {
-	instance, err := vm.NewWith(p, vmOpts...)
-	if err != nil {
-		return 0, err
-	}
-	defer func() {
-		_ = instance.Close()
-	}()
-
-	env, err := vm.NewEnvironment(opts)
+	out, err := RunWith(p, vmOpts, opts...)
 	if err != nil {
 		return nil, err
 	}
-
-	return ExecInstance(instance, raw, env)
+	return decodeOutput(out, raw)
 }
 
 func ExecInstance(instance *vm.VM, raw bool, env *vm.Environment) (any, error) {
 	out, err := RunInstance(instance, env)
 
 	if err != nil {
-		return 0, err
+		return nil, err
 	}
 
+	return decodeOutput(out, raw)
+}
+
+func decodeOutput(out []byte, raw bool) (any, error) {
 	if raw {
 		return string(out), nil
 	}
 
-	var res any
-
-	err = j.Unmarshal(out, &res)
-
-	if err != nil {
-		return nil, err
+	if !j.Valid(out) {
+		return nil, errors.New("result decoding: invalid JSON document")
 	}
 
-	return res, err
+	decoder := j.NewDecoder(bytes.NewReader(out))
+	decoder.UseNumber()
+	var value any
+	if err := decoder.Decode(&value); err != nil {
+		return nil, fmt.Errorf("result decoding: %w", err)
+	}
+	return value, nil
 }

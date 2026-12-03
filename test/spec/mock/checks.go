@@ -8,18 +8,8 @@ import (
 
 func ObservableReturnOneAndReads(obs *Observable, expectedReads int32) assert.Unary {
 	return func(actual any) error {
-		var ok bool
-		switch v := actual.(type) {
-		case float64:
-			ok = v == 1
-		case int:
-			ok = v == 1
-		case int64:
-			ok = v == 1
-		}
-
-		if !ok {
-			return fmt.Errorf("expected return value 1, got %v", actual)
+		if err := assert.Equal(actual, 1); err != nil {
+			return fmt.Errorf("return value: %w", err)
 		}
 
 		if reads := obs.ReadCount(); reads != expectedReads {

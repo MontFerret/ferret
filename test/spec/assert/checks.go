@@ -1,12 +1,15 @@
 package assert
 
 import (
+	"bytes"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
+
+	"github.com/google/go-cmp/cmp"
 
 	"github.com/MontFerret/ferret/v2/pkg/diagnostics"
-	"github.com/goccy/go-json"
-	"github.com/google/go-cmp/cmp"
 )
 
 func Nil(actual any) error {
@@ -25,15 +28,17 @@ func NotNil(actual any) error {
 	return fmt.Errorf("actual value is nil")
 }
 
+// Filter numeric operands at each depth while retaining cmp's structural
+// comparison (including cycles) everywhere else.
+var compareNumbers = cmp.FilterValues(
+	func(a, b any) bool { return isNumber(a) && isNumber(b) },
+	cmp.Comparer(numbersEqual),
+)
+
 func Equal(actual, expected any) error {
-	if numericEqual(actual, expected) {
-		return nil
+	if diff := cmp.Diff(expected, actual, compareNumbers); diff != "" {
+		return fmt.Errorf("values differ (-want +got):\n%s", diff)
 	}
-
-	if !cmp.Equal(actual, expected) {
-		return fmt.Errorf("actual value is not equal to expected value: %s", cmp.Diff(actual, expected))
-	}
-
 	return nil
 }
 
@@ -52,8 +57,11 @@ func Error(actual any) error {
 }
 
 func HaveSameItems(actual, expected any) error {
-	actualArr := actual.([]any)
-	expectedArr := expected.([]any)
+	actualArr, ok := actual.([]any)
+	expectedArr, valid := expected.([]any)
+	if !ok || !valid {
+		return fmt.Errorf("expected array operands, got %T and %T", actual, expected)
+	}
 
 	actualSize := len(actualArr)
 	expectedSize := len(expectedArr)
@@ -71,80 +79,34 @@ func HaveSameItems(actual, expected any) error {
 	return nil
 }
 
-// EqualJSON compares actual and expected by JSON-encoding both values.
-// This normalizes numeric types (e.g., int vs float64) and map ordering.
+// EqualJSON compares the JSON values of both operands, including exact decimal numbers.
 func EqualJSON(actual, expected any) error {
-	actualJSON, err := canonicalJSON(actual)
+	actualJSON, err := decodedJSON(actual)
 	if err != nil {
-		return fmt.Errorf("actual value is not JSON-comparable: %v", err)
+		return fmt.Errorf("actual value is not JSON-comparable: %w", err)
 	}
-
-	expectedJSON, err := canonicalJSON(expected)
+	expectedJSON, err := decodedJSON(expected)
 	if err != nil {
-		return fmt.Errorf("expected value is not JSON-comparable: %v", err)
+		return fmt.Errorf("expected value is not JSON-comparable: %w", err)
 	}
-
 	return Equal(actualJSON, expectedJSON)
 }
 
-func numericEqual(actual, expected any) bool {
-	actualFloat, actualOK := toFloat64(actual)
-	expectedFloat, expectedOK := toFloat64(expected)
-
-	return actualOK && expectedOK && actualFloat == expectedFloat
-}
-
-func toFloat64(value any) (float64, bool) {
-	switch v := value.(type) {
-	case int:
-		return float64(v), true
-	case int8:
-		return float64(v), true
-	case int16:
-		return float64(v), true
-	case int32:
-		return float64(v), true
-	case int64:
-		return float64(v), true
-	case uint:
-		return float64(v), true
-	case uint8:
-		return float64(v), true
-	case uint16:
-		return float64(v), true
-	case uint32:
-		return float64(v), true
-	case uint64:
-		return float64(v), true
-	case float32:
-		return float64(v), true
-	case float64:
-		return v, true
-	case json.Number:
-		f, err := v.Float64()
-		return f, err == nil
-	default:
-		return 0, false
-	}
-}
-
-func canonicalJSON(value any) (string, error) {
+func decodedJSON(value any) (any, error) {
 	data, err := toJSONBytes(value)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
-
-	var normalized any
-	if err := json.Unmarshal(data, &normalized); err != nil {
-		return "", err
+	decoder := json.NewDecoder(bytes.NewReader(data))
+	decoder.UseNumber()
+	var out any
+	if err := decoder.Decode(&out); err != nil {
+		return nil, err
 	}
-
-	canonical, err := json.Marshal(normalized)
-	if err != nil {
-		return "", err
+	if err := decoder.Decode(new(json.RawMessage)); err != io.EOF {
+		return nil, errors.New("unexpected trailing JSON data")
 	}
-
-	return string(canonical), nil
+	return out, nil
 }
 
 func toJSONBytes(value any) ([]byte, error) {

@@ -35,6 +35,13 @@ func (r *Runner) Run(t *testing.T, specs []Spec) {
 				t.Skip(spec.Base.SkipInfo.Reason)
 			}
 
+			if spec.Compile.Error.Defined() && (spec.Compile.Result.Defined() || spec.Exec.Result.Defined() || spec.Exec.Error.Defined()) {
+				t.Fatal("fixture expects both compilation failure and successful compilation")
+			}
+			if spec.Exec.Result.Defined() && spec.Exec.Error.Defined() {
+				t.Fatal("fixture expects both an execution result and an execution error")
+			}
+
 			var prog *bytecode.Program
 
 			defer func() {
@@ -44,7 +51,7 @@ func (r *Runner) Run(t *testing.T, specs []Spec) {
 				}
 			}()
 
-			prog, err := spec.Base.Input.ResolveProgram(suiteName, r.Compiler)
+			prog, err := spec.Base.Input.resolveFixture(t, suiteName, r.Compiler)
 
 			if err != nil {
 				if spec.Base.DebugOutput {
@@ -83,24 +90,11 @@ func (r *Runner) Run(t *testing.T, specs []Spec) {
 				options = append(options, spec.Exec.Env...)
 			}
 
-			actual, err := ExecWith(prog, spec.Exec.RawOutput, spec.Exec.VM, options...)
-
+			instance, err := vm.NewWith(prog, spec.Exec.VM...)
 			if err != nil {
-				if spec.Exec.Error.Defined() {
-					spec.Exec.Error.Assert(t, err)
-					return
-				}
-
-				t.Fatalf("unexpected runtime error: %v", err)
+				t.Fatalf("VM construction: %v", err)
 			}
-
-			if spec.Exec.Error.Defined() {
-				t.Fatal("expected runtime error, got none")
-			}
-
-			if spec.Exec.Result.Defined() {
-				spec.Exec.Result.Assert(t, actual)
-			}
+			assertProgram(t, instance, spec.Exec, options)
 
 			if spec.Base.DebugOutput {
 				PrintDebug(t, suiteName, prog)

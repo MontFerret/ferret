@@ -21,6 +21,20 @@ contract and add integration coverage when behavior crosses package boundaries:
 * Debugger protocol and inspection behavior should be separable from normal VM
   execution tests.
 
+## FQL specification assertions
+
+Choose the observation that the case promises.
+
+| Observation | Assertion contract |
+| --- | --- |
+| Decoded output | `exec.S`, `Items`, sequence results and `spec.Exec` observe serialized JSON. Callbacks receive numbers as `encoding/json.Number`, including inside arrays and objects. Use `assert.Equal` for value comparisons and `Items` for positional comparisons. It is possible to assert a numeric-looking string independently of a number. |
+| JSON or exact bytes | `Array`, `Object`, `JSON` and artifact round trips compare exact decimal values, array order and object keys. Equivalent decimal spellings compare equal. A Go float used as a JSON expectation supplies its serialized decimal spelling. A valid JSON string argument to `EqualJSON` supplies a document. Other plain strings supply string values. Use `json.RawMessage` to require a document and `Raw()` with a string expectation to check exact encoded text. |
+| Native numeric type | Inspect `vm.Result.Root()` while the result is open. Use a Go type assertion and an independent expected value to distinguish `runtime.Int` from `runtime.Float`. For plain Go numbers, `assert.Equal` compares the actual binary float value to integers exactly. |
+| Execution error | `exec.Error` checks presence. `ErrorAs(query, target)` and optimizer `OpcodeErr` use `errors.Is` for identity or a sentinel category, including wrapped causes. `ErrorStr` compares the entire `err.Error()` string. Use `ShouldBeRuntimeError` for a typed VM diagnostic and its exact message, note or rendering. Use its explicit `Contains` fields for promised fragments of formatted output. |
+| Failure phase | Only `VM.Run` supplies execution faults, including its binding and warmup diagnostics. Check invalid environments and rejected bytecode at their constructors. Program-builder errors are fixture failures. Observation and result/VM close errors independently fail the test. Sequence panic expectations cover the call to `VM.Run`. |
+
+The [harness qualification](core-testing-specification.md#12-task-21-harness-qualification) records the paired controls and the boundary of observable cleanup errors.
+
 ## Validation
 
 Run the narrowest relevant command first, then broaden validation in proportion

@@ -2,6 +2,7 @@ package spec
 
 import (
 	"context"
+	"testing"
 
 	"github.com/MontFerret/ferret/v2/pkg/bytecode"
 	"github.com/MontFerret/ferret/v2/pkg/compiler"
@@ -87,4 +88,18 @@ func (i Input) ResolveProgram(name string, c *compiler.Compiler) (*bytecode.Prog
 	}
 
 	return c.Compile(context.Background(), source.New(name, i.Expression))
+}
+
+// A custom program builder owns fixture construction, including any compilation
+// it performs internally. Only a direct source compilation can satisfy CompileError.
+func (i Input) resolveFixture(t *testing.T, name string, c *compiler.Compiler) (*bytecode.Program, error) {
+	t.Helper()
+	p, err := i.ResolveProgram(name, c)
+	if i.Source.Build != nil && err != nil {
+		t.Fatalf("program fixture construction: %v", err)
+	}
+	if err == nil && p == nil {
+		t.Fatal("program fixture construction returned no program")
+	}
+	return p, err
 }

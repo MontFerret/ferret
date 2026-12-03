@@ -27,10 +27,10 @@ func TestConstantPropagationFull(t *testing.T) {
 
 		OpcodeErr(`RETURN 1 / 0`, compile.OpcodeExistence{
 			Exists: []bytecode.Opcode{bytecode.OpDiv},
-		}, runtime.ErrInvalidOperation, "should not fold division by zero"),
+		}, runtime.ErrDivisionByZero, "should not fold division by zero"),
 
 		OpcodeErr(`RETURN 1 / "0"`, compile.OpcodeExistence{
 			Exists: []bytecode.Opcode{bytecode.OpDiv},
-		}, runtime.ErrInvalidOperation, "should not fold division by zero with string"),
+		}, runtime.ErrInvalidOperation, "should preserve the invalid numeric/string division"),
 	})
 }
