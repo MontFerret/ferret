@@ -215,50 +215,34 @@ func (st *SymbolTable) ProjectionVariables() []Variable {
 	seenNames := make(map[string]struct{})
 	seenBindings := make(map[BindingID]struct{})
 
-	add := func(v *Variable) {
-		if v == nil {
-			return
-		}
-
-		if v.Hidden {
-			if v.ID != InvalidBindingID {
-				if _, ok := seenBindings[v.ID]; ok {
-					return
-				}
-
-				seenBindings[v.ID] = struct{}{}
+	add := func(v *Variable, snapshot bool) {
+		if !v.Hidden {
+			if v.Name == IgnorePseudoVariable || v.Name == PseudoVariable {
+				return
 			}
-
-			vars = append(vars, *v)
-			return
+			if _, ok := seenNames[v.Name]; ok {
+				return
+			}
+			// An enclosing immutable needs no copy, but it still shadows its name.
+			seenNames[v.Name] = struct{}{}
 		}
 
-		if v.Name == IgnorePseudoVariable || v.Name == PseudoVariable {
+		if !snapshot {
 			return
 		}
-
-		if _, ok := seenNames[v.Name]; ok {
-			return
+		if v.ID != InvalidBindingID {
+			if _, ok := seenBindings[v.ID]; ok {
+				return
+			}
+			seenBindings[v.ID] = struct{}{}
 		}
 
-		seenNames[v.Name] = struct{}{}
 		vars = append(vars, *v)
 	}
 
 	for i := len(st.locals) - 1; i >= 0; i-- {
 		v := st.locals[i]
-		if v.Depth == st.scope {
-			add(v)
-		}
-	}
-
-	for i := len(st.locals) - 1; i >= 0; i-- {
-		v := st.locals[i]
-		if v.Depth >= st.scope || !v.Mutable {
-			continue
-		}
-
-		add(v)
+		add(v, v.Depth == st.scope || v.Mutable)
 	}
 
 	if len(st.globals) == 0 {
@@ -281,7 +265,7 @@ func (st *SymbolTable) ProjectionVariables() []Variable {
 	sort.Strings(names)
 
 	for _, name := range names {
-		add(st.globals[name])
+		add(st.globals[name], true)
 	}
 
 	return vars

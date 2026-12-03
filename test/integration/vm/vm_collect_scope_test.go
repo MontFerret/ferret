@@ -35,6 +35,8 @@ func TestCollectScope(t *testing.T) {
 		exec.Items("VAR i = 9 RETURN FOR i IN [1] { COLLECT g = i SORT g SORT g COLLECT k = 1 INTO rows RETURN rows }", []any{map[string]any{"g": 1}}),
 		exec.Items("VAR i = 9 RETURN FOR i IN [1] { COLLECT g = i SORT g COLLECT k = 1 INTO rows KEEP g, i RETURN rows }", []any{map[string]any{"g": 1, "i": 9}}),
 		exec.Items("VAR i = 9 FUNC readOuter() => i RETURN FOR r IN [1,2] { COLLECT g = r i = g * 10 SORT g LET i = 17 SORT g RETURN [i,readOuter()] }", []any{17, 10}, []any{17, 20}),
+		exec.Items("VAR i = 9 RETURN FOR i IN [1] { COLLECT g = i SORT g LET i = 17 RETURN (FOR h IN [1] { SORT h RETURN i }) }", []any{17}),
+		exec.Items("VAR i = 0 FUNC f() { FUNC readOuter() => i RETURN FOR i IN [2,1] { COLLECT g = i i = g * 10 SORT g LET i = 17 SORT g RETURN (FOR h IN [1] { SORT h RETURN [i,readOuter()] }) } } RETURN f()", []any{[]any{17, 10}}, []any{[]any{17, 20}}),
 		exec.Items("LET i = [2,1] RETURN FOR i IN i { COLLECT g = i SORT g RETURN [g,i] }", []any{1, []any{2, 1}}, []any{2, []any{2, 1}}),
 		exec.Items("VAR i = {a:1,b:2} FUNC f() { RETURN FOR i IN [1] { COLLECT g = i DELETE i.a RETURN g } } LET rows = f() RETURN [rows,i]", []any{1}, map[string]any{"b": 2}),
 		exec.Items("VAR x = 32 RETURN FOR i IN [1] { SORT i COLLECT x = i RETURN x }", 1),
