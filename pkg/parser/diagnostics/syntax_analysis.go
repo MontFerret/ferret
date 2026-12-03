@@ -2,7 +2,6 @@ package diagnostics
 
 import (
 	"fmt"
-	"strings"
 
 	"github.com/antlr4-go/antlr/v4"
 
@@ -13,12 +12,13 @@ import (
 
 type (
 	syntaxAnalysis struct {
-		tokens       *antlr.CommonTokenStream
-		results      map[int]literalResult
-		validation   *ruleValidation
-		defaultView  []antlr.Token
-		nonOperators map[int]bool
-		verified     []antlr.Interval
+		tokens          *antlr.CommonTokenStream
+		results         map[int]literalResult
+		validation      *ruleValidation
+		nonOperators    map[int]bool
+		waitForRecovery waitForClauseRecovery
+		defaultView     []antlr.Token
+		verified        []antlr.Interval
 	}
 
 	syntaxProblem struct {
@@ -418,7 +418,7 @@ func (a *syntaxAnalysis) startsStatement(index, previous, open int) bool {
 		return false
 	}
 
-	if a.tokens.Get(previous).GetTokenType() == fql.FqlLexerDot || (kind == fql.FqlLexerReturn && a.isRecoveryReturn(previous)) {
+	if isMemberNamePrefix(a.tokens.Get(previous).GetTokenType()) || (kind == fql.FqlLexerReturn && a.isRecoveryReturn(previous)) {
 		return false
 	}
 
@@ -442,7 +442,7 @@ func (a *syntaxAnalysis) isRecoveryReturn(previous int) bool {
 	for previous--; previous >= 0; previous-- {
 		token := a.tokens.Get(previous)
 		if token.GetChannel() == antlr.TokenDefaultChannel {
-			return token.GetTokenType() == fql.FqlLexerIdentifier && strings.EqualFold(token.GetText(), "ON")
+			return tokenIsOn(token)
 		}
 	}
 

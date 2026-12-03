@@ -2000,3 +2000,415 @@ formatter recovery callers. The focused regressions, `make test`,
 The compiler and lexer fuzz runs completed 38,076 and 26,207 executions in
 60 and 30 seconds, respectively. The 2,161-source corpus again matched in
 all 8,644 lazy and prefilled comparisons at limits 1, 2, 3, and 10.
+
+## Task 5 — Final interactive diagnostic qualification
+
+### Decision and baseline
+
+**BLOCKED for the interactive diagnostic beta gate.** A missing operand in an
+in-progress WAITFOR predicate can produce a repair for a complete TIMEOUT
+clause. The candidate and Task 4.3 both reproduce it, and it reaches the
+Playground UI. The archived corpus, Core verification, fuzzing, and
+publication limits passed. The false repair was found by editing a valid
+program independently of the archived cases. The browser and a candidate-backed
+editor both ran, so the decision reflects a confirmed Core defect.
+
+| Component | Qualified revision or environment |
+| --- | --- |
+| Core | `ef7f9d4e4bcccaf1c2f04e35bee8538c023fc4e4`, described as `v2.0.0-alpha.63-10-gef7f9d4e`. Ancestors include #1071, #1073, #1074, #1093, #1094, #1095, and the #1096 token-history fix tracked by #1091. |
+| Comparison | Final merged Task 4.3, `9e79c787bb5379df2c564f4b8776776ab94703ee`. The archived manifest contains 2,161 distinct sources, SHA-256 `089a2b1c694262f40fcca1ea9f66fb67a5d2549de9920cc565750da4d840cd3b`. |
+| Toolchain | macOS 26.7.3 (25G342), Apple M2 Max, Darwin/ARM64, Go 1.27.4. Formatting used Go 1.26.9 and the pinned tools. Core requires Go 1.26.0. |
+| Core dependencies and configuration | ANTLR Go v4.13.1, UAPI v1.0.0-alpha.22. Independent snapshots ran under default, None, Basic, Full, and debug (effective None). |
+| Playground | Backend `607a6c4e9480457302da6affa13066406450e981`, site `4dfc3246336647339a3313ce682c5f76ab269a4e8`, Brave 158.0.8127.92. The site was served locally with the candidate API origin and cached CSS. The preview rendered the Playground route and current JavaScript while the full site build reported missing generated stdlib pages. |
+| CLI and Lab | CLI `9bf903c54bb043be4c28e9b7121f28b8129fbd57` (alpha.48), Lab `768e1aeb1802dd6938088eb6e2235735375db054` (alpha.47), Wire `6acea8c3b8fe11eb20b0ae514205f61f8b15dc0a` (alpha.6). Both pinned Wire alpha.4, which cannot implement the alpha.22 debugger interface. The disposable builds used alpha.6 and the candidate Core from a local module proxy. |
+| Daemon and editors | ferretd `6e839a3ae532a9c8fad2b0c9d626cfd8cd53d511` (alpha.15 source, rebuilt), Editorium `35ea2dc3504cde3e8b3f0e4d8c0d585662e9922f`, VS Code 1.95.0, IntelliJ IDEA IU-262.8665.337, Temurin 25.0.4.1. The isolated harness cache staged the candidate daemon under a local archive checksum. |
+
+### Core evidence
+
+| Invariant | Qualification result |
+| --- | --- |
+| Classification and evidence | Permanent classification, metamorphic, token-history, report-like source and truncated-excerpt tests passed. Independent WAITFOR editing found the false specialization below. |
+| Coordinates and identity | Half-open UTF-8 byte spans, insertion points, selected characters, tab/CRLF controls and source identity passed in structured Core and UAPI results. The native terminal caret defect in #1090 reproduced separately. |
+| Lexical ownership | Genuine terminal template escapes failed compilation, suppressed derivative parser errors, and preserved independently recognized repairs. The public-operation subprocess test and auxiliary lexer controls passed. |
+| Semantic consistency | Compile and Analyze each ran twice per corpus input. Both revisions accepted 260 and rejected 1,901. All ordered diagnostic records matched across revisions. The configuration matrix kept validity consistent across the independent snapshots. Syntax-invalid analysis kept tokens where available. Semantically invalid analysis preserved supported information for valid bindings and references. The existing nonconstant MATCH order dependency reproduced with Compile and Analyze in agreement on each order. |
+| Aggregation | All 8,644 lazy/prefilled comparisons matched at limits 1, 2, 3 and 10. At the default limit, 10 missing values published 10 repairs, 11 published 10 plus one overflow notice, and 64 or 256 callbacks classified 20. A distinct 22-callback cascade classified 20 and produced the cutoff with 10 actionable repairs. Internal-error survival, source-ranked parser retention, lowering encounter order and notice precedence passed their focused regressions. |
+| Presentation and embedding | The parser report and excerpt bounds passed, including the stream probe that detects an ANTLR token-interval request. The public-output and concurrent-isolation tests passed. The parser presentation result has a narrower scope than all compiler text. Duplicate 64 KiB function names and illegal reassignment of a 64 KiB binding still produce compiler-internal messages exceeding 65 KB. |
+
+The permanent suite reran the 115 named records, 727 generated edits, original
+Playground fixtures, large malformed cases, and classification, lexical,
+debugger, semantic, and admission regressions. The recovered Task 4.3 manifest
+and current test helper reproduced the complete differential. The independent
+pass exercised 49 snapshots, including 22 valid inputs, across nested
+collections, calls and closures, FOR clauses, MATCH, QUERY and selectors,
+WAITFOR, interpolation, error recovery, and namespaced standard-library calls.
+
+| Edit and control | Observed diagnostic |
+| --- | --- |
+| Original loop/object source, then append the brace | `Unclosed object literal` at `[286,286)`. The repaired input cleared it. The smaller original put the insertion at `[43,43)`. |
+| Type a call with no arguments yet, type one argument, then close | `Unclosed function call` followed the insertion from `[36,36)` to `[37,37)`, then cleared. Interrupting `math::abs(-2)` gave the same classification at `[19,19)`. |
+| Remove both assignment values, then repair either independently | Both names were reported. Repairing only `x` left `y`, and repairing only `y` left `x`. The two repairs cleared the file. |
+| Break an interpolated template at its terminal backslash | `Incomplete escape sequence in template literal` highlighted `[15,16)` after a multibyte character. Completing the escape and closing the template cleared it. |
+| Insert a wrong closer after an emoji in a tab-indented CRLF source | `Unexpected closing delimiter ')'` highlighted `[27,28)`. The Playground Problems link selected exactly the closer at zero-based UTF-16 `(1,15)–(1,16)`. |
+| Remove a MATCH comma, QUERY dialect, or selector closer | Each produced a local repair and cleared on restoration. A missing FOR filter operand fell back to `Unexpected token 'x'` at `[39,40)` and cleared when the filter was restored. |
+| Remove a recovery fallback value or misspell a captured binding | Compile and Analyze reported `Expected expression after 'RETURN' in recovery tail` or an undefined variable. Repair cleared the error. The grammar admits a bare recovery RETURN, so the syntax-only Formatter handled it while lowering enforced the value requirement. |
+
+Compile, Engine and UAPI withheld executable handles for the invalid snapshots.
+Native and portable compilation matched in diagnostic order, kind, message,
+hint, note, identities and annotations. The overflow notice kept its source
+identity and carried zero annotations. This Core UAPI revision exposes
+Compile, with no Analyze method. Formatter rejected recognition failures
+without output in these probes and formatted valid controls. The debugger
+returned bounded syntax and lexical diagnostics without evaluation. A complete
+unsupported call still returned its unsupported-operation error and `1 / 0`
+still returned a runtime error.
+
+### Reproducible beta blocker
+
+```fql
+RETURN WAITFOR VALUE [1] WHEN LENGTH(.) > TIMEOUT 20ms
+```
+
+Compile and Analyze publish `Expected value after 'TIMEOUT' in WAITFOR clause`
+on `[42,49)`, with a hint to provide a duration. `20ms` is already present.
+Inserting only `0 ` before `TIMEOUT` clears all diagnostics. Removing the
+duration from the repaired program yields the same message, this time
+correctly. Moving the WAITFOR after a declaration reproduces the false
+specialization at the shifted range. The message directs the user to repair a
+different, complete clause.
+
+Propose a focused change in
+[WAITFOR classification](../../../pkg/parser/diagnostics/match_error_waitfor.go)
+to establish a missing duration from authoritative tokens before emitting that
+specialization. Prefer the incomplete predicate if established and a truthful
+generic diagnostic otherwise. Cover the false positive and both independent
+controls in the existing diagnostic evidence suite, including an editor or
+Playground reproduction before closing the gate.
+
+### Downstream evidence and follow-ups
+
+The shared set contained 20 snapshots, including nine valid or repaired
+controls, with invalid and repaired variants for the original missing brace,
+incomplete nesting, missing assignment, two independent assignments, terminal
+escape, Unicode closer, undefined reference, and overflow.
+
+| Consumer and evidence level | Observed result |
+| --- | --- |
+| Playground HTTP and real browser | All 80 shared HTTP checks passed across Analyze, Format, Compile and Execute. The browser ran the actual local UI against this candidate, displayed and cleared Problems for all 20 snapshots, navigated to the Unicode closer, showed the overflow notice without a source link, and rejected the invalid Run. Valid and repaired controls ran and exposed bytecode. The WAITFOR false repair is a Core diagnostic visible in this UI. |
+| Playground existing integration | The candidate-backed `TestNativeUnicodeAndEOFDiagnostics` and `TestFormatDiagnostics` still expect the old one-character highlight on `+` when the right operand is absent. They passed with their declared alpha.62 pin. Candidate returns the insertion immediately after the operator, which repair validates. Refresh those assertions in a focused Playground follow-up. |
+| UAPI / Wire and CLI | The real Core-over-Wire diagnostic, version and debugger tests passed. CLI builtin and Wire variants rejected invalid files, displayed independent errors and the overflow notice, and ran repaired controls. The terminal caret issue remains under #1090. |
+| Lab CLI | Builtin and Wire variants rejected invalid files and ran repairs. The builtin reporter displayed a single message or an aggregate count. The Wire reporter collapsed compilation failures to `runtime preparation failed`. The same host returned specific diagnoses to CLI. Propose a Lab follow-up to carry ordered portable source diagnostics into its reporters. |
+| ferretd LSP, execution and DAP | Daemon integration passed. The stdio LSP probe saw all 20 shared states, correct UTF-16 positions and empty publications after repair. It sent the locationless overflow notice as a required LSP range at `(0,0)–(0,0)`. VS Code displayed it as a source error at line 1, column 1. Propose a daemon/editor follow-up to present file-wide limit notices without misleading source navigation. |
+| VS Code visible workbench and both native conformance hosts | Candidate-backed Editorium language diagnostics and Native/Wire compile-failure and repaired execution conformance passed on both editors. The isolated VS Code workbench showed diagnostic counts and messages, navigated to the Unicode mark, and cleared repaired inputs. The visible VS Code workbench also reproduced the overflow location issue. |
+| Additional environments | Installed JetBrains UI, candidate-backed editor runs on Linux/Windows, deployed Playground UI mixed with its existing runtime, and a packaged browser service release were outside the verified matrix. Keep editor gaps under [Editorium #32](https://github.com/MontFerret/editorium/issues/32). Debugger, Wire and broader workflow follow-ups align with [ferretd #35](https://github.com/MontFerret/ferretd/issues/35), [API #5](https://github.com/MontFerret/api/issues/5), and [Core #1080](https://github.com/MontFerret/ferret/issues/1080). |
+
+### Resource evidence and known limitations
+
+Six alternating same-host runs used one process per sample and
+`GOMAXPROCS=1`. Times below are medians. Allocated bytes and allocations were
+materially stable. Timing varied with process warm-up and host load, so
+apparent wins in the broader suite are inconclusive.
+
+| Existing workload | Task 4.3 → candidate | Candidate allocation or diagnostic evidence |
+| --- | --- | --- |
+| Original 1,024-property open object | 5.285 → 5.070 ms/op | 2.978 MiB and 37.32k allocations/op on both. One 23-byte message. |
+| 64 KiB open object and array | 35.12 → 31.96 ms/op and 60.87 → 57.72 ms/op | Excerpt interval-read and bounded-presentation tests passed. |
+| 64 KiB offending-token prediction and template | 2.402 → 2.301 ms/op and 3.203 → 3.078 ms/op | Template had one 46-byte message. |
+| 64 and 256 independent assignment errors | 478.5 → 482.0 μs/op and 1.841 → 1.802 ms/op | 20 classifications and 11 published items on each input. |
+| Editing snapshots and valid UDF control | 65.43 → 57.44 ms per snapshot batch and 13.51 → 11.68 ms/op | 52.14 MiB and 10.60 MiB/op respectively on both. UDF had 145.1k allocations/op on both. |
+
+The isolated fresh-process object medians were 108.0 → 110.6 ms open and
+111.0 → 111.0 ms repaired. The next compilation in each process was
+5.6 → 4.8 ms open and 8.3 → 6.1 ms repaired. The open first-operation median
+allocated 97.7 → 100.9 MB, versus 3.11 MB on the next operation on both
+revisions. These results distinguish a cold prediction cost from steady-state
+diagnostic construction. No sustained material regression was established.
+
+| Finding | Current evidence and disposition |
+| --- | --- |
+| [#1086](https://github.com/MontFerret/ferret/issues/1086) Debugger trailing text | `F(1`, `1 +` and `1 2` still return the same trailing-input error. All three were rejected without evaluation. Defer the more actionable standalone diagnostics for debugger clients. |
+| [#1087](https://github.com/MontFerret/ferret/issues/1087) Semantic text bounds | Duplicate-function and illegal-reassignment cases reproduced 65,566- and 65,568-byte messages. The parser-owned/display-bounded undefined-name control emitted 61 bytes. Keep as a compiler presentation follow-up with embedding and tooling impact. The parser qualification cannot establish a universal byte bound. |
+| [#1088](https://github.com/MontFerret/ferret/issues/1088) Full-source inspection | Source inspection confirmed remaining lexer entry points. In the 64 KiB broken-template profile, 71.85% of sampled bytes came from the authoritative ANTLR input stream. The historical auxiliary uppercase-copy share was absent in that sample. The separate query-dialect profile was dominated by ANTLR prediction. Keep the broader source-inspection follow-up open. |
+| [#1089](https://github.com/MontFerret/ferret/issues/1089) Valid-expression scaling | Valid calls at 32 and 256 arguments took about 0.26 and 2.16 ms. Valid addition chains at those sizes allocated about 5.5k and 72k objects per compile. Reproduced as an existing compiler scaling issue. Defer general parsing optimization. |
+| [#1090](https://github.com/MontFerret/ferret/issues/1090) Human-readable Unicode snippets | The original CRLF input with `é` and an emoji still published a correct insertion at byte 12 and rendered its terminal caret one display column too far right. Keep renderer work tracked. Playground and VS Code selected the correct character in the structured Unicode fixture. |
+| [#1092](https://github.com/MontFerret/ferret/issues/1092) Cold versus steady state | The first-operation comparison reproduced a large cache warm-up effect. Three fresh-process single-iteration UDF runs allocated 2.12–2.14 million objects each, versus the 145.1k/op steady-state median. Track the measurement reliability separately. |
+| [#1078](https://github.com/MontFerret/ferret/issues/1078) Nonconstant MATCH | The arm containing an assignment can change the type seen by the alternate arm. Both APIs accepted one order and rejected the other with the same assignment error. Defer to the language semantics gate. |
+| Ordinary-string escape, coarse WAITFOR and staged recovery | A dangling ordinary-string backslash still gets a closing-quote hint. The historical incomplete WAITFOR EVENT expression points at `EVENT`. A missing array comma delays discovery of subsequent independent repairs until it is fixed. These remain source-dependent recovery limitations. Propose narrow escape and localization entries if they lack a tracker. |
+| Dependency-owned recognition costs | The malformed object profile still attributed substantial allocation to ANTLR tokens, buffering and prediction. The interval-read probes passed. Retain the distinction between bounded diagnostic construction and recognition costs, with follow-up under #1088/#1089 where applicable. |
+
+### Validation commands and results
+
+Run Core commands from the matching source archive. The scratch directory for
+this run was `/private/tmp/ferret-task5.aLKHoi`. It contains source manifests,
+probe scripts, screenshots, build information and timed logs. In the commands
+below, `$q` is that directory, and `$overlay` and `$binary` select the
+appropriate revision's scratch overlay and executable. The full local suite
+used loopback access for HTTP and DNS. Initial sandbox runs hit listener
+permissions, and the recovered runs exercised those tests.
+
+| Command | Actual result |
+| --- | --- |
+| `make verify-full` | Exit 0, 190.54 s. Race-enabled unit and integration suites, security tests, spec harness, lint and Core CLI harness build. |
+| `go test -count=1 ./pkg/parser/... ./pkg/diagnostics ./pkg/source ./pkg/compiler/... ./pkg/formatter/... ./pkg/debugger/... ./pkg/engine ./uapi . ./test/integration/compiler ./test/integration/formatter` | Exit 0, 18.55 s. Uncached focused diagnostic suites. |
+| `make compile-32bit` | Exit 0, 4.41 s. Local Linux/386 cross-compilation of production and test packages. Hosted Linux/386 jobs executed the binaries. |
+| `make fmt && diff -qr "$q/candidate" "$q/format"` | Exit 0, 17.43 s on the original clean copies, with Go 1.26.9 and pinned tools. No formatting differences. |
+| `go test ./test/integration/compiler -run '^$' -fuzz '^FuzzParserDiagnosticEdits$' -fuzztime=60s -parallel=2` | Exit 0, 14,292 executions and 41 new interesting inputs. |
+| `go test ./pkg/parser -run '^$' -fuzz '^FuzzLexerRecognitionBoundary$' -fuzztime=30s -parallel=2` | Exit 0, 45,746 executions and 56 new interesting inputs. |
+| `TASK5_CORPUS="$q/fixtures/corpus-sources.json" go test -overlay="$overlay" -run '^TestTask5HistoricalCorpus$' -v -count=1 ./test/integration/compiler` | Exit 0 on both revisions, 15.36 s candidate and 18.48 s Task 4.3. Ordered result diff empty on the exact manifest. |
+| `go run "$q/fixtures/audit_parser.go" "$q/fixtures/corpus-sources.json"` | Exit 0, 21.00 s. All 8,644 stream pairs matched. |
+| `TASK5_EDITING="$q/fixtures/editing.json" go test -overlay="$q/fixtures/editing-overlay.json" -run '^TestTask5Interactive$' -v -count=1 ./test/integration/compiler` | Exit 0, 2.41 s. The probe checks contract, acceptance and projection. Its captured messages expose the WAITFOR defect. |
+| `go test -mod=mod -count=1 ./internal/httpapi ./internal/runtimehost` in Playground | Exit 1, 4.13 s. Two old range expectations above. Both passed when selected with `-run '^(TestNativeUnicodeAndEOFDiagnostics\|TestFormatDiagnostics)$'` at the released pin. |
+| `python3 "$q/fixtures/consumers.py" http` and `node "$q/fixtures/browser.mjs"` | Both exit 0. Candidate HTTP matrix and real browser fixture run. `node "$q/fixtures/browser-waitfor.mjs"` also exited 0 after capturing the incorrect WAITFOR message and its repaired control. |
+| `go test -mod=mod -run '^(TestCompilerDiagnostics\|TestRuntimeVersionRoundTrip\|TestDebuggerRoundTrip)$' -v -count=1 .` in Wire's `test/ferret` module | Exit 0, 8.40 s, real gRPC round trips. |
+| `python3 "$q/fixtures/consumers.py" exec` | Exit 0, 3.05 s. 80 CLI and Lab commands with builtin and local Wire runtimes. The probe checked exit status and absence of raw ANTLR messages. Reporter limitations are recorded above. |
+| `go test -mod=mod -count=1 ./internal/diagnostic ./internal/workspace ./internal/language ./internal/lsp ./internal/integration` in ferretd and `python3 "$q/fixtures/consumers.py" lsp` | Both exit 0. The independent probe covered 20 stdio LSP states. |
+| `make test vscode SUITE=conformance CASE=language.diagnostics` and `make test jetbrains SUITE=conformance CASE=language.diagnostics` in Editorium | Both exit 0, 30.61 s and 40.39 s. `CASE=execution.compile-failure` passed for VS Code and for JetBrains after the local staged manifest matched the daemon's reported version. |
+| `node "$q/fixtures/vscode-visual.mjs"` | Exit 0, 4.78 s. Visible Problems panel confirmed partial repair, later full clearing, the Unicode mark and the positioned overflow notice. |
+| `bash "$q/fixtures/bench.sh"` and `bash "$q/fixtures/cold.sh"` | Both exit 0. Six alternating samples each. Steady-state used `-test.benchmem -test.benchtime=100ms`, the valid UDF used `-test.benchtime=20x`, and cold runs used independently started probe binaries. The UDF cold control used the same filter with `-test.benchtime=1x`. |
+| `go tool pprof -top -alloc_space "$binary" "$profile"` and `GOMAXPROCS=1 go run "$q/fixtures/scale.go"` | Exit 0. Profiles from `BenchmarkQueryDialectTemplateInspection`, the open 64 KiB template and the 1,024-property open object used `-test.benchtime=100x`. The scaling probe warmed each size and measured ten valid compiles. |
+| Hosted exact SHA | The [build workflow](https://github.com/MontFerret/ferret/actions/runs/46954738464) passed all seven jobs, including Go 1.26 and 1.27, both Linux/386 jobs, race, security and static analysis. [CodeQL](https://github.com/MontFerret/ferret/actions/runs/46954738740) passed its Go analysis. |
+
+Review covered the append-only diff, baselines, sample counts, source
+coordinates, tracker links, and separation of candidate, pinned-release,
+protocol and actual UI evidence. The qualification leaves production code and
+downstream repositories untouched. Recheck the WAITFOR reproduction and its
+independent controls before reopening the gate.
+
+## Task 5.1 — WAITFOR operand ownership remediation
+
+### Recognition trace and repair
+
+The unmodified Core baseline was `ef7f9d4e4bcccaf1c2f04e35bee8538c023fc4e4`.
+Compile and Analyze both rejected the Task 5 reproduction with the same
+missing-TIMEOUT diagnostic. Inserting `0` after `>` made both operations
+succeed. Removing `20ms` from that repaired program produced a genuine
+missing-TIMEOUT diagnostic.
+
+For the original source, the first callback carries an
+`antlr.NoViableAltException`. The rule stack reaches `predicate` through
+`expression` and `waitForPredicateWhenClause`. Both the reported offender
+and the restored parser cursor are `>` at stream index 17. The preceding
+default-channel token at that cursor is `)` at 15. Prediction also tried
+`TIMEOUT` as an identifier and left it at the end of the tracking history
+at 19. The authoritative stream already held the duration `20ms` at 21.
+The expected set at the restored cursor includes operators, WAITFOR
+clause keywords and EOF because it describes the prediction decision.
+
+The general expression-boundary check had no clause case for this
+prediction. The former WAITFOR matcher used the speculative end of history
+and a prior WAITFOR token as evidence of a missing value. Recovery then
+consumed `TIMEOUT` in the expression and reported the duration as trailing
+input at program scope, where the same matcher attributed it to TIMEOUT
+again. Moving matchers would leave the missing-value assertion unsupported.
+
+The WAITFOR matcher now uses authoritative token positions and a bounded
+view of the owning expression. The existing generated-rule validator
+checks a local token view with one placeholder and verifies that the
+generated tree assigns it to the proposed operand and the next keyword
+to a complete clause. A live prediction failure in the same WAITFOR at
+the insertion anchor supplies original failure evidence. Rewound and
+ambiguous cases also check the original view through the verified boundary.
+Temporary indices belong to the local view. The original lexer, token
+indices, source coordinates and collector remain authoritative. Genuine
+clause omissions require a generated value slot. A secondary callback
+is suppressed only when its state ties it to reinterpretation of the
+verified clause.
+
+| Editing case | Baseline | Candidate |
+| --- | --- | --- |
+| VALUE predicate with `LENGTH(.) > TIMEOUT 20ms` | Missing TIMEOUT value at `[42,49)` | `Expected right-hand expression after '>'` at `[41,41)` |
+| VALUE predicate with `LENGTH(.) + EVERY 20ms` | Missing EVERY value at `[42,47)` | `Expected right-hand expression after '+'` at `[41,41)` |
+| VALUE predicate with `true AND TIMEOUT 20ms` | Missing TIMEOUT value at `[30,37)` | `Expected right-hand expression after 'AND'` at `[29,29)` |
+| TIMEOUT expression with `2 + EVERY 20ms` | Missing EVERY value at `[38,43)` | `Expected right-hand expression after '+'` at `[37,37)` |
+| EVENT filter with `LENGTH(.) > TIMEOUT 20ms` | Missing TIMEOUT value at `[57,64)` | `Expected right-hand expression after '>'` at `[56,56)` |
+| Complete comparison and terminal `TIMEOUT` | Missing TIMEOUT value at `[44,51)` | Missing TIMEOUT value at `[44,51)` |
+
+The permanent tests also cover an empty WHEN, repeated WHEN, EVENT TRIGGER,
+nested WAITFOR, a keyword-named member, contextual variables and calls,
+missing polling clause values, and an independently reparable declaration.
+Each classified edit has a compiling counterpart. The parser test checks
+that bounded validation preserves the authoritative token indices and cursor.
+Coarse localization for a broken expression entirely inside a parenthesized
+filter, and the earlier `IN` callback in some malformed EVENT sources,
+remain distinct recovery limitations.
+
+### Core requalification
+
+The archived 2,161-source manifest retained 260 accepted and 1,901 rejected
+inputs. All ordered diagnostic records matched the archived `ef7f9d4e`
+result. Among the 49 interactive snapshots, the only record change was
+the missing comparison operand in the Task 5 reproduction. The paired
+repair and the remaining snapshots retained their acceptance, Compile and
+Analyze agreement, portable diagnostic projection and Formatter behavior.
+
+All 8,644 lazy and prefilled comparisons matched at limits 1, 2, 3 and 10.
+At the default limit, 10 assignment failures published 10 repairs and 11
+failures published 10 repairs plus overflow. At 64 and 256 parser
+callbacks, 20 reports were classified. The separate 22-callback fixture
+classified 20 and published 10 actionable diagnostics plus the cutoff
+notice. The prior lexical, locality, independent-error, ordering and report
+bound regressions passed, including the original Playground object edits.
+The new qualification test fails on `ef7f9d4e` with the false TIMEOUT
+diagnostic and passes on the candidate.
+
+The candidate was the `ef7f9d4e` working-tree patch. Builds and full
+verification used its snapshot at
+`/private/tmp/ferret-task51.57R03y/core-final`. In the commands below, `$q`
+is `/private/tmp/ferret-task51.57R03y` and `$history` is the Task 5 scratch
+directory documented above. Core tests ran with Go 1.27.4 on Darwin/ARM64.
+
+| Command | Result |
+| --- | --- |
+| `make verify-full` | Exit 0, 181.89 s. Included race-enabled unit and integration tests, the security suites, spec harness, lint and Core CLI build. The first pass found a second fixture-count assertion for the extended corpus, which was updated and reverified. |
+| `go test -count=1 ./pkg/parser/... ./pkg/diagnostics ./pkg/source ./pkg/compiler/... ./pkg/formatter/... ./pkg/debugger/... ./pkg/engine ./uapi . ./test/integration/compiler ./test/integration/formatter` | Exit 0, 19.13 s, with loopback enabled for the public API HTTP fixture. |
+| `make compile-32bit` | Exit 0, 17.60 s. Linux/386 production and test packages cross-compiled. |
+| `GOTOOLCHAIN=go1.26.9 make fmt` and `diff -qr -x bin "$q/core-final" "$q/format-final"` | Exit 0, 19.49 s for formatting. The format tools produced an identical copy. |
+| `go test ./test/integration/compiler -run '^$' -fuzz '^FuzzParserDiagnosticEdits$' -fuzztime=60s -parallel=2` | Exit 0, 70,712 executions on the final candidate. |
+| `go test ./pkg/parser -run '^$' -fuzz '^FuzzLexerRecognitionBoundary$' -fuzztime=30s -parallel=2` | Exit 0, 682 executions on the final candidate. |
+| `TASK5_CORPUS="$history/fixtures/corpus-sources.json" TASK5_EDITING="$history/fixtures/editing.json" go test -overlay="$q/corpus-overlay.json" -run '^TestTask5(HistoricalCorpus\|Interactive)$' -v -count=1 ./test/integration/compiler` | Exit 0, 11.98 s. The archived diagnostic diff is empty and the interactive diff contains the expected WAITFOR change. |
+| `go run "$history/fixtures/audit_parser.go" "$history/fixtures/corpus-sources.json"` | Exit 0, 15.23 s. The stream comparison and admission fixtures matched the prior results. |
+
+### Downstream requalification
+
+Playground backend `607a6c4e`, website `4dfc3246`, and ferretd `6e839a3a`
+used the original Task 5 sources in disposable copies. The rebuilt Go
+consumers resolve Core to `$q/core-final` in `go version -m`. The standalone
+daemon and the Editorium cache use the same binary. The editor extension
+was built from Editorium `35ea2dc35`.
+
+| Consumer | Evidence |
+| --- | --- |
+| Playground HTTP and real Brave 158.0.8127.92 browser | `bash "$q/fixtures/playground.sh"` exited 0 in 13.55 s. All 92 Analyze, Compile, Format and Execute checks and 23 browser snapshots passed. Problems navigation placed the insertion at UTF-16 `(0,41)–(0,41)`, selected the genuine TIMEOUT keyword at `(0,44)–(0,51)`, and cleared on repair. The object and Unicode controls still passed. |
+| ferretd stdio | `python3 "$q/fixtures/consumers.py" lsp` exited 0 for all 23 states. The exact WAITFOR diagnostics were severity 1, code `SyntaxError`, and had the same UTF-16 ranges. The repaired document published an empty list. |
+| Installed VS Code 1.148.0 | `bash "$q/fixtures/vscode.sh"` exited 0 in 5.39 s. The actual Problems view showed the missing operand at line 1, column 42 and navigated the caret there. It showed the genuine missing TIMEOUT at column 45 and cleared after repair. |
+| Editorium native conformance | `make test vscode SUITE=conformance CASE=language.diagnostics` exited 0 in 11.97 s with the staged candidate daemon. |
+
+The previous Task 5 findings about locationless notices, Lab Wire,
+Playground’s pinned range expectations and other compatibility environments
+remain separately tracked. The focused downstream run covered the local
+browser and macOS VS Code. Hosted candidate workflows and the wider
+environment matrix were outside this requalification.
+
+### Performance
+
+`bash "$q/fixtures/bench.sh"` exited 0 in 16.47 s. Six alternating
+same-host runs used `GOMAXPROCS=1` and one process per sample. The WAITFOR
+workloads used `-test.benchmem -test.benchtime=200ms`, and the existing UDF
+benchmark used `-test.benchmem -test.benchtime=20x`. The table reports
+rounded medians from `ef7f9d4e` to the candidate.
+
+| Workload | ns/op | B/op | allocs/op |
+| --- | ---: | ---: | ---: |
+| Missing comparison operand | 1,005,877 → 1,010,472 | 1,015,063 → 1,022,074 | 13,579 → 13,488 |
+| Missing operand in TIMEOUT before EVERY | 341,553 → 343,959 | 326,015 → 330,860 | 4,494 → 4,442 |
+| Repaired WAITFOR | 1,162,439 → 1,147,971 | 1,121,156 → 1,121,150 | 14,889 → 14,889 |
+| Existing valid UDF compilation, optimization None | 11,688,825 → 11,540,653 | 11,117,910 → 11,117,908 | 145,096 → 145,096 |
+
+`benchstat` found no significant timing difference for either malformed
+workload. The bounded token view increased allocated bytes by 0.69% and
+1.49%, with fewer allocations on both cases. The valid controls had
+stable allocation counts. The local validation runs after a parser
+callback and reuses live failure evidence when the parser is still at
+the insertion anchor. The draft that replayed that failure allocated
+roughly twice as many objects in the comparison workload.
+
+### Decision
+
+**PASS for the Core interactive diagnostic beta gate.** The candidate
+reports the missing comparison operand through Compile, Analyze, the
+Playground Problems panel and the installed VS Code extension. A genuine
+missing TIMEOUT value still points to its clause. The archived corpus,
+repair controls, admission bounds and focused performance comparison
+support clearing the blocker recorded in Task 5.
+
+Final diff review checked scope, generated-rule ownership, callback
+precedence, token identity, bounded validation, the corpus assertions and
+the append-only qualification record. Review corrections covered
+contextual WAITFOR member names, avoiding duplicate validation on live
+failures, fixture counts and pinned formatting. The final checks passed
+and the original Task 5 evidence was preserved byte for byte.
+
+## Task 5.1 — Review fixes and requalification
+
+Review of the first Task 5.1 candidate reopened the gate. The original edit
+was fixed, but the review reproduced six more failures. These included two
+cases where Core `ef7f9d4e` had correctly identified a missing TIMEOUT.
+The focused tests reproduced the failures against the reviewed working tree
+before the corrections below.
+
+### Review findings and dispositions
+
+| Finding | Final behavior and regression coverage |
+| --- | --- |
+| A contextual duration was called missing | With `LET TIMEOUT = 1ms`, `EVERY TIMEOUT = 2` still rejects the invalid suffix. Removing `= 2` compiles. A missing-value claim ahead of a keyword requires the repaired grammar to consume that keyword as a following clause. `TIMEOUT EVERY 20ms` retains its genuine TIMEOUT diagnostic. |
+| An enclosing comma lost the TIMEOUT diagnostic | `RETURN {x: WAITFOR VALUE true TIMEOUT, y: 42}` highlights TIMEOUT at `[30,37)`. Inserting `1ms` compiles. Array and argument separators have corresponding controls. The generated EVERY rule can consume its own cap comma, including in the repair of `EVERY , 20ms`. |
+| Statement keywords cut through a wait | A member named `.RETURN` allows the terminal missing TIMEOUT to be diagnosed. The shared member-name check also covers LET and VAR. In an EVENT filter, `true AND TRIGGER LET x = 1` reports the missing AND operand. The generated trigger rule recognizes the declaration. A separate declaration after a complete wait retains its own error. |
+| Prediction rewound to the enclosing call | `RETURN LENGTH(WAITFOR VALUE [1] WHEN LENGTH(.) > TIMEOUT 20ms)` reports the insertion at `[48,48)`. The matcher checks the callee, uses the speculative keyword to locate a proposed repair, and requires the repaired argument list to consume the insertion and reach a real closing parenthesis. An invalid callee and a separate malformed argument retain their enclosing failure. |
+| A long EVERY tail changed an earlier diagnostic | With either 25 or 26 terms in the EVERY duration, the original comparison still reports `[41,41)`. A later clause supplies a stopping point inside the 64-token budget. When an apparent clause keyword is itself an operand, the generated rule uses the remaining bounded lookahead. A regression uses a variable named `EVERY` immediately before the actual EVERY clause. |
+| Reading an identifier to recognize ON exceeded the text bound | The validator checks token kind and source length before reading the spelling. A live parser probe on a 65,536-character identifier measured two full reads in the reviewed candidate and zero in the final candidate. The longest read fell from 65,536 to five runes. Both reported the same insertion at `[65568,65568)`. |
+
+The public integration tests compare Compile and Analyze, assert message,
+kind and byte span for the classified cases, and compile independent repairs.
+The parser test instruments the source stream during validation. The changes
+belong to parser diagnostics and its existing rule validator. All production
+changes run on the diagnostic path.
+
+### Qualification evidence
+
+The final candidate is the working-tree patch on `ef7f9d4e`. In the commands
+below, `$q` is `/private/tmp/ferret-waitfor-review.zxmDZX` and `$history`
+is `/private/tmp/ferret-task5.aLKHoi`. Core commands ran from `$q/core`
+on Darwin/ARM64 with Go 1.27.4. The comparison used the archived baseline
+and the first Task 5.1 candidate at `/private/tmp/ferret-task51.57R03y/core-final`.
+
+| Check | Result |
+| --- | --- |
+| `go test -count=1 ./pkg/parser/diagnostics ./test/integration/compiler -run 'TestWaitForClauseBoundary\|TestSyntaxErrorsWaitfor'` | Passed, including repaired controls, contextual keywords, comma ownership, call rewind, the recovery-window boundary and the bounded-read assertion. |
+| `go test -count=1 ./pkg/parser/... ./pkg/diagnostics ./pkg/source ./pkg/compiler/... ./pkg/formatter/... ./pkg/debugger/... ./pkg/engine ./uapi . ./test/integration/compiler ./test/integration/formatter` | Passed in 41.10 s with loopback enabled. |
+| `make verify-full` | Passed in 177.79 s, including race-enabled tests, security and specification suites, lint and the CLI build. |
+| `TASK5_CORPUS="$history/fixtures/corpus-sources.json" TASK5_EDITING="$history/fixtures/editing.json" go test -overlay="$q/corpus-overlay.json" -run '^TestTask5(HistoricalCorpus\|Interactive)$' -v -count=1 ./test/integration/compiler` | Passed in 31.21 s. All 2,161 ordered diagnostic records matched both comparison revisions. The 49 interactive states matched the reviewed candidate. The original WAITFOR correction was the sole change against the baseline. |
+| `go run "$history/fixtures/audit_parser.go" "$history/fixtures/corpus-sources.json"` | Passed in 25.85 s. All 8,644 lazy/prefilled pairs matched, and the admission, overflow and cutoff records matched the previous run. |
+| `go test ./test/integration/compiler -run '^$' -fuzz '^FuzzParserDiagnosticEdits$' -fuzztime=60s -parallel=2` and `go test ./pkg/parser -run '^$' -fuzz '^FuzzLexerRecognitionBoundary$' -fuzztime=30s -parallel=2` | Both passed with 58,785 compiler executions and 10,604 lexer executions. |
+| `make compile-32bit` and `GOTOOLCHAIN=go1.26.9 make fmt` | Linux/386 cross-compilation passed in 11.64 s. Formatting passed in 15.04 s on a disposable copy. `diff -qr -x bin "$q/core" "$q/format"` was empty. |
+| `go run "$q/reads.go"` on both Task 5.1 candidates | Passed. The source-read comparison above used the same input, tracking history and live listener. |
+| `bash "$q/fixtures/playground.sh"` and `python3 "$q/fixtures/consumers.py" lsp` | Passed in 13.45 s and 1.21 s. All 108 HTTP checks, 27 real browser states and 27 stdio LSP states passed. Brave navigated to the comparison insertion at column 41, the call insertion at 48, and the object’s TIMEOUT range at 30–37, in zero-based UTF-16 units. |
+| `bash "$q/fixtures/vscode.sh"` and `EDITORIUM_VSCODE_TEST_EXECUTABLE="$q/bin/code-test" make test vscode SUITE=conformance CASE=language.diagnostics` | The installed VS Code workbench passed in 8.67 s. Its Problems view located the original, terminal TIMEOUT, call and object cases at one-based columns 42, 45, 49 and 31, and cleared on repair. Native conformance passed in 10.45 s. An earlier harness run timed out with its cached editor. The successful run selected the installed executable explicitly. |
+
+Both Go consumers resolved Core to `$q/core` in `go version -m`. The daemon
+in the Editorium conformance archive matched the daemon used by the workbench
+and stdio probe byte for byte. Downstream revisions and platform scope were
+the same as in the first Task 5.1 qualification.
+
+### Performance
+
+`bash "$q/fixtures/bench.sh"` completed in 24.71 s. Six samples per revision
+covered all six execution orders on the same host with `GOMAXPROCS=1`.
+WAITFOR samples used a 200 ms benchmark duration and the valid UDF samples
+used 20 iterations. Times below are medians. Percentages compare the final
+candidate with `ef7f9d4e`.
+
+| Workload | Baseline µs/op | First candidate µs/op | Final µs/op | Final B/op change | Baseline → final allocs/op |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Missing comparison operand | 1,071.1 | 1,065.0 | 1,079.5 | +0.69% | 13,579 → 13,487 |
+| Missing operand in TIMEOUT before EVERY | 359.8 | 361.5 | 365.3 | +1.49% | 4,494 → 4,442 |
+| Repaired WAITFOR | 1,230.4 | 1,213.7 | 1,223.6 | <0.01% decrease | 14,889 → 14,889 |
+| Valid UDF compilation, optimization None | 12,356.3 | 12,165.0 | 12,238.5 | <0.01% decrease | 145,096 → 145,096 |
+
+`benchstat` found a 1.52% time increase for the malformed TIMEOUT case
+against the baseline (`p=0.026`). The three other timing comparisons against
+the baseline and all four against the first candidate were within sample
+variation. The final fixes saved one further allocation in the comparison
+case. Both valid controls kept their allocation counts across all revisions.
+
+### Decision
+
+**PASS for the Core interactive diagnostic beta gate after the six review
+fixes.** Compile, Analyze, the Playground and installed VS Code identify the
+missing right-hand operand at byte 41 in the original report. They select
+the TIMEOUT keyword when the duration is genuinely missing and clear the
+diagnostic after repair. The archived corpus and admission results match,
+and the live parser now recognizes ON without reading an entire identifier.
+
+One existing recovery limit surfaced during review. With an incomplete
+WAITFOR comparison followed by a separate incomplete LET declaration, the
+baseline parser produced one callback for the two errors. The final candidate
+reports the comparison first. Repairing it exposes the declaration error.

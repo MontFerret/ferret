@@ -31,6 +31,7 @@
   {"ID": "limit", "Q": "for x in [1] limit"},
   {"ID": "collect", "Q": "for x in [1] collect k ="},
   {"ID": "wait", "Q": "return waitfor event 'a' @obs"},
+  {"ID": "wait-operand-before-timeout", "Q": "RETURN WAITFOR VALUE [1] WHEN LENGTH(.) > TIMEOUT 20ms"},
   {"ID": "query", "Q": "return query `.x` in @doc using \"css\""},
   {"ID": "selector", "Q": "return @doc[~? css`.x`"},
   {"ID": "policy", "Q": "return FAIL() on error return"},

@@ -373,6 +373,170 @@ func TestSyntaxErrorsWaitforIncompleteInnerWaitOwnsFailure(t *testing.T) {
 	}
 }
 
+func TestSyntaxErrorsWaitforOperandOwnership(t *testing.T) {
+	c := mustNewCompiler(t)
+
+	const exact = "RETURN WAITFOR VALUE [1] WHEN LENGTH(.) > TIMEOUT 20ms"
+	const fixed = "RETURN WAITFOR VALUE [1] WHEN LENGTH(.) > 0 TIMEOUT 20ms"
+	shortTail := " EVERY 1ms" + strings.Repeat("+1ms", 24)
+	longTail := shortTail + "+1ms"
+	for _, tc := range []struct {
+		name, query, repair, anchor, message string
+		label                                string
+		highlight                            bool
+	}{
+		{"qualification", exact, "RETURN WAITFOR VALUE [1] WHEN LENGTH(.) > 0 TIMEOUT 20ms",
+			">", "Expected right-hand expression after '>'", "missing expression", false},
+		{"enclosing call", "RETURN LENGTH(" + strings.TrimPrefix(exact, "RETURN ") + ")", "RETURN LENGTH(" + strings.TrimPrefix(fixed, "RETURN ") + ")",
+			">", "Expected right-hand expression after '>'", "missing expression", false},
+		{"25-term tail", exact + shortTail, fixed + shortTail,
+			">", "Expected right-hand expression after '>'", "missing expression", false},
+		{"26-term tail", exact + longTail, fixed + longTail,
+			">", "Expected right-hand expression after '>'", "missing expression", false},
+		{"contextual operand before long tail", "LET EVERY = 1ms\n" + exact + " + EVERY" + longTail,
+			"LET EVERY = 1ms\n" + fixed + " + EVERY" + longTail,
+			">", "Expected right-hand expression after '>'", "missing expression", false},
+		{"object comma", "RETURN {x: WAITFOR VALUE true TIMEOUT, y: 42}", "RETURN {x: WAITFOR VALUE true TIMEOUT 1ms, y: 42}",
+			"TIMEOUT", "Expected value after 'TIMEOUT' in WAITFOR clause", "missing value", true},
+		{"array comma", "RETURN [WAITFOR VALUE true TIMEOUT, 42]", "RETURN [WAITFOR VALUE true TIMEOUT 1ms, 42]",
+			"TIMEOUT", "Expected value after 'TIMEOUT' in WAITFOR clause", "missing value", true},
+		{"argument comma", "RETURN CONCAT(WAITFOR VALUE true TIMEOUT, 1)", "RETURN CONCAT(WAITFOR VALUE true TIMEOUT 1ms, 1)",
+			"TIMEOUT", "Expected value after 'TIMEOUT' in WAITFOR clause", "missing value", true},
+		{"initial EVERY before cap", "RETURN WAITFOR VALUE true EVERY , 20ms", "RETURN WAITFOR VALUE true EVERY 1ms, 20ms",
+			"EVERY", "Expected value after 'EVERY' in WAITFOR clause", "missing value", true},
+		{"statement-named member", "RETURN WAITFOR VALUE [1] WHEN .RETURN > 0 TIMEOUT", "RETURN WAITFOR VALUE [1] WHEN .RETURN > 0 TIMEOUT 1ms",
+			"TIMEOUT", "Expected value after 'TIMEOUT' in WAITFOR clause", "missing value", true},
+		{"inline trigger declaration", "RETURN WAITFOR EVENT 'ready' IN @s WHEN true AND TRIGGER LET x = 1",
+			"RETURN WAITFOR EVENT 'ready' IN @s WHEN true AND true TRIGGER LET x = 1",
+			"AND", "Expected right-hand expression after 'AND'", "missing expression", false},
+		{"grouped call", "RETURN WAITFOR EXISTS [1] WHEN (ABS(1)) > TIMEOUT 20ms", "RETURN WAITFOR EXISTS [1] WHEN (ABS(1)) > 0 TIMEOUT 20ms",
+			">", "Expected right-hand expression after '>'", "missing expression", false},
+		{"keyword in member path", "RETURN WAITFOR VALUE [1] WHEN .WAITFOR > TIMEOUT 20ms", "RETURN WAITFOR VALUE [1] WHEN .WAITFOR > 0 TIMEOUT 20ms",
+			">", "Expected right-hand expression after '>'", "missing expression", false},
+		{"arithmetic before EVERY", "RETURN WAITFOR VALUE [1] WHEN LENGTH(.) + EVERY 20ms", "RETURN WAITFOR VALUE [1] WHEN LENGTH(.) + 1 EVERY 20ms",
+			"+", "Expected right-hand expression after '+'", "missing expression", false},
+		{"logical AND", "RETURN WAITFOR VALUE true AND TIMEOUT 20ms", "RETURN WAITFOR VALUE true AND true TIMEOUT 20ms",
+			"AND", "Expected right-hand expression after 'AND'", "missing expression", false},
+		{"logical OR", "RETURN WAITFOR VALUE true OR EVERY 20ms", "RETURN WAITFOR VALUE true OR false EVERY 20ms",
+			"OR", "Expected right-hand expression after 'OR'", "missing expression", false},
+		{"another WHEN", "RETURN WAITFOR VALUE [1] WHEN 1 > WHEN true TIMEOUT 20ms", "RETURN WAITFOR VALUE [1] WHEN 1 > 0 WHEN true TIMEOUT 20ms",
+			">", "Expected right-hand expression after '>'", "missing expression", false},
+		{"empty WHEN", "RETURN WAITFOR VALUE [1] WHEN TIMEOUT 20ms", "RETURN WAITFOR VALUE [1] WHEN true TIMEOUT 20ms",
+			"WHEN", "Expected expression after 'WHEN' in WAITFOR predicate", "missing expression", false},
+		{"event filter", "RETURN WAITFOR EVENT 'ready' IN @source WHEN LENGTH(.) > TIMEOUT 20ms", "RETURN WAITFOR EVENT 'ready' IN @source WHEN LENGTH(.) > 0 TIMEOUT 20ms",
+			">", "Expected right-hand expression after '>'", "missing expression", false},
+		{"event trigger", "RETURN WAITFOR EVENT 'ready' IN @source WHEN true AND TRIGGER @source <- 'go' TIMEOUT 20ms",
+			"RETURN WAITFOR EVENT 'ready' IN @source WHEN true AND true TRIGGER @source <- 'go' TIMEOUT 20ms",
+			"AND", "Expected right-hand expression after 'AND'", "missing expression", false},
+		{"incomplete TIMEOUT expression", "RETURN WAITFOR VALUE true TIMEOUT 2 + EVERY 20ms", "RETURN WAITFOR VALUE true TIMEOUT 2 + 1 EVERY 20ms",
+			"+", "Expected right-hand expression after '+'", "missing expression", false},
+		{"incomplete EVERY expression", "RETURN WAITFOR VALUE true EVERY 1ms + BACKOFF LINEAR JITTER 0.2",
+			"RETURN WAITFOR VALUE true EVERY 1ms + 1ms BACKOFF LINEAR JITTER 0.2",
+			"+", "Expected right-hand expression after '+'", "missing expression", false},
+		{"empty EVERY cap", "RETURN WAITFOR VALUE true EVERY 1ms, BACKOFF LINEAR", "RETURN WAITFOR VALUE true EVERY 1ms, 5ms BACKOFF LINEAR",
+			",", "Expected expression after ','", "missing value", false},
+		{"nested wait", "RETURN WAITFOR VALUE (WAITFOR EXISTS [1] WHEN LENGTH(.) > TIMEOUT 20ms) EVERY 20ms",
+			"RETURN WAITFOR VALUE (WAITFOR EXISTS [1] WHEN LENGTH(.) > 0 TIMEOUT 20ms) EVERY 20ms",
+			">", "Expected right-hand expression after '>'", "missing expression", false},
+		{"case and trivia", "// é😀\r\nReTuRn wAiTfOr vAlUe [1] WhEn LENGTH(.) > /* EVERY */\r\n\ttImEoUt 20ms",
+			"// é😀\r\nReTuRn wAiTfOr vAlUe [1] WhEn LENGTH(.) > 0 /* EVERY */\r\n\ttImEoUt 20ms",
+			">", "Expected right-hand expression after '>'", "missing expression", false},
+		{"missing TIMEOUT", "RETURN WAITFOR VALUE [1] WHEN LENGTH(.) > 0 TIMEOUT", "RETURN WAITFOR VALUE [1] WHEN LENGTH(.) > 0 TIMEOUT 20ms",
+			"TIMEOUT", "Expected value after 'TIMEOUT' in WAITFOR clause", "missing value", true},
+		{"missing TIMEOUT before EVERY", "RETURN WAITFOR VALUE true TIMEOUT EVERY 20ms", "RETURN WAITFOR VALUE true TIMEOUT 30ms EVERY 20ms",
+			"TIMEOUT", "Expected value after 'TIMEOUT' in WAITFOR clause", "missing value", true},
+		{"missing EVERY", "RETURN WAITFOR VALUE true TIMEOUT 20ms EVERY", "RETURN WAITFOR VALUE true TIMEOUT 20ms EVERY 5ms",
+			"EVERY", "Expected value after 'EVERY' in WAITFOR clause", "missing value", true},
+		{"missing BACKOFF", "RETURN WAITFOR VALUE true EVERY 2ms BACKOFF JITTER 0.2", "RETURN WAITFOR VALUE true EVERY 2ms BACKOFF LINEAR JITTER 0.2",
+			"BACKOFF", "Expected value after 'BACKOFF' in WAITFOR clause", "missing value", true},
+		{"missing JITTER", "RETURN WAITFOR VALUE true EVERY 2ms BACKOFF LINEAR JITTER", "RETURN WAITFOR VALUE true EVERY 2ms BACKOFF LINEAR JITTER 0.2",
+			"JITTER", "Expected value after 'JITTER' in WAITFOR clause", "missing value", true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			start := strings.LastIndex(tc.query, tc.anchor)
+			end := start + len(tc.anchor)
+			if !tc.highlight {
+				start = end
+			}
+
+			want := pkgdiagnostics.NewMainErrorSpan(source.Span{Start: start, End: end}, tc.label)
+			assertWaitForDiagnostic(t, diagnosticsForEdit(t, c, tc.query), tc.message, want)
+			if ds := diagnosticsForEdit(t, c, tc.repair); len(ds) != 0 {
+				t.Fatalf("independent repair failed: %v", ds)
+			}
+		})
+	}
+
+	for _, query := range []string{
+		"LET TIMEOUT = 0\nRETURN WAITFOR VALUE [1] WHEN LENGTH(.) > TIMEOUT TIMEOUT 20ms",
+		"LET EVERY = 20ms\nRETURN WAITFOR VALUE true TIMEOUT EVERY",
+		"FUNC TIMEOUT(x) => x\nRETURN WAITFOR VALUE [1] WHEN LENGTH(.) > TIMEOUT(0)",
+		"RETURN WAITFOR EVENT 'ready' IN @source WHEN true AND TRIGGER (NOOP()) TIMEOUT 20ms",
+	} {
+		if ds := diagnosticsForEdit(t, c, query); len(ds) != 0 {
+			t.Fatalf("contextual keyword in %q: %v", query, ds)
+		}
+	}
+
+	t.Run("contextual duration with an invalid suffix", func(t *testing.T) {
+		const query = "LET TIMEOUT = 1ms\nRETURN WAITFOR VALUE true EVERY TIMEOUT"
+		ds := diagnosticsForEdit(t, c, query+" = 2")
+		if len(ds) == 0 {
+			t.Fatal("accepted an invalid suffix")
+		}
+		for _, d := range ds {
+			if d.Kind != parserd.SyntaxError || strings.Contains(d.Message, "Expected value after") {
+				t.Fatalf("diagnosed a missing clause value: %v", ds)
+			}
+		}
+		if ds := diagnosticsForEdit(t, c, query); len(ds) != 0 {
+			t.Fatalf("valid contextual duration: %v", ds)
+		}
+	})
+
+	t.Run("independently malformed call", func(t *testing.T) {
+		for _, query := range []string{
+			"RETURN 1(" + strings.TrimPrefix(exact, "RETURN ") + ")",
+			"RETURN CONCAT(" + strings.TrimPrefix(exact, "RETURN ") + ", , 2)",
+		} {
+			ds := diagnosticsForEdit(t, c, query)
+			if len(ds) == 0 || ds[0].Message == "Expected right-hand expression after '>'" {
+				t.Fatalf("inner wait claimed an independently malformed call: %v", ds)
+			}
+			if ds := diagnosticsForEdit(t, c, strings.Replace(query, "> TIMEOUT", "> 0 TIMEOUT", 1)); len(ds) == 0 {
+				t.Fatal("repairing the inner wait also cleared the independent error")
+			}
+		}
+	})
+
+	t.Run("declaration following contextual duration", func(t *testing.T) {
+		const prefix = "LET TRIGGER = 1ms\nLET w = WAITFOR VALUE true TIMEOUT TRIGGER\nLET bad ="
+		ds := diagnosticsForEdit(t, c, prefix+"\nRETURN w")
+		span := pkgdiagnostics.NewMainErrorSpan(source.Span{Start: len(prefix), End: len(prefix)}, "missing value")
+		assertWaitForDiagnostic(t, ds, "Expected expression after '=' for variable 'bad'", span)
+		if ds := diagnosticsForEdit(t, c, prefix+" 1\nRETURN w"); len(ds) != 0 {
+			t.Fatalf("repairing the following declaration: %v", ds)
+		}
+	})
+
+	t.Run("independent error before WAITFOR", func(t *testing.T) {
+		const prefix = "LET x =\n"
+		ds := diagnosticsForEdit(t, c, prefix+exact)
+		if len(ds) != 2 || ds[0].Message != "Expected expression after '=' for variable 'x'" ||
+			ds[1].Message != "Expected right-hand expression after '>'" {
+			t.Fatalf("expected two independent errors, got %v", ds)
+		}
+
+		if repaired := diagnosticsForEdit(t, c, "LET x = 0\n"+exact); len(repaired) != 1 || repaired[0].Message != ds[1].Message {
+			t.Fatalf("repairing the declaration: %v", repaired)
+		}
+
+		if repaired := diagnosticsForEdit(t, c, prefix+"RETURN WAITFOR VALUE [1] WHEN LENGTH(.) > 0 TIMEOUT 20ms"); len(repaired) != 1 || repaired[0].Message != ds[0].Message {
+			t.Fatalf("repairing the wait: %v", repaired)
+		}
+	})
+}
+
 func TestSyntaxErrorsWaitforNestedClauseOwnership(t *testing.T) {
 	c := mustNewCompiler(t)
 

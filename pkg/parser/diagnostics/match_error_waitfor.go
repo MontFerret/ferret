@@ -20,17 +20,22 @@ type waitForEventOperandIssue struct {
 	verified antlr.Interval
 }
 
-func matchWaitForErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, stream *antlr.CommonTokenStream, event recognition, authoritativeTokens func() []antlr.Token) syntaxMatch {
+func matchWaitForErrors(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, event recognition, analysis *syntaxAnalysis) syntaxMatch {
 	if err == nil || offending == nil || offending.Token() == nil {
 		return syntaxMatch{}
 	}
 
+	var stream *antlr.CommonTokenStream
 	var tokens []antlr.Token
 	if !src.Empty() {
-		if stream == nil {
+		if analysis == nil {
 			stream, tokens = waitForInspectionTokens(src.Content(), nil)
-		} else if hasBufferedWaitFor(stream) {
-			tokens = authoritativeTokens()
+			analysis = &syntaxAnalysis{tokens: stream, defaultView: tokens}
+		} else {
+			stream = analysis.tokens
+			if hasBufferedWaitFor(stream) {
+				tokens = analysis.defaultTokens()
+			}
 		}
 	}
 
@@ -42,6 +47,16 @@ func matchWaitForErrors(src source.Source, err *diagnostics.Diagnostic, offendin
 		}
 
 		return syntaxMatch{matched: true}
+	}
+
+	if len(tokens) != 0 {
+		problem, recovery := analysis.waitForClauseBoundary(offending, event)
+		if problem.token != nil {
+			problem.apply(src, err)
+			analysis.waitForRecovery = recovery
+
+			return syntaxMatch{matched: true, repair: problem.repair}
+		}
 	}
 
 	// History can end at a completed group after prediction rewinds. A repair
@@ -119,26 +134,6 @@ func matchWaitForErrors(src source.Source, err *diagnostics.Diagnostic, offendin
 		err.Hint = "Remove EVERY; event waits subscribe to the event stream and use TIMEOUT as the wait deadline. Use WAITFOR VALUE ... EVERY ... for polling expressions."
 		err.Spans = []diagnostics.ErrorSpan{
 			diagnostics.NewMainErrorSpan(every, "unsupported clause"),
-		}
-
-		return syntaxMatch{matched: true}
-	}
-
-	if clause, spanNode := waitForMissingClauseValue(offending); clause != "" {
-		span := spanFromTokenSafe(spanNode.Token(), src)
-		err.Message = fmt.Sprintf("Expected value after '%s' in WAITFOR clause", clause)
-
-		switch clause {
-		case "BACKOFF":
-			err.Hint = "Provide a backoff strategy, e.g. BACKOFF LINEAR."
-		case "JITTER":
-			err.Hint = "Provide a jitter value between 0 and 1, e.g. JITTER 0.2."
-		default:
-			err.Hint = fmt.Sprintf("Provide a duration, e.g. %s 100ms.", clause)
-		}
-
-		err.Spans = []diagnostics.ErrorSpan{
-			diagnostics.NewMainErrorSpan(span, "missing value"),
 		}
 
 		return syntaxMatch{matched: true}
@@ -565,20 +560,6 @@ func stopsWaitForEventEveryScan(tok antlr.Token) bool {
 	default:
 		return false
 	}
-}
-
-func waitForMissingClauseValue(offending *TokenNode) (string, *TokenNode) {
-	if offending == nil {
-		return "", nil
-	}
-
-	for _, node := range [2]*TokenNode{offending, offending.Prev()} {
-		if (is(node, "TIMEOUT") || is(node, "EVERY") || is(node, "BACKOFF") || is(node, "JITTER")) && hasWaitforBefore(node) {
-			return strings.ToUpper(node.GetText()), node
-		}
-	}
-
-	return "", nil
 }
 
 func hasWaitforBefore(node *TokenNode) bool {

@@ -120,7 +120,8 @@ func (d *ErrorListener) SyntaxError(recognizer antlr.Recognizer, offendingSymbol
 			return
 		}
 
-		if d.suffix.explains(p, offending) || d.isRecoveredDeclaration(p, offending, e) || d.recoveredOperator(p) {
+		if d.analysis != nil && d.analysis.waitForRecovery.explains(event) ||
+			d.suffix.explains(p, offending) || d.isRecoveredDeclaration(p, offending, e) || d.recoveredOperator(p) {
 			return
 		}
 
