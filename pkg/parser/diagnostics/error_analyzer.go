@@ -26,7 +26,6 @@ func AnalyzeSyntaxError(src source.Source, err *diagnostics.Diagnostic, offendin
 }
 
 func analyzeSyntaxError(src source.Source, err *diagnostics.Diagnostic, offending *TokenNode, event recognition, analysis *syntaxAnalysis) syntaxMatch {
-	var stream *antlr.CommonTokenStream
 	var inspected []antlr.Token
 	tokens := func() []antlr.Token {
 		if analysis != nil {
@@ -40,16 +39,12 @@ func analyzeSyntaxError(src source.Source, err *diagnostics.Diagnostic, offendin
 		return inspected
 	}
 
-	if analysis != nil {
-		stream = analysis.tokens
-	}
-
 	if matchErrorPolicyErrors(src, err, offending, event) ||
 		matchQueryErrors(src, err, offending, event, analysis) {
 		return syntaxMatch{matched: true}
 	}
 
-	if result := matchWaitForErrors(src, err, offending, stream, event, tokens); result.matched {
+	if result := matchWaitForErrors(src, err, offending, event, analysis); result.matched {
 		return result
 	}
 

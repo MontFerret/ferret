@@ -167,7 +167,7 @@ func TestParserDiagnosticReviewEdits(t *testing.T) {
 	if err := json.Unmarshal(reviewCorpus, &cases); err != nil {
 		t.Fatal(err)
 	}
-	if len(cases) != 115 {
+	if len(cases) != 116 {
 		t.Fatalf("review corpus has %d named cases", len(cases))
 	}
 	edits := map[string]bool{}

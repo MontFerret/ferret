@@ -117,7 +117,7 @@ func recognitionInputs(t *testing.T) []string {
 
 	// TestParserDiagnosticReviewEdits generates the same edits and checks the
 	// same counts.
-	if len(cases) != 115 {
+	if len(cases) != 116 {
 		t.Fatalf("review corpus has %d named cases", len(cases))
 	}
 

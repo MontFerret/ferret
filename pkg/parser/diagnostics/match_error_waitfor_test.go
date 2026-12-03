@@ -160,6 +160,61 @@ func TestWaitForInspectionUsesRealExpressionBoundary(t *testing.T) {
 	}
 }
 
+func TestWaitForClauseBoundaryKeepsAuthoritativeTokenIndices(t *testing.T) {
+	for _, tc := range []struct {
+		query string
+		want  string
+	}{
+		{"RETURN WAITFOR VALUE [1] WHEN .count > /* EVERY */ tImEoUt 20ms", "Expected right-hand expression after '>'"},
+		{"RETURN WAITFOR VALUE [1] WHEN .count > tImEoUt", ""},
+		{"LET x = WAITFOR VALUE true TIMEOUT 20ms\nRETURN tImEoUt 1ms", ""},
+		{"RETURN WAITFOR VALUE true EVERY 2ms tImEoUt 20ms", ""},
+		{"RETURN WAITFOR VALUE [1] WHEN .count > 0 tImEoUt", "Expected value after 'TIMEOUT' in WAITFOR clause"},
+	} {
+		t.Run(tc.query, func(t *testing.T) {
+			stream, tokens := waitForInspectionTokens(tc.query, nil)
+			at := slices.IndexFunc(tokens, func(token antlr.Token) bool { return token.GetText() == "tImEoUt" })
+			if at < 0 {
+				t.Fatal("missing test clause token")
+			}
+
+			index := stream.Index()
+			indices := make([]int, len(tokens))
+			for i, token := range tokens {
+				indices[i] = token.GetTokenIndex()
+			}
+
+			history := &TokenNode{token: tokens[at]}
+			problem, _ := (&syntaxAnalysis{tokens: stream, defaultView: tokens}).waitForClauseBoundary(history, newRecognition(nil, nil, history.Token(), ""))
+			if problem.message != tc.want {
+				t.Errorf("diagnostic = %q, want %q", problem.message, tc.want)
+			}
+
+			for i, token := range tokens {
+				if token.GetTokenIndex() != indices[i] {
+					t.Errorf("token %d changed index from %d to %d", i, indices[i], token.GetTokenIndex())
+				}
+			}
+
+			if stream.Index() != index {
+				t.Errorf("stream index = %d, want %d", stream.Index(), index)
+			}
+		})
+	}
+}
+
+func TestWaitForClauseBoundaryBoundsIdentifierReads(t *testing.T) {
+	query := "RETURN WAITFOR VALUE [1] WHEN " + strings.Repeat("X", 65536) + " > TIMEOUT 20ms"
+	stream, chars := lexedTokens(query)
+	tokens := bufferedDefaultTokens(stream)
+	operator := tokens[len(tokens)-3]
+	node := &TokenNode{token: operator}
+	problem, _ := (&syntaxAnalysis{tokens: stream, defaultView: tokens}).waitForClauseBoundary(node, newRecognition(nil, nil, operator, ""))
+	if problem.message != "Expected right-hand expression after '>'" || chars.longest > predictionExcerptHead+predictionExcerptTail {
+		t.Fatalf("diagnostic %q, longest source read %d", problem.message, chars.longest)
+	}
+}
+
 func TestWaitForEveryInspectionPreservesTemplateMode(t *testing.T) {
 	for _, tc := range []struct {
 		tail string

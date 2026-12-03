@@ -14,6 +14,7 @@ type (
 		stream   *ruleTokenStream
 		errors   *ruleErrors
 		recovery *literalEntryRecovery
+		waitFor  fql.IWaitForExpressionContext
 	}
 
 	// A bounded cursor over already buffered tokens. The original parser's
@@ -90,6 +91,8 @@ func (v *ruleValidation) parseWithMode(start, end, rule, mode int) (*ruleTokenSt
 	}
 
 	v.parser.Interpreter.SetPredictionMode(mode)
+	v.waitFor = nil
+	v.parser.BuildParseTrees = rule == fql.FqlParserRULE_waitForExpression
 
 	// Some recovery productions intentionally accept partial tails so that the
 	// compiler can diagnose them. Syntax acceptance alone is not completeness.
@@ -142,6 +145,8 @@ func (v *ruleValidation) parseWithMode(start, end, rule, mode int) (*ruleTokenSt
 		v.parser.QueryPayload()
 	case fql.FqlParserRULE_arrayEntry:
 		v.parser.ArrayEntry()
+	case fql.FqlParserRULE_waitForExpression:
+		v.waitFor = v.parser.WaitForExpression()
 	default:
 		v.errors.failed = true
 	}
@@ -162,7 +167,7 @@ func (v *ruleValidation) parseWithMode(start, end, rule, mode int) (*ruleTokenSt
 func (v *ruleValidation) hasRecoveryTokens(start, end int) bool {
 	for i := start; i < end; i++ {
 		token := v.stream.CommonTokenStream.Get(i)
-		if token.GetTokenType() == fql.FqlLexerQuestionMark || token.GetTokenType() == fql.FqlLexerIdentifier && strings.EqualFold(token.GetText(), "ON") {
+		if token.GetTokenType() == fql.FqlLexerQuestionMark || tokenIsOn(token) {
 			return true
 		}
 	}

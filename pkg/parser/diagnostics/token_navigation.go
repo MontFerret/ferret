@@ -1,10 +1,20 @@
 package diagnostics
 
 import (
+	"strings"
+
 	"github.com/antlr4-go/antlr/v4"
 
 	"github.com/MontFerret/ferret/v2/pkg/parser/fql"
 )
+
+func tokenIsOn(token antlr.Token) bool {
+	return token.GetTokenType() == fql.FqlLexerIdentifier && tokenLength(token) == 2 && strings.EqualFold(token.GetText(), "ON")
+}
+
+func isMemberNamePrefix(kind int) bool {
+	return kind == fql.FqlParserDot || kind == fql.FqlParserNamespaceSegment
+}
 
 func hasPrevToken(node *TokenNode, tokenText string, steps int) bool {
 	return findPrevToken(node, tokenText, steps) != nil
