@@ -2,6 +2,7 @@ package compile
 
 import (
 	"fmt"
+	"math"
 
 	"github.com/MontFerret/ferret/v2/pkg/bytecode"
 	"github.com/MontFerret/ferret/v2/pkg/diagnostics"
@@ -45,16 +46,26 @@ func ContainsOpcode(a any, e any) error {
 // EqualRegisters asserts that the maximum register index used by the
 // program bytecode is == expected.
 func EqualRegisters(a any, e any) error {
-	expectedMax, ok := toInt(e)
-	if !ok {
-		return fmt.Errorf("expected max registers must be an integer type, got %T", e)
+	// Keep the expected width when checking a 64-bit FQL index on a 32-bit host.
+	switch n := e.(type) {
+	case runtime.Int:
+		e = int64(n)
+	case int, int32, int64, uint, uint32, uint64:
+	default:
+		return fmt.Errorf("expected a max register index, got %T", e)
 	}
 
-	actual := inspect.CastToProgram(a)
-	maxReg := maxRegisterIndex(actual.Bytecode)
-
-	if maxReg != expectedMax {
-		return fmt.Errorf("expected max register == %d, got %d", expectedMax, maxReg)
+	program := inspect.CastToProgram(a)
+	highest := 0
+	for pc, inst := range program.Bytecode {
+		index, err := maxInstructionRegister(inst)
+		if err != nil {
+			return fmt.Errorf("instruction %d: %w", pc, err)
+		}
+		highest = max(highest, index)
+	}
+	if assert.Equal(highest, e) != nil {
+		return fmt.Errorf("expected max register == %v, got %d", e, highest)
 	}
 
 	return nil
@@ -171,216 +182,59 @@ func checkOpcodeExistence(actual *bytecode.Program, expected OpcodeExistence) er
 	return nil
 }
 
-func maxRegisterIndex(bytecode []bytecode.Instruction) int {
-	maxReg := 0
-	for _, inst := range bytecode {
-		uses, defs := instructionUseDef(inst)
-		for _, reg := range uses {
-			if reg > maxReg {
-				maxReg = reg
-			}
+// maxInstructionRegister considers only the register-bearing operand positions.
+// Constants have negative encodings. Branch targets, counts and flags can have
+// the same encoding as a register and must be excluded by opcode.
+func maxInstructionRegister(inst bytecode.Instruction) (int, error) {
+	dst, first, second := int(inst.Operands[0]), int(inst.Operands[1]), int(inst.Operands[2])
+	switch inst.Opcode {
+	case bytecode.OpJump, bytecode.OpSourcePoint, bytecode.OpFail, bytecode.OpFailTimeout, bytecode.OpRethrow:
+		return 0, nil
+	case bytecode.OpReturn, bytecode.OpLoadNone, bytecode.OpLoadZero, bytecode.OpLoadConst,
+		bytecode.OpLoadBool, bytecode.OpLoadParam, bytecode.OpLoadArray, bytecode.OpLoadObject,
+		bytecode.OpIncr, bytecode.OpDecr, bytecode.OpClose, bytecode.OpSleep, bytecode.OpRand, bytecode.OpElapsed,
+		bytecode.OpDataSet, bytecode.OpDataSetCollector, bytecode.OpDataSetSorter, bytecode.OpDataSetMultiSorter,
+		bytecode.OpDeleteKeyConst, bytecode.OpDeletePropertyConst, bytecode.OpAssertDestructure, bytecode.OpCounterInc:
+		return dst, nil
+	case bytecode.OpJumpIfFalse, bytecode.OpJumpIfTrue, bytecode.OpJumpIfNone, bytecode.OpIterNext,
+		bytecode.OpJumpIfNeConst, bytecode.OpJumpIfEqConst, bytecode.OpJumpIfMissingPropertyConst:
+		return first, nil
+	case bytecode.OpJumpIfNe, bytecode.OpJumpIfEq, bytecode.OpJumpIfMissingProperty,
+		bytecode.OpIterNextTimeout, bytecode.OpIterSkip, bytecode.OpIterLimit:
+		return max(first, second), nil
+	case bytecode.OpObjectSetConst, bytecode.OpSetIndexConst, bytecode.OpSetKeyConst, bytecode.OpSetPropertyConst:
+		return max(dst, second), nil
+	case bytecode.OpMove, bytecode.OpMoveTracked, bytecode.OpDistinct, bytecode.OpLength, bytecode.OpType,
+		bytecode.OpNegate, bytecode.OpFlipPositive, bytecode.OpFlipNegative, bytecode.OpCastBool, bytecode.OpNot,
+		bytecode.OpMakeCell, bytecode.OpStoreCell, bytecode.OpLoadCell, bytecode.OpExists, bytecode.OpFlatten,
+		bytecode.OpPush, bytecode.OpArrayPush, bytecode.OpArraySpread, bytecode.OpObjectSpread,
+		bytecode.OpIter, bytecode.OpIterValue, bytecode.OpIterKey, bytecode.OpStreamGroupArmDone,
+		bytecode.OpDeleteKey, bytecode.OpDeleteProperty, bytecode.OpLoadAggregateKey, bytecode.OpAggregateUpdate,
+		bytecode.OpAggregateReduce, bytecode.OpAddConst, bytecode.OpLoadIndexConst, bytecode.OpLoadIndexOptionalConst,
+		bytecode.OpLoadKeyConst, bytecode.OpLoadKeyOptionalConst, bytecode.OpLoadPropertyConst,
+		bytecode.OpLoadPropertyOptionalConst, bytecode.OpMatchLoadPropertyConst:
+		return max(dst, first), nil
+	case bytecode.OpConcat:
+		if first < 0 || second < 0 || (second > 0 && first > math.MaxInt-(second-1)) {
+			return 0, fmt.Errorf("invalid CONCAT register range starting at %d with count %d", first, second)
 		}
-		for _, reg := range defs {
-			if reg > maxReg {
-				maxReg = reg
-			}
-		}
-	}
-	return maxReg
-}
-
-func instructionUseDef(inst bytecode.Instruction) (uses []int, defs []int) {
-	addUse := func(op bytecode.Operand) {
-		if op != bytecode.NoopOperand && op.IsRegister() {
-			uses = append(uses, op.Register())
-		}
-	}
-	addDef := func(op bytecode.Operand) {
-		if op != bytecode.NoopOperand && op.IsRegister() {
-			defs = append(defs, op.Register())
-		}
-	}
-	op := inst.Opcode
-	dst, src1, src2 := inst.Operands[0], inst.Operands[1], inst.Operands[2]
-
-	switch op {
-	// No-operand terminator.
-	case bytecode.OpReturn:
-		addUse(dst)
-		return
-
-	// Moves / loads.
-	case bytecode.OpMove, bytecode.OpMoveTracked:
-		addUse(src1)
-		addDef(dst)
-		return
-	case bytecode.OpLoadConst, bytecode.OpLoadParam, bytecode.OpLoadNone, bytecode.OpLoadBool, bytecode.OpLoadZero:
-		addDef(dst)
-		return
-	case bytecode.OpLoadArray, bytecode.OpLoadObject:
-		addDef(dst)
-		return
-	case bytecode.OpLoadRange:
-		addUse(src1)
-		addUse(src2)
-		addDef(dst)
-		return
-	case bytecode.OpLoadAggregateKey:
-		addUse(src1)
-		addUse(src2)
-		addDef(dst)
-		return
-	case bytecode.OpAggregateUpdate:
-		addUse(dst)
-		addUse(src1)
-		return
-	case bytecode.OpAggregateGroupUpdate:
-		addUse(dst)
-		addUse(src1)
-		addUse(src2)
-		return
-
-	// Simple arithmetic, comparisons, access.
-	case bytecode.OpAdd, bytecode.OpSub, bytecode.OpMul, bytecode.OpDiv, bytecode.OpMod,
-		bytecode.OpCmp,
-		bytecode.OpEq, bytecode.OpNe, bytecode.OpGt, bytecode.OpLt, bytecode.OpGte, bytecode.OpLte,
-		bytecode.OpAnyEq, bytecode.OpAnyNe, bytecode.OpAnyGt, bytecode.OpAnyGte, bytecode.OpAnyLt, bytecode.OpAnyLte,
-		bytecode.OpAnyIn,
-		bytecode.OpNoneEq, bytecode.OpNoneNe, bytecode.OpNoneGt, bytecode.OpNoneGte, bytecode.OpNoneLt, bytecode.OpNoneLte,
-		bytecode.OpNoneIn,
-		bytecode.OpAllEq, bytecode.OpAllNe, bytecode.OpAllGt, bytecode.OpAllGte, bytecode.OpAllLt, bytecode.OpAllLte,
-		bytecode.OpAllIn,
-		bytecode.OpIn, bytecode.OpLike, bytecode.OpRegexp,
-		bytecode.OpLoadIndex, bytecode.OpLoadIndexOptional, bytecode.OpLoadKey, bytecode.OpLoadKeyOptional,
-		bytecode.OpLoadProperty, bytecode.OpLoadPropertyOptional:
-		addUse(src1)
-		addUse(src2)
-		addDef(dst)
-		return
-
-	// unary ops.
-	case bytecode.OpIncr, bytecode.OpDecr:
-		addUse(dst)
-		addDef(dst)
-		return
-	case bytecode.OpCastBool, bytecode.OpNegate, bytecode.OpNot, bytecode.OpFlipPositive, bytecode.OpFlipNegative, bytecode.OpLength, bytecode.OpType:
-		addUse(src1)
-		addDef(dst)
-		return
-
-	// Control flow.
-	case bytecode.OpJumpIfFalse, bytecode.OpJumpIfTrue:
-		addUse(src1)
-		return
-	case bytecode.OpJump:
-		return
-
-	// Dataset operations.
-	case bytecode.OpDataSet, bytecode.OpDataSetCollector, bytecode.OpDataSetSorter, bytecode.OpDataSetMultiSorter:
-		addDef(dst)
-		return
-	case bytecode.OpCounterInc:
-		addUse(dst)
-		return
-	case bytecode.OpPush, bytecode.OpArrayPush:
-		addUse(dst)
-		addUse(src1)
-		return
-	case bytecode.OpPushKV, bytecode.OpObjectSet, bytecode.OpObjectSetConst:
-		addUse(dst)
-		addUse(src1)
-		addUse(src2)
-		return
-
-	// Iterators.
-	case bytecode.OpIter:
-		addUse(src1)
-		addDef(dst)
-		return
-	case bytecode.OpIterValue, bytecode.OpIterKey:
-		addUse(src1)
-		addDef(dst)
-		return
-	case bytecode.OpIterLimit, bytecode.OpIterSkip:
-		addUse(src1)
-		addUse(src2)
-		addDef(src1)
-		return
-	case bytecode.OpIterNext:
-		addUse(src1)
-		return
-
-	// Calls.
-	case bytecode.OpHCall, bytecode.OpProtectedHCall, bytecode.OpCall, bytecode.OpProtectedCall, bytecode.OpTailCall:
-		addUse(dst)
-		bytecode.VisitCallArgumentRegisters(op, src1, src2, func(reg int) {
-			uses = append(uses, reg)
-		})
-		if op != bytecode.OpTailCall {
-			addDef(dst)
-		}
-		return
-
-	// Stream.
-	case bytecode.OpStream, bytecode.OpStreamGroup:
-		addUse(dst)
-		addUse(src1)
-		addUse(src2)
-		addDef(dst)
-		return
-	case bytecode.OpStreamIter:
-		addUse(src1)
-		addUse(src2)
-		addDef(dst)
-		return
-	case bytecode.OpStreamGroupArmDone:
-		addUse(dst)
-		addUse(src1)
-		return
-	case bytecode.OpArraySpread, bytecode.OpObjectSpread:
-		addUse(dst)
-		addUse(src1)
-		return
-	case bytecode.OpDispatch:
-		addUse(dst)
-		addUse(src1)
-		addUse(src2)
-		addDef(dst)
-		return
-
-	// Utility.
-	case bytecode.OpClose:
-		addUse(dst)
-		addDef(dst)
-		return
-	case bytecode.OpSleep:
-		addUse(dst)
-		return
-	case bytecode.OpAssertDestructure:
-		addUse(dst)
-		return
-	}
-
-	return
-}
-
-func toInt(v any) (int, bool) {
-	switch n := v.(type) {
-	case int:
-		return n, true
-	case int64:
-		return int(n), true
-	case int32:
-		return int(n), true
-	case uint:
-		return int(n), true
-	case uint64:
-		return int(n), true
-	case uint32:
-		return int(n), true
-	case runtime.Int:
-		return int(n), true
+		return max(dst, first+max(0, second-1)), nil
+	case bytecode.OpLoadRange, bytecode.OpLoadIndex, bytecode.OpLoadIndexOptional, bytecode.OpLoadKey,
+		bytecode.OpLoadKeyOptional, bytecode.OpLoadProperty, bytecode.OpLoadPropertyOptional,
+		bytecode.OpPushKV, bytecode.OpObjectSet, bytecode.OpDispatch, bytecode.OpStream, bytecode.OpStreamIter,
+		bytecode.OpStreamGroup, bytecode.OpAdd, bytecode.OpSub, bytecode.OpMul, bytecode.OpDiv, bytecode.OpMod,
+		bytecode.OpCmp, bytecode.OpEq, bytecode.OpNe, bytecode.OpGt, bytecode.OpLt, bytecode.OpGte, bytecode.OpLte,
+		bytecode.OpIn, bytecode.OpLike, bytecode.OpRegexp, bytecode.OpAllEq, bytecode.OpAllNe, bytecode.OpAllGt,
+		bytecode.OpAllGte, bytecode.OpAllLt, bytecode.OpAllLte, bytecode.OpAllIn, bytecode.OpAnyEq,
+		bytecode.OpAnyNe, bytecode.OpAnyGt, bytecode.OpAnyGte, bytecode.OpAnyLt, bytecode.OpAnyLte,
+		bytecode.OpAnyIn, bytecode.OpNoneEq, bytecode.OpNoneNe, bytecode.OpNoneGt, bytecode.OpNoneGte,
+		bytecode.OpNoneLt, bytecode.OpNoneLte, bytecode.OpNoneIn, bytecode.OpAggregateGroupUpdate,
+		bytecode.OpSetIndex, bytecode.OpSetKey, bytecode.OpSetProperty, bytecode.OpQuery,
+		bytecode.OpQueryExists, bytecode.OpQueryCount, bytecode.OpQueryOne,
+		bytecode.OpHCall, bytecode.OpProtectedHCall, bytecode.OpCall, bytecode.OpProtectedCall, bytecode.OpTailCall:
+		// Call operands bound an inclusive register range.
+		return max(dst, first, second), nil
 	default:
-		return 0, false
+		return 0, fmt.Errorf("unsupported opcode %d in register expectation", inst.Opcode)
 	}
 }

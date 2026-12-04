@@ -471,3 +471,30 @@ func runSequenceFixtureControl(t *testing.T, name string) {
 	}
 	RunSequencesLevels(t, []spec.Sequence{sequence}, levels...)
 }
+
+func TestSiblingSpecOptions(t *testing.T) {
+	for _, method := range []string{"builder", "compose"} {
+		t.Run(method, func(t *testing.T) {
+			base := Native("RETURN @value", int64(1), "first sibling")
+			// Spare capacity exposes an append that overwrites a sibling's options.
+			base.Exec.Env = make([]vm.EnvironmentOption, 0, 1)
+			base.Exec.VM = make([]vm.Option, 0, 1)
+			extend := func(value runtime.Int, limit int) spec.Spec {
+				param, cache := vm.WithParam("value", value), vm.WithShapeCacheLimit(limit)
+				if method == "compose" {
+					return spec.Compose(base, spec.NewSpec("").Env(param).VM(cache))
+				}
+				return base.Env(param).VM(cache)
+			}
+			first := extend(1, 1)
+			t.Run("environment", func(t *testing.T) {
+				_ = extend(2, 1)
+				RunSpecsLevels(t, []spec.Spec{first}, compiler.Basic)
+			})
+			t.Run("vm", func(t *testing.T) {
+				_ = extend(1, 0)
+				RunSpecsLevels(t, []spec.Spec{first}, compiler.Basic)
+			})
+		})
+	}
+}

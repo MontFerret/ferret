@@ -57,6 +57,8 @@ against another capture.
 
 When composing specs, an expectation-only extender inherits the input. An
 extender with a source expression or a program builder replaces the input.
+Sibling specs keep independent option lists when extended with `Env`, `VM`
+or `Compose`. A factory owns mutable values captured by those options.
 A value-only override inherits the existing assertion.
 Set the extending spec's `Exec.Result` to `spec.NewExpectation(nil, nil)` to
 expect None with a native assertion. `spec.NewExpectation(nil)` preserves the

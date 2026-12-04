@@ -1,6 +1,10 @@
 package spec
 
-import "github.com/MontFerret/ferret/v2/pkg/vm"
+import (
+	"slices"
+
+	"github.com/MontFerret/ferret/v2/pkg/vm"
+)
 
 type ExecInfo struct {
 	Outcomes
@@ -22,11 +26,11 @@ func (e ExecInfo) Merge(other ExecInfo) ExecInfo {
 	}
 
 	if len(other.Env) > 0 {
-		out.Env = append(out.Env, other.Env...)
+		out.Env = slices.Concat(out.Env, other.Env)
 	}
 
 	if len(other.VM) > 0 {
-		out.VM = append(out.VM, other.VM...)
+		out.VM = slices.Concat(out.VM, other.VM)
 	}
 
 	out.Outcomes = out.Outcomes.Merge(other.Outcomes)

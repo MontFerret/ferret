@@ -1,6 +1,8 @@
 package spec
 
 import (
+	"slices"
+
 	"github.com/MontFerret/ferret/v2/pkg/bytecode"
 	"github.com/MontFerret/ferret/v2/pkg/vm"
 )
@@ -60,13 +62,13 @@ func (s Spec) Raw() Spec {
 }
 
 func (s Spec) Env(o ...vm.EnvironmentOption) Spec {
-	s.Exec.Env = append(s.Exec.Env, o...)
+	s.Exec.Env = slices.Concat(s.Exec.Env, o)
 
 	return s
 }
 
 func (s Spec) VM(o ...vm.Option) Spec {
-	s.Exec.VM = append(s.Exec.VM, o...)
+	s.Exec.VM = slices.Concat(s.Exec.VM, o)
 
 	return s
 }
