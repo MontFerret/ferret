@@ -3,6 +3,7 @@ package invocation_test
 import (
 	"context"
 	"errors"
+	goruntime "runtime"
 	"testing"
 
 	"github.com/MontFerret/ferret/v2/pkg/internal/invocation"
@@ -15,7 +16,8 @@ func BenchmarkCallContext(b *testing.B) {
 	parent, cancel := context.WithCancel(context.WithValue(context.Background(), key{}, 42))
 	defer cancel()
 
-	owner, err := ownership.NewExecution(64)
+	// Each parallel worker can hold a reservation and an independent handle.
+	owner, err := ownership.NewExecution(max(64, 2*goruntime.GOMAXPROCS(0)))
 	if err != nil {
 		b.Fatal(err)
 	}

@@ -85,9 +85,10 @@ func identity(_ runtime.CallContext, value runtime.Value) (runtime.Value, error)
 	return value, nil
 }
 
-// Inside a Go caller with a non-nil parent context:
-ctx := runtime.NewDirectCallContext(parent)
-value, err := identity(ctx, runtime.Int(42))
+func callIdentity(parent context.Context) (runtime.Value, error) {
+	ctx := runtime.NewDirectCallContext(parent)
+	return identity(ctx, runtime.Int(42))
+}
 ```
 
 Pass the callback context directly to Go I/O libraries. Deadlines, cancellation
