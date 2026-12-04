@@ -2,6 +2,7 @@ package compiler_test
 
 import (
 	"fmt"
+	"slices"
 	"testing"
 
 	"github.com/MontFerret/ferret/v2/pkg/bytecode"
@@ -10,109 +11,68 @@ import (
 	"github.com/MontFerret/ferret/v2/test/spec/compile/inspect"
 )
 
-func collectProjectionValueDefOpcode(prog *bytecode.Program) (bytecode.Opcode, error) {
-	pushKVIndex, ok := inspect.FindFirstOpcodeIndex(prog.Bytecode, bytecode.OpPushKV)
-	if !ok {
-		return 0, fmt.Errorf("expected OpPushKV in bytecode")
+func TestCollectProjectionCollectorOperands(t *testing.T) {
+	cases := []struct {
+		name         string
+		query        string
+		valueOpcodes []bytecode.Opcode
+	}{
+		{
+			name:         "default",
+			query:        "RETURN FOR i IN [1,2] { COLLECT g = i INTO groups RETURN [g, groups] }",
+			valueOpcodes: []bytecode.Opcode{bytecode.OpObjectSetConst},
+		},
+		{
+			name:         "keep",
+			query:        "RETURN FOR i IN [1,2] { COLLECT g = i INTO groups KEEP i RETURN [g, groups] }",
+			valueOpcodes: []bytecode.Opcode{bytecode.OpObjectSetConst},
+		},
+		{
+			name:         "scalar",
+			query:        "RETURN FOR i IN [1,2] { COLLECT g = i INTO groups = i + 100 RETURN [g, groups] }",
+			valueOpcodes: []bytecode.Opcode{bytecode.OpAdd, bytecode.OpAddConst},
+		},
+		{
+			name: "dynamic",
+			query: `FUNC project(v) => v
+RETURN FOR i IN [1,2] { COLLECT g = i INTO groups = project(i) RETURN [g, groups] }`,
+			valueOpcodes: []bytecode.Opcode{bytecode.OpCall},
+		},
 	}
 
-	valueReg := prog.Bytecode[pushKVIndex].Operands[2].Register()
-	valueDef, ok := inspect.LastRegisterDefOpcodeBefore(prog.Bytecode, pushKVIndex, valueReg)
+	specs := make([]spec.Spec, 0, len(cases))
+	for _, tc := range cases {
+		specs = append(specs, ProgramCheck(tc.query, func(prog *bytecode.Program) error {
+			return checkCollectProjectionOperands(prog, tc.valueOpcodes)
+		}, tc.name))
+	}
+	RunSpecsLevels(t, specs, spec.AllOptimizationLevels()...)
+}
+
+func checkCollectProjectionOperands(prog *bytecode.Program, valueOpcodes []bytecode.Opcode) error {
+	push, ok := inspect.FindFirstOpcodeIndex(prog.Bytecode, bytecode.OpPushKV)
 	if !ok {
-		return 0, fmt.Errorf("expected defining opcode for collect projection register R%d", valueReg)
+		return fmt.Errorf("expected OpPushKV in bytecode")
 	}
 
-	return valueDef, nil
-}
+	key, value := prog.Bytecode[push].Operands[1], prog.Bytecode[push].Operands[2]
+	if !key.IsRegister() || !value.IsRegister() || key == value {
+		return fmt.Errorf("expected separate key and projection registers, got %v and %v", key, value)
+	}
 
-func TestCollectProjectionNoneUsesPlainMoveForAllVarsScopePacking(t *testing.T) {
-	RunSpecs(t, []spec.Spec{
-		ProgramCheck(`
-LET users = [{ age: 1 }]
+	keyOp, ok := inspect.LastRegisterDefOpcodeBefore(prog.Bytecode, push, key.Register())
+	if !ok || keyOp != bytecode.OpIterValue {
+		return fmt.Errorf("expected iterator value to reach the collector key, got %s (found: %t)", keyOp, ok)
+	}
 
-FOR i IN users
-	COLLECT g = i.age INTO groups
-	RETURN groups
-`, func(prog *bytecode.Program) error {
-			got, err := collectProjectionValueDefOpcode(prog)
-			if err != nil {
-				return err
-			}
-			if got != bytecode.OpMove {
-				return fmt.Errorf("expected all-vars collect projection handoff to use MOVE, got %s", got.String())
-			}
+	// Object writes update the projection in place. The collector can consume
+	// that object or an expression result directly.
+	valueOp, ok := inspect.LastRegisterDefOpcodeBefore(prog.Bytecode, push, value.Register())
+	if !ok || !slices.Contains(valueOpcodes, valueOp) {
+		return fmt.Errorf("expected projection from %v, got %s (found: %t)", valueOpcodes, valueOp, ok)
+	}
 
-			return nil
-		}, "all-vars scope packing uses move"),
-	})
-}
-
-func TestCollectProjectionNoneUsesPlainMoveForKeepProjectionObject(t *testing.T) {
-	RunSpecs(t, []spec.Spec{
-		ProgramCheck(`
-LET users = [{ age: 1 }]
-
-FOR i IN users
-	COLLECT g = i.age INTO groups KEEP i
-	RETURN groups
-`, func(prog *bytecode.Program) error {
-			got, err := collectProjectionValueDefOpcode(prog)
-			if err != nil {
-				return err
-			}
-			if got != bytecode.OpMove {
-				return fmt.Errorf("expected KEEP collect projection handoff to use MOVE, got %s", got.String())
-			}
-
-			return nil
-		}, "keep projection uses move"),
-	})
-}
-
-func TestCollectProjectionNoneUsesPlainMoveForTypedCustomProjection(t *testing.T) {
-	RunSpecs(t, []spec.Spec{
-		ProgramCheck(`
-LET users = ["alice"]
-
-FOR i IN users
-	COLLECT g = i INTO groups = i + "1"
-	RETURN groups
-`, func(prog *bytecode.Program) error {
-			got, err := collectProjectionValueDefOpcode(prog)
-			if err != nil {
-				return err
-			}
-			if got != bytecode.OpMove {
-				return fmt.Errorf("expected typed custom collect projection handoff to use MOVE, got %s", got.String())
-			}
-
-			return nil
-		}, "typed custom projection uses move"),
-	})
-}
-
-func TestCollectProjectionNoneKeepsTrackedMoveForUnknownCustomProjection(t *testing.T) {
-	RunSpecs(t, []spec.Spec{
-		ProgramCheck(`
-FUNC project(v) => v
-
-LET users = [1]
-
-FOR i IN users
-	COLLECT g = i INTO groups = project(i)
-	RETURN groups
-`, func(prog *bytecode.Program) error {
-			got, err := collectProjectionValueDefOpcode(prog)
-			if err != nil {
-				return err
-			}
-			if got != bytecode.OpMoveTracked {
-				return fmt.Errorf("expected unknown custom collect projection handoff to use MOVET, got %s", got.String())
-			}
-
-			return nil
-		}, "unknown custom projection keeps movet"),
-	})
+	return nil
 }
 
 func TestCollectAggregateGlobalPlanUsesAggregateUpdateOpcode(t *testing.T) {

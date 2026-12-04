@@ -10,7 +10,7 @@ import (
 // initializeGrouping creates the KeyValue pair for collection, handling both grouping and value setup.
 // It processes the grouping context to extract group keys and sets up the value register based on the loop type.
 // Returns a KV struct containing key and value registers, and a slice of CollectSelectors for grouping.
-func (c *CollectCompiler) initializeGrouping(grouping fql.ICollectGroupingContext) (*core.KV, []*core.CollectSelector) {
+func (c *CollectCompiler) initializeGrouping(grouping fql.ICollectGroupingContext, hasProjection bool) (*core.KV, []*core.CollectSelector) {
 	var groupSelectors []*core.CollectSelector
 
 	// Initialize key-value pair with no-op operands
@@ -20,6 +20,12 @@ func (c *CollectCompiler) initializeGrouping(grouping fql.ICollectGroupingContex
 	// Handle grouping key if present
 	if grouping != nil {
 		kv.Key, groupSelectors = c.compileGroupKeys(grouping)
+	}
+
+	// An INTO projection supplies its own value operand. The grouping key may
+	// refer to an input-row register that must stay live through insertion.
+	if hasProjection {
+		return kv, groupSelectors
 	}
 
 	// Setup value register and emit value from current loop

@@ -460,6 +460,14 @@ boundary applies to capture discovery, forward diagnostics, name collisions,
 source visibility, and debugger stops. The grouped iterator preserves the
 input iterable's register for any enclosing binding.
 
+An evaluated grouping key stays live until the last collector operation that
+consumes it. A custom `INTO` supplies its expression operand directly. Default
+and `KEEP` projections build an object in a separate register so construction
+preserves both the key and the input-row bindings. The collector write reads
+both operands, so optimizer liveness keeps distinct values in separate
+registers through insertion. Key and projection can still refer to the same
+runtime value.
+
 `SORT` restores enclosing mutable bindings from each sorted row. A nearer
 declaration can shadow a snapshot by name while function calls still resolve
 it by declaration ID. The sorter stores hidden mutable values in private cells

@@ -2,7 +2,6 @@ package internal
 
 import (
 	"github.com/MontFerret/ferret/v2/pkg/bytecode"
-
 	"github.com/MontFerret/ferret/v2/pkg/compiler/internal/core"
 	parser "github.com/MontFerret/ferret/v2/pkg/parser/diagnostics"
 	"github.com/MontFerret/ferret/v2/pkg/parser/fql"
@@ -16,10 +15,9 @@ import (
 func (c *CollectCompiler) initializeProjection(kv *core.KV, projection fql.ICollectGroupProjectionContext, counter fql.ICollectCounterContext) *core.CollectorProjection {
 	// Handle group variable projection
 	if projection != nil {
-		// Compile the group variable projection and get the variable name
-		varName := c.compileGroupVariableProjection(kv, projection)
+		varName, value := c.compileGroupVariableProjection(projection)
+		kv.Value = value
 
-		// Create a group projection with the variable name
 		return core.NewCollectorGroupProjection(varName, projection)
 	}
 
@@ -78,107 +76,64 @@ func (c *CollectCompiler) finalizeProjection(spec *core.Collector, aggregator by
 	return val
 }
 
-// compileGroupVariableProjection processes group variable projections (both default and custom).
-// It determines the type of projection (default with identifier or custom with selector)
-// and delegates to the appropriate compilation method.
-// Returns the variable name for the projection.
-func (c *CollectCompiler) compileGroupVariableProjection(kv *core.KV, groupVar fql.ICollectGroupProjectionContext) string {
-	// Handle default projection (identifier)
+// compileGroupVariableProjection returns the projection binding and its input to the collector.
+func (c *CollectCompiler) compileGroupVariableProjection(groupVar fql.ICollectGroupProjectionContext) (string, bytecode.Operand) {
 	if identifier := groupVar.BindingIdentifier(); identifier != nil {
-		// Default projection uses an identifier and optional filter
-		return c.compileDefaultGroupProjection(kv, identifier, groupVar.CollectGroupProjectionFilter())
+		return identifier.GetText(), c.compileDefaultGroupProjection(groupVar.CollectGroupProjectionFilter())
 	}
 
-	// Handle custom projection (selector expression)
 	if selector := groupVar.CollectSelector(); selector != nil {
-		// Custom projection uses a selector expression
-		return c.compileCustomGroupProjection(kv, selector)
+		value := c.exprs.Compile(selector.Expression())
+
+		return textOfBindingIdentifier(selector.BindingIdentifier()), ensureOperandRegister(c.ctx, c.facts, value)
 	}
 
-	// Return empty string if neither type of projection is present
-	return ""
+	return "", bytecode.NoopOperand
 }
 
-// compileDefaultGroupProjection handles the default group projection with an identifier.
-// It can either project all local variables (when keeper is nil) or only specific variables (when keeper is provided).
-// Returns the identifier text as the variable name for the projection.
-func (c *CollectCompiler) compileDefaultGroupProjection(kv *core.KV, identifier fql.IBindingIdentifierContext, keeper fql.ICollectGroupProjectionFilterContext) string {
+// compileDefaultGroupProjection builds an object from all row bindings or an explicit KEEP list.
+func (c *CollectCompiler) compileDefaultGroupProjection(keeper fql.ICollectGroupProjectionFilterContext) bytecode.Operand {
+	dst := c.ctx.Function.Registers.Allocate()
+
 	if keeper == nil {
-		// If no filter is provided, project all local variables
 		variables := c.ctx.Function.Symbols.LocalVariables()
-		// Create a scope projection with all local variables
 		scope := core.NewScopeProjection(c.ctx.Function.Registers, c.ctx.Program.Emitter, c.ctx.Function.Symbols, c.ctx.Function.Types, variables)
-		// Emit the scope as an object to the value register
-		scope.EmitAsObject(kv.Value)
-	} else {
-		// If a filter is provided, project only the specified variables
-		variables := keeper.AllIdentifier()
-		resolved := make([]bytecode.Operand, len(variables))
-		useTemp := false
+		scope.EmitAsObject(dst)
 
-		for i, variable := range variables {
-			varName := variable.GetText()
-			// Resolve the variable from the symbol table
-			binding, found := c.ctx.Function.Symbols.ResolveBinding(varName)
-
-			if !found {
-				reportVariableNotFound(c.ctx, variable.GetSymbol(), varName)
-				noneReg := c.ctx.Function.Registers.Allocate()
-				c.ctx.Program.Emitter.EmitA(bytecode.OpLoadNone, noneReg)
-				c.ctx.Function.Types.Set(noneReg, core.TypeNone)
-				resolved[i] = noneReg
-
-				continue
-			}
-
-			if c.ctx.Program.Semantics != nil {
-				c.ctx.Program.Semantics.RecordBindingReference(binding.ID, parser.SpanFromToken(variable.GetSymbol()))
-			}
-
-			resolved[i] = c.bindings.LoadBindingValue(binding)
-
-			if binding.Register == kv.Value || resolved[i] == kv.Value {
-				useTemp = true
-			}
-		}
-
-		buildDst := kv.Value
-
-		if useTemp {
-			buildDst = c.ctx.Function.Registers.Allocate()
-		}
-
-		c.ctx.Program.Emitter.EmitObject(buildDst, len(variables))
-		c.ctx.Function.Types.Set(buildDst, core.TypeObject)
-
-		// Process each variable in the filter
-		for i, variable := range variables {
-			varName := variable.GetText()
-			// Store the variable name as a string constant
-			keyConst := c.ctx.Function.Symbols.AddConstant(runtime.String(varName))
-			// Set the key-value pair in the object directly.
-			// If kv.Value is referenced in the projection, buildDst is switched to a temp register.
-			c.ctx.Program.Emitter.EmitObjectSetConst(buildDst, keyConst, resolved[i])
-		}
-
-		if buildDst != kv.Value {
-			c.facts.EmitMoveAuto(kv.Value, buildDst)
-		}
+		return dst
 	}
 
-	// Return the identifier text as the variable name
-	return identifier.GetText()
-}
+	variables := keeper.AllIdentifier()
+	resolved := make([]bytecode.Operand, len(variables))
 
-// compileCustomGroupProjection handles custom group projection with a selector expression.
-// It compiles the selector expression and moves its result to the value register.
-// Returns the selector identifier text as the variable name for the projection.
-func (c *CollectCompiler) compileCustomGroupProjection(kv *core.KV, selector fql.ICollectSelectorContext) string {
-	// Compile the selector expression
-	selectorReg := c.exprs.Compile(selector.Expression())
-	// Move the result to the value register
-	c.facts.EmitMoveAuto(kv.Value, selectorReg)
+	for i, variable := range variables {
+		varName := variable.GetText()
+		binding, found := c.ctx.Function.Symbols.ResolveBinding(varName)
 
-	// Return the selector identifier as the variable name
-	return textOfBindingIdentifier(selector.BindingIdentifier())
+		if !found {
+			reportVariableNotFound(c.ctx, variable.GetSymbol(), varName)
+			noneReg := c.ctx.Function.Registers.Allocate()
+			c.ctx.Program.Emitter.EmitA(bytecode.OpLoadNone, noneReg)
+			c.ctx.Function.Types.Set(noneReg, core.TypeNone)
+			resolved[i] = noneReg
+
+			continue
+		}
+
+		if c.ctx.Program.Semantics != nil {
+			c.ctx.Program.Semantics.RecordBindingReference(binding.ID, parser.SpanFromToken(variable.GetSymbol()))
+		}
+
+		resolved[i] = c.bindings.LoadBindingValue(binding)
+	}
+
+	c.ctx.Program.Emitter.EmitObject(dst, len(variables))
+	c.ctx.Function.Types.Set(dst, core.TypeObject)
+
+	for i, variable := range variables {
+		keyConst := c.ctx.Function.Symbols.AddConstant(runtime.String(variable.GetText()))
+		c.ctx.Program.Emitter.EmitObjectSetConst(dst, keyConst, resolved[i])
+	}
+
+	return dst
 }
