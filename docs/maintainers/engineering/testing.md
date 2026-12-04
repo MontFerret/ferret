@@ -34,6 +34,11 @@ Choose the observation that the case promises.
 | Execution error | `exec.Error` checks presence. `ErrorAs(query, target)` and optimizer `OpcodeErr` use `errors.Is` for identity or a sentinel category, including wrapped causes. `ErrorStr` compares the entire `err.Error()` string. Use `ShouldBeRuntimeError` for a typed VM diagnostic and its exact message, note or rendering. Use its explicit `Contains` fields for promised fragments of formatted output. |
 | Failure phase | Only `VM.Run` supplies execution faults, including its binding and warmup diagnostics. Check invalid environments and rejected bytecode at their constructors. Program-builder errors are fixture failures. Observation and result/VM close errors independently fail the test. Sequence panic expectations cover the call to `VM.Run`. |
 
+Use `ExpectedRuntimeError.Kind` for the structured VM category and
+`ExpectedError.PrimarySpan` for the exact primary byte range. For an exact
+ordered diagnostic collection, set `ExpectedMultiError.Number` and provide
+one expected entry per position.
+
 Encoded assertions run after encoding and result closure. Native assertions run
 before result closure. Both runners close results on success, failure and panic
 and report close errors independently. A sequence closes each result before
