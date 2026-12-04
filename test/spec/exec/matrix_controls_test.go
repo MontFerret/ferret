@@ -45,6 +45,7 @@ func TestOptimizationMatrixControls(t *testing.T) {
 		{name: "duplicate", failure: "duplicate optimization level none"},
 		{name: "unsupported", failure: "unsupported optimization level 99"},
 		{name: "empty", failure: "select at least one optimization level"},
+		{name: "empty_compile_cases", failure: "compile-only matrix requires at least one case"},
 		{name: "debug", leaves: []string{"VM/Debug/matrix", "VM/Debug/implicit_return"}},
 		{name: "prebuilt", leaves: []string{"VM/Program/fixed_program"}},
 		{name: "late_program_factory", leaves: []string{"VM/Program/fixed_program"}},
@@ -234,6 +235,8 @@ func runMatrixControl(t *testing.T, name string) {
 		RunSpecsLevels(t, cases, compiler.None, compiler.OptimizationLevel(99))
 	case "empty":
 		RunSpecsLevels(t, cases)
+	case "empty_compile_cases":
+		compile.RunSpecsLevels(t, nil, compiler.Basic)
 	case "debug":
 		RunDebugSpecs(t, append(cases, Native("// comment only", nil, "implicit return")))
 	case "prebuilt", "prebuilt_in_matrix", "late_program_factory", "late_sequence_factory":

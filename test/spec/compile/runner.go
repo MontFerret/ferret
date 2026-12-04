@@ -22,6 +22,10 @@ func RunSpecs(t *testing.T, useCases []spec.Spec) {
 func RunSpecsLevels(t *testing.T, specs []spec.Spec, levels ...compiler.OptimizationLevel) {
 	t.Helper()
 
+	if len(specs) == 0 {
+		t.Fatal("compile-only matrix requires at least one case")
+	}
+
 	if len(levels) == 0 {
 		levels = []compiler.OptimizationLevel{compiler.None}
 	}

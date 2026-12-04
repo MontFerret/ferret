@@ -3,6 +3,7 @@ package vm_test
 import (
 	"testing"
 
+	"github.com/MontFerret/ferret/v2/pkg/compiler"
 	"github.com/MontFerret/ferret/v2/pkg/vm"
 	spec "github.com/MontFerret/ferret/v2/test/spec"
 	. "github.com/MontFerret/ferret/v2/test/spec/exec"
@@ -23,4 +24,10 @@ func TestForWhile(t *testing.T) {
 		cases[i] = cases[i].Env(vm.WithFunctionsRegistrar(spec.RegisterForWhileHelpers))
 	}
 	RunSpecsLevels(t, cases, spec.AllOptimizationLevels()...)
+}
+
+func TestForWhileUntilAccepts64BitLimit(t *testing.T) {
+	probe := Native("RETURN UNTIL(2147483648)", true).
+		Env(vm.WithFunctionsRegistrar(spec.RegisterForWhileHelpers))
+	RunSpecsLevels(t, []spec.Spec{probe}, compiler.Basic)
 }

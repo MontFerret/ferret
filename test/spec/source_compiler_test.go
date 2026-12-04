@@ -2,8 +2,10 @@ package spec
 
 import (
 	"errors"
+	"fmt"
 	"os"
 	"os/exec"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -13,6 +15,7 @@ import (
 func TestMislabeledCompilerControls(t *testing.T) {
 	const selector = "FERRET_TEST_MISLABELED_COMPILER"
 	if mode := os.Getenv(selector); mode != "" {
+		fmt.Printf("child GOMAXPROCS=%d\n", runtime.GOMAXPROCS(0))
 		options := []compiler.Option{compiler.WithOptimizationLevel(compiler.Full)}
 		level := compiler.Basic
 		if mode == "debug" {
@@ -38,10 +41,16 @@ func TestMislabeledCompilerControls(t *testing.T) {
 		{"debug", "none", "effective debug configuration: expected ordinary source without debug points"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			cmd := exec.CommandContext(t.Context(), os.Args[0], "-test.run=^TestMislabeledCompilerControls$", "-test.v")
+			cpus := runtime.GOMAXPROCS(0)
+			cmd := exec.CommandContext(t.Context(), os.Args[0], "-test.run=^TestMislabeledCompilerControls$", "-test.v", fmt.Sprintf("-test.cpu=%d", cpus))
 			cmd.Env = append(os.Environ(), selector+"="+tc.name)
 			data, err := cmd.CombinedOutput()
 			log := string(data)
+			cpuReport := fmt.Sprintf("child GOMAXPROCS=%d", cpus)
+			if !strings.Contains(log, "\n"+cpuReport+"\n") {
+				t.Fatalf("missing child report %q\n%s", cpuReport, log)
+			}
+			t.Log(cpuReport)
 			var exit *exec.ExitError
 			if !errors.As(err, &exit) || exit.ExitCode() != 1 {
 				t.Fatalf("child result = %v, want process failure\n%s", err, log)

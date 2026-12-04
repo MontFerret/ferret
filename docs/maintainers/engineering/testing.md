@@ -85,9 +85,10 @@ calls for mode-specific expectations. A named skip with a reason records
 an exclusion and supplies no passing evidence for that level.
 
 The legacy execution, sequence and round-trip helpers default to None and
-Full for source. `compile.RunSpecs` defaults to None, and `compile.RunSpecsLevels`
-accepts an explicit selection. Compile-only cases may require successful
-compilation implicitly or supply program or diagnostic expectations. They
+Full for source. The compile helpers require at least one case.
+`compile.RunSpecs` defaults to None, as does `compile.RunSpecsLevels` when
+levels are omitted. Compile-only cases may require successful compilation
+implicitly or supply program or diagnostic expectations. They
 publish `Compiler/<level>` outcomes. A compile-only case passed to a legacy
 mixed runner is identified by a `CompileOnly/` prefix. Fixed bytecode in a
 static case list uses `VM/Program` once. Legacy per-level case factories can

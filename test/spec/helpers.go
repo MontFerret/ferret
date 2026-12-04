@@ -11,9 +11,9 @@ import (
 
 // RegisterForWhileHelpers registers one environment's FOR WHILE host fixtures.
 func RegisterForWhileHelpers(builder runtime.FunctionDefs) {
-	var counter int
+	var counter runtime.Int
 	initialized := false
-	initialize := func(initial int) {
+	initialize := func(initial runtime.Int) {
 		if !initialized {
 			initialized = true
 			counter = initial
@@ -23,7 +23,7 @@ func RegisterForWhileHelpers(builder runtime.FunctionDefs) {
 	builder.Var().
 		Add("UNTIL", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
 			initialize(0)
-			if counter < int(runtime.ToIntSafe(ctx, args[0])) {
+			if counter < runtime.ToIntSafe(ctx, args[0]) {
 				counter++
 
 				return runtime.True, nil
@@ -56,7 +56,7 @@ func RegisterForWhileHelpers(builder runtime.FunctionDefs) {
 			initialize(-1)
 			counter++
 
-			return runtime.Int(counter), nil
+			return counter, nil
 		})
 }
 
