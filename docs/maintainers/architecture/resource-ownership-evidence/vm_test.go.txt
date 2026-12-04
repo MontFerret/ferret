@@ -85,6 +85,9 @@ func auditVM(t *testing.T, level compiler.OptimizationLevel, query string) *VM {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if effective := compiler.OptimizationLevel(p.Metadata.OptimizationLevel); effective != level {
+		t.Fatalf("compiled optimization level %s, requested %s", effective, level)
+	}
 	return mustNewVM(t, p)
 }
 
@@ -526,5 +529,88 @@ func TestOwnershipAuditVMOverlappingResults(t *testing.T) {
 				t.Logf("shared=%t usable in second result after first closes=%t first closes=%v second closes=%v", share, usable, a.closed, b.closed)
 			})
 		}
+	}
+}
+
+type auditIndexSink struct {
+	auditSink
+	index runtime.Int
+}
+
+func (s *auditIndexSink) SetAt(_ context.Context, index runtime.Int, v runtime.Value) error {
+	s.index, s.stored = index, v
+	s.writes++
+	return nil
+}
+
+func TestOwnershipAuditVMHostContainers(t *testing.T) {
+	for _, level := range []compiler.OptimizationLevel{compiler.None, compiler.Basic, compiler.Full} {
+		for _, shape := range []string{"native-array", "opaque"} {
+			for _, origin := range []string{"fresh", "borrowed"} {
+				t.Run(level.String()+"/"+shape+"/"+origin, func(t *testing.T) {
+					phase := "run"
+					var h *auditHandle
+					if origin == "borrowed" {
+						h = &auditHandle{id: 302, phase: &phase}
+					}
+					calls := 0
+					var box runtime.Value
+					// Only the host knows where the member came from. The FQL and
+					// the return type are identical for both provenance cases.
+					makeBox := func(context.Context, ...runtime.Value) (runtime.Value, error) {
+						calls++
+						if origin == "fresh" {
+							h = &auditHandle{id: 301, phase: &phase, acquisitions: 1}
+						}
+						if shape == "native-array" {
+							box = runtime.NewArrayWith(h)
+						} else {
+							box = &auditSink{stored: h}
+						}
+						return box, nil
+					}
+					vm := auditVM(t, level, "RETURN MAKE_BOX()")
+					r := mustRunResult(t, vm, mustNewEnvironment(t, WithFunction("MAKE_BOX", makeBox)))
+					if calls != 1 || r.Root() != box || !h.use() {
+						t.Fatal("host-created result or member unavailable")
+					}
+					open := len(h.closed)
+					phase = "result"
+					auditClose(t, r)
+					afterResult := len(h.closed)
+					phase = "vm"
+					auditClose(t, vm)
+					afterVM := len(h.closed)
+					if open != 0 || afterResult != 0 || afterVM != 0 {
+						t.Fatal(open, afterResult, afterVM)
+					}
+					t.Logf("id=%d host acquisitions=%d calls=%d accesses=%d closes open/result/VM=%d/%d/%d", h.id, h.acquisitions, calls, h.access, open, afterResult, afterVM)
+					phase = "fixture"
+					auditClose(t, h)
+				})
+			}
+		}
+		t.Run(level.String()+"/opaque-index-assignment", func(t *testing.T) {
+			phase := "run"
+			h := &auditHandle{id: 303, phase: &phase}
+			sink := &auditIndexSink{}
+			vm := auditVM(t, level, "VAR dest = @sink dest[3] = OPEN() RETURN 1")
+			r := mustRunResult(t, vm, mustNewEnvironment(t, WithParam("sink", sink), WithFunction("OPEN", h.open)))
+			if r.Root() != runtime.Int(1) || h.acquisitions != 1 || sink.writes != 1 || sink.index != 3 || sink.stored != h || !h.use() {
+				t.Fatal("indexed assignment did not retain the produced handle")
+			}
+			open := len(h.closed)
+			phase = "result"
+			auditClose(t, r)
+			afterResult := len(h.closed)
+			phase = "vm"
+			auditClose(t, vm)
+			if open != 0 || afterResult != 0 || len(h.closed) != 0 {
+				t.Fatal(open, afterResult, h.closed)
+			}
+			t.Logf("id=%d acquired=%d index=%d writes=%d closes open/result/VM=%d/%d/%d", h.id, h.acquisitions, sink.index, sink.writes, open, afterResult, len(h.closed))
+			phase = "fixture"
+			auditClose(t, h)
+		})
 	}
 }

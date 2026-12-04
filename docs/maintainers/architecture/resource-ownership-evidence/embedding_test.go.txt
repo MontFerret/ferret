@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"slices"
 	"testing"
 	"testing/synctest"
 	"time"
@@ -153,6 +154,9 @@ func TestOwnershipAuditEmbedding(t *testing.T) {
 						if err != nil {
 							t.Fatal(err)
 						}
+						if compiler.OptimizationLevel(program.Metadata.OptimizationLevel) != level.compiler {
+							t.Fatal("unexpected raw compiler level")
+						}
 						instance, err := vm.New(program)
 						if err != nil {
 							t.Fatal(err)
@@ -216,6 +220,18 @@ func TestOwnershipAuditEmbedding(t *testing.T) {
 							t.Fatalf("collect: content=%v err=%v want=%v", data, err, wantErr)
 						}
 						if wantErr == nil {
+							wantBytes := "42"
+							switch tc.name {
+							case "nested-duplicate-parameter":
+								wantBytes = "[[42,42]]"
+							case "nested-fresh":
+								wantBytes = "[[42]]"
+							case "msgpack-parameter":
+								wantBytes = string([]byte{42})
+							}
+							if string(data.Data) != wantBytes {
+								t.Fatalf("bytes=%q want=%q", data.Data, wantBytes)
+							}
 							t.Logf("detached bytes=%q", data.Data)
 						}
 						p.phase = "Output.Close"
@@ -226,7 +242,19 @@ func TestOwnershipAuditEmbedding(t *testing.T) {
 					if p.acquisitions != 1 {
 						t.Fatalf("acquisitions=%d", p.acquisitions)
 					}
+					// Historical observations at the pinned revision, including known defects.
+					var wantPhases []string
+					if boundary == "raw" {
+						if tc.name == "fresh" || tc.name == "host-identity-parameter" {
+							wantPhases = []string{"Result.Close"}
+						}
+					} else if !tc.missingCodec {
+						wantPhases = []string{"embedding Run"}
+					}
 					hostAccess := p.read()
+					if !slices.Equal(p.closed, wantPhases) || (hostAccess == nil) != (len(wantPhases) == 0) {
+						t.Fatalf("close phases=%v want=%v, host access=%v", p.closed, wantPhases, hostAccess)
+					}
 					t.Logf("id=%d acquired=%d accesses=%d closes=%d phases=%v post-shutdown host access=%v", p.id, p.acquisitions, p.accesses, len(p.closed), p.closed, hostAccess)
 				})
 			}
@@ -248,6 +276,9 @@ func TestOwnershipAuditPooledResults(t *testing.T) {
 				program, err := c.Compile(ctx, source.NewAnonymous(query))
 				if err != nil {
 					t.Fatal(err)
+				}
+				if compiler.OptimizationLevel(program.Metadata.OptimizationLevel) != level {
+					t.Fatal("unexpected pooled compiler level")
 				}
 				pool := vm.NewPoolWithLimits(program, 1, 1)
 				var results [2]*vm.Result
@@ -292,6 +323,13 @@ func TestOwnershipAuditPooledResults(t *testing.T) {
 					}
 					if p.acquisitions != 1 {
 						t.Fatalf("acquired %d", p.acquisitions)
+					}
+					var wantPhases []string
+					if query == "RETURN NEW_HANDLE()" {
+						wantPhases = []string{p.phase}
+					}
+					if !slices.Equal(p.closed, wantPhases) {
+						t.Fatalf("close phases=%v want=%v", p.closed, wantPhases)
 					}
 					t.Logf("id=%d acquired=%d accesses=%d closes=%d phases=%v", p.id, p.acquisitions, p.accesses, len(p.closed), p.closed)
 				}
@@ -351,6 +389,16 @@ func TestOwnershipAuditSessionClosePanic(t *testing.T) {
 					defer cancel()
 					second, err := p.NewSession(nextCtx)
 					t.Logf("panic=%v repeat close=%v hooks before second close=%d second admission=%v", recovered, repeatErr, hooks, err)
+					if repeatErr != nil || hooks != 1 {
+						t.Fatalf("repeat close=%v hook calls=%d", repeatErr, hooks)
+					}
+					var wantAdmissionErr error
+					if fail {
+						wantAdmissionErr = context.DeadlineExceeded
+					}
+					if !errors.Is(err, wantAdmissionErr) || (second == nil) != fail {
+						t.Fatalf("second admission error=%v want=%v, session=%v", err, wantAdmissionErr, second)
+					}
 					if second != nil {
 						if err := second.Close(); err != nil {
 							t.Fatal(err)

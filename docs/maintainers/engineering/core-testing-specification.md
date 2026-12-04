@@ -1409,7 +1409,6 @@ The reviewer found zero material issues. `git diff --check 4eafd4ff`
 passed, and the existing audit and qualification records and references
 match the baseline.
 
-
 ## 18. Task 2.7a — Resource ownership investigation
 
 The [resource ownership review](../architecture/resource-ownership-review.md)
