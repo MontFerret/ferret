@@ -35,6 +35,25 @@ Track embedding and extension migration under [#1079](https://github.com/MontFer
 | 2.7l · Ecosystem | Inventory can start immediately. Stage consumer source changes against d/f. Publish compatible versions in dependency order after e/g/h/i. | Pinned downstream builds and native/remote lease lifecycle tests. |
 | 2.7m · Independent Beta qualification | After c–l, including the numeric limit decision. A fresh verifier derives expected events from this contract, examines changed historical assertions and runs the matrix on a clean candidate. | 275 historical leaves accounted for, all 15 defect regressions permanent, new matrix and performance gates below satisfied. |
 
+## Task 2.7c — Canonical handles and isolated ledger
+
+The [runtime declarations](../../../pkg/runtime/resource.go) expose a copyable handle for a single release action. The [ownership package](../../../pkg/internal/ownership) holds the account, ledger, revocable permits and reservation tickets. An account has a caller-supplied positive limit. Only the dedicated tests create execution owners. VM register and frame tracking continues to govern production execution.
+
+An operation opens a private scope against its enclosing account and drains that scope on exit. Publication inserts a grant at the enclosing owner's current acceptance position. Handoff moves the execution ledger to the result. Existing private grants remain the operation's responsibility. Handoff revokes publication through the old root and its private scopes. The caller of an individual settlement receives its error. The first drain waits for individual releases already in progress and returns its own release failures in attempt order.
+
+The account mutex serializes admissions, transfers, refunds and list mutations. Operations that also need the canonical state mutex acquire it second. Producer close needs only the state mutex. Both host accessors run between the initial authority check and the locked commit. Cleanup consumes the callback and removes the list entry under lock, then executes the release with the slot charged. Unused reservations refund on revocation. A running ticket retains its slot until commit or completion of rollback.
+
+Registration, duplicate checks, reserve, commit, individual unlinking and private publication take constant time. Handoff moves all accepted entries in constant time. Sealing or revoking scans the pending publication rights of the enclosing execution or result. A revoked running ticket keeps a reference to the budget counter through rollback. The counter has no references back to scopes or ledgers. Drain additionally takes time proportional to the number of outstanding entries and their callbacks. List nodes exist only while grants or reservations are outstanding. Settled aliases retain a diagnostic ID and terminal state. The empty ledger allocates on first admission.
+
+| Issue | Permanent primitive evidence |
+| --- | --- |
+| [#1142](https://github.com/MontFerret/ferret/issues/1142) | `TestCanonicalViewsAndIndependentLeases`, `TestCollidingDiagnosticIDsKeepBothGrants` and `TestConcurrentAdmissionClaims` count releases across copies, unusual Go representations, collisions and conflicting claims. |
+| [#1137](https://github.com/MontFerret/ferret/issues/1137) | `TestDrainAttemptsEveryReleaseInOrder` records each physical attempt around returns, panic and reentry. `TestHandoffDuringIndividualSettlement` observes the release barrier across transfer. |
+| [#1079](https://github.com/MontFerret/ferret/issues/1079) | `TestAcquisitionPublicGuard`, `TestInvalidAdmissionAndRevocationPrecedence`, `TestReservedCommitRequiresFreshOutput` and `TestPrivatePublicationAndDetachedResult` exercise the extension boundary and authority after transfer. |
+| [#1081](https://github.com/MontFerret/ferret/issues/1081) | `TestCapacityReservationAndConversion`, `TestFinalReservationContention`, `TestRevokeFactoryAndHoldChargeThroughRollback` and `TestStorageAtFixedPeak` check available slots, blocked physical releases and storage at constant peak. |
+
+Production regression evidence, VM panic policy, reporting and the default capacity belong to the later activation and qualification tasks.
+
 ## Confirmed defect to permanent regression
 
 Each case counts physical cleanup **attempts** independently of the owner's counters. Record when a handle was opened, used and closed. For an error or panic record both primary and cleanup causes. Count setup/teardown effects even if the query returned the expected bytes.

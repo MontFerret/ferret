@@ -1,0 +1,125 @@
+package ownership
+
+import (
+	"runtime"
+	"testing"
+	"weak"
+)
+
+func TestCollidingDiagnosticIDsKeepBothGrants(t *testing.T) {
+	attempts := [2]int{}
+	first := NewAcquisition(func() error { attempts[0]++; return nil })
+	second := NewAcquisition(func() error { attempts[1]++; return nil })
+	// Arrange a collision before publishing either immutable identity.
+	second.state.id = first.ResourceID()
+	o, err := NewExecution(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	p := o.Permit()
+	for _, handle := range []*Acquisition{first, second} {
+		if err := p.Adopt(handle); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	if err := o.Settle(first); err != nil || attempts != [2]int{1, 0} {
+		t.Fatalf("first settlement = %v, physical attempts = %v", err, attempts)
+	}
+
+	if err := o.Drain(); err != nil || attempts != [2]int{1, 1} {
+		t.Fatalf("drain = %v, physical attempts = %v", err, attempts)
+	}
+}
+
+func TestStorageAtFixedPeak(t *testing.T) {
+	const peak = 8
+	o, err := NewExecution(peak)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := o.Permit()
+	a := o.scope.account
+	var stale [peak]*Acquisition
+	var attempts, accepted int
+
+	for _, total := range []int{80, 8000, 80000} {
+		for accepted < total {
+			var tickets [peak]Reservation
+			for i := range tickets {
+				ticket, err := p.Reserve()
+				if err != nil {
+					t.Fatal(err)
+				}
+				tickets[i] = ticket
+			}
+			if o.scope.pending.Len() != peak {
+				t.Fatalf("pending storage = %d", o.scope.pending.Len())
+			}
+			for i, ticket := range tickets {
+				h := NewAcquisition(func() error { attempts++; return nil })
+				if err := ticket.Start(); err != nil {
+					t.Fatal(err)
+				}
+				if err := ticket.Commit(h); err != nil {
+					t.Fatal(err)
+				}
+				if ticket.ticket.entry != nil || ticket.ticket.grant != nil || ticket.ticket.pending != nil {
+					t.Fatal("converted reservation retained its node or permit")
+				}
+				stale[i] = h
+			}
+			if o.scope.ledger.order.Len() != peak || o.scope.pending.Front() != nil {
+				t.Fatal("live order or pending storage differs from physical grants")
+			}
+			for _, h := range stale {
+				if err := o.Settle(h); err != nil {
+					t.Fatal(err)
+				}
+				if s := h.state; s.owner != nil || s.entry != nil || s.release != nil {
+					t.Fatal("stale handle retained its owner, order node or release action")
+				}
+			}
+			accepted += peak
+		}
+		if attempts != accepted || a.charged != 0 || o.scope.ledger.order.Front() != nil || o.scope.pending.Back() != nil {
+			t.Fatalf("after %d accepts, releases=%d charged=%d", accepted, attempts, a.charged)
+		}
+		runtime.GC()
+		var sample runtime.MemStats
+		runtime.ReadMemStats(&sample)
+		t.Logf("total=%d peak=%d outstanding=0 order=0 pending=0 post-GC HeapAlloc=%d B", total, peak, sample.HeapAlloc)
+	}
+	if err := o.Drain(); err != nil || o.scope.ledger != nil || o.scope.pending != nil {
+		t.Fatalf("ledger retained at disposal: %v", err)
+	}
+
+	runtime.KeepAlive(stale)
+}
+
+func TestStaleHandleDetachesFormerLedger(t *testing.T) {
+	stale, former, released := func() (*Acquisition, weak.Pointer[ledger], weak.Pointer[[4096]byte]) {
+		o, err := NewExecution(1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		token := new([4096]byte)
+		h := NewAcquisition(func() error { token[0]++; return nil })
+		if err := o.Permit().Adopt(h); err != nil {
+			t.Fatal(err)
+		}
+		l := weak.Make(o.scope.ledger)
+		if err := o.Drain(); err != nil {
+			t.Fatal(err)
+		}
+
+		return h, l, weak.Make(token)
+	}()
+	if s := stale.state; s.release != nil || s.owner != nil || s.entry != nil {
+		t.Fatal("stale alias has an outgoing ownership link")
+	}
+	runtime.GC()
+	t.Logf("post-GC former ledger reachable=%t, captured buffer reachable=%t", former.Value() != nil, released.Value() != nil)
+	runtime.KeepAlive(stale)
+}
