@@ -825,7 +825,7 @@ describe this pilot workload and support keeping the matrix opt-in.
 | --- | --- |
 | `go test -count=1 ./test/spec/...` | Exit 0 in 3.85 s. All spec harness packages with tests passed. |
 | `go test -count=1 ./test/spec/... ./test/integration/compiler ./test/integration/optimization ./test/integration/vm` | Exit 0 in 22.10 s. Includes the independent optimization-pipeline assertions and both artifact suites. |
-| `go test -count=10 -cpu=1,2 -run "$controls" ./test/spec ./test/spec/exec` | Exit 0 in 12.51 s. All 28 control scenarios passed at both CPU settings in every repetition. The subprocess checks require the intended failures and exact named outcomes. |
+| `go test -count=10 -cpu=1,2 -run "$controls" ./test/spec ./test/spec/exec` | Exit 0 in 12.51 s. All 28 controls passed in the parent runs. The two mislabeled-compiler children inherited `GOMAXPROCS=2` during both settings. |
 | `go test -count=10 -cpu=1,2 -shuffle=73 -run "$pilot" ./test/integration/vm` | Exit 0 in 4.53 s. All pilot repetitions passed. |
 | `go test -race -count=1 ./test/spec/...` | Exit 0 in 16.86 s. All spec harness packages with tests passed. |
 | `go test -race -count=3 -cpu=1,2 -shuffle=73 -run "$pilot" ./test/integration/vm` | Exit 0 in 9.85 s. All pilot repetitions passed under the race detector. |
@@ -868,7 +868,28 @@ to the audited revision.
 The reviewer replayed the harness, both artifact suites, variable
 classification, exact selection, delayed factory inputs and debug controls.
 Affected suites and race checks were rerun on the revised candidate. The
-final independent disposition had no unresolved material findings.
+review at that revision closed the findings above.
+
+### PR review fixes
+
+Review of `dd29dcc3` against `01b3ee1a` identified three harness defects.
+With the regression cases in place, the original compile runner accepted an
+empty case list at Basic and `verify-fast` counted its parent as one pass.
+Both mislabeled-compiler children reported two CPUs when the parent used one.
+On Linux/386, the first call to `UNTIL(2147483648)` returned false.
+
+The test changes at `854f424d7af42affed9f66ff823f3094f6209958` require
+a nonempty compile case list, check the CPU setting inside both children,
+and retain the signed 64-bit limit in the loop fixture. The boundary test
+makes one host call. Qualification used Go 1.27.4 on Darwin arm64 and the
+offline Alpine 3.22 Linux/386 container documented in section 14.
+
+| Command | Observed result |
+| --- | --- |
+| `FERRET_TEST_MATRIX_CONTROL=empty_compile_cases make verify-fast VERIFY_PACKAGE=./test/spec/exec VERIFY_TEST=TestOptimizationMatrixControls` | Expected failure. The child exited 1 with `compile-only matrix requires at least one case`. Make exited 2. |
+| `GOMAXPROCS=2 go test -json -count=10 -cpu=1,2 -run "$controls" ./test/spec ./test/spec/exec` | Exit 0. All 29 named controls passed 20 times each (580 passes). Both mislabeled-compiler children reported 1 ten times and 2 ten times. |
+| `go test -count=1 ./test/spec/... ./test/integration/compiler ./test/integration/optimization ./test/integration/vm` | Exit 0. All affected packages with tests passed. |
+| `GOOS=linux GOARCH=386 CGO_ENABLED=0 go test -c -o "$qual386/vm.test" ./test/integration/vm`, then `/checks/vm.test -test.v -test.run '^TestForWhileUntilAccepts64BitLimit$'` in the section 14 container | Exit 0. The Basic execution returned Boolean true. The same test on the original fixture returned Boolean false and exited 1. |
 
 [parent]: https://github.com/MontFerret/ferret/issues/1115
 [s1]: https://github.com/MontFerret/ferret/issues/1116
