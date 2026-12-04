@@ -2,6 +2,7 @@ package vm_test
 
 import (
 	"context"
+	"slices"
 	"testing"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
@@ -42,33 +43,32 @@ func TestWarmupClearsStaleHostCacheAcrossEnvironments(t *testing.T) {
 }
 
 func TestWarmupRebindsWhenEnvironmentFunctionNamesMatch(t *testing.T) {
-	RunSequenceFactory(t, func() []spec.Sequence {
-		return []spec.Sequence{
-			{
-				Base: spec.NewBaseSpec("RETURN F()"),
-				Steps: []spec.SequenceStep{
-					{
-						Name: "env a",
-						Env: []vm.EnvironmentOption{
-							vm.WithFunction("F", func(context.Context, ...runtime.Value) (runtime.Value, error) {
-								return runtime.NewInt(1), nil
-							}),
-						},
-						Result: spec.NewExpectation(assert.ShouldEqual, 1),
-					},
-					{
-						Name: "env b",
-						Env: []vm.EnvironmentOption{
-							vm.WithFunction("F", func(context.Context, ...runtime.Value) (runtime.Value, error) {
-								return runtime.NewInt(2), nil
-							}),
-						},
-						Result: spec.NewExpectation(assert.ShouldEqual, 2),
-					},
-				},
-			},
+	sequence := spec.NewSequence("RETURN F()", "rebind same function name")
+	sequence.Fixture = func(*testing.T) (spec.SequenceFixture, error) {
+		var calls []int64
+		first := spec.NativeStep("env a", int64(1))
+		second := spec.NativeStep("env b", int64(2))
+		for i, step := range []*spec.SequenceStep{&first, &second} {
+			value := int64(i + 1)
+			step.Env = []vm.EnvironmentOption{vm.WithFunction("F", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+				calls = append(calls, value)
+				return runtime.Int(value), nil
+			})}
 		}
-	})
+		first.After = func(t *testing.T) {
+			if !slices.Equal(calls, []int64{1}) {
+				t.Errorf("first step calls = %v, want [1]", calls)
+			}
+		}
+		second.After = func(t *testing.T) {
+			if !slices.Equal(calls, []int64{1, 2}) {
+				t.Errorf("shared sequence calls = %v, want [1 2]", calls)
+			}
+		}
+
+		return spec.SequenceFixture{Steps: []spec.SequenceStep{first, second}}, nil
+	}
+	RunSequencesLevels(t, []spec.Sequence{sequence}, spec.AllOptimizationLevels()...)
 }
 
 func TestWarmupRebindThrashesAcrossSameNamedHostImplementations(t *testing.T) {

@@ -71,6 +71,13 @@ func (s Spec) VM(o ...vm.Option) Spec {
 	return s
 }
 
+// WithFixture supplies fresh mutable state for each selected execution.
+func (s Spec) WithFixture(factory FixtureFactory) Spec {
+	s.Exec.Fixture = factory
+
+	return s
+}
+
 func (s Spec) Merge(other Spec) Spec {
 	out := s
 	out.Base = s.Base.Merge(other.Base)

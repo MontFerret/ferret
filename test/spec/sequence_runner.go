@@ -2,6 +2,7 @@ package spec
 
 import (
 	"fmt"
+	"slices"
 	"testing"
 
 	"github.com/MontFerret/ferret/v2/pkg/bytecode"
@@ -14,6 +15,7 @@ import (
 type SequenceRunner struct {
 	Name     string
 	Compiler *compiler.Compiler
+	Source   *SourceCompiler
 	Env      []vm.EnvironmentOption
 }
 
@@ -31,6 +33,9 @@ func (r *SequenceRunner) Run(t *testing.T, sequences []Sequence) {
 
 	for _, sequence := range sequences {
 		suiteName := sequence.Base.SuiteName(r.Name)
+		if r.Source != nil {
+			suiteName = r.Name + "/" + sequence.Base.CaseName()
+		}
 
 		t.Run(suiteName, func(t *testing.T) {
 			if sequence.Base.SkipInfo.Active {
@@ -46,7 +51,15 @@ func (r *SequenceRunner) Run(t *testing.T, sequences []Sequence) {
 				}
 			}()
 
-			prog, err := sequence.Base.Input.resolveFixture(t, suiteName, r.Compiler)
+			var err error
+			if r.Source != nil {
+				prog, err = r.Source.Resolve(t, suiteName, sequence.Base.Input)
+			} else {
+				if sequence.Base.Input.Source.Build != nil {
+					t.Log(sequence.Base.Input.Origin())
+				}
+				prog, err = sequence.Base.Input.Resolve(t, suiteName, r.Compiler)
+			}
 			if err != nil {
 				if sequence.Base.DebugOutput {
 					PrintError(t, err)
@@ -55,20 +68,43 @@ func (r *SequenceRunner) Run(t *testing.T, sequences []Sequence) {
 				t.Fatalf("unexpected compilation error:\n%s", diagnostics.Format(err))
 			}
 
-			instance, err := vm.NewWith(prog, sequence.VM...)
+			var fixture SequenceFixture
+			if sequence.Fixture != nil {
+				fixture, err = sequence.Fixture(t)
+				if err != nil {
+					t.Fatalf("sequence fixture construction: %v", err)
+				}
+			}
+
+			steps := slices.Concat(sequence.Steps, fixture.Steps)
+			if r.Source != nil && len(steps) == 0 {
+				t.Fatal("source sequence requires at least one execution step")
+			}
+
+			sequence.Env = slices.Concat(sequence.Env, fixture.Env)
+			instance, err := vm.NewWith(prog, slices.Concat(sequence.VM, fixture.VM)...)
 			if err != nil {
 				t.Fatalf("unexpected VM constructor error: %v", err)
 			}
+			attempted := 0
+			defer func() {
+				if attempted > 0 && fixture.After != nil {
+					fixture.After(t)
+				}
+			}()
 			defer reportClose(t, "VM", instance.Close)
 
-			for i, step := range sequence.Steps {
+			for i, step := range steps {
 				stepName := step.Name
 				if stepName == "" {
 					stepName = fmt.Sprintf("Step %d", i+1)
 				}
 
 				t.Run(stepName, func(t *testing.T) {
-					r.runStep(t, suiteName, prog, std, instance, sequence, step)
+					if r.Source != nil && attempted != i {
+						t.Fatal("prerequisite sequence step did not execute; select the whole sequence")
+					}
+					r.runStep(t, suiteName, prog, std, instance, sequence, step, &attempted)
 				})
 			}
 
@@ -87,6 +123,7 @@ func (r *SequenceRunner) runStep(
 	instance *vm.VM,
 	sequence Sequence,
 	step SequenceStep,
+	attempted *int,
 ) {
 	t.Helper()
 
@@ -112,6 +149,11 @@ func (r *SequenceRunner) runStep(
 	env, err := r.newStepEnvironment(std, sequence, step)
 	if err != nil {
 		t.Fatalf("environment construction: %v", err)
+	}
+	// t.Run returns after result closure and step observation, including on failure.
+	*attempted++
+	if step.After != nil {
+		defer step.After(t)
 	}
 
 	if step.Panic.Defined() {

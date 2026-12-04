@@ -1,14 +1,47 @@
 package optimization_test
 
 import (
+	"fmt"
 	"testing"
 
+	"github.com/MontFerret/ferret/v2/pkg/bytecode"
 	"github.com/MontFerret/ferret/v2/pkg/compiler"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 	"github.com/MontFerret/ferret/v2/pkg/vm"
 	"github.com/MontFerret/ferret/v2/test/spec"
+	"github.com/MontFerret/ferret/v2/test/spec/compile"
+	"github.com/MontFerret/ferret/v2/test/spec/exec"
 	. "github.com/MontFerret/ferret/v2/test/spec/optimize"
 )
+
+func TestSourceMatrixUsesDistinctOptimizationPipelines(t *testing.T) {
+	const udfs = `FUNC used() => 1 FUNC unused() => 2 RETURN used()`
+	const registers = `LET a = 1 LET b = 2 LET c = a + b RETURN c`
+
+	for _, tc := range []struct {
+		level     compiler.OptimizationLevel
+		functions int
+		registers int
+	}{
+		{level: compiler.None, functions: 2},
+		{level: compiler.Basic, functions: 1, registers: 3},
+		{level: compiler.Full, functions: 1, registers: 1},
+	} {
+		cases := []spec.Spec{
+			compile.ProgramCheck(udfs, func(program *bytecode.Program) error {
+				if got := len(program.Functions.UserDefined); got != tc.functions {
+					return fmt.Errorf("UDF count = %d, want %d", got, tc.functions)
+				}
+				return nil
+			}, "unused function elimination").Expect().ExecNative(int64(1)),
+		}
+		if tc.registers != 0 {
+			cases = append(cases, Registers(registers, tc.registers, 3, "register coalescing"))
+		}
+
+		exec.RunSpecsLevels(t, cases, tc.level)
+	}
+}
 
 func TestBasicDoesNotCoalesceRegisters(t *testing.T) {
 	RunUseCases(t, compiler.Basic, []spec.Spec{

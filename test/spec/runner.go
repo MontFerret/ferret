@@ -6,13 +6,16 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/bytecode"
 	"github.com/MontFerret/ferret/v2/pkg/compiler"
 	"github.com/MontFerret/ferret/v2/pkg/diagnostics"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
 	"github.com/MontFerret/ferret/v2/pkg/vm"
 )
 
 type Runner struct {
-	Name     string
-	Compiler *compiler.Compiler
-	Env      []vm.EnvironmentOption
+	Compiler    *compiler.Compiler
+	Source      *SourceCompiler
+	Name        string
+	Env         []vm.EnvironmentOption
+	CompileOnly bool
 }
 
 func NewRunner(suite string, opts ...compiler.Option) *Runner {
@@ -25,10 +28,20 @@ func NewRunner(suite string, opts ...compiler.Option) *Runner {
 func (r *Runner) Run(t *testing.T, specs []Spec) {
 	t.Helper()
 
-	std := Stdlib()
+	var std runtime.Namespace
+	if !r.CompileOnly {
+		std = Stdlib()
+	}
 
 	for _, spec := range specs {
+		executes := spec.Exec.Result.Defined() || spec.Exec.Error.Defined()
+		hasExecution := executes || spec.Exec.Result.openResult || spec.Exec.Error.openResult || spec.Exec.Fixture != nil
 		suiteName := spec.SuiteName(r.Name)
+		if r.Source != nil && !r.CompileOnly {
+			suiteName = r.Name + "/" + spec.Base.CaseName()
+		} else if !r.CompileOnly && !hasExecution {
+			suiteName = spec.SuiteName("CompileOnly/" + r.Name)
+		}
 
 		t.Run(suiteName, func(t *testing.T) {
 			if spec.Base.SkipInfo.Active {
@@ -50,6 +63,14 @@ func (r *Runner) Run(t *testing.T, specs []Spec) {
 				t.Fatal("fixture expects both an execution result and an execution error")
 			}
 
+			if r.CompileOnly && (executes || spec.Exec.Fixture != nil) {
+				t.Fatal("compile-only case cannot define an execution expectation or fixture")
+			}
+
+			if !executes && (spec.Exec.Fixture != nil || (r.Source != nil && !r.CompileOnly)) {
+				t.Fatal("execution case requires a result or runtime error expectation")
+			}
+
 			var prog *bytecode.Program
 
 			defer func() {
@@ -59,7 +80,15 @@ func (r *Runner) Run(t *testing.T, specs []Spec) {
 				}
 			}()
 
-			prog, err := spec.Base.Input.resolveFixture(t, suiteName, r.Compiler)
+			var err error
+			if r.Source != nil {
+				prog, err = r.Source.Resolve(t, suiteName, spec.Base.Input)
+			} else {
+				if spec.Base.Input.Source.Build != nil {
+					t.Log(spec.Base.Input.Origin())
+				}
+				prog, err = spec.Base.Input.Resolve(t, suiteName, r.Compiler)
+			}
 
 			if err != nil {
 				if spec.Base.DebugOutput {
@@ -82,27 +111,11 @@ func (r *Runner) Run(t *testing.T, specs []Spec) {
 				spec.Compile.Result.Assert(t, prog)
 			}
 
-			if !spec.Exec.Result.Defined() && !spec.Exec.Error.Defined() {
+			if !executes {
 				return
 			}
 
-			options := []vm.EnvironmentOption{
-				vm.WithNamespace(std),
-			}
-
-			if len(r.Env) > 0 {
-				options = append(options, r.Env...)
-			}
-
-			if len(spec.Exec.Env) > 0 {
-				options = append(options, spec.Exec.Env...)
-			}
-
-			instance, err := vm.NewWith(prog, spec.Exec.VM...)
-			if err != nil {
-				t.Fatalf("VM construction: %v", err)
-			}
-			assertProgram(t, instance, spec.Exec, options)
+			AssertProgram(t, prog, spec.Exec, std, r.Env)
 
 			if spec.Base.DebugOutput {
 				PrintDebug(t, suiteName, prog)

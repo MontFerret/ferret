@@ -3,6 +3,7 @@ package vm_test
 import (
 	"context"
 	"encoding/json"
+	"fmt"
 	"testing"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
@@ -11,9 +12,17 @@ import (
 	specexec "github.com/MontFerret/ferret/v2/test/spec/exec"
 )
 
-type roundTripQueryable struct{}
+type roundTripQueryable struct {
+	onQuery func(context.Context, runtime.Query) error
+}
 
-func (q *roundTripQueryable) Query(_ context.Context, _ runtime.Query) (runtime.List, error) {
+func (q *roundTripQueryable) Query(ctx context.Context, query runtime.Query) (runtime.List, error) {
+	if q.onQuery != nil {
+		if err := q.onQuery(ctx, query); err != nil {
+			return nil, err
+		}
+	}
+
 	return runtime.NewArrayWith(runtime.NewString("ok")), nil
 }
 
@@ -98,12 +107,7 @@ RETURN FOR u IN users
 			Env:         []vm.EnvironmentOption{vm.WithParams(map[string]runtime.Value{"doc": queryable})},
 			Description: "Query literal without params",
 		},
-		{
-			Input:       spec.NewExpressionInput("RETURN QUERY `.items` IN @doc USING css WITH { value: 1 } OPTIONS { timeout: 5000 }"),
-			Expected:    []any{"ok"},
-			Env:         []vm.EnvironmentOption{vm.WithParams(map[string]runtime.Value{"doc": queryable})},
-			Description: "Configured query expression",
-		},
+		configuredLiteralQueryRoundTrip(queryable),
 		{
 			Input: spec.NewExpressionInput(`
 FUNC add(x, y) => x + y
@@ -113,4 +117,69 @@ RETURN add(2, 3)
 			Description: "UDF round-trip",
 		},
 	})
+	specexec.RunRoundTripsLevels(t, []specexec.RoundTrip{configuredQueryRoundTrip(specexec.ProgramJSON)}, spec.AllOptimizationLevels()...)
+}
+
+func configuredLiteralQueryRoundTrip(queryable *roundTripQueryable) specexec.RoundTrip {
+	return specexec.RoundTrip{
+		Input:       spec.NewExpressionInput("RETURN QUERY `.items` IN @doc USING css WITH { value: 1 } OPTIONS { timeout: 5000 }"),
+		Expected:    []any{"ok"},
+		Env:         []vm.EnvironmentOption{vm.WithParams(runtime.Params{"doc": queryable})},
+		Description: "Configured query expression",
+	}
+}
+
+func configuredQueryRoundTrip(codec specexec.RoundTripCodec) specexec.RoundTrip {
+	return (specexec.RoundTrip{
+		Input:       spec.NewExpressionInput("RETURN QUERY `.items` IN @doc USING css WITH FILTER_PARAMS(@filter) OPTIONS { timeout: 5000 }"),
+		Description: "configured query with mutable parameter",
+		Codec:       codec,
+		Fixture: func(*testing.T) (spec.Fixture, error) {
+			filter := runtime.NewObjectWith(map[string]runtime.Value{"value": runtime.Int(1)})
+			var hostCalls, queryCalls int
+			doc := &roundTripQueryable{onQuery: func(ctx context.Context, query runtime.Query) error {
+				queryCalls++
+				if query.Expression != ".items" || query.Kind != "css" || query.Params != filter {
+					return fmt.Errorf("unexpected query: %s using %s, params %v", query.Expression, query.Kind, query.Params)
+				}
+				options, ok := query.Options.(runtime.KeyReadable)
+				if !ok {
+					return fmt.Errorf("expected readable query options, got %T", query.Options)
+				}
+				timeout, err := options.Get(ctx, runtime.String("timeout"))
+				if err != nil || timeout != runtime.Int(5000) {
+					return fmt.Errorf("query timeout = %v, error = %v, want 5000", timeout, err)
+				}
+				value, err := filter.Get(ctx, runtime.String("value"))
+				if err != nil || value != runtime.Int(1) {
+					return fmt.Errorf("initial filter value = %v, error = %v, want 1", value, err)
+				}
+
+				return filter.Set(ctx, runtime.String("value"), runtime.Int(2))
+			}}
+
+			return spec.Fixture{
+				Env: []vm.EnvironmentOption{
+					vm.WithParams(runtime.Params{"doc": doc, "filter": filter}),
+					vm.WithFunction("FILTER_PARAMS", func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
+						hostCalls++
+						if len(args) != 1 || args[0] != filter {
+							return nil, fmt.Errorf("FILTER_PARAMS args = %v, want the fixture filter", args)
+						}
+						return args[0], nil
+					}),
+				},
+				After: func(t *testing.T) {
+					t.Helper()
+					if hostCalls != 1 || queryCalls != 1 {
+						t.Errorf("host calls = %d, query calls = %d, want one of each", hostCalls, queryCalls)
+					}
+					value, err := filter.Get(t.Context(), runtime.String("value"))
+					if err != nil || value != runtime.Int(2) {
+						t.Errorf("final filter value = %v, error = %v, want 2", value, err)
+					}
+				},
+			}, nil
+		},
+	}).ExpectNative([]any{"ok"})
 }

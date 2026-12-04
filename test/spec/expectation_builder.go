@@ -30,7 +30,7 @@ func (b ExpectationBuilder[T]) Exec(fn assert.Assertion, val ...any) T {
 
 // ExecNative matches a detached observation of the open result against want.
 func (b ExpectationBuilder[T]) ExecNative(want any) T {
-	return b.withOpenResult(nativeExpectation(want))
+	return b.withOpenResult(NewNativeExpectation(want))
 }
 
 // ExecResult runs a synchronous assertion with the open result. The runner

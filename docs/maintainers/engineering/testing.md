@@ -73,6 +73,93 @@ The [Task 2.1 harness qualification](core-testing-specification.md#12-task-21-ha
 and [Task 2.3 native observation qualification](core-testing-specification.md#14-task-23-native-observation-qualification)
 record the paired controls and the boundary of observable cleanup errors.
 
+## Optimization and fixture isolation
+
+Use `exec.RunSpecsLevels`, `exec.RunSequencesLevels` or
+`exec.RunRoundTripsLevels` for source execution at explicitly selected levels.
+Pass `spec.AllOptimizationLevels()...` for None, Basic and Full, or pass the
+required levels in order. Each selected level configures its own compiler.
+The runners check successful compilation against the effective optimization
+and debug metadata before running the program. Use separate single-level
+calls for mode-specific expectations. A named skip with a reason records
+an exclusion and supplies no passing evidence for that level.
+
+The legacy execution, sequence and round-trip helpers default to None and
+Full for source. The compile helpers require at least one case.
+`compile.RunSpecs` defaults to None, as does `compile.RunSpecsLevels` when
+levels are omitted. Compile-only cases may require successful compilation
+implicitly or supply program or diagnostic expectations. They
+publish `Compiler/<level>` outcomes. A compile-only case passed to a legacy
+mixed runner is identified by a `CompileOnly/` prefix. Fixed bytecode in a
+static case list uses `VM/Program` once. Legacy per-level case factories can
+supply distinct fixed inputs on separate invocations, each under `VM/Program`.
+A custom program builder owns its program construction, including any
+compilation it performs. Its caller-supplied label does not establish an
+effective optimization level. For the debug compiler profile, use
+`exec.RunDebugSpecs`. It validates source-point emission with an explicit
+return and executes with effective None under `VM/Debug`. Sources with no
+executable statements can have zero points. Use the debugger suites for
+stepping and retained debug execution behavior.
+
+An execution fixture owns mutable parameters, collections, host closures,
+recorders, resources and VM option state. Attach a factory with `WithFixture`
+or `RoundTrip.Fixture`. Allocate those objects inside the factory or an
+environment registrar that the runner invokes for each new environment. A
+static `WithParam` or `WithFunction` option can capture the same mutable value
+or closure across executions. Share immutable dependencies through static
+options. Option order is stdlib, runner, case, then fixture.
+
+```go
+probe := exec.ErrorAs(`RETURN FAIL_ONCE()`, sentinel, "host fault").WithFixture(
+    func(*testing.T) (spec.Fixture, error) {
+        calls := 0
+        return spec.Fixture{
+            Env: []vm.EnvironmentOption{vm.WithFunction("FAIL_ONCE",
+                func(context.Context, ...runtime.Value) (runtime.Value, error) {
+                    calls++
+                    return nil, sentinel
+                })},
+            After: func(t *testing.T) {
+                if calls != 1 {
+                    t.Errorf("host calls = %d, want 1", calls)
+                }
+            },
+        }, nil
+    },
+)
+exec.RunSpecsLevels(t, []spec.Spec{probe}, spec.AllOptimizationLevels()...)
+```
+
+`Fixture.After` observes the attempt after result and VM closure, including
+an expected runtime failure. Keep expectations independent of execution and
+use detached values for arguments and traces. Keep runner callbacks
+synchronous. Constructors report their own
+errors. A factory can register `t.Cleanup` as it acquires resources that it
+owns, including during partial setup.
+
+`Sequence.Fixture` constructs the shared fixture once for the sequence. The
+runner constructs one VM and a fresh environment for each step. An existing
+step `EnvFactory` supplies the entire environment when set. `SequenceStep.After`
+observes the step after its result closes and before the next execution, and
+the sequence fixture's `After` observes state after VM closure. Select the
+whole sequence when qualifying its shared state and VM reuse. The explicit
+source runner rejects a later step selected without its prerequisites.
+
+Round trips compile once for each selected level and decode before execution.
+The `original` and `decoded` leaves construct independent fixtures, run in
+separate VMs and each check the authored expectation. Use `ExpectNative` for
+type-faithful results or `Expected` for encoded JSON assertions. Set
+`MessagePackArtifact` to exercise the framed binary codec. Use `Check` for
+program metadata or opcode contracts.
+
+Use exact named `verify-fast` selections for individual executions and
+`go test -json -count=1` to verify all required leaves of a matrix. Account for
+the authored case, level, artifact variant and sequence step. A passing parent
+alone does not show that a required child ran. Count compile-only, debug and
+prebuilt outcomes under their own paths. See the
+[Task 2.4 qualification](core-testing-specification.md#15-task-24-execution-isolation-qualification)
+for controls and cost measurements.
+
 ## Validation
 
 Run the narrowest relevant command first, then broaden validation in proportion

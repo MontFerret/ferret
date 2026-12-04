@@ -20,25 +20,22 @@ func TestRunRoundTripsSupportsSourceInput(t *testing.T) {
 }
 
 func TestRunRoundTripsAppliesEnvironmentOptionsToBothExecutions(t *testing.T) {
-	callCount := 0
-
 	RunRoundTrips(t, []RoundTrip{
 		{
-			Input:       spec.NewExpressionInput("RETURN PING()"),
+			Input:       spec.NewExpressionInput("RETURN PING(@value)"),
 			Expected:    7,
 			Description: "env options apply to original and decoded programs",
 			Env: []vm.EnvironmentOption{
-				vm.WithFunction("PING", func(context.Context, ...runtime.Value) (runtime.Value, error) {
-					callCount++
-					return runtime.NewInt(7), nil
+				vm.WithParam("value", runtime.Int(2)),
+				vm.WithFunction("PING", func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
+					return args[0], nil
 				}),
 			},
+			Fixture: func(*testing.T) (spec.Fixture, error) {
+				return spec.Fixture{Env: []vm.EnvironmentOption{vm.WithParam("value", runtime.Int(7))}}, nil
+			},
 		},
-	})
-
-	if got, want := callCount, 4; got != want {
-		t.Fatalf("unexpected host function call count: got %d, want %d", got, want)
-	}
+	}, vm.WithParam("value", runtime.Int(1)))
 }
 
 func TestRunRoundTripsSupportsProgramInput(t *testing.T) {

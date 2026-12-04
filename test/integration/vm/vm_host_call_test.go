@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/MontFerret/ferret/v2/pkg/compiler"
 	"github.com/MontFerret/ferret/v2/test/spec"
 	. "github.com/MontFerret/ferret/v2/test/spec/exec"
 
@@ -136,31 +135,28 @@ func TestHostFunctionProtectedCall(t *testing.T) {
 }
 
 func TestHostFunctionRecoveryFallbackFailurePropagates(t *testing.T) {
-	specs := []spec.Spec{
-		spec.NewSpec("RETURN STEP() ON ERROR RETURN STEP()", "Fallback failure should escape instead of re-entering the same recovery tail").Expect().ExecError(
-			ShouldBeRuntimeError,
-			&ExpectedRuntimeError{Contains: []string{"boom-2"}},
-		),
-	}
-
-	for _, level := range []compiler.OptimizationLevel{compiler.None, compiler.Full} {
+	failure := spec.NewSpec("RETURN STEP() ON ERROR RETURN STEP()", "fallback failure").Expect().ExecError(
+		ShouldBeRuntimeError, &ExpectedRuntimeError{Contains: []string{"boom-2"}},
+	).WithFixture(func(*testing.T) (spec.Fixture, error) {
 		callCount := 0
-
-		RunSpecsWith(
-			t,
-			fmt.Sprintf("VM/%s", level),
-			mustNewCompiler(t, compiler.WithOptimizationLevel(level)),
-			specs,
-			vm.WithFunction("STEP", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+		return spec.Fixture{
+			Env: []vm.EnvironmentOption{vm.WithFunction("STEP", func(context.Context, ...runtime.Value) (runtime.Value, error) {
 				callCount++
 				if callCount <= 2 {
 					return runtime.None, fmt.Errorf("boom-%d", callCount)
 				}
 
 				return runtime.NewInt(99), nil
-			}),
-		)
-	}
+			})},
+			After: func(t *testing.T) {
+				t.Helper()
+				if callCount != 2 {
+					t.Errorf("fallback call count = %d, want 2", callCount)
+				}
+			},
+		}, nil
+	})
+	RunSpecsLevels(t, []spec.Spec{failure}, spec.AllOptimizationLevels()...)
 }
 
 func TestHostFunctionLookupIsCaseInsensitive(t *testing.T) {

@@ -2,27 +2,17 @@ package vm_test
 
 import (
 	"context"
-	"encoding/json"
 	"reflect"
 	"slices"
 	"testing"
 
 	"github.com/MontFerret/ferret/v2/pkg/bytecode"
-	"github.com/MontFerret/ferret/v2/pkg/bytecode/artifact"
 	"github.com/MontFerret/ferret/v2/pkg/compiler"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 	"github.com/MontFerret/ferret/v2/pkg/vm"
 	spec "github.com/MontFerret/ferret/v2/test/spec"
-	specassert "github.com/MontFerret/ferret/v2/test/spec/assert"
+	specexec "github.com/MontFerret/ferret/v2/test/spec/exec"
 )
-
-type artifactRoundTripCase struct {
-	Expected    any
-	Check       func(t *testing.T, original *bytecode.Program, decoded *bytecode.Program)
-	Input       spec.Input
-	Description string
-	Env         []vm.EnvironmentOption
-}
 
 func TestProgramArtifactRoundTrip(t *testing.T) {
 	queryable := &roundTripQueryable{}
@@ -38,7 +28,7 @@ func TestProgramArtifactRoundTrip(t *testing.T) {
 	})
 
 	levels := []compiler.OptimizationLevel{compiler.None, compiler.Full}
-	cases := []artifactRoundTripCase{
+	cases := []specexec.RoundTrip{
 		{
 			Input:       spec.NewExpressionInput(`RETURN [0, ...[1, 2], { ...{ value: 3 } }]`),
 			Expected:    []any{0, 1, 2, map[string]any{"value": 3}},
@@ -126,12 +116,7 @@ RETURN FOR u IN users
 			Env:         []vm.EnvironmentOption{vm.WithParams(runtime.Params{"doc": queryable})},
 			Description: "Query literal with params",
 		},
-		{
-			Input:       spec.NewExpressionInput("RETURN QUERY `.items` IN @doc USING css WITH { value: 1 } OPTIONS { timeout: 5000 }"),
-			Expected:    []any{"ok"},
-			Env:         []vm.EnvironmentOption{vm.WithParams(runtime.Params{"doc": queryable})},
-			Description: "Configured query expression",
-		},
+		configuredLiteralQueryRoundTrip(queryable),
 		{
 			Input: spec.NewExpressionInput(`
 FUNC add(x, y) => x + y
@@ -185,56 +170,13 @@ RETURN add(2, 3)
 		},
 	}
 
-	std := spec.Stdlib()
-
-	for _, level := range levels {
-		compilerInstance := mustNewCompiler(t, compiler.WithOptimizationLevel(level))
-
-		for _, tc := range cases {
-			caseName := tc.Description
-			if caseName == "" {
-				caseName = tc.Input.String()
-			}
-
-			t.Run("artifact/O"+string(rune('0'+level))+"/"+caseName, func(t *testing.T) {
-				program, err := tc.Input.ResolveProgram(caseName, compilerInstance)
-				if err != nil {
-					t.Fatalf("compile failed: %v", err)
-				}
-
-				envOpts := []vm.EnvironmentOption{vm.WithNamespace(std)}
-				envOpts = append(envOpts, tc.Env...)
-
-				originalOut, err := spec.Run(program, envOpts...)
-				if err != nil {
-					t.Fatalf("original run failed: %v", err)
-				}
-
-				data, err := artifact.Marshal(program)
-				if err != nil {
-					t.Fatalf("artifact marshal failed: %v", err)
-				}
-
-				decoded, err := artifact.Unmarshal(data)
-				if err != nil {
-					t.Fatalf("artifact unmarshal failed: %v", err)
-				}
-
-				decodedOut, err := spec.Run(decoded, envOpts...)
-				if err != nil {
-					t.Fatalf("artifact round-trip run failed: %v", err)
-				}
-
-				specassert.Expect(t, specassert.EqualJSON, jsonRaw(originalOut), tc.Expected, "original program output mismatch")
-				specassert.Expect(t, specassert.EqualJSON, jsonRaw(decodedOut), tc.Expected, "artifact round-trip output mismatch")
-				specassert.Expect(t, specassert.EqualJSON, jsonRaw(originalOut), jsonRaw(decodedOut), "original and artifact outputs differ")
-
-				if tc.Check != nil {
-					tc.Check(t, program, decoded)
-				}
-			})
-		}
+	for i := range cases {
+		cases[i].Codec = specexec.MessagePackArtifact
 	}
+	for _, level := range levels {
+		specexec.RunRoundTripsWith(t, "artifact/O"+string(rune('0'+level)), mustNewCompiler(t, compiler.WithOptimizationLevel(level)), cases)
+	}
+	specexec.RunRoundTripsLevels(t, []specexec.RoundTrip{configuredQueryRoundTrip(specexec.MessagePackArtifact)}, spec.AllOptimizationLevels()...)
 }
 
 func programHasOpcode(program *bytecode.Program, target bytecode.Opcode) bool {
@@ -245,8 +187,4 @@ func programHasOpcode(program *bytecode.Program, target bytecode.Opcode) bool {
 	}
 
 	return false
-}
-
-func jsonRaw(value []byte) json.RawMessage {
-	return json.RawMessage(value)
 }

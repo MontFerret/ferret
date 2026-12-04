@@ -193,60 +193,62 @@ RETURN FOR i IN 1..3 {
 func testCollectScopeProjectedResources(t *testing.T, query string) {
 	t.Helper()
 
-	for _, level := range []compiler.OptimizationLevel{compiler.None, compiler.Basic, compiler.Full} {
-		t.Run(level.String(), func(t *testing.T) {
-			var closed [3]atomic.Int32
-			var resources []*bodyCompletionResource
-			assertClosed := func(t *testing.T, phase string) {
-				t.Helper()
-				for idx := range closed {
-					if count := closed[idx].Load(); count != 1 {
-						t.Errorf("%s: resource %d closed %d times, want once", phase, idx+1, count)
-					}
+	sequence := spec.NewSequence(query, "projected resources")
+	sequence.Fixture = func(*testing.T) (spec.SequenceFixture, error) {
+		var closed [3]atomic.Int32
+		var resources []*bodyCompletionResource
+		assertClosed := func(t *testing.T, phase string) {
+			t.Helper()
+			for idx := range closed {
+				if count := closed[idx].Load(); count != 1 {
+					t.Errorf("%s: resource %d closed %d times, want once", phase, idx+1, count)
 				}
 			}
-			resource := vm.WithFunction("RESOURCE", func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
-				id := args[0].(runtime.Int)
-				if id < 1 || id > runtime.Int(len(closed)) {
-					return nil, runtime.Errorf(runtime.ErrInvalidArgument, "unexpected resource ID %d", id)
-				}
+		}
+		resource := vm.WithFunction("RESOURCE", func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
+			id := args[0].(runtime.Int)
+			if id < 1 || id > runtime.Int(len(closed)) {
+				return nil, runtime.Errorf(runtime.ErrInvalidArgument, "unexpected resource ID %d", id)
+			}
 
-				res := newBodyCompletionResource(uint64(id), &closed[id-1])
-				resources = append(resources, res)
+			res := newBodyCompletionResource(uint64(id), &closed[id-1])
+			resources = append(resources, res)
 
-				return res, nil
-			})
-			inspect := spec.InspectResultStep("projected resource identities", func(t *testing.T, out *vm.Result) {
-				// Step cleanup runs after result closure while the sequence still owns the VM.
-				t.Cleanup(func() { assertClosed(t, "after result close") })
-				for _, res := range resources {
-					out.AdoptValue(res)
-				}
-
-				if len(resources) != len(closed) {
-					t.Fatalf("created %d resources, want %d", len(resources), len(closed))
-				}
-
-				group := collectArrayItems(t, out.Root(), 1)
-				pair := collectArrayItems(t, group[0], 2)
-				if pair[0] != runtime.Int(7) {
-					t.Fatalf("group key = %T(%v), want Int(7)", pair[0], pair[0])
-				}
-
-				items := collectArrayItems(t, pair[1], 3)
-				for idx, item := range items {
-					res, ok := item.(*bodyCompletionResource)
-					if !ok || res != resources[idx] || res.id != uint64(idx+1) || res.closeCount.Load() != 0 {
-						t.Fatalf("projected resource %d = %v, want original open resource", idx+1, item)
-					}
-				}
-			})
-			sequence := spec.NewSequence(query)
-			sequence.Steps = []spec.SequenceStep{inspect}
-			exec.RunSequencesWith(t, level, []spec.Sequence{sequence}, resource)
-			assertClosed(t, "after VM close")
+			return res, nil
 		})
+		inspect := spec.InspectResultStep("projected resource identities", func(t *testing.T, out *vm.Result) {
+			for _, res := range resources {
+				out.AdoptValue(res)
+			}
+
+			if len(resources) != len(closed) {
+				t.Fatalf("created %d resources, want %d", len(resources), len(closed))
+			}
+
+			group := collectArrayItems(t, out.Root(), 1)
+			pair := collectArrayItems(t, group[0], 2)
+			if pair[0] != runtime.Int(7) {
+				t.Fatalf("group key = %T(%v), want Int(7)", pair[0], pair[0])
+			}
+
+			items := collectArrayItems(t, pair[1], 3)
+			for idx, item := range items {
+				res, ok := item.(*bodyCompletionResource)
+				if !ok || res != resources[idx] || res.id != uint64(idx+1) || res.closeCount.Load() != 0 {
+					t.Fatalf("projected resource %d = %v, want original open resource", idx+1, item)
+				}
+			}
+		})
+		inspect.After = func(t *testing.T) { assertClosed(t, "after result close") }
+		return spec.SequenceFixture{
+			Fixture: spec.Fixture{
+				Env:   []vm.EnvironmentOption{resource},
+				After: func(t *testing.T) { assertClosed(t, "after VM close") },
+			},
+			Steps: []spec.SequenceStep{inspect},
+		}, nil
 	}
+	exec.RunSequencesLevels(t, []spec.Sequence{sequence}, spec.AllOptimizationLevels()...)
 }
 
 func collectArrayItems(t *testing.T, value runtime.Value, want int) []runtime.Value {
