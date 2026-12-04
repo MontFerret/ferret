@@ -12,13 +12,13 @@ func TestBytecodeExpectationControls(t *testing.T) {
 	want := &bytecode.Program{Bytecode: []bytecode.Instruction{ret}}
 	for _, tc := range []struct {
 		name   string
-		code   []bytecode.Instruction
 		reason string
+		code   []bytecode.Instruction
 	}{
-		{"exact", []bytecode.Instruction{ret}, ""},
-		{"trailing", []bytecode.Instruction{ret, ret}, "expected 1 instruction(s), got 2"},
-		{"missing", nil, "expected 1 instruction(s), got 0"},
-		{"operand", []bytecode.Instruction{bytecode.NewInstruction(bytecode.OpReturn, bytecode.NewRegister(1))}, "instruction 0"},
+		{name: "exact", code: []bytecode.Instruction{ret}},
+		{name: "trailing", code: []bytecode.Instruction{ret, ret}, reason: "expected 1 instruction(s), got 2"},
+		{name: "missing", reason: "expected 1 instruction(s), got 0"},
+		{name: "operand", code: []bytecode.Instruction{bytecode.NewInstruction(bytecode.OpReturn, bytecode.NewRegister(1))}, reason: "instruction 0"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			err := EqualBytecode(&bytecode.Program{Bytecode: tc.code}, want)
