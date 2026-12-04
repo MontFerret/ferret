@@ -221,8 +221,8 @@ func TestDrainAttemptsEveryReleaseInOrder(t *testing.T) {
 }
 
 type changingIDView struct {
-	resourceView
 	replace func()
+	resourceView
 }
 
 func (v changingIDView) ResourceID() uint64 {
@@ -239,12 +239,15 @@ func TestMalformedAccessorCannotReplaceValidatedGrant(t *testing.T) {
 			first := runtime.NewAcquisition(func() error { attempts[0]++; return nil })
 			other := runtime.NewAcquisition(func() error { attempts[1]++; return nil })
 			exposed := *first
-			view := changingIDView{resourceView{&exposed, exposed.ResourceID()}, func() {
-				exposed = runtime.Acquisition{}
-				if change == "replace" {
-					exposed = *other
-				}
-			}}
+			view := changingIDView{
+				resourceView: resourceView{handle: &exposed, id: exposed.ResourceID()},
+				replace: func() {
+					exposed = runtime.Acquisition{}
+					if change == "replace" {
+						exposed = *other
+					}
+				},
+			}
 			check(t, o.Permit().Adopt(view), ownership.ErrInvalid)
 			check(t, reserve(t, o.Permit()).Cancel(), nil)
 			check(t, o.Drain(), nil)

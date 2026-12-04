@@ -12,8 +12,8 @@ import (
 )
 
 type inspectingView struct {
-	resourceView
 	inspect func()
+	resourceView
 }
 
 func (v inspectingView) Acquisition() *runtime.Acquisition {
@@ -33,7 +33,13 @@ func TestConcurrentAdmissionClaims(t *testing.T) {
 		h := runtime.NewAcquisition(func() error { attempts.Add(1); return nil })
 		start := make(chan struct{})
 		seen := make(chan struct{}, 2)
-		view := inspectingView{resourceView{h, h.ResourceID()}, func() { seen <- struct{}{}; <-start }}
+		view := inspectingView{
+			resourceView: resourceView{handle: h, id: h.ResourceID()},
+			inspect: func() {
+				seen <- struct{}{}
+				<-start
+			},
+		}
 		results := make(chan error, 2)
 		for _, o := range owners {
 			go func() { results <- o.Permit().Adopt(view) }()
@@ -74,7 +80,13 @@ func TestAdmissionLosesAuthorityDuringInspection(t *testing.T) {
 			var attempts atomic.Int32
 			h := runtime.NewAcquisition(func() error { attempts.Add(1); return nil })
 			entered, resume := make(chan struct{}), make(chan struct{})
-			v := inspectingView{resourceView{h, h.ResourceID()}, func() { close(entered); <-resume }}
+			v := inspectingView{
+				resourceView: resourceView{handle: h, id: h.ResourceID()},
+				inspect: func() {
+					close(entered)
+					<-resume
+				},
+			}
 			admit := p.Adopt
 			var ticket ownership.Reservation
 			if disposition == "reserved-revoke" {
@@ -201,7 +213,13 @@ func TestDuplicateAdoptionCompetesWithOwnerSettlement(t *testing.T) {
 	h := runtime.NewAcquisition(func() error { attempts++; return nil })
 	check(t, p.Adopt(h), nil)
 	entered, resume := make(chan struct{}), make(chan struct{})
-	v := inspectingView{resourceView{h, h.ResourceID()}, func() { close(entered); <-resume }}
+	v := inspectingView{
+		resourceView: resourceView{handle: h, id: h.ResourceID()},
+		inspect: func() {
+			close(entered)
+			<-resume
+		},
+	}
 	out := make(chan error, 1)
 	go func() { out <- p.Adopt(v) }()
 	<-entered

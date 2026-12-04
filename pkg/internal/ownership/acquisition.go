@@ -23,11 +23,11 @@ type (
 	}
 
 	acquisitionState struct {
-		mu      sync.Mutex
-		id      uint64
 		release func() error
 		owner   *ledger
 		entry   *list.Element
+		id      uint64
+		mu      sync.Mutex
 	}
 )
 
