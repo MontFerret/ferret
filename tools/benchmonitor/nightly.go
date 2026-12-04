@@ -193,6 +193,9 @@ func (j job) nightly(ctx context.Context, report io.Writer, p policy, m *measure
 			}
 		}
 	}
+	if result.Measurement != "" {
+		fmt.Fprintf(report, "Complete %s measurement %s. The publication job reports which references were available and how many workloads it screened.\n", j.role, result.Measurement)
+	}
 	return writeJSON(filepath.Join(j.output, "product.json"), result)
 }
 

@@ -134,6 +134,12 @@ jobs:
           "$RUNNER_TEMP/benchmonitor" publish -role "$ROLE" -suite "$SUITE" -producer "$PRODUCER" -scheduled-at "$SCHEDULED" \
             -stable-tag "$TAG" -stable-sha "$RELEASE_SHA" -input incoming -output "$RUNNER_TEMP" | tee "$RUNNER_TEMP/summary.md"
           head -c 900000 "$RUNNER_TEMP/summary.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always() && inputs.role != 'confirm'
+        with:
+          name: screening-${{ inputs.role }}-${{ inputs.suite }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/screening-details.md
+          if-no-files-found: ignore
       - name: Extend the suite chart
         if: steps.prepare.outputs.chart == 'true'
         uses: benchmark-action/github-action-benchmark@4322e5726e6334590d251fc4f92bec0efafc45dc # v1
@@ -149,11 +155,12 @@ jobs:
       - name: Commit the suite observation and chart together
         env:
           CHART: ${{ steps.prepare.outputs.chart }}
+          PRODUCER: ${{ needs.measure.outputs.producer }}
           SCHEDULED: ${{ needs.measure.outputs.scheduled }}
         run: |
           set -euo pipefail
           if [[ "$CHART" == true ]]; then
-            "$RUNNER_TEMP/benchmonitor" finish-chart -suite "$SUITE" -scheduled-at "$SCHEDULED" -input "$RUNNER_TEMP/$SUITE.json"
+            "$RUNNER_TEMP/benchmonitor" finish-chart -producer "$PRODUCER" -suite "$SUITE" -scheduled-at "$SCHEDULED" -input "$RUNNER_TEMP/$SUITE.json"
           fi
           git -C pages add -- dev/bench
           if git -C pages diff --cached --quiet; then exit 0; fi

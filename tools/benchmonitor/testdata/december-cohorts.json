@@ -1,0 +1,30 @@
+[
+  {
+    "Go": "go1.26.0",
+    "OS": "linux",
+    "Arch": "amd64",
+    "CPU": "AMD EPYC 9V74 80-Core Processor",
+    "Image": "ubuntu24",
+    "ImageVersion": "20261122.23.1",
+    "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=500ms; timeout=55m; benchmem=true; count=1",
+    "BenchTime": "500ms",
+    "Timeout": "55m",
+    "Epoch": "1",
+    "CPUs": 4,
+    "Procs": 4
+  },
+  {
+    "Go": "go1.26.0",
+    "OS": "linux",
+    "Arch": "amd64",
+    "CPU": "Intel(R) Xeon(R) 6975P-C",
+    "Image": "ubuntu24",
+    "ImageVersion": "20261129.29.1",
+    "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=500ms; timeout=55m; benchmem=true; count=1",
+    "BenchTime": "500ms",
+    "Timeout": "55m",
+    "Epoch": "1",
+    "CPUs": 4,
+    "Procs": 4
+  }
+]

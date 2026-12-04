@@ -98,7 +98,7 @@ type (
 		ComparedRelease map[string]string
 		Bootstrap       map[string]string
 		Previous        map[string]string
-		Accepted        map[string]string
+		Accepted        acceptedBaselines
 		Stable          map[string]string
 		Pending         map[string]check
 		Progress        map[string]evidence
@@ -227,8 +227,8 @@ func (s *state) initialize() {
 	if s.Measured == nil {
 		s.Measured = make(map[string]string)
 	}
-	if s.Accepted == nil {
-		s.Accepted = make(map[string]string)
+	if s.Accepted.Cohorts == nil {
+		s.Accepted.Cohorts = make(map[string]map[string]string)
 	}
 	if s.Stable == nil {
 		s.Stable = make(map[string]string)

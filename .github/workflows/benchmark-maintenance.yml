@@ -4,18 +4,22 @@ on:
   workflow_dispatch:
     inputs:
       operation:
-        description: Accept a compatible baseline or reset an incompatible one
+        description: Choose a named change or establish missing baselines in one suite
         type: choice
         required: true
-        options: [accept, reset]
+        options: [establish-missing, accept, reset]
       run_id:
         description: Successful nightly measurement ID (Actions run ID and attempt, joined with a hyphen)
         type: string
         required: true
-      series:
-        description: Comma-separated suite:package#BenchmarkFamily or suite:package#BenchmarkFamily/sub-benchmark selectors
+      suite:
+        description: Suite for establish-missing only
         type: string
-        required: true
+        required: false
+      series:
+        description: For accept and reset, comma-separated suite:package#BenchmarkFamily or suite:package#BenchmarkFamily/sub-benchmark selectors
+        type: string
+        required: false
       reason:
         description: Justification for the audit record
         type: string
@@ -25,7 +29,49 @@ permissions:
   contents: read
 
 jobs:
+  preview:
+    name: Preview eligible and excluded benchmarks
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    outputs:
+      digest: ${{ steps.plan.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: pages
+          sparse-checkout: dev/bench/monitor/v1
+          persist-credentials: false
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: false
+      - id: plan
+        env:
+          OPERATION: ${{ inputs.operation }}
+          SOURCE_RUN: ${{ inputs.run_id }}
+          SUITE: ${{ inputs.suite }}
+          SERIES: ${{ inputs.series }}
+          REASON: ${{ inputs.reason }}
+        run: |
+          set -euo pipefail
+          go -C tools/benchmonitor build -o "$RUNNER_TEMP/benchmonitor" .
+          "$RUNNER_TEMP/benchmonitor" preview -pages pages -operation "$OPERATION" -run-id "$SOURCE_RUN" \
+            -suite "$SUITE" -series "$SERIES" -reason "$REASON" -output "$RUNNER_TEMP" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: baseline-preview-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/baseline-preview.json
+          if-no-files-found: error
+
   authorize:
+    needs: preview
+    outputs:
+      approved-digest: ${{ needs.preview.outputs.digest }}
     name: Approve the baseline operation
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
@@ -69,6 +115,14 @@ jobs:
         with:
           ref: gh-pages
           path: pages
+      - name: Read current main qualification policy under the writer queue
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: current-policy
+          sparse-checkout: .github/benchmark-policy.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
       - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
@@ -76,6 +130,8 @@ jobs:
       - name: Validate the exact measurement, write the audit record and publish
         env:
           GH_TOKEN: ${{ github.token }}
+          SUITE: ${{ inputs.suite }}
+          PREVIEW: ${{ needs.authorize.outputs.approved-digest }}
           OPERATION: ${{ inputs.operation }}
           SOURCE_RUN: ${{ inputs.run_id }}
           SERIES: ${{ inputs.series }}
@@ -83,8 +139,8 @@ jobs:
         run: |
           set -euo pipefail
           go -C tools/benchmonitor build -o "$RUNNER_TEMP/benchmonitor" .
-          "$RUNNER_TEMP/benchmonitor" maintenance -pages pages -operation "$OPERATION" -run-id "$SOURCE_RUN" \
-            -series "$SERIES" -reason "$REASON"
+          "$RUNNER_TEMP/benchmonitor" maintenance -policy current-policy/.github/benchmark-policy.json -pages pages -operation "$OPERATION" -run-id "$SOURCE_RUN" \
+            -suite "$SUITE" -preview "$PREVIEW" -series "$SERIES" -reason "$REASON"
           git -C pages add -- dev/bench/monitor/v1
           if git -C pages diff --cached --quiet; then
             exit 0

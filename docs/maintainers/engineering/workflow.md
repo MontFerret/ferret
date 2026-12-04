@@ -186,7 +186,8 @@ before-and-after validation of performance-sensitive changes.
 The nightly monitor runs on `main` at 07:27 UTC. It collects five fresh process
 samples for each suite, pins the scheduled commit, and records the Go toolchain,
 runner image and revision, CPU, architecture, and execution settings. Its
-summary explains what it compared or skipped. Raw Go output, metadata, diagnostic
+publication summary counts compatible references and workloads screened for each
+reference. Detailed screening results are available in the screening artifact. Raw Go output, metadata, diagnostic
 logs, and targeted confirmation samples are downloadable from the workflow run.
 The monitor reuses a complete measurement for the same SHA and compatible
 environment. If a confirmation remains pending, it reruns only the affected
@@ -225,7 +226,8 @@ to a checkout of the chart action at the revision in `benchmark-suite.yml`,
 and `BENCH_REPLAY_PAGES_REF` to the matching historical Pages commit. Run
 `go -C tools/benchmonitor test -run TestArchivedChartReplay -count=1 -v`.
 The test writes both charts into temporary Git history and checks the series
-names and 20-point windows.
+names, retained legacy history, and separate environment datasets. Use
+`BENCH_REPLAY_SOURCE` for the source checkout matching the archived inventory.
 
 ### Thresholds and qualification
 
@@ -291,11 +293,16 @@ Dispatch **Benchmark baseline maintenance** on `main` with the successful
 nightly `run_id`, comma-separated `suite:package#BenchmarkFamily` or
 `suite:package#BenchmarkFamily/sub-benchmark` selectors, and a reason. Choose
 `accept` for an intentional change within the same environment and methodology.
-Choose `reset` for a newly qualified series or an incompatible environment or
-methodology. For a deliberate runner compatibility change, update `epoch` in
+Choose `reset` for a missing baseline or an incompatible methodology in the
+selected measurement’s cohort. For a deliberate runner compatibility change, update `epoch` in
 the reviewed policy, collect a successful nightly run, and reset the affected
 series. The operation records the exact old and new references, requester,
 approver, timestamp, and reason in `gh-pages`.
+
+For suite-wide onboarding choose `establish-missing`, supply exactly one suite,
+and leave series selectors empty. Review the preview artifact, including all
+exclusions, before approving. The [cohort state model and operational example](benchmark-cohorts.md)
+cover migration, chart history and the AMD-to-Intel transition.
 
 Before using maintenance, create a GitHub Environment named
 `benchmark-maintenance`, restrict deployments to `main`, and configure

@@ -22,12 +22,14 @@ func median(values []float64) float64 {
 	return values[mid]
 }
 
+const changedMethod = "methodology changed; qualification pending"
+
 func qualifies(p policy, s *store, current state, row series) (bool, string, error) {
 	initial := current.Bootstrap[row.key()]
 	qualified := initial == row.Method
 	reason := "new series; qualification pending"
 	if initial != "" && !qualified {
-		reason = "methodology changed; qualification pending"
+		reason = changedMethod
 	}
 
 	for _, r := range p.Rules {
@@ -44,8 +46,12 @@ func qualifies(p policy, s *store, current state, row series) (bool, string, err
 				return false, "", fmt.Errorf("load reviewed qualification run for %s: %w", row.key(), err)
 			}
 
-			qualified = m.Rows[row.key()].Method == row.Method
-			reason = "series or methodology absent from reviewed qualification run"
+			reviewed, found := m.Rows[row.key()]
+			qualified = found && reviewed.Method == row.Method
+			reason = "series absent from reviewed qualification run"
+			if found && !qualified {
+				reason = changedMethod
+			}
 		}
 	}
 
@@ -64,7 +70,7 @@ func (s *state) bootstrap(m *measurement, p policy, storage *store) error {
 		}
 
 		if qualified {
-			s.Accepted[id] = m.ID
+			s.Accepted.set(m.Environment.cohort(), id, m.ID)
 		}
 	}
 
@@ -113,7 +119,7 @@ func screen(w io.Writer, p policy, s *store, current *state, candidate *measurem
 			continue
 		}
 
-		rowRefs := map[string]string{"accepted": current.Accepted[id]}
+		rowRefs := map[string]string{"accepted": current.Accepted.Cohorts[candidate.Environment.cohort()][id]}
 		maps.Copy(rowRefs, refs)
 		if rowRefs["accepted"] == "" {
 			fmt.Fprintf(w, "- No accepted baseline for `%s`\n", id)
@@ -196,6 +202,9 @@ func screenMetric(w io.Writer, p policy, storage *store, current *state, candida
 			anchorScreen = &e
 		}
 
+		if details, ok := w.(*screeningReport); ok {
+			details.compared(reference, id)
+		}
 		e.P = unpairedP(older.Values[metric], row.Values[metric])
 		warning := crosses(e, limits.Warning, limits.Floor)
 		significant := crosses(e, limits.Significant, limits.Floor)
@@ -223,6 +232,9 @@ func screenMetric(w io.Writer, p policy, storage *store, current *state, candida
 			e.Outcome = "improvement"
 		}
 
+		if details, ok := w.(*screeningReport); ok {
+			details.outcomes[e.Outcome]++
+		}
 		fmt.Fprintf(w, "- %s\n", summaryEvidence(e))
 	}
 

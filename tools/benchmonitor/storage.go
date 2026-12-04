@@ -6,9 +6,11 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"math"
 	"os"
 	"path/filepath"
+	"slices"
 )
 
 type store struct {
@@ -29,15 +31,32 @@ func (s *store) load() (state, error) {
 	}
 
 	current.initialize()
+	if err := s.migrateAccepted(&current); err != nil {
+		return current, err
+	}
 	// Older records included the reference label in their request key.
-	for key, req := range current.Pending {
+	for _, key := range slices.Sorted(maps.Keys(current.Pending)) {
+		req := current.Pending[key]
 		id := req.key()
 		if key == id {
 			continue
 		}
+		if canonical, ok := current.Pending[id]; ok && canonical.Limits != req.Limits {
+			return current, fmt.Errorf("conflicting legacy confirmation thresholds for %s", id)
+		}
+		if current.Evaluated[id] {
+			return current, fmt.Errorf("legacy confirmation %s is both pending and evaluated", id)
+		}
 		delete(current.Pending, key)
 		current.enqueue(req)
 		if progress, ok := current.Progress[key]; ok {
+			if prior, ok := current.Progress[id]; ok {
+				prior.Reference = progress.Reference
+				if digest(prior) != digest(progress) {
+					return current, fmt.Errorf("conflicting legacy confirmation evidence for %s", id)
+				}
+			}
+			progress.Reference = current.Pending[id].Reference
 			current.Progress[id] = progress
 			delete(current.Progress, key)
 		}
@@ -72,7 +91,7 @@ func (s *store) get(id string) (*measurement, error) {
 	defer raw.Close()
 
 	var m measurement
-	if err := json.NewDecoder(raw).Decode(&m); err != nil {
+	if err := decodeRecord(raw, &m); err != nil {
 		return nil, err
 	}
 
@@ -110,7 +129,23 @@ func (s *store) get(id string) (*measurement, error) {
 }
 
 func (s *store) write(m *measurement) error {
+	if !validMeasurementID(m.ID) || m.Suite != s.suite {
+		return fmt.Errorf("invalid measurement identity %q", m.ID)
+	}
 	filename := s.filename(m.ID)
+	if _, err := os.Stat(filename); err == nil {
+		existing := store{root: s.root, suite: s.suite, cache: make(map[string]*measurement)}
+		old, err := existing.get(m.ID)
+		if err != nil {
+			return err
+		}
+		if digest(old) != digest(m) {
+			return fmt.Errorf("conflicting immutable measurement %s/%s", m.Suite, m.ID)
+		}
+		return nil
+	} else if !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
 	if err := writeFile(filename, func(w io.Writer) error {
 		compressed := gzip.NewWriter(w)
 		if err := json.NewEncoder(compressed).Encode(m); err != nil {
@@ -150,10 +185,26 @@ func readJSON(filename string, output any) error {
 	}
 	defer f.Close()
 
-	if err := json.NewDecoder(f).Decode(output); err != nil {
+	if err := decodeRecord(f, output); err != nil {
 		return fmt.Errorf("%s: %w", filename, err)
 	}
 
+	return nil
+}
+
+// Read through EOF so a damaged gzip trailer or extra JSON cannot validate as
+// a complete immutable record.
+func decodeRecord(r io.Reader, out any) error {
+	decoder := json.NewDecoder(r)
+	if err := decoder.Decode(out); err != nil {
+		return err
+	}
+	if _, err := decoder.Token(); err != io.EOF {
+		if err == nil {
+			return fmt.Errorf("unexpected data after JSON record")
+		}
+		return err
+	}
 	return nil
 }
 
