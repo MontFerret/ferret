@@ -80,17 +80,21 @@ func completedMaintenance(pages string, request maintenance) (*maintenance, erro
 	if err != nil {
 		return nil, err
 	}
-	for _, file := range files {
-		var old maintenance
-		if err := readJSON(file, &old); err != nil {
-			return nil, err
-		}
-		if old.Operation != request.Operation || old.SourceRun != request.SourceRun || old.Series != request.Series || old.Suite != request.Suite || old.Reason != request.Reason || old.Requester != request.Requester {
-			return nil, fmt.Errorf("conflicting replay of maintenance run %s", run)
-		}
-		return &old, nil
+	switch len(files) {
+	case 0:
+		return nil, nil
+	case 1:
+	default:
+		return nil, fmt.Errorf("ambiguous maintenance history for dispatch %s", run)
 	}
-	return nil, nil
+	var old maintenance
+	if err := readJSON(files[0], &old); err != nil {
+		return nil, err
+	}
+	if old.Operation != request.Operation || old.SourceRun != request.SourceRun || old.Series != request.Series || old.Suite != request.Suite || old.Reason != request.Reason || old.Requester != request.Requester {
+		return nil, fmt.Errorf("conflicting replay of maintenance run %s", run)
+	}
+	return &old, nil
 }
 
 func (m maintenance) selectionDigest() string {

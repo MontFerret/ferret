@@ -178,6 +178,12 @@ func TestMaintenanceRequiresApprovalAndAuditsCompatibleChanges(t *testing.T) {
 	if got := loadTestState(t, storage).Accepted.Cohorts[newHost.Environment.cohort()][fixtureSeries]; got != newHost.ID {
 		t.Fatalf("reset recorded %s, want %s", got, newHost.ID)
 	}
+	if err := writeJSON(filepath.Join(pages, storePath, "maintenance", "200-3.json"), recorded); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := completedMaintenance(pages, retry); err == nil || !strings.Contains(err.Error(), "ambiguous maintenance history") {
+		t.Fatal("accepted multiple audits for one dispatch", err)
+	}
 }
 
 func TestProtectedEnvironmentApproval(t *testing.T) {
