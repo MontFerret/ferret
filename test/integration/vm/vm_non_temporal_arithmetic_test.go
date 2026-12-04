@@ -32,10 +32,10 @@ func (nonTemporalArithmeticHost) Type() runtime.Type {
 }
 
 func TestNormalizedNonTemporalArithmetic(t *testing.T) {
-	runSpecsAtAllLevels(t, []spec.Spec{
-		Native(`RETURN 1 + 2`, int64(3)),
-		Native(`RETURN 1 + 2.5`, float64(3.5)),
-	})
+	RunSpecsLevels(t, []spec.Spec{
+		Native(`RETURN 1 + 2`, int64(3), "integer addition"),
+		Native(`RETURN 1 + 2.5`, float64(3.5), "mixed addition"),
+	}, spec.AllOptimizationLevels()...)
 
 	hostEnv := vm.WithParam("host", nonTemporalArithmeticHost{})
 	RunSpecs(t, []spec.Spec{

@@ -9,25 +9,28 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/vm"
 )
 
-func ForWhileHelpers() runtime.FunctionDefs {
-	builder := runtime.NewFunctionsBuilder()
+// RegisterForWhileHelpers registers one environment's FOR WHILE host fixtures.
+func RegisterForWhileHelpers(builder runtime.FunctionDefs) {
+	var counter int
+	initialized := false
+	initialize := func(initial int) {
+		if !initialized {
+			initialized = true
+			counter = initial
+		}
+	}
 
 	builder.Var().
-		Add("UNTIL", StateFn[int](func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
-			state := GetFnState[int](ctx)
-			untilCounter := state.Get()
-
-			if untilCounter < int(runtime.ToIntSafe(ctx, args[0])) {
-				untilCounter++
-				state.Set(untilCounter)
+		Add("UNTIL", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+			initialize(0)
+			if counter < int(runtime.ToIntSafe(ctx, args[0])) {
+				counter++
 
 				return runtime.True, nil
 			}
 
 			return runtime.False, nil
-		}, func(ctx context.Context) int {
-			return 0
-		})).
+		}).
 		Add("W_POP", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
 			list, err := runtime.CastList(args[0])
 
@@ -49,19 +52,12 @@ func ForWhileHelpers() runtime.FunctionDefs {
 
 			return runtime.False, nil
 		}).
-		Add("COUNTER", StateFn[int](func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
-			state := GetFnState[int](ctx)
-			counter := state.Get()
+		Add("COUNTER", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+			initialize(-1)
 			counter++
 
-			state.Set(counter)
-
 			return runtime.Int(counter), nil
-		}, func(ctx context.Context) int {
-			return -1
-		}))
-
-	return builder
+		})
 }
 
 func WithParam(name string, value any) vm.EnvironmentOption {

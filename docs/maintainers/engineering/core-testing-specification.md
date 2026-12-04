@@ -65,7 +65,7 @@ Each row names the **owner and contract source**, a concrete test and its oracle
 | Fixture setup can satisfy an expected FQL failure. | In a disposable test, `RunSpecs(t, []spec.Spec{Error("RETURN 1").Env(vm.WithParam("", runtime.None))})` passed at None and Full. The empty parameter name fails environment construction before the VM runs. The runner forwards the error to the execution assertion. The ordinary and sequence helpers also discard deferred VM close errors. [Environment option](../../../pkg/vm/env_options.go) · [Execution path](../../../test/spec/exec.go) · [Sequence runner](../../../test/spec/sequence_runner.go) | Require evidence of the expected phase. Report setup, observation and cleanup failures separately and preserve each cause even alongside an expected VM fault. [Harness][s2] |
 | Generic result comparisons lose runtime information. | `RunInstance` materializes JSON. `RawOutput` means encoded text. Otherwise `ExecInstance` unmarshals to `any`. `Equal` also converts scalar numeric arguments to `float64`, and `EqualJSON` normalizes both operands. [Execution path](../../../test/spec/exec.go) · [Comparisons](../../../test/spec/assert/checks.go) | Distinct consecutive 64-bit integers passed the same expected result in both modes. JSON also cannot prove that a returned number was an Int rather than a Float. Observe native values for semantic claims. Keep byte/text comparisons for serialization. [Harness][s2] |
 | A mode label can overstate what ran. | Default exec, sequence and artifact round-trip helpers select None and Full. Compile-spec defaults to None and supports explicit levels. `NewProgramInput` returns the same program without consulting its compiler. The [round-trip self-test](../../../test/spec/exec/roundtrip_test.go) deliberately uses such a program. [Exec selection](../../../test/spec/exec/runner.go) · [Compiler selection](../../../test/spec/compile/runner.go) · [Inputs](../../../test/spec/input.go) | Count source compilations by effective mode. Report “prebuilt” for a fixed artifact. Several suites already instantiate all three compilers explicitly, so extending every default would duplicate work and break count-based fixtures. [Differential verification][s4] |
-| A new environment can contain the same mutated object. | The query clause test shares counters and one mock across both runs. Its combined trace cannot assign each event to its mode. The concat test allocates its log inside a per-mode factory. `WithParam` converts once when the option is built. `StateFn` stores state in a package map keyed only by context, with no removal or lock. [Query trace](../../../test/integration/vm/vm_queryable_test.go) · [Parameter helper](../../../test/spec/helpers.go) · [State helper](../../../test/spec/fn.go) | Keep intentional VM reuse in sequences. Build mutable fixture values, callbacks and recorders per run elsewhere. Shared context state also constrains parallel or long-running harness uses. No observed current data race or measured heap leak is claimed. [Harness][s2] |
+| A new environment can contain the same mutated object. | The query clause test shares counters and one mock across both runs. Its combined trace cannot assign each event to its mode. The concat test allocates its log inside a per-mode factory. `WithParam` converts once when the option is built. `StateFn` stores state in a package map keyed only by context, with no removal or lock. [Query trace](../../../test/integration/vm/vm_queryable_test.go) · [Parameter helper](../../../test/spec/helpers.go) · [State helper at the audited revision](https://github.com/MontFerret/ferret/blob/49c1ad8cd9e5016d6e353d752283054ede2d4196/test/spec/fn.go) | Keep intentional VM reuse in sequences. Build mutable fixture values, callbacks and recorders per run elsewhere. Shared context state also constrains parallel or long-running harness uses. No observed current data race or measured heap leak is claimed. [Harness][s2] |
 | Some diagnostics and selections admit incomplete evidence. | `DiagnosticErrors` iterates over actual items and stops at the expected prefix. Unless `Number` is positive, it can accept a shorter or longer list. The ordinary runner accepts successful compilation with no execution expectation. Sequences require one outcome per **step**, but a zero-step sequence enters no step. [Diagnostic checks](../../../test/spec/assert/checks.go) · [Runner](../../../test/spec/runner.go) · [Sequence runner](../../../test/spec/sequence_runner.go) | Use explicit count and ordered fields for a contract promising the whole list. Keep compile-only cases intentional. A selected parent passing does not prove a required child ran. Require named outcomes for the applicable modes/steps. [Harness][s2] · [Local tiers][local] |
 | A skipped case conceals a reproducible contract discrepancy. | Public documentation removes the original loop binding after `COLLECT`. `TestForCollect` skips original-loop-variable access in both modes. In an isolated test, `RETURN FOR i IN [1,2] { COLLECT g = i RETURN g }` returned `[1,2]`. Replacing the final `g` with `i` compiled and returned `[[1],[2]]` at **None, Basic and Full**. [Published contract source][for] · [Skipped case](../../../test/integration/vm/vm_for_in_collect_test.go) | Keep this open for the language owner. All three modes agree on the discrepancy. Before qualifying grouping scope, resolve whether to enforce the published rule or approve a compatibility change. Reuse the skipped cases and record a reason/owner for the disposition. [Language][language] · [Regression corpus][s5] |
 | Several green cases establish less than their names suggest. | [Object contracts](../../../test/integration/vm/vm_object_contract_test.go) catch multiple argument failures with the same `"caught"` marker. [Assertion diagnostics](../../../test/integration/vm/vm_testing_diagnostics_test.go) check both `"assertion error"` and stored rendering. [Register coalescing](../../../test/integration/optimization/register_coalescing_test.go) repeats the same `a,b,c,d` program and expectations. | Catch cases prove recovery, golden files protect rendering, and register counts check a pass's output. Credit stronger error identity, semantic correctness or a second distinct case only when an independent expectation establishes it. Review golden changes against the intended text, spans and cause. [Harness][s2] · [Corpus][s5] |
@@ -713,6 +713,81 @@ leaves under `go test -race -count=1 -json -run '^TestCollectScope(Sorted)?Proje
 reported 216 findings in an ignored website snapshot under `bin/`.
 `make verify-full` passed in 215.91 s in a clean checkout with the same test
 tree, including lint and the CLI build. `git diff 2c822232 --check` passed.
+
+## 15. Task 2.4 execution isolation qualification
+
+### Baseline and ownership
+
+The baseline was `01b3ee1a3b745af09f8eed56cc022603acf23d15` on Darwin arm64.
+The legacy execution, sequence and JSON round-trip wrappers selected None
+and Full. The compile wrapper selected None by default and accepted a list.
+Compiler instances were constructed by the wrappers or supplied by the caller.
+The production compiler defaults to Full. Source debug compilation emits debug
+points and selects effective None, regardless of compiler option order.
+
+The runners built a new environment for each execution. Parameter tables
+copied bindings and function registries copied registrations, leaving the
+referenced objects and host closures shared. Both artifact paths passed the
+same options to the original and decoded VMs. `ForWhileHelpers` retained an
+entry for each run context in a process-global map. The sequence runner
+already retained one VM, and its result path closed before the next step.
+Native assertions could observe open results and detach supported values, but
+had no independent fixture observation after teardown.
+
+| Baseline control | Observed outcome |
+| --- | --- |
+| `go test -json -count=1 ./test/spec/exec -run '^TestRunRoundTrips(AppliesEnvironmentOptionsToBothExecutions\|SupportsProgramInput\|SupportsSourceInput)$'` | Source leaves passed at None and Full. The fixed program also passed under both labels. One counter observed four calls across both modes and variants. |
+| `make verify-fast VERIFY_PACKAGE=./test/spec/exec 'VERIFY_TEST=TestRunRoundTripsSupportsSourceInput/VM/basic/RETURN_1_+_2'` | The parent passed, and the selector reported empty and exited 2 via Make. The equivalent `none` selector passed with one selected leaf. |
+| `go test -count=1 -v ./test/spec -run '^TestSequenceRunnerRunsMultipleStepsWithDistinctEnvironments$/^Sequence$/^none$/^RETURN_F\(\)$/^second_env$'` | The second step passed without executing the first. |
+
+The extension stays in `test/spec`. A selected level constructs one immutable
+compiler and checks effective metadata on the program before execution or
+program assertions. A compile error has no program metadata and is checked
+only by the compile-only path, which receives an explicitly configured compiler.
+Fixed inputs use `VM/Program` in the default execution helpers. The mixed
+legacy runner prefixes compile-only leaves with `CompileOnly/`. Custom
+builders retain the caller-configured path, and their errors belong to fixture
+setup.
+Fixture factories attach to the existing case and sequence types. The artifact
+helper uses the same execution assertions for both codecs, and `verify-fast`
+continues to interpret named Go test outcomes. See the
+[runner contracts and example](testing.md#optimization-and-fixture-isolation).
+
+### Pilots and controls
+
+| Pilot | Additional evidence |
+| --- | --- |
+| Native integer and mixed addition | Effective None, Basic and Full for the same typed expectations. |
+| Concat evaluation order | Exact typed arguments and left-to-right order with one recorder per execution. |
+| Host fallback failure | The original `boom-2` diagnostic and exactly two host calls, observed after teardown despite the expected fault. |
+| Warmup rebind and projected `COLLECT` resources | Shared trace across two environments in one VM. Both resource projections independently check three original, open resources and one close each after the result and again after VM closure. |
+| FOR WHILE counters | Per-environment closures pass the original nested and termination cases, including Basic. The existing registrars for the other loop cases use the same fixture boundary. |
+| Configured query with JSON and MessagePack | Each variant checks a native Array, the same query and options, one host entry and one query entry, and a newly allocated filter that changes from 1 to 2. Existing encoded, opcode and metadata cases keep their former source levels. |
+
+The subprocess controls compare named outcomes against independently specified
+leaves. A successful process with only None and Full leaves cannot supply the
+required Basic result. A Full compiler presented as Basic and a debug compiler
+presented as ordinary None fail before fixture construction. The integration
+control pairs the metadata check with retained unused UDFs at None, elimination
+at Basic and Full, and register coalescing at Full. Other controls exercise
+explicit subsets, single levels, invalid selections, an intentional exclusion,
+fixed inputs produced on either legacy factory invocation, and compile-only
+input with a host that is absent at runtime. The debug probe requires an
+explicit return to emit source points, and a comment-only debug case verifies
+successful execution with zero points.
+
+The isolation controls check case-local host entries and mutable array
+parameters in reversed mode order. Deliberate sharing fails across levels and
+between original and decoded programs. Constructor errors fail before effect
+checks. A sequence exercises the reusable VM result, observes cleanup before
+reuse, and detects incorrect effects alongside an expected VM fault. Separate
+controls require a returned close error and reject a directly selected later
+step with no predecessor execution.
+
+The existing internally drained closer and discarded projection limitations
+remain tracked in [#1081][resources] and
+[#1124](https://github.com/MontFerret/ferret/issues/1124). Stage 7 owns broader
+coverage reporting. The selected pilots use synchronous fixtures.
 
 [parent]: https://github.com/MontFerret/ferret/issues/1115
 [s1]: https://github.com/MontFerret/ferret/issues/1116

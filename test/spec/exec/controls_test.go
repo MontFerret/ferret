@@ -375,7 +375,11 @@ RETURN obj`, map[string]any{"answer": int64(42)}), failure: "Object backing exce
 				t.Fatalf("child failed: %v\n%s", err, log)
 			}
 			for _, level := range []compiler.OptimizationLevel{compiler.None, compiler.Full} {
-				leaf := strings.ReplaceAll(tc.s.SuiteName("VM/"+level.String()), " ", "_")
+				suite := "VM/" + level.String()
+				if tc.name == "native_compile_only" || tc.name == "fixture_as_compile_error" {
+					suite = "CompileOnly/" + suite
+				}
+				leaf := strings.ReplaceAll(tc.s.SuiteName(suite), " ", "_")
 				if tc.step != nil {
 					leaf += "/" + tc.step.Name
 				}
@@ -383,6 +387,9 @@ RETURN obj`, map[string]any{"answer": int64(42)}), failure: "Object backing exce
 					t.Fatalf("missing %s for %s\n%s", status, leaf, log)
 				}
 				_, body, found := strings.Cut(log, "=== RUN   TestExecutionAssertionControls/"+leaf+"\n")
+				if tc.roundTrip {
+					_, body, found = strings.Cut(log, "=== RUN   TestExecutionAssertionControls/"+leaf+"/original\n")
+				}
 				body, _, _ = strings.Cut(body, "\n===")
 				if !found || !strings.Contains(body, tc.failure) {
 					t.Fatalf("missing diagnostic %q for %s\n%s", tc.failure, leaf, log)

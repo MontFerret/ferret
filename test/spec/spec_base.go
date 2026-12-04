@@ -59,6 +59,15 @@ func (s BaseSpec) SuiteName(suite string) string {
 	return suite + "/" + s.String()
 }
 
+// CaseName uses an explicit description when a matrix case supplies one.
+func (s BaseSpec) CaseName() string {
+	if s.Description != "" {
+		return s.Description
+	}
+
+	return s.String()
+}
+
 func (s BaseSpec) String() string {
 	return s.Input.String()
 }

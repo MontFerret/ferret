@@ -1057,5 +1057,5 @@ func TestForWhileNested(t *testing.T) {
 				},
 			},
 		}, "Should handle nested FOR loops with COLLECT AGGREGATE").Skip(),
-	}, vm.WithFunctionsBuilder(spec.ForWhileHelpers()))
+	}, vm.WithFunctionsRegistrar(spec.RegisterForWhileHelpers))
 }

@@ -1,7 +1,6 @@
 package compile
 
 import (
-	"fmt"
 	"testing"
 
 	"github.com/MontFerret/ferret/v2/pkg/compiler"
@@ -11,12 +10,7 @@ import (
 func RunSpecsWith(t *testing.T, level compiler.OptimizationLevel, specs []spec.Spec) {
 	t.Helper()
 
-	runner := &spec.Runner{
-		Name:     fmt.Sprintf("Compiler/%s", level),
-		Compiler: mustNewCompiler(t, compiler.WithOptimizationLevel(level)),
-	}
-
-	runner.Run(t, specs)
+	RunSpecsLevels(t, specs, level)
 }
 
 func RunSpecs(t *testing.T, useCases []spec.Spec) {
@@ -32,11 +26,8 @@ func RunSpecsLevels(t *testing.T, specs []spec.Spec, levels ...compiler.Optimiza
 		levels = []compiler.OptimizationLevel{compiler.None}
 	}
 
-	for _, level := range levels {
-		RunSpecsWith(
-			t,
-			level,
-			specs,
-		)
-	}
+	spec.RunOptimizationLevels(t, levels, func(c *spec.SourceCompiler) {
+		runner := spec.Runner{Name: "Compiler/" + c.Level().String(), Source: c, CompileOnly: true}
+		runner.Run(t, specs)
+	})
 }

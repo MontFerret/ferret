@@ -18,10 +18,6 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/vm"
 )
 
-type contextKey string
-
-const testSaltKey contextKey = "test-salt"
-
 func Compile(expression string, level ...compiler.OptimizationLevel) (*bytecode.Program, error) {
 	var oplevel compiler.OptimizationLevel
 
@@ -35,10 +31,7 @@ func Compile(expression string, level ...compiler.OptimizationLevel) (*bytecode.
 }
 
 func newTestContext() context.Context {
-	type Salt struct{}
-
-	ctx := context.WithValue(context.Background(), testSaltKey, &Salt{})
-	ctx = rnd.WithContext(ctx, rnd.NewSeed(0))
+	ctx := rnd.WithContext(context.Background(), rnd.NewSeed(0))
 
 	return ferretencoding.WithRegistry(ctx, ferretencoding.NewRegistry(encodingjson.Default, encodingmsgpack.Default))
 }

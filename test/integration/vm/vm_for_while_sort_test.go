@@ -236,6 +236,6 @@ func TestForWhileSort(t *testing.T) {
 			return runtime.None, nil
 		})
 
-		fns.From(spec.ForWhileHelpers())
+		spec.RegisterForWhileHelpers(fns)
 	}))
 }

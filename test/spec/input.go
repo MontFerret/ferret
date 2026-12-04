@@ -13,13 +13,14 @@ type (
 	ProgramBuilder func(name string, c *compiler.Compiler) (*bytecode.Program, error)
 
 	ProgramSource struct {
-		Build ProgramBuilder
-		Name  string
+		Build    ProgramBuilder
+		Name     string
+		prebuilt bool
 	}
 
 	Input struct {
-		Source     ProgramSource
 		Expression string
+		Source     ProgramSource
 	}
 )
 
@@ -44,7 +45,7 @@ func NewProgramInput(program *bytecode.Program, name ...string) Input {
 
 	return Input{
 		Source: ProgramSource{
-			Name: srcName,
+			Name: srcName, prebuilt: true,
 			Build: func(name string, c *compiler.Compiler) (*bytecode.Program, error) {
 				return program, nil
 			},
@@ -90,10 +91,32 @@ func (i Input) ResolveProgram(name string, c *compiler.Compiler) (*bytecode.Prog
 	return c.Compile(context.Background(), source.New(name, i.Expression))
 }
 
+// IsPrebuilt reports whether the input supplies a fixed bytecode program.
+func (i Input) IsPrebuilt() bool {
+	return i.Source.prebuilt
+}
+
+// Origin describes how the input provides its program.
+func (i Input) Origin() string {
+	switch {
+	case i.IsPrebuilt():
+		return "prebuilt bytecode"
+	case i.Source.Build != nil:
+		return "custom program builder"
+	default:
+		return "direct source"
+	}
+}
+
+// Resolve distinguishes program fixture setup errors from source diagnostics.
 // A custom program builder owns fixture construction, including any compilation
 // it performs internally. Only a direct source compilation can satisfy CompileError.
-func (i Input) resolveFixture(t *testing.T, name string, c *compiler.Compiler) (*bytecode.Program, error) {
+func (i Input) Resolve(t *testing.T, name string, c *compiler.Compiler) (*bytecode.Program, error) {
 	t.Helper()
+	if i.Source.Build == nil && c == nil {
+		t.Fatal("compiler construction: no compiler for direct source")
+	}
+
 	p, err := i.ResolveProgram(name, c)
 	if i.Source.Build != nil && err != nil {
 		t.Fatalf("program fixture construction: %v", err)

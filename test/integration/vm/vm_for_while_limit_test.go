@@ -63,6 +63,6 @@ func TestForWhileLimit(t *testing.T) {
 			return runtime.NewInt(2), nil
 		})
 
-		fns.From(spec.ForWhileHelpers())
+		spec.RegisterForWhileHelpers(fns)
 	}))
 }

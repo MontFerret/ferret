@@ -75,7 +75,7 @@ func TestExpectedExecutionErrorAndVMClose(t *testing.T) {
 			t.Fatalf("unexpected execution error: %v", actual)
 		}
 	})
-	assertProgram(t, v, ExecInfo{Outcomes: Outcomes{Error: exp}}, nil)
+	assertProgram(t, v, ExecInfo{Outcomes: Outcomes{Error: exp}}, nil, nil)
 	if !matched || v.closes != 1 {
 		t.Fatalf("matched %t, closes %d", matched, v.closes)
 	}

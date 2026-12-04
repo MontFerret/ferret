@@ -2,6 +2,7 @@ package spec
 
 import (
 	"strings"
+	"testing"
 
 	"github.com/MontFerret/ferret/v2/pkg/vm"
 	"github.com/MontFerret/ferret/v2/test/spec/assert"
@@ -9,17 +10,26 @@ import (
 
 type (
 	Sequence struct {
-		Env   []vm.EnvironmentOption
-		VM    []vm.Option
+		Fixture func(*testing.T) (SequenceFixture, error)
+		Env     []vm.EnvironmentOption
+		VM      []vm.Option
+		Steps   []SequenceStep
+		Base    BaseSpec
+	}
+
+	// SequenceFixture owns state shared across the steps of one VM lifetime.
+	// Its steps are appended to any static steps in the case.
+	SequenceFixture struct {
+		Fixture
 		Steps []SequenceStep
-		Base  BaseSpec
 	}
 
 	SequenceStep struct {
+		EnvFactory func() (*vm.Environment, error)
+		After      func(*testing.T) // Runs after the attempted step's result closes.
 		Result     Expectation
 		Error      Expectation
 		Panic      Expectation
-		EnvFactory func() (*vm.Environment, error)
 		Name       string
 		Env        []vm.EnvironmentOption
 	}
@@ -43,7 +53,7 @@ func ResultStep(name string, fn assert.Assertion, val ...any) SequenceStep {
 
 // NativeStep matches a detached observation of the open result against want.
 func NativeStep(name string, want any) SequenceStep {
-	return SequenceStep{Name: name, Result: nativeExpectation(want)}
+	return SequenceStep{Name: name, Result: NewNativeExpectation(want)}
 }
 
 // InspectResultStep runs a synchronous assertion before the runner closes the result.

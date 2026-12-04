@@ -2,8 +2,11 @@ package spec
 
 import (
 	"context"
+	"slices"
 	"testing"
 
+	"github.com/MontFerret/ferret/v2/pkg/bytecode"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
 	"github.com/MontFerret/ferret/v2/pkg/vm"
 	"github.com/MontFerret/ferret/v2/test/spec/native"
 )
@@ -19,13 +22,42 @@ type (
 	}
 )
 
-func assertProgram(t *testing.T, instance executionVM, execution ExecInfo, opts []vm.EnvironmentOption) {
+// AssertProgram runs one selected execution of an already resolved program.
+func AssertProgram(t *testing.T, program *bytecode.Program, execution ExecInfo, std runtime.Namespace, opts []vm.EnvironmentOption) {
 	t.Helper()
+
+	var fixture Fixture
+	if execution.Fixture != nil {
+		var err error
+		fixture, err = execution.Fixture(t)
+		if err != nil {
+			t.Fatalf("execution fixture construction: %v", err)
+		}
+	}
+
+	instance, err := vm.NewWith(program, slices.Concat(execution.VM, fixture.VM)...)
+	if err != nil {
+		t.Fatalf("VM construction: %v", err)
+	}
+
+	options := slices.Concat([]vm.EnvironmentOption{vm.WithNamespace(std)}, opts, execution.Env, fixture.Env)
+	assertProgram(t, instance, execution, options, fixture.After)
+}
+
+func assertProgram(t *testing.T, instance executionVM, execution ExecInfo, opts []vm.EnvironmentOption, after func(*testing.T)) {
+	t.Helper()
+	started := false
+	defer func() {
+		if started && after != nil {
+			after(t)
+		}
+	}()
 	defer reportClose(t, "VM", instance.Close)
 	env, err := vm.NewEnvironment(opts)
 	if err != nil {
 		t.Fatalf("environment construction: %v", err)
 	}
+	started = true
 	assertExecution(t, instance, env, execution.RawOutput, execution.Outcomes)
 }
 
@@ -69,7 +101,8 @@ func assertExecution(t *testing.T, instance executionVM, env *vm.Environment, ra
 	}
 }
 
-func nativeExpectation(want any) Expectation {
+// NewNativeExpectation matches a detached observation of the open result.
+func NewNativeExpectation(want any) Expectation {
 	return Expectation{Value: want, Assertion: assertNativeResult, openResult: true, valueSet: true}
 }
 
