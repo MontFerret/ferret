@@ -1,7 +1,6 @@
 package vm_test
 
 import (
-	"context"
 	"fmt"
 	"testing"
 
@@ -20,9 +19,9 @@ func TestRegexpOperator(t *testing.T) {
 		S(`RETURN "foo" !~ T::REGEXP()`, true),
 		Array(`RETURN FOR p IN ["^f..$", "^b..$"] RETURN "foo" =~ p`, []any{true, false}),
 		Array(`RETURN FOR p IN [1, 2] RETURN "foo" =~ T::REGEXP_DYNAMIC(p)`, []any{true, false}),
-	}, vm.WithFunction("T::REGEXP", func(_ context.Context, _ ...runtime.Value) (value runtime.Value, e error) {
+	}, vm.WithFunction("T::REGEXP", func(_ runtime.CallContext, _ ...runtime.Value) (value runtime.Value, e error) {
 		return runtime.NewString("[a-z]+bar$"), nil
-	}), vm.WithFunction("T::REGEXP_DYNAMIC", func(_ context.Context, args ...runtime.Value) (value runtime.Value, e error) {
+	}), vm.WithFunction("T::REGEXP_DYNAMIC", func(_ runtime.CallContext, args ...runtime.Value) (value runtime.Value, e error) {
 		if len(args) > 0 && args[0].String() == "1" {
 			return runtime.NewString("^f..$"), nil
 		}

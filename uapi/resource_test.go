@@ -1,7 +1,6 @@
 package uapi
 
 import (
-	"context"
 	"io"
 	"path/filepath"
 	"testing"
@@ -21,7 +20,7 @@ func TestSessionFilesystemOwnershipRemainsNative(t *testing.T) {
 			t.Run(name, func(t *testing.T) {
 				var captured fs.FileSystem
 				r := newTestRuntime(t, engine.WithFSRoot(t.TempDir()), engine.WithFunctionsRegistrar(func(ns runtime.Namespace) {
-					ns.Function().A0().Add("CAPTURE_FS", func(ctx context.Context) (runtime.Value, error) {
+					ns.Function().A0().Add("CAPTURE_FS", func(ctx runtime.CallContext) (runtime.Value, error) {
 						var err error
 						captured, err = fs.FileSystemFrom(ctx)
 

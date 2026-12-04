@@ -64,7 +64,7 @@ func TestPUT(t *testing.T) {
 
 		So(err, ShouldBeNil)
 
-		out, err := http.PUT(ctx, runtime.NewObjectWith(
+		out, err := http.PUT(runtime.NewDirectCallContext(ctx), runtime.NewObjectWith(
 			map[string]runtime.Value{
 				"url":  runtime.NewString(url),
 				"body": runtime.NewBinary(b),

@@ -1,8 +1,6 @@
 package arrays
 
 import (
-	"context"
-
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -12,7 +10,7 @@ import (
 // @param limit {Int} Maximum removals; negative is unlimited and zero removes nothing.
 // @return {Any[]} New array retaining the other elements in order.
 // @deprecated Use arrays::remove to remove all matches. Limits remain legacy-only.
-func legacyRemove3(ctx context.Context, array, value, count runtime.Value) (runtime.Value, error) {
+func legacyRemove3(ctx runtime.CallContext, array, value, count runtime.Value) (runtime.Value, error) {
 	list, err := runtime.CastArg[runtime.List](array, 0)
 	if err != nil {
 		return runtime.None, err
@@ -31,7 +29,7 @@ func legacyRemove3(ctx context.Context, array, value, count runtime.Value) (runt
 // @param index {Int} Position to remove.
 // @return {Any[]} New array without the indexed element.
 // @deprecated Use arrays::remove_at for bounds-checked removal.
-func legacyRemoveNth(ctx context.Context, array, index runtime.Value) (runtime.Value, error) {
+func legacyRemoveNth(ctx runtime.CallContext, array, index runtime.Value) (runtime.Value, error) {
 	list, position, err := runtime.CastArgs2[runtime.List, runtime.Int](array, index)
 	if err != nil {
 		return runtime.None, err

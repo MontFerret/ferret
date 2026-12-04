@@ -56,6 +56,65 @@ Registration, duplicate checks, reserve, commit, individual unlinking and privat
 
 Production regression evidence, VM panic policy, reporting and the default capacity belong to the later activation and qualification tasks.
 
+## Task 2.7d — Ownership-aware runtime functions
+
+`runtime.Function` and `Function0`–`Function4` accept `runtime.CallContext`.
+The context embeds `context.Context` and exposes `Adopt(ManagedResource) error`.
+This breaks source compatibility for registered Go functions and typed SDK
+binders. The v1 compatibility adapter translates at its existing boundary.
+The [module guide](modules.md#migrating-a-go-function) shows a direct call.
+
+An isolated execution uses a caller-sized `ownership.Owner`. The
+[invocation package](../../../pkg/internal/invocation) issues a distinct permit
+per callback and defers revocation across returns, errors and panic unwinding.
+An earlier attempt's acquisitions stay in the enclosing ledger through recovery
+and retry. Its caller drains that ledger explicitly. Parent values, deadline,
+done channel, error and cancellation cause remain available after the callback.
+Derived contexts can serve I/O. The original invocation capability authorizes
+admission by workers joined before return.
+
+Admission checks revocation before cancellation and before resource inspection.
+The permit samples the parent's done channel under the account lock and rechecks
+at commit after both host accessors have run. The final check and owner/charge
+transition share the account and acquisition locks. Cancellation that wins
+returns the context error and preserves its cause for `errors.Is`. A winning
+commit obligates the execution to clean up. Reading a custom parent's error or
+cause happens outside those locks. No goroutine watches each invocation.
+
+Direct callers use `runtime.NewDirectCallContext` for scalar and borrowing
+functions. A custom implementation may forward to a live delegate. Its own
+`Adopt` implementation cannot transfer a canonical handle to Ferret. Only the
+private, issued context can reserve capacity through the internal SDK boundary.
+An ordinary adoption excludes outstanding reservations. Reserved commit spends
+its own running ticket at full capacity. Cancellation at start refunds an unused
+ticket. Revocation refunds unused tickets immediately and a running ticket
+retains its charge until commit or completed rollback.
+
+**Production boundary.** The interpreter wraps the run or debug-resume parent
+on its first host call, even when that parent carries isolated authority. The
+VM retains its existing register, frame and result cleanup paths. In particular
+the active callback signatures alone do not fix the audited production defects.
+
+**Permanent evidence.** `TestInvocationLifetime`, `TestScopedAdoptionIdentity`,
+`TestBorrowedManagedReturn` and `TestCallContextParentAndAuthority` check
+physical release counts, canonical validation, retained capabilities, fabricated
+contexts and Go I/O propagation. `TestAdmissionDuringResourceInspection`,
+`TestConcurrentScopedAdopt`, `TestReservationLifetime` and
+`TestReservationCancellation` use worker barriers or independent slot probes
+to check commit order, refunds and rollback. `TestProductionCallContextKeepsLegacyOwnership`
+runs both VM entry points with an active outer context. `TestIsolatedAcquisitionSurvivesProtectedCall`
+uses actual FQL recovery and retry with a separate test-host owner. Only a scalar
+or error crosses into the legacy VM.
+
+**Remaining producer work.** 2.7f consumes the internal ticket for `sdk.Acquire`,
+`AcquireHost` and the developer test harness. 2.7h must migrate `Queryable`,
+`QueryFunc` and the default query modifiers together with the callers that read
+or materialize their outputs. Iterable and observable providers, collection
+factory destinations, and callbacks that yield potentially fresh values need
+their borrow or reserved-open choice at the producer. Materializer and debugger
+integration belongs to 2.7g, followed by the shared 2.7e cutover. This change
+selects no production budget and leaves the defect issues open.
+
 ## Confirmed defect to permanent regression
 
 Each case counts physical cleanup **attempts** independently of the owner's counters. Record when a handle was opened, used and closed. For an error or panic record both primary and cleanup causes. Count setup/teardown effects even if the query returned the expected bytes.

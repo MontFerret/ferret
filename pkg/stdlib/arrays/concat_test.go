@@ -15,7 +15,7 @@ import (
 // @param arrays {Any[], repeated} List of arrays to combine.
 // @return {Any[]} All array elements combined in a single array, without duplicates, in any order.
 func TestConcat_Basic(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 
 	Convey("Should union all arrays", t, func() {
 		arr1 := runtime.NewArrayWith(
@@ -56,7 +56,7 @@ func TestConcat_Basic(t *testing.T) {
 }
 
 func TestConcat_EdgeCases(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 
 	Convey("Should handle empty arrays", t, func() {
 		arr1 := runtime.NewArrayWith()
@@ -68,7 +68,7 @@ func TestConcat_EdgeCases(t *testing.T) {
 }
 
 func TestConcat_ArgumentValidation(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 
 	Convey("Should reject too few arguments", t, func() {
 		arr := runtime.NewArrayWith(runtime.NewInt(1))

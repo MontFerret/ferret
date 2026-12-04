@@ -1,8 +1,6 @@
 package types
 
 import (
-	"context"
-
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -17,6 +15,6 @@ import (
 // An object / HTML node is converted to the number 0.
 // @param value {Any} Input value of arbitrary type.
 // @return {Float} A float value.
-func ToFloat(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
+func ToFloat(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 	return runtime.ToFloat(ctx, arg)
 }

@@ -1,7 +1,6 @@
 package math
 
 import (
-	"context"
 	"math"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
@@ -11,7 +10,7 @@ import (
 // @param base {Int | Float} The base value.
 // @param exp {Int | Float} The exponent value.
 // @return {Float} The exponentiated value.
-func Pow(_ context.Context, arg1, arg2 runtime.Value) (runtime.Value, error) {
+func Pow(_ runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgValue(arg1, 0, runtime.AssertNumber); err != nil {
 		return runtime.None, err
 	}

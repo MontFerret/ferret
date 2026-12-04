@@ -1,6 +1,9 @@
 package ownership
 
-import "container/list"
+import (
+	"container/list"
+	"context"
+)
 
 type (
 	// Permit authorizes admission only. Copies share the same revocation.
@@ -11,6 +14,7 @@ type (
 	grant struct {
 		account *account
 		owner   *scope
+		cancel  cancellation
 	}
 )
 
@@ -21,7 +25,7 @@ func (p Permit) Adopt(resource ManagedResource) error {
 		return ErrUnavailable
 	}
 
-	return p.grant.admit(resource, nil)
+	return p.grant.cancel.explain(p.grant.admit(resource, nil))
 }
 
 // Reserve charges one slot before any factory work can start.
@@ -31,12 +35,18 @@ func (p Permit) Reserve() (Reservation, error) {
 	}
 
 	g := p.grant
+	ticket, err := g.reserve()
+
+	return ticket, g.cancel.explain(err)
+}
+
+func (g *grant) reserve() (Reservation, error) {
 	a := g.account
 	a.mu.Lock()
 	defer a.mu.Unlock()
 
-	if !g.active() {
-		return Reservation{}, ErrUnavailable
+	if err := g.check(nil); err != nil {
+		return Reservation{}, err
 	}
 
 	if a.charged == a.limit {
@@ -77,35 +87,45 @@ func (g *grant) active() bool {
 	return g.owner != nil && g.owner.active()
 }
 
-func (g *grant) canAdmit(r *reservation) bool {
-	return g.active() && (r == nil || (r.phase == running && r.grant == g))
+func (g *grant) check(r *reservation) error {
+	if !g.active() || (r != nil && (r.phase != running || r.grant != g)) {
+		return ErrUnavailable
+	}
+
+	if g.cancel.observed() {
+		return context.Canceled
+	}
+
+	return nil
 }
 
 func (g *grant) admit(resource ManagedResource, r *reservation) error {
 	a := g.account
 	a.mu.Lock()
-	available := g.canAdmit(r)
+	err := g.check(r)
 	a.mu.Unlock()
-
-	if !available {
-		return ErrUnavailable
-	}
-
-	key, err := resolve(resource)
-
-	a.mu.Lock()
-	defer a.mu.Unlock()
-
-	if !g.canAdmit(r) {
-		return ErrUnavailable
-	}
 
 	if err != nil {
 		return err
 	}
 
-	key.mu.Lock()
-	defer key.mu.Unlock()
+	key, invalid := resolve(resource)
+
+	a.mu.Lock()
+	defer a.mu.Unlock()
+
+	if key != nil {
+		key.mu.Lock()
+		defer key.mu.Unlock()
+	}
+
+	if err := g.check(r); err != nil {
+		return err
+	}
+
+	if invalid != nil {
+		return invalid
+	}
 
 	switch {
 	case key.release == nil:

@@ -161,7 +161,7 @@ func configuredQueryRoundTrip(codec specexec.RoundTripCodec) specexec.RoundTrip 
 			return spec.Fixture{
 				Env: []vm.EnvironmentOption{
 					vm.WithParams(runtime.Params{"doc": doc, "filter": filter}),
-					vm.WithFunction("FILTER_PARAMS", func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
+					vm.WithFunction("FILTER_PARAMS", func(_ runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 						hostCalls++
 						if len(args) != 1 || args[0] != filter {
 							return nil, fmt.Errorf("FILTER_PARAMS args = %v, want the fixture filter", args)

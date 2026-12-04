@@ -175,6 +175,7 @@ func TestApproxAssertion(t *testing.T) {
 }
 
 func TestApproxAssertionRejectsInvalidUsage(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	t.Parallel()
 
 	for _, positive := range []bool{true, false} {
@@ -183,7 +184,7 @@ func TestApproxAssertionRejectsInvalidUsage(t *testing.T) {
 			fn = approxAssertion.positive()
 		}
 
-		out, err := fn(context.Background(), runtime.NewInt(10), runtime.NewInt(10), runtime.NewInt(-1))
+		out, err := fn(callCtx, runtime.NewInt(10), runtime.NewInt(10), runtime.NewInt(-1))
 		if out != runtime.None {
 			t.Fatalf("negative tolerance output = %v, want None", out)
 		}
@@ -196,7 +197,7 @@ func TestApproxAssertionRejectsInvalidUsage(t *testing.T) {
 		args := []runtime.Value{runtime.NewInt(10), runtime.NewInt(10), runtime.NewInt(1)}
 		args[pos] = runtime.NewString("10")
 
-		out, err := approxAssertion.positive()(context.Background(), args...)
+		out, err := approxAssertion.positive()(callCtx, args...)
 		if out != runtime.None {
 			t.Fatalf("invalid argument %d output = %v, want None", pos, out)
 		}
@@ -224,7 +225,7 @@ func TestApproxAssertionPropagatesNumericErrors(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			t.Parallel()
 
-			out, err := approxAssertion.positive()(context.Background(), test.actual, test.expected, test.tolerance)
+			out, err := approxAssertion.positive()(runtime.NewDirectCallContext(context.Background()), test.actual, test.expected, test.tolerance)
 			if out != runtime.None {
 				t.Fatalf("output = %v, want None", out)
 			}
@@ -292,6 +293,7 @@ func TestBetweenAssertion(t *testing.T) {
 }
 
 func TestBetweenAssertionRejectsInvalidUsage(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	t.Parallel()
 
 	for _, positive := range []bool{true, false} {
@@ -300,7 +302,7 @@ func TestBetweenAssertionRejectsInvalidUsage(t *testing.T) {
 			fn = betweenAssertion.positive()
 		}
 
-		out, err := fn(context.Background(), runtime.NewInt(15), runtime.NewInt(20), runtime.NewInt(10))
+		out, err := fn(callCtx, runtime.NewInt(15), runtime.NewInt(20), runtime.NewInt(10))
 		if out != runtime.None {
 			t.Fatalf("reversed bounds output = %v, want None", out)
 		}
@@ -311,7 +313,7 @@ func TestBetweenAssertionRejectsInvalidUsage(t *testing.T) {
 
 	duration := runtime.NewDuration(time.Second)
 	out, err := betweenAssertion.positive()(
-		context.Background(),
+		callCtx,
 		runtime.NewString("1s"),
 		duration,
 		runtime.NewDuration(2*time.Second),

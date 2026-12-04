@@ -11,6 +11,7 @@ import (
 )
 
 func TestCount(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	Convey("When counting an array", t, func() {
 		arr := runtime.NewArrayWith(
 			runtime.NewInt(1),
@@ -18,7 +19,7 @@ func TestCount(t *testing.T) {
 			runtime.NewInt(3),
 		)
 
-		result, err := collections.Count(context.Background(), arr)
+		result, err := collections.Count(callCtx, arr)
 
 		So(err, ShouldBeNil)
 		So(result, ShouldEqual, runtime.NewInt(3))
@@ -27,7 +28,7 @@ func TestCount(t *testing.T) {
 	Convey("When counting an empty array", t, func() {
 		arr := runtime.NewArray(0)
 
-		result, err := collections.Count(context.Background(), arr)
+		result, err := collections.Count(callCtx, arr)
 
 		So(err, ShouldBeNil)
 		So(result, ShouldEqual, runtime.NewInt(0))
@@ -36,7 +37,7 @@ func TestCount(t *testing.T) {
 	Convey("When counting a string", t, func() {
 		str := runtime.NewString("hello")
 
-		result, err := collections.Count(context.Background(), str)
+		result, err := collections.Count(callCtx, str)
 
 		So(err, ShouldBeError)
 		So(result, ShouldEqual, runtime.ZeroInt)
@@ -45,7 +46,7 @@ func TestCount(t *testing.T) {
 	Convey("When counting an empty string", t, func() {
 		str := runtime.NewString("")
 
-		result, err := collections.Count(context.Background(), str)
+		result, err := collections.Count(callCtx, str)
 
 		So(err, ShouldBeError)
 		So(result, ShouldEqual, runtime.ZeroInt)
@@ -59,7 +60,7 @@ func TestCount(t *testing.T) {
 			},
 		)
 
-		result, err := collections.Count(context.Background(), obj)
+		result, err := collections.Count(callCtx, obj)
 
 		So(err, ShouldBeNil)
 		So(result, ShouldEqual, runtime.NewInt(2))
@@ -68,14 +69,14 @@ func TestCount(t *testing.T) {
 	Convey("When counting an empty object", t, func() {
 		obj := runtime.NewObject()
 
-		result, err := collections.Count(context.Background(), obj)
+		result, err := collections.Count(callCtx, obj)
 
 		So(err, ShouldBeNil)
 		So(result, ShouldEqual, runtime.NewInt(0))
 	})
 
 	Convey("When argument is not a collection", t, func() {
-		result, err := collections.Count(context.Background(), runtime.NewInt(123))
+		result, err := collections.Count(callCtx, runtime.NewInt(123))
 
 		So(err, ShouldBeError)
 		So(result, ShouldEqual, runtime.ZeroInt)

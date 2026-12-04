@@ -12,7 +12,7 @@ import (
 )
 
 func TestSlice_Basic(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 
 	Convey("Should return a sliced array with a given start position ", t, func() {
 		arr := runtime.NewArrayWith(
@@ -85,7 +85,7 @@ func TestSlice_Basic(t *testing.T) {
 }
 
 func TestSlice_EdgeCases(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 
 	Convey("Should handle negative start index", t, func() {
 		arr := runtime.NewArrayWith(
@@ -152,7 +152,7 @@ func TestSlice_EdgeCases(t *testing.T) {
 }
 
 func TestSlice_ArgumentValidation(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 
 	Convey("Should reject too few arguments", t, func() {
 		arr := runtime.NewArrayWith(runtime.NewInt(1))

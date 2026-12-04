@@ -59,7 +59,7 @@ func TestSessionRunClosesResultWhenRequestedCodecIsMissing(t *testing.T) {
 	root := newTrackingJSONCloser("root-missing-codec", "1")
 
 	eng := mustNewEngine(t, WithFunctionsRegistrar(func(ns runtime.Namespace) {
-		ns.Function().A0().Add("MAKE", func(context.Context) (runtime.Value, error) {
+		ns.Function().A0().Add("MAKE", func(runtime.CallContext) (runtime.Value, error) {
 			return root, nil
 		})
 	}))
@@ -90,7 +90,7 @@ func TestSessionRunReturnsOutputWhenResultCleanupFails(t *testing.T) {
 	closer.closeErr = closeErr
 
 	eng := mustNewEngine(t, WithFunctionsRegistrar(func(ns runtime.Namespace) {
-		ns.Function().A0().Add("MAKE", func(context.Context) (runtime.Value, error) {
+		ns.Function().A0().Add("MAKE", func(runtime.CallContext) (runtime.Value, error) {
 			return closer, nil
 		})
 	}))
@@ -115,7 +115,7 @@ func TestSessionRunClosesNestedLiveValuesDiscoveredDuringEncoding(t *testing.T) 
 	nested := newTrackingJSONCloser("nested-live", `"ok"`)
 
 	eng := mustNewEngine(t, WithFunctionsRegistrar(func(ns runtime.Namespace) {
-		ns.Function().A0().Add("MAKE", func(context.Context) (runtime.Value, error) {
+		ns.Function().A0().Add("MAKE", func(runtime.CallContext) (runtime.Value, error) {
 			return runtime.NewArrayWith(nested), nil
 		})
 	}))

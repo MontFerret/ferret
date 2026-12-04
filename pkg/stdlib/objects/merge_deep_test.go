@@ -11,21 +11,22 @@ import (
 )
 
 func TestMergeDeep(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	Convey("Wrong arguments", t, func() {
 		Convey("It should error when 0 arguments", func() {
-			actual, err := objects.MergeDeep(context.Background())
+			actual, err := objects.MergeDeep(callCtx)
 
 			So(err, ShouldBeError)
 			So(compareValues(actual, runtime.None), ShouldEqual, 0)
 		})
 
 		Convey("It should error when there is not object arguments", func() {
-			actual, err := objects.MergeDeep(context.Background(), runtime.NewInt(0))
+			actual, err := objects.MergeDeep(callCtx, runtime.NewInt(0))
 
 			So(err, ShouldBeError)
 			So(compareValues(actual, runtime.None), ShouldEqual, 0)
 
-			actual, err = objects.MergeDeep(context.Background(),
+			actual, err = objects.MergeDeep(callCtx,
 				runtime.NewInt(0), runtime.NewObject(),
 			)
 
@@ -46,7 +47,7 @@ func TestMergeDeep(t *testing.T) {
 			},
 		)
 
-		actual, err := objects.MergeDeep(context.Background(), obj)
+		actual, err := objects.MergeDeep(callCtx, obj)
 
 		So(err, ShouldBeNil)
 		So(compareValues(actual, expected), ShouldEqual, 0)
@@ -75,7 +76,7 @@ func TestMergeDeep(t *testing.T) {
 				},
 			)
 
-			actual, err := objects.MergeDeep(context.Background(), obj1, obj2)
+			actual, err := objects.MergeDeep(callCtx, obj1, obj2)
 
 			So(err, ShouldBeNil)
 			So(compareValues(actual, expected), ShouldEqual, 0)
@@ -102,7 +103,7 @@ func TestMergeDeep(t *testing.T) {
 				},
 			)
 
-			actual, err := objects.MergeDeep(context.Background(), obj1, obj2)
+			actual, err := objects.MergeDeep(callCtx, obj1, obj2)
 
 			So(err, ShouldBeNil)
 			So(compareValues(actual, expected), ShouldEqual, 0)
@@ -133,7 +134,7 @@ func TestMergeDeep(t *testing.T) {
 				},
 			)
 
-			actual, err := objects.MergeDeep(context.Background(), obj1, obj2)
+			actual, err := objects.MergeDeep(callCtx, obj1, obj2)
 			actualObj := actual.(*runtime.Object)
 
 			So(err, ShouldBeNil)
@@ -169,7 +170,7 @@ func TestMergeDeep(t *testing.T) {
 				},
 			)
 
-			actual, err := objects.MergeDeep(context.Background(), obj1, obj2)
+			actual, err := objects.MergeDeep(callCtx, obj1, obj2)
 			actualObj := actual.(*runtime.Object)
 
 			So(err, ShouldBeNil)
@@ -218,7 +219,7 @@ func TestMergeDeep(t *testing.T) {
 				},
 			)
 
-			actual, err := objects.MergeDeep(context.Background(), obj1, obj2)
+			actual, err := objects.MergeDeep(callCtx, obj1, obj2)
 			actualObj := actual.(*runtime.Object)
 
 			So(err, ShouldBeNil)
@@ -255,7 +256,7 @@ func TestMergeDeep(t *testing.T) {
 					"arr": arr,
 				})
 
-			actual, err := objects.MergeDeep(context.Background(), obj)
+			actual, err := objects.MergeDeep(callCtx, obj)
 
 			So(err, ShouldBeNil)
 
@@ -280,7 +281,7 @@ func TestMergeDeep(t *testing.T) {
 					"obj": nested,
 				})
 
-			actual, err := objects.MergeDeep(context.Background(), obj)
+			actual, err := objects.MergeDeep(callCtx, obj)
 
 			So(err, ShouldBeNil)
 

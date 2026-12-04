@@ -77,14 +77,14 @@ func newTailCallLifecycleFixture(t *testing.T, level compiler.OptimizationLevel,
 		WithFunction("STEP", fixture.step),
 		WithFunction("AFTER_STEP", fixture.afterStep),
 		WithFunction("CHECK_RECOVERY", fixture.checkRecovery),
-		WithFunction("VALUE", func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
+		WithFunction("VALUE", func(_ runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 			if len(args) != 1 {
 				t.Fatalf("VALUE argument count = %d, want 1", len(args))
 			}
 
 			return args[0], nil
 		}),
-		WithFunction("PAD", func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
+		WithFunction("PAD", func(_ runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 			if len(args) != 32 {
 				t.Fatalf("wide host argument count = %d, want 32", len(args))
 			}
@@ -121,7 +121,7 @@ func (r *tailCallLifecycleResource) Copy() runtime.Value {
 	return r
 }
 
-func (f *tailCallLifecycleFixture) open(context.Context, ...runtime.Value) (runtime.Value, error) {
+func (f *tailCallLifecycleFixture) open(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 	resource := &tailCallLifecycleResource{name: fmt.Sprintf("resource-%d", len(f.resources))}
 	if len(f.resources)%2 == 0 {
 		resource.closeErr = f.closeErr
@@ -132,7 +132,7 @@ func (f *tailCallLifecycleFixture) open(context.Context, ...runtime.Value) (runt
 	return resource, nil
 }
 
-func (f *tailCallLifecycleFixture) snapshot(context.Context, ...runtime.Value) (runtime.Value, error) {
+func (f *tailCallLifecycleFixture) snapshot(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 	f.snapshots++
 	if len(f.resources) != 2*f.snapshots {
 		f.t.Fatalf("resources before candidate = %d, want %d", len(f.resources), 2*f.snapshots)
@@ -159,7 +159,7 @@ func (f *tailCallLifecycleFixture) snapshot(context.Context, ...runtime.Value) (
 	return runtime.None, nil
 }
 
-func (f *tailCallLifecycleFixture) entry(context.Context, ...runtime.Value) (runtime.Value, error) {
+func (f *tailCallLifecycleFixture) entry(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 	f.entries++
 	if f.snapshots != f.entries {
 		f.t.Fatal("leaf entry did not execute the snapshotted candidate")
@@ -248,7 +248,7 @@ func (f *tailCallLifecycleFixture) entry(context.Context, ...runtime.Value) (run
 	return runtime.None, nil
 }
 
-func (f *tailCallLifecycleFixture) checkSurvivor(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
+func (f *tailCallLifecycleFixture) checkSurvivor(_ runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 	f.survivors++
 	resource := f.resources[len(f.resources)-2]
 	if len(args) != 2 || args[0] != resource || args[1] != f.borrowed || resource.closed != 0 || f.borrowed.closed != 0 {
@@ -266,7 +266,7 @@ func (f *tailCallLifecycleFixture) checkSurvivor(_ context.Context, args ...runt
 	return runtime.None, nil
 }
 
-func (f *tailCallLifecycleFixture) step(ctx context.Context, _ ...runtime.Value) (runtime.Value, error) {
+func (f *tailCallLifecycleFixture) step(ctx runtime.CallContext, _ ...runtime.Value) (runtime.Value, error) {
 	f.actions++
 	if f.action != nil {
 		return runtime.None, f.action(ctx)
@@ -275,13 +275,13 @@ func (f *tailCallLifecycleFixture) step(ctx context.Context, _ ...runtime.Value)
 	return runtime.None, nil
 }
 
-func (f *tailCallLifecycleFixture) afterStep(context.Context, ...runtime.Value) (runtime.Value, error) {
+func (f *tailCallLifecycleFixture) afterStep(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 	f.afterActions++
 
 	return runtime.None, nil
 }
 
-func (f *tailCallLifecycleFixture) checkRecovery(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
+func (f *tailCallLifecycleFixture) checkRecovery(_ runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 	f.recoveries++
 	state := &f.instance.state
 	if len(args) != 1 || args[0] != runtime.None || f.entries != 1 || state.frames.Len() != 0 || state.frames.NearestRecoveryBoundary() != -1 || state.hasFail {

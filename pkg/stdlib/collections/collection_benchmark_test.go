@@ -9,7 +9,7 @@ import (
 )
 
 func BenchmarkCollections(b *testing.B) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 	array := runtime.NewArray(1024)
 	for i := range 1024 {
 		if err := array.Append(ctx, runtime.Int(i%128)); err != nil {
@@ -21,7 +21,7 @@ func BenchmarkCollections(b *testing.B) {
 	stream := &benchmarkIterable{values: array}
 	for _, tc := range []struct {
 		input runtime.Value
-		call  func(context.Context, runtime.Value) (runtime.Value, error)
+		call  func(runtime.CallContext, runtime.Value) (runtime.Value, error)
 		name  string
 	}{
 		{name: "CountNative", input: array, call: collections.Count},
@@ -61,6 +61,7 @@ func BenchmarkCollections(b *testing.B) {
 
 // These inputs were previously rejected, so they have no successful old baseline.
 func BenchmarkCollectionIterableCounting(b *testing.B) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	array := runtime.NewArray(1024)
 	for i := range 1024 {
 		if err := array.Append(b.Context(), runtime.Int(i%128)); err != nil {
@@ -69,10 +70,10 @@ func BenchmarkCollectionIterableCounting(b *testing.B) {
 	}
 
 	stream := &benchmarkIterable{values: array}
-	for name, call := range map[string]func(context.Context, runtime.Value) (runtime.Value, error){"Count": collections.Count, "Distinct": collections.CountDistinct} {
+	for name, call := range map[string]func(runtime.CallContext, runtime.Value) (runtime.Value, error){"Count": collections.Count, "Distinct": collections.CountDistinct} {
 		b.Run(name, func(b *testing.B) {
 			for b.Loop() {
-				if _, err := call(context.Background(), stream); err != nil {
+				if _, err := call(callCtx, stream); err != nil {
 					b.Fatal(err)
 				}
 			}

@@ -13,7 +13,7 @@ var aggregateBenchmarkResult runtime.Value
 
 func BenchmarkMathAggregates(b *testing.B) {
 	functions := []struct {
-		call func(context.Context, runtime.Value) (runtime.Value, error)
+		call func(runtime.CallContext, runtime.Value) (runtime.Value, error)
 		name string
 	}{
 		{name: "sum", call: math.Sum},
@@ -25,7 +25,7 @@ func BenchmarkMathAggregates(b *testing.B) {
 		{name: "stddev_population", call: math.StandardDeviationPopulation},
 		{name: "stddev_sample", call: math.StandardDeviationSample},
 		{name: "median", call: math.Median},
-		{name: "percentile", call: func(ctx context.Context, value runtime.Value) (runtime.Value, error) {
+		{name: "percentile", call: func(ctx runtime.CallContext, value runtime.Value) (runtime.Value, error) {
 			return math.Percentile(ctx, value, runtime.Int(50), runtime.String("interpolation"))
 		}},
 	}
@@ -50,7 +50,7 @@ func BenchmarkMathAggregates(b *testing.B) {
 
 			for _, fn := range functions {
 				b.Run(fmt.Sprintf("%s/%d/host=%t", fn.name, size, host), func(b *testing.B) {
-					ctx := context.Background()
+					ctx := runtime.NewDirectCallContext(context.Background())
 					b.ReportAllocs()
 					b.ResetTimer()
 
@@ -87,7 +87,7 @@ func BenchmarkCanonicalMathAggregates(b *testing.B) {
 			}
 			for _, fn := range functions {
 				b.Run(fmt.Sprintf("%s/%d/host=%t", fn.name, size, host), func(b *testing.B) {
-					ctx := context.Background()
+					ctx := runtime.NewDirectCallContext(context.Background())
 					b.ReportAllocs()
 					b.ResetTimer()
 					for b.Loop() {

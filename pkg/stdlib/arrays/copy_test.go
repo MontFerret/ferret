@@ -29,7 +29,7 @@ func TestArrayCopyFailures(t *testing.T) {
 			probe := &copyMutationProbe{Value: runtime.True}
 			source := &copyFailureList{List: runtime.NewArrayWith(runtime.Int(1), runtime.Int(1)), copied: probe}
 			args := append([]runtime.Value{source}, test.args...)
-			result, err := callLegacy(test.name, t.Context(), args...)
+			result, err := callLegacy(test.name, runtime.NewDirectCallContext(t.Context()), args...)
 			if result != runtime.None || !errors.Is(err, runtime.ErrInvalidType) {
 				t.Fatalf("result = %v, error = %v", result, err)
 			}

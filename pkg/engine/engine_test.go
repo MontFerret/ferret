@@ -39,7 +39,7 @@ func (m coverageModule) Register(boot module.Bootstrap) error {
 	return m.registerFn(boot)
 }
 
-func coverageVarFn(context.Context, ...runtime.Value) (runtime.Value, error) {
+func coverageVarFn(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 	return runtime.None, nil
 }
 
@@ -200,10 +200,10 @@ func TestEngineNewJoinsHostBuildAndCloseHookErrors(t *testing.T) {
 				return closeErr
 			})
 
-			boot.Host().Library().Function().A0().Add("COVER_DUP", func(context.Context) (runtime.Value, error) {
+			boot.Host().Library().Function().A0().Add("COVER_DUP", func(runtime.CallContext) (runtime.Value, error) {
 				return runtime.None, nil
 			})
-			boot.Host().Library().Function().A0().Add("COVER_DUP", func(context.Context) (runtime.Value, error) {
+			boot.Host().Library().Function().A0().Add("COVER_DUP", func(runtime.CallContext) (runtime.Value, error) {
 				return runtime.None, nil
 			})
 

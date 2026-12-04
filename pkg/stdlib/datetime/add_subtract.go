@@ -15,7 +15,7 @@ import (
 // @param unit {String} Millisecond, second, minute, hour, day, week, month, or year; plurals are accepted.
 // @return {DateTime} Calculated date, retaining the input's location.
 // @throws {RangeError} The shift or resulting date cannot be represented safely.
-func Add(ctx context.Context, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
+func Add(ctx runtime.CallContext, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
 	date, amount, u, err := shiftArguments(arg1, arg2, arg3)
 	if err != nil {
 		return runtime.None, err
@@ -37,7 +37,7 @@ func Add(ctx context.Context, arg1, arg2, arg3 runtime.Value) (runtime.Value, er
 // @param unit {String} Millisecond, second, minute, hour, day, week, month, or year; plurals are accepted.
 // @return {DateTime} Calculated date, retaining the input's location.
 // @throws {RangeError} The shift or resulting date cannot be represented safely.
-func Subtract(ctx context.Context, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
+func Subtract(ctx runtime.CallContext, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
 	date, amount, u, err := shiftArguments(arg1, arg2, arg3)
 	if err != nil {
 		return runtime.None, err

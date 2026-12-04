@@ -13,19 +13,19 @@ import (
 )
 
 func TestCountingIterableCapabilities(t *testing.T) {
-	for name, call := range map[string]func(context.Context, runtime.Value) (runtime.Value, error){
+	for name, call := range map[string]func(runtime.CallContext, runtime.Value) (runtime.Value, error){
 		"count": collections.Count, "distinct": collections.CountDistinct,
 	} {
 		t.Run(name, func(t *testing.T) {
 			for _, source := range []runtime.Value{runtime.NewRange(1, 3), runtime.NewRange(3, 1), &scanSource{values: []runtime.Value{runtime.Int(1), runtime.Int(2), runtime.Int(3)}}} {
-				got, err := call(t.Context(), source)
+				got, err := call(runtime.NewDirectCallContext(t.Context()), source)
 				if err != nil || got != runtime.Int(3) {
 					t.Fatalf("%T: got %v, %v", source, got, err)
 				}
 			}
 
 			for _, source := range []runtime.Value{runtime.String(""), runtime.String("abc"), runtime.Int(1), runtime.True, runtime.None, nil} {
-				got, err := call(t.Context(), source)
+				got, err := call(runtime.NewDirectCallContext(t.Context()), source)
 				if got != runtime.ZeroInt || !errors.Is(err, runtime.ErrInvalidType) {
 					t.Fatalf("invalid %T: got %v, %v", source, got, err)
 				}
@@ -33,7 +33,7 @@ func TestCountingIterableCapabilities(t *testing.T) {
 		})
 	}
 
-	if _, err := collections.Count(t.Context(), runtime.NewRange(math.MinInt64, math.MaxInt64)); !errors.Is(err, runtime.ErrRange) {
+	if _, err := collections.Count(runtime.NewDirectCallContext(t.Context()), runtime.NewRange(math.MinInt64, math.MaxInt64)); !errors.Is(err, runtime.ErrRange) {
 		t.Fatalf("range overflow: %v", err)
 	}
 }
@@ -42,7 +42,8 @@ func TestCountMeasurementNeverTraverses(t *testing.T) {
 	failure := errors.New("length failed")
 	for _, stage := range []string{"success", "failure", "cancel"} {
 		t.Run(stage, func(t *testing.T) {
-			ctx, cancel := context.WithCancel(t.Context())
+			parentCtx, cancel := context.WithCancel(t.Context())
+			ctx := runtime.NewDirectCallContext(parentCtx)
 			defer cancel()
 			source := &measuredSource{scanSource: &scanSource{expected: ctx}, length: 42}
 			var want error
@@ -68,8 +69,9 @@ func TestCountMeasurementNeverTraverses(t *testing.T) {
 func TestCountRejectsNegativeMeasurements(t *testing.T) {
 	for _, length := range []runtime.Int{-1, math.MinInt64, 0, 42} {
 		t.Run(fmt.Sprint(length), func(t *testing.T) {
-			source := &measuredSource{scanSource: &scanSource{expected: t.Context()}, length: length}
-			result, err := collections.Count(t.Context(), source)
+			ctx := runtime.NewDirectCallContext(t.Context())
+			source := &measuredSource{scanSource: &scanSource{expected: ctx}, length: length}
+			result, err := collections.Count(ctx, source)
 			if source.lengthCalls != 1 || source.iterations != 0 || source.closes != 0 || source.sourceCloses != 0 {
 				t.Fatal("measurement traversed or closed a borrowed source")
 			}
@@ -87,16 +89,17 @@ func TestCountRejectsNegativeMeasurements(t *testing.T) {
 
 func TestOwnedScans(t *testing.T) {
 	primary, cleanup := errors.New("traversal"), errors.New("close")
-	for name, call := range map[string]func(context.Context, runtime.Value) (runtime.Value, error){
+	for name, call := range map[string]func(runtime.CallContext, runtime.Value) (runtime.Value, error){
 		"count":    collections.Count,
 		"distinct": collections.CountDistinct,
-		"includes": func(ctx context.Context, source runtime.Value) (runtime.Value, error) {
+		"includes": func(ctx runtime.CallContext, source runtime.Value) (runtime.Value, error) {
 			return collections.Includes(ctx, source, runtime.Int(2))
 		},
 	} {
 		for _, stage := range []string{"empty", "success", "create", "next", "next+close", "next+close-canceled", "close", "pre-cancel", "cancel", "cancel+close", "cancel-eof", "cancel-close", "cancel-close-success"} {
 			t.Run(name+"/"+stage, func(t *testing.T) {
-				ctx, cancel := context.WithCancel(t.Context())
+				parentCtx, cancel := context.WithCancel(t.Context())
+				ctx := runtime.NewDirectCallContext(parentCtx)
 				defer cancel()
 				source := &scanSource{values: []runtime.Value{runtime.Int(1), runtime.Int(2), runtime.Int(2)}, expected: ctx, failAt: 1}
 				wantCloses, wantIterations := 1, 1
@@ -184,7 +187,8 @@ func TestIncludesDelegatesContains(t *testing.T) {
 	failure := errors.New("membership failed")
 	for _, stage := range []string{"success", "false", "failure", "cancel"} {
 		t.Run(stage, func(t *testing.T) {
-			ctx, cancel := context.WithCancel(t.Context())
+			parentCtx, cancel := context.WithCancel(t.Context())
+			ctx := runtime.NewDirectCallContext(parentCtx)
 			defer cancel()
 			source := &containableSource{scanSource: &scanSource{expected: ctx}, contains: true}
 			var want error
@@ -218,7 +222,8 @@ func TestScanEqualityAndBorrowedValues(t *testing.T) {
 			}
 
 			t.Run(operation+"/"+stage, func(t *testing.T) {
-				ctx, cancel := context.WithCancel(t.Context())
+				parentCtx, cancel := context.WithCancel(t.Context())
+				ctx := runtime.NewDirectCallContext(parentCtx)
 				defer cancel()
 				first, second := &scanValue{}, &scanValue{}
 				source := &scanSource{values: []runtime.Value{first, second}, expected: ctx}
@@ -267,7 +272,7 @@ func TestScanEqualityAndBorrowedValues(t *testing.T) {
 }
 
 func TestMapValuesAndStringCoercion(t *testing.T) {
-	ctx := t.Context()
+	ctx := runtime.NewDirectCallContext(t.Context())
 	object := runtime.NewObjectWith(map[string]runtime.Value{"key": runtime.Int(7), "other": runtime.Float(7)})
 	got, err := collections.CountDistinct(ctx, object)
 	if err != nil || got != runtime.Int(1) {
@@ -287,7 +292,7 @@ func TestMapValuesAndStringCoercion(t *testing.T) {
 
 func TestIncludesClosesAfterNonemptyExhaustion(t *testing.T) {
 	source := &scanSource{values: []runtime.Value{runtime.Int(1), runtime.Int(2)}}
-	got, err := collections.Includes(t.Context(), source, runtime.Int(3))
+	got, err := collections.Includes(runtime.NewDirectCallContext(t.Context()), source, runtime.Int(3))
 	if err != nil || got != runtime.False || source.iterations != 1 || source.nexts != 3 || source.closes != 1 || source.sourceCloses != 0 {
 		t.Fatalf("exhaustion: %v, %v, %+v", got, err, source)
 	}

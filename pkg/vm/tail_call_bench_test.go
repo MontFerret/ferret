@@ -26,7 +26,7 @@ return for item in 1..128 return first(item)`},
 return recur(256) on error return none`},
 	}
 	stop := errors.New("recursion complete")
-	env, err := NewEnvironment([]EnvironmentOption{WithFunction("NEXT", func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
+	env, err := NewEnvironment([]EnvironmentOption{WithFunction("NEXT", func(_ runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 		value := args[0].(runtime.Int)
 		if value == 0 {
 			return runtime.None, stop
@@ -83,21 +83,21 @@ func benchmarkTailCallOwnedAliases(b *testing.B, level compiler.OptimizationLeve
 	var oldWindow *runtime.Value
 	openCalls, depth := 0, 0
 	validate := true
-	noop := func(context.Context, ...runtime.Value) (runtime.Value, error) { return runtime.None, nil }
+	noop := func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) { return runtime.None, nil }
 	env, err := NewEnvironment([]EnvironmentOption{
 		WithParam("borrowed", borrowed),
-		WithFunction("OPEN", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+		WithFunction("OPEN", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 			resource := newTrackingCloser("owned")
 			resources[openCalls%len(resources)] = resource
 			openCalls++
 
 			return resource, nil
 		}),
-		WithFunction("VALUE", func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
+		WithFunction("VALUE", func(_ runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 			return args[0], nil
 		}),
 		WithFunction("PAD", noop),
-		WithFunction("SNAPSHOT", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+		WithFunction("SNAPSHOT", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 			if validate {
 				state := &instance.state
 				if (cap(state.registers) < leaf.Registers) != grow {
@@ -110,7 +110,7 @@ func benchmarkTailCallOwnedAliases(b *testing.B, level compiler.OptimizationLeve
 
 			return runtime.None, nil
 		}),
-		WithFunction("ENTRY", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+		WithFunction("ENTRY", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 			state := &instance.state
 			if validate {
 				wantDepth := depth
@@ -134,7 +134,7 @@ func benchmarkTailCallOwnedAliases(b *testing.B, level compiler.OptimizationLeve
 
 			return runtime.None, nil
 		}),
-		WithFunction("CHECK_SURVIVOR", func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
+		WithFunction("CHECK_SURVIVOR", func(_ runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 			if validate && (args[0] != resources[0] || args[1] != borrowed || resources[0].closed != 0) {
 				b.Fatal("owned-alias benchmark lost its surviving resource")
 			}

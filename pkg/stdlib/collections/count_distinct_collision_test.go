@@ -39,7 +39,7 @@ func TestCountDistinctSeparatesHashCollisions(t *testing.T) {
 	second := distinctCollisionValue{label: "second"}
 
 	result, err := collections.CountDistinct(
-		context.Background(),
+		runtime.NewDirectCallContext(context.Background()),
 		runtime.NewArrayWith(first, second, first, second),
 	)
 	if err != nil {
@@ -53,7 +53,7 @@ func TestCountDistinctSeparatesHashCollisions(t *testing.T) {
 
 func TestCountDistinctUsesNumericEqualityAcrossRepresentations(t *testing.T) {
 	result, err := collections.CountDistinct(
-		t.Context(),
+		runtime.NewDirectCallContext(t.Context()),
 		runtime.NewArrayWith(runtime.NewInt(1), runtime.NewFloat(1)),
 	)
 	if err != nil {
@@ -67,7 +67,7 @@ func TestCountDistinctUsesNumericEqualityAcrossRepresentations(t *testing.T) {
 
 func TestCountDistinctUsesStrictDurationEquality(t *testing.T) {
 	result, err := collections.CountDistinct(
-		t.Context(),
+		runtime.NewDirectCallContext(t.Context()),
 		runtime.NewArrayWith(
 			runtime.NewString("1s"),
 			runtime.NewInt(1000),

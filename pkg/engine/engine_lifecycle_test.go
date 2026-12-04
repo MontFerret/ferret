@@ -37,11 +37,11 @@ func (m testModule) Register(boot module.Bootstrap) error {
 	return m.registerFn(boot)
 }
 
-func testFn0(context.Context) (runtime.Value, error) {
+func testFn0(runtime.CallContext) (runtime.Value, error) {
 	return runtime.None, nil
 }
 
-func testVarFn(context.Context, ...runtime.Value) (runtime.Value, error) {
+func testVarFn(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 	return runtime.None, nil
 }
 

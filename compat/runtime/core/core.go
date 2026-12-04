@@ -276,7 +276,7 @@ func WrapFunction(fn runtime.Function) Function {
 			rtArgs[i] = UnwrapValue(a)
 		}
 
-		result, err := fn(ctx, rtArgs...)
+		result, err := fn(runtime.NewDirectCallContext(ctx), rtArgs...)
 		if err != nil {
 			return nil, err
 		}
@@ -291,7 +291,7 @@ func UnwrapFunction(fn Function) runtime.Function {
 		return nil
 	}
 
-	return func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+	return func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 		coreArgs := make([]Value, len(args))
 		for i, a := range args {
 			coreArgs[i] = WrapValue(a)

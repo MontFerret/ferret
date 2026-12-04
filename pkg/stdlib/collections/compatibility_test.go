@@ -25,12 +25,12 @@ func TestRegisteredCompatibility(t *testing.T) {
 			var canonicalError error
 			for _, prefix := range []string{"collections::", ""} {
 				call := registeredCollectionFunction(t, functions, prefix+tc.name)
-				got, err := call(t.Context(), tc.input)
+				got, err := call(runtime.NewDirectCallContext(t.Context()), tc.input)
 				if err != nil || got != tc.want {
 					t.Fatalf("%s%s = %v, %v; want %v", prefix, tc.name, got, err, tc.want)
 				}
 
-				_, err = call(t.Context(), runtime.Int(1))
+				_, err = call(runtime.NewDirectCallContext(t.Context()), runtime.Int(1))
 				if !errors.Is(err, runtime.ErrInvalidType) {
 					t.Fatalf("%s%s lost type error: %v", prefix, tc.name, err)
 				}
@@ -52,10 +52,11 @@ func TestRegisteredCompatibilityPreservesHostFailures(t *testing.T) {
 		for _, prefix := range []string{"collections::", ""} {
 			for _, name := range []string{"count", "count_distinct", "includes", "reverse"} {
 				t.Run(prefix+name+"/"+primary.Error(), func(t *testing.T) {
+					ctx := runtime.NewDirectCallContext(t.Context())
 					call := registeredCollectionFunction(t, functions, prefix+name)
-					source := &scanSource{expected: t.Context(), nextErr: primary, closeErr: cleanup}
+					source := &scanSource{expected: ctx, nextErr: primary, closeErr: cleanup}
 					list := &configuredList{
-						Array: runtime.NewArrayWith(runtime.Int(1)), expected: t.Context(),
+						Array: runtime.NewArrayWith(runtime.Int(1)), expected: ctx,
 						calls: make(map[string]int), failures: map[string]error{"Append": primary}, closeErr: cleanup,
 					}
 					var input runtime.Value = source
@@ -63,7 +64,7 @@ func TestRegisteredCompatibilityPreservesHostFailures(t *testing.T) {
 						input = list
 					}
 
-					_, err := call(t.Context(), input)
+					_, err := call(ctx, input)
 					if !errors.Is(err, primary) || !errors.Is(err, cleanup) {
 						t.Fatalf("lost host or cleanup error: %v", err)
 					}
@@ -106,7 +107,7 @@ func registeredCollectionFunction(t *testing.T, functions *runtime.Functions, na
 		t.Fatalf("missing collection function %s", name)
 	}
 
-	return func(ctx context.Context, value runtime.Value) (runtime.Value, error) {
+	return func(ctx runtime.CallContext, value runtime.Value) (runtime.Value, error) {
 		return call(ctx, value, runtime.Int(123))
 	}
 }

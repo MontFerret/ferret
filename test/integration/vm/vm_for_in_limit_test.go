@@ -1,7 +1,6 @@
 package vm_test
 
 import (
-	"context"
 	"testing"
 
 	"github.com/MontFerret/ferret/v2/test/spec"
@@ -59,7 +58,7 @@ func TestForLimit(t *testing.T) {
 				LIMIT o[1]
 				RETURN i
 		`, []any{1, 2}, "Should be able to use array element"),
-	}, vm.WithFunction("LIMIT_VALUE", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+	}, vm.WithFunction("LIMIT_VALUE", func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 		return runtime.NewInt(2), nil
 	}))
 }

@@ -11,7 +11,7 @@ import (
 // @param values {String[]} The strings to join in iteration order. Nested lists and non-strings are invalid.
 // @param separator {String} The literal separator.
 // @return {String} The joined string, or an empty string for an empty list.
-func Join(ctx context.Context, arg1, arg2 runtime.Value) (runtime.Value, error) {
+func Join(ctx runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, error) {
 	values, separator, err := runtime.CastArgs2[runtime.List, runtime.String](arg1, arg2)
 	if err != nil {
 		return runtime.None, err

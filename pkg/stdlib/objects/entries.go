@@ -12,7 +12,7 @@ import (
 // Ordering is unspecified.
 // @param value {Map} Map whose entries are returned.
 // @return {Any[][]} Independent two-item lists containing a String key and its cloned or copied value.
-func Entries(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
+func Entries(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 	src, err := runtime.CastArg[runtime.Map](arg, 0)
 	if err != nil {
 		return runtime.None, err

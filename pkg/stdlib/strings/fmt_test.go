@@ -11,6 +11,7 @@ import (
 )
 
 func TestFmtGrammar(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	for _, tc := range []struct {
 		template, want string
 		args           []runtime.Value
@@ -25,7 +26,7 @@ func TestFmtGrammar(t *testing.T) {
 	} {
 		t.Run(tc.template, func(t *testing.T) {
 			args := append([]runtime.Value{runtime.String(tc.template)}, tc.args...)
-			got, err := strings.Fmt(context.Background(), args...)
+			got, err := strings.Fmt(callCtx, args...)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -44,14 +45,14 @@ func TestFmtGrammar(t *testing.T) {
 		{runtime.String("{} {0}"), runtime.Int(1)},
 		{runtime.String("{0}"), runtime.Int(1), runtime.Int(2)},
 	} {
-		_, err := strings.Fmt(context.Background(), args...)
+		_, err := strings.Fmt(callCtx, args...)
 		if err == nil {
 			t.Fatal("expected an error")
 		}
 	}
 
 	for _, template := range []string{"{", "}", "{x}", "{-1}", "{ 0}", "{0:2}", "{{}", "{0}{", "{9999999999999999999999999999999999999999}"} {
-		_, err := strings.Fmt(context.Background(), runtime.String(template), runtime.Int(1))
+		_, err := strings.Fmt(callCtx, runtime.String(template), runtime.Int(1))
 		if !errors.Is(err, runtime.ErrInvalidArgument) {
 			t.Fatalf("error = %v, want %v", err, runtime.ErrInvalidArgument)
 		}

@@ -201,7 +201,7 @@ func TestHasAssertionRejectsInvalidUsage(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			t.Parallel()
 
-			out, err := hasAssertion.positive()(context.Background(), test.args...)
+			out, err := hasAssertion.positive()(runtime.NewDirectCallContext(context.Background()), test.args...)
 			if out != runtime.None {
 				t.Fatalf("output = %v, want None", out)
 			}
@@ -222,7 +222,7 @@ func TestHasAssertionStopsAfterFirstMissingKey(t *testing.T) {
 	}
 	keys := runtime.NewArrayWith(runtime.NewString("missing"), runtime.NewString("present"))
 
-	matched, err := hasAssertion.fn(context.Background(), []runtime.Value{target, keys})
+	matched, err := hasAssertion.fn(runtime.NewDirectCallContext(context.Background()), []runtime.Value{target, keys})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -348,7 +348,7 @@ func TestCollectionErrorsPropagate(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			t.Parallel()
 
-			out, err := test.descriptor.positive()(context.Background(), test.args...)
+			out, err := test.descriptor.positive()(runtime.NewDirectCallContext(context.Background()), test.args...)
 			if out != runtime.None {
 				t.Fatalf("output = %v, want None", out)
 			}

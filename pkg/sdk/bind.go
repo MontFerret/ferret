@@ -1,19 +1,18 @@
 package sdk
 
 import (
-	"context"
 	"reflect"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
 // Bind0 adapts a typed zero-argument function to a Ferret host function.
-func Bind0[R runtime.Value](fn func(context.Context) (R, error)) runtime.Function0 {
+func Bind0[R runtime.Value](fn func(runtime.CallContext) (R, error)) runtime.Function0 {
 	if fn == nil {
 		return nil
 	}
 
-	return func(ctx context.Context) (runtime.Value, error) {
+	return func(ctx runtime.CallContext) (runtime.Value, error) {
 		result, err := fn(ctx)
 		if err != nil {
 			return runtime.None, err
@@ -24,12 +23,12 @@ func Bind0[R runtime.Value](fn func(context.Context) (R, error)) runtime.Functio
 }
 
 // Bind1 adapts a typed one-argument function to a Ferret host function.
-func Bind1[A, R runtime.Value](fn func(context.Context, A) (R, error)) runtime.Function1 {
+func Bind1[A, R runtime.Value](fn func(runtime.CallContext, A) (R, error)) runtime.Function1 {
 	if fn == nil {
 		return nil
 	}
 
-	return func(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
+	return func(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 		value, err := runtime.CastArg[A](arg, 0)
 		if err != nil {
 			return runtime.None, err
@@ -45,12 +44,12 @@ func Bind1[A, R runtime.Value](fn func(context.Context, A) (R, error)) runtime.F
 }
 
 // Bind2 adapts a typed two-argument function to a Ferret host function.
-func Bind2[A, B, R runtime.Value](fn func(context.Context, A, B) (R, error)) runtime.Function2 {
+func Bind2[A, B, R runtime.Value](fn func(runtime.CallContext, A, B) (R, error)) runtime.Function2 {
 	if fn == nil {
 		return nil
 	}
 
-	return func(ctx context.Context, first, second runtime.Value) (runtime.Value, error) {
+	return func(ctx runtime.CallContext, first, second runtime.Value) (runtime.Value, error) {
 		firstValue, err := runtime.CastArg[A](first, 0)
 		if err != nil {
 			return runtime.None, err
@@ -71,12 +70,12 @@ func Bind2[A, B, R runtime.Value](fn func(context.Context, A, B) (R, error)) run
 }
 
 // Bind3 adapts a typed three-argument function to a Ferret host function.
-func Bind3[A, B, C, R runtime.Value](fn func(context.Context, A, B, C) (R, error)) runtime.Function3 {
+func Bind3[A, B, C, R runtime.Value](fn func(runtime.CallContext, A, B, C) (R, error)) runtime.Function3 {
 	if fn == nil {
 		return nil
 	}
 
-	return func(ctx context.Context, first, second, third runtime.Value) (runtime.Value, error) {
+	return func(ctx runtime.CallContext, first, second, third runtime.Value) (runtime.Value, error) {
 		firstValue, err := runtime.CastArg[A](first, 0)
 		if err != nil {
 			return runtime.None, err
@@ -102,12 +101,12 @@ func Bind3[A, B, C, R runtime.Value](fn func(context.Context, A, B, C) (R, error
 }
 
 // Bind4 adapts a typed four-argument function to a Ferret host function.
-func Bind4[A, B, C, D, R runtime.Value](fn func(context.Context, A, B, C, D) (R, error)) runtime.Function4 {
+func Bind4[A, B, C, D, R runtime.Value](fn func(runtime.CallContext, A, B, C, D) (R, error)) runtime.Function4 {
 	if fn == nil {
 		return nil
 	}
 
-	return func(ctx context.Context, first, second, third, fourth runtime.Value) (runtime.Value, error) {
+	return func(ctx runtime.CallContext, first, second, third, fourth runtime.Value) (runtime.Value, error) {
 		firstValue, err := runtime.CastArg[A](first, 0)
 		if err != nil {
 			return runtime.None, err
@@ -138,12 +137,12 @@ func Bind4[A, B, C, D, R runtime.Value](fn func(context.Context, A, B, C, D) (R,
 }
 
 // Bind adapts a typed variadic function to a Ferret host function.
-func Bind[T, R runtime.Value](fn func(context.Context, ...T) (R, error)) runtime.Function {
+func Bind[T, R runtime.Value](fn func(runtime.CallContext, ...T) (R, error)) runtime.Function {
 	if fn == nil {
 		return nil
 	}
 
-	return func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+	return func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 		typedArgs := make([]T, len(args))
 
 		for i, arg := range args {

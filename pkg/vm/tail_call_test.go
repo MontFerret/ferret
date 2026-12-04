@@ -106,7 +106,7 @@ func TestTailCallEliminationRecoveryAcrossLevels(t *testing.T) {
 				}
 
 				calls := 0
-				env := mustNewEnvironment(t, WithFunction("STEP", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+				env := mustNewEnvironment(t, WithFunction("STEP", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 					calls++
 					if calls <= tc.failures {
 						return runtime.None, stop
@@ -153,7 +153,7 @@ return [recur(1024) on error return none, recur(1024) on error return none]`
 			instance := mustNewVM(t, program)
 			t.Cleanup(func() { _ = instance.Close() })
 			maxDepth, calls := 0, 0
-			env := mustNewEnvironment(t, WithFunction("NEXT", func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
+			env := mustNewEnvironment(t, WithFunction("NEXT", func(_ runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 				calls++
 				if current := instance.state.frames.Len(); current > maxDepth {
 					maxDepth = current
@@ -205,13 +205,13 @@ return forward(OPEN())`
 
 			var resources []*trackingCloser
 			env := mustNewEnvironment(t,
-				WithFunction("OPEN", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+				WithFunction("OPEN", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 					value := newTrackingCloser("resource")
 					resources = append(resources, value)
 
 					return value, nil
 				}),
-				WithFunction("CHECK", func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
+				WithFunction("CHECK", func(_ runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 					if len(resources) != 2 || args[0] != resources[0] || args[1] != resources[0] || resources[0].closed != 0 || resources[1].closed != 0 {
 						t.Fatal("resource aliases or deferred lifetime changed")
 					}

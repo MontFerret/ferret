@@ -1,7 +1,6 @@
 package path
 
 import (
-	"context"
 	"path"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
@@ -10,7 +9,7 @@ import (
 // clean returns the shortest path name equivalent to path.
 // @param path {String} The path.
 // @return {String} The shortest path name equivalent to path
-func Clean(_ context.Context, arg runtime.Value) (runtime.Value, error) {
+func Clean(_ runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgType(arg, 0, runtime.TypeString); err != nil {
 		return runtime.EmptyString, err
 	}

@@ -7,14 +7,13 @@ import (
 	. "github.com/smartystreets/goconvey/convey"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
-
 	"github.com/MontFerret/ferret/v2/pkg/stdlib/strings"
 )
 
 func TestLower(t *testing.T) {
 	Convey("Lower('FOOBAR') should return 'foobar'", t, func() {
 		out, _ := strings.Lower(
-			context.Background(),
+			runtime.NewDirectCallContext(context.Background()),
 			runtime.NewString("FOOBAR"),
 		)
 
@@ -25,7 +24,7 @@ func TestLower(t *testing.T) {
 func TestUpper(t *testing.T) {
 	Convey("Lower('foobar') should return 'FOOBAR'", t, func() {
 		out, _ := strings.Upper(
-			context.Background(),
+			runtime.NewDirectCallContext(context.Background()),
 			runtime.NewString("foobar"),
 		)
 

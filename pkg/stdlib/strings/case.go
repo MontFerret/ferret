@@ -1,7 +1,6 @@
 package strings
 
 import (
-	"context"
 	"strings"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
@@ -10,7 +9,7 @@ import (
 // lower converts strings to their lower-case counterparts. All other characters are returned unchanged.
 // @param str {String} The source string.
 // @return {String} The string in lower case.
-func Lower(_ context.Context, arg runtime.Value) (runtime.Value, error) {
+func Lower(_ runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 	str, err := runtime.CastArg[runtime.String](arg, 0)
 	if err != nil {
 		return runtime.None, err
@@ -24,7 +23,7 @@ func Lower(_ context.Context, arg runtime.Value) (runtime.Value, error) {
 // upper converts strings to their upper-case counterparts. All other characters are returned unchanged.
 // @param str {String} The source string.
 // @return {String} The string in upper case.
-func Upper(_ context.Context, arg runtime.Value) (runtime.Value, error) {
+func Upper(_ runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 	str, err := runtime.CastArg[runtime.String](arg, 0)
 	if err != nil {
 		return runtime.None, err

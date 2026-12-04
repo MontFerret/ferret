@@ -11,11 +11,12 @@ import (
 )
 
 func TestBase64Decode(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	Convey("When hash is not valid base64", t, func() {
 		Convey("It should return an error", func() {
 			var err error
 			_, err = encoding.Base64Decode(
-				context.Background(),
+				callCtx,
 				runtime.NewString("foobar"),
 			)
 
@@ -25,7 +26,7 @@ func TestBase64Decode(t *testing.T) {
 
 	Convey("Should decode a given hash", t, func() {
 		out, err := encoding.Base64Decode(
-			context.Background(),
+			callCtx,
 			runtime.NewString("Zm9vYmFy"),
 		)
 
@@ -36,10 +37,11 @@ func TestBase64Decode(t *testing.T) {
 }
 
 func TestQueryUnescape(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	Convey("When invalid URI encoding", t, func() {
 		Convey("It should return an error", func() {
 			_, err := encoding.QueryUnescape(
-				context.Background(),
+				callCtx,
 				runtime.NewString("invalid%uri%encoding%"),
 			)
 
@@ -88,7 +90,7 @@ func TestQueryUnescape(t *testing.T) {
 		for _, tC := range testCases {
 			Convey(tC.Name, func() {
 				out, err := encoding.QueryUnescape(
-					context.Background(),
+					callCtx,
 					runtime.NewString(tC.InURI),
 				)
 				So(err, ShouldBeNil)

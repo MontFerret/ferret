@@ -11,12 +11,13 @@ import (
 )
 
 func TestIncludes(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	Convey("When searching in string", t, func() {
 		Convey("Should find existing substring", func() {
 			str := runtime.NewString("Hello World")
 			needle := runtime.NewString("World")
 
-			result, err := collections.Includes(context.Background(), str, needle)
+			result, err := collections.Includes(callCtx, str, needle)
 
 			So(err, ShouldBeNil)
 			So(result, ShouldEqual, runtime.True)
@@ -26,7 +27,7 @@ func TestIncludes(t *testing.T) {
 			str := runtime.NewString("Hello World")
 			needle := runtime.NewString("Mars")
 
-			result, err := collections.Includes(context.Background(), str, needle)
+			result, err := collections.Includes(callCtx, str, needle)
 
 			So(err, ShouldBeNil)
 			So(result, ShouldEqual, runtime.False)
@@ -36,7 +37,7 @@ func TestIncludes(t *testing.T) {
 			str := runtime.NewString("Hello World")
 			needle := runtime.NewString("")
 
-			result, err := collections.Includes(context.Background(), str, needle)
+			result, err := collections.Includes(callCtx, str, needle)
 
 			So(err, ShouldBeNil)
 			So(result, ShouldEqual, runtime.True) // Empty string is contained in any string
@@ -46,7 +47,7 @@ func TestIncludes(t *testing.T) {
 			str := runtime.NewString("")
 			needle := runtime.NewString("test")
 
-			result, err := collections.Includes(context.Background(), str, needle)
+			result, err := collections.Includes(callCtx, str, needle)
 
 			So(err, ShouldBeNil)
 			So(result, ShouldEqual, runtime.False)
@@ -56,7 +57,7 @@ func TestIncludes(t *testing.T) {
 			str := runtime.NewString("123")
 			needle := runtime.NewInt(123)
 
-			result, err := collections.Includes(context.Background(), str, needle)
+			result, err := collections.Includes(callCtx, str, needle)
 
 			So(err, ShouldBeNil)
 			So(result, ShouldEqual, runtime.True)
@@ -72,7 +73,7 @@ func TestIncludes(t *testing.T) {
 			)
 			needle := runtime.NewInt(2)
 
-			result, err := collections.Includes(context.Background(), arr, needle)
+			result, err := collections.Includes(callCtx, arr, needle)
 
 			So(err, ShouldBeNil)
 			So(result, ShouldEqual, runtime.True)
@@ -86,7 +87,7 @@ func TestIncludes(t *testing.T) {
 			)
 			needle := runtime.NewInt(4)
 
-			result, err := collections.Includes(context.Background(), arr, needle)
+			result, err := collections.Includes(callCtx, arr, needle)
 
 			So(err, ShouldBeNil)
 			So(result, ShouldEqual, runtime.False)
@@ -96,7 +97,7 @@ func TestIncludes(t *testing.T) {
 			arr := runtime.NewArray(0)
 			needle := runtime.NewInt(1)
 
-			result, err := collections.Includes(context.Background(), arr, needle)
+			result, err := collections.Includes(callCtx, arr, needle)
 
 			So(err, ShouldBeNil)
 			So(result, ShouldEqual, runtime.False)
@@ -110,7 +111,7 @@ func TestIncludes(t *testing.T) {
 			)
 			needle := runtime.NewString("hello")
 
-			result, err := collections.Includes(context.Background(), arr, needle)
+			result, err := collections.Includes(callCtx, arr, needle)
 
 			So(err, ShouldBeNil)
 			So(result, ShouldEqual, runtime.True)
@@ -128,7 +129,7 @@ func TestIncludes(t *testing.T) {
 			)
 			needle := runtime.NewString("hello")
 
-			result, err := collections.Includes(context.Background(), obj, needle)
+			result, err := collections.Includes(callCtx, obj, needle)
 
 			So(err, ShouldBeNil)
 			So(result, ShouldEqual, runtime.True)
@@ -143,7 +144,7 @@ func TestIncludes(t *testing.T) {
 			)
 			needle := runtime.NewString("world")
 
-			result, err := collections.Includes(context.Background(), obj, needle)
+			result, err := collections.Includes(callCtx, obj, needle)
 
 			So(err, ShouldBeNil)
 			So(result, ShouldEqual, runtime.False)
@@ -157,7 +158,7 @@ func TestIncludes(t *testing.T) {
 			)
 			needle := runtime.NewString("hello") // This is a key, not a value
 
-			result, err := collections.Includes(context.Background(), obj, needle)
+			result, err := collections.Includes(callCtx, obj, needle)
 
 			So(err, ShouldBeNil)
 			So(result, ShouldEqual, runtime.False)
@@ -167,7 +168,7 @@ func TestIncludes(t *testing.T) {
 			obj := runtime.NewObject()
 			needle := runtime.NewString("test")
 
-			result, err := collections.Includes(context.Background(), obj, needle)
+			result, err := collections.Includes(callCtx, obj, needle)
 
 			So(err, ShouldBeNil)
 			So(result, ShouldEqual, runtime.False)
@@ -178,7 +179,7 @@ func TestIncludes(t *testing.T) {
 		needle := runtime.NewString("test")
 		haystack := runtime.NewInt(123)
 
-		result, err := collections.Includes(context.Background(), haystack, needle)
+		result, err := collections.Includes(callCtx, haystack, needle)
 
 		So(err, ShouldBeError)
 		So(result, ShouldEqual, runtime.None)
@@ -197,7 +198,7 @@ func TestIncludes(t *testing.T) {
 		)
 		arr := runtime.NewArrayWith(obj1, runtime.NewString("test"))
 
-		result, err := collections.Includes(context.Background(), arr, obj2)
+		result, err := collections.Includes(callCtx, arr, obj2)
 
 		So(err, ShouldBeNil)
 		// Objects with same content should be considered equal
@@ -209,7 +210,7 @@ func TestIncludes(t *testing.T) {
 			str := runtime.NewString("🚀 Hello 🌍")
 			needle := runtime.NewString("🌍")
 
-			result, err := collections.Includes(context.Background(), str, needle)
+			result, err := collections.Includes(callCtx, str, needle)
 
 			So(err, ShouldBeNil)
 			So(result, ShouldEqual, runtime.True)
@@ -219,7 +220,7 @@ func TestIncludes(t *testing.T) {
 			str := runtime.NewString("Hello World")
 			needle := runtime.NewString("hello")
 
-			result, err := collections.Includes(context.Background(), str, needle)
+			result, err := collections.Includes(callCtx, str, needle)
 
 			So(err, ShouldBeNil)
 			So(result, ShouldEqual, runtime.False)
@@ -229,7 +230,7 @@ func TestIncludes(t *testing.T) {
 			str := runtime.NewString("123.45")
 			needle := runtime.NewFloat(123.45)
 
-			result, err := collections.Includes(context.Background(), str, needle)
+			result, err := collections.Includes(callCtx, str, needle)
 
 			So(err, ShouldBeNil)
 			So(result, ShouldEqual, runtime.True)
@@ -245,7 +246,7 @@ func TestIncludes(t *testing.T) {
 			)
 			arr := runtime.NewArrayWith(runtime.NewInt(1), innerObj)
 
-			result, err := collections.Includes(context.Background(), arr, innerObj)
+			result, err := collections.Includes(callCtx, arr, innerObj)
 
 			So(err, ShouldBeNil)
 			So(result, ShouldEqual, runtime.True)
@@ -258,8 +259,8 @@ func TestIncludes(t *testing.T) {
 				runtime.NewString("true"),
 			)
 
-			result1, err1 := collections.Includes(context.Background(), arr, runtime.NewBoolean(true))
-			result2, err2 := collections.Includes(context.Background(), arr, runtime.NewString("true"))
+			result1, err1 := collections.Includes(callCtx, arr, runtime.NewBoolean(true))
+			result2, err2 := collections.Includes(callCtx, arr, runtime.NewString("true"))
 
 			So(err1, ShouldBeNil)
 			So(result1, ShouldEqual, runtime.True)

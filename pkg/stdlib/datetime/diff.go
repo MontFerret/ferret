@@ -16,7 +16,7 @@ import (
 // @throws {TypeError} An argument has an invalid type.
 // @throws {InvalidArgument} The unit is unknown or is a calendar unit.
 // @throws {RangeError} The elapsed interval cannot fit a runtime Duration.
-func Diff(ctx context.Context, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
+func Diff(ctx runtime.CallContext, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
 	elapsed, divisor, err := elapsedDifference(ctx, arg1, arg2, arg3)
 	if err != nil {
 		return runtime.None, err

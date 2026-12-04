@@ -26,7 +26,7 @@ func TestCanonicalMathRejectsNonNumbers(t *testing.T) {
 							source = &aggregateList{values: values}
 						}
 
-						_, err := fn.call(t.Context(), source)
+						_, err := fn.call(runtime.NewDirectCallContext(t.Context()), source)
 						if !errors.Is(err, runtime.ErrInvalidType) || !strings.Contains(err.Error(), fmt.Sprintf("index %d", index)) || !strings.Contains(err.Error(), "position 1") {
 							t.Fatalf("error = %v, want indexed argument type error", err)
 						}
@@ -52,7 +52,7 @@ func TestCanonicalMathHostLists(t *testing.T) {
 
 				return nil
 			}}
-			got, err := fn.call(t.Context(), source)
+			got, err := fn.call(runtime.NewDirectCallContext(t.Context()), source)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -62,7 +62,7 @@ func TestCanonicalMathHostLists(t *testing.T) {
 				t.Fatalf("traversals = %d", source.calls)
 			}
 
-			got, err = fn.call(t.Context(), &aggregateList{})
+			got, err = fn.call(runtime.NewDirectCallContext(t.Context()), &aggregateList{})
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -83,7 +83,7 @@ func TestCanonicalMathHostLists(t *testing.T) {
 
 						return nil
 					}}
-					got, err = fn.call(ctx, failed)
+					got, err = fn.call(runtime.NewDirectCallContext(ctx), failed)
 					cancel()
 					if err != sentinel || got != runtime.None {
 						t.Fatalf("result = %v, error = %v, want original error without partial result", got, err)
@@ -98,7 +98,7 @@ func TestCanonicalMathHostLists(t *testing.T) {
 
 					return nil
 				}}
-				got, err = fn.call(ctx, canceled)
+				got, err = fn.call(runtime.NewDirectCallContext(ctx), canceled)
 				cancel()
 				if err != nil {
 					t.Fatal(err)
@@ -109,7 +109,7 @@ func TestCanonicalMathHostLists(t *testing.T) {
 
 			ctx, cancel := context.WithCancel(t.Context())
 			cancel()
-			got, err = fn.call(ctx, &aggregateList{})
+			got, err = fn.call(runtime.NewDirectCallContext(ctx), &aggregateList{})
 			if err != nil {
 				t.Fatalf("empty canceled list: %v", err)
 			}
@@ -120,11 +120,12 @@ func TestCanonicalMathHostLists(t *testing.T) {
 }
 
 func TestCanonicalPercentile(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(t.Context())
 	fn, _ := mathFunctions(t).A2().Get("math::percentile")
 	for _, p := range []runtime.Value{runtime.Int(0), runtime.Int(25), runtime.Int(50), runtime.Int(75), runtime.Int(95), runtime.Float(99.9), runtime.Int(100), runtime.Float(0), runtime.Float(100)} {
 		source := runtime.NewArrayWith(runtime.Int(400), runtime.Int(300), runtime.Int(200), runtime.Int(100), runtime.Int(0))
 		before := source.String()
-		got, err := fn(t.Context(), source, p)
+		got, err := fn(callCtx, source, p)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -143,7 +144,7 @@ func TestCanonicalPercentile(t *testing.T) {
 
 	for _, p := range []runtime.Value{runtime.Int(-1), runtime.Int(101), runtime.Float(-0.01), runtime.Float(100.01), runtime.NaN(), runtime.Float(stdmath.Inf(1)), runtime.Float(stdmath.Inf(-1)), runtime.String("50"), runtime.None, runtime.True} {
 		for _, source := range []*runtime.Array{runtime.NewArray(0), runtime.NewArrayWith(runtime.Int(1))} {
-			got, err := fn(t.Context(), source, p)
+			got, err := fn(callCtx, source, p)
 			expected := runtime.ErrInvalidArgument
 			if !runtime.IsNumber(p) {
 				expected = runtime.ErrInvalidType
@@ -156,7 +157,7 @@ func TestCanonicalPercentile(t *testing.T) {
 	}
 
 	for _, p := range []runtime.Value{runtime.Int(0), runtime.Float(99.9), runtime.Int(100)} {
-		got, err := fn(t.Context(), runtime.NewArrayWith(runtime.Int(9007199254740993)), p)
+		got, err := fn(callCtx, runtime.NewArrayWith(runtime.Int(9007199254740993)), p)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -174,7 +175,7 @@ func TestCanonicalVarianceLargeOffset(t *testing.T) {
 	} {
 		fn, _ := mathFunctions(t).A1().Get("math::" + test.name)
 		source := &aggregateList{values: []runtime.Value{runtime.Int(1000000000001), runtime.Float(1000000000002), runtime.Int(1000000000003), runtime.Float(1000000000004), runtime.Int(1000000000005)}}
-		got, err := fn(t.Context(), source)
+		got, err := fn(runtime.NewDirectCallContext(t.Context()), source)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -209,7 +210,7 @@ func canonicalAggregateCases(t testing.TB) []aggregateCase {
 		case "percentile_interpolation":
 			fn, _ := functions.A2().Get("math::percentile")
 			test.name = "percentile"
-			test.call = func(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
+			test.call = func(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 				return fn(ctx, arg, runtime.Int(50))
 			}
 

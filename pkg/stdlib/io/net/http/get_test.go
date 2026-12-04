@@ -28,7 +28,7 @@ func TestGET(t *testing.T) {
 
 		ctx := testNetworkContext(t)
 
-		out, err := http.GET(ctx, runtime.NewString(url))
+		out, err := http.GET(runtime.NewDirectCallContext(ctx), runtime.NewString(url))
 
 		So(err, ShouldBeNil)
 		//So(out.Type().ID(), ShouldEqual, types.Binary.ID())
@@ -54,7 +54,7 @@ func TestGET(t *testing.T) {
 
 		ctx := testNetworkContext(t)
 
-		out, err := http.GET(ctx, runtime.NewObjectWith(
+		out, err := http.GET(runtime.NewDirectCallContext(ctx), runtime.NewObjectWith(
 			map[string]runtime.Value{
 				"url": runtime.NewString(url),
 				"headers": runtime.NewObjectWith(

@@ -7,14 +7,14 @@ import (
 	. "github.com/smartystreets/goconvey/convey"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
-
 	"github.com/MontFerret/ferret/v2/pkg/stdlib/strings"
 )
 
 func TestSubstring(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	Convey("Substring('foobar', 3) should return 'bar'", t, func() {
 		out, err := strings.Substring(
-			context.Background(),
+			callCtx,
 			runtime.NewString("foobar"),
 			runtime.NewInt(3),
 		)
@@ -25,7 +25,7 @@ func TestSubstring(t *testing.T) {
 
 	Convey("Substring('foobar', 3, 2) should return 'ba'", t, func() {
 		out, err := strings.Substring(
-			context.Background(),
+			callCtx,
 			runtime.NewString("foobar"),
 			runtime.NewInt(3),
 			runtime.NewInt(2),
@@ -37,7 +37,7 @@ func TestSubstring(t *testing.T) {
 
 	Convey("Substring('foobar', 3, 5) should return 'bar'", t, func() {
 		out, err := strings.Substring(
-			context.Background(),
+			callCtx,
 			runtime.NewString("foobar"),
 			runtime.NewInt(3),
 			runtime.NewInt(5),
@@ -50,7 +50,7 @@ func TestSubstring(t *testing.T) {
 	Convey("Edge cases", t, func() {
 		Convey("Substring with negative offset", func() {
 			out, err := strings.Substring(
-				context.Background(),
+				callCtx,
 				runtime.NewString("foobar"),
 				runtime.NewInt(-1),
 			)
@@ -61,7 +61,7 @@ func TestSubstring(t *testing.T) {
 
 		Convey("Substring with offset beyond string length", func() {
 			out, err := strings.Substring(
-				context.Background(),
+				callCtx,
 				runtime.NewString("foo"),
 				runtime.NewInt(10),
 			)
@@ -72,7 +72,7 @@ func TestSubstring(t *testing.T) {
 
 		Convey("Substring with zero length", func() {
 			out, err := strings.Substring(
-				context.Background(),
+				callCtx,
 				runtime.NewString("foobar"),
 				runtime.NewInt(2),
 				runtime.NewInt(0),
@@ -85,9 +85,10 @@ func TestSubstring(t *testing.T) {
 }
 
 func TestLeft(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	Convey("Left('foobarfoobar', 3) should return 'foo'", t, func() {
 		out, _ := strings.Left(
-			context.Background(),
+			callCtx,
 			runtime.NewString("foobarfoobar"),
 			runtime.NewInt(3),
 		)
@@ -97,7 +98,7 @@ func TestLeft(t *testing.T) {
 
 	Convey("Left('foobar', 10) should return 'foobar'", t, func() {
 		out, _ := strings.Left(
-			context.Background(),
+			callCtx,
 			runtime.NewString("foobar"),
 			runtime.NewInt(10),
 		)
@@ -107,9 +108,10 @@ func TestLeft(t *testing.T) {
 }
 
 func TestRight(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	Convey("Right('foobarfoobar', 3) should return 'bar'", t, func() {
 		out, _ := strings.Right(
-			context.Background(),
+			callCtx,
 			runtime.NewString("foobarfoobar"),
 			runtime.NewInt(3),
 		)
@@ -119,7 +121,7 @@ func TestRight(t *testing.T) {
 
 	Convey("Right('foobar', 10) should return 'foobar'", t, func() {
 		out, _ := strings.Right(
-			context.Background(),
+			callCtx,
 			runtime.NewString("foobar"),
 			runtime.NewInt(10),
 		)

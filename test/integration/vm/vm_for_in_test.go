@@ -1,7 +1,6 @@
 package vm_test
 
 import (
-	"context"
 	"fmt"
 	"testing"
 
@@ -158,9 +157,9 @@ func TestForIn(t *testing.T) {
 			RETURN FOR item IN MATCH "a" {"a" => [1], _ => [2]}
 				RETURN item
 		`, []any{1}, "Should iterate over a MATCH source"),
-	}, vm.WithFunction("TEST_FN", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+	}, vm.WithFunction("TEST_FN", func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 		return nil, nil
-	}), vm.WithFunction("GET_ITEMS", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+	}), vm.WithFunction("GET_ITEMS", func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 		return runtime.NewArrayWith(runtime.NewInt(1), runtime.NewInt(2), runtime.NewInt(3)), nil
 	}), vm.WithParam("api", queryable))
 }

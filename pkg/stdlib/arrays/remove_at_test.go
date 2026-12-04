@@ -12,6 +12,7 @@ import (
 )
 
 func TestRemoveAt(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	Convey("Should return a copy of an array without an element by its position", t, func() {
 		arr := runtime.NewArrayWith(
 			runtime.NewInt(1),
@@ -21,7 +22,7 @@ func TestRemoveAt(t *testing.T) {
 			runtime.NewInt(5),
 		)
 
-		out, err := arrays.RemoveAt(context.Background(), arr, runtime.NewInt(2))
+		out, err := arrays.RemoveAt(callCtx, arr, runtime.NewInt(2))
 
 		So(err, ShouldBeNil)
 		So(out.String(), ShouldEqual, "[1,2,4,5]")
@@ -36,7 +37,7 @@ func TestRemoveAt(t *testing.T) {
 			runtime.NewInt(5),
 		)
 
-		out, err := arrays.RemoveAt(context.Background(), arr, runtime.NewInt(6))
+		out, err := arrays.RemoveAt(callCtx, arr, runtime.NewInt(6))
 
 		So(err, ShouldBeNil)
 		So(out.String(), ShouldEqual, "[1,2,3,4,5]")

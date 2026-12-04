@@ -14,7 +14,7 @@ import (
 // @param arr {Any[]} Target array.
 // @param depth {Int} Depth level.
 // @return {Any[]} Flat array.
-func Flatten(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+func Flatten(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgs(args, 1, 2); err != nil {
 		return runtime.None, err
 	}
@@ -33,7 +33,7 @@ func Flatten(ctx context.Context, args ...runtime.Value) (runtime.Value, error) 
 // Duplicates will not be removed.
 // @param arr {Any[]} Target array.
 // @return {Any[]} Flat array.
-func flatten1(ctx context.Context, arg1 runtime.Value) (runtime.Value, error) {
+func flatten1(ctx runtime.CallContext, arg1 runtime.Value) (runtime.Value, error) {
 	return flatten2(ctx, arg1, runtime.Int(1))
 }
 
@@ -45,7 +45,7 @@ func flatten1(ctx context.Context, arg1 runtime.Value) (runtime.Value, error) {
 // @param arr {Any[]} Target array.
 // @param depth {Int} Depth level.
 // @return {Any[]} Flat array.
-func flatten2(ctx context.Context, arg1, arg2 runtime.Value) (runtime.Value, error) {
+func flatten2(ctx runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, error) {
 	list, err := runtime.CastArg[runtime.List](arg1, 0)
 
 	if err != nil {

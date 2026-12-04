@@ -9,7 +9,7 @@ import (
 )
 
 func BenchmarkObjectTransform(b *testing.B) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 	left := runtime.NewObjectWith(map[string]runtime.Value{
 		"name":   runtime.String("Ferret"),
 		"nested": runtime.NewObjectWith(map[string]runtime.Value{"left": runtime.Int(1)}),
@@ -23,14 +23,20 @@ func BenchmarkObjectTransform(b *testing.B) {
 	values := runtime.NewArrayWith(left, right)
 	entries := runtime.NewArrayWith(runtime.NewArrayWith(runtime.String("left"), left), runtime.NewArrayWith(runtime.String("right"), right))
 	cases := map[string]func() (runtime.Value, error){
-		"merge":        func() (runtime.Value, error) { return objects.Merge(ctx, left, right) },
-		"merge_deep":   func() (runtime.Value, error) { return objects.MergeDeep(ctx, left, right) },
-		"keep_keys":    func() (runtime.Value, error) { return objects.KeepKeys(ctx, left, runtime.String("nested")) },
+		"merge": func() (runtime.Value, error) { return objects.Merge(ctx, left, right) },
+		"merge_deep": func() (runtime.Value, error) {
+			return objects.MergeDeep(ctx, left, right)
+		},
+		"keep_keys": func() (runtime.Value, error) {
+			return objects.KeepKeys(ctx, left, runtime.String("nested"))
+		},
 		"values":       func() (runtime.Value, error) { return objects.Values(ctx, left) },
 		"entries":      func() (runtime.Value, error) { return objects.Entries(ctx, left) },
 		"from_entries": func() (runtime.Value, error) { return objects.FromEntries(ctx, entries) },
-		"omit_keys":    func() (runtime.Value, error) { return objects.OmitKeys(ctx, left, runtime.String("name")) },
-		"zip":          func() (runtime.Value, error) { return objects.Zip(ctx, keys, values) },
+		"omit_keys": func() (runtime.Value, error) {
+			return objects.OmitKeys(ctx, left, runtime.String("name"))
+		},
+		"zip": func() (runtime.Value, error) { return objects.Zip(ctx, keys, values) },
 	}
 	for name, run := range cases {
 		b.Run(name, func(b *testing.B) {
@@ -45,7 +51,7 @@ func BenchmarkObjectTransform(b *testing.B) {
 }
 
 func BenchmarkMutableObjectTransform(b *testing.B) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 	patch := runtime.NewObjectWith(map[string]runtime.Value{
 		"nested":  runtime.NewObjectWith(map[string]runtime.Value{"right": runtime.Int(2)}),
 		"version": runtime.Int(2),

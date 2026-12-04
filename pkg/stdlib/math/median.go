@@ -11,7 +11,7 @@ import (
 // @return {Int | Float | None} The selected middle value or their Float mean, or None when no numbers remain.
 // @throws {TypeError} An argument has an invalid type.
 // @deprecated Use math::median instead.
-func Median(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
+func Median(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 	return median(ctx, arg, filterNonNumbers)
 }
 
@@ -19,7 +19,7 @@ func Median(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
 // @param values {Int[] | Float[]} Numeric list; non-numeric elements are rejected. The list is not mutated.
 // @return {Int | Float} The selected number or Float mean, or NaN for an empty list.
 // @throws {TypeError} An argument or list element has an invalid type.
-func canonicalMedian(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
+func canonicalMedian(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 	value, err := median(ctx, arg, strictNumbers)
 	if err != nil {
 		return runtime.None, err

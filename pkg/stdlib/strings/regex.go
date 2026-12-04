@@ -12,7 +12,7 @@ import (
 // @param text {String} The source string.
 // @param pattern {String} The Go regular expression.
 // @return {Boolean} Whether a match exists.
-func RegexTest(_ context.Context, arg1, arg2 runtime.Value) (runtime.Value, error) {
+func RegexTest(_ runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, error) {
 	text, expression, err := compileRegex(arg1, arg2)
 	if err != nil {
 		return runtime.None, err
@@ -25,7 +25,7 @@ func RegexTest(_ context.Context, arg1, arg2 runtime.Value) (runtime.Value, erro
 // @param text {String} The source string.
 // @param pattern {String} The Go regular expression.
 // @return {Object | None} An object with match (String), groups (String[]), and named (Object), or None when no match exists.
-func RegexFind(_ context.Context, arg1, arg2 runtime.Value) (runtime.Value, error) {
+func RegexFind(_ runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, error) {
 	text, expression, err := compileRegex(arg1, arg2)
 	if err != nil {
 		return runtime.None, err
@@ -47,7 +47,7 @@ func RegexFind(_ context.Context, arg1, arg2 runtime.Value) (runtime.Value, erro
 // @param text {String} The source string.
 // @param pattern {String} The Go regular expression.
 // @return {Object[]} Objects with match (String), groups (String[]), and named (Object). No matches returns an empty array.
-func RegexFindAll(ctx context.Context, arg1, arg2 runtime.Value) (runtime.Value, error) {
+func RegexFindAll(ctx runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, error) {
 	text, expression, err := compileRegex(arg1, arg2)
 	if err != nil {
 		return runtime.None, err
@@ -71,7 +71,7 @@ func RegexFindAll(ctx context.Context, arg1, arg2 runtime.Value) (runtime.Value,
 // @param pattern {String} The Go regular expression.
 // @param replacement {String} Go replacement template: $1 and ${name} expand captures, and $$ inserts a literal dollar sign.
 // @return {String} The string with matches replaced.
-func RegexReplace(_ context.Context, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
+func RegexReplace(_ runtime.CallContext, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
 	text, expression, err := compileRegex(arg1, arg2)
 	if err != nil {
 		return runtime.None, err
@@ -90,7 +90,7 @@ func RegexReplace(_ context.Context, arg1, arg2, arg3 runtime.Value) (runtime.Va
 // @param pattern {String} The separator expression.
 // @param limit {Int} Non-negative maximum result count. Zero returns an empty array; positive limits preserve the unsplit remainder. Omitted means unlimited.
 // @return {String[]} The pieces between matches.
-func RegexSplit(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+func RegexSplit(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgs(args, 2, 3); err != nil {
 		return runtime.None, err
 	}
@@ -106,7 +106,7 @@ func RegexSplit(ctx context.Context, args ...runtime.Value) (runtime.Value, erro
 // @param text {String} The source string.
 // @param pattern {String} The separator expression.
 // @return {String[]} All pieces between matches.
-func regexSplit2(ctx context.Context, arg1, arg2 runtime.Value) (runtime.Value, error) {
+func regexSplit2(ctx runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, error) {
 	return regexSplit(ctx, arg1, arg2, -1)
 }
 
@@ -115,7 +115,7 @@ func regexSplit2(ctx context.Context, arg1, arg2 runtime.Value) (runtime.Value, 
 // @param pattern {String} The separator expression.
 // @param limit {Int} Non-negative maximum result count. Zero returns an empty array; positive limits preserve the unsplit remainder.
 // @return {String[]} The pieces between matches.
-func regexSplit3(ctx context.Context, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
+func regexSplit3(ctx runtime.CallContext, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
 	limit, err := nonNegativeLimit(arg3, 2)
 	if err != nil {
 		return runtime.None, err

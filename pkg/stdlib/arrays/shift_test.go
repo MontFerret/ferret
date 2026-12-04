@@ -19,7 +19,7 @@ func TestShift(t *testing.T) {
 			runtime.NewInt(5),
 		)
 
-		out, err := callLegacy("shift", context.Background(), arr)
+		out, err := callLegacy("shift", runtime.NewDirectCallContext(context.Background()), arr)
 
 		So(err, ShouldBeNil)
 		So(out.String(), ShouldEqual, "[2,3,4,5]")
@@ -28,7 +28,7 @@ func TestShift(t *testing.T) {
 	Convey("Should return empty array if a given one is empty", t, func() {
 		arr := runtime.NewArray(0)
 
-		out, err := callLegacy("shift", context.Background(), arr)
+		out, err := callLegacy("shift", runtime.NewDirectCallContext(context.Background()), arr)
 
 		So(err, ShouldBeNil)
 		So(out.String(), ShouldEqual, "[]")

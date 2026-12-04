@@ -252,7 +252,7 @@ func TestLifecycle_ExplicitCloseOneAliasLeavesOtherStale(t *testing.T) {
 
 	instance := mustNewVM(t, program)
 	value := newTrackingCloser("explicit-close")
-	env := mustNewEnvironment(t, WithFunction("MAKE", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+	env := mustNewEnvironment(t, WithFunction("MAKE", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 		return value, nil
 	}))
 
@@ -406,7 +406,7 @@ func TestLifecycle_LoadParamOverwritesOwnedRegisterWithoutOwningParam(t *testing
 	owned := newTrackingCloser("owned")
 	param := newTrackingCloser("borrowed-param")
 	env := mustNewEnvironment(t,
-		WithFunction("MAKE", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+		WithFunction("MAKE", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 			return owned, nil
 		}),
 		WithParam("foo", param),
@@ -447,7 +447,7 @@ func TestLifecycle_ReturnedOwnedResourceNotClosedByFrameEnd(t *testing.T) {
 
 	instance := mustNewVM(t, program)
 	resource := newTrackingCloser("returned")
-	env := mustNewEnvironment(t, WithFunction("MAKE", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+	env := mustNewEnvironment(t, WithFunction("MAKE", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 		return resource, nil
 	}))
 
@@ -480,7 +480,7 @@ func TestLifecycle_ReturnedOwnedResourceClosedByResultClose(t *testing.T) {
 
 	instance := mustNewVM(t, program)
 	resource := newTrackingCloser("returned")
-	env := mustNewEnvironment(t, WithFunction("MAKE", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+	env := mustNewEnvironment(t, WithFunction("MAKE", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 		return resource, nil
 	}))
 
@@ -565,7 +565,7 @@ func TestLifecycle_ArrayPushDoesNotDeferTransferredResourceToResult(t *testing.T
 
 	instance := mustNewVM(t, program)
 	value := newTrackingCloser("transferred")
-	env := mustNewEnvironment(t, WithFunction("MAKE", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+	env := mustNewEnvironment(t, WithFunction("MAKE", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 		return value, nil
 	}))
 
@@ -607,7 +607,7 @@ func TestLifecycle_ArrayPushReloadedValueClosesExactlyOnce(t *testing.T) {
 
 	instance := mustNewVM(t, program)
 	value := newTrackingCloser("transferred")
-	env := mustNewEnvironment(t, WithFunction("MAKE", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+	env := mustNewEnvironment(t, WithFunction("MAKE", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 		return value, nil
 	}))
 
@@ -646,7 +646,7 @@ func TestLifecycle_ObjectSetConstDoesNotDeferTransferredResourceToResult(t *test
 
 	instance := mustNewVM(t, program)
 	value := newTrackingCloser("transferred")
-	env := mustNewEnvironment(t, WithFunction("MAKE", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+	env := mustNewEnvironment(t, WithFunction("MAKE", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 		return value, nil
 	}))
 
@@ -688,10 +688,10 @@ func TestLifecycle_RuntimeErrorAfterOwnedResourceCreation(t *testing.T) {
 	testErr := errors.New("intentional failure")
 
 	env := mustNewEnvironment(t,
-		WithFunction("MAKE", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+		WithFunction("MAKE", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 			return resource, nil
 		}),
-		WithFunction("FAIL", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+		WithFunction("FAIL", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 			return nil, testErr
 		}),
 	)
@@ -727,7 +727,7 @@ func TestLifecycle_NoLeakedOwnershipAfterError(t *testing.T) {
 	testErr := errors.New("fail immediately")
 
 	callCount := 0
-	env := mustNewEnvironment(t, WithFunction("FAIL", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+	env := mustNewEnvironment(t, WithFunction("FAIL", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 		callCount++
 		if callCount == 1 {
 			return nil, testErr

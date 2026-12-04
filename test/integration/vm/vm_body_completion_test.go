@@ -1,7 +1,6 @@
 package vm_test
 
 import (
-	"context"
 	"errors"
 	"fmt"
 	"reflect"
@@ -80,7 +79,7 @@ RETURN NONE`
 			}
 
 			var calls []int
-			out, err := spec.Run(program, vm.WithFunction("PROBE", func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
+			out, err := spec.Run(program, vm.WithFunction("PROBE", func(_ runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 				value := int(args[0].(runtime.Int))
 				calls = append(calls, value)
 
@@ -229,7 +228,7 @@ func TestStandaloneForClosesDiscardedIterator(t *testing.T) {
 					t.Fatalf("compile query: %v", err)
 				}
 
-				out, err := spec.Run(program, vm.WithFunction("SOURCE", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+				out, err := spec.Run(program, vm.WithFunction("SOURCE", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 					return iterable, nil
 				}))
 				if err != nil {
@@ -372,7 +371,7 @@ func TestDiscardedForPreservesLoopSemantics(t *testing.T) {
 					t.Fatalf("compile query: %v", err)
 				}
 
-				out, err := spec.Run(program, vm.WithFunction("RECORD", func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
+				out, err := spec.Run(program, vm.WithFunction("RECORD", func(_ runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 					value := args[0].(runtime.Int)
 					calls = append(calls, int(value))
 
@@ -408,7 +407,7 @@ func TestDiscardedExplicitReturnedForPropagatesErrors(t *testing.T) {
 				t.Fatalf("compile query: %v", err)
 			}
 
-			out, err := spec.Run(program, vm.WithFunction("FAIL", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+			out, err := spec.Run(program, vm.WithFunction("FAIL", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 				return runtime.None, wantErr
 			}))
 			if out != nil {
@@ -553,7 +552,7 @@ func TestDiscardedAndReturnlessForCloseReturnedResources(t *testing.T) {
 					t.Fatalf("compile query: %v", err)
 				}
 
-				out, err := spec.Run(program, vm.WithFunction("RESOURCE", func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
+				out, err := spec.Run(program, vm.WithFunction("RESOURCE", func(_ runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 					return newBodyCompletionResource(uint64(args[0].(runtime.Int)), &closeCount), nil
 				}))
 				if err != nil {
@@ -587,13 +586,13 @@ func runDiscardedRecoveryQuery(
 	}
 
 	opts := []vm.EnvironmentOption{
-		vm.WithFunction("STEP", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+		vm.WithFunction("STEP", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 			return step()
 		}),
 	}
 
 	if fallback != nil {
-		opts = append(opts, vm.WithFunction("FALLBACK", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+		opts = append(opts, vm.WithFunction("FALLBACK", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 			return fallback(), nil
 		}))
 	}

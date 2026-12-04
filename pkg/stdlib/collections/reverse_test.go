@@ -7,15 +7,15 @@ import (
 	. "github.com/smartystreets/goconvey/convey"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
-
 	"github.com/MontFerret/ferret/v2/pkg/stdlib/collections"
 )
 
 func TestReverse(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	Convey("When args are not passed", t, func() {
 		Convey("It should return an error", func() {
 			var err error
-			_, err = collections.Reverse(context.Background(), runtime.None)
+			_, err = collections.Reverse(callCtx, runtime.None)
 
 			So(err, ShouldBeError)
 		})
@@ -24,7 +24,7 @@ func TestReverse(t *testing.T) {
 	Convey("When argument is invalid type", t, func() {
 		Convey("It should return an error", func() {
 			var err error
-			_, err = collections.Reverse(context.Background(), runtime.NewInt(123))
+			_, err = collections.Reverse(callCtx, runtime.NewInt(123))
 
 			So(err, ShouldBeError)
 		})
@@ -32,7 +32,7 @@ func TestReverse(t *testing.T) {
 
 	Convey("Should reverse a text with right encoding", t, func() {
 		out, _ := collections.Reverse(
-			context.Background(),
+			callCtx,
 			runtime.NewString("The quick brown 狐 jumped over the lazy 犬"),
 		)
 
@@ -41,7 +41,7 @@ func TestReverse(t *testing.T) {
 
 	Convey("Should reverse an empty string", t, func() {
 		out, err := collections.Reverse(
-			context.Background(),
+			callCtx,
 			runtime.NewString(""),
 		)
 
@@ -51,7 +51,7 @@ func TestReverse(t *testing.T) {
 
 	Convey("Should reverse a single character string", t, func() {
 		out, err := collections.Reverse(
-			context.Background(),
+			callCtx,
 			runtime.NewString("a"),
 		)
 
@@ -61,7 +61,7 @@ func TestReverse(t *testing.T) {
 
 	Convey("Should handle string with special characters", t, func() {
 		out, err := collections.Reverse(
-			context.Background(),
+			callCtx,
 			runtime.NewString("a\nb\tc"),
 		)
 
@@ -80,7 +80,7 @@ func TestReverse(t *testing.T) {
 		)
 
 		out, err := collections.Reverse(
-			context.Background(),
+			callCtx,
 			arr,
 		)
 
@@ -92,7 +92,7 @@ func TestReverse(t *testing.T) {
 		arr := runtime.NewArray(0)
 
 		out, err := collections.Reverse(
-			context.Background(),
+			callCtx,
 			arr,
 		)
 
@@ -104,7 +104,7 @@ func TestReverse(t *testing.T) {
 		arr := runtime.NewArrayWith(runtime.NewInt(42))
 
 		out, err := collections.Reverse(
-			context.Background(),
+			callCtx,
 			arr,
 		)
 
@@ -120,7 +120,7 @@ func TestReverse(t *testing.T) {
 		)
 
 		out, err := collections.Reverse(
-			context.Background(),
+			callCtx,
 			arr,
 		)
 
@@ -136,7 +136,7 @@ func TestReverse(t *testing.T) {
 		)
 		originalStr := original.String()
 
-		out, err := collections.Reverse(context.Background(), original)
+		out, err := collections.Reverse(callCtx, original)
 
 		So(err, ShouldBeNil)
 		So(out.String(), ShouldEqual, "[3,2,1]")

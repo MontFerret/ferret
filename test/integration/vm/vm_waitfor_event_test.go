@@ -178,7 +178,7 @@ func TestWaitforEventSourceExpressionEvaluatesOnce(t *testing.T) {
 				S(`LET event = WAITFOR EVENT "test" IN SOURCE() WHEN .type == "match"
 RETURN event.type`, "match", "WAITFOR EVENT should evaluate its source once while inspecting multiple messages"),
 			},
-			vm.WithFunction("SOURCE", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+			vm.WithFunction("SOURCE", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 				sourceCalls++
 
 				return source, nil
@@ -657,7 +657,7 @@ RETURN WAITFOR EVENT "test" IN target
 				vm.WithParams(map[string]runtime.Value{
 					"target": triggerCallFailure,
 				}),
-				vm.WithFunction("FAIL", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+				vm.WithFunction("FAIL", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 					return runtime.None, errors.New("trigger failed")
 				}),
 			),
@@ -685,7 +685,7 @@ RETURN evt.type`, expectTriggerObservable(retry, "test", 2, 2, 2), "WAITFOR EVEN
 }
 
 func TestWaitforEventTriggerCleanupOnTriggerError(t *testing.T) {
-	failFn := vm.WithFunction("FAIL", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+	failFn := vm.WithFunction("FAIL", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 		return runtime.None, errors.New("trigger failed")
 	})
 

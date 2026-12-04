@@ -12,7 +12,7 @@ import (
 )
 
 func TestImmutableTransformationFixtures(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 	for _, deep := range []bool{false, true} {
 		for _, listForm := range []bool{false, true} {
 			for _, test := range objectcases.MergeCases() {
@@ -71,7 +71,7 @@ func TestImmutableTransformationFixtures(t *testing.T) {
 }
 
 func TestImmutableNestedValuesAndCopyContract(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 	for _, name := range []string{"values", "entries", "keep", "omit", "merge", "deep", "zip", "from_entries"} {
 		t.Run(name, func(t *testing.T) {
 			copies, clones := 0, 0
@@ -194,7 +194,7 @@ func TestImmutableNestedValuesAndCopyContract(t *testing.T) {
 }
 
 func TestFromEntriesSinglePassAndTupleCapabilities(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 	stream := &entryStream{Value: runtime.None, entries: []runtime.Value{
 		&entryPair{Value: runtime.None, length: 2, items: [2]runtime.Value{runtime.String("a"), runtime.Int(1)}},
 		runtime.NewArrayWith(runtime.String("a"), runtime.Int(2)),
@@ -211,7 +211,7 @@ func TestFromEntriesSinglePassAndTupleCapabilities(t *testing.T) {
 }
 
 func TestObjectHostErrors(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 	sentinel := errors.New("host failure")
 	other := errors.New("close failure")
 	basic := runtime.NewObjectWith(map[string]runtime.Value{"a": runtime.Int(1)})
@@ -224,15 +224,21 @@ func TestObjectHostErrors(t *testing.T) {
 		run      func() (runtime.Value, error)
 		argument string
 	}{
-		{"keys", func() (runtime.Value, error) { return objects.Keys(ctx, &hostMap{Map: basic, keysErr: sentinel}) }, "position 1"},
+		{"keys", func() (runtime.Value, error) {
+			return objects.Keys(ctx, &hostMap{Map: basic, keysErr: sentinel})
+		}, "position 1"},
 		{"key list length", func() (runtime.Value, error) {
 			return objects.Keys(ctx, &hostMap{Map: basic, keys: &hostList{List: keys, lengthErr: sentinel}})
 		}, "position 1"},
-		{"values", func() (runtime.Value, error) { return objects.Values(ctx, &hostMap{Map: basic, valuesErr: sentinel}) }, "position 1"},
+		{"values", func() (runtime.Value, error) {
+			return objects.Values(ctx, &hostMap{Map: basic, valuesErr: sentinel})
+		}, "position 1"},
 		{"values walk", func() (runtime.Value, error) {
 			return objects.Values(ctx, &hostMap{Map: basic, values: &hostList{List: vals, walkErr: sentinel}})
 		}, "position 1"},
-		{"entries", func() (runtime.Value, error) { return objects.Entries(ctx, &hostMap{Map: basic, walkErr: sentinel}) }, "position 1"},
+		{"entries", func() (runtime.Value, error) {
+			return objects.Entries(ctx, &hostMap{Map: basic, walkErr: sentinel})
+		}, "position 1"},
 		{"has key", func() (runtime.Value, error) {
 			return objects.HasKey(ctx, &hostMap{Map: basic, containsErr: sentinel}, runtime.String("a"))
 		}, "position 1"},
@@ -248,8 +254,12 @@ func TestObjectHostErrors(t *testing.T) {
 		{"zip value access", func() (runtime.Value, error) {
 			return objects.Zip(ctx, keys, &hostList{List: vals, accessErr: sentinel})
 		}, "position 2"},
-		{"zip clone", func() (runtime.Value, error) { return objects.Zip(ctx, keys, runtime.NewArrayWith(badValue)) }, "position 2"},
-		{"merge construction", func() (runtime.Value, error) { return objects.Merge(ctx, &hostMap{Map: basic, newErr: sentinel}) }, "position 1"},
+		{"zip clone", func() (runtime.Value, error) {
+			return objects.Zip(ctx, keys, runtime.NewArrayWith(badValue))
+		}, "position 2"},
+		{"merge construction", func() (runtime.Value, error) {
+			return objects.Merge(ctx, &hostMap{Map: basic, newErr: sentinel})
+		}, "position 1"},
 		{"merge source", func() (runtime.Value, error) {
 			return objects.Merge(ctx, basic, &hostMap{Map: basic, walkErr: sentinel})
 		}, "position 2"},
@@ -329,15 +339,16 @@ func TestObjectHostErrors(t *testing.T) {
 }
 
 func TestObjectArgumentPositions(t *testing.T) {
-	for _, apply := range []func(context.Context, ...runtime.Value) (runtime.Value, error){objects.KeepKeys, objects.OmitKeys} {
-		_, err := apply(context.Background(), runtime.NewObject(), runtime.String("ok"), runtime.Int(1))
+	callCtx := runtime.NewDirectCallContext(context.Background())
+	for _, apply := range []func(runtime.CallContext, ...runtime.Value) (runtime.Value, error){objects.KeepKeys, objects.OmitKeys} {
+		_, err := apply(callCtx, runtime.NewObject(), runtime.String("ok"), runtime.Int(1))
 		if err == nil || !strings.Contains(err.Error(), "position 3") {
 			t.Fatalf("key position: %v", err)
 		}
 	}
 
-	for _, apply := range []func(context.Context, ...runtime.Value) (runtime.Value, error){objects.Merge, objects.MergeDeep} {
-		_, err := apply(context.Background(), runtime.NewObject(), runtime.Int(1))
+	for _, apply := range []func(runtime.CallContext, ...runtime.Value) (runtime.Value, error){objects.Merge, objects.MergeDeep} {
+		_, err := apply(callCtx, runtime.NewObject(), runtime.Int(1))
 		if err == nil || !strings.Contains(err.Error(), "position 2") {
 			t.Fatalf("map position: %v", err)
 		}
@@ -373,9 +384,9 @@ func TestKeyFiltersSnapshotLiveViews(t *testing.T) {
 }
 
 func TestMergesDoNotDependOnEquality(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 	src := &hostMap{Map: runtime.NewObjectWith(map[string]runtime.Value{"a": runtime.Int(1)}), equalityErr: errors.New("equality must not be called")}
-	for _, merge := range []func(context.Context, ...runtime.Value) (runtime.Value, error){objects.Merge, objects.MergeDeep} {
+	for _, merge := range []func(runtime.CallContext, ...runtime.Value) (runtime.Value, error){objects.Merge, objects.MergeDeep} {
 		result, err := merge(ctx, src)
 		if err != nil {
 			t.Fatal(err)
@@ -386,15 +397,19 @@ func TestMergesDoNotDependOnEquality(t *testing.T) {
 }
 
 func TestAllImmutableMapCopiesPropagateCloneFailure(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 	sentinel := errors.New("clone failed")
 	var clones int
 	src := runtime.NewObjectWith(map[string]runtime.Value{"bad": &cloneValue{Value: runtime.None, clones: &clones, cloneErr: sentinel}})
 	for _, run := range []func() (runtime.Value, error){
 		func() (runtime.Value, error) { return objects.Values(ctx, src) },
 		func() (runtime.Value, error) { return objects.Entries(ctx, src) },
-		func() (runtime.Value, error) { return objects.KeepKeys(ctx, src, runtime.String("missing")) },
-		func() (runtime.Value, error) { return objects.OmitKeys(ctx, src, runtime.String("bad")) },
+		func() (runtime.Value, error) {
+			return objects.KeepKeys(ctx, src, runtime.String("missing"))
+		},
+		func() (runtime.Value, error) {
+			return objects.OmitKeys(ctx, src, runtime.String("bad"))
+		},
 		func() (runtime.Value, error) { return objects.Merge(ctx, src) },
 		func() (runtime.Value, error) { return objects.MergeDeep(ctx, src) },
 	} {
@@ -406,7 +421,7 @@ func TestAllImmutableMapCopiesPropagateCloneFailure(t *testing.T) {
 }
 
 func TestFromEntriesStrictPairShapeAndCombinedFailure(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 	for _, pair := range []runtime.Value{
 		runtime.NewObject(), runtime.String("ab"), runtime.None,
 		&entryPair{Value: runtime.None, length: 1},
@@ -429,7 +444,7 @@ func TestFromEntriesStrictPairShapeAndCombinedFailure(t *testing.T) {
 }
 
 func TestEntriesUsesOneAssociatedTraversal(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 	calls := 0
 	sentinel := errors.New("separate key/value access is forbidden")
 	src := &hostMap{
@@ -470,7 +485,7 @@ func TestEntriesUsesOneAssociatedTraversal(t *testing.T) {
 }
 
 func TestEntriesRejectsNonStringKeysBeforeCopying(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 	for _, kind := range []string{"integer", "copy-only", "cloneable"} {
 		t.Run(kind, func(t *testing.T) {
 			keyCopies, keyClones, valueClones := 0, 0, 0

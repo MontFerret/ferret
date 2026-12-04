@@ -48,7 +48,7 @@ func TestLegacyOutersectionPresence(t *testing.T) {
 		{name: "four sources", inputs: []runtime.Value{runtime.NewArrayWith(runtime.Int(1)), runtime.NewArrayWith(runtime.Int(1)), runtime.NewArrayWith(runtime.Int(1)), runtime.NewArrayWith(runtime.Int(1))}, want: "[]"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			result, err := outersection(context.Background(), test.inputs...)
+			result, err := outersection(runtime.NewDirectCallContext(context.Background()), test.inputs...)
 			if err != nil || result.String() != test.want {
 				t.Fatalf("outersection = %v, %v, want %s", result, err, test.want)
 			}
@@ -61,6 +61,7 @@ func BenchmarkArraySets(b *testing.B) {
 	for _, size := range []int{16, 1024} {
 		for _, name := range []string{"union_distinct", "intersection", "minus", "outersection"} {
 			b.Run(name+"/"+runtime.Int(size).String(), func(b *testing.B) {
+				callCtx := runtime.NewDirectCallContext(b.Context())
 				left := runtime.NewArray(size)
 				right := runtime.NewArray(size)
 				for index := range size {
@@ -72,7 +73,7 @@ func BenchmarkArraySets(b *testing.B) {
 				b.ReportAllocs()
 				b.ResetTimer()
 				for b.Loop() {
-					if _, err := fn(b.Context(), left, right); err != nil {
+					if _, err := fn(callCtx, left, right); err != nil {
 						b.Fatal(err)
 					}
 				}
@@ -84,6 +85,7 @@ func BenchmarkArraySets(b *testing.B) {
 func BenchmarkSymmetricDifference(b *testing.B) {
 	for _, size := range []int{16, 1024} {
 		b.Run(runtime.Int(size).String(), func(b *testing.B) {
+			callCtx := runtime.NewDirectCallContext(b.Context())
 			input := runtime.NewArray(size)
 			for index := range size {
 				_ = input.Append(b.Context(), runtime.Int(index/2))
@@ -92,7 +94,7 @@ func BenchmarkSymmetricDifference(b *testing.B) {
 			b.ReportAllocs()
 			b.ResetTimer()
 			for b.Loop() {
-				if _, err := arrays.SymmetricDifference(b.Context(), input, input, input); err != nil {
+				if _, err := arrays.SymmetricDifference(callCtx, input, input, input); err != nil {
 					b.Fatal(err)
 				}
 			}
@@ -101,7 +103,7 @@ func BenchmarkSymmetricDifference(b *testing.B) {
 }
 
 // Legacy tests exercise the actual registered functions after Go API migration.
-func callLegacy(name string, ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+func callLegacy(name string, ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 	library := runtime.NewLibrary()
 	arrays.RegisterLib(library)
 	functions, err := library.Build()

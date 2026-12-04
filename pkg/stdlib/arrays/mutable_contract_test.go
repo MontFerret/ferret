@@ -82,6 +82,7 @@ func TestMutableArrayOperations(t *testing.T) {
 	} {
 		for _, host := range []bool{false, true} {
 			t.Run(test.name, func(t *testing.T) {
+				ctx := runtime.NewDirectCallContext(t.Context())
 				native := runtime.NewArray(len(test.input) + 4)
 				for _, value := range test.input {
 					_ = native.Append(t.Context(), value)
@@ -90,12 +91,12 @@ func TestMutableArrayOperations(t *testing.T) {
 				var target runtime.List = native
 				if host {
 					custom := newMutableHostList(native)
-					custom.expectedContext = t.Context()
+					custom.expectedContext = ctx
 					target = custom
 				}
 
 				args := append([]runtime.Value{target}, test.args...)
-				result, err := callLegacy("arrays::mut::"+test.name, t.Context(), args...)
+				result, err := callLegacy("arrays::mut::"+test.name, ctx, args...)
 				if err != nil || native.String() != test.want {
 					t.Fatalf("host=%v: array=%s, result=%v, err=%v, want=%s", host, native, result, err, test.want)
 				}
@@ -132,7 +133,7 @@ func TestMutableArrayIndexValidation(t *testing.T) {
 					args = append(args, runtime.Int(9))
 				}
 
-				got, err := callLegacy("arrays::mut::"+name, t.Context(), args...)
+				got, err := callLegacy("arrays::mut::"+name, runtime.NewDirectCallContext(t.Context()), args...)
 				cause := runtime.ErrInvalidType
 				if _, ok := index.(runtime.Int); ok {
 					cause = runtime.ErrInvalidOperation
@@ -155,7 +156,7 @@ func TestMutableArrayTargetValidation(t *testing.T) {
 	var typedNil *mutableHostList
 	for _, name := range mutableOperationNames() {
 		for _, target := range []runtime.Value{nil, typedNil, (*runtime.Array)(nil), runtime.None, runtime.Int(1), runtime.NewObject(), runtime.NewRange(1, 3), &readableArray{Value: runtime.None}} {
-			got, err := callLegacy("arrays::mut::"+name, t.Context(), mutableOperationArgs(name, target)...)
+			got, err := callLegacy("arrays::mut::"+name, runtime.NewDirectCallContext(t.Context()), mutableOperationArgs(name, target)...)
 			pos, attributed, _ := runtime.InvalidArgumentDetails(err)
 			if got != runtime.None || !errors.Is(err, runtime.ErrInvalidType) || !attributed || pos != 0 {
 				t.Fatalf("%s target=%T: result=%v err=%v", name, target, got, err)
@@ -175,7 +176,7 @@ func TestMutableArrayHostErrors(t *testing.T) {
 			target := newMutableHostList(runtime.NewArrayWith(runtime.Int(0), runtime.Int(2), runtime.Int(1)))
 			target.failure = failure
 			target.failAt[test.method] = 1
-			got, err := callLegacy("arrays::mut::"+test.name, t.Context(), mutableOperationArgs(test.name, target)...)
+			got, err := callLegacy("arrays::mut::"+test.name, runtime.NewDirectCallContext(t.Context()), mutableOperationArgs(test.name, target)...)
 			if got != runtime.None || !errors.Is(err, failure) {
 				t.Fatalf("%s/%s: result=%v err=%v", test.name, test.method, got, err)
 			}
@@ -196,7 +197,7 @@ func TestMutableArrayHostErrors(t *testing.T) {
 				target.failAt["Length"] = 1
 			}
 
-			got, err := callLegacy("arrays::mut::"+name, t.Context(), mutableOperationArgs(name, target)...)
+			got, err := callLegacy("arrays::mut::"+name, runtime.NewDirectCallContext(t.Context()), mutableOperationArgs(name, target)...)
 			if got != runtime.None || !errors.Is(err, wantErr) || target.String() != "[1]" {
 				t.Fatalf("%s negative=%v: result=%v target=%s err=%v", name, negative, got, target, err)
 			}
@@ -208,7 +209,7 @@ func TestMutableArrayNoOpDoesNotProbeWrites(t *testing.T) {
 	for _, name := range []string{"pop", "shift", "remove"} {
 		target := newMutableHostList(runtime.EmptyArray())
 		target.failAt["RemoveAt"], target.failAt["SetAt"] = 1, 1
-		result, err := callLegacy("arrays::mut::"+name, t.Context(), mutableOperationArgs(name, target)...)
+		result, err := callLegacy("arrays::mut::"+name, runtime.NewDirectCallContext(t.Context()), mutableOperationArgs(name, target)...)
 		if err != nil || target.calls["RemoveAt"]+target.calls["SetAt"] != 0 {
 			t.Fatalf("%s: result=%v calls=%v err=%v", name, result, target.calls, err)
 		}
@@ -216,17 +217,18 @@ func TestMutableArrayNoOpDoesNotProbeWrites(t *testing.T) {
 
 	target := newMutableHostList(runtime.NewArrayWith(runtime.Int(1)))
 	target.failAt["RemoveAt"], target.failAt["SetAt"] = 1, 1
-	result, err := arrays.RemoveMutable(t.Context(), target, runtime.Int(0))
+	result, err := arrays.RemoveMutable(runtime.NewDirectCallContext(t.Context()), target, runtime.Int(0))
 	if err != nil || result != target || target.calls["RemoveAt"]+target.calls["SetAt"] != 0 {
 		t.Fatalf("no matches: result=%v calls=%v err=%v", result, target.calls, err)
 	}
 }
 
 func TestMutableArrayPartialRemovalFailure(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(t.Context())
 	for _, method := range []string{"SetAt", "RemoveAt"} {
 		target := newMutableHostList(runtime.NewArrayWith(runtime.Int(0), runtime.Int(1), runtime.Int(0), runtime.Int(2)))
 		target.failAt[method] = 2
-		got, err := arrays.RemoveMutable(t.Context(), target, runtime.Int(0))
+		got, err := arrays.RemoveMutable(callCtx, target, runtime.Int(0))
 		want := "[1,1,0,2]"
 		if method == "RemoveAt" {
 			want = "[1,2,0]"
@@ -239,14 +241,15 @@ func TestMutableArrayPartialRemovalFailure(t *testing.T) {
 
 	sentinel := errors.New("comparison failed")
 	target := runtime.NewArrayWith(failingEqualityValue{err: sentinel})
-	got, err := arrays.RemoveMutable(t.Context(), target, failingEqualityValue{err: sentinel})
+	got, err := arrays.RemoveMutable(callCtx, target, failingEqualityValue{err: sentinel})
 	if got != runtime.None || !errors.Is(err, sentinel) {
 		t.Fatalf("comparison: result=%v err=%v", got, err)
 	}
 }
 
 func TestMutableArrayRemovalCompletesAfterCancellation(t *testing.T) {
-	ctx, cancel := context.WithCancel(t.Context())
+	parentCtx, cancel := context.WithCancel(t.Context())
+	ctx := runtime.NewDirectCallContext(parentCtx)
 	defer cancel()
 	target := newMutableHostList(runtime.NewArrayWith(runtime.Int(0), runtime.Int(1), runtime.Int(0)))
 	target.after = func(name string) {
@@ -261,11 +264,12 @@ func TestMutableArrayRemovalCompletesAfterCancellation(t *testing.T) {
 }
 
 func TestMutableArraySortParityAndStability(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(t.Context())
 	first := runtime.NewArrayWith(runtime.Int(1))
 	second := runtime.NewArrayWith(runtime.Float(1))
 	for _, host := range []bool{false, true} {
 		input := runtime.NewArrayWith(second, runtime.NewArrayWith(runtime.Int(0)), first)
-		expected, err := arrays.Sorted(t.Context(), input)
+		expected, err := arrays.Sorted(callCtx, input)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -275,7 +279,7 @@ func TestMutableArraySortParityAndStability(t *testing.T) {
 			target = newMutableHostList(input)
 		}
 
-		result, err := arrays.SortMutable(t.Context(), target)
+		result, err := arrays.SortMutable(callCtx, target)
 		equal, compareErr := runtime.EqualValues(t.Context(), result, expected)
 		if err != nil || compareErr != nil || !equal || result != target {
 			t.Fatalf("sort: result=%v err=%v comparison=%v", result, err, compareErr)
@@ -293,7 +297,7 @@ func TestMutableArrayMalformedRemovalAndOrderingErrors(t *testing.T) {
 	for _, name := range []string{"pop", "shift", "remove_at"} {
 		target := newMutableHostList(runtime.NewArrayWith(runtime.Int(1)))
 		target.nilRemoval = true
-		result, err := callLegacy("arrays::mut::"+name, t.Context(), mutableOperationArgs(name, target)...)
+		result, err := callLegacy("arrays::mut::"+name, runtime.NewDirectCallContext(t.Context()), mutableOperationArgs(name, target)...)
 		if result != runtime.None || !errors.Is(err, runtime.ErrInvalidOperation) {
 			t.Fatalf("%s: result=%v err=%v", name, result, err)
 		}
@@ -302,7 +306,7 @@ func TestMutableArrayMalformedRemovalAndOrderingErrors(t *testing.T) {
 	sentinel := errors.New("host ordering failed")
 	value := failingOrderingValue{Value: runtime.None, failure: sentinel}
 	target := runtime.NewArrayWith(value, value)
-	result, err := arrays.SortMutable(t.Context(), target)
+	result, err := arrays.SortMutable(runtime.NewDirectCallContext(t.Context()), target)
 	if result != runtime.None || !errors.Is(err, sentinel) {
 		t.Fatalf("result=%v err=%v", result, err)
 	}

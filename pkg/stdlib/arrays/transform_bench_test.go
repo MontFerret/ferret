@@ -14,15 +14,16 @@ func BenchmarkArrayTransforms(b *testing.B) {
 		for _, size := range []int{16, 1024} {
 			for _, host := range []bool{false, true} {
 				b.Run(fmt.Sprintf("%s/size=%d/host=%v", name, size, host), func(b *testing.B) {
+					callCtx := runtime.NewDirectCallContext(b.Context())
 					input := transformBenchmarkInput(b.Context(), name, size, host)
 					b.ReportAllocs()
 					b.ResetTimer()
 					for b.Loop() {
 						var err error
 						if name == "Sorted" {
-							copyBenchmarkResult, err = arrays.Sorted(b.Context(), input)
+							copyBenchmarkResult, err = arrays.Sorted(callCtx, input)
 						} else {
-							copyBenchmarkResult, err = arrays.Remove(b.Context(), input, runtime.Int(0))
+							copyBenchmarkResult, err = arrays.Remove(callCtx, input, runtime.Int(0))
 						}
 
 						if err != nil {
@@ -46,12 +47,13 @@ func BenchmarkLegacyArrayRemoval(b *testing.B) {
 			for _, host := range []bool{false, true} {
 				for _, limit := range []runtime.Int{-1, 0, 1} {
 					b.Run(fmt.Sprintf("%s/size=%d/host=%v/limit=%d", name, size, host, limit), func(b *testing.B) {
+						callCtx := runtime.NewDirectCallContext(b.Context())
 						input := transformBenchmarkInput(b.Context(), name, size, host)
 						b.ReportAllocs()
 						b.ResetTimer()
 						for b.Loop() {
 							var err error
-							copyBenchmarkResult, err = remove(b.Context(), input, runtime.Int(0), limit)
+							copyBenchmarkResult, err = remove(callCtx, input, runtime.Int(0), limit)
 							if err != nil {
 								b.Fatal(err)
 							}

@@ -1,8 +1,6 @@
 package arrays
 
 import (
-	"context"
-
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -11,7 +9,7 @@ import (
 // @param array {Any[]} Source array.
 // @param position {Int} Target element position.
 // @return {Any[]} A new array without an element by a given position.
-func RemoveAt(ctx context.Context, arg1, arg2 runtime.Value) (runtime.Value, error) {
+func RemoveAt(ctx runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, error) {
 	list, err := runtime.CastArg[runtime.List](arg1, 0)
 	if err != nil {
 		return runtime.None, err

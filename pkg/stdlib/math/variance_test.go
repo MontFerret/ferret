@@ -1,7 +1,6 @@
 package math_test
 
 import (
-	"context"
 	stdmath "math"
 	"testing"
 
@@ -11,7 +10,7 @@ import (
 
 func TestVarianceLargeOffset(t *testing.T) {
 	for _, test := range []struct {
-		call func(context.Context, runtime.Value) (runtime.Value, error)
+		call func(runtime.CallContext, runtime.Value) (runtime.Value, error)
 		name string
 		want runtime.Float
 	}{
@@ -27,7 +26,7 @@ func TestVarianceLargeOffset(t *testing.T) {
 				runtime.Int(1_000_000_000_003), runtime.True,
 				runtime.Float(1_000_000_000_004), runtime.Int(1_000_000_000_005),
 			}}
-			got, err := test.call(t.Context(), source)
+			got, err := test.call(runtime.NewDirectCallContext(t.Context()), source)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -41,13 +40,13 @@ func TestVarianceLargeOffset(t *testing.T) {
 }
 
 func TestVarianceNonFiniteNumbers(t *testing.T) {
-	for _, fn := range []func(context.Context, runtime.Value) (runtime.Value, error){
+	for _, fn := range []func(runtime.CallContext, runtime.Value) (runtime.Value, error){
 		math.PopulationVariance, math.SampleVariance,
 		math.StandardDeviationPopulation, math.StandardDeviationSample,
 	} {
 		for _, value := range []runtime.Float{runtime.NaN(), runtime.Float(stdmath.Inf(1)), runtime.Float(stdmath.Inf(-1))} {
 			for _, values := range [][]runtime.Value{{value}, {value, runtime.Int(1)}, {runtime.Int(1), value}} {
-				got, err := fn(t.Context(), runtime.NewArrayWith(values...))
+				got, err := fn(runtime.NewDirectCallContext(t.Context()), runtime.NewArrayWith(values...))
 				if err != nil {
 					t.Fatal(err)
 				}

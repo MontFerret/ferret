@@ -1,7 +1,6 @@
 package vm_test
 
 import (
-	"context"
 	"fmt"
 	"regexp"
 	"strconv"
@@ -302,7 +301,7 @@ func TestOptionalChaining(t *testing.T) {
 		Array(`LET res = (FOR i IN [1, 2, 3, 4] LET y = ERROR() RETURN y+i) ON ERROR RETURN []
 RETURN [LENGTH(res), 1]`, []any{0, 1}, "Grouped FOR recovery should return the fallback and continue execution"),
 		Array(`RETURN FOR i IN [1, 2, 3, 4] ERROR()? RETURN i`, []any{1, 2, 3, 4}, "Error in FOR loop"),
-	}, vm.WithFunction("ERROR", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+	}, vm.WithFunction("ERROR", func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 		return nil, runtime.ErrNotImplemented
 	}))
 }
@@ -326,7 +325,7 @@ func TestTaggedTypes(t *testing.T) {
 		Nil("RETURN GET_VALUE().nilPointerProp"),
 		Nil("RETURN GET_VALUE().untagged"),
 		Nil("RETURN GET_VALUE().privateStrProp"),
-	}, vm.WithFunction("GET_VALUE", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+	}, vm.WithFunction("GET_VALUE", func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 		return sdk.Encode(ctx, SomeValue{
 			StrProp:        "test",
 			IntProp:        99,
@@ -420,7 +419,7 @@ func TestMemberHostKeyConversion(t *testing.T) {
 	}{{"shape", 8, false}, {"dictionary", 1, false}, {"promotion", 2, true}} {
 		t.Run(tc.name, func(t *testing.T) {
 			key := &changingMemberKey{}
-			makeKey := vm.WithFunction("MEMBER_KEY", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+			makeKey := vm.WithFunction("MEMBER_KEY", func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 				if tc.promote {
 					obj := args[0].(runtime.Map)
 					key.onFirst = func() {

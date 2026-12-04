@@ -94,7 +94,7 @@ func TestExecutionAssertionControls(t *testing.T) {
 	const large = int64(9007199254740993)
 	sentinel := errors.New("control host fault")
 	hostCalls := 0
-	host := vm.WithFunction("FAULT", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+	host := vm.WithFunction("FAULT", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 		hostCalls++
 		return nil, fmt.Errorf("wrapped: %w", sentinel)
 	})
@@ -102,7 +102,7 @@ func TestExecutionAssertionControls(t *testing.T) {
 	var returnedResource *controlResource
 	var resources []*controlResource
 	resource := func(data string, encodeErr, closeErr error) vm.EnvironmentOption {
-		return vm.WithFunction("RESOURCE", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+		return vm.WithFunction("RESOURCE", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 			hostCalls++
 			returnedResource = &controlResource{Value: runtime.String("resource"), data: data, encodeErr: encodeErr, closeErr: closeErr}
 			resources = append(resources, returnedResource)
@@ -119,7 +119,7 @@ func TestExecutionAssertionControls(t *testing.T) {
 		return assert.Equal(actual, 7)
 	}
 	closeErr := errors.New("close refused")
-	panicResource := vm.WithFunction("RESOURCE", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+	panicResource := vm.WithFunction("RESOURCE", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 		hostCalls++
 		return &panickingResource{&controlResource{Value: runtime.String("resource"), closeErr: closeErr}}, nil
 	})

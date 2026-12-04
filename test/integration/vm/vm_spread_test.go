@@ -56,16 +56,16 @@ RETURN [source.nested.value, copied.nested.value]
 		Object(`RETURN { ...HOST_MAP() }`, map[string]any{"value": 1}, "host-returned Map can be spread"),
 		Array(`RETURN ([...FAIL()]) ON ERROR RETURN ["recovered"]`, []any{"recovered"}, "spread-source failures use normal recovery"),
 	},
-		vm.WithFunction("HOST_ARRAY", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+		vm.WithFunction("HOST_ARRAY", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 			return runtime.NewArrayWith(runtime.NewInt(1), runtime.NewInt(2)), nil
 		}),
-		vm.WithFunction("HOST_OBJECT", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+		vm.WithFunction("HOST_OBJECT", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 			return runtime.NewObjectWith(map[string]runtime.Value{"value": runtime.NewInt(1)}), nil
 		}),
-		vm.WithFunction("HOST_MAP", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+		vm.WithFunction("HOST_MAP", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 			return genericMap{Map: runtime.NewObjectWith(map[string]runtime.Value{"value": runtime.NewInt(1)})}, nil
 		}),
-		vm.WithFunction("FAIL", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+		vm.WithFunction("FAIL", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 			return runtime.None, errors.New("spread source failed")
 		}),
 	)
@@ -113,15 +113,15 @@ RETURN {
 					},
 				}, "runtime collection fallbacks and snapshots are equivalent"),
 			},
-				vm.WithFunction("HOST_LIST", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+				vm.WithFunction("HOST_LIST", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 					return struct{ runtime.List }{
 						List: runtime.NewArrayWith(runtime.NewInt(1), runtime.NewInt(2)),
 					}, nil
 				}),
-				vm.WithFunction("HOST_SNAPSHOT_LIST", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+				vm.WithFunction("HOST_SNAPSHOT_LIST", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 					return snapshotList, nil
 				}),
-				vm.WithFunction("HOST_MAP", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+				vm.WithFunction("HOST_MAP", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 					return genericMap{
 						Map: runtime.NewObjectWith(map[string]runtime.Value{
 							"active": runtime.True,
@@ -129,7 +129,7 @@ RETURN {
 						}),
 					}, nil
 				}),
-				vm.WithFunction("HOST_SNAPSHOT_OBJECT", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+				vm.WithFunction("HOST_SNAPSHOT_OBJECT", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 					return snapshotObject, nil
 				}),
 			)
@@ -191,10 +191,10 @@ RETURN [listSource[0].value, listCopy[0].value, objectSource.nested.value, objec
 			RunSpecsWith(t, "snapshot shallow copy", mustNewCompiler(t, compiler.WithOptimizationLevel(level)), []spec.Spec{
 				Array(query, []any{2, 2, 3, 3}),
 			},
-				vm.WithFunction("HOST_SNAPSHOT_LIST", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+				vm.WithFunction("HOST_SNAPSHOT_LIST", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 					return listSource, nil
 				}),
-				vm.WithFunction("HOST_SNAPSHOT_OBJECT", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+				vm.WithFunction("HOST_SNAPSHOT_OBJECT", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 					return objectSource, nil
 				}),
 			)
@@ -232,7 +232,7 @@ func TestLiteralSpreadSnapshotCapabilityDoesNotDefineCompatibility(t *testing.T)
 		Error(`RETURN [...HOST_LIST_SNAPSHOT_ONLY()]`, "ListSnapshotter without List remains invalid"),
 		Error(`RETURN {...HOST_MAP_SNAPSHOT_ONLY()}`, "MapSnapshotter without Map remains invalid"),
 	},
-		vm.WithFunction("HOST_LIST_SNAPSHOT_ONLY", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+		vm.WithFunction("HOST_LIST_SNAPSHOT_ONLY", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 			return struct {
 				runtime.Value
 				runtime.ListSnapshotter
@@ -241,7 +241,7 @@ func TestLiteralSpreadSnapshotCapabilityDoesNotDefineCompatibility(t *testing.T)
 				ListSnapshotter: listSnapshotter,
 			}, nil
 		}),
-		vm.WithFunction("HOST_MAP_SNAPSHOT_ONLY", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+		vm.WithFunction("HOST_MAP_SNAPSHOT_ONLY", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 			return struct {
 				runtime.Value
 				runtime.MapSnapshotter
@@ -326,7 +326,7 @@ func TestLiteralSpreadSnapshotFailures(t *testing.T) {
 
 				RunSpecsWith(t, "snapshot recovery", mustNewCompiler(t, compiler.WithOptimizationLevel(level)), []spec.Spec{
 					Array(recoveryQuery, []any{"recovered"}),
-				}, vm.WithFunction("SOURCE", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+				}, vm.WithFunction("SOURCE", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 					return recoveryValue, nil
 				}))
 
@@ -404,7 +404,7 @@ func TestLiteralSpreadEvaluationOrder(t *testing.T) {
 					"second": 2,
 					"third":  3,
 				}}),
-			}, vm.WithFunction("TRACE", func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
+			}, vm.WithFunction("TRACE", func(_ runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 				trace = append(trace, int(args[0].(runtime.Int)))
 
 				return args[1], nil
@@ -538,7 +538,7 @@ func runLiteralSpreadError(
 	defer instance.Close()
 
 	env, err := vm.NewEnvironment([]vm.EnvironmentOption{
-		vm.WithFunction("SOURCE", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+		vm.WithFunction("SOURCE", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 			return value, nil
 		}),
 	})

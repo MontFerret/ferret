@@ -13,7 +13,7 @@ import (
 // @param replace {String} The string representing a replace value
 // @param limit {Int} Non-negative maximum replacements. Zero leaves text unchanged; omitted means unlimited.
 // @return {String} Returns a string with replace substring.
-func Replace(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+func Replace(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 	err := runtime.ValidateArgs(args, 3, 4)
 	if err != nil {
 		return runtime.EmptyString, err
@@ -32,7 +32,7 @@ func Replace(ctx context.Context, args ...runtime.Value) (runtime.Value, error) 
 // @param search {String} The string representing a search pattern
 // @param replace {String} The string representing a replace value
 // @return {String} Returns a string with replace substring.
-func replace3(ctx context.Context, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
+func replace3(ctx runtime.CallContext, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
 	return replace(ctx, arg1, arg2, arg3, -1)
 }
 
@@ -42,7 +42,7 @@ func replace3(ctx context.Context, arg1, arg2, arg3 runtime.Value) (runtime.Valu
 // @param replace {String} The string representing a replace value
 // @param limit {Int} Non-negative maximum replacements. Zero leaves text unchanged; omitted means unlimited.
 // @return {String} Returns a string with replace substring.
-func replace4(ctx context.Context, arg1, arg2, arg3, arg4 runtime.Value) (runtime.Value, error) {
+func replace4(ctx runtime.CallContext, arg1, arg2, arg3, arg4 runtime.Value) (runtime.Value, error) {
 	limit, err := nonNegativeLimit(arg4, 3)
 	if err != nil {
 		return runtime.None, err

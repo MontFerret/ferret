@@ -35,7 +35,7 @@ func TestSessionAfterRunFailurePreservesOutputAndResourceOwnership(t *testing.T)
 			resource.encodeErr = test.encodeErr
 			engine := mustNewEngine(t,
 				WithFunctionsRegistrar(func(ns runtime.Namespace) {
-					ns.Function().A0().Add("OWNED_RESULT", func(context.Context) (runtime.Value, error) { return resource, nil })
+					ns.Function().A0().Add("OWNED_RESULT", func(runtime.CallContext) (runtime.Value, error) { return resource, nil })
 				}),
 				WithAfterRunHook(func(_ context.Context, err error) error {
 					if err != nil {
@@ -123,7 +123,7 @@ func TestRunPanicClosesMaterializedResultAndTemporaryResources(t *testing.T) {
 			engine := mustNewEngine(t,
 				WithMaxActiveSessions(1),
 				WithFunctionsRegistrar(func(ns runtime.Namespace) {
-					ns.Function().A0().Add("OWNED_RESULT", func(context.Context) (runtime.Value, error) { return value, nil })
+					ns.Function().A0().Add("OWNED_RESULT", func(runtime.CallContext) (runtime.Value, error) { return value, nil })
 				}),
 				WithAfterRunHook(func(context.Context, error) error {
 					if stage == "after hook" && panicEnabled {

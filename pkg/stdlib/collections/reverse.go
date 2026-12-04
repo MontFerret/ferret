@@ -16,7 +16,7 @@ import (
 // destination ownership to the caller. The source and its elements are not closed.
 // @param value {String | List} The string or indexed list to reverse.
 // @return {String | List} A reversed string or new list of the source's implementation family.
-func Reverse(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
+func Reverse(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 	switch col := arg.(type) {
 	case runtime.String:
 		runes := []rune(string(col))

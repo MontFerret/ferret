@@ -41,25 +41,27 @@ func BenchmarkStdlibCancellation(b *testing.B) {
 				}
 			}
 
-			ctx = rnd.WithContext(ctx, rnd.NewSeed(42))
+			callCtx := runtime.NewDirectCallContext(rnd.WithContext(ctx, rnd.NewSeed(42)))
 			cases := map[string]func() (runtime.Value, error){
-				"CountMeasured": func() (runtime.Value, error) { return collections.Count(ctx, values) },
-				"CountScan":     func() (runtime.Value, error) { return collections.Count(ctx, stream) },
-				"Distinct":      func() (runtime.Value, error) { return collections.CountDistinct(ctx, values) },
-				"IncludesScan":  func() (runtime.Value, error) { return collections.Includes(ctx, stream, runtime.Int(-1)) },
+				"CountMeasured": func() (runtime.Value, error) { return collections.Count(callCtx, values) },
+				"CountScan":     func() (runtime.Value, error) { return collections.Count(callCtx, stream) },
+				"Distinct":      func() (runtime.Value, error) { return collections.CountDistinct(callCtx, values) },
+				"IncludesScan":  func() (runtime.Value, error) { return collections.Includes(callCtx, stream, runtime.Int(-1)) },
 				"IncludesString": func() (runtime.Value, error) {
-					return collections.Includes(ctx, runtime.String("value"), runtime.String("v"))
+					return collections.Includes(callCtx, runtime.String("value"), runtime.String("v"))
 				},
-				"Reverse":     func() (runtime.Value, error) { return collections.Reverse(ctx, values) },
-				"HasKey":      func() (runtime.Value, error) { return objects.HasKey(ctx, object, runtime.String("0")) },
-				"Entries":     func() (runtime.Value, error) { return objects.Entries(ctx, object) },
-				"ArraySet":    func() (runtime.Value, error) { return arrays.SetMutable(ctx, values, runtime.Int(0), runtime.Int(0)) },
-				"ArrayRemove": func() (runtime.Value, error) { return arrays.RemoveMutable(ctx, values.Copy(), runtime.Int(0)) },
-				"Sum":         func() (runtime.Value, error) { return math.Sum(ctx, values) },
-				"Median":      func() (runtime.Value, error) { return math.Median(ctx, values) },
-				"Choice":      func() (runtime.Value, error) { return random.Choice(ctx, values) },
-				"Shuffle":     func() (runtime.Value, error) { return random.Shuffle(ctx, values) },
-				"Join":        func() (runtime.Value, error) { return stdlibstrings.Join(ctx, texts, runtime.String(",")) },
+				"Reverse": func() (runtime.Value, error) { return collections.Reverse(callCtx, values) },
+				"HasKey":  func() (runtime.Value, error) { return objects.HasKey(callCtx, object, runtime.String("0")) },
+				"Entries": func() (runtime.Value, error) { return objects.Entries(callCtx, object) },
+				"ArraySet": func() (runtime.Value, error) {
+					return arrays.SetMutable(callCtx, values, runtime.Int(0), runtime.Int(0))
+				},
+				"ArrayRemove": func() (runtime.Value, error) { return arrays.RemoveMutable(callCtx, values.Copy(), runtime.Int(0)) },
+				"Sum":         func() (runtime.Value, error) { return math.Sum(callCtx, values) },
+				"Median":      func() (runtime.Value, error) { return math.Median(callCtx, values) },
+				"Choice":      func() (runtime.Value, error) { return random.Choice(callCtx, values) },
+				"Shuffle":     func() (runtime.Value, error) { return random.Shuffle(callCtx, values) },
+				"Join":        func() (runtime.Value, error) { return stdlibstrings.Join(callCtx, texts, runtime.String(",")) },
 			}
 			for name, call := range cases {
 				b.Run(fmt.Sprintf("%s/Size=%d/%s", name, size, kind), func(b *testing.B) {

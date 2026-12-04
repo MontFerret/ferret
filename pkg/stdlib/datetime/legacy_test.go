@@ -11,6 +11,7 @@ import (
 )
 
 func TestLegacyComparison(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(t.Context())
 	functions := datetimeFunctions(t)
 	compare3, _ := functions.A3().Get("date_compare")
 	compare4, _ := functions.A4().Get("date_compare")
@@ -38,13 +39,13 @@ func TestLegacyComparison(t *testing.T) {
 		{"2023-01-02T12:00:00Z", "2023-01-08T12:00:00Z", "week", "week", true},
 	} {
 		left, right := mustDefaultLayoutDt(tc.left), mustDefaultLayoutDt(tc.right)
-		got, err := compare4(t.Context(), left, right, runtime.String(tc.start), runtime.String(tc.end))
+		got, err := compare4(callCtx, left, right, runtime.String(tc.start), runtime.String(tc.end))
 		if err != nil || got != runtime.Boolean(tc.want) {
 			t.Fatalf("%+v = %v, %v", tc, got, err)
 		}
 
 		if tc.end == "millisecond" {
-			got, err = compare3(t.Context(), left, right, runtime.String(tc.start))
+			got, err = compare3(callCtx, left, right, runtime.String(tc.start))
 			if err != nil || got != runtime.Boolean(tc.want) {
 				t.Fatalf("default end %+v = %v, %v", tc, got, err)
 			}
@@ -57,7 +58,7 @@ func TestLegacyComparison(t *testing.T) {
 		{base, base, runtime.String("bogus"), runtime.String("day")},
 		{base, base, runtime.String("year"), runtime.String("bogus")},
 	} {
-		got, err := compare4(t.Context(), args[0], args[1], args[2], args[3])
+		got, err := compare4(callCtx, args[0], args[1], args[2], args[3])
 		if got != runtime.None || !errors.Is(err, runtime.ErrInvalidArgument) {
 			t.Fatalf("invalid range %v = %v, %v", args, got, err)
 		}
@@ -66,7 +67,7 @@ func TestLegacyComparison(t *testing.T) {
 	for pos := 0; pos < 4; pos++ {
 		args := []runtime.Value{base, base, runtime.String("year"), runtime.String("millisecond")}
 		args[pos] = runtime.None
-		got, err := compare4(t.Context(), args[0], args[1], args[2], args[3])
+		got, err := compare4(callCtx, args[0], args[1], args[2], args[3])
 		arg, ok, _ := runtime.InvalidArgumentDetails(err)
 		if got != runtime.None || !errors.Is(err, runtime.ErrInvalidType) || !ok || arg != pos {
 			t.Fatalf("invalid argument %d = %v, %v", pos, got, err)
@@ -75,6 +76,7 @@ func TestLegacyComparison(t *testing.T) {
 }
 
 func TestLegacyDiff(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(t.Context())
 	functions := datetimeFunctions(t)
 	diff3, _ := functions.A3().Get("date_diff")
 	diff4, _ := functions.A4().Get("date_diff")
@@ -87,23 +89,23 @@ func TestLegacyDiff(t *testing.T) {
 		}{
 			{"millisecond", time.Millisecond}, {"second", time.Second}, {"minute", time.Minute}, {"hour", time.Hour},
 		} {
-			got, err := diff3(t.Context(), base, end, runtime.String(tc.unit))
+			got, err := diff3(callCtx, base, end, runtime.String(tc.unit))
 			expected := runtime.Int(delta / tc.divisor)
 			if err != nil || got != expected {
 				t.Fatalf("%d %s = %v, %v; want %v", delta, tc.unit, got, err, expected)
 			}
 
-			got, err = diff4(t.Context(), base, end, runtime.String(tc.unit), runtime.False)
+			got, err = diff4(callCtx, base, end, runtime.String(tc.unit), runtime.False)
 			if err != nil || got != expected {
 				t.Fatalf("false = %v, %v; want %v", got, err, expected)
 			}
 
-			canonical, err := datetime.Diff(t.Context(), base, end, runtime.String(tc.unit))
+			canonical, err := datetime.Diff(callCtx, base, end, runtime.String(tc.unit))
 			if err != nil {
 				t.Fatal(err)
 			}
 
-			got, err = diff4(t.Context(), base, end, runtime.String(tc.unit), runtime.True)
+			got, err = diff4(callCtx, base, end, runtime.String(tc.unit), runtime.True)
 			if err != nil || got != canonical {
 				t.Fatalf("true = %v, %v; want %v", got, err, canonical)
 			}
@@ -112,14 +114,14 @@ func TestLegacyDiff(t *testing.T) {
 
 	for _, unit := range []string{"day", "week", "month", "year", "unknown"} {
 		for _, flag := range []runtime.Boolean{runtime.False, runtime.True} {
-			got, err := diff4(t.Context(), base, base, runtime.String(unit), flag)
+			got, err := diff4(callCtx, base, base, runtime.String(unit), flag)
 			if got != runtime.None || !errors.Is(err, runtime.ErrInvalidArgument) {
 				t.Fatalf("%s = %v, %v", unit, got, err)
 			}
 		}
 	}
 
-	got, err := diff4(t.Context(), base, base, runtime.String("hour"), runtime.None)
+	got, err := diff4(callCtx, base, base, runtime.String("hour"), runtime.None)
 	if got != runtime.None || !errors.Is(err, runtime.ErrInvalidType) {
 		t.Fatalf("invalid flag = %v, %v", got, err)
 	}
@@ -127,14 +129,14 @@ func TestLegacyDiff(t *testing.T) {
 	// Float conversion would round across the next whole-millisecond boundary.
 	for _, sign := range []int64{-1, 1} {
 		end := runtime.NewDateTime(base.Add(time.Duration(sign * 9_000_000_000_000_999_999)))
-		got, err := diff3(t.Context(), base, end, runtime.String("milliseconds"))
+		got, err := diff3(callCtx, base, end, runtime.String("milliseconds"))
 		if err != nil || got != runtime.Int(sign*9_000_000_000_000) {
 			t.Fatalf("integer precision = %v, %v", got, err)
 		}
 	}
 
 	far := runtime.NewDateTime(base.AddDate(500, 0, 0))
-	got, err = diff3(t.Context(), base, far, runtime.String("hour"))
+	got, err = diff3(callCtx, base, far, runtime.String("hour"))
 	if got != runtime.None || !errors.Is(err, runtime.ErrRange) {
 		t.Fatalf("range = %v, %v", got, err)
 	}

@@ -1,7 +1,6 @@
 package vm_test
 
 import (
-	"context"
 	"fmt"
 	"slices"
 	"testing"
@@ -17,7 +16,7 @@ func TestConcatChainPreservesLeftToRightEvaluationOrder(t *testing.T) {
 	trace := Native(query, "a-x-b-y-c", "concat call order").WithFixture(func(*testing.T) (spec.Fixture, error) {
 		var calls []runtime.String
 		return spec.Fixture{
-			Env: []vm.EnvironmentOption{vm.WithFunction("TRACE_CALL", func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
+			Env: []vm.EnvironmentOption{vm.WithFunction("TRACE_CALL", func(_ runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 				if len(args) != 1 {
 					return runtime.None, fmt.Errorf("unexpected TRACE_CALL arg count: got %d, want 1", len(args))
 				}

@@ -17,7 +17,7 @@ import (
 // * a - Append: will create a file if the specified file does not exist
 // * w - Write (Default): will create a file if the specified file does not exist
 // @return {None} None.
-func Write(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+func Write(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgs(args, 2, 3); err != nil {
 		return runtime.None, err
 	}
@@ -33,7 +33,7 @@ func Write(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
 // @param path {String} File path to write into.
 // @param data {Binary} Data to write.
 // @return {None} None.
-func write2(ctx context.Context, arg1, arg2 runtime.Value) (runtime.Value, error) {
+func write2(ctx runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, error) {
 	return writeFile(ctx, arg1, arg2, defaultParams)
 }
 
@@ -45,7 +45,7 @@ func write2(ctx context.Context, arg1, arg2 runtime.Value) (runtime.Value, error
 // * a - Append: will create a file if the specified file does not exist
 // * w - Write (Default): will create a file if the specified file does not exist
 // @return {None} None.
-func write3(ctx context.Context, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
+func write3(ctx runtime.CallContext, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
 	params, err := parseParams(arg3, 2)
 	if err != nil {
 		return runtime.None, runtime.Error(

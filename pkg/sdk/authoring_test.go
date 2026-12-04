@@ -1,7 +1,6 @@
 package sdk_test
 
 import (
-	"context"
 	"errors"
 	"slices"
 	"strings"
@@ -73,7 +72,7 @@ func TestSDKModuleHostFunctionsResolveQualifiedNamesCaseInsensitively(t *testing
 	mod := sdk.NewModule("postgres", func(bootstrap module.Bootstrap) error {
 		ns := bootstrap.Host().Library().Namespace("DB").Namespace("POSTGRES")
 
-		return sdk.RegisterFunctions(ns, sdk.Func("QUERY", runtime.Function1(func(_ context.Context, arg runtime.Value) (runtime.Value, error) {
+		return sdk.RegisterFunctions(ns, sdk.Func("QUERY", runtime.Function1(func(_ runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 			return arg, nil
 		})))
 	})
@@ -111,22 +110,22 @@ func TestRegisterFunctions(t *testing.T) {
 	ns := library.Namespace("TEST")
 
 	err := sdk.RegisterFunctions(ns,
-		sdk.Func("ZERO", runtime.Function0(func(context.Context) (runtime.Value, error) {
+		sdk.Func("ZERO", runtime.Function0(func(runtime.CallContext) (runtime.Value, error) {
 			return runtime.None, nil
 		})),
-		sdk.Func("ONE", runtime.Function1(func(context.Context, runtime.Value) (runtime.Value, error) {
+		sdk.Func("ONE", runtime.Function1(func(runtime.CallContext, runtime.Value) (runtime.Value, error) {
 			return runtime.None, nil
 		})),
-		sdk.Func("TWO", runtime.Function2(func(context.Context, runtime.Value, runtime.Value) (runtime.Value, error) {
+		sdk.Func("TWO", runtime.Function2(func(runtime.CallContext, runtime.Value, runtime.Value) (runtime.Value, error) {
 			return runtime.None, nil
 		})),
-		sdk.Func("THREE", runtime.Function3(func(context.Context, runtime.Value, runtime.Value, runtime.Value) (runtime.Value, error) {
+		sdk.Func("THREE", runtime.Function3(func(runtime.CallContext, runtime.Value, runtime.Value, runtime.Value) (runtime.Value, error) {
 			return runtime.None, nil
 		})),
-		sdk.Func("FOUR", runtime.Function4(func(context.Context, runtime.Value, runtime.Value, runtime.Value, runtime.Value) (runtime.Value, error) {
+		sdk.Func("FOUR", runtime.Function4(func(runtime.CallContext, runtime.Value, runtime.Value, runtime.Value, runtime.Value) (runtime.Value, error) {
 			return runtime.None, nil
 		})),
-		sdk.Func("VARIABLE", runtime.Function(func(context.Context, ...runtime.Value) (runtime.Value, error) {
+		sdk.Func("VARIABLE", runtime.Function(func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 			return runtime.None, nil
 		})),
 	)
@@ -154,13 +153,13 @@ func TestRegisterFunctions(t *testing.T) {
 func TestRegisterFunctionsAllowsArityOverloads(t *testing.T) {
 	library := runtime.NewLibrary()
 	ns := library.Namespace("TEST")
-	fn1 := runtime.Function1(func(_ context.Context, arg runtime.Value) (runtime.Value, error) {
+	fn1 := runtime.Function1(func(_ runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 		return arg, nil
 	})
-	fn2 := runtime.Function2(func(_ context.Context, left, _ runtime.Value) (runtime.Value, error) {
+	fn2 := runtime.Function2(func(_ runtime.CallContext, left, _ runtime.Value) (runtime.Value, error) {
 		return left, nil
 	})
-	variadic := runtime.Function(func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
+	variadic := runtime.Function(func(_ runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 		return runtime.NewInt(len(args)), nil
 	})
 
@@ -194,7 +193,7 @@ func TestRegisterFunctionsAllowsArityOverloads(t *testing.T) {
 func TestRegisterFunctionsIsAtomic(t *testing.T) {
 	library := runtime.NewLibrary()
 	ns := library.Namespace("TEST")
-	valid := runtime.Function0(func(context.Context) (runtime.Value, error) {
+	valid := runtime.Function0(func(runtime.CallContext) (runtime.Value, error) {
 		return runtime.None, nil
 	})
 
@@ -245,21 +244,21 @@ func TestRegisterFunctionsIsAtomic(t *testing.T) {
 }
 
 func TestTypedBinders(t *testing.T) {
-	ctx := t.Context()
+	ctx := runtime.NewDirectCallContext(t.Context())
 
-	zero := sdk.Bind0(func(context.Context) (runtime.Value, error) {
+	zero := sdk.Bind0(func(runtime.CallContext) (runtime.Value, error) {
 		return runtime.NewString("zero"), nil
 	})
-	one := sdk.Bind1(func(_ context.Context, value runtime.String) (runtime.Value, error) {
+	one := sdk.Bind1(func(_ runtime.CallContext, value runtime.String) (runtime.Value, error) {
 		return value, nil
 	})
-	two := sdk.Bind2(func(_ context.Context, left runtime.String, right runtime.Int) (runtime.Value, error) {
+	two := sdk.Bind2(func(_ runtime.CallContext, left runtime.String, right runtime.Int) (runtime.Value, error) {
 		return runtime.NewString(left.String() + right.String()), nil
 	})
-	three := sdk.Bind3(func(_ context.Context, first, second, third runtime.Int) (runtime.Value, error) {
+	three := sdk.Bind3(func(_ runtime.CallContext, first, second, third runtime.Int) (runtime.Value, error) {
 		return first + second + third, nil
 	})
-	four := sdk.Bind4(func(_ context.Context, first, second, third, fourth runtime.Int) (runtime.Value, error) {
+	four := sdk.Bind4(func(_ runtime.CallContext, first, second, third, fourth runtime.Int) (runtime.Value, error) {
 		return first + second + third + fourth, nil
 	})
 
@@ -276,44 +275,45 @@ func TestTypedBinders(t *testing.T) {
 }
 
 func TestTypedBinderErrorsAndNilResults(t *testing.T) {
-	bound := sdk.Bind2(func(_ context.Context, left runtime.String, right runtime.Int) (runtime.Value, error) {
+	callCtx := runtime.NewDirectCallContext(t.Context())
+	bound := sdk.Bind2(func(_ runtime.CallContext, left runtime.String, right runtime.Int) (runtime.Value, error) {
 		return runtime.NewString(left.String() + right.String()), nil
 	})
 
-	_, err := bound(t.Context(), runtime.NewString("ok"), runtime.NewString("wrong"))
+	_, err := bound(callCtx, runtime.NewString("ok"), runtime.NewString("wrong"))
 	position, ok, _ := runtime.InvalidArgumentDetails(err)
 	if !ok || position != 1 {
 		t.Fatalf("expected argument position 1, got position=%d ok=%v err=%v", position, ok, err)
 	}
 
 	sentinel := errors.New("operation failed")
-	failing := sdk.Bind0(func(context.Context) (runtime.Value, error) {
+	failing := sdk.Bind0(func(runtime.CallContext) (runtime.Value, error) {
 		return runtime.NewString("ignored"), sentinel
 	})
-	value, err := failing(t.Context())
+	value, err := failing(callCtx)
 	if value != runtime.None || !errors.Is(err, sentinel) {
 		t.Fatalf("expected None and sentinel, got value=%v err=%v", value, err)
 	}
 
-	nilResult := sdk.Bind0(func(context.Context) (runtime.Value, error) {
+	nilResult := sdk.Bind0(func(runtime.CallContext) (runtime.Value, error) {
 		return nil, nil
 	})
-	value, err = nilResult(t.Context())
+	value, err = nilResult(callCtx)
 	if err != nil || value != runtime.None {
 		t.Fatalf("expected nil result to normalize to None, got value=%v err=%v", value, err)
 	}
 
-	typedNilResult := sdk.Bind0(func(context.Context) (*sdk.HostValue[int], error) {
+	typedNilResult := sdk.Bind0(func(runtime.CallContext) (*sdk.HostValue[int], error) {
 		return nil, nil
 	})
-	value, err = typedNilResult(t.Context())
+	value, err = typedNilResult(callCtx)
 	if err != nil || value != runtime.None {
 		t.Fatalf("expected typed nil result to normalize to None, got value=%v err=%v", value, err)
 	}
 }
 
 func TestTypedBinderArgumentPositions(t *testing.T) {
-	bound := sdk.Bind4(func(_ context.Context, first, second, third, fourth runtime.Int) (runtime.Value, error) {
+	bound := sdk.Bind4(func(_ runtime.CallContext, first, second, third, fourth runtime.Int) (runtime.Value, error) {
 		return first + second + third + fourth, nil
 	})
 
@@ -326,7 +326,7 @@ func TestTypedBinderArgumentPositions(t *testing.T) {
 		}
 		args[expected] = runtime.NewString("wrong")
 
-		_, err := bound(t.Context(), args[0], args[1], args[2], args[3])
+		_, err := bound(runtime.NewDirectCallContext(t.Context()), args[0], args[1], args[2], args[3])
 		position, ok, _ := runtime.InvalidArgumentDetails(err)
 		if !ok || position != expected {
 			t.Fatalf("expected argument position %d, got position=%d ok=%v err=%v", expected, position, ok, err)

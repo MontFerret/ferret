@@ -95,7 +95,7 @@ func TestSessionRunReturnsVMError(t *testing.T) {
 
 	vmErr := errors.New("vm run failed")
 	eng := mustNewEngine(t, WithFunctionsRegistrar(func(ns runtime.Namespace) {
-		ns.Function().A0().Add("SESSION_FAIL_FN", func(context.Context) (runtime.Value, error) {
+		ns.Function().A0().Add("SESSION_FAIL_FN", func(runtime.CallContext) (runtime.Value, error) {
 			return runtime.None, vmErr
 		})
 	}))
@@ -129,7 +129,7 @@ func TestSessionRunJoinsVMAndAfterHookErrors(t *testing.T) {
 
 	eng := mustNewEngine(t,
 		WithFunctionsRegistrar(func(ns runtime.Namespace) {
-			ns.Function().A0().Add("SESSION_FAIL_FN_JOIN", func(context.Context) (runtime.Value, error) {
+			ns.Function().A0().Add("SESSION_FAIL_FN_JOIN", func(runtime.CallContext) (runtime.Value, error) {
 				return runtime.None, vmErr
 			})
 		}),
@@ -510,7 +510,7 @@ func TestAfterRunFailureReleasesProducedResource(t *testing.T) {
 	resource.closeErr = cleanupErr
 	engine := mustNewEngine(t,
 		WithFunctionsRegistrar(func(ns runtime.Namespace) {
-			ns.Function().A0().Add("OWNED_RESULT", func(context.Context) (runtime.Value, error) { return resource, nil })
+			ns.Function().A0().Add("OWNED_RESULT", func(runtime.CallContext) (runtime.Value, error) { return resource, nil })
 		}),
 		WithAfterRunHook(func(context.Context, error) error { return hookErr }),
 	)

@@ -14,7 +14,7 @@ import (
 // @param start {Int} Limit the search to a subset of the text, beginning at start.
 // @param end {Int} Limit the search to a subset of the text, ending before end.
 // @return {Int} The character position of the match. If search is not contained in text, -1 is returned. If search is empty, start is returned.
-func FindFirst(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+func FindFirst(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 	err := runtime.ValidateArgs(args, 2, 4)
 	if err != nil {
 		return runtime.NewInt(-1), err
@@ -34,7 +34,7 @@ func FindFirst(ctx context.Context, args ...runtime.Value) (runtime.Value, error
 // @param str {String} The source string.
 // @param search {String} The string to seek.
 // @return {Int} The character position of the match. If search is not contained in text, -1 is returned. If search is empty, start is returned.
-func findFirst2(ctx context.Context, arg1, arg2 runtime.Value) (runtime.Value, error) {
+func findFirst2(ctx runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, error) {
 	return findFirst(ctx, arg1, arg2, runtime.ZeroInt, runtime.ZeroInt, false)
 }
 
@@ -43,7 +43,7 @@ func findFirst2(ctx context.Context, arg1, arg2 runtime.Value) (runtime.Value, e
 // @param search {String} The string to seek.
 // @param start {Int} Limit the search to a subset of the text, beginning at start.
 // @return {Int} The character position of the match. If search is not contained in text, -1 is returned. If search is empty, start is returned.
-func findFirst3(ctx context.Context, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
+func findFirst3(ctx runtime.CallContext, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
 	start, err := runtime.CastArg[runtime.Int](arg3, 2)
 	if err != nil {
 		return runtime.None, err
@@ -58,7 +58,7 @@ func findFirst3(ctx context.Context, arg1, arg2, arg3 runtime.Value) (runtime.Va
 // @param start {Int} Limit the search to a subset of the text, beginning at start.
 // @param end {Int} Limit the search to a subset of the text, ending before end.
 // @return {Int} The character position of the match. If search is not contained in text, -1 is returned. If search is empty, start is returned.
-func findFirst4(ctx context.Context, arg1, arg2, arg3, arg4 runtime.Value) (runtime.Value, error) {
+func findFirst4(ctx runtime.CallContext, arg1, arg2, arg3, arg4 runtime.Value) (runtime.Value, error) {
 	start, err := runtime.CastArg[runtime.Int](arg3, 2)
 	if err != nil {
 		return runtime.None, err
@@ -104,7 +104,7 @@ func findFirst(_ context.Context, arg1, arg2 runtime.Value, start, end runtime.I
 // @param start {Int} Limit the search to a subset of the text, beginning at start.
 // @param end {Int} Limit the search to a subset of the text, ending before end.
 // @return {Int} The character position of the match. If search is not contained in text, -1 is returned. If search is empty, end is returned.
-func FindLast(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+func FindLast(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 	err := runtime.ValidateArgs(args, 2, 4)
 	if err != nil {
 		return runtime.NewInt(-1), err
@@ -124,7 +124,7 @@ func FindLast(ctx context.Context, args ...runtime.Value) (runtime.Value, error)
 // @param src {String} The source string.
 // @param search {String} The string to seek.
 // @return {Int} The character position of the match. If search is not contained in text, -1 is returned. If search is empty, end is returned.
-func findLast2(ctx context.Context, arg1, arg2 runtime.Value) (runtime.Value, error) {
+func findLast2(ctx runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, error) {
 	return findLast(ctx, arg1, arg2, runtime.ZeroInt, runtime.ZeroInt, false)
 }
 
@@ -133,7 +133,7 @@ func findLast2(ctx context.Context, arg1, arg2 runtime.Value) (runtime.Value, er
 // @param search {String} The string to seek.
 // @param start {Int} Limit the search to a subset of the text, beginning at start.
 // @return {Int} The character position of the match. If search is not contained in text, -1 is returned. If search is empty, end is returned.
-func findLast3(ctx context.Context, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
+func findLast3(ctx runtime.CallContext, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
 	start, err := runtime.CastArg[runtime.Int](arg3, 2)
 	if err != nil {
 		return runtime.None, err
@@ -148,7 +148,7 @@ func findLast3(ctx context.Context, arg1, arg2, arg3 runtime.Value) (runtime.Val
 // @param start {Int} Limit the search to a subset of the text, beginning at start.
 // @param end {Int} Limit the search to a subset of the text, ending before end.
 // @return {Int} The character position of the match. If search is not contained in text, -1 is returned. If search is empty, end is returned.
-func findLast4(ctx context.Context, arg1, arg2, arg3, arg4 runtime.Value) (runtime.Value, error) {
+func findLast4(ctx runtime.CallContext, arg1, arg2, arg3, arg4 runtime.Value) (runtime.Value, error) {
 	start, err := runtime.CastArg[runtime.Int](arg3, 2)
 	if err != nil {
 		return runtime.None, err

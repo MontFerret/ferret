@@ -27,9 +27,9 @@ func TestDebugTerminationRetainsResourceCleanupFailures(t *testing.T) {
 			ctx, cancel := context.WithCancel(waitCtx)
 			t.Cleanup(cancel)
 			engine := mustNewEngine(t, WithFunctionsRegistrar(func(ns runtime.Namespace) {
-				ns.Function().A0().Add("FIRST_RESOURCE", func(context.Context) (runtime.Value, error) { return first, nil })
-				ns.Function().A0().Add("SECOND_RESOURCE", func(context.Context) (runtime.Value, error) { return second, nil })
-				ns.Function().A0().Add("BLOCK_UNTIL_FAILURE", func(c context.Context) (runtime.Value, error) {
+				ns.Function().A0().Add("FIRST_RESOURCE", func(runtime.CallContext) (runtime.Value, error) { return first, nil })
+				ns.Function().A0().Add("SECOND_RESOURCE", func(runtime.CallContext) (runtime.Value, error) { return second, nil })
+				ns.Function().A0().Add("BLOCK_UNTIL_FAILURE", func(c runtime.CallContext) (runtime.Value, error) {
 					close(entered)
 					if mode == "deadline" || mode == "runtime_error" {
 						<-release
@@ -158,8 +158,8 @@ func BenchmarkDebugSessionCancellationCleanup(b *testing.B) {
 	var cancel context.CancelFunc
 	resource := newTrackingJSONCloser("owned", "1")
 	engine, err := New(WithFunctionsRegistrar(func(ns runtime.Namespace) {
-		ns.Function().A0().Add("BENCH_RESOURCE", func(context.Context) (runtime.Value, error) { return resource, nil })
-		ns.Function().A0().Add("BENCH_CANCEL", func(context.Context) (runtime.Value, error) {
+		ns.Function().A0().Add("BENCH_RESOURCE", func(runtime.CallContext) (runtime.Value, error) { return resource, nil })
+		ns.Function().A0().Add("BENCH_CANCEL", func(runtime.CallContext) (runtime.Value, error) {
 			cancel()
 
 			return nil, context.Canceled

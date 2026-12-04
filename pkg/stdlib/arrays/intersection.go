@@ -10,7 +10,7 @@ import (
 // Intersection returns distinct values present in every input, in first-input order.
 // @param arrays {Any[], repeated} At least two arrays.
 // @return {Any[]} Common values, retaining their first representatives.
-func Intersection(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+func Intersection(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgs(args, 2, runtime.MaxArgs); err != nil {
 		return runtime.None, err
 	}

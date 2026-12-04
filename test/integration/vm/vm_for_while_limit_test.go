@@ -1,7 +1,6 @@
 package vm_test
 
 import (
-	"context"
 	"testing"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
@@ -59,7 +58,7 @@ func TestForWhileLimit(t *testing.T) {
 				RETURN i
 		`, []any{0, 1}, "Should be able to use array element"),
 	}, vm.WithFunctionsRegistrar(func(fns runtime.FunctionDefs) {
-		fns.Var().Add("LIMIT_VALUE", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+		fns.Var().Add("LIMIT_VALUE", func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 			return runtime.NewInt(2), nil
 		})
 

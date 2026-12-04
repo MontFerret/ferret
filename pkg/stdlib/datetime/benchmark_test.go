@@ -20,6 +20,7 @@ func BenchmarkDateTime(b *testing.B) {
 	end := runtime.NewDateTime(start.Add(90 * time.Minute))
 	for _, name := range []string{"date", "date_year", "date_days_in_month"} {
 		b.Run(name, func(b *testing.B) {
+			callCtx := runtime.NewDirectCallContext(b.Context())
 			fn, ok := functions.A1().Get(name)
 			if !ok {
 				b.Fatal(name)
@@ -31,7 +32,7 @@ func BenchmarkDateTime(b *testing.B) {
 			}
 
 			for b.Loop() {
-				if _, err := fn(b.Context(), arg); err != nil {
+				if _, err := fn(callCtx, arg); err != nil {
 					b.Fatal(err)
 				}
 			}
@@ -40,6 +41,7 @@ func BenchmarkDateTime(b *testing.B) {
 
 	for _, name := range []string{"date_add", "date_diff", "date_compare"} {
 		b.Run(name, func(b *testing.B) {
+			callCtx := runtime.NewDirectCallContext(b.Context())
 			fn, ok := functions.A3().Get(name)
 			if !ok {
 				b.Fatal(name)
@@ -51,7 +53,7 @@ func BenchmarkDateTime(b *testing.B) {
 			}
 
 			for b.Loop() {
-				if _, err := fn(b.Context(), start, right, runtime.String("hour")); err != nil {
+				if _, err := fn(callCtx, start, right, runtime.String("hour")); err != nil {
 					b.Fatal(err)
 				}
 			}
@@ -65,9 +67,10 @@ func BenchmarkDateTimeSame(b *testing.B) {
 	var right runtime.Value = runtime.NewDateTime(base.Add(time.Nanosecond))
 	for _, unit := range []runtime.String{"year", "week", "millisecond"} {
 		b.Run(string(unit), func(b *testing.B) {
+			callCtx := runtime.NewDirectCallContext(b.Context())
 			var argument runtime.Value = unit
 			for b.Loop() {
-				value, err := datetime.Same(b.Context(), left, right, argument)
+				value, err := datetime.Same(callCtx, left, right, argument)
 				if err != nil || value != runtime.True {
 					b.Fatalf("Same = %v, %v", value, err)
 				}

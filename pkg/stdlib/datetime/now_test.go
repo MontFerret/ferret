@@ -34,7 +34,7 @@ func TestNowBounds(t *testing.T) {
 		}
 
 		before := time.Now()
-		got, err := fn(t.Context())
+		got, err := fn(runtime.NewDirectCallContext(t.Context()))
 		after := time.Now()
 		date, ok := got.(runtime.DateTime)
 		if err != nil || !ok || date.Before(before) || date.After(after) {

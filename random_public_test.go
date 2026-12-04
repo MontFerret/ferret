@@ -131,7 +131,7 @@ func TestDefaultSessionsOwnDistinctSources(t *testing.T) {
 	var captured []*rnd.Source
 	eng, err := ferret.New(ferret.WithMaxIdleVMsPerPlan(1), ferret.WithMaxVMsPerPlan(1),
 		ferret.WithFunctionsRegistrar(func(ns runtime.Namespace) {
-			ns.Function().A0().Add("capture_rng", func(ctx context.Context) (runtime.Value, error) {
+			ns.Function().A0().Add("capture_rng", func(ctx runtime.CallContext) (runtime.Value, error) {
 				src, ok := rnd.FromContext(ctx)
 				if !ok {
 					return runtime.None, runtime.Error(runtime.ErrUnexpected, "missing Session source")
@@ -201,7 +201,7 @@ func TestDefaultSessionsOwnDistinctSources(t *testing.T) {
 func TestRandomWaitForJitterUsesSessionSequence(t *testing.T) {
 	attempts := 0
 	eng, err := ferret.New(ferret.WithFunctionsRegistrar(func(ns runtime.Namespace) {
-		ns.Function().A0().Add("ready", func(context.Context) (runtime.Value, error) {
+		ns.Function().A0().Add("ready", func(runtime.CallContext) (runtime.Value, error) {
 			attempts++
 
 			return runtime.Boolean(attempts == 3), nil

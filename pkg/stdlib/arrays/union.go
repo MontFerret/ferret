@@ -10,7 +10,7 @@ import (
 // Union returns distinct values in first-encounter order.
 // @param arrays {Any[], repeated} List of arrays to combine.
 // @return {Any[]} Distinct elements in first-encounter order.
-func Union(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+func Union(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgs(args, 2, runtime.MaxArgs); err != nil {
 		return runtime.None, err
 	}

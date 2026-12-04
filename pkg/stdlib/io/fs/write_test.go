@@ -9,13 +9,13 @@ import (
 	"testing"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
-
 	"github.com/MontFerret/ferret/v2/pkg/stdlib/io/fs"
 
 	. "github.com/smartystreets/goconvey/convey"
 )
 
 func TestWrite(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 
 	Convey("Invalid arguments", t, func() {
 
@@ -65,7 +65,7 @@ func TestWrite(t *testing.T) {
 				tC := tC
 
 				Convey(tC.Name, func() {
-					none, err := fs.Write(context.Background(), tC.Args...)
+					none, err := fs.Write(callCtx, tC.Args...)
 					So(err, ShouldBeError)
 					So(none, ShouldResemble, runtime.None)
 				})
@@ -107,7 +107,7 @@ func TestWrite(t *testing.T) {
 							},
 						)
 
-						none, err := fs.Write(context.Background(), path, data, params)
+						none, err := fs.Write(callCtx, path, data, params)
 						So(err, ShouldBeError)
 						So(none, ShouldResemble, runtime.None)
 					})
@@ -125,7 +125,7 @@ func TestWrite(t *testing.T) {
 			So(err, ShouldBeNil)
 
 			none, err := fs.Write(
-				ctx,
+				runtime.NewDirectCallContext(ctx),
 				runtime.NewString(path),
 				runtime.NewBinary([]byte("3timeslazy")),
 				runtime.NewObjectWith(
@@ -143,7 +143,7 @@ func TestWrite(t *testing.T) {
 			defer cleanup()
 
 			none, err := fs.Write(
-				ctx,
+				runtime.NewDirectCallContext(ctx),
 				runtime.NewString(""),
 				runtime.NewBinary([]byte("3timeslazy")),
 			)
@@ -170,10 +170,10 @@ func TestWrite(t *testing.T) {
 				// At second iteration check that `Write` truncates the file and
 				// writes `data` again
 
-				_, err := fs.Write(ctx, fpath, data, params)
+				_, err := fs.Write(runtime.NewDirectCallContext(ctx), fpath, data, params)
 				So(err, ShouldBeNil)
 
-				read, err := fs.Read(ctx, fpath)
+				read, err := fs.Read(runtime.NewDirectCallContext(ctx), fpath)
 				So(err, ShouldBeNil)
 				So(read, ShouldResemble, data)
 			}
@@ -197,10 +197,10 @@ func TestWrite(t *testing.T) {
 				// At second iteration check that `Write` appends `data` into file
 				// one more time using bytes.Repeat
 
-				_, err := fs.Write(ctx, fpath, data, params)
+				_, err := fs.Write(runtime.NewDirectCallContext(ctx), fpath, data, params)
 				So(err, ShouldBeNil)
 
-				read, err := fs.Read(ctx, fpath)
+				read, err := fs.Read(runtime.NewDirectCallContext(ctx), fpath)
 				So(err, ShouldBeNil)
 
 				readBytes := runtime.Unwrap(read)
@@ -215,7 +215,7 @@ func TestWrite(t *testing.T) {
 			text := "test string data"
 			fpath := runtime.NewString(path)
 
-			none, err := fs.Write(ctx, fpath, runtime.NewString(text))
+			none, err := fs.Write(runtime.NewDirectCallContext(ctx), fpath, runtime.NewString(text))
 			So(err, ShouldBeError)
 			So(none, ShouldResemble, runtime.None)
 		})

@@ -20,7 +20,9 @@ func TestHTTPRequestCancellationWhileBlocked(t *testing.T) {
 
 	defer ferretnet.CloseIdleNetworkConnections(network)
 
-	ctx, cancel := context.WithCancel(ferretnet.WithNetwork(t.Context(), network))
+	parentCtx, cancel := context.WithCancel(ferretnet.WithNetwork(t.Context(), network))
+
+	ctx := runtime.NewDirectCallContext(parentCtx)
 	defer cancel()
 	finished := make(chan error, 1)
 	go func() {

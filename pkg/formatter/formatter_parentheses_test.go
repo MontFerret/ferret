@@ -2,7 +2,6 @@ package formatter
 
 import (
 	"bytes"
-	"context"
 	"strings"
 	"testing"
 
@@ -288,7 +287,7 @@ WHEN .type == "match"`,
 						"candidate": runtime.NewString("candidate"),
 						"sources":   runtime.NewArrayWith(runtime.NewString("candidate")),
 					}),
-					vm.WithFunction("SOURCE", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+					vm.WithFunction("SOURCE", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 						return source, nil
 					}),
 				}

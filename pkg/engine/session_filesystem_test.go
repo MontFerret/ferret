@@ -366,7 +366,7 @@ func TestSessionFSRootRejectsUnusablePaths(t *testing.T) {
 
 func withCapturedSessionFileSystem(target *ferretfs.FileSystem) Option {
 	return WithFunctionsRegistrar(func(ns runtime.Namespace) {
-		ns.Function().A0().Add("CAPTURE_FS", func(ctx context.Context) (runtime.Value, error) {
+		ns.Function().A0().Add("CAPTURE_FS", func(ctx runtime.CallContext) (runtime.Value, error) {
 			filesystem, err := ferretfs.FileSystemFrom(ctx)
 			if err != nil {
 				return nil, err

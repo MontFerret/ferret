@@ -20,7 +20,7 @@ var (
 			min: 1,
 			max: 2,
 		},
-		fn: func(_ context.Context, args []runtime.Value) (bool, error) {
+		fn: func(_ runtime.CallContext, args []runtime.Value) (bool, error) {
 			return args[0] == runtime.True, nil
 		},
 	}
@@ -37,7 +37,7 @@ var (
 			min: 1,
 			max: 2,
 		},
-		fn: func(_ context.Context, args []runtime.Value) (bool, error) {
+		fn: func(_ runtime.CallContext, args []runtime.Value) (bool, error) {
 			return args[0] == runtime.False, nil
 		},
 	}
@@ -84,7 +84,7 @@ var (
 			min: 1,
 			max: 2,
 		},
-		fn: func(_ context.Context, args []runtime.Value) (bool, error) {
+		fn: func(_ runtime.CallContext, args []runtime.Value) (bool, error) {
 			return bool(runtime.IsNumber(args[0])), nil
 		},
 	}

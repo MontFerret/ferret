@@ -1,8 +1,6 @@
 package objects
 
 import (
-	"context"
-
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -13,7 +11,7 @@ import (
 // source maps remain borrowed. Failed construction is the factory's responsibility.
 // @param values {Map|Map[], repeated} Variadic maps, or one list of maps.
 // @return {Map} Deep merge with cloned or copied values.
-func MergeDeep(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+func MergeDeep(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 	return mergeObjects(ctx, args, runtime.MergeMapsDeepInto)
 }
 
@@ -24,6 +22,6 @@ func MergeDeep(ctx context.Context, args ...runtime.Value) (runtime.Value, error
 // @param target {Map} Map to mutate; its top-level aliases observe changes.
 // @param sources {Map|Map[], repeated} Zero or more maps, or one list of maps.
 // @return {Map} The original target with independently merged nested branches.
-func MergeDeepMutable(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+func MergeDeepMutable(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 	return mergeMutableObjects(ctx, args, runtime.MergeMapsDeepIsolatedInto)
 }

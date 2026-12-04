@@ -90,7 +90,7 @@ func TestMissingOutputCodecFailsAtEncodingAndPreservesCleanup(t *testing.T) {
 			result := &outputResource{}
 			r := newTestRuntime(t,
 				engine.WithFunctionsRegistrar(func(ns runtime.Namespace) {
-					ns.Function().A0().Add("MAKE_OUTPUT", func(context.Context) (runtime.Value, error) {
+					ns.Function().A0().Add("MAKE_OUTPUT", func(runtime.CallContext) (runtime.Value, error) {
 						runs.Add(1)
 
 						return result, nil

@@ -11,18 +11,19 @@ import (
 )
 
 func TestExp2(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	Convey("Should return a value", t, func() {
-		out, err := math.Exp2(context.Background(), runtime.NewFloat(16))
+		out, err := math.Exp2(callCtx, runtime.NewFloat(16))
 
 		So(err, ShouldBeNil)
 		So(out, ShouldEqual, 65536)
 
-		_, err = math.Exp(context.Background(), runtime.NewFloat(1))
+		_, err = math.Exp(callCtx, runtime.NewFloat(1))
 
 		So(err, ShouldBeNil)
 		//So(out.Compare(runtime.NewFloat(2)) == 1, ShouldBeTrue)
 
-		out, err = math.Exp(context.Background(), runtime.NewFloat(0))
+		out, err = math.Exp(callCtx, runtime.NewFloat(0))
 
 		So(err, ShouldBeNil)
 		So(out, ShouldEqual, 1)

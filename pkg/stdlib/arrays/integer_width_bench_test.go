@@ -14,13 +14,14 @@ func BenchmarkIntegerWidthArrayHints(b *testing.B) {
 	}
 	for _, name := range []string{"concat", "flatten"} {
 		b.Run(name, func(b *testing.B) {
+			callCtx := runtime.NewDirectCallContext(b.Context())
 			b.ReportAllocs()
 			for b.Loop() {
 				var err error
 				if name == "concat" {
-					_, err = arrays.Concat(b.Context(), input, input)
+					_, err = arrays.Concat(callCtx, input, input)
 				} else {
-					_, err = arrays.Flatten(b.Context(), input)
+					_, err = arrays.Flatten(callCtx, input)
 				}
 				if err != nil {
 					b.Fatal(err)

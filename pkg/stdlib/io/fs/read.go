@@ -1,8 +1,6 @@
 package fs
 
 import (
-	"context"
-
 	"github.com/MontFerret/ferret/v2/pkg/fs"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
@@ -10,7 +8,7 @@ import (
 // read reads from a given file.
 // @param path {String} Path to file to read from.
 // @return {Binary} File content in binary format.
-func Read(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
+func Read(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 	path, err := runtime.CastArg[runtime.String](arg, 0)
 
 	if err != nil {

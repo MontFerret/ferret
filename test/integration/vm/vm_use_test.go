@@ -1,7 +1,6 @@
 package vm_test
 
 import (
-	"context"
 	"testing"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
@@ -12,7 +11,7 @@ import (
 
 func TestUse(t *testing.T) {
 	ns := runtime.NewNamespace("Foo")
-	ns.Function().A0().Add("Test_FN", func(_ context.Context) (runtime.Value, error) {
+	ns.Function().A0().Add("Test_FN", func(_ runtime.CallContext) (runtime.Value, error) {
 		return runtime.True, nil
 	})
 

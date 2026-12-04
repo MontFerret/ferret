@@ -22,7 +22,7 @@ var (
 			min: 1,
 			max: 2,
 		},
-		fn: func(ctx context.Context, args []runtime.Value) (bool, error) {
+		fn: func(ctx runtime.CallContext, args []runtime.Value) (bool, error) {
 			value := args[0]
 			if err := runtime.AssertMeasurable(value); err != nil {
 				return false, err
@@ -45,7 +45,7 @@ var (
 			min: 2,
 			max: 3,
 		},
-		fn: func(ctx context.Context, args []runtime.Value) (bool, error) {
+		fn: func(ctx runtime.CallContext, args []runtime.Value) (bool, error) {
 			haystack := args[0]
 			needle := args[1]
 
@@ -73,7 +73,7 @@ var (
 			min: 2,
 			max: 3,
 		},
-		fn: func(ctx context.Context, args []runtime.Value) (bool, error) {
+		fn: func(ctx runtime.CallContext, args []runtime.Value) (bool, error) {
 			collection := args[0]
 			size := args[1]
 
@@ -105,7 +105,7 @@ var (
 			min: 2,
 			max: 3,
 		},
-		fn: func(ctx context.Context, args []runtime.Value) (bool, error) {
+		fn: func(ctx runtime.CallContext, args []runtime.Value) (bool, error) {
 			value := args[0]
 			expression := args[1]
 
@@ -138,7 +138,7 @@ var (
 			min: 2,
 			max: 3,
 		},
-		fn: func(ctx context.Context, args []runtime.Value) (bool, error) {
+		fn: func(ctx runtime.CallContext, args []runtime.Value) (bool, error) {
 			if err := runtime.ValidateArgType(args[0], 0, runtime.TypeMap); err != nil {
 				return false, err
 			}

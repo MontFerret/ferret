@@ -13,7 +13,7 @@ import (
 )
 
 func TestMutableTransformationFixtures(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 	for _, deep := range []bool{false, true} {
 		for _, listForm := range []bool{false, true} {
 			for _, test := range objectcases.MergeCases() {
@@ -96,7 +96,7 @@ func TestMutableTransformationFixtures(t *testing.T) {
 }
 
 func TestMutableMergesNoSourceDoesNotCopyOrWrite(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 	for _, merge := range []runtime.Function{objects.MergeMutable, objects.MergeDeepMutable} {
 		for _, form := range []string{"target", "empty list", "empty map"} {
 			writes := 0
@@ -126,7 +126,7 @@ func TestMutableMergesNoSourceDoesNotCopyOrWrite(t *testing.T) {
 }
 
 func TestMutableShallowOperationsRetainExistingValues(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 	for name, apply := range map[string]runtime.Function{"merge": objects.MergeMutable, "keep": objects.KeepKeysMutable, "omit": objects.OmitKeysMutable} {
 		nested := runtime.NewObject()
 		target := &hostMap{Map: runtime.NewObjectWith(map[string]runtime.Value{"nested": nested, "remove": runtime.True}),
@@ -151,7 +151,7 @@ func TestMutableShallowOperationsRetainExistingValues(t *testing.T) {
 }
 
 func TestMutableArgumentsValidateBeforeMutation(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 	for name, apply := range map[string]runtime.Function{
 		"merge": objects.MergeMutable, "deep": objects.MergeDeepMutable,
 		"keep": objects.KeepKeysMutable, "omit": objects.OmitKeysMutable,
@@ -204,7 +204,7 @@ func TestMutableArgumentsValidateBeforeMutation(t *testing.T) {
 
 			canceled, cancel := context.WithCancel(ctx)
 			cancel()
-			got, err = apply(canceled, runtime.NewObject(), runtime.NewArray(0))
+			got, err = apply(runtime.NewDirectCallContext(canceled), runtime.NewObject(), runtime.NewArray(0))
 			if merge {
 				if err != nil || got == runtime.None {
 					t.Fatalf("empty merge: %v, %v", got, err)
@@ -217,7 +217,7 @@ func TestMutableArgumentsValidateBeforeMutation(t *testing.T) {
 }
 
 func TestMutableHostFailures(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 	sentinel := errors.New("host failure")
 	basic := runtime.NewObjectWith(map[string]runtime.Value{"a": runtime.Int(1)})
 	for name, apply := range map[string]runtime.Function{
@@ -261,7 +261,7 @@ func TestMutableHostFailures(t *testing.T) {
 }
 
 func TestMutableMergePreservesTraversalAndCleanupErrors(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 	for _, merge := range []runtime.Function{objects.MergeMutable, objects.MergeDeepMutable} {
 		for _, failWrite := range []bool{false, true} {
 			walkErr, closeErr, writeErr := errors.New("walk"), errors.New("close"), errors.New("write")
@@ -294,7 +294,7 @@ func TestMutableMergePreservesTraversalAndCleanupErrors(t *testing.T) {
 }
 
 func TestMutableFiltersSnapshotAndPartiallyApply(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 	sentinel := errors.New("second removal")
 	for _, keep := range []bool{false, true} {
 		reading := false
@@ -318,7 +318,7 @@ func TestMutableFiltersSnapshotAndPartiallyApply(t *testing.T) {
 }
 
 func TestMutableAccessAndNormalizationErrors(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 	sentinel := errors.New("host access")
 	for _, apply := range []runtime.Function{objects.KeepKeysMutable, objects.OmitKeysMutable} {
 		for _, target := range []runtime.Map{
@@ -351,7 +351,8 @@ func TestMutableAccessAndNormalizationErrors(t *testing.T) {
 func TestMutableMergesPartialWriteAndCancellation(t *testing.T) {
 	for _, merge := range []runtime.Function{objects.MergeMutable, objects.MergeDeepMutable} {
 		for _, canceled := range []bool{false, true} {
-			ctx, cancel := context.WithCancel(context.Background())
+			parentCtx, cancel := context.WithCancel(context.Background())
+			ctx := runtime.NewDirectCallContext(parentCtx)
 			sentinel := errors.New("second write")
 			target := &fallibleWriteMap{hostMap: &hostMap{Map: runtime.NewObject()}, failure: sentinel}
 			source := &hostMap{Map: runtime.NewObject(), walk: func(ctx context.Context, fn runtime.KeyReadablePredicate) error {

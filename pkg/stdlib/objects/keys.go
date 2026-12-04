@@ -1,8 +1,6 @@
 package objects
 
 import (
-	"context"
-
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -10,7 +8,7 @@ import (
 // Use sorted(object::keys(value)) when ordering is required.
 // @param value {Map} Map whose keys are returned.
 // @return {String[]} Independent list of keys in unspecified order.
-func Keys(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
+func Keys(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 	target, err := runtime.CastArg[runtime.Map](arg, 0)
 	if err != nil {
 		return runtime.None, err

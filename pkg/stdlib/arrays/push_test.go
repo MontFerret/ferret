@@ -19,7 +19,7 @@ func TestPush(t *testing.T) {
 			runtime.NewInt(5),
 		)
 
-		out, err := callLegacy("push", context.Background(), arr, runtime.NewInt(6))
+		out, err := callLegacy("push", runtime.NewDirectCallContext(context.Background()), arr, runtime.NewInt(6))
 
 		So(err, ShouldBeNil)
 		So(out.String(), ShouldEqual, "[1,2,3,4,5,6]")
@@ -35,7 +35,7 @@ func TestPush(t *testing.T) {
 		)
 
 		out, err := callLegacy("push",
-			context.Background(),
+			runtime.NewDirectCallContext(context.Background()),
 			arr,
 			runtime.NewInt(6),
 			runtime.True,
@@ -45,7 +45,7 @@ func TestPush(t *testing.T) {
 		So(out.String(), ShouldEqual, "[1,2,3,4,5,6]")
 
 		out2, err := callLegacy("push",
-			context.Background(),
+			runtime.NewDirectCallContext(context.Background()),
 			arr,
 			runtime.NewInt(6),
 			runtime.True,

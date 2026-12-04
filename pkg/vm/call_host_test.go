@@ -15,12 +15,13 @@ func TestCallCachedHostFunctionChecksCancellationBeforeEveryArity(t *testing.T) 
 			calls := 0
 			cacheFn := &mem.CachedHostFunction{
 				Bound: true,
-				FnV: func(context.Context, ...runtime.Value) (runtime.Value, error) {
+				FnV: func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 					calls++
 					return runtime.None, nil
 				},
 			}
-			ctx, cancel := context.WithCancel(context.Background())
+			parentCtx, cancel := context.WithCancel(context.Background())
+			ctx := runtime.NewDirectCallContext(parentCtx)
 			cancel()
 			reg := make([]runtime.Value, argCount+1)
 			for idx := 1; idx < len(reg); idx++ {
@@ -58,7 +59,7 @@ func TestCallCachedHostFunction_VarargPreservesOrderAndCount(t *testing.T) {
 
 			cacheFn := &mem.CachedHostFunction{
 				Bound: true,
-				FnV: func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
+				FnV: func(_ runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 					seen = append([]runtime.Value(nil), args...)
 					return runtime.NewInt(len(args)), nil
 				},
@@ -78,7 +79,7 @@ func TestCallCachedHostFunction_VarargPreservesOrderAndCount(t *testing.T) {
 
 			scratch := mem.NewScratch(0)
 			out, err := callCachedHostFunction(
-				context.Background(),
+				runtime.NewDirectCallContext(context.Background()),
 				newExecutionCancellation(context.Background()),
 				desc,
 				cacheFn,
@@ -113,7 +114,7 @@ func TestCallCachedHostFunction_VarargArgsSliceMutationDoesNotMutateRegisters(t 
 		t.Run(runtime.NewInt(argCount).String(), func(t *testing.T) {
 			cacheFn := &mem.CachedHostFunction{
 				Bound: true,
-				FnV: func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
+				FnV: func(_ runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 					args[0] = runtime.NewInt(777)
 					args[len(args)-1] = runtime.NewInt(999)
 					return runtime.True, nil
@@ -134,7 +135,7 @@ func TestCallCachedHostFunction_VarargArgsSliceMutationDoesNotMutateRegisters(t 
 
 			scratch := mem.NewScratch(0)
 			_, err := callCachedHostFunction(
-				context.Background(),
+				runtime.NewDirectCallContext(context.Background()),
 				newExecutionCancellation(context.Background()),
 				desc,
 				cacheFn,

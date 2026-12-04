@@ -38,7 +38,7 @@ func BenchmarkSessionCodecIterable(b *testing.B) {
 
 					iterator := &outputIterator{items: items}
 					eng, err := New(WithFunctionsRegistrar(func(ns runtime.Namespace) {
-						ns.Function().A0().Add("MAKE", func(context.Context) (runtime.Value, error) {
+						ns.Function().A0().Add("MAKE", func(runtime.CallContext) (runtime.Value, error) {
 							return &outputIterable{iter: iterator}, nil
 						})
 					}))

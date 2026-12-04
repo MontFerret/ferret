@@ -1,7 +1,6 @@
 package objects
 
 import (
-	"context"
 	"fmt"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
@@ -12,7 +11,7 @@ import (
 // @param keys {String[]} List of object keys.
 // @param values {Any[]} Parallel list of values.
 // @return {Map} Independent object containing cloned or copied values.
-func Zip(ctx context.Context, arg1, arg2 runtime.Value) (runtime.Value, error) {
+func Zip(ctx runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, error) {
 	keys, vals, err := runtime.CastArgs2[runtime.List, runtime.List](arg1, arg2)
 	if err != nil {
 		return runtime.None, err

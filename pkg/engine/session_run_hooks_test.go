@@ -37,7 +37,7 @@ func TestRunHooksSettleAbortedAdmission(t *testing.T) {
 				abort := true
 				engine := mustNewEngine(t,
 					WithFunctionsRegistrar(func(ns runtime.Namespace) {
-						ns.Function().A0().Add("RUN_PROBE", func(context.Context) (runtime.Value, error) {
+						ns.Function().A0().Add("RUN_PROBE", func(runtime.CallContext) (runtime.Value, error) {
 							executions++
 
 							return runtime.NewInt(42), nil

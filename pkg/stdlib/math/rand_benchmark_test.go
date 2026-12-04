@@ -5,11 +5,12 @@ import (
 	"testing"
 
 	"github.com/MontFerret/ferret/v2/pkg/rnd"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
 	"github.com/MontFerret/ferret/v2/pkg/stdlib/math"
 )
 
 func BenchmarkLegacyRand(b *testing.B) {
-	ctx := rnd.WithContext(context.Background(), rnd.NewSeed(0))
+	ctx := runtime.NewDirectCallContext(rnd.WithContext(context.Background(), rnd.NewSeed(0)))
 	b.ReportAllocs()
 
 	for b.Loop() {

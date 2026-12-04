@@ -17,7 +17,7 @@ func TestPanicPolicyRecoversPanics(t *testing.T) {
 	RunSpecFactory(t, func() []spec.Spec {
 		return []spec.Spec{
 			spec.NewSpec("RETURN PANIC_FN()").
-				Env(vm.WithFunction("PANIC_FN", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+				Env(vm.WithFunction("PANIC_FN", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 					panic("panic in host function")
 				})).
 				Expect().ExecError(ShouldBeRuntimeError, &ExpectedRuntimeError{}),
@@ -37,7 +37,7 @@ func TestPanicPolicyPropagatesPanics(t *testing.T) {
 					{
 						Name: "panic propagates",
 						Env: []vm.EnvironmentOption{
-							vm.WithFunction("PANIC_FN", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+							vm.WithFunction("PANIC_FN", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 								panic("panic in host function")
 							}),
 						},
@@ -54,7 +54,7 @@ func TestPanicPolicyPropagateStillWrapsReturnedErrors(t *testing.T) {
 		return []spec.Spec{
 			spec.NewSpec("RETURN FAIL_FN()").
 				VM(vm.WithPanicPolicy(vm.PanicPropagate)).
-				Env(vm.WithFunction("FAIL_FN", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+				Env(vm.WithFunction("FAIL_FN", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 					return runtime.None, errors.New("boom")
 				})).
 				Expect().ExecError(ShouldBeRuntimeError, &ExpectedRuntimeError{}),
@@ -66,7 +66,7 @@ func TestRecoveredPanicRuntimeErrorDoesNotLeakGoStackTrace(t *testing.T) {
 	RunSpecFactory(t, func() []spec.Spec {
 		return []spec.Spec{
 			spec.NewSpec("RETURN PANIC_FN()").
-				Env(vm.WithFunction("PANIC_FN", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+				Env(vm.WithFunction("PANIC_FN", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 					panic("panic in host function")
 				})).
 				Expect().ExecError(ShouldBeRuntimeError, &ExpectedRuntimeError{

@@ -19,7 +19,7 @@ func TestAssertionWrapperPreservesSharedBehavior(t *testing.T) {
 			return "be ready"
 		},
 		args: assertionArgs{min: 1, max: 2},
-		fn: func(_ context.Context, args []runtime.Value) (bool, error) {
+		fn: func(_ runtime.CallContext, args []runtime.Value) (bool, error) {
 			return args[0] == runtime.True, nil
 		},
 	}
@@ -33,6 +33,7 @@ func TestAssertionWrapperPreservesSharedBehavior(t *testing.T) {
 }
 
 func TestAssertionWrapperPreservesArityAndPredicateErrors(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	t.Parallel()
 
 	predicateErr := errors.New("predicate failed")
@@ -41,7 +42,7 @@ func TestAssertionWrapperPreservesArityAndPredicateErrors(t *testing.T) {
 			return "succeed"
 		},
 		args: assertionArgs{min: 1, max: 2},
-		fn: func(_ context.Context, _ []runtime.Value) (bool, error) {
+		fn: func(_ runtime.CallContext, _ []runtime.Value) (bool, error) {
 			return false, predicateErr
 		},
 	}
@@ -51,7 +52,7 @@ func TestAssertionWrapperPreservesArityAndPredicateErrors(t *testing.T) {
 		nil,
 		{runtime.True, runtime.NewString("message"), runtime.None},
 	} {
-		out, err := fn(context.Background(), args...)
+		out, err := fn(callCtx, args...)
 		if out != runtime.None {
 			t.Fatalf("invalid arity output = %v, want None", out)
 		}
@@ -60,7 +61,7 @@ func TestAssertionWrapperPreservesArityAndPredicateErrors(t *testing.T) {
 		}
 	}
 
-	out, err := fn(context.Background(), runtime.True)
+	out, err := fn(callCtx, runtime.True)
 	if out != runtime.None {
 		t.Fatalf("predicate error output = %v, want None", out)
 	}
@@ -77,7 +78,7 @@ func TestAssertionDefaultFallbacksRemainStable(t *testing.T) {
 
 	descriptor := assertion{
 		args: assertionArgs{min: 1, max: 3},
-		fn: func(_ context.Context, _ []runtime.Value) (bool, error) {
+		fn: func(_ runtime.CallContext, _ []runtime.Value) (bool, error) {
 			return false, nil
 		},
 	}
@@ -175,7 +176,7 @@ func requireAssertionSuccess(t *testing.T, descriptor assertion, positive bool, 
 		fn = descriptor.positive()
 	}
 
-	out, err := fn(context.Background(), args...)
+	out, err := fn(runtime.NewDirectCallContext(context.Background()), args...)
 	if err != nil {
 		t.Fatalf("assertion returned unexpected error: %v", err)
 	}
@@ -192,7 +193,7 @@ func requireAssertionFailure(t *testing.T, descriptor assertion, positive bool, 
 		fn = descriptor.positive()
 	}
 
-	out, err := fn(context.Background(), args...)
+	out, err := fn(runtime.NewDirectCallContext(context.Background()), args...)
 	if out != runtime.None {
 		t.Fatalf("assertion output = %v, want None", out)
 	}

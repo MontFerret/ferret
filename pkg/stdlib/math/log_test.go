@@ -11,18 +11,19 @@ import (
 )
 
 func TestLog(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	Convey("Should return a value", t, func() {
-		out, err := math.Log(context.Background(), runtime.NewFloat(2.718281828459045))
+		out, err := math.Log(callCtx, runtime.NewFloat(2.718281828459045))
 
 		So(err, ShouldBeNil)
 		So(out, ShouldEqual, 1)
 
-		out, err = math.Log(context.Background(), runtime.NewFloat(10))
+		out, err = math.Log(callCtx, runtime.NewFloat(10))
 
 		So(err, ShouldBeNil)
 		So(out, ShouldEqual, 2.302585092994046)
 
-		out, err = math.Log(context.Background(), runtime.NewFloat(0))
+		out, err = math.Log(callCtx, runtime.NewFloat(0))
 
 		So(err, ShouldBeNil)
 		So(runtime.Unwrap(runtime.IsInf(out.(runtime.Float), -1)), ShouldBeTrue)

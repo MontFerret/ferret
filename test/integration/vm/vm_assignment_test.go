@@ -1,7 +1,6 @@
 package vm_test
 
 import (
-	"context"
 	"errors"
 	"testing"
 
@@ -264,7 +263,7 @@ LET arr = [1, 2, 3]
 DELETE arr["1"]
 RETURN arr
 `, "DELETE rejects non-integer array index"),
-	}, vm.WithFunction("FAIL", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+	}, vm.WithFunction("FAIL", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 		return runtime.None, errors.New("should not execute")
 	}))
 }

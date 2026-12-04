@@ -20,7 +20,7 @@ func TestRemovalComparisonContract(t *testing.T) {
 
 			for _, failure := range []error{nil, errors.New("late equality failure"), context.Canceled} {
 				t.Run(mode+"/"+limit.String(), func(t *testing.T) {
-					ctx := t.Context()
+					ctx := runtime.NewDirectCallContext(t.Context())
 					target := &removalComparisonValue{}
 					var seen []int
 					first := &removalComparisonValue{target: target, expectedContext: ctx, seen: &seen, index: 0, equal: true}

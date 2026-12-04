@@ -10,6 +10,7 @@ import (
 )
 
 func TestCalendarMonths(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(t.Context())
 	for _, tc := range []struct {
 		year int
 		leap bool
@@ -23,12 +24,12 @@ func TestCalendarMonths(t *testing.T) {
 
 		for index, days := range lengths {
 			date := runtime.NewDateTime(time.Date(tc.year, time.Month(index+1), 1, 0, 0, 0, 0, time.FixedZone("offset", 14*60*60)))
-			got, err := datetime.DaysInMonth(t.Context(), date)
+			got, err := datetime.DaysInMonth(callCtx, date)
 			if err != nil || got != runtime.Int(days) {
 				t.Fatalf("%d/%d = %v, %v; want %d days", tc.year, index+1, got, err, days)
 			}
 
-			got, err = datetime.IsLeapYear(t.Context(), date)
+			got, err = datetime.IsLeapYear(callCtx, date)
 			if err != nil || got != runtime.Boolean(tc.leap) {
 				t.Fatalf("leap %d = %v, %v", tc.year, got, err)
 			}
@@ -56,7 +57,7 @@ func TestCalendarNormalization(t *testing.T) {
 			fn = datetime.Subtract
 		}
 
-		got, err := fn(t.Context(), mustDefaultLayoutDt(tc.start), tc.amount, runtime.String(tc.unit))
+		got, err := fn(runtime.NewDirectCallContext(t.Context()), mustDefaultLayoutDt(tc.start), tc.amount, runtime.String(tc.unit))
 		date, ok := got.(runtime.DateTime)
 		if err != nil || !ok || !date.Equal(mustDefaultLayoutDt(tc.want).Time) {
 			t.Fatalf("%+v = %v, %v", tc, got, err)
@@ -65,6 +66,7 @@ func TestCalendarNormalization(t *testing.T) {
 }
 
 func TestCalendarDST(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(t.Context())
 	location, err := time.LoadLocation("America/New_York")
 	if err != nil {
 		t.Fatal(err)
@@ -78,7 +80,7 @@ func TestCalendarDST(t *testing.T) {
 		{time.March, 9, 23}, {time.November, 2, 25},
 	} {
 		start := runtime.NewDateTime(time.Date(2024, tc.month, tc.day, 12, 0, 0, 0, location))
-		next, err := datetime.Add(t.Context(), start, runtime.Int(1), runtime.String("day"))
+		next, err := datetime.Add(callCtx, start, runtime.Int(1), runtime.String("day"))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -88,17 +90,17 @@ func TestCalendarDST(t *testing.T) {
 			t.Fatalf("calendar shift = %v", date)
 		}
 
-		elapsed, err := datetime.Diff(t.Context(), start, next, runtime.String("hours"))
+		elapsed, err := datetime.Diff(callCtx, start, next, runtime.String("hours"))
 		if err != nil || elapsed != tc.hours {
 			t.Fatalf("DST elapsed = %v, %v; want %v", elapsed, err, tc.hours)
 		}
 
-		restored, err := datetime.Subtract(t.Context(), next, runtime.Int(1), runtime.String("day"))
+		restored, err := datetime.Subtract(callCtx, next, runtime.Int(1), runtime.String("day"))
 		if err != nil || !restored.(runtime.DateTime).Equal(start.Time) {
 			t.Fatalf("DST subtraction = %v, %v", restored, err)
 		}
 
-		fixed, err := datetime.Add(t.Context(), start, runtime.Int(24), runtime.String("hours"))
+		fixed, err := datetime.Add(callCtx, start, runtime.Int(24), runtime.String("hours"))
 		if err != nil || !fixed.(runtime.DateTime).Equal(start.Add(24*time.Hour)) {
 			t.Fatalf("elapsed shift = %v, %v", fixed, err)
 		}
@@ -106,7 +108,7 @@ func TestCalendarDST(t *testing.T) {
 
 	first := runtime.NewDateTime(mustDefaultLayoutDt("2024-11-03T05:30:00Z").In(location))
 	second := runtime.NewDateTime(mustDefaultLayoutDt("2024-11-03T06:30:00Z").In(location))
-	same, err := datetime.Same(t.Context(), first, second, runtime.String("millisecond"))
+	same, err := datetime.Same(callCtx, first, second, runtime.String("millisecond"))
 	if err != nil || same != runtime.True {
 		t.Fatalf("repeated local time = %v, %v", same, err)
 	}

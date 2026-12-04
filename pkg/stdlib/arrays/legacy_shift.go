@@ -10,7 +10,7 @@ import (
 // @param array {Any[]} Target array.
 // @return {Any[]} Copy of an array without the first element.
 // @deprecated Use arrays::slice(array, 1).
-func legacyShift(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
+func legacyShift(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 	list, err := runtime.CastArg[runtime.List](arg, 0)
 	if err != nil {
 		return runtime.None, err

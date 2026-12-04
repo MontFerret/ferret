@@ -9,7 +9,7 @@ import (
 )
 
 func TestUniqueSeparatesHashCollisions(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 	first := distinctCollisionValue{label: "first"}
 	second := distinctCollisionValue{label: "second"}
 
@@ -22,7 +22,7 @@ func TestUniqueSeparatesHashCollisions(t *testing.T) {
 }
 
 func TestUnionSeparatesHashCollisions(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 	first := distinctCollisionValue{label: "first"}
 	second := distinctCollisionValue{label: "second"}
 

@@ -1,8 +1,6 @@
 package math
 
 import (
-	"context"
-
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -11,7 +9,7 @@ import (
 // @return {Float | None} The smallest number as Float, or None when no numbers remain.
 // @throws {TypeError} An argument has an invalid type.
 // @deprecated Use math::min instead.
-func Min(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
+func Min(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgValue(arg, 0, runtime.AssertList); err != nil {
 		return runtime.None, err
 	}
@@ -23,7 +21,7 @@ func Min(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
 // @param values {Int[] | Float[]} Numeric list; non-numeric elements are rejected. The list is not mutated.
 // @return {Float | None} The minimum as Float, or None for an empty list.
 // @throws {TypeError} An argument or list element has an invalid type.
-func canonicalMin(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
+func canonicalMin(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgValue(arg, 0, runtime.AssertList); err != nil {
 		return runtime.None, err
 	}

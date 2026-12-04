@@ -1,6 +1,6 @@
 # Writing a resource-producing function
 
-These examples use the **proposed Beta API** in the [ownership specification](resource-ownership.md). The blocks form one Go package. An application supplies the path, an externally managed file, a channel of available slot numbers, and a source of exclusive, independently acquired grants when it registers the functions. A slot is a native Ferret value representing an independent lease. Its factory knows how to return the slot to the pool.
+The [Beta ownership specification](resource-ownership.md) defines these examples. The callback signatures, direct-call adapter and native acquisition handle are implemented. The SDK factory helpers and host resource wrapper belong to 2.7f. Managed admission currently requires an isolated Ferret invocation. Production execution continues to use legacy cleanup through the 2.7e cutover. The blocks form one Go package. An application supplies the path, an externally managed file, a channel of available slot numbers, and a source of exclusive, independently acquired grants when it registers the functions. A slot is a native Ferret value representing an independent lease. Its factory knows how to return the slot to the pool.
 
 ## Ordinary functions and external values
 

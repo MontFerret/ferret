@@ -1,7 +1,6 @@
 package path
 
 import (
-	"context"
 	"path"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
@@ -11,7 +10,7 @@ import (
 // @param pattern {String} The pattern.
 // @param name {String} The name.
 // @return {Boolean} True if the name matches the pattern.
-func Match(_ context.Context, arg1, arg2 runtime.Value) (runtime.Value, error) {
+func Match(_ runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgType(arg1, 0, runtime.TypeString); err != nil {
 		return runtime.False, err
 	}

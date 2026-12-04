@@ -1,8 +1,6 @@
 package math
 
 import (
-	"context"
-
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -11,7 +9,7 @@ import (
 // @return {Float} The population variance, or NaN when no numbers remain.
 // @throws {TypeError} An argument has an invalid type.
 // @deprecated Use math::variance instead.
-func PopulationVariance(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
+func PopulationVariance(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgValue(arg, 0, runtime.AssertList); err != nil {
 		return runtime.None, err
 	}
@@ -23,7 +21,7 @@ func PopulationVariance(ctx context.Context, arg runtime.Value) (runtime.Value, 
 // @param values {Int[] | Float[]} Numeric list; non-numeric elements are rejected. The list is not mutated.
 // @return {Float} The statistic, or NaN for an empty list.
 // @throws {TypeError} An argument or list element has an invalid type.
-func canonicalVariance(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
+func canonicalVariance(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgValue(arg, 0, runtime.AssertList); err != nil {
 		return runtime.None, err
 	}

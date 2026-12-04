@@ -12,6 +12,7 @@ import (
 )
 
 func TestFirst(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	Convey("Should return a first element form a given array", t, func() {
 		arr := runtime.NewArrayWith(
 			runtime.NewInt(1),
@@ -21,7 +22,7 @@ func TestFirst(t *testing.T) {
 			runtime.NewInt(5),
 		)
 
-		out, err := arrays.First(context.Background(), arr)
+		out, err := arrays.First(callCtx, arr)
 
 		So(err, ShouldBeNil)
 		So(out, ShouldEqual, 1)
@@ -30,7 +31,7 @@ func TestFirst(t *testing.T) {
 	Convey("Should return NONE if a given array is empty", t, func() {
 		arr := runtime.NewArray(0)
 
-		out, err := arrays.First(context.Background(), arr)
+		out, err := arrays.First(callCtx, arr)
 
 		So(err, ShouldBeNil)
 		So(out, ShouldEqual, runtime.None)

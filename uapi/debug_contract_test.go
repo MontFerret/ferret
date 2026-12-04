@@ -167,7 +167,7 @@ func TestDebugPauseAndCancellationReachNativeExecution(t *testing.T) {
 			entered, release := make(chan struct{}), make(chan struct{})
 
 			engine, err := engine.New(engine.WithFunctionsRegistrar(func(ns runtime.Namespace) {
-				ns.Function().A0().Add("WAIT_NATIVE", func(ctx context.Context) (runtime.Value, error) {
+				ns.Function().A0().Add("WAIT_NATIVE", func(ctx runtime.CallContext) (runtime.Value, error) {
 					close(entered)
 					select {
 					case <-release:

@@ -1,8 +1,6 @@
 package arrays
 
 import (
-	"context"
-
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -10,7 +8,7 @@ import (
 // @param array {Any[]} Source array.
 // @param value {Any} Value to append as one element.
 // @return {Any[]} New array with the appended value.
-func Append(ctx context.Context, array, value runtime.Value) (runtime.Value, error) {
+func Append(ctx runtime.CallContext, array, value runtime.Value) (runtime.Value, error) {
 	list, err := runtime.CastArg[runtime.List](array, 0)
 	if err != nil {
 		return runtime.None, err

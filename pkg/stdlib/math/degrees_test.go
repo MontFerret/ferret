@@ -11,13 +11,14 @@ import (
 )
 
 func TestDegrees(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	Convey("Should return a value", t, func() {
-		out, err := math.Degrees(context.Background(), runtime.NewFloat(0.7853981633974483))
+		out, err := math.Degrees(callCtx, runtime.NewFloat(0.7853981633974483))
 
 		So(err, ShouldBeNil)
 		So(out, ShouldEqual, 45)
 
-		out, err = math.Degrees(context.Background(), runtime.NewFloat(3.141592653589793))
+		out, err = math.Degrees(callCtx, runtime.NewFloat(3.141592653589793))
 
 		So(err, ShouldBeNil)
 		So(out, ShouldEqual, 180)

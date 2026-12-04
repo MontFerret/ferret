@@ -11,18 +11,19 @@ import (
 )
 
 func TestRadians(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	Convey("Should return a value", t, func() {
-		out, err := math.Radians(context.Background(), runtime.NewInt(180))
+		out, err := math.Radians(callCtx, runtime.NewInt(180))
 
 		So(err, ShouldBeNil)
 		So(out, ShouldEqual, 3.141592653589793)
 
-		out, err = math.Radians(context.Background(), runtime.NewFloat(90))
+		out, err = math.Radians(callCtx, runtime.NewFloat(90))
 
 		So(err, ShouldBeNil)
 		So(out, ShouldEqual, 1.5707963267948966)
 
-		out, err = math.Radians(context.Background(), runtime.NewFloat(0))
+		out, err = math.Radians(callCtx, runtime.NewFloat(0))
 
 		So(err, ShouldBeNil)
 		So(out, ShouldEqual, 0)

@@ -1,7 +1,6 @@
 package spec
 
 import (
-	"context"
 	"strings"
 
 	"github.com/MontFerret/ferret/v2/pkg/bytecode"
@@ -21,7 +20,7 @@ func RegisterForWhileHelpers(builder runtime.FunctionDefs) {
 	}
 
 	builder.Var().
-		Add("UNTIL", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+		Add("UNTIL", func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 			initialize(0)
 			if counter < runtime.ToIntSafe(ctx, args[0]) {
 				counter++
@@ -31,7 +30,7 @@ func RegisterForWhileHelpers(builder runtime.FunctionDefs) {
 
 			return runtime.False, nil
 		}).
-		Add("W_POP", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+		Add("W_POP", func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 			list, err := runtime.CastList(args[0])
 
 			if err != nil {
@@ -52,7 +51,7 @@ func RegisterForWhileHelpers(builder runtime.FunctionDefs) {
 
 			return runtime.False, nil
 		}).
-		Add("COUNTER", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+		Add("COUNTER", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 			initialize(-1)
 			counter++
 

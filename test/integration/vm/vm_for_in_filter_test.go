@@ -1,7 +1,6 @@
 package vm_test
 
 import (
-	"context"
 	"testing"
 
 	"github.com/MontFerret/ferret/v2/test/spec"
@@ -17,12 +16,12 @@ func TestForFilter(t *testing.T) {
 
 	builder := runtime.NewFunctionsBuilder()
 	builder.Var().
-		Add("COUNT_A", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+		Add("COUNT_A", func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 			counterA++
 
 			return runtime.None, nil
 		}).
-		Add("COUNT_B", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+		Add("COUNT_B", func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 			counterB++
 
 			return runtime.None, nil

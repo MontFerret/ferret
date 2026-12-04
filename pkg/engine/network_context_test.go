@@ -40,7 +40,7 @@ func TestEngineNetworkMatchesModuleAndExecutionContexts(t *testing.T) {
 			return errors.New("module host has no network")
 		}
 		registeredClient = registeredNetwork.HTTP()
-		boot.Host().Library().Function().A0().Add("VERIFY_NETWORK_IDENTITY", func(ctx context.Context) (runtime.Value, error) {
+		boot.Host().Library().Function().A0().Add("VERIFY_NETWORK_IDENTITY", func(ctx runtime.CallContext) (runtime.Value, error) {
 			network, err := ferretnet.NetworkFrom(ctx)
 			if err != nil {
 				return runtime.None, err

@@ -12,16 +12,17 @@ import (
 )
 
 func TestSeparate(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	Convey("Wrong argument", t, func() {
 		var err error
-		_, err = path.Separate(context.Background(), runtime.NewInt(0))
+		_, err = path.Separate(callCtx, runtime.NewInt(0))
 
 		So(err, ShouldBeError)
 	})
 
 	Convey("Separate('http://site.com/logo.png') should return ['http://site.com/', 'logo.png']", t, func() {
 		out, _ := path.Separate(
-			context.Background(),
+			callCtx,
 			runtime.NewString("http://site.com/logo.png"),
 		)
 
@@ -31,7 +32,7 @@ func TestSeparate(t *testing.T) {
 
 	Convey("Separate('/') should return ['/', '']", t, func() {
 		out, _ := path.Separate(
-			context.Background(),
+			callCtx,
 			runtime.NewString("/"),
 		)
 
@@ -41,7 +42,7 @@ func TestSeparate(t *testing.T) {
 
 	Convey("Separate('file') should return ['', 'file']", t, func() {
 		out, _ := path.Separate(
-			context.Background(),
+			callCtx,
 			runtime.NewString("file"),
 		)
 
@@ -51,7 +52,7 @@ func TestSeparate(t *testing.T) {
 
 	Convey("Separate('') should return ['', '']", t, func() {
 		out, _ := path.Separate(
-			context.Background(),
+			callCtx,
 			runtime.NewString(""),
 		)
 
@@ -61,7 +62,7 @@ func TestSeparate(t *testing.T) {
 
 	Convey("Separate('/a/b/c') should return ['/a/b/', 'c']", t, func() {
 		out, _ := path.Separate(
-			context.Background(),
+			callCtx,
 			runtime.NewString("/a/b/c"),
 		)
 

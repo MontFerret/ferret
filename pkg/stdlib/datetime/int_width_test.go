@@ -29,7 +29,7 @@ func TestCalendarShiftBoundaryDSTGap(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			location := calendarTransitionLocation(t, tc.transition, tc.before, tc.after)
 			base := runtime.NewDateTime(time.Unix(tc.source, 123).In(location))
-			got, err := datetime.Add(t.Context(), base, runtime.Int(1), runtime.String("day"))
+			got, err := datetime.Add(runtime.NewDirectCallContext(t.Context()), base, runtime.Int(1), runtime.String("day"))
 			if math.MaxInt == math.MaxInt32 {
 				position, attributed, _ := runtime.InvalidArgumentDetails(err)
 				if got != runtime.None || !errors.Is(err, runtime.ErrRange) || !attributed || position != 1 {
@@ -96,7 +96,7 @@ func TestCalendarShiftEpochBoundaries(t *testing.T) {
 						}
 
 						base := runtime.NewDateTime(time.Unix(tc.seconds, 123).In(location))
-						got, err := function(t.Context(), base, amount, unit)
+						got, err := function(runtime.NewDirectCallContext(t.Context()), base, amount, unit)
 						if tc.wantRange || math.MaxInt == math.MaxInt32 {
 							position, attributed, _ := runtime.InvalidArgumentDetails(err)
 							if got != runtime.None || !errors.Is(err, runtime.ErrRange) || !attributed || position != 1 {
@@ -132,7 +132,7 @@ func TestDateTimeShiftIntegerWidth(t *testing.T) {
 				delta = -delta
 			}
 
-			got, err := function(t.Context(), runtime.NewDateTime(base), amount, runtime.String("millisecond"))
+			got, err := function(runtime.NewDirectCallContext(t.Context()), runtime.NewDateTime(base), amount, runtime.String("millisecond"))
 			date, ok := got.(runtime.DateTime)
 			if err != nil || !ok || !date.Equal(base.Add(delta)) {
 				t.Errorf("shift %d, subtract=%v: %v, %v", amount, subtract, got, err)
@@ -146,7 +146,7 @@ func TestDateTimeShiftRangeErrors(t *testing.T) {
 	for _, amount := range []runtime.Int{math.MinInt64, math.MaxInt64, 1 << 50, math.MaxInt64 / 7} {
 		for _, unit := range []runtime.String{"millisecond", "second", "minute", "hour", "day", "week", "month", "year"} {
 			for _, function := range []runtime.Function3{datetime.Add, datetime.Subtract} {
-				got, err := function(t.Context(), base, amount, unit)
+				got, err := function(runtime.NewDirectCallContext(t.Context()), base, amount, unit)
 				position, attributed, _ := runtime.InvalidArgumentDetails(err)
 				if got != runtime.None || !errors.Is(err, runtime.ErrRange) || !attributed || position != 1 {
 					t.Errorf("shift(%d, %s) = %v, %v; want argument-1 range error", amount, unit, got, err)
@@ -157,9 +157,10 @@ func TestDateTimeShiftRangeErrors(t *testing.T) {
 }
 
 func TestCalendarShiftNativeBoundary(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(t.Context())
 	base := time.Date(2024, time.January, 1, 0, 0, 0, 0, time.UTC)
 	amount := runtime.Int(math.MaxInt32) + 1
-	got, err := datetime.Add(t.Context(), runtime.NewDateTime(base), amount, runtime.String("day"))
+	got, err := datetime.Add(callCtx, runtime.NewDateTime(base), amount, runtime.String("day"))
 	if math.MaxInt == math.MaxInt32 {
 		if !errors.Is(err, runtime.ErrRange) {
 			t.Fatalf("oversized calendar delta = %v, %v", got, err)
@@ -172,7 +173,7 @@ func TestCalendarShiftNativeBoundary(t *testing.T) {
 	}
 
 	// The delta itself fits, but AddDate's year addition must also fit.
-	_, err = datetime.Add(t.Context(), runtime.NewDateTime(base), runtime.Int(math.MaxInt), runtime.String("year"))
+	_, err = datetime.Add(callCtx, runtime.NewDateTime(base), runtime.Int(math.MaxInt), runtime.String("year"))
 	if !errors.Is(err, runtime.ErrRange) {
 		t.Fatalf("calendar component overflow = %v", err)
 	}
@@ -217,7 +218,7 @@ func TestCalendarShiftPreservesNormalization(t *testing.T) {
 						}
 
 						want := base.AddDate(years*direction, months*direction, days*direction)
-						got, err := function(t.Context(), runtime.NewDateTime(base), runtime.Int(amount), unit)
+						got, err := function(runtime.NewDirectCallContext(t.Context()), runtime.NewDateTime(base), runtime.Int(amount), unit)
 						date, ok := got.(runtime.DateTime)
 						if err != nil || !ok || !date.Equal(want) || date.Location() != location {
 							t.Fatalf("%s %v shift %d %s subtract=%v = %v, %v; want %v", zone, base, amount, unit, subtract, got, err, want)
@@ -233,7 +234,7 @@ func TestCalendarShiftRejectsNarrowedSourceYear(t *testing.T) {
 	for _, seconds := range []int64{-(1 << 60), 1 << 60} {
 		base := time.Unix(seconds, 123).UTC()
 		for _, amount := range []runtime.Int{0, 1} {
-			got, err := datetime.Add(t.Context(), runtime.NewDateTime(base), amount, runtime.String("day"))
+			got, err := datetime.Add(runtime.NewDirectCallContext(t.Context()), runtime.NewDateTime(base), amount, runtime.String("day"))
 			if math.MaxInt == math.MaxInt32 {
 				position, attributed, _ := runtime.InvalidArgumentDetails(err)
 				if got != runtime.None || !errors.Is(err, runtime.ErrRange) || !attributed || position != 1 {

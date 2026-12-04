@@ -12,7 +12,7 @@ import (
 )
 
 func TestFlatten_Basic(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 
 	Convey("Should flatten an array with depth 1", t, func() {
 		arr := runtime.NewArrayWith(
@@ -76,7 +76,7 @@ func TestFlatten_Basic(t *testing.T) {
 }
 
 func TestFlatten_EdgeCases(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 
 	Convey("Should handle empty arrays", t, func() {
 		arr := runtime.NewArrayWith()
@@ -134,7 +134,7 @@ func TestFlatten_EdgeCases(t *testing.T) {
 }
 
 func TestFlatten_ArgumentValidation(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 
 	Convey("Should reject invalid argument types", t, func() {
 		nonArray := runtime.NewString("not an array")

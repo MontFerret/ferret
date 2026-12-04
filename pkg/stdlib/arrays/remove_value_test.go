@@ -10,7 +10,7 @@ import (
 )
 
 func TestRemoveValue_Basic(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 
 	Convey("Should return a copy of an array without given element(s)", t, func() {
 		arr := runtime.NewArrayWith(
@@ -51,7 +51,7 @@ func TestRemoveValue_Basic(t *testing.T) {
 }
 
 func TestRemoveValue_EdgeCases(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 
 	Convey("Should handle limit of 0", t, func() {
 		arr := runtime.NewArrayWith(
@@ -108,7 +108,7 @@ func TestRemoveValue_EdgeCases(t *testing.T) {
 }
 
 func TestRemoveValue_ArgumentValidation(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 
 	Convey("Should reject too few arguments", t, func() {
 		arr := runtime.NewArrayWith(runtime.NewInt(1))
@@ -124,7 +124,7 @@ func TestRemoveValue_ArgumentValidation(t *testing.T) {
 }
 
 func TestRemoveValue_SpecialValues(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 
 	Convey("Should handle None values correctly", t, func() {
 		arr := runtime.NewArrayWith(

@@ -10,7 +10,7 @@ import (
 )
 
 func TestPosition_Basic(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 
 	Convey("Should return TRUE when a value exists in a given array", t, func() {
 		arr := runtime.NewArrayWith(
@@ -84,7 +84,7 @@ func TestPosition_Basic(t *testing.T) {
 }
 
 func TestPosition_EdgeCases(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 
 	Convey("Should handle searching for None", t, func() {
 		arr := runtime.NewArrayWith(
@@ -128,7 +128,7 @@ func TestPosition_EdgeCases(t *testing.T) {
 }
 
 func TestPosition_ArgumentValidation(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 
 	Convey("Should reject too few arguments", t, func() {
 		arr := runtime.NewArrayWith(runtime.NewInt(1))

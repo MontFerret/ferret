@@ -9,7 +9,7 @@ import (
 // Difference returns distinct values from the first array absent from every later array.
 // @param arrays {Any[], repeated} At least two arrays.
 // @return {Any[]} Remaining values in first-input order.
-func Difference(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+func Difference(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgs(args, 2, runtime.MaxArgs); err != nil {
 		return runtime.None, err
 	}

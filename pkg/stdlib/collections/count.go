@@ -16,7 +16,7 @@ import (
 // overflow, and iterator close failures are returned without a partial count.
 // @param collection {Iterable} Source whose yielded values are counted.
 // @return {Int} Number of yielded values, or the source's measured length.
-func Count(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
+func Count(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 	var (
 		count runtime.Int
 		err   error

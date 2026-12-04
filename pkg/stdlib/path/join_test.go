@@ -12,9 +12,10 @@ import (
 )
 
 func TestJoin(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	Convey("When arg is not passed", t, func() {
 		Convey("It should return an empty string without error", func() {
-			out, err := path.Join(context.Background())
+			out, err := path.Join(callCtx)
 
 			So(out.String(), ShouldEqual, "")
 			So(err, ShouldBeNil)
@@ -23,7 +24,7 @@ func TestJoin(t *testing.T) {
 
 	Convey("Wrong argument", t, func() {
 		var err error
-		_, err = path.Join(context.Background(), runtime.NewString("/"), runtime.NewInt(0))
+		_, err = path.Join(callCtx, runtime.NewString("/"), runtime.NewInt(0))
 
 		So(err, ShouldBeError)
 	})
@@ -31,7 +32,7 @@ func TestJoin(t *testing.T) {
 	Convey("Wrong argument within an array", t, func() {
 		var err error
 		_, err = path.Join(
-			context.Background(),
+			callCtx,
 			runtime.NewArrayWith(runtime.NewString("/"), runtime.NewInt(0)),
 		)
 
@@ -40,7 +41,7 @@ func TestJoin(t *testing.T) {
 
 	Convey("Join(['pkg', 'path']) should return 'pkg/path'", t, func() {
 		out, _ := path.Join(
-			context.Background(),
+			callCtx,
 			runtime.NewArrayWith(runtime.NewString("pkg"), runtime.NewString("path")),
 		)
 
@@ -49,7 +50,7 @@ func TestJoin(t *testing.T) {
 
 	Convey("Join('pkg', 'path') should return 'pkg/path'", t, func() {
 		out, _ := path.Join(
-			context.Background(),
+			callCtx,
 			runtime.NewString("pkg"), runtime.NewString("path"),
 		)
 
@@ -58,7 +59,7 @@ func TestJoin(t *testing.T) {
 
 	Convey("Join with empty array should return empty string", t, func() {
 		out, _ := path.Join(
-			context.Background(),
+			callCtx,
 			runtime.NewArray(0),
 		)
 
@@ -67,7 +68,7 @@ func TestJoin(t *testing.T) {
 
 	Convey("Join with single element should return that element", t, func() {
 		out, _ := path.Join(
-			context.Background(),
+			callCtx,
 			runtime.NewArrayWith(runtime.NewString("single")),
 		)
 
@@ -76,7 +77,7 @@ func TestJoin(t *testing.T) {
 
 	Convey("Join('/', 'home', 'user') should return '/home/user'", t, func() {
 		out, _ := path.Join(
-			context.Background(),
+			callCtx,
 			runtime.NewString("/"), runtime.NewString("home"), runtime.NewString("user"),
 		)
 
@@ -85,7 +86,7 @@ func TestJoin(t *testing.T) {
 
 	Convey("Join with empty strings should handle correctly", t, func() {
 		out, _ := path.Join(
-			context.Background(),
+			callCtx,
 			runtime.NewString(""), runtime.NewString("path"),
 		)
 

@@ -10,7 +10,7 @@ import (
 // Float draws a pseudo-random Float with zero or two numeric bounds. Ranged
 // draws use [min, max); equal bounds return Float(min) without advancing the RNG.
 // Non-finite bounds and unequal intervals containing no Float are invalid.
-func Float(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+func Float(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 	if len(args) == 0 {
 		return float0(ctx)
 	}
@@ -24,7 +24,7 @@ func Float(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
 
 // float draws a non-cryptographic pseudo-random number from the Session source.
 // @return {Float} A number in the half-open interval [0, 1).
-func float0(ctx context.Context) (runtime.Value, error) {
+func float0(ctx runtime.CallContext) (runtime.Value, error) {
 	src, err := source(ctx)
 	if err != nil {
 		return runtime.None, err
@@ -39,7 +39,7 @@ func float0(ctx context.Context) (runtime.Value, error) {
 // @return {Float} A number in [min, max), or Float(min) for equal bounds without drawing. Original numeric bounds are preserved for unequal intervals.
 // @throws {TypeError} A bound is not a native Int or Float.
 // @throws {InvalidArgument} Bounds are non-finite, reversed, or unequal with no representable Float in the interval.
-func float2(ctx context.Context, min, max runtime.Value) (runtime.Value, error) {
+func float2(ctx runtime.CallContext, min, max runtime.Value) (runtime.Value, error) {
 	for pos, bound := range []runtime.Value{min, max} {
 		if err := runtime.ValidateArgValue(bound, pos, runtime.AssertNumber); err != nil {
 			return runtime.None, err

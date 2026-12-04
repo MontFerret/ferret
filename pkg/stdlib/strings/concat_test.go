@@ -11,9 +11,10 @@ import (
 )
 
 func TestConcat(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	Convey("When args are not passed", t, func() {
 		Convey("It should return an error", func() {
-			_, err := strings.Concat(context.Background())
+			_, err := strings.Concat(callCtx)
 
 			So(err, ShouldBeError)
 		})
@@ -22,7 +23,7 @@ func TestConcat(t *testing.T) {
 	Convey("When args are strings", t, func() {
 		Convey("Concat('foo', 'bar', 'qaz') should return 'foobarqaz'", func() {
 			out, _ := strings.Concat(
-				context.Background(),
+				callCtx,
 				runtime.NewString("foo"),
 				runtime.NewString("bar"),
 				runtime.NewString("qaz"),
@@ -35,7 +36,7 @@ func TestConcat(t *testing.T) {
 	Convey("When args are not strings", t, func() {
 		Convey("Concat('foo', None, 'bar') should return 'foobar'", func() {
 			out, _ := strings.Concat(
-				context.Background(),
+				callCtx,
 				runtime.NewString("foo"),
 				runtime.None,
 				runtime.NewString("bar"),
@@ -45,7 +46,7 @@ func TestConcat(t *testing.T) {
 		})
 		Convey("Concat('foo', 1, false) should return 'foo1false'", func() {
 			out, _ := strings.Concat(
-				context.Background(),
+				callCtx,
 				runtime.NewString("foo"),
 				runtime.NewInt(1),
 				runtime.False,
@@ -56,7 +57,7 @@ func TestConcat(t *testing.T) {
 
 		Convey("Concat(['foo', 'bar']) should return 'foobar'", func() {
 			out, _ := strings.Concat(
-				context.Background(),
+				callCtx,
 				runtime.NewArrayWith(runtime.NewString("foo"), runtime.NewString("bar")),
 			)
 
@@ -65,7 +66,7 @@ func TestConcat(t *testing.T) {
 
 		Convey("Concat([1,2,3]) should return '123'", func() {
 			out, _ := strings.Concat(
-				context.Background(),
+				callCtx,
 				runtime.NewArrayWith(
 					runtime.NewInt(1),
 					runtime.NewInt(2),

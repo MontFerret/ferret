@@ -1,7 +1,6 @@
 package vm_test
 
 import (
-	"context"
 	"errors"
 	"testing"
 
@@ -40,7 +39,7 @@ func TestCoalesceOperatorShortCircuitsFallback(t *testing.T) {
 
 	RunSpecs(t, []spec.Spec{
 		S("RETURN 1 ?? FALLBACK()", 1),
-	}, vm.WithFunction("FALLBACK", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+	}, vm.WithFunction("FALLBACK", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 		calls++
 
 		return runtime.NewInt(42), nil
@@ -52,7 +51,7 @@ func TestCoalesceOperatorShortCircuitsFallback(t *testing.T) {
 
 	RunSpecs(t, []spec.Spec{
 		S("RETURN NONE ?? FALLBACK()", 42),
-	}, vm.WithFunction("FALLBACK", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+	}, vm.WithFunction("FALLBACK", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 		calls++
 
 		return runtime.NewInt(42), nil
@@ -70,7 +69,7 @@ func TestCoalesceOperatorPropagatesErrors(t *testing.T) {
 		Error("RETURN FAIL() ?? 1"),
 		Error("RETURN NONE ?? FAIL()"),
 		S("RETURN FAIL()? ?? 1", 1),
-	}, vm.WithFunction("FAIL", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+	}, vm.WithFunction("FAIL", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 		return runtime.None, boom
 	}))
 }

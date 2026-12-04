@@ -2,6 +2,7 @@ package ownership
 
 import (
 	"container/list"
+	"context"
 	"errors"
 	"sync"
 )
@@ -50,11 +51,20 @@ func NewExecution(capacity int) (Owner, error) {
 // Permit grants revocable admission to this owner, for example to joined
 // workers of one invocation. Revocation does not settle accepted acquisitions.
 func (o Owner) Permit() Permit {
+	return o.permit(cancellation{})
+}
+
+// PermitContext issues a permit whose admissions observe the parent's cancellation.
+func (o Owner) PermitContext(parent context.Context) Permit {
+	return o.permit(cancellation{parent: parent, done: parent.Done()})
+}
+
+func (o Owner) permit(cancel cancellation) Permit {
 	if o.scope == nil {
 		return Permit{}
 	}
 
-	return Permit{&grant{account: o.scope.account, owner: o.scope}}
+	return Permit{&grant{account: o.scope.account, owner: o.scope, cancel: cancel}}
 }
 
 // Private opens an operation-owned scope sharing the enclosing budget.

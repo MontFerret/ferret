@@ -14,7 +14,7 @@ import (
 // success transfers the result to the caller. Source maps remain borrowed.
 // @param values {Map|Map[], repeated} Variadic maps, or one list of maps.
 // @return {Map} Shallow merge with cloned or copied values.
-func Merge(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+func Merge(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 	return mergeObjects(ctx, args, runtime.MergeMapsInto)
 }
 
@@ -24,7 +24,7 @@ func Merge(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
 // @param target {Map} Map to mutate.
 // @param sources {Map|Map[], repeated} Zero or more maps, or one list of maps.
 // @return {Map} The original mutated target.
-func MergeMutable(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+func MergeMutable(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 	return mergeMutableObjects(ctx, args, runtime.MergeMapsInto)
 }
 

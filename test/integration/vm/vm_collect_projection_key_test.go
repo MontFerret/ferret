@@ -1,7 +1,6 @@
 package vm_test
 
 import (
-	"context"
 	"fmt"
 	"slices"
 	"testing"
@@ -145,7 +144,7 @@ func TestCollectProjectionEvaluationOrder(t *testing.T) {
 		"each_input_row_in_clause_order",
 	).WithFixture(func(*testing.T) (spec.Fixture, error) {
 		var calls []call
-		traceCall := vm.WithFunction("TRACE_COLLECT", func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
+		traceCall := vm.WithFunction("TRACE_COLLECT", func(_ runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 			if len(args) != 2 {
 				return nil, fmt.Errorf("TRACE_COLLECT received %d arguments, want 2", len(args))
 			}

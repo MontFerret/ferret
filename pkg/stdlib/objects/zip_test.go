@@ -11,15 +11,16 @@ import (
 )
 
 func TestZip(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	Convey("Invalid arguments", t, func() {
 		Convey("When there is not array argument", func() {
-			actual, err := objects.Zip(context.Background(), runtime.NewArray(0), runtime.NewInt(0))
+			actual, err := objects.Zip(callCtx, runtime.NewArray(0), runtime.NewInt(0))
 			expected := runtime.None
 
 			So(err, ShouldBeError)
 			So(compareValues(actual, expected), ShouldEqual, 0)
 
-			actual, err = objects.Zip(context.Background(), runtime.NewInt(0), runtime.NewArray(0))
+			actual, err = objects.Zip(callCtx, runtime.NewInt(0), runtime.NewArray(0))
 
 			So(err, ShouldBeError)
 			So(compareValues(actual, expected), ShouldEqual, 0)
@@ -30,7 +31,7 @@ func TestZip(t *testing.T) {
 			vals := runtime.NewArrayWith(runtime.NewString("v1"))
 			expected := runtime.None
 
-			actual, err := objects.Zip(context.Background(), keys, vals)
+			actual, err := objects.Zip(callCtx, keys, vals)
 
 			So(err, ShouldBeError)
 			So(compareValues(actual, expected), ShouldEqual, 0)
@@ -41,7 +42,7 @@ func TestZip(t *testing.T) {
 			vals := runtime.NewArrayWith(runtime.NewString("v1"), runtime.NewString("v2"))
 			expected := runtime.None
 
-			actual, err := objects.Zip(context.Background(), keys, vals)
+			actual, err := objects.Zip(callCtx, keys, vals)
 
 			So(err, ShouldBeError)
 			So(compareValues(actual, expected), ShouldEqual, 0)
@@ -54,7 +55,7 @@ func TestZip(t *testing.T) {
 			vals := runtime.NewArray(0)
 			expected := runtime.NewObject()
 
-			actual, err := objects.Zip(context.Background(), keys, vals)
+			actual, err := objects.Zip(callCtx, keys, vals)
 
 			So(err, ShouldBeNil)
 			So(compareValues(actual, expected), ShouldEqual, 0)
@@ -69,7 +70,7 @@ func TestZip(t *testing.T) {
 				},
 			)
 
-			actual, err := objects.Zip(context.Background(), keys, vals)
+			actual, err := objects.Zip(callCtx, keys, vals)
 
 			So(err, ShouldBeNil)
 			So(compareValues(actual, expected), ShouldEqual, 0)
@@ -91,7 +92,7 @@ func TestZip(t *testing.T) {
 				},
 			)
 
-			actual, err := objects.Zip(context.Background(), keys, vals)
+			actual, err := objects.Zip(callCtx, keys, vals)
 
 			So(err, ShouldBeNil)
 			So(compareValues(actual, expected), ShouldEqual, 0)
@@ -115,7 +116,7 @@ func TestZip(t *testing.T) {
 				},
 			)
 
-			actual, err := objects.Zip(context.Background(), keys, vals)
+			actual, err := objects.Zip(callCtx, keys, vals)
 
 			So(err, ShouldBeNil)
 			So(compareValues(actual, expected), ShouldEqual, 0)
@@ -135,7 +136,7 @@ func TestZip(t *testing.T) {
 				),
 			)
 
-			actual, err := objects.Zip(context.Background(), keys, vals)
+			actual, err := objects.Zip(callCtx, keys, vals)
 			actualObj := actual.(*runtime.Object)
 
 			So(err, ShouldBeNil)
@@ -159,7 +160,7 @@ func TestZip(t *testing.T) {
 		keys := runtime.NewArrayWith(runtime.NewString("arr"))
 		vals := runtime.NewArrayWith(arr)
 
-		actual, err := objects.Zip(context.Background(), keys, vals)
+		actual, err := objects.Zip(callCtx, keys, vals)
 		actualObj := actual.(*runtime.Object)
 
 		So(err, ShouldBeNil)
@@ -189,7 +190,7 @@ func TestZip(t *testing.T) {
 			runtime.NewInt(3),
 		)
 
-		actual, err := objects.Zip(context.Background(), keys, vals)
+		actual, err := objects.Zip(callCtx, keys, vals)
 		actualObj := actual.(*runtime.Object)
 
 		So(err, ShouldBeNil)
@@ -215,7 +216,7 @@ func TestZip(t *testing.T) {
 			runtime.None,
 		)
 
-		actual, err := objects.Zip(context.Background(), keys, vals)
+		actual, err := objects.Zip(callCtx, keys, vals)
 		actualObj := actual.(*runtime.Object)
 
 		So(err, ShouldBeNil)

@@ -11,20 +11,21 @@ import (
 )
 
 func TestMerge(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	Convey("When not enough arguments", t, func() {
-		obj, err := objects.Merge(context.Background())
+		obj, err := objects.Merge(callCtx)
 
 		So(err, ShouldBeError)
 		So(compareValues(obj, runtime.None), ShouldEqual, 0)
 	})
 
 	Convey("When wrong type of arguments", t, func() {
-		obj, err := objects.Merge(context.Background(), runtime.NewInt(0))
+		obj, err := objects.Merge(callCtx, runtime.NewInt(0))
 
 		So(err, ShouldBeError)
 		So(compareValues(obj, runtime.None), ShouldEqual, 0)
 
-		obj, err = objects.Merge(context.Background(), runtime.NewObject(), runtime.NewInt(0))
+		obj, err = objects.Merge(callCtx, runtime.NewObject(), runtime.NewInt(0))
 
 		So(err, ShouldBeError)
 		So(compareValues(obj, runtime.None), ShouldEqual, 0)
@@ -32,7 +33,7 @@ func TestMerge(t *testing.T) {
 
 	Convey("When array contains non-objects", t, func() {
 		arr := runtime.NewArrayWith(runtime.NewObject(), runtime.NewInt(0))
-		obj, err := objects.Merge(context.Background(), arr)
+		obj, err := objects.Merge(callCtx, arr)
 
 		So(err, ShouldBeError)
 		So(compareValues(obj, runtime.None), ShouldEqual, 0)
@@ -59,7 +60,7 @@ func TestMerge(t *testing.T) {
 			},
 		)
 
-		merged, err := objects.Merge(context.Background(), obj1, obj2)
+		merged, err := objects.Merge(callCtx, obj1, obj2)
 
 		So(err, ShouldBeNil)
 		So(compareValues(merged, result), ShouldEqual, 0)
@@ -74,6 +75,7 @@ func TestMerge(t *testing.T) {
 }
 
 func TestMergeObjects(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	Convey("Merge single object", t, func() {
 		obj1 := runtime.NewObjectWith(
 			map[string]runtime.Value{
@@ -88,7 +90,7 @@ func TestMergeObjects(t *testing.T) {
 			},
 		)
 
-		merged, err := objects.Merge(context.Background(), obj1)
+		merged, err := objects.Merge(callCtx, obj1)
 
 		So(err, ShouldBeNil)
 		So(compareValues(merged, result), ShouldEqual, 0)
@@ -115,7 +117,7 @@ func TestMergeObjects(t *testing.T) {
 			},
 		)
 
-		merged, err := objects.Merge(context.Background(), obj1, obj2)
+		merged, err := objects.Merge(callCtx, obj1, obj2)
 
 		So(err, ShouldBeNil)
 		So(compareValues(merged, result), ShouldEqual, 0)
@@ -142,7 +144,7 @@ func TestMergeObjects(t *testing.T) {
 			},
 		)
 
-		merged, err := objects.Merge(context.Background(), obj1, obj2)
+		merged, err := objects.Merge(callCtx, obj1, obj2)
 
 		So(err, ShouldBeNil)
 		So(compareValues(merged, result), ShouldEqual, 0)
@@ -153,7 +155,7 @@ func TestMergeObjects(t *testing.T) {
 		obj2 := runtime.NewObject()
 		result := runtime.NewObject()
 
-		merged, err := objects.Merge(context.Background(), obj1, obj2)
+		merged, err := objects.Merge(callCtx, obj1, obj2)
 
 		So(err, ShouldBeNil)
 		So(compareValues(merged, result), ShouldEqual, 0)
@@ -178,7 +180,7 @@ func TestMergeObjects(t *testing.T) {
 			},
 		)
 
-		merged, err := objects.Merge(context.Background(), obj1, obj2)
+		merged, err := objects.Merge(callCtx, obj1, obj2)
 		mergedObj := merged.(*runtime.Object)
 
 		So(err, ShouldBeNil)
@@ -205,6 +207,7 @@ func TestMergeObjects(t *testing.T) {
 }
 
 func TestMergeArray(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	Convey("Merge array", t, func() {
 		obj1 := runtime.NewObjectWith(
 			map[string]runtime.Value{
@@ -227,7 +230,7 @@ func TestMergeArray(t *testing.T) {
 			},
 		)
 
-		merged, err := objects.Merge(context.Background(), objArr)
+		merged, err := objects.Merge(callCtx, objArr)
 
 		So(err, ShouldBeNil)
 		So(compareValues(merged, result), ShouldEqual, 0)
@@ -237,7 +240,7 @@ func TestMergeArray(t *testing.T) {
 		objArr := runtime.NewArray(0)
 		result := runtime.NewObject()
 
-		merged, err := objects.Merge(context.Background(), objArr)
+		merged, err := objects.Merge(callCtx, objArr)
 
 		So(err, ShouldBeNil)
 		So(compareValues(merged, result), ShouldEqual, 0)
@@ -249,7 +252,7 @@ func TestMergeArray(t *testing.T) {
 			runtime.NewInt(0),
 		)
 
-		obj, err := objects.Merge(context.Background(), objArr)
+		obj, err := objects.Merge(callCtx, objArr)
 
 		So(err, ShouldBeError)
 		So(compareValues(obj, runtime.None), ShouldEqual, 0)
@@ -263,7 +266,7 @@ func TestMergeArray(t *testing.T) {
 			},
 		)
 
-		merged, err := objects.Merge(context.Background(), obj1, obj2)
+		merged, err := objects.Merge(callCtx, obj1, obj2)
 		mergedObj := merged.(*runtime.Object)
 
 		So(err, ShouldBeNil)
@@ -279,7 +282,7 @@ func TestMergeArray(t *testing.T) {
 			},
 		)
 
-		merged, err := objects.MergeDeep(context.Background(), obj, obj)
+		merged, err := objects.MergeDeep(callCtx, obj, obj)
 
 		So(err, ShouldBeNil)
 		So(compareValues(merged, obj), ShouldEqual, 0)

@@ -11,6 +11,7 @@ import (
 )
 
 func TestCountDistinct(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	Convey("When counting distinct elements in array with duplicates", t, func() {
 		arr := runtime.NewArrayWith(
 			runtime.NewInt(1),
@@ -20,7 +21,7 @@ func TestCountDistinct(t *testing.T) {
 			runtime.NewInt(2),
 		)
 
-		result, err := collections.CountDistinct(context.Background(), arr)
+		result, err := collections.CountDistinct(callCtx, arr)
 
 		So(err, ShouldBeNil)
 		So(result, ShouldEqual, runtime.NewInt(3))
@@ -33,7 +34,7 @@ func TestCountDistinct(t *testing.T) {
 			runtime.NewInt(3),
 		)
 
-		result, err := collections.CountDistinct(context.Background(), arr)
+		result, err := collections.CountDistinct(callCtx, arr)
 
 		So(err, ShouldBeNil)
 		So(result, ShouldEqual, runtime.NewInt(3))
@@ -42,7 +43,7 @@ func TestCountDistinct(t *testing.T) {
 	Convey("When counting distinct elements in empty array", t, func() {
 		arr := runtime.NewArray(0)
 
-		result, err := collections.CountDistinct(context.Background(), arr)
+		result, err := collections.CountDistinct(callCtx, arr)
 
 		So(err, ShouldBeNil)
 		So(result, ShouldEqual, runtime.NewInt(0))
@@ -57,7 +58,7 @@ func TestCountDistinct(t *testing.T) {
 			runtime.NewString("1"),
 		)
 
-		result, err := collections.CountDistinct(context.Background(), arr)
+		result, err := collections.CountDistinct(callCtx, arr)
 
 		So(err, ShouldBeNil)
 		So(result, ShouldEqual, runtime.NewInt(3)) // 1 (int), "1" (string), "hello" (string)
@@ -72,7 +73,7 @@ func TestCountDistinct(t *testing.T) {
 			},
 		)
 
-		result, err := collections.CountDistinct(context.Background(), obj)
+		result, err := collections.CountDistinct(callCtx, obj)
 
 		So(err, ShouldBeNil)
 		So(result, ShouldEqual, runtime.NewInt(2)) // values 1 and 2
@@ -81,14 +82,14 @@ func TestCountDistinct(t *testing.T) {
 	Convey("When counting distinct elements in empty object", t, func() {
 		obj := runtime.NewObject()
 
-		result, err := collections.CountDistinct(context.Background(), obj)
+		result, err := collections.CountDistinct(callCtx, obj)
 
 		So(err, ShouldBeNil)
 		So(result, ShouldEqual, runtime.NewInt(0))
 	})
 
 	Convey("When argument is not a collection", t, func() {
-		result, err := collections.CountDistinct(context.Background(), runtime.NewInt(123))
+		result, err := collections.CountDistinct(callCtx, runtime.NewInt(123))
 
 		So(err, ShouldBeError)
 		So(result, ShouldEqual, runtime.ZeroInt)
@@ -102,7 +103,7 @@ func TestCountDistinct(t *testing.T) {
 			runtime.NewInt(5),
 		)
 
-		result, err := collections.CountDistinct(context.Background(), arr)
+		result, err := collections.CountDistinct(callCtx, arr)
 
 		So(err, ShouldBeNil)
 		So(result, ShouldEqual, runtime.NewInt(1))
@@ -127,7 +128,7 @@ func TestCountDistinct(t *testing.T) {
 
 		arr := runtime.NewArrayWith(obj1, obj2, obj3)
 
-		result, err := collections.CountDistinct(context.Background(), arr)
+		result, err := collections.CountDistinct(callCtx, arr)
 
 		So(err, ShouldBeNil)
 		// Objects with same content should be considered the same
@@ -142,7 +143,7 @@ func TestCountDistinct(t *testing.T) {
 			runtime.NewString("test"),
 		)
 
-		result, err := collections.CountDistinct(context.Background(), arr)
+		result, err := collections.CountDistinct(callCtx, arr)
 
 		So(err, ShouldBeNil)
 		So(result, ShouldEqual, runtime.NewInt(3)) // None, 1, "test"
@@ -164,7 +165,7 @@ func TestCountDistinct(t *testing.T) {
 			runtime.NewBoolean(true),
 		)
 
-		result, err := collections.CountDistinct(context.Background(), arr)
+		result, err := collections.CountDistinct(callCtx, arr)
 
 		So(err, ShouldBeNil)
 		So(result, ShouldEqual, runtime.NewInt(7)) // 1,2,3,"1","2",true,false

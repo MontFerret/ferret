@@ -241,7 +241,7 @@ func TestWarmupRejectsHostCacheSizeMismatch(t *testing.T) {
 	program := newHostCallProgram(hostCallSpec{name: "F"})
 	instance := mustNewVM(t, program)
 	env := mustNewEnvironment(t, WithFunctionsRegistrar(func(fns runtime.FunctionDefs) {
-		fns.A0().Add("F", func(context.Context) (runtime.Value, error) {
+		fns.A0().Add("F", func(runtime.CallContext) (runtime.Value, error) {
 			return runtime.None, nil
 		})
 	}))
@@ -265,7 +265,7 @@ func TestWarmupRejectsTopLevelSentinelAsHostBindingID(t *testing.T) {
 	instance.plan.hostCallDescriptors[0].ID = bytecode.NoFunction
 
 	env := mustNewEnvironment(t, WithFunctionsRegistrar(func(fns runtime.FunctionDefs) {
-		fns.A0().Add("F", func(context.Context) (runtime.Value, error) {
+		fns.A0().Add("F", func(runtime.CallContext) (runtime.Value, error) {
 			return runtime.None, nil
 		})
 	}))
@@ -294,7 +294,7 @@ func TestRun_IgnoresInlineSlotForNonHostOpcodes(t *testing.T) {
 
 	instance.plan.instructions[nonHostPC].InlineSlot = 1 << 20
 
-	env := mustNewEnvironment(t, WithFunction("F", func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
+	env := mustNewEnvironment(t, WithFunction("F", func(_ runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 		return args[0], nil
 	}))
 
@@ -313,7 +313,7 @@ func TestRunReturnsUnresolvedFunctionWhenHostCacheEntryIsMissing(t *testing.T) {
 	program := newHostCallProgram(hostCallSpec{name: "TEST", args: []runtime.Value{runtime.NewInt(1)}})
 	instance := mustNewVM(t, program)
 
-	env := mustNewEnvironment(t, WithFunction("TEST", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+	env := mustNewEnvironment(t, WithFunction("TEST", func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 		return runtime.True, nil
 	}))
 
@@ -351,21 +351,21 @@ func TestWarmupRebindTouchesOnlyHostCallSlots(t *testing.T) {
 	}
 
 	sentinel := mem.CachedHostFunction{
-		FnV: func(_ context.Context, _ ...runtime.Value) (runtime.Value, error) {
+		FnV: func(_ runtime.CallContext, _ ...runtime.Value) (runtime.Value, error) {
 			return runtime.NewInt(77), nil
 		},
 	}
 	instance.cache.HostFunctions[hostID] = sentinel
 	instance.cache.HostFunctions[hostID].Bound = true
 
-	envA := mustNewEnvironment(t, WithFunction("F", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+	envA := mustNewEnvironment(t, WithFunction("F", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 		return runtime.NewInt(1), nil
 	}))
 	envB := mustNewEnvironment(t,
-		WithFunction("F", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+		WithFunction("F", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 			return runtime.NewInt(2), nil
 		}),
-		WithFunction("G", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+		WithFunction("G", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 			return runtime.NewInt(3), nil
 		}),
 	)
@@ -393,13 +393,13 @@ func TestWarmupPreservesFunctionsRefAcrossFailedAndRecoveredRuns(t *testing.T) {
 
 	hostID := instance.plan.hostCallDescriptors[0].ID
 	validEnv := mustNewEnvironment(t, WithFunctionsRegistrar(func(fns runtime.FunctionDefs) {
-		fns.A0().Add("F", func(context.Context) (runtime.Value, error) {
+		fns.A0().Add("F", func(runtime.CallContext) (runtime.Value, error) {
 			return runtime.NewInt(7), nil
 		})
 	}))
 	missingEnv := NewDefaultEnvironment()
 	recoveredEnv := mustNewEnvironment(t, WithFunctionsRegistrar(func(fns runtime.FunctionDefs) {
-		fns.A0().Add("F", func(context.Context) (runtime.Value, error) {
+		fns.A0().Add("F", func(runtime.CallContext) (runtime.Value, error) {
 			return runtime.NewInt(9), nil
 		})
 	}))
@@ -445,15 +445,15 @@ func TestWarmupRebindReplacesCachedFunctionShapeForCurrentEnvironment(t *testing
 
 	hostID := instance.plan.hostCallDescriptors[0].ID
 	envA2 := mustNewEnvironment(t, WithFunctionsRegistrar(func(fns runtime.FunctionDefs) {
-		fns.A2().Add("F", func(context.Context, runtime.Value, runtime.Value) (runtime.Value, error) {
+		fns.A2().Add("F", func(runtime.CallContext, runtime.Value, runtime.Value) (runtime.Value, error) {
 			return runtime.NewInt(12), nil
 		})
 	}))
-	envVar := mustNewEnvironment(t, WithFunction("F", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+	envVar := mustNewEnvironment(t, WithFunction("F", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 		return runtime.NewInt(102), nil
 	}))
 	envA2Again := mustNewEnvironment(t, WithFunctionsRegistrar(func(fns runtime.FunctionDefs) {
-		fns.A2().Add("F", func(context.Context, runtime.Value, runtime.Value) (runtime.Value, error) {
+		fns.A2().Add("F", func(runtime.CallContext, runtime.Value, runtime.Value) (runtime.Value, error) {
 			return runtime.NewInt(22), nil
 		})
 	}))
@@ -501,23 +501,23 @@ func TestWarmupPartialFailureLeavesMissingSlotsUnboundUntilRecovery(t *testing.T
 	instance := mustNewVM(t, program)
 
 	envAll := mustNewEnvironment(t, WithFunctionsRegistrar(func(fns runtime.FunctionDefs) {
-		fns.A0().Add("F", func(context.Context) (runtime.Value, error) {
+		fns.A0().Add("F", func(runtime.CallContext) (runtime.Value, error) {
 			return runtime.NewInt(1), nil
 		})
-		fns.A0().Add("G", func(context.Context) (runtime.Value, error) {
+		fns.A0().Add("G", func(runtime.CallContext) (runtime.Value, error) {
 			return runtime.NewInt(2), nil
 		})
 	}))
 	missingEnv := mustNewEnvironment(t, WithFunctionsRegistrar(func(fns runtime.FunctionDefs) {
-		fns.A0().Add("F", func(context.Context) (runtime.Value, error) {
+		fns.A0().Add("F", func(runtime.CallContext) (runtime.Value, error) {
 			return runtime.NewInt(20), nil
 		})
 	}))
 	recoveredEnv := mustNewEnvironment(t, WithFunctionsRegistrar(func(fns runtime.FunctionDefs) {
-		fns.A0().Add("F", func(context.Context) (runtime.Value, error) {
+		fns.A0().Add("F", func(runtime.CallContext) (runtime.Value, error) {
 			return runtime.NewInt(30), nil
 		})
-		fns.A0().Add("G", func(context.Context) (runtime.Value, error) {
+		fns.A0().Add("G", func(runtime.CallContext) (runtime.Value, error) {
 			return runtime.NewInt(40), nil
 		})
 	}))

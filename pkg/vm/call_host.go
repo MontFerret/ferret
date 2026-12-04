@@ -1,14 +1,12 @@
 package vm
 
 import (
-	"context"
-
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 	"github.com/MontFerret/ferret/v2/pkg/vm/internal/mem"
 )
 
 func callCachedHostFunction(
-	ctx context.Context,
+	ctx runtime.CallContext,
 	cancellation executionCancellation,
 	desc *callDescriptor,
 	cacheFn *mem.CachedHostFunction,

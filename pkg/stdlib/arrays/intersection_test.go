@@ -12,7 +12,7 @@ import (
 )
 
 func TestIntersection_Basic(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 
 	Convey("Should find intersections between 2 arrays", t, func() {
 		arr1 := runtime.NewArrayWith(
@@ -109,7 +109,7 @@ func TestIntersection_Basic(t *testing.T) {
 }
 
 func TestIntersection_EdgeCases(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 
 	Convey("Should handle empty arrays", t, func() {
 		arr1 := runtime.NewArrayWith()
@@ -132,7 +132,7 @@ func TestIntersection_EdgeCases(t *testing.T) {
 }
 
 func TestIntersection_ArgumentValidation(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 
 	Convey("Should reject too few arguments", t, func() {
 		arr := runtime.NewArrayWith(runtime.NewInt(1))

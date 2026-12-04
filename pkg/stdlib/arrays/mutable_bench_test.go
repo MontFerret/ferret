@@ -1,7 +1,6 @@
 package arrays_test
 
 import (
-	"context"
 	"fmt"
 	"testing"
 
@@ -11,33 +10,33 @@ import (
 
 func BenchmarkArrayMutations(b *testing.B) {
 	for _, operation := range []struct {
-		run  func(context.Context, runtime.Value) (runtime.Value, error)
+		run  func(runtime.CallContext, runtime.Value) (runtime.Value, error)
 		name string
 	}{
-		{name: "Push", run: func(ctx context.Context, value runtime.Value) (runtime.Value, error) {
+		{name: "Push", run: func(ctx runtime.CallContext, value runtime.Value) (runtime.Value, error) {
 			return arrays.PushMutable(ctx, value, runtime.Int(0))
 		}},
 		{name: "Pop", run: arrays.PopMutable},
 		{name: "Shift", run: arrays.ShiftMutable},
-		{name: "Unshift", run: func(ctx context.Context, value runtime.Value) (runtime.Value, error) {
+		{name: "Unshift", run: func(ctx runtime.CallContext, value runtime.Value) (runtime.Value, error) {
 			return arrays.UnshiftMutable(ctx, value, runtime.Int(0))
 		}},
-		{name: "Set", run: func(ctx context.Context, value runtime.Value) (runtime.Value, error) {
+		{name: "Set", run: func(ctx runtime.CallContext, value runtime.Value) (runtime.Value, error) {
 			return arrays.SetMutable(ctx, value, runtime.Int(0), runtime.Int(0))
 		}},
-		{name: "Insert", run: func(ctx context.Context, value runtime.Value) (runtime.Value, error) {
+		{name: "Insert", run: func(ctx runtime.CallContext, value runtime.Value) (runtime.Value, error) {
 			return arrays.InsertMutable(ctx, value, runtime.Int(0), runtime.Int(0))
 		}},
-		{name: "RemoveAt", run: func(ctx context.Context, value runtime.Value) (runtime.Value, error) {
+		{name: "RemoveAt", run: func(ctx runtime.CallContext, value runtime.Value) (runtime.Value, error) {
 			return arrays.RemoveAtMutable(ctx, value, runtime.Int(0))
 		}},
-		{name: "RemoveNone", run: func(ctx context.Context, value runtime.Value) (runtime.Value, error) {
+		{name: "RemoveNone", run: func(ctx runtime.CallContext, value runtime.Value) (runtime.Value, error) {
 			return arrays.RemoveMutable(ctx, value, runtime.Int(0))
 		}},
-		{name: "RemoveHalf", run: func(ctx context.Context, value runtime.Value) (runtime.Value, error) {
+		{name: "RemoveHalf", run: func(ctx runtime.CallContext, value runtime.Value) (runtime.Value, error) {
 			return arrays.RemoveMutable(ctx, value, runtime.Int(0))
 		}},
-		{name: "RemoveAll", run: func(ctx context.Context, value runtime.Value) (runtime.Value, error) {
+		{name: "RemoveAll", run: func(ctx runtime.CallContext, value runtime.Value) (runtime.Value, error) {
 			return arrays.RemoveMutable(ctx, value, runtime.Int(0))
 		}},
 		{name: "Clear", run: arrays.ClearMutable},
@@ -46,6 +45,7 @@ func BenchmarkArrayMutations(b *testing.B) {
 		for _, size := range []int{16, 1024} {
 			for _, host := range []bool{false, true} {
 				b.Run(fmt.Sprintf("%s/size=%d/host=%v", operation.name, size, host), func(b *testing.B) {
+					callCtx := runtime.NewDirectCallContext(b.Context())
 					b.ReportAllocs()
 					// Replenish targets outside the timed region in batches so shrinking or
 					// sorting a target repeatedly cannot turn this into an empty/no-op benchmark.
@@ -61,7 +61,7 @@ func BenchmarkArrayMutations(b *testing.B) {
 
 						for _, target := range targets {
 							var err error
-							copyBenchmarkResult, err = operation.run(b.Context(), target)
+							copyBenchmarkResult, err = operation.run(callCtx, target)
 							if err != nil {
 								b.Fatal(err)
 							}
