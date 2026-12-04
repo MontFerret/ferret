@@ -102,9 +102,23 @@ func publishRelease(j job, p policy, storage *store, current *state, m *measurem
 		if err != nil {
 			return err
 		}
-		if prior.Release == m.Release && prior.SHA != m.SHA {
-			return fmt.Errorf("published tag changed SHA")
+
+		if prior.Release == m.Release {
+			if prior.SHA != m.SHA {
+				return fmt.Errorf("published tag changed SHA")
+			}
+
+			reference := fmt.Sprintf("measurement `%s`", prior.ID)
+			if prior.SourceID != "" {
+				reference += fmt.Sprintf(" (from candidate `%s`)", prior.SourceID)
+			}
+
+			_, err := fmt.Fprintf(report.summary, "Reused %s stable release %s at `%s` from %s on %s. This publication made 0 fresh comparisons.\n",
+				prior.Suite, prior.Release, prior.SHA, reference, prior.Environment.label())
+
+			return err
 		}
+
 		if !newerRelease(m.Release, prior.Release) {
 			return nil
 		}

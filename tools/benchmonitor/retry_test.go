@@ -164,6 +164,62 @@ func readChartFixture(t *testing.T, path string) chartHistory {
 	return chart
 }
 
+func TestCachedCandidateReportsQualificationDetails(t *testing.T) {
+	root := t.TempDir()
+	pages := filepath.Join(root, "pages")
+	gitFixture(t, root, "init", "--initial-branch=gh-pages", pages)
+	writeFixture(t, chartPath(pages, "unit"), chartPrefix+`{"entries":{}}`)
+	base := fixtureMeasurement(t, "100-1", "unit", "a", samples(100))
+	changed := base.Rows[fixtureSeries]
+	changed.Name = "BenchmarkLookup/changed"
+	base.Rows[changed.key()] = changed
+	publishFixture(t, root, pages, base)
+
+	candidate := fixtureMeasurement(t, "101-1", "unit", "b", samples(150))
+	changed.Method = "changed"
+	candidate.Rows[changed.key()] = changed
+	added := candidate.Rows[fixtureSeries]
+	added.Name = "BenchmarkLookup/new"
+	candidate.Rows[added.key()] = added
+	publishFixture(t, root, pages, candidate)
+	storage := newStore(pages, "unit")
+	before := loadTestState(t, storage)
+	if len(before.Pending) != 1 {
+		t.Fatalf("expected one confirmation for the qualified workload, got %d", len(before.Pending))
+	}
+
+	j := job{run: "102-1", suite: "unit", role: "candidate", sha: candidate.SHA, pages: pages, output: t.TempDir()}
+	folder := t.TempDir()
+	if err := writeJSON(filepath.Join(folder, "product.json"), product{Run: j.run, Role: j.role, Suite: j.suite, SHA: j.sha, Measurement: candidate.ID}); err != nil {
+		t.Fatal(err)
+	}
+
+	var summary bytes.Buffer
+	if chart, err := stagePublication(j, folder, j.run, policy{}, &summary); err != nil || chart {
+		t.Fatalf("cached publication produced chart=%v, error=%v", chart, err)
+	}
+
+	details, err := os.ReadFile(filepath.Join(j.output, "screening-details.md"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	want := fmt.Sprintf("- Unqualified `%s` (%s)\n- Unqualified `%s` (new series; qualification pending)\n", changed.key(), changedMethod, added.key())
+	if string(details) != want {
+		t.Fatalf("cached qualification details:\n%s\nwant:\n%s", details, want)
+	}
+
+	for _, field := range []string{"Unqualified workloads: 1.", "Workloads with changed methodology: 1.", "| previous | Not reassessed | 0 |", "| accepted | 1 | 0 |"} {
+		if !strings.Contains(summary.String(), field) {
+			t.Errorf("missing %q in summary:\n%s", field, &summary)
+		}
+	}
+
+	if strings.Contains(summary.String(), fixturePackage) || digest(loadTestState(t, storage).Pending) != digest(before.Pending) {
+		t.Fatal("cached publication expanded the summary or changed pending confirmations")
+	}
+}
+
 func TestLateStableReleaseUsesStoredCandidate(t *testing.T) {
 	root := t.TempDir()
 	pages := filepath.Join(root, "pages")
@@ -196,6 +252,42 @@ func TestLateStableReleaseUsesStoredCandidate(t *testing.T) {
 		if req.Candidate != candidate.ID || req.Base != release.ID || req.Reference != "stable" {
 			t.Fatalf("wrong comparison: %+v", req)
 		}
+	}
+
+	j.run = "101-1"
+	j.scheduled = j.scheduled.Add(24 * time.Hour)
+	if err := writeJSON(filepath.Join(folder, "product.json"), product{Run: j.run, SHA: j.sha, Suite: j.suite, Role: j.role, Measurement: release.ID}); err != nil {
+		t.Fatal(err)
+	}
+
+	var summary bytes.Buffer
+	if chart, err := stagePublication(j, folder, j.run, policy{}, &summary); err != nil || chart {
+		t.Fatalf("cached release produced chart=%v, error=%v", chart, err)
+	}
+
+	for _, field := range []string{release.Suite, release.Release, release.SHA, release.ID, release.Environment.label(), "0 fresh comparisons"} {
+		if !strings.Contains(summary.String(), field) {
+			t.Errorf("missing %q in cached release summary: %s", field, &summary)
+		}
+	}
+
+	if after := loadTestState(t, newStore(pages, j.suite)); digest(after) != digest(state) {
+		t.Fatal("cached release changed published state")
+	}
+
+	moved := fixtureMeasurement(t, j.run, j.suite, "c", samples(80))
+	moved.ID, moved.Release = "release-"+j.run, release.Release
+	j.stableSHA, j.scheduled = moved.SHA, moved.At
+	if err := source.write(moved); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := writeJSON(filepath.Join(folder, "product.json"), product{Run: j.run, SHA: j.sha, Suite: j.suite, Role: j.role, Measurement: moved.ID}); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := stagePublication(j, folder, j.run, policy{}, io.Discard); err == nil || !strings.Contains(err.Error(), "published tag changed SHA") {
+		t.Fatalf("expected a changed-tag error, got %v", err)
 	}
 }
 
@@ -331,6 +423,18 @@ func TestStableAliasSharesConfirmation(t *testing.T) {
 	alias := *base
 	alias.ID, alias.SourceID, alias.Release = "release-102-1", base.ID, "v2.0.0"
 	s.cache[base.ID], s.cache[m.ID], s.cache[alias.ID] = base, m, &alias
+	current.Stable[alias.Environment.cohort()] = alias.ID
+	var summary bytes.Buffer
+	if err := publishRelease(job{}, policy{}, s, &current, &alias, &screeningReport{summary: &summary}); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, id := range []string{alias.ID, base.ID} {
+		if !strings.Contains(summary.String(), "`"+id+"`") {
+			t.Errorf("missing measurement %s in stable alias summary: %s", id, &summary)
+		}
+	}
+
 	if err := current.bootstrap(base, policy{}, s); err != nil {
 		t.Fatal(err)
 	}

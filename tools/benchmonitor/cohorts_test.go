@@ -253,6 +253,82 @@ func TestOnboardingExcludesUnqualifiedAndIncompatibleWorkloads(t *testing.T) {
 	}
 }
 
+func TestEmptyOnboardingReplaysApprovedExclusions(t *testing.T) {
+	root := t.TempDir()
+	pages := filepath.Join(root, "pages")
+	gitFixture(t, root, "init", "--initial-branch=gh-pages", pages)
+	writeFixture(t, chartPath(pages, "unit"), chartPrefix+`{"entries":{}}`)
+	bootstrap := fixtureMeasurement(t, "100-1", "unit", "a", samples(100))
+	source := fixtureMeasurement(t, "101-1", "unit", "b", samples(100))
+	bootstrap.Environment, source.Environment = archivedEnvironments(t)
+	publishFixture(t, root, pages, bootstrap)
+	publishFixture(t, root, pages, source)
+
+	changed := fixtureMeasurement(t, "102-1", "unit", "c", samples(100))
+	changed.Environment = source.Environment
+	row := changed.Rows[fixtureSeries]
+	row.Method = "changed"
+	changed.Rows[fixtureSeries] = row
+	publishFixture(t, root, pages, changed)
+
+	p := policy{Epoch: "1"}
+	req := maintenance{Operation: "establish-missing", Suite: "unit", SourceRun: source.ID, ActionRun: "200-1", Requester: "owner", Reviewer: "reviewer", Reason: "onboard Intel"}
+	approved := previewFixture(t, pages, p, req)
+	if err := applyMaintenance(pages, p, approved); err != nil {
+		t.Fatal(err)
+	}
+
+	auditPath := filepath.Join(storePath, "maintenance", "200-1.json")
+	if got := gitFixture(t, pages, "ls-files", "--others", "--exclude-standard"); strings.TrimSpace(got) != filepath.ToSlash(auditPath) {
+		t.Fatalf("expected one new audit, got %q", got)
+	}
+
+	if got := gitFixture(t, pages, "diff", "--name-only"); got != "" {
+		t.Fatalf("empty onboarding changed tracked files: %s", got)
+	}
+
+	var audit maintenance
+	if err := readJSON(filepath.Join(pages, auditPath), &audit); err != nil {
+		t.Fatal(err)
+	}
+
+	want := exclusion{fixtureSeries, "methodology absent or changed in latest cohort measurement"}
+	if len(audit.Changes) != 0 || len(audit.Excluded) != 1 || audit.Excluded[0] != want ||
+		audit.Preview != approved.Preview || audit.Requester != req.Requester || audit.Reviewer != req.Reviewer || audit.Reason != req.Reason {
+		t.Fatalf("incomplete approval record: %+v", audit)
+	}
+
+	gitFixture(t, pages, "add", "--", auditPath)
+	gitFixture(t, pages, "commit", "-m", "record approved exclusions")
+	restored := fixtureMeasurement(t, "103-1", "unit", "d", samples(100))
+	restored.Environment = source.Environment
+	publishFixture(t, root, pages, restored)
+	req.ActionRun = "200-2"
+	retry := previewFixture(t, pages, p, req)
+	if retry.Preview != approved.Preview {
+		t.Fatal("retry changed the approved selection")
+	}
+
+	if err := applyMaintenance(pages, p, retry); err != nil {
+		t.Fatal(err)
+	}
+
+	if got := gitFixture(t, pages, "status", "--porcelain"); got != "" {
+		t.Fatalf("retry modified Pages: %s", got)
+	}
+
+	req.ActionRun = "201-1"
+	fresh := previewFixture(t, pages, p, req)
+	if err := applyMaintenance(pages, p, fresh); err != nil {
+		t.Fatal(err)
+	}
+
+	c := loadTestState(t, newStore(pages, "unit"))
+	if got := c.Accepted.Cohorts[source.Environment.cohort()][fixtureSeries]; got != source.ID {
+		t.Fatalf("new dispatch accepted %q, want %q", got, source.ID)
+	}
+}
+
 func TestNamedResetRetainsOtherCohortCheckpoints(t *testing.T) {
 	s := newStore(t.TempDir(), "unit")
 	c := loadTestState(t, s)

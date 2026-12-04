@@ -83,11 +83,20 @@ func (r *screeningReport) coverage(p policy, s *store, current state, m *measure
 	if previous != nil {
 		refs["previous"] = *previous
 	}
-	for id, row := range m.Rows {
+	for _, id := range slices.Sorted(maps.Keys(m.Rows)) {
+		row := m.Rows[id]
 		ok, reason, err := qualifies(p, s, current, row)
 		if err != nil {
 			return err
 		}
+
+		// Fresh candidate screening already listed its exclusions.
+		if !ok && previous == nil {
+			if _, err := fmt.Fprintf(r, "- Unqualified `%s` (%s)\n", id, reason); err != nil {
+				return err
+			}
+		}
+
 		if !ok && reason != changedMethod {
 			unqualified++
 		}

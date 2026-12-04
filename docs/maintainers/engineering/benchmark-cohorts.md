@@ -42,7 +42,11 @@ its original accepted references. The summary counts available references and
 workloads actually screened this publication separately. A reused commit can
 have accepted coverage and zero fresh comparisons. Cached publications and
 late stable-release jobs mark historical previous-successful coverage as
-**Not reassessed**.
+**Not reassessed**. For a cached candidate, the screening artifact’s
+`screening-details.md` lists each unqualified workload and its reason,
+including methodology changes. When a job reuses the cohort’s published
+stable release, its summary identifies the tag, commit, and original
+measurement and reports zero fresh comparisons.
 
 1. Dispatch **Benchmark baseline maintenance** from `main`. Choose
    `establish-missing`, run `47289740535-1`, suite `unit`, and provide the
@@ -58,7 +62,10 @@ late stable-release jobs mark historical previous-successful coverage as
    changed selection requires a fresh dispatch and approval. A successful
    operation commits the cohort references and audit together. The audit
    identifies the measurement, old and new references, environment, requester,
-   approver and reason. Completed retries reuse the audit.
+   approver and reason. An approval with zero eligible workloads records the
+   exclusions in the audit. Retrying the same dispatch replays that decision.
+   Start a new dispatch to evaluate eligibility after a later measurement or
+   policy change.
 4. Open the unit chart and choose the CPU and settings in **Benchmark
    environment**. Each selection has an independent 20-observation window.
    Choose **Legacy history** to view points whose runner could not be verified.

@@ -57,14 +57,15 @@ func applyMaintenance(pages string, p policy, request maintenance) error {
 	if request.Preview == "" || request.Preview != request.selectionDigest() {
 		return fmt.Errorf("maintenance selection differs from approved preview; dispatch again to review current state")
 	}
-	if len(request.Changes) == 0 {
-		return nil
-	}
-	for suite, current := range updates {
-		if err := newStore(pages, suite).save(current); err != nil {
-			return err
+
+	if len(request.Changes) > 0 {
+		for suite, current := range updates {
+			if err := newStore(pages, suite).save(current); err != nil {
+				return err
+			}
 		}
 	}
+
 	return writeJSON(filepath.Join(pages, storePath, "maintenance", request.ActionRun+".json"), request)
 }
 
