@@ -37,7 +37,8 @@ Choose the observation that the case promises.
 Use `ExpectedRuntimeError.Kind` for the structured VM category and
 `ExpectedError.PrimarySpan` for the exact primary byte range. For an exact
 ordered diagnostic collection, set `ExpectedMultiError.Number` and provide
-one expected entry per position.
+one expected entry per position. With the count omitted, each supplied entry
+must match its position in the diagnostic prefix.
 
 Encoded assertions run after encoding and result closure. Native assertions run
 before result closure. Both runners close results on success, failure and panic

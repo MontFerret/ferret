@@ -8,7 +8,6 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 	"github.com/MontFerret/ferret/v2/test/spec/assert"
 	"github.com/MontFerret/ferret/v2/test/spec/compile/inspect"
-	"github.com/google/go-cmp/cmp"
 )
 
 // EqualBytecode asserts that the bytecode of the actual program matches the expected program's bytecode.
@@ -17,22 +16,12 @@ func EqualBytecode(a, e any) error {
 	actual := inspect.CastToProgram(a)
 	expected := inspect.CastToProgram(e)
 
-	for i := 0; i < len(expected.Bytecode); i++ {
-		actualIns := actual.Bytecode[i]
-		expectedIns := expected.Bytecode[i]
-
-		if err := assert.Equal(actualIns.Opcode, expectedIns.Opcode); err != nil {
-			return err
-		}
-
-		if !cmp.Equal(len(actualIns.Operands), len(expectedIns.Operands)) {
-			return fmt.Errorf("operends length mismatch at index %d: expected %d, got %d", i, len(expectedIns.Operands), len(actualIns.Operands))
-		}
-
-		for j := 0; j < len(actualIns.Operands); j++ {
-			if !cmp.Equal(actualIns.Operands[j], expectedIns.Operands[j]) {
-				return fmt.Errorf("operands mismatch at index %d, operand %d: expected %s, got %s", i, j, expectedIns.Operands[j], actualIns.Operands[j])
-			}
+	if len(actual.Bytecode) != len(expected.Bytecode) {
+		return fmt.Errorf("expected %d instruction(s), got %d", len(expected.Bytecode), len(actual.Bytecode))
+	}
+	for i, want := range expected.Bytecode {
+		if got := actual.Bytecode[i]; got != want {
+			return fmt.Errorf("instruction %d: expected %v, got %v", i, want, got)
 		}
 	}
 
