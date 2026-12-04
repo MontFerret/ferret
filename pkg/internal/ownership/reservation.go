@@ -12,6 +12,7 @@ type (
 		account *account
 		grant   *grant
 		entry   *list.Element
+		pending *list.List
 		phase   reservationPhase
 	}
 
@@ -119,15 +120,19 @@ func (r Reservation) Rollback(fresh *Acquisition) error {
 
 // revokePending scans only outstanding publication rights. Detached running
 // tickets need no owner link and keep their original account for the refund.
-func (a *account) revokePending() {
-	for entry := a.pending.Front(); entry != nil; {
+func (s *scope) revokePending() {
+	if s.pending == nil {
+		return
+	}
+
+	for entry := s.pending.Front(); entry != nil; {
 		next := entry.Next()
 		t := entry.Value.(*reservation)
 		if !t.grant.active() {
 			t.detach()
 			if t.phase == unused {
 				t.phase = done
-				a.charged--
+				s.account.charged--
 			}
 		}
 
@@ -137,8 +142,9 @@ func (a *account) revokePending() {
 
 func (t *reservation) detach() {
 	if t.entry != nil {
-		t.account.pending.Remove(t.entry)
+		t.pending.Remove(t.entry)
 		t.entry = nil
+		t.pending = nil
 	}
 
 	t.grant = nil

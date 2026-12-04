@@ -219,3 +219,43 @@ func TestDrainAttemptsEveryReleaseInOrder(t *testing.T) {
 		t.Fatalf("physical attempts = %v", order)
 	}
 }
+
+type changingIDView struct {
+	resourceView
+	replace func()
+}
+
+func (v changingIDView) ResourceID() uint64 {
+	v.replace()
+
+	return v.id
+}
+
+func TestMalformedAccessorCannotReplaceValidatedGrant(t *testing.T) {
+	for _, change := range []string{"clear", "replace"} {
+		t.Run(change, func(t *testing.T) {
+			o := execution(t, 1)
+			var attempts [2]int
+			first := runtime.NewAcquisition(func() error { attempts[0]++; return nil })
+			other := runtime.NewAcquisition(func() error { attempts[1]++; return nil })
+			exposed := *first
+			view := changingIDView{resourceView{&exposed, exposed.ResourceID()}, func() {
+				exposed = runtime.Acquisition{}
+				if change == "replace" {
+					exposed = *other
+				}
+			}}
+			check(t, o.Permit().Adopt(view), ownership.ErrInvalid)
+			check(t, reserve(t, o.Permit()).Cancel(), nil)
+			check(t, o.Drain(), nil)
+			if attempts != [2]int{} {
+				t.Fatalf("rejection released %v", attempts)
+			}
+			check(t, first.Close(), nil)
+			check(t, other.Close(), nil)
+			if attempts != [2]int{1, 1} {
+				t.Fatalf("producer release attempts = %v", attempts)
+			}
+		})
+	}
+}

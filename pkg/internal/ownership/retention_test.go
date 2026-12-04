@@ -54,8 +54,8 @@ func TestStorageAtFixedPeak(t *testing.T) {
 				}
 				tickets[i] = ticket
 			}
-			if a.pending.Len() != peak {
-				t.Fatalf("pending storage = %d", a.pending.Len())
+			if o.scope.pending.Len() != peak {
+				t.Fatalf("pending storage = %d", o.scope.pending.Len())
 			}
 			for i, ticket := range tickets {
 				h := NewAcquisition(func() error { attempts++; return nil })
@@ -65,12 +65,12 @@ func TestStorageAtFixedPeak(t *testing.T) {
 				if err := ticket.Commit(h); err != nil {
 					t.Fatal(err)
 				}
-				if ticket.ticket.entry != nil || ticket.ticket.grant != nil {
+				if ticket.ticket.entry != nil || ticket.ticket.grant != nil || ticket.ticket.pending != nil {
 					t.Fatal("converted reservation retained its node or permit")
 				}
 				stale[i] = h
 			}
-			if o.scope.ledger.order.Len() != peak || a.pending.Front() != nil {
+			if o.scope.ledger.order.Len() != peak || o.scope.pending.Front() != nil {
 				t.Fatal("live order or pending storage differs from physical grants")
 			}
 			for _, h := range stale {
@@ -83,7 +83,7 @@ func TestStorageAtFixedPeak(t *testing.T) {
 			}
 			accepted += peak
 		}
-		if attempts != accepted || a.charged != 0 || o.scope.ledger.order.Front() != nil || a.pending.Back() != nil {
+		if attempts != accepted || a.charged != 0 || o.scope.ledger.order.Front() != nil || o.scope.pending.Back() != nil {
 			t.Fatalf("after %d accepts, releases=%d charged=%d", accepted, attempts, a.charged)
 		}
 		runtime.GC()
@@ -91,7 +91,7 @@ func TestStorageAtFixedPeak(t *testing.T) {
 		runtime.ReadMemStats(&sample)
 		t.Logf("total=%d peak=%d outstanding=0 order=0 pending=0 post-GC HeapAlloc=%d B", total, peak, sample.HeapAlloc)
 	}
-	if err := o.Drain(); err != nil || o.scope.ledger != nil {
+	if err := o.Drain(); err != nil || o.scope.ledger != nil || o.scope.pending != nil {
 		t.Fatalf("ledger retained at disposal: %v", err)
 	}
 

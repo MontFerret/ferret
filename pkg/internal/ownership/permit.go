@@ -1,5 +1,7 @@
 package ownership
 
+import "container/list"
+
 type (
 	// Permit authorizes admission only. Copies share the same revocation.
 	Permit struct {
@@ -41,8 +43,13 @@ func (p Permit) Reserve() (Reservation, error) {
 		return Reservation{}, ErrLimit
 	}
 
-	r := &reservation{account: a, grant: g, phase: unused}
-	r.entry = a.pending.PushBack(r)
+	root := g.owner.root()
+	if root.pending == nil {
+		root.pending = new(list.List)
+	}
+
+	r := &reservation{account: a, grant: g, pending: root.pending, phase: unused}
+	r.entry = r.pending.PushBack(r)
 	a.charged++
 
 	return Reservation{r}, nil
@@ -60,8 +67,9 @@ func (p Permit) Revoke() {
 	defer g.account.mu.Unlock()
 
 	if g.owner != nil {
+		root := g.owner.root()
 		g.owner = nil
-		g.account.revokePending()
+		root.revokePending()
 	}
 }
 

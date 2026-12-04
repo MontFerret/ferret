@@ -19,9 +19,16 @@ func resolve(resource ManagedResource) (*acquisitionState, error) {
 
 	handle := resource.Acquisition()
 	id := handle.ResourceID()
-	if id == 0 || resource.ResourceID() != id {
+	if id == 0 {
 		return nil, ErrInvalid
 	}
 
-	return handle.state, nil
+	// A malformed second accessor can overwrite the public handle itself.
+	// Commit only the private state whose ID we actually validated.
+	key := handle.state
+	if resource.ResourceID() != id || handle.state != key {
+		return nil, ErrInvalid
+	}
+
+	return key, nil
 }

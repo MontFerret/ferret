@@ -20,13 +20,13 @@ type (
 		mu      sync.Mutex
 		limit   int
 		charged int
-		pending list.List
 	}
 
 	scope struct {
 		account *account
 		parent  *scope
 		ledger  *ledger
+		pending *list.List
 		result  bool
 		closed  bool
 	}
@@ -207,11 +207,21 @@ func (s *scope) active() bool {
 	return !s.closed && (s.parent == nil || !s.parent.closed)
 }
 
+func (s *scope) root() *scope {
+	if s.parent != nil {
+		return s.parent
+	}
+
+	return s
+}
+
 func (s *scope) seal() {
+	root := s.root()
 	s.closed = true
 	s.ledger = nil
 	s.parent = nil
-	s.account.revokePending()
+	root.revokePending()
+	s.pending = nil
 }
 
 // owned returns a locked state only on success. Caller holds the account lock.
