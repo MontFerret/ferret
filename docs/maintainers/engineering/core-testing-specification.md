@@ -1208,6 +1208,207 @@ Linux/386 procedure above with `--pull=never` reported i686 and exited 0 in
 1.49 s. Both matcher suites passed, including the empty CONCAT control and
 wide-index rejection.
 
+## 17. Task 2.6 — Preserve COLLECT grouping keys during projection
+
+**Baseline and review policy** `4eafd4ffe6463f73caaa95809f2b2920921a5667`.
+**Code and test candidate** `c7191dcb728721b6e6d0d5c8e1ccf13698f8540a`.
+The baseline includes the qualified Stage 2 harness. This correction addresses
+[#1123](https://github.com/MontFerret/ferret/issues/1123) under the scope
+contract from [#1121](https://github.com/MontFerret/ferret/issues/1121) and
+[#1125](https://github.com/MontFerret/ferret/pull/1125).
+
+### Reproduction and root cause
+
+```fql
+RETURN FOR i IN [1,1,2] {
+    COLLECT g = i INTO rows = i + 100
+    SORT g
+    RETURN [g, rows]
+}
+```
+
+The default projection reproduction is
+`RETURN FOR h IN [1] { COLLECT a = h INTO rows RETURN [a, rows] }`.
+Insert `KEEP h` after `rows` for the explicit projection reproduction.
+Replace `i + 100` with `0` in the custom query to test group membership
+when distinct keys have the same projection.
+
+| Case | Baseline result at None, Basic and Full | Independently specified result, passed at all three levels |
+| --- | --- | --- |
+| Custom | `[[101,[101,101]],[102,[102]]]` | `[[1,[101,101]],[2,[102]]]` |
+| Default | `[[{"h":1},[{"h":1}]]]` | `[[1,[{"h":1}]]]` |
+| KEEP | `[[{"h":1},[{"h":1}]]]` | `[[1,[{"h":1}]]]` |
+| Identical custom values | `[[0,[0,0,0]]]` | `[[1,[0,0]],[2,[0]]]` |
+
+The VM spec reads native values. It identified the wrong integer in the
+custom query, an object where an integer key was expected in the default
+and KEEP queries, and one group where two were expected in the constant
+projection. A separate replay of each query with `spec.Compile(query, level)`
+and `spec.Run(program)` recorded all 12 full results for each revision in 1.43 s on the baseline
+and 0.83 s on the candidate.
+The CLI's `-ol` flag applies to its dry-run compiler. The execution evidence
+uses the specification runner's explicit level selection.
+
+The single grouping-expression compiler can return an existing binding's
+register. The previous lowerer also chose the input row register as the
+projection destination. A custom projection moved its result there. Default
+and KEEP built the object in a temporary register when they needed to read
+the old register, then moved the completed object over the key. A direct
+loop-value read, a `LET` alias of that value, and a previous COLLECT's value
+binding all exposed the collision. A separately computed key and an explicit
+FOR IN index had distinct operands in the probes. The fused aggregate path
+could update the right group before inserting the projection under a different
+key. The generic path could request an aggregate list for the wrong group.
+
+An evaluated key must remain available through its last collector consumer.
+Custom INTO now supplies the expression operand directly. Default and KEEP
+build the object in a fresh register and record its object type there.
+Aggregate selectors still read the grouping operand before projection
+evaluation. The unprojected collector paths still select their original input
+operand. The row scope ends after projection and insertion.
+[Grouping scope and lowering](../architecture/overview.md#grouping-scope)
+
+### Bytecode, regression and ownership evidence
+
+The table records the first `PUSHKV` key and value, followed by the complete
+program's register and instruction counts. Inspect each query with
+`printf '%s\n' "$query" | "$cli" -dry-run -ol "$level"` against the
+baseline and candidate builds from `test/cli.go`.
+
+| Reproduction and level | Baseline key/value → candidate | Registers | Instructions |
+| --- | --- | ---: | ---: |
+| Custom, None | R6/R6 → R6/R9 | 20 → 20 | 47 → 46 |
+| Custom, Basic | R6/R6 → R6/R9 | 20 → 20 | 46 → 45 |
+| Custom, Full | R3/R3 → R3/R4 | 7 → 7 | 46 → 45 |
+| Default and KEEP, None and Basic | R4/R4 → R4/R6 | 10 → 10 | 26 → 25 |
+| Default and KEEP, Full | R3/R3 → R3/R4 | 6 → 6 | 26 → 25 |
+
+The direct identity query `INTO rows = i` can still use the same operand
+twice at insertion. Liveness reads both operands for a collector write and
+both inputs to the fused aggregate update. Full register coalescing retains
+the distinct operands when the projection produces a different value. The
+compiler checks require the iterator definition to reach the key and the
+scalar, object or dynamic expression to reach the projection directly. They
+replace four assertions that required an intermediate move. The ordinary
+counter and global and grouped aggregate fast-path tests still run.
+[Compiler probes](../../../test/integration/compiler/compiler_for_in_collect_perf_test.go)
+
+The explicit VM matrix checks an iterator index, computed key, row-local
+alias, composite key, generic and fused aggregation, FOR WHILE, empty input,
+nested groups and successive COLLECTs. A fresh host recorder at each level
+expects one grouping, aggregate-argument and projection call per row, in
+clause order. The original implementation already passes the trace control.
+[Typed VM specs](../../../test/integration/vm/vm_collect_projection_key_test.go)
+
+Collector insertion uses the existing ownership transfer for the key and
+projection operands. The direct-key resource case verifies each escaping
+projection value's identity and open state, adopts the values through the
+existing fixture, and checks exactly-once closure after result and VM
+cleanup. The existing unsorted, sorted and hidden-resource probes also pass.
+Grouping and projecting the same runtime value retains its identity.
+Discarded projected resources remain tracked by
+[#1124](https://github.com/MontFerret/ferret/issues/1124).
+
+### Verification
+
+Focused, integration, benchmark and 386 builds used Go 1.27.4 on
+Darwin 25.6.0 arm64 on an Apple M2 Max. Formatting and full verification
+used Go 1.26.9 with the Makefile-pinned tools, Apple clang 21.0.0, GNU Make
+3.81 and Git 2.56.1. Host tests used `GOMAXPROCS=4`. Wall times include
+overlap between independent checks.
+
+```sh
+red='^TestCollectProjection(PreservesGroupingKey|GroupingShapes|EvaluationOrder|PreservesOwnedResource)$'
+focused='^(TestCollectProjection.*|TestCollectAggregate.*|TestCollectScope.*|TestFor(While)?Collect.*)$'
+compiler386='^Test(CollectProjection.*|CollectAggregate.*|CollectScope.*)$'
+vm386='^Test(CollectProjection.*|CollectAggregate.*|CollectScope.*|For(While)?Collect.*)$'
+```
+
+| Command | Exit and wall time | Recorded result |
+| --- | --- | --- |
+| Baseline code plus candidate test cases, `go test -json -count=1 -run "$red" ./test/integration/vm` | 1, 1.72 s | All 12 original and identical-value cases failed as expected. Among the 30 grouping-shape cases, 15 passed and 15 exposed the collision. All three effect traces passed, and all three direct-key ownership executions hit the baseline defect. |
+| Baseline code plus candidate test cases, `go test -json -count=1 -run '^TestCollectProjectionCollectorOperands$' ./test/integration/compiler` | 1, 1.92 s | All 12 compiler cases detected the same register in both operand positions. |
+| `go test -json -count=1 -run "$focused" ./test/integration/compiler ./test/integration/vm` | 0, 3.82 s | All 542 named outcomes passed, including 12 compiler operand cases, 42 native grouping results, three call traces and three direct-key ownership executions. Zero skips. |
+| `go test -json -count=1 ./pkg/compiler/... ./pkg/vm/... ./test/integration/compiler ./test/integration/optimization ./test/integration/vm ./test/spec/...` | 0, 21.33 s | All 19 packages with tests passed. Four packages had no tests. The 21 pre-existing skips cover parser diagnostics, WHILE and comparison fixtures, and a 32-bit-only VM data check. |
+| `make fmt` and `git diff --exit-code` against the staged candidate | 0, 10.23 s | The formatter produced no diff. |
+| `make verify-full` from a clean candidate checkout | 0, 207.74 s | Race-enabled package and integration suites, security and harness tests, lint and CLI build. |
+| Linux/386 compiler and VM builds and replay below | 0, 10.95 s and 1.98 s to build, 23.09 s to run | The offline container reported i686. All 542 named outcomes passed, with zero skips. |
+
+```sh
+for suite in compiler vm
+do
+    GOOS=linux GOARCH=386 CGO_ENABLED=0 go test -c -o "$out/$suite.test" "./test/integration/$suite"
+done
+docker run --rm --pull never --network none --platform linux/386 \
+    -v "$out:/checks:ro" \
+    alpine@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f \
+    sh -ec 'uname -m
+        /checks/compiler.test -test.v -test.count=1 -test.run "$1"
+        /checks/vm.test -test.v -test.count=1 -test.run "$2"' \
+    sh "$compiler386" "$vm386"
+```
+
+### Performance
+
+Built identical benchmark sources on the baseline and candidate with
+`go test -c -o "$bench_binary" ./test/benchmarks`. Warm-cache runs used
+the same Go 1.27.4 host, with `GOMAXPROCS=2` and six samples of 250 ms
+per workload. Baseline and candidate took 43.45 s and 41.83 s respectively.
+
+```sh
+filter='^Benchmark(CompilerCollectScope|CollectProjection_(AllVars|Keep|Custom|SingleGroup)_(None|Basic|Full)|CollectProjection_DirectIdentity|GroupedCollectAggregateLarge_Full|GenericGroupedCollectAggregate_Full)$'
+"$bench_binary" -test.run '^$' -test.cpu=2 -test.bench "$filter" \
+    -test.benchmem -test.benchtime=250ms -test.count=6
+benchstat "$baseline_log" "$candidate_log"
+```
+
+| Workload | ns/op, baseline → candidate | B/op, baseline → candidate | Allocations/op, baseline → candidate |
+| --- | ---: | ---: | ---: |
+| Compile grouped | 2,573,179 → 2,431,448 | 3,090,949 → 3,090,940 | 41,244.5 → 41,244 |
+| Compile grouped INTO | 1,855,151 → 1,795,229 | 2,347,765 → 2,347,128 | 31,310 → 31,281 |
+| Custom projection, Full | 53,098 → 45,442 | 34,520 → 34,520 | 654 → 654 |
+| Default projection, Full | 51,421 → 51,044 | 44,120 → 44,120 | 854 → 854 |
+| KEEP projection, Full | 47,885 → 45,186 | 34,520 → 34,520 | 654 → 654 |
+| Single group, Full | 1,541,624 → 1,401,050 | 1,622,525 → 1,622,524 | 39,517 → 39,517 |
+| Direct identity projection, None | 106,708 → 67,869 | 81,192 → 81,192 | 1,234 → 1,234 |
+| Direct identity projection, Full | 87,211 → 58,727 | 81,192 → 81,192 | 1,234 → 1,234 |
+| Fused grouped aggregation, Full | 3,106,749 → 3,060,014 | 259,530 → 259,529 | 21,419 → 21,419 |
+| Generic grouped aggregation, Full | 3,904,322 → 3,899,496 | 2,071,106 → 2,071,105 | 63,640 → 63,640 |
+
+Allocation counts stayed equal across all execution workloads. Grouped INTO
+compilation used 29 fewer allocations per operation and about 637 fewer
+bytes. The unchanged loop compile control measured 13% faster in the second
+run, and several workloads had wide timing ranges. The sampled runs showed
+zero timing regressions. Host variability limits attribution of the
+timing differences.
+
+### Independent review and remaining limitations
+
+The fresh-context review used separate clones of the baseline and
+`c7191dcb`, Go 1.27.4 and `CGO_ENABLED=0`. It traced the grouped aggregate
+updates, projection definitions, liveness uses and VM ownership transfer.
+Its independent disassembly reproduced the register counts above. An ignored
+input binding also lost a redundant cached iterator-value read, saving one
+register at None and Basic.
+
+- `go test -json -count=1 ./test/integration/compiler ./test/integration/vm -run 'Test(Collect|ForCollect|ForWhileCollect|DiscardedAndReturnlessFor)'`
+  passed 105 compiler and 539 VM leaves, including all 60 new execution and
+  bytecode leaves. Replaying the new tests on the baseline produced 42
+  expected failures and 18 passes.
+- `go test -count=1 ./pkg/compiler/... ./test/spec/... ./test/integration/optimization/...`
+  passed. Review-only VM probes passed 42 of 42 leaves on the candidate.
+  The baseline had 15 expected failures and 27 passes. A mutable object
+  used as both key and projection retained its identity and reflected
+  projection-time mutation in both results.
+- The documented [#1124](https://github.com/MontFerret/ferret/issues/1124)
+  repro returned `[7]` with zero closes for each discarded projected
+  resource on both revisions at all three levels. The defect remains
+  open under its existing ownership follow-up.
+
+The reviewer found zero material issues. `git diff --check 4eafd4ff`
+passed, and the existing audit and qualification records and references
+match the baseline.
+
 [parent]: https://github.com/MontFerret/ferret/issues/1115
 [s1]: https://github.com/MontFerret/ferret/issues/1116
 [s2]: https://github.com/MontFerret/ferret/issues/1117

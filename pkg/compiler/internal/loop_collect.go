@@ -65,7 +65,7 @@ func (c *CollectCompiler) compileCollector(ctx fql.ICollectClauseContext) *core.
 	aggregationCtx := ctx.CollectAggregator()
 
 	// We gather keys and values for the collector.
-	kv, groupSelectors := c.initializeGrouping(groupingCtx)
+	kv, groupSelectors := c.initializeGrouping(groupingCtx, projectionCtx != nil)
 
 	// Determine the collector type based on the presence of different COLLECT components
 	collectorType := core.DetermineCollectorType(len(groupSelectors) > 0, aggregationCtx != nil, projectionCtx != nil, counterCtx != nil)

@@ -98,3 +98,17 @@ func BenchmarkCollectProjection_Count_Basic(b *testing.B) {
 func BenchmarkCollectProjection_Count_Full(b *testing.B) {
 	RunBenchmarkFull(b, collectProjectionCount)
 }
+
+func BenchmarkCollectProjection_DirectIdentity(b *testing.B) {
+	const query = `
+RETURN FOR i IN 1..200
+	COLLECT g = i INTO groups = i
+	RETURN [g, groups]
+`
+	b.Run("None", func(b *testing.B) {
+		RunBenchmarkNone(b, query)
+	})
+	b.Run("Full", func(b *testing.B) {
+		RunBenchmarkFull(b, query)
+	})
+}
