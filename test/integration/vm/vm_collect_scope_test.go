@@ -200,7 +200,7 @@ func testCollectScopeProjectedResources(t *testing.T, query string) {
 			resource := vm.WithFunction("RESOURCE", func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
 				id := args[0].(runtime.Int)
 				if id < 1 || id > runtime.Int(len(closed)) {
-					t.Fatalf("unexpected resource ID %d", id)
+					return nil, runtime.Errorf(runtime.ErrInvalidArgument, "unexpected resource ID %d", id)
 				}
 
 				res := newBodyCompletionResource(uint64(id), &closed[id-1])
