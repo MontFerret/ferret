@@ -3,28 +3,26 @@ package mem
 import (
 	"errors"
 	"io"
+
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 )
 
 // CloserSet is an ordered, deduplicated collection of io.Closers.
 // It is the shared mechanical primitive underlying DeferredClosers and Result.
-// Deduplication uses ResourceKey: runtime.Resource values are deduplicated by
-// ResourceID; plain comparable io.Closer values are deduplicated by their
-// comparable interface identity. Non-comparable plain closers are retained as
-// distinct entries because they cannot be represented safely as Go map keys.
+// Managed acquisitions, legacy numeric IDs and comparable plain closers
+// each have distinct keys. Closers without a key are retained individually.
 type CloserSet struct {
 	seen    map[ResourceKey]struct{}
 	closers []io.Closer
 }
 
 // Add inserts a closer into the set if it is non-nil and not already present.
-// If closer implements runtime.Resource its ResourceID is used for dedup so
-// two distinct objects with the same ID are treated as the same resource.
 func (s *CloserSet) Add(closer io.Closer) bool {
 	if closer == nil {
 		return false
 	}
 
-	if key, ok := closerResourceKey(closer); ok {
+	if key, ok := ownership.IdentityOf(closer); ok {
 		if s.seen == nil {
 			s.seen = make(map[ResourceKey]struct{})
 		}

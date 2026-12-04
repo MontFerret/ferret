@@ -230,8 +230,14 @@ func TestResourceKeyOfTracksNonComparableResourcesByID(t *testing.T) {
 		t.Fatal("expected runtime.Resource path to track non-comparable resource")
 	}
 
-	if key != (ResourceKey{ID: resource.ResourceID()}) {
+	aliasKey, _, ok := ResourceKeyOf(newUdResource(42, "alias"))
+	if !ok || key != aliasKey {
 		t.Fatalf("expected resource key by ID, got %#v", key)
+	}
+
+	otherKey, _, ok := ResourceKeyOf(newUdResource(43, "independent"))
+	if !ok || key == otherKey {
+		t.Fatal("different legacy IDs must produce independent keys")
 	}
 
 	got, ok := resolved.(sliceResourceCloser)

@@ -149,8 +149,10 @@ required for these reductions; namespaced selectors remain ordinary calls.
 The VM uses the alpha ownership rules below. The [Beta ownership specification](resource-ownership.md) defines the migration. Native producers can construct a canonical handle with `runtime.NewAcquisition` and expose it through `runtime.ManagedResource`. The [isolated ledger](resource-ownership-qualification.md#task-27c--canonical-handles-and-isolated-ledger) exercises admission and handoff independently of VM execution.
 
 Runtime values may own closable resources. `runtime.Resource` adds a stable live
-resource identity to `io.Closer`; other comparable closers can also participate
-in VM tracking when their identity is safe to use.
+resource identity to `io.Closer`. The legacy VM compares managed resources by
+canonical acquisition and ID-only resources by numeric ID. A mixed pair has
+distinct identities even when its numbers match. Comparable plain closers can
+also participate in VM tracking when their identity is safe to use.
 
 The VM tracks resource ownership and aliases through register and frame changes.
 Ownership must be transferred when a value escapes a frame or becomes a result,

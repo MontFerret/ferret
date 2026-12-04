@@ -262,3 +262,63 @@ func TestPrivateDrainRetainsChargeAcrossFault(t *testing.T) {
 		t.Fatalf("release attempts = %d", attempts.Load())
 	}
 }
+
+func TestDrainWaitsBeforeReleasingParent(t *testing.T) {
+	for _, mode := range []string{"execution", "handoff"} {
+		t.Run(mode, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				o := execution(t, 2)
+				p := o.Permit()
+				parentErr, childErr := errors.New("parent release"), errors.New("child release")
+				var parentReleased, childFinished atomic.Bool
+				parent := runtime.NewAcquisition(func() error {
+					if !childFinished.Load() {
+						t.Error("parent release started before child release finished")
+					}
+
+					parentReleased.Store(true)
+
+					return parentErr
+				})
+				started, resume := make(chan struct{}), make(chan struct{})
+				child := runtime.NewAcquisition(func() error {
+					close(started)
+					<-resume
+					childFinished.Store(true)
+
+					return childErr
+				})
+				check(t, p.Adopt(parent), nil)
+				check(t, p.Adopt(child), nil)
+				settled := make(chan error, 1)
+				go func() { settled <- o.Settle(child) }()
+				<-started
+
+				owner := o
+				if mode == "handoff" {
+					var err error
+					owner, err = o.Handoff()
+					check(t, err, nil)
+				}
+
+				drained := make(chan error, 1)
+				go func() { drained <- owner.Drain() }()
+				synctest.Wait()
+				if parentReleased.Load() {
+					t.Error("parent closed while child release was blocked")
+				}
+
+				close(resume)
+
+				if err := <-settled; err != childErr {
+					t.Fatalf("individual settlement returned %v, want %v", err, childErr)
+				}
+
+				err := <-drained
+				if !errors.Is(err, parentErr) || errors.Is(err, childErr) || !parentReleased.Load() {
+					t.Fatalf("drain returned %v, want only the parent failure", err)
+				}
+			})
+		})
+	}
+}

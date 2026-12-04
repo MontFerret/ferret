@@ -12,6 +12,12 @@ func TestCollidingDiagnosticIDsKeepBothGrants(t *testing.T) {
 	second := NewAcquisition(func() error { attempts[1]++; return nil })
 	// Arrange a collision before publishing either immutable identity.
 	second.state.id = first.ResourceID()
+	firstKey, firstOK := IdentityOf(first)
+	secondKey, secondOK := IdentityOf(second)
+	if !firstOK || !secondOK || firstKey == secondKey {
+		t.Fatal("independent grants with the same diagnostic ID must have distinct tracking identities")
+	}
+
 	o, err := NewExecution(2)
 	if err != nil {
 		t.Fatal(err)

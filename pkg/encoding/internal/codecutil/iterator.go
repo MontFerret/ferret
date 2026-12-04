@@ -5,6 +5,7 @@ import (
 	"io"
 	"reflect"
 
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -45,7 +46,10 @@ func (iter *Iterator) Close() error {
 func (iter *Iterator) borrows(source runtime.Iterable) bool {
 	if resource, ok := iter.Iterator.(runtime.Resource); ok {
 		if owner, ok := source.(runtime.Resource); ok {
-			return resource.ResourceID() == owner.ResourceID()
+			iteratorKey, iteratorOK := ownership.IdentityOf(resource)
+			sourceKey, sourceOK := ownership.IdentityOf(owner)
+
+			return iteratorOK && sourceOK && iteratorKey == sourceKey
 		}
 	}
 

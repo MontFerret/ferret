@@ -177,6 +177,10 @@ func (o Owner) Drain() error {
 		return nil
 	}
 
+	// Sealing prevents new settlements on this ledger. A running child
+	// release can still need its parent until the callback returns.
+	l.releases.Wait()
+
 	var failures []error
 
 	for {
@@ -197,8 +201,6 @@ func (o Owner) Drain() error {
 			failures = append(failures, err)
 		}
 	}
-
-	l.releases.Wait()
 
 	return errors.Join(failures...)
 }

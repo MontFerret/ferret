@@ -80,3 +80,45 @@ func TestIteratorAcquisitionFailureDoesNotOwnReturnedIterator(t *testing.T) {
 		t.Fatalf("failed acquisition took ownership: closes=%d err=%v", closes, err)
 	}
 }
+
+func TestIteratorManagedResourceIdentity(t *testing.T) {
+	for _, pair := range []string{"managed-source", "managed-iterator", "managed-alias", "independent-managed"} {
+		t.Run(pair, func(t *testing.T) {
+			var sourceCloses, iteratorCloses int
+			sourceHandle := runtime.NewAcquisition(func() error { sourceCloses++; return nil })
+			iterHandle := runtime.NewAcquisition(func() error { iteratorCloses++; return nil })
+			wantIteratorCloses := 1
+
+			var iter runtime.Iterator = managedIterator{handle: iterHandle}
+			switch pair {
+			case "managed-source":
+				iter = identifiedIterator{acquiredIterator: acquiredIterator{closes: &iteratorCloses}, id: sourceHandle.ResourceID()}
+			case "managed-alias":
+				copied := *sourceHandle
+				iter = managedIterator{handle: &copied}
+				wantIteratorCloses = 0
+			}
+
+			sourceIter := acquiredIterator{iterator: iter, closes: &sourceCloses}
+			var source runtime.Iterable = managedIterator{acquiredIterator: sourceIter, handle: sourceHandle}
+			if pair == "managed-iterator" {
+				source = identifiedIterator{acquiredIterator: sourceIter, id: iterHandle.ResourceID()}
+			}
+
+			handle, err := codecutil.NewIterator(t.Context(), source)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			for range 2 {
+				if err := handle.Close(); err != nil {
+					t.Fatal(err)
+				}
+			}
+
+			if sourceCloses != 0 || iteratorCloses != wantIteratorCloses {
+				t.Fatalf("source closes=%d, iterator closes=%d, want 0 and %d", sourceCloses, iteratorCloses, wantIteratorCloses)
+			}
+		})
+	}
+}

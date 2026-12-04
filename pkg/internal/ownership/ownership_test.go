@@ -115,6 +115,9 @@ func TestInvalidAdmissionAndRevocationPrecedence(t *testing.T) {
 		nil, typedNil, (*runtime.Acquisition)(nil), &runtime.Acquisition{}, runtime.NewAcquisition(nil),
 		resourceView{nil, 10}, resourceView{h, 0}, resourceView{h, h.ResourceID() + 1},
 	} {
+		if _, ok := ownership.IdentityOf(v); ok {
+			t.Fatalf("invalid %T produced a tracking identity", v)
+		}
 		check(t, p.Adopt(v), ownership.ErrInvalid)
 	}
 

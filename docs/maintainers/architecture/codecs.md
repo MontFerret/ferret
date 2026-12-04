@@ -113,8 +113,10 @@ not a constant-memory guarantee or a lazy decoding API.
 Both encoders borrow the source value. Their internal iterator handle owns only
 a distinct acquired iterator, traversed with runtime.ForEachIter. An iterator
 that is the source itself, or shares its runtime.Resource identity, remains with
-the source's owner. Comparable identities are checked safely; non-comparable
-resource aliases require runtime.Resource for stable identity. The encoders do
+the source's owner. Managed source and iterator wrappers share an identity when
+they expose the same canonical acquisition. ID-only resources share an identity
+when their numeric IDs match. A mixed pair represents distinct resources.
+Non-comparable resource aliases require runtime.Resource for stable identity. The encoders do
 not change runtime.ForEach's cleanup contract for other callers.
 
 Distinct acquired iterators close once after traversal and child encoding,
@@ -146,8 +148,8 @@ It never evaluates host capabilities or lazy collections, runs marshalers, or
 reads further iterator values merely to discover resources. Discovery does not
 change which values receive user encoding hooks.
 
-Result identity deduplication prevents comparable resources and ResourceID
-aliases from closing twice. Plain dynamically non-comparable closers have no
+Result identity deduplication recognizes managed acquisitions, legacy numeric IDs
+and comparable plain closers. Plain dynamically non-comparable closers have no
 safe identity and need runtime.Resource to deduplicate aliases. Direct codec
 calls without the callback retain caller-owned cleanup. Callback and traversal
 scratch are borrowed only for materialization; pools release operation state
