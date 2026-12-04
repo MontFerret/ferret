@@ -11,11 +11,20 @@ type (
 		Adopt(resource ManagedResource) error
 	}
 
-	// Embed through a private name so the wrapper exposes only Go context methods.
+	// Expose the parent's Go context methods without promoting its authority.
 	parentContext = context.Context
 
 	directCallContext struct {
 		parentContext
+	}
+
+	afterFuncHook interface {
+		AfterFunc(func()) func() bool
+	}
+
+	directCallContextWithAfterFunc struct {
+		directCallContext
+		afterFuncHook
 	}
 )
 
@@ -24,7 +33,8 @@ var directBackground CallContext = directCallContext{context.Background()}
 
 // NewDirectCallContext wraps a non-nil Go context for scalar and borrowing
 // calls. Adopt always returns ErrOwnershipUnavailable, even for a parent
-// with active authority. The parent retains its normal cancellation lifetime.
+// with active authority. The wrapper preserves the parent's cancellation
+// lifetime and forwards its optional AfterFunc hook.
 func NewDirectCallContext(parent context.Context) CallContext {
 	if parent == nil {
 		panic("nil parent context")
@@ -34,13 +44,14 @@ func NewDirectCallContext(parent context.Context) CallContext {
 		return directBackground
 	}
 
-	if direct, ok := parent.(CallContext); ok {
-		if _, wrapped := direct.(directCallContext); wrapped {
-			return direct
-		}
+	switch ctx := parent.(type) {
+	case directCallContext, directCallContextWithAfterFunc:
+		return parent.(CallContext)
+	case afterFuncHook:
+		return directCallContextWithAfterFunc{directCallContext{parent}, ctx}
+	default:
+		return directCallContext{parent}
 	}
-
-	return directCallContext{parent}
 }
 
 func (directCallContext) Adopt(ManagedResource) error {

@@ -13,15 +13,22 @@ func Invoke(parent context.Context, owner ownership.Owner, callback runtime.Func
 	permit := owner.PermitContext(parent)
 	defer permit.Revoke()
 
-	return callback(callContext{parent, permit})
+	ctx := callContext{parent, permit}
+	if hook, ok := parent.(afterFuncHook); ok {
+		return callback(callContextWithAfterFunc{ctx, hook})
+	}
+
+	return callback(ctx)
 }
 
 // Reserve authorizes factory work only through the original issued capability.
 func Reserve(ctx runtime.CallContext) (ownership.Reservation, error) {
-	c, ok := ctx.(callContext)
-	if !ok {
+	switch c := ctx.(type) {
+	case callContext:
+		return c.permit.Reserve()
+	case callContextWithAfterFunc:
+		return c.permit.Reserve()
+	default:
 		return ownership.Reservation{}, ownership.ErrUnavailable
 	}
-
-	return c.permit.Reserve()
 }

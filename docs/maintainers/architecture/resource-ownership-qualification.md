@@ -73,6 +73,12 @@ done channel, error and cancellation cause remain available after the callback.
 Derived contexts can serve I/O. The original invocation capability authorizes
 admission by workers joined before return.
 
+Both direct and isolated contexts forward a custom parent's optional Go
+`AfterFunc` hook. `TestCallContextAfterFunc` checks registrations, successful
+stops, and cancellation cause through both wrappers and through a direct
+wrapper around an isolated call. Revoking admission leaves those Go
+cancellation registrations attached to their parent.
+
 Admission checks revocation before cancellation and before resource inspection.
 The permit samples the parent's done channel under the account lock and rechecks
 at commit after both host accessors have run. The final check and owner/charge
@@ -167,6 +173,21 @@ uses a distinct grant and context object. Its two allocations buy an independent
 lifetime for retained contexts. Production scalar calls allocate no managed
 grant. Benchstat found no significant timing difference for the loop, recursive
 execution or concurrent reserve/adopt in this comparison.
+
+The parallel reservation benchmark creates its owner inside the measured
+sub-benchmark, with two slots per worker at the active CPU count. On the
+reviewed head `4e270101`, `-cpu=128,1` exhausted the parent fixture's budget.
+With the per-run owner, `go test ./pkg/internal/invocation -run '^$'
+-bench '^BenchmarkCallContext$/^ConcurrentReserveAdopt$' -benchtime=300ms
+-count=3` passed with both `-cpu=128,1` and `-cpu=1,128`.
+
+Against `4e270101`, ten paired samples on Go 1.27.4 (Apple M2 Max,
+`-cpu=4 -benchtime=200ms -benchmem`) compared the six single-call workloads
+and the 128-call loop. Both revisions used 40 B and 2 allocations per
+single-call run, and 2,184 B and 133 allocations for the loop. The geometric
+mean for the six single-call timings increased by 0.9%. Benchstat found
+no significant timing change for any workload. Timing varied substantially
+between samples.
 
 ## Confirmed defect to permanent regression
 

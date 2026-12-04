@@ -14,6 +14,15 @@ type (
 		parentContext
 		permit ownership.Permit
 	}
+
+	afterFuncHook interface {
+		AfterFunc(func()) func() bool
+	}
+
+	callContextWithAfterFunc struct {
+		callContext
+		afterFuncHook
+	}
 )
 
 func (c callContext) Adopt(resource runtime.ManagedResource) error {
