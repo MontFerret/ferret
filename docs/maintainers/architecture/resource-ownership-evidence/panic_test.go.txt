@@ -1,0 +1,221 @@
+// Observational replay of a factory returning a distinct, closable destination.
+package ferret_test
+
+import (
+	"context"
+	"errors"
+	"testing"
+
+	"github.com/MontFerret/ferret/v2"
+	"github.com/MontFerret/ferret/v2/pkg/debugger"
+	"github.com/MontFerret/ferret/v2/pkg/source"
+
+	"github.com/MontFerret/ferret/v2/pkg/rnd"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+	"github.com/MontFerret/ferret/v2/pkg/stdlib/collections"
+	"github.com/MontFerret/ferret/v2/pkg/stdlib/objects"
+	"github.com/MontFerret/ferret/v2/pkg/stdlib/random"
+)
+
+type factoryObservation struct {
+	opens, writes, closes int
+	panicOnWrite          bool
+	fault                 error
+}
+
+func (o *factoryObservation) failWrite() error {
+	o.writes++
+	if o.panicOnWrite {
+		panic(o.fault)
+	}
+	return o.fault
+}
+
+type factoryListSource struct {
+	*runtime.Array
+	destination *factoryListDestination
+}
+
+func (v *factoryListSource) New(context.Context) (runtime.List, error) {
+	v.destination.observation.opens++
+	return v.destination, nil
+}
+
+type factoryListDestination struct {
+	*runtime.Array
+	observation *factoryObservation
+}
+
+func (v *factoryListDestination) Append(context.Context, runtime.Value) error {
+	return v.observation.failWrite()
+}
+
+func (v *factoryListDestination) Close() error {
+	v.observation.closes++
+	return nil
+}
+
+type factoryMapSource struct {
+	*runtime.Object
+	destination *factoryMapDestination
+}
+
+func (v *factoryMapSource) New(context.Context) (runtime.Map, error) {
+	v.destination.observation.opens++
+	return v.destination, nil
+}
+
+type factoryMapDestination struct {
+	*runtime.Object
+	observation *factoryObservation
+}
+
+func (v *factoryMapDestination) Set(context.Context, runtime.Value, runtime.Value) error {
+	return v.observation.failWrite()
+}
+
+func (v *factoryMapDestination) Close() error {
+	v.observation.closes++
+	return nil
+}
+
+func TestOwnershipAuditFactoryPanic(t *testing.T) {
+	for _, operation := range []string{"reverse", "shuffle", "merge"} {
+		for _, fault := range []string{"error", "panic"} {
+			t.Run(operation+"/"+fault, func(t *testing.T) {
+				o := &factoryObservation{panicOnWrite: fault == "panic", fault: errors.New("host population fault")}
+				list := &factoryListSource{runtime.NewArrayWith(runtime.Int(7)), &factoryListDestination{runtime.NewArray(0), o}}
+				object := &factoryMapSource{runtime.NewObjectWith(map[string]runtime.Value{"v": runtime.Int(7)}), &factoryMapDestination{runtime.NewObject(), o}}
+				ctx := rnd.WithContext(t.Context(), rnd.NewSeed(1))
+				var result runtime.Value
+				var err error
+				var recovered any
+				func() {
+					defer func() { recovered = recover() }()
+					switch operation {
+					case "reverse":
+						result, err = collections.Reverse(ctx, list)
+					case "shuffle":
+						result, err = random.Shuffle(ctx, list)
+					case "merge":
+						result, err = objects.Merge(ctx, object)
+					}
+				}()
+				t.Logf("factory acquisitions=%d population calls=%d close attempts=%d error=%v panic=%v", o.opens, o.writes, o.closes, err, recovered)
+				if o.opens != 1 || o.writes != 1 {
+					t.Fatal("fixture did not acquire and reach population exactly once")
+				}
+				if o.panicOnWrite {
+					if recovered != o.fault || o.closes != 0 || result != nil {
+						t.Fatalf("panic outcome: result=%v err=%v panic=%v closes=%d", result, err, recovered, o.closes)
+					}
+				} else if recovered != nil || !errors.Is(err, o.fault) || o.closes != 1 || result != runtime.None {
+					t.Fatalf("returned-error control: result=%v err=%v panic=%v closes=%d", result, err, recovered, o.closes)
+				}
+			})
+		}
+	}
+}
+
+type debugMaterializeProbe struct {
+	opens, reads, closes int
+	fault                error
+	panics               bool
+}
+
+func (p *debugMaterializeProbe) String() string      { return "debug resource" }
+func (p *debugMaterializeProbe) Hash() uint64        { return 123 }
+func (p *debugMaterializeProbe) Copy() runtime.Value { return p }
+func (p *debugMaterializeProbe) ResourceID() uint64  { return 123 }
+func (p *debugMaterializeProbe) Close() error        { p.closes++; return nil }
+func (p *debugMaterializeProbe) MarshalJSON() ([]byte, error) {
+	p.reads++
+	if p.panics {
+		panic(p.fault)
+	}
+	return nil, p.fault
+}
+
+func TestOwnershipAuditMaterializerPanic(t *testing.T) {
+	for _, boundary := range []string{"ordinary", "debug"} {
+		for _, fault := range []string{"error", "panic"} {
+			t.Run(boundary+"/"+fault, func(t *testing.T) {
+				p := &debugMaterializeProbe{panics: fault == "panic", fault: errors.New("host marshaler fault")}
+				e, err := ferret.New(ferret.WithFunctionsRegistrar(func(ns runtime.Namespace) {
+					ns.Function().A0().Add("OPEN", func(context.Context) (runtime.Value, error) { p.opens++; return p, nil })
+				}))
+				if err != nil {
+					t.Fatal(err)
+				}
+				ctx := t.Context()
+				// Both paths use the same debug-compiled unoptimized plan.
+				plan, err := e.CompileDebug(ctx, source.NewAnonymous("RETURN OPEN()"))
+				if err != nil {
+					t.Fatal(err)
+				}
+				var operationErr error
+				var recovered any
+				if boundary == "debug" {
+					session, err := plan.NewDebugSession(ctx)
+					if err != nil {
+						t.Fatal(err)
+					}
+					if entry, err := session.Start(ctx); err != nil || entry.Reason != debugger.ReasonEntry {
+						t.Fatalf("debug entry=%+v err=%v", entry, err)
+					}
+					func() {
+						defer func() { recovered = recover() }()
+						stop, err := session.Continue(ctx)
+						if stop == nil || stop.Reason != debugger.ReasonCompleted {
+							t.Fatalf("debug completion=%+v err=%v", stop, err)
+						}
+						operationErr = err
+					}()
+					if err := session.Close(); err != nil {
+						t.Fatal(err)
+					}
+				} else {
+					session, err := plan.NewSession(ctx)
+					if err != nil {
+						t.Fatal(err)
+					}
+					func() {
+						defer func() { recovered = recover() }()
+						out, err := session.Run(ctx)
+						if err != nil {
+							t.Fatal(err)
+						}
+						_, operationErr = out.Collect(ctx)
+						if err := out.Close(); err != nil {
+							t.Fatal(err)
+						}
+					}()
+					if err := session.Close(); err != nil {
+						t.Fatal(err)
+					}
+				}
+				if err := plan.Close(); err != nil {
+					t.Fatal(err)
+				}
+				if err := e.Close(); err != nil {
+					t.Fatal(err)
+				}
+				wantCloses := 1
+				if boundary == "debug" && p.panics {
+					wantCloses = 0
+				}
+				t.Logf("post-engine shutdown acquired=%d marshaled=%d closed=%d err=%v panic=%v", p.opens, p.reads, p.closes, operationErr, recovered)
+				if p.opens != 1 || p.reads != 1 || p.closes != wantCloses {
+					t.Fatal("unexpected lifecycle counts")
+				}
+				if p.panics {
+					if recovered != p.fault {
+						t.Fatalf("panic=%v", recovered)
+					}
+				} else if recovered != nil || !errors.Is(operationErr, p.fault) {
+					t.Fatalf("err=%v panic=%v", operationErr, recovered)
+				}
+			})
+		}
+	}
+}

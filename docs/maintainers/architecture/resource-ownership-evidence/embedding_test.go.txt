@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/MontFerret/api"
+	apidebug "github.com/MontFerret/api/debugger"
 	"github.com/MontFerret/ferret/v2"
 	"github.com/MontFerret/ferret/v2/pkg/compiler"
 	"github.com/MontFerret/ferret/v2/pkg/encoding"
@@ -407,5 +408,114 @@ func TestOwnershipAuditSessionClosePanic(t *testing.T) {
 				})
 			})
 		}
+	}
+}
+
+func TestIndependentOwnershipDebugInspection(t *testing.T) {
+	for _, mode := range []string{"close-paused", "return-scalar", "return-loan"} {
+		t.Run(mode, func(t *testing.T) {
+			ctx := t.Context()
+			p := &boundaryProbe{id: 37, acquisitions: 1, phase: "inspection"}
+			box := runtime.NewArrayWith(runtime.NewArrayWith(p))
+			engine, err := ferret.New(ferret.WithRuntimeParam("box", box))
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer engine.Close()
+			query := "LET keep = @box\nLET scalar = 7\nRETURN scalar"
+			if mode == "return-loan" {
+				query = "LET keep = @box\nLET scalar = 7\nRETURN keep[0][0]"
+			}
+			plan, err := engine.CompileDebug(ctx, source.NewAnonymous(query))
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer plan.Close()
+			s, err := plan.NewDebugSession(ctx)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer s.Close()
+			if ev, err := s.Start(ctx); err != nil || ev.Reason != ferret.DebugReasonEntry {
+				t.Fatal(ev, err)
+			}
+			locals, err := s.Locals(ctx)
+			if err != nil {
+				t.Fatal(err)
+			}
+			var ref ferret.DebugValueReference
+			for _, v := range locals {
+				if v.Name == "@box" {
+					ref = v.Value.Reference
+				}
+			}
+			if !ref.Valid() {
+				t.Fatalf("missing @box reference: %+v", locals)
+			}
+			roots, err := s.Variables(ctx, ref, ferret.DebugVariablePage{})
+			if err != nil || len(roots) != 1 || !roots[0].Value.Reference.Valid() {
+				t.Fatal(roots, err)
+			}
+			child := roots[0].Value.Reference
+			for range 2 {
+				leaf, err := s.Variables(ctx, child, ferret.DebugVariablePage{})
+				if err != nil || len(leaf) != 1 {
+					t.Fatal(leaf, err)
+				}
+			}
+			bad, cancel := context.WithCancel(ctx)
+			cancel()
+			if _, err = s.StepIn(bad); !errors.Is(err, context.Canceled) {
+				t.Fatal(err)
+			}
+			if leaf, err := s.Variables(ctx, child, ferret.DebugVariablePage{}); err != nil || len(leaf) != 1 {
+				t.Fatal(leaf, err)
+			}
+			if err := p.read(); err != nil {
+				t.Fatal(err)
+			}
+			if mode != "close-paused" {
+				ev, err := s.StepIn(ctx)
+				if err != nil || ev.Reason != ferret.DebugReasonStep {
+					t.Fatal(ev, err)
+				}
+				if _, err = s.Variables(ctx, child, ferret.DebugVariablePage{}); !errors.Is(err, apidebug.ErrInvalidValueReference) {
+					t.Fatal(err)
+				}
+				if err := p.read(); err != nil {
+					t.Fatal(err)
+				}
+				p.phase = "debug-completion"
+				ev, err = s.Continue(ctx)
+				if err != nil || ev.Reason != ferret.DebugReasonCompleted || ev.Error != nil {
+					t.Fatal(ev, err)
+				}
+				want := "7"
+				if mode == "return-loan" {
+					want = "42"
+				}
+				if ev.Output == nil || string(ev.Output.Data) != want {
+					t.Fatal(ev.Output)
+				}
+			}
+			p.phase = "teardown"
+			if err := s.Close(); err != nil {
+				t.Fatal(err)
+			}
+			if err := plan.Close(); err != nil {
+				t.Fatal(err)
+			}
+			if err := engine.Close(); err != nil {
+				t.Fatal(err)
+			}
+			if mode == "return-loan" {
+				if !slices.Equal(p.closed, []string{"debug-completion"}) || p.read() == nil {
+					t.Fatal(p.closed)
+				}
+			} else if err := p.read(); err != nil {
+				t.Fatal(err)
+			}
+			t.Logf("mode=%s id=%d physical close phases=%v accesses=%d", mode, p.id, p.closed, p.accesses)
+		})
 	}
 }
