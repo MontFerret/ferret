@@ -1,0 +1,363 @@
+package ferret_test
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"testing"
+	"testing/synctest"
+	"time"
+
+	"github.com/MontFerret/api"
+	"github.com/MontFerret/ferret/v2"
+	"github.com/MontFerret/ferret/v2/pkg/compiler"
+	"github.com/MontFerret/ferret/v2/pkg/encoding"
+	encodingjson "github.com/MontFerret/ferret/v2/pkg/encoding/json"
+	encodingmsgpack "github.com/MontFerret/ferret/v2/pkg/encoding/msgpack"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+	"github.com/MontFerret/ferret/v2/pkg/source"
+	"github.com/MontFerret/ferret/v2/pkg/vm"
+	"github.com/MontFerret/ferret/v2/uapi"
+)
+
+// Each subtest creates an independently observed physical handle. Neither the
+// raw inspector nor the fixture calls Result.Adopt*. A close records its phase
+// even if a second authority tries to close the same resource.
+type boundaryProbe struct {
+	id           uint64
+	phase        string
+	acquisitions int
+	accesses     int
+	closed       []string
+	encodeErr    error
+}
+
+func (p *boundaryProbe) ResourceID() uint64  { return p.id }
+func (p *boundaryProbe) String() string      { return "ownership probe" }
+func (p *boundaryProbe) Hash() uint64        { return p.id }
+func (p *boundaryProbe) Copy() runtime.Value { return p }
+func (p *boundaryProbe) Close() error {
+	p.closed = append(p.closed, p.phase)
+	return nil
+}
+func (p *boundaryProbe) read() error {
+	p.accesses++
+	if len(p.closed) != 0 {
+		return fmt.Errorf("resource %d closed during %v", p.id, p.closed)
+	}
+	return nil
+}
+func (p *boundaryProbe) MarshalJSON() ([]byte, error) {
+	if err := p.read(); err != nil {
+		return nil, err
+	}
+	return []byte("42"), p.encodeErr
+}
+
+func (p *boundaryProbe) MarshalMsgpack() ([]byte, error) {
+	if err := p.read(); err != nil {
+		return nil, err
+	}
+	return []byte{42}, p.encodeErr
+}
+
+// An embedding can decorate JSON under a distinct media type. Session selects
+// its custom-codec pre-hook path by concrete type.
+type boundaryJSONWrapper struct{ encodingjson.Codec }
+
+func (boundaryJSONWrapper) ContentType() string { return "application/x-ownership-json" }
+
+func (p *boundaryProbe) register(fns runtime.FunctionDefs) {
+	fns.A0().Add("NEW_HANDLE", func(context.Context) (runtime.Value, error) {
+		p.acquisitions++
+		return p, nil
+	})
+	fns.A1().Add("PASS_HANDLE", func(_ context.Context, v runtime.Value) (runtime.Value, error) { return v, nil })
+}
+
+func readBoundaryRoot(t *testing.T, ctx context.Context, v runtime.Value, p *boundaryProbe) {
+	t.Helper()
+	switch v := v.(type) {
+	case *boundaryProbe:
+		if v != p {
+			t.Fatal("different physical handle")
+		}
+		if err := v.read(); err != nil {
+			t.Fatal(err)
+		}
+	case *runtime.Array:
+		err := v.ForEach(ctx, func(ctx context.Context, child runtime.Value, _ runtime.Int) (runtime.Boolean, error) {
+			readBoundaryRoot(t, ctx, child, p)
+			return true, nil
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+	default:
+		t.Fatalf("unexpected root %T", v)
+	}
+}
+
+func TestOwnershipAuditEmbedding(t *testing.T) {
+	for _, level := range []struct {
+		public   ferret.OptimizationLevel
+		compiler compiler.OptimizationLevel
+	}{
+		{ferret.OptimizationNone, compiler.None}, {ferret.OptimizationBasic, compiler.Basic}, {ferret.OptimizationFull, compiler.Full},
+	} {
+		for _, boundary := range []string{"raw", "native", "uapi"} {
+			for _, tc := range []struct {
+				name, query, codec                 string
+				borrowed, failEncode, missingCodec bool
+			}{
+				{name: "parameter", query: "RETURN @p", borrowed: true},
+				{name: "nested-duplicate-parameter", query: "RETURN [[@p, @p]]", borrowed: true},
+				{name: "host-identity-parameter", query: "RETURN PASS_HANDLE(@p)", borrowed: true},
+				{name: "fresh", query: "RETURN NEW_HANDLE()"},
+				{name: "nested-fresh", query: "RETURN [[NEW_HANDLE()]]"},
+				{name: "encoding-error-parameter", query: "RETURN [@p]", borrowed: true, failEncode: true},
+				{name: "msgpack-parameter", query: "RETURN @p", borrowed: true, codec: encodingmsgpack.ContentType},
+				{name: "decorated-json-parameter", query: "RETURN @p", borrowed: true, codec: (boundaryJSONWrapper{}).ContentType()},
+				{name: "missing-codec-nested-fresh", query: "RETURN [NEW_HANDLE()]", missingCodec: true},
+			} {
+				if boundary == "raw" && (tc.failEncode || tc.missingCodec || tc.codec != "") {
+					continue
+				}
+				t.Run(level.public.String()+"/"+boundary+"/"+tc.name, func(t *testing.T) {
+					ctx := t.Context()
+					p := &boundaryProbe{id: 27}
+					if tc.borrowed {
+						p.acquisitions++
+					}
+					var wantErr error
+					contentType := encodingjson.ContentType
+					if tc.codec != "" {
+						contentType = tc.codec
+					}
+					if tc.failEncode {
+						wantErr = errors.New("fixture encoding failure")
+						p.encodeErr = wantErr
+					}
+					if tc.missingCodec {
+						contentType = "application/x-missing-ownership-probe"
+						wantErr = encoding.ErrCodecNotFound
+					}
+					src := source.New("ownership-audit.fql", tc.query)
+					if boundary == "raw" {
+						c, err := compiler.New(compiler.WithOptimizationLevel(level.compiler))
+						if err != nil {
+							t.Fatal(err)
+						}
+						program, err := c.Compile(ctx, src)
+						if err != nil {
+							t.Fatal(err)
+						}
+						instance, err := vm.New(program)
+						if err != nil {
+							t.Fatal(err)
+						}
+						opts := []vm.EnvironmentOption{vm.WithFunctionsRegistrar(p.register)}
+						if tc.borrowed {
+							opts = append(opts, vm.WithParam("p", p))
+						}
+						env, err := vm.NewEnvironment(opts)
+						if err != nil {
+							t.Fatal(err)
+						}
+						p.phase = "VM.Run"
+						out, err := instance.Run(ctx, env)
+						if err != nil {
+							t.Fatal(err)
+						}
+						readBoundaryRoot(t, ctx, out.Root(), p)
+						p.phase = "VM.Close (result open)"
+						if err := instance.Close(); err != nil {
+							t.Fatal(err)
+						}
+						readBoundaryRoot(t, ctx, out.Root(), p)
+						p.phase = "Result.Close"
+						if err := out.Close(); err != nil {
+							t.Fatal(err)
+						}
+						p.phase = "repeated Result.Close"
+						if err := out.Close(); err != nil {
+							t.Fatal(err)
+						}
+					} else {
+						opts := []ferret.Option{ferret.WithOptimizationLevel(level.public), ferret.WithFunctionsRegistrar(func(ns runtime.Namespace) { p.register(ns.Function()) })}
+						if tc.borrowed {
+							opts = append(opts, ferret.WithRuntimeParam("p", p))
+						}
+						if tc.codec == (boundaryJSONWrapper{}).ContentType() {
+							opts = append(opts, ferret.WithEncodingCodec(tc.codec, boundaryJSONWrapper{}))
+						}
+						e, err := ferret.New(opts...)
+						if err != nil {
+							t.Fatal(err)
+						}
+						var out api.Output
+						p.phase = "embedding Run"
+						if boundary == "native" {
+							out, err = e.Run(ctx, src, ferret.WithOutputContentType(contentType))
+						} else {
+							out, err = uapi.Wrap(e, "audit").Run(ctx, api.NewSource(src.Name(), src.Content()), api.WithOutputContentType(contentType))
+						}
+						if err != nil || out == nil {
+							t.Fatalf("admission: out=%v err=%v", out, err)
+						}
+						p.phase = "Engine.Close (output open)"
+						if err := e.Close(); err != nil {
+							t.Fatal(err)
+						}
+						p.phase = "Output.Collect"
+						data, err := out.Collect(ctx)
+						if !errors.Is(err, wantErr) || (wantErr == nil && data == nil) {
+							t.Fatalf("collect: content=%v err=%v want=%v", data, err, wantErr)
+						}
+						if wantErr == nil {
+							t.Logf("detached bytes=%q", data.Data)
+						}
+						p.phase = "Output.Close"
+						if err := out.Close(); err != nil {
+							t.Fatal(err)
+						}
+					}
+					if p.acquisitions != 1 {
+						t.Fatalf("acquisitions=%d", p.acquisitions)
+					}
+					hostAccess := p.read()
+					t.Logf("id=%d acquired=%d accesses=%d closes=%d phases=%v post-shutdown host access=%v", p.id, p.acquisitions, p.accesses, len(p.closed), p.closed, hostAccess)
+				})
+			}
+		}
+	}
+}
+
+// Exercise two open ordinary results across return to the pool, acquisition of
+// the same VM and pool shutdown. Each host call acquires a distinct handle.
+func TestOwnershipAuditPooledResults(t *testing.T) {
+	for _, level := range []compiler.OptimizationLevel{compiler.None, compiler.Basic, compiler.Full} {
+		for _, query := range []string{"RETURN NEW_HANDLE()", "RETURN [NEW_HANDLE()]"} {
+			t.Run(fmt.Sprintf("%v/%s", level, query), func(t *testing.T) {
+				ctx := t.Context()
+				c, err := compiler.New(compiler.WithOptimizationLevel(level))
+				if err != nil {
+					t.Fatal(err)
+				}
+				program, err := c.Compile(ctx, source.NewAnonymous(query))
+				if err != nil {
+					t.Fatal(err)
+				}
+				pool := vm.NewPoolWithLimits(program, 1, 1)
+				var results [2]*vm.Result
+				var probes [2]*boundaryProbe
+				var previous *vm.VM
+				for i := range results {
+					p := &boundaryProbe{id: uint64(i + 1), phase: "VM.Run"}
+					probes[i] = p
+					env, err := vm.NewEnvironment([]vm.EnvironmentOption{vm.WithFunctionsRegistrar(p.register)})
+					if err != nil {
+						t.Fatal(err)
+					}
+					instance, err := pool.Acquire()
+					if err != nil {
+						t.Fatal(err)
+					}
+					if i > 0 && instance != previous {
+						t.Fatal("same VM not reused")
+					}
+					previous = instance
+					results[i], err = instance.Run(ctx, env)
+					if err != nil {
+						t.Fatal(err)
+					}
+					p.phase = "pool release"
+					pool.Release(instance)
+				}
+				for _, p := range probes {
+					p.phase = "pool close"
+				}
+				if err := pool.Close(); err != nil {
+					t.Fatal(err)
+				}
+				// Reverse result-close order. Check the first handle again after the
+				// second result and the pooled VM have both been closed.
+				for _, i := range []int{1, 0} {
+					p := probes[i]
+					readBoundaryRoot(t, ctx, results[i].Root(), p)
+					p.phase = fmt.Sprintf("result %d close", i)
+					if err := results[i].Close(); err != nil {
+						t.Fatal(err)
+					}
+					if p.acquisitions != 1 {
+						t.Fatalf("acquired %d", p.acquisitions)
+					}
+					t.Logf("id=%d acquired=%d accesses=%d closes=%d phases=%v", p.id, p.acquisitions, p.accesses, len(p.closed), p.closed)
+				}
+			})
+		}
+	}
+}
+
+// Owner rollback is observable from a second admission to a one-slot engine.
+// The timeout is virtual time inside a synctest bubble; the test never relies
+// on a wall-clock scheduling delay or the limiter's internal state.
+func TestOwnershipAuditSessionClosePanic(t *testing.T) {
+	for _, mode := range []string{"ordinary", "debug"} {
+		for _, fail := range []bool{false, true} {
+			t.Run(fmt.Sprintf("%s/panic-%t", mode, fail), func(t *testing.T) {
+				synctest.Test(t, func(t *testing.T) {
+					ctx := t.Context()
+					sentinel := errors.New("fixture close hook panic")
+					hooks := 0
+					e, err := ferret.New(ferret.WithMaxActiveSessions(1), ferret.WithSessionCloseHook(func() error {
+						hooks++
+						if fail && hooks == 1 {
+							panic(sentinel)
+						}
+						return nil
+					}))
+					if err != nil {
+						t.Fatal(err)
+					}
+					defer e.Close()
+					p, err := e.CompileDebug(ctx, source.NewAnonymous("RETURN 1"))
+					if err != nil {
+						t.Fatal(err)
+					}
+					defer p.Close()
+					var first io.Closer
+					if mode == "ordinary" {
+						first, err = p.NewSession(ctx)
+					} else {
+						first, err = p.NewDebugSession(ctx)
+					}
+					if err != nil {
+						t.Fatal(err)
+					}
+					var recovered any
+					func() {
+						defer func() { recovered = recover() }()
+						if err := first.Close(); err != nil {
+							t.Fatal(err)
+						}
+					}()
+					if (fail && recovered != sentinel) || (!fail && recovered != nil) {
+						t.Fatalf("panic=%v", recovered)
+					}
+					repeatErr := first.Close()
+					nextCtx, cancel := context.WithTimeout(ctx, time.Second)
+					defer cancel()
+					second, err := p.NewSession(nextCtx)
+					t.Logf("panic=%v repeat close=%v hooks before second close=%d second admission=%v", recovered, repeatErr, hooks, err)
+					if second != nil {
+						if err := second.Close(); err != nil {
+							t.Fatal(err)
+						}
+					}
+				})
+			})
+		}
+	}
+}

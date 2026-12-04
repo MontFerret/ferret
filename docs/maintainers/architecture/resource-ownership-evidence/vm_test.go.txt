@@ -1,0 +1,530 @@
+// Test-only Go overlay for the audited revision. Expectations describe observations.
+package vm
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"math"
+	"slices"
+	"testing"
+
+	"github.com/MontFerret/ferret/v2/pkg/bytecode"
+	"github.com/MontFerret/ferret/v2/pkg/compiler"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+	"github.com/MontFerret/ferret/v2/pkg/source"
+	"github.com/MontFerret/ferret/v2/pkg/vm/internal/mem"
+)
+
+type auditHandle struct {
+	id           uint64
+	phase        *string
+	closed       []string
+	access       int
+	acquisitions int
+	err          error
+	panicOnce    bool
+}
+
+func (h *auditHandle) String() string      { return fmt.Sprint("handle-", h.id) }
+func (h *auditHandle) Copy() runtime.Value { return h }
+func (h *auditHandle) Hash() uint64        { return h.id }
+func (h *auditHandle) ResourceID() uint64  { return h.id }
+func (h *auditHandle) Close() error {
+	h.closed = append(h.closed, *h.phase)
+	if h.panicOnce {
+		h.panicOnce = false
+		panic("audit close panic")
+	}
+	return h.err
+}
+func (h *auditHandle) open(context.Context, ...runtime.Value) (runtime.Value, error) {
+	h.acquisitions++
+	return h, nil
+}
+func (h *auditHandle) use() bool {
+	h.access++
+	return len(h.closed) == 0
+}
+
+type auditSink struct {
+	before, after error
+	stored        runtime.Value
+	writes        int
+}
+
+func (s *auditSink) String() string      { return "sink" }
+func (s *auditSink) Hash() uint64        { return 1 }
+func (s *auditSink) Copy() runtime.Value { return s }
+
+func (s *auditSink) Set(_ context.Context, _, v runtime.Value) error {
+	s.writes++
+	if s.before != nil {
+		return s.before
+	}
+	s.stored = v
+	return s.after
+}
+
+type auditCursor struct {
+	*auditHandle
+	nextErr error
+	next    int
+}
+
+func (c *auditCursor) Iterate(context.Context) (runtime.Iterator, error) { return c, nil }
+func (c *auditCursor) Next(context.Context) (runtime.Value, runtime.Value, error) {
+	c.next++
+	return nil, nil, c.nextErr
+}
+
+func auditVM(t *testing.T, level compiler.OptimizationLevel, query string) *VM {
+	t.Helper()
+	p, err := mustNewCompiler(t, compiler.WithOptimizationLevel(level)).Compile(t.Context(), source.NewAnonymous(query))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return mustNewVM(t, p)
+}
+
+func auditClose(t *testing.T, c io.Closer) {
+	t.Helper()
+	if err := c.Close(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func auditPanic(f func()) (value any) {
+	defer func() { value = recover() }()
+	f()
+	return
+}
+
+func TestOwnershipAuditVM(t *testing.T) {
+	for _, level := range []compiler.OptimizationLevel{compiler.None, compiler.Basic, compiler.Full} {
+		t.Run(level.String(), func(t *testing.T) {
+			for _, tc := range []struct {
+				name, query string
+				wantCloses  int
+			}{
+				{"borrowed-direct", "return @h", 0},
+				{"borrowed-get", "return @box.x", 0},
+				{"borrowed-echo", "return ECHO(@h)", 1},
+				{"captured-cell", "var h = OPEN() func read() => h return read()", 1},
+				{"value-and-error", "return BOTH()", 0},
+			} {
+				t.Run(tc.name, func(t *testing.T) {
+					phase := "run"
+					h := &auditHandle{id: 71, phase: &phase}
+					box := runtime.NewObject()
+					if err := box.Set(t.Context(), runtime.String("x"), h); err != nil {
+						t.Fatal(err)
+					}
+					stop := errors.New("audit call failed")
+					used := 0
+					vm := auditVM(t, level, tc.query)
+					env := mustNewEnvironment(t, WithParam("h", h), WithParam("box", box), WithFunction("OPEN", h.open),
+						WithFunction("ECHO", func(_ context.Context, v ...runtime.Value) (runtime.Value, error) { used++; return v[0], nil }),
+						WithFunction("BOTH", func(context.Context, ...runtime.Value) (runtime.Value, error) { h.acquisitions++; return h, stop }))
+					result, err := vm.Run(t.Context(), env)
+					if tc.name == "value-and-error" {
+						if result != nil || !errors.Is(err, stop) {
+							t.Fatalf("run = %v %v", result, err)
+						}
+					} else {
+						if err != nil || result.Root() != h || !h.use() {
+							t.Fatalf("open result = %v %v", result, err)
+						}
+						phase = "result"
+						auditClose(t, result)
+						auditClose(t, result)
+					}
+					phase = "vm"
+					auditClose(t, vm)
+					if len(h.closed) != tc.wantCloses || (len(h.closed) > 0 && h.closed[0] != "result") {
+						t.Fatal(h.closed)
+					}
+					if (tc.name == "borrowed-echo" && used != 1) || ((tc.name == "captured-cell" || tc.name == "value-and-error") && h.acquisitions != 1) {
+						t.Fatal("wrong host call count")
+					}
+					t.Logf("id=%d acquisitions=%d echo=%d accesses=%d closes=%v", h.id, h.acquisitions, used, h.access, h.closed)
+				})
+			}
+			for _, name := range []string{"success", "reject", "partial"} {
+				t.Run("host-write-"+name, func(t *testing.T) {
+					phase := "run"
+					h := &auditHandle{id: 72, phase: &phase}
+					sink := &auditSink{}
+					stop := errors.New("write fault")
+					switch name {
+					case "reject":
+						sink.before = stop
+					case "partial":
+						sink.after = stop
+					}
+					vm := auditVM(t, level, "var dest = @sink dest.x = OPEN() return 1")
+					env := mustNewEnvironment(t, WithParam("sink", sink), WithFunction("OPEN", h.open))
+					r, err := vm.Run(t.Context(), env)
+					if name == "success" {
+						if err != nil || r.Root() != runtime.Int(1) {
+							t.Fatalf("run = %v %v", r, err)
+						}
+						phase = "result"
+						auditClose(t, r)
+					} else if r != nil || !errors.Is(err, stop) {
+						t.Fatalf("run = %v %v", r, err)
+					}
+					phase = "vm"
+					auditClose(t, vm)
+					if (name == "reject") != (sink.stored == nil) || (sink.stored != nil && sink.stored != h) || h.acquisitions != 1 || sink.writes != 1 {
+						t.Fatal("incorrect storage observations")
+					}
+					if name == "success" {
+						if !h.use() {
+							t.Fatal(h.closed)
+						}
+					} else if !slices.Equal(h.closed, []string{"run"}) {
+						t.Fatal(h.closed)
+					}
+					t.Logf("id=%d acquired=%d writes=%d stored=%t closes=%v", h.id, h.acquisitions, sink.writes, sink.stored != nil, h.closed)
+				})
+			}
+			t.Run("self-iterator", func(t *testing.T) {
+				phase := "run"
+				h := &auditHandle{id: 73, phase: &phase}
+				c := &auditCursor{auditHandle: h, nextErr: io.EOF}
+				vm := auditVM(t, level, "let src = OPEN() let rows = (for item in src return item) return USABLE(src,rows)")
+				env := mustNewEnvironment(t, WithFunction("OPEN", func(context.Context, ...runtime.Value) (runtime.Value, error) { h.acquisitions++; return c, nil }),
+					WithFunction("USABLE", func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
+						if args[0] != c {
+							t.Fatal("source identity changed")
+						}
+						return runtime.Boolean(h.use()), nil
+					}))
+				r, err := vm.Run(t.Context(), env)
+				if err != nil || r.Root() != runtime.Boolean(false) || h.acquisitions != 1 || h.access != 1 || c.next != 1 {
+					t.Fatalf("run=%v err=%v next=%d access=%d", r, err, c.next, h.access)
+				}
+				phase = "result"
+				auditClose(t, r)
+				phase = "vm"
+				auditClose(t, vm)
+				if !slices.Equal(h.closed, []string{"run", "result"}) {
+					t.Fatal(h.closed)
+				}
+				t.Logf("id=%d acquired=%d next=%d usable-after-loop=false closes=%v", h.id, h.acquisitions, c.next, h.closed)
+			})
+			t.Run("mixed-eof", func(t *testing.T) {
+				phase := "run"
+				h := &auditHandle{id: 74, phase: &phase}
+				fault := errors.New("audit iterator release failed")
+				c := &auditCursor{auditHandle: h, nextErr: errors.Join(io.EOF, fault)}
+				vm := auditVM(t, level, "return for item in @src return item")
+				env := mustNewEnvironment(t, WithParam("src", c))
+				r, err := vm.Run(t.Context(), env)
+				if err != nil || r == nil || c.next != 1 {
+					t.Fatalf("VM traversal %v %v next=%d", r, err, c.next)
+				}
+				phase = "result"
+				auditClose(t, r)
+				phase = "vm"
+				auditClose(t, vm)
+				phase = "runtime-control"
+				control := &auditCursor{auditHandle: &auditHandle{id: 75, phase: &phase}, nextErr: errors.Join(io.EOF, fault)}
+				err = runtime.ForEach(t.Context(), control, func(context.Context, runtime.Value, runtime.Value) (runtime.Boolean, error) {
+					t.Fatal("unexpected row")
+					return runtime.False, nil
+				})
+				if !errors.Is(err, fault) || !slices.Equal(h.closed, []string{"run"}) || !slices.Equal(control.closed, []string{"runtime-control"}) || control.next != 1 {
+					t.Fatalf("ForEach=%v VM closes=%v control closes=%v", err, h.closed, control.closed)
+				}
+				t.Logf("VM succeeds, fresh runtime.ForEach yields independent failure; cursor closes=%v/%v", h.closed, control.closed)
+			})
+		})
+	}
+}
+
+type auditUnkeyed []*int
+
+func (v auditUnkeyed) String() string      { return "unkeyed" }
+func (v auditUnkeyed) Hash() uint64        { return 1 }
+func (v auditUnkeyed) Copy() runtime.Value { return v }
+func (v auditUnkeyed) Close() error        { *v[0]++; return nil }
+
+type auditComparable struct {
+	tag   float64
+	calls *int
+}
+
+func (v auditComparable) String() string      { return "comparable" }
+func (v auditComparable) Hash() uint64        { return 1 }
+func (v auditComparable) Copy() runtime.Value { return v }
+func (v auditComparable) Close() error        { *v.calls++; return nil }
+
+func TestOwnershipAuditVMIdentity(t *testing.T) {
+	phase := "result"
+	a := &auditHandle{id: 0, phase: &phase}
+	b := &auditHandle{id: 0, phase: &phase}
+	r := newResult(runtime.None)
+	r.AdoptValue(a)
+	r.AdoptValue(b)
+	auditClose(t, r)
+	if len(a.closed) != 1 || len(b.closed) != 0 {
+		t.Fatalf("collision %v %v", a.closed, b.closed)
+	}
+	r = newResult(runtime.None)
+	r.AdoptValue(b)
+	auditClose(t, r)
+	n := 0
+	unkeyed := auditUnkeyed{&n}
+	if _, _, ok := mem.ResourceKeyOf(unkeyed); ok {
+		t.Fatal("unexpected acquisition key")
+	}
+	r = newResult(runtime.None)
+	r.AdoptValue(unkeyed)
+	r.AdoptValue(unkeyed)
+	auditClose(t, r)
+	if n != 2 || len(b.closed) != 1 {
+		t.Fatal(n, b.closed)
+	}
+	for _, tc := range []struct {
+		tag    float64
+		closes int
+	}{{0, 1}, {math.NaN(), 2}} {
+		count := 0
+		value := auditComparable{tag: tc.tag, calls: &count}
+		if _, _, ok := mem.ResourceKeyOf(value); !ok {
+			t.Fatal("comparable value rejected")
+		}
+		res := newResult(runtime.None)
+		res.AdoptValue(value)
+		res.AdoptValue(value)
+		auditClose(t, res)
+		if count != tc.closes {
+			t.Fatal(count)
+		}
+		t.Logf("comparable tag=%v adopted twice, close count=%d", tc.tag, count)
+	}
+	var typedNil *auditHandle
+	if auditPanic(func() { _, _, _ = mem.ResourceKeyOf(typedNil) }) == nil {
+		t.Fatal("expected this host's ResourceID to panic on nil")
+	}
+	t.Log("duplicate live ID 0 => first closer only; reused in next result => closes; unkeyed adopted twice => 2 calls; typed nil => host ResourceID panic")
+}
+
+func TestOwnershipAuditVMPanickingCleanup(t *testing.T) {
+	t.Run("result", func(t *testing.T) {
+		phase := "result"
+		a := &auditHandle{id: 90, phase: &phase, panicOnce: true}
+		b := &auditHandle{id: 91, phase: &phase}
+		r := newResult(runtime.None)
+		r.AdoptValue(a)
+		r.AdoptValue(b)
+		if got := auditPanic(func() { _ = r.Close() }); got != "audit close panic" {
+			t.Fatalf("panic=%v", got)
+		}
+		auditClose(t, r)
+		if len(a.closed) != 1 || len(b.closed) != 0 || r.Root() != runtime.None {
+			t.Fatal(a.closed, b.closed)
+		}
+		t.Logf("first=%v second=%v repeated close=nil", a.closed, b.closed)
+	})
+	for _, level := range []compiler.OptimizationLevel{compiler.None, compiler.Basic, compiler.Full} {
+		t.Run("run/"+level.String(), func(t *testing.T) {
+			phase := "run"
+			h := &auditHandle{id: 92, phase: &phase, panicOnce: true}
+			stop := errors.New("audit host failure")
+			vm := auditVM(t, level, "let h = OPEN() return FAIL_WITH(h)")
+			env := mustNewEnvironment(t, WithFunction("OPEN", h.open), WithFunction("FAIL_WITH", func(context.Context, ...runtime.Value) (runtime.Value, error) { return nil, stop }))
+			if got := auditPanic(func() { _, _ = vm.Run(t.Context(), env) }); got != "audit close panic" {
+				t.Fatalf("run panic=%v", got)
+			}
+			phase = "vm"
+			auditClose(t, vm)
+			if !slices.Equal(h.closed, []string{"run", "vm"}) || h.acquisitions != 1 {
+				t.Fatal(h.closed)
+			}
+			t.Logf("acquired=%d run panic suppresses host error; VM.Close calls same closer again: %v", h.acquisitions, h.closed)
+		})
+	}
+}
+
+func TestOwnershipAuditVMExplicitClose(t *testing.T) {
+	reg := bytecode.NewRegister
+	ins := bytecode.NewInstruction
+	p := &bytecode.Program{ISAVersion: bytecode.Version, Registers: 3, Constants: []runtime.Value{runtime.String("OPEN")}, Bytecode: []bytecode.Instruction{
+		ins(bytecode.OpLoadConst, reg(0), bytecode.NewConstant(0)), ins(bytecode.OpHCall, reg(0)),
+		ins(bytecode.OpMoveTracked, reg(1), reg(0)), ins(bytecode.OpClose, reg(0)), ins(bytecode.OpClose, reg(1)), ins(bytecode.OpLoadZero, reg(2)), ins(bytecode.OpReturn, reg(2)),
+	}}
+	bindZeroArgHostCalls(p, "OPEN")
+	phase := "run"
+	h := &auditHandle{id: 93, phase: &phase}
+	vm := mustNewVM(t, p)
+	r := mustRunResult(t, vm, mustNewEnvironment(t, WithFunction("OPEN", h.open)))
+	phase = "result"
+	auditClose(t, r)
+	phase = "vm"
+	auditClose(t, vm)
+	if !slices.Equal(h.closed, []string{"run", "run"}) || h.acquisitions != 1 {
+		t.Fatal(h.closed)
+	}
+	t.Logf("bytecode explicitly closes two alias registers, acquired=%d closes=%v", h.acquisitions, h.closed)
+}
+
+type auditObservable struct {
+	stream        *auditSubscription
+	subscriptions int
+}
+
+func (o *auditObservable) String() string      { return "observable" }
+func (o *auditObservable) Hash() uint64        { return 1 }
+func (o *auditObservable) Copy() runtime.Value { return o }
+func (o *auditObservable) Subscribe(context.Context, runtime.Subscription) (runtime.Stream, error) {
+	o.subscriptions++
+	return o.stream, nil
+}
+
+type auditSubscription struct {
+	phase  *string
+	events chan runtime.Message
+	reads  int
+	closed []string
+}
+
+func (s *auditSubscription) Read(context.Context) <-chan runtime.Message {
+	s.reads++
+	return s.events
+}
+func (s *auditSubscription) Close() error {
+	s.closed = append(s.closed, *s.phase)
+	if len(s.closed) > 1 {
+		return errors.New("audit subscription already closed")
+	}
+	return nil
+}
+
+func TestOwnershipAuditVMWaitSubscription(t *testing.T) {
+	for _, level := range []compiler.OptimizationLevel{compiler.None, compiler.Basic, compiler.Full} {
+		for _, matched := range []bool{true, false} {
+			t.Run(fmt.Sprintf("%s/match-%t", level, matched), func(t *testing.T) {
+				phase := "run"
+				stream := &auditSubscription{phase: &phase, events: make(chan runtime.Message, 1)}
+				if matched {
+					stream.events <- runtime.NewValueMessage(runtime.Int(5))
+				}
+				close(stream.events)
+				obs := &auditObservable{stream: stream}
+				vm := auditVM(t, level, `return waitfor event "tick" in @source`)
+				r, err := vm.Run(t.Context(), mustNewEnvironment(t, WithParam("source", obs)))
+				if err != nil {
+					t.Fatalf("execution: %v", err)
+				}
+				if obs.subscriptions != 1 || stream.reads != 1 {
+					t.Fatal(obs.subscriptions, stream.reads)
+				}
+				if matched && r.Root() != runtime.Int(5) || !matched && r.Root() != runtime.None {
+					t.Fatal(r.Root())
+				}
+				phase = "result"
+				err = r.Close()
+				phase = "vm"
+				auditClose(t, vm)
+				t.Logf("subscriptions=%d reads=%d match=%t closes=%v closeErr=%v", obs.subscriptions, stream.reads, matched, stream.closed, err)
+				if matched {
+					if !slices.Equal(stream.closed, []string{"run", "result"}) || err == nil {
+						t.Fatal("matched close sequence changed")
+					}
+				} else if !slices.Equal(stream.closed, []string{"result"}) || err != nil {
+					t.Fatal("exhaustion close sequence changed")
+				}
+			})
+		}
+	}
+}
+
+type auditTraversal struct {
+	*runtime.Array
+	cursor *auditFaultCursor
+	opens  int
+}
+
+func (v *auditTraversal) Iterate(context.Context) (runtime.Iterator, error) {
+	v.opens++
+	return v.cursor, nil
+}
+
+type auditFaultCursor struct {
+	next   int
+	panics bool
+	fault  error
+	closed int
+}
+
+func (c *auditFaultCursor) Next(context.Context) (runtime.Value, runtime.Value, error) {
+	c.next++
+	if c.panics {
+		panic(c.fault)
+	}
+	return nil, nil, c.fault
+}
+func (c *auditFaultCursor) Close() error {
+	c.closed++
+	return nil
+}
+
+func TestOwnershipAuditVMSpreadPanic(t *testing.T) {
+	for _, level := range []compiler.OptimizationLevel{compiler.None, compiler.Basic, compiler.Full} {
+		for _, panics := range []bool{false, true} {
+			t.Run(fmt.Sprintf("%s/panics-%t", level, panics), func(t *testing.T) {
+				c := &auditFaultCursor{panics: panics, fault: errors.New("audit iterator fault")}
+				list := &auditTraversal{Array: runtime.NewArray(0), cursor: c}
+				vm := auditVM(t, level, "return [...@src]")
+				r, err := vm.Run(t.Context(), mustNewEnvironment(t, WithParam("src", list)))
+				if err == nil || r != nil || (!panics && !errors.Is(err, c.fault)) {
+					t.Fatalf("run=%v err=%v", r, err)
+				}
+				auditClose(t, vm)
+				if list.opens != 1 || c.next != 1 || (panics && c.closed != 0) || (!panics && c.closed != 1) {
+					t.Fatalf("open=%d next=%d close=%d", list.opens, c.next, c.closed)
+				}
+				t.Logf("run failed, opens=%d next=%d closes=%d after VM.Close", list.opens, c.next, c.closed)
+			})
+		}
+	}
+}
+
+func TestOwnershipAuditVMOverlappingResults(t *testing.T) {
+	for _, level := range []compiler.OptimizationLevel{compiler.None, compiler.Basic, compiler.Full} {
+		for _, share := range []bool{false, true} {
+			t.Run(fmt.Sprintf("%s/share-%t", level, share), func(t *testing.T) {
+				phase := "run"
+				a, b := &auditHandle{id: 100, phase: &phase}, &auditHandle{id: 101, phase: &phase}
+				if share {
+					b = a
+				}
+				vm := auditVM(t, level, "return OPEN()")
+				first := mustRunResult(t, vm, mustNewEnvironment(t, WithFunction("OPEN", a.open)))
+				second := mustRunResult(t, vm, mustNewEnvironment(t, WithFunction("OPEN", b.open)))
+				phase = "vm"
+				auditClose(t, vm)
+				if first.Root() != a || second.Root() != b || !a.use() || !b.use() {
+					t.Fatal("VM.Close changed open results")
+				}
+				phase = "first-result"
+				auditClose(t, first)
+				usable := b.use()
+				phase = "second-result"
+				auditClose(t, second)
+				if share {
+					if usable || a.acquisitions != 2 || !slices.Equal(a.closed, []string{"first-result", "second-result"}) {
+						t.Fatal(usable, a.closed)
+					}
+				} else if !usable || a.acquisitions != 1 || b.acquisitions != 1 || !slices.Equal(a.closed, []string{"first-result"}) || !slices.Equal(b.closed, []string{"second-result"}) {
+					t.Fatal(usable, a.closed, b.closed)
+				}
+				t.Logf("shared=%t usable in second result after first closes=%t first closes=%v second closes=%v", share, usable, a.closed, b.closed)
+			})
+		}
+	}
+}

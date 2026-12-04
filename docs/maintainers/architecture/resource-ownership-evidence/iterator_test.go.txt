@@ -1,0 +1,208 @@
+package vm_test
+
+import (
+	"context"
+	"errors"
+	"io"
+	"testing"
+
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+	"github.com/MontFerret/ferret/v2/pkg/sdk"
+	"github.com/MontFerret/ferret/v2/pkg/vm"
+	"github.com/MontFerret/ferret/v2/test/spec"
+)
+
+type auditCursor struct {
+	nexts, closes int
+	terminal      error
+}
+
+func (c *auditCursor) Next(context.Context) (runtime.Value, runtime.Value, error) {
+	c.nexts++
+	if c.nexts == 1 {
+		return runtime.Int(7), runtime.ZeroInt, nil
+	}
+
+	return nil, nil, c.terminal
+}
+
+func (c *auditCursor) Close() error {
+	c.closes++
+	return nil
+}
+
+type auditInput struct {
+	runtime.Int
+	*auditCursor
+	opens int
+	self  bool
+}
+
+func (s *auditInput) Close() error {
+	if !s.self {
+		return errors.New("closed distinct cursor source")
+	}
+	return s.auditCursor.Close()
+}
+
+func (s *auditInput) Iterate(context.Context) (runtime.Iterator, error) {
+	s.opens++
+	if s.self {
+		return s, nil
+	}
+
+	return s.auditCursor, nil
+}
+
+type auditNumberList struct {
+	*runtime.Array
+	source *auditInput
+}
+
+func (l *auditNumberList) Iterate(ctx context.Context) (runtime.Iterator, error) {
+	return l.source.Iterate(ctx)
+}
+
+func TestOwnershipAuditRuntimeIterators(t *testing.T) {
+	end := errors.New("iterator read failed")
+	for _, kind := range []string{"foreach-self", "sdk-self", "foreach-distinct", "to-list", "to-map", "to-int", "to-float", "to-list-error", "to-map-error"} {
+		t.Run(kind, func(t *testing.T) {
+			ctx := t.Context()
+			cursor := &auditCursor{terminal: io.EOF}
+			src := &auditInput{auditCursor: cursor}
+			list := &auditNumberList{Array: runtime.NewArray(0), source: src}
+			wantCloses := 1
+			var err, wantErr error
+			switch kind {
+			case "foreach-self", "foreach-distinct":
+				src.self = kind == "foreach-self"
+				if src.self {
+					wantCloses = 0
+				}
+				err = runtime.ForEach(ctx, src, func(context.Context, runtime.Value, runtime.Value) (runtime.Boolean, error) { return true, nil })
+			case "sdk-self":
+				src.self = true
+				wantCloses = 0
+				var out []int64
+				err = sdk.Decode(ctx, src, &out)
+				if err == nil && (len(out) != 1 || out[0] != 7) {
+					t.Fatalf("decoded %v", out)
+				}
+			case "to-list", "to-list-error":
+				if kind == "to-list-error" {
+					cursor.terminal, wantErr = end, end
+				}
+				_, err = runtime.ToList(ctx, src)
+			case "to-map", "to-map-error":
+				if kind == "to-map-error" {
+					cursor.terminal, wantErr = end, end
+				}
+				_, err = runtime.ToMap(ctx, src)
+			case "to-int":
+				_, err = runtime.ToInt(ctx, list)
+			case "to-float":
+				_, err = runtime.ToFloat(ctx, list)
+			}
+			t.Logf("opens=%d nexts=%d closes=%d err=%v", src.opens, cursor.nexts, cursor.closes, err)
+			if !errors.Is(err, wantErr) || src.opens != 1 || cursor.nexts != 2 || cursor.closes != wantCloses {
+				t.Errorf("want one acquisition, two reads, %d closes, error %v", wantCloses, wantErr)
+			}
+		})
+	}
+}
+
+type auditObservable struct {
+	runtime.Int
+	stream *auditSubscription
+	opens  int
+}
+
+type auditSubscription struct {
+	reads, closes int
+}
+
+func (s *auditObservable) Subscribe(context.Context, runtime.Subscription) (runtime.Stream, error) {
+	s.opens++
+	return s.stream, nil
+}
+
+func (s *auditSubscription) Read(context.Context) <-chan runtime.Message {
+	s.reads++
+	ch := make(chan runtime.Message, 1)
+	ch <- runtime.NewValueMessage(runtime.Int(7))
+	close(ch)
+	return ch
+}
+
+func (s *auditSubscription) Close() error {
+	s.closes++
+	return nil
+}
+
+func TestOwnershipAuditFQLIterators(t *testing.T) {
+	spec.RunOptimizationLevels(t, spec.AllOptimizationLevels(), func(c *spec.SourceCompiler) {
+		for _, kind := range []string{"borrowed-self", "produced-self", "distinct", "subscription"} {
+			t.Run(c.Level().String()+"/"+kind, func(t *testing.T) {
+				src := &auditInput{auditCursor: &auditCursor{terminal: io.EOF}, self: kind != "distinct"}
+				stream := &auditSubscription{}
+				obs := &auditObservable{stream: stream}
+				query := "RETURN FOR x IN @p RETURN x"
+				options := []vm.EnvironmentOption{vm.WithParam("p", src)}
+				if kind == "produced-self" {
+					query = "RETURN FOR x IN OPEN() RETURN x"
+					options = []vm.EnvironmentOption{vm.WithFunction("OPEN", func(context.Context, ...runtime.Value) (runtime.Value, error) { return src, nil })}
+				}
+				if kind == "subscription" {
+					query = "RETURN WAITFOR EVENT 'tick' IN @p"
+					options = []vm.EnvironmentOption{vm.WithParam("p", obs)}
+				}
+				p, err := c.Resolve(t, query, spec.NewExpressionInput(query))
+				if err != nil {
+					t.Fatal(err)
+				}
+				machine, err := vm.New(p)
+				if err != nil {
+					t.Fatal(err)
+				}
+				env, err := vm.NewEnvironment(options)
+				if err != nil {
+					t.Fatal(err)
+				}
+				result, err := machine.Run(t.Context(), env)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if kind == "subscription" {
+					if result.Root() != runtime.Int(7) {
+						t.Fatalf("result %v", result.Root())
+					}
+				} else {
+					list, ok := result.Root().(runtime.List)
+					if !ok {
+						t.Fatalf("result %T", result.Root())
+					}
+					first, err := list.At(t.Context(), 0)
+					if err != nil || first != runtime.Int(7) {
+						t.Fatalf("first %v, err %v", first, err)
+					}
+				}
+				before := src.closes + stream.closes
+				if err := result.Close(); err != nil {
+					t.Fatal(err)
+				}
+				after := src.closes + stream.closes
+				if err := machine.Close(); err != nil {
+					t.Fatal(err)
+				}
+				want := 1
+				if kind == "borrowed-self" {
+					want = 0
+				}
+				t.Logf("acquired=%d reads=%d open/result/VM closes=%d/%d/%d", src.opens+obs.opens, src.nexts+stream.reads, before, after, src.closes+stream.closes)
+				if src.opens+obs.opens != 1 || src.closes+stream.closes != want {
+					t.Errorf("want one acquisition and %d closes", want)
+				}
+			})
+		}
+	})
+}

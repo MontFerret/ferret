@@ -10,6 +10,7 @@ user-facing guides are maintained on the [Ferret documentation website](https://
 - [Overview](architecture/overview.md) — Execution pipeline, package ownership, and subsystem boundaries.
 - [Parser diagnostics review](architecture/parser-diagnostics-review.md) — Original findings, classification and recovery fixes, bounded report construction and the editing corpus.
 - [Runtime and lifecycle](architecture/runtime.md) — Runtime values, VM execution, and resource ownership.
+- [Resource ownership review](architecture/resource-ownership-review.md) — Task 2.7a evidence, proposed Beta contracts, and maintainer decisions.
 - [Debugger](architecture/debugger.md) — Debugger layers, session state, and inspection boundaries.
 - [Modules, SDK, and standard library](architecture/modules.md) — Module bootstrap, extension authoring, and built-in function contracts.
 - [Universal API](architecture/universal-api.md) — Native-to-Universal adaptation, options, and lifecycle contracts.

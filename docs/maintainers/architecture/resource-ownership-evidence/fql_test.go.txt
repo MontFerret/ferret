@@ -1,0 +1,351 @@
+// Install with the Go overlay described in resource-ownership-review.md.
+package vm_test
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"testing"
+
+	"github.com/MontFerret/ferret/v2/pkg/bytecode"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+	"github.com/MontFerret/ferret/v2/pkg/vm"
+	"github.com/MontFerret/ferret/v2/test/spec"
+)
+
+type probeLedger struct {
+	phase      string
+	owned      []*probeHandle
+	borrowed   *probeHandle
+	live, peak int
+}
+
+type probeHandle struct {
+	ledger   *probeLedger
+	id       uint64
+	accesses int
+	closed   []string
+}
+
+func (r *probeHandle) ResourceID() uint64  { return r.id }
+func (r *probeHandle) Hash() uint64        { return r.id }
+func (r *probeHandle) String() string      { return fmt.Sprintf("probe(%d)", r.id) }
+func (r *probeHandle) Copy() runtime.Value { return r }
+func (r *probeHandle) Close() error {
+	if len(r.closed) == 0 && r != r.ledger.borrowed {
+		r.ledger.live--
+	}
+	r.closed = append(r.closed, r.ledger.phase)
+	return nil
+}
+func newProbeLedger() *probeLedger {
+	l := &probeLedger{phase: "run"}
+	l.borrowed = &probeHandle{ledger: l, id: 99999}
+	return l
+}
+func (l *probeLedger) opts() []vm.EnvironmentOption {
+	return []vm.EnvironmentOption{
+		vm.WithNamespace(spec.Stdlib()),
+		vm.WithParam("p", l.borrowed),
+		vm.WithParam("array", runtime.NewArrayWith(l.borrowed)),
+		vm.WithParam("object", runtime.NewObjectWith(map[string]runtime.Value{"x": l.borrowed})),
+		vm.WithFunction("RESOURCE", func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
+			r := &probeHandle{ledger: l, id: uint64(args[0].(runtime.Int))}
+			l.owned = append(l.owned, r)
+			l.live++
+			l.peak = max(l.live, l.peak)
+			return r, nil
+		}),
+		vm.WithFunction("IDENTITY_HOST", func(_ context.Context, args ...runtime.Value) (runtime.Value, error) { return args[0], nil }),
+	}
+}
+
+type probeID uint64
+type probeCycle struct{}
+
+// Follow only the positions named by the expected literal in this native result.
+func (l *probeLedger) check(t *testing.T, actual runtime.Value, want any) {
+	t.Helper()
+	switch expected := want.(type) {
+	case probeID:
+		var original *probeHandle
+		if uint64(expected) == l.borrowed.id {
+			original = l.borrowed
+		} else {
+			for _, item := range l.owned {
+				if item.id == uint64(expected) {
+					original = item
+					break
+				}
+			}
+		}
+		r, ok := actual.(*probeHandle)
+		if !ok || r != original || r == nil {
+			t.Fatalf("want original handle %d, got %T %v", expected, actual, actual)
+		}
+		r.accesses++
+		if len(r.closed) != 0 {
+			t.Errorf("access after close for %d: %v", r.id, r.closed)
+		}
+	case probeCycle:
+		arr, ok := actual.(*runtime.Array)
+		if !ok {
+			t.Fatalf("cycle root type %T", actual)
+		}
+		item, err := arr.At(t.Context(), 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		l.check(t, item, probeID(1))
+		back, err := arr.At(t.Context(), 1)
+		if err != nil || back != arr {
+			t.Fatalf("invalid self-link of type %T, error %v", back, err)
+		}
+	case int:
+		if actual != runtime.Int(expected) {
+			t.Errorf("want Int(%d), got %T %v", expected, actual, actual)
+		}
+	case []any:
+		arr, ok := actual.(runtime.List)
+		if !ok {
+			t.Fatalf("want list, got %T", actual)
+		}
+		n, err := arr.Length(t.Context())
+		if err != nil || int(n) != len(expected) {
+			t.Fatalf("length %d, error %v, want %d", n, err, len(expected))
+		}
+		for i, v := range expected {
+			item, err := arr.At(t.Context(), runtime.Int(i))
+			if err != nil {
+				t.Fatal(err)
+			}
+			l.check(t, item, v)
+		}
+	case map[string]any:
+		obj, ok := actual.(runtime.Map)
+		if !ok {
+			t.Fatalf("want map, got %T", actual)
+		}
+		n, err := obj.Length(t.Context())
+		if err != nil || int(n) != len(expected) {
+			t.Fatalf("object length %d, error %v, want %d", n, err, len(expected))
+		}
+		for k, v := range expected {
+			item, err := obj.Get(t.Context(), runtime.String(k))
+			if err != nil {
+				t.Fatal(err)
+			}
+			l.check(t, item, v)
+		}
+	default:
+		t.Fatalf("unknown expectation %T", want)
+	}
+}
+func (l *probeLedger) counts() []int {
+	var c []int
+	for _, r := range l.owned {
+		c = append(c, len(r.closed))
+	}
+	return c
+}
+func (l *probeLedger) verify(t *testing.T, count int) {
+	t.Helper()
+	if len(l.owned) != count {
+		t.Errorf("acquired %d handles, want %d", len(l.owned), count)
+	}
+	for _, r := range l.owned {
+		if len(r.closed) != 1 {
+			t.Errorf("owned %d: closes %v, want exactly one", r.id, r.closed)
+		}
+	}
+	if len(l.borrowed.closed) != 0 {
+		t.Errorf("borrowed handle closed: %v", l.borrowed.closed)
+	}
+}
+
+const discarded = `RETURN FOR i IN 1..3 { LET h = RESOURCE(i) COLLECT g = 7 INTO hs = h RETURN g }`
+
+func TestOwnershipReviewFQL(t *testing.T) {
+	const loan = probeID(99999)
+	r1, r2, r3 := probeID(1), probeID(2), probeID(3)
+	cases := []struct {
+		name, query string
+		want        any
+		count       int
+	}{
+		{"discard_collect", discarded, []any{7}, 3},
+		{"escape_collect", `RETURN FOR i IN 1..3 { LET h = RESOURCE(i) COLLECT g = 7 INTO hs = h RETURN [g,hs] }`, []any{[]any{7, []any{r1, r2, r3}}}, 3},
+		{"direct", `RETURN RESOURCE(1)`, r1, 1},
+		{"direct_borrowed", `RETURN @p`, loan, 0},
+		{"host_echo_borrowed", `RETURN IDENTITY_HOST(@p)`, loan, 0},
+		{"borrowed_load_index", `RETURN @array[0]`, loan, 0},
+		{"borrowed_load_key", `RETURN @object.x`, loan, 0},
+		{"borrowed_iteration", `LET a=(FOR h IN @array {RETURN h}) RETURN a[0]`, loan, 0},
+		{"array_cycle", `LET a=[RESOURCE(1),NONE] a[1]=a RETURN a`, probeCycle{}, 1},
+		{"aggregate_selector", `RETURN FOR i IN 1..3 {COLLECT AGGREGATE n=COUNT(RESOURCE(i)) RETURN n}`, []any{3}, 3},
+		{"grouped_selector", `RETURN FOR i IN 1..3 {COLLECT g=7 AGGREGATE n=COUNT(RESOURCE(i)) RETURN n}`, []any{3}, 3},
+		{"grouped_fused_selector", `RETURN FOR i IN 1..3 { LET h=RESOURCE(i) COLLECT g=7 AGGREGATE n=COUNT(h), s=SUM(h), m=MIN(h) RETURN n }`, []any{3}, 3},
+		{"array_duplicate", `LET h = RESOURCE(1) RETURN [h,h]`, []any{r1, r1}, 1},
+		{"object_literal", `RETURN {x:RESOURCE(1)}`, map[string]any{"x": r1}, 1},
+		{"nested_mixed", `LET h = RESOURCE(1) RETURN [{x:h},[h,@p]]`, []any{map[string]any{"x": r1}, []any{r1, loan}}, 1},
+		{"spread_aliases", `LET a=[RESOURCE(1)] LET b={x:a[0]} RETURN [[...a],{...b}]`, []any{[]any{r1}, map[string]any{"x": r1}}, 1},
+		{"replace_delete", `LET a=[RESOURCE(1)] a[0]=RESOURCE(2) DELETE a[0] RETURN a`, []any{}, 2},
+		{"key_replace_delete", `LET a={x:RESOURCE(1)} a.x=RESOURCE(2) DELETE a.x RETURN a`, map[string]any{}, 2},
+		{"key_dynamic", `LET k='x' LET o={} o[k]=RESOURCE(1) RETURN o`, map[string]any{"x": r1}, 1},
+		{"buffered_loop", `RETURN FOR i IN 1..3 { RETURN RESOURCE(i) }`, []any{r1, r2, r3}, 3},
+		{"sort_rows", `RETURN FOR i IN 1..3 { LET h=RESOURCE(i) SORT i DESC RETURN h }`, []any{r3, r2, r1}, 3},
+		{"aggregate_into", `RETURN FOR i IN 1..3 { LET h=RESOURCE(i) COLLECT g=7 AGGREGATE n=SUM(i) INTO hs=h RETURN g }`, []any{7}, 3},
+		{"udf_direct", `FUNC make() => RESOURCE(1) RETURN make()`, r1, 1},
+		{"udf_list", `FUNC make() => [RESOURCE(1)] RETURN make()`, []any{r1}, 1},
+		{"closure_cell", `VAR h=NONE FUNC set(v) {h=v} FUNC get()=>h set(RESOURCE(1)) RETURN get()`, r1, 1},
+	}
+	spec.RunOptimizationLevels(t, spec.AllOptimizationLevels(), func(c *spec.SourceCompiler) {
+		for _, tc := range cases {
+			t.Run(c.Level().String()+"/"+tc.name, func(t *testing.T) {
+				p, err := c.Resolve(t, tc.name, spec.NewExpressionInput(tc.query))
+				if err != nil {
+					t.Fatal(err)
+				}
+				for _, ins := range p.Bytecode {
+					op := ins.Opcode
+					switch op {
+					case bytecode.OpAggregateGroupUpdate, bytecode.OpAggregateUpdate, bytecode.OpAggregateReduce, bytecode.OpPush, bytecode.OpPushKV:
+						t.Logf("storage opcode=%s", op)
+					}
+				}
+				l := newProbeLedger()
+				v, err := vm.New(p)
+				if err != nil {
+					t.Fatal(err)
+				}
+				t.Cleanup(func() { _ = v.Close() })
+				env, err := vm.NewEnvironment(l.opts())
+				if err != nil {
+					t.Fatal(err)
+				}
+				out, err := v.Run(t.Context(), env)
+				if err != nil {
+					t.Fatal(err)
+				}
+				t.Cleanup(func() { _ = out.Close() })
+				l.phase = "open"
+				l.check(t, out.Root(), tc.want)
+				open := l.counts()
+				l.phase = "result-close"
+				if err := out.Close(); err != nil {
+					t.Fatal(err)
+				}
+				after := l.counts()
+				l.verify(t, tc.count)
+				l.phase = "vm-close"
+				if err := out.Close(); err != nil {
+					t.Fatal(err)
+				}
+				if err := v.Close(); err != nil {
+					t.Fatal(err)
+				}
+				l.verify(t, tc.count)
+				for _, r := range l.owned {
+					t.Logf("id=%d accesses=%d closes=%v", r.id, r.accesses, r.closed)
+				}
+				t.Logf("open=%v after-result=%v after-vm=%v borrowed-accesses=%d borrowed-closes=%v peak=%d", open, after, l.counts(), l.borrowed.accesses, l.borrowed.closed, l.peak)
+			})
+		}
+		t.Run(c.Level().String()+"/materialize_discard", func(t *testing.T) {
+			p, err := c.Resolve(t, "discard", spec.NewExpressionInput(discarded))
+			if err != nil {
+				t.Fatal(err)
+			}
+			l := newProbeLedger()
+			l.phase = "spec.Run"
+			b, err := spec.Run(p, l.opts()...)
+			if err != nil || string(b) != "[7]" {
+				t.Fatalf("result=%s error=%v", b, err)
+			}
+			t.Logf("encoded=%s closes=%v", b, l.counts())
+			l.verify(t, 3)
+		})
+		for _, cause := range []string{"host_error", "cancel"} {
+			t.Run(c.Level().String()+"/after_store_"+cause, func(t *testing.T) {
+				const query = `LET box=[RESOURCE(1)] TRIP(box) RETURN FOR i IN 1..4096 {RETURN i}`
+				p, err := c.Resolve(t, "after store", spec.NewExpressionInput(query))
+				if err != nil {
+					t.Fatal(err)
+				}
+				l := newProbeLedger()
+				ctx, cancel := context.WithCancel(t.Context())
+				defer cancel()
+				want := errors.New("host-error marker")
+				if cause == "cancel" {
+					want = context.Canceled
+				}
+				trip := vm.WithFunction("TRIP", func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
+					l.check(t, args[0], []any{probeID(1)})
+					if cause == "cancel" {
+						cancel()
+						return runtime.Int(1), nil
+					}
+					return nil, want
+				})
+				env, err := vm.NewEnvironment(append(l.opts(), trip))
+				if err != nil {
+					t.Fatal(err)
+				}
+				v, err := vm.New(p)
+				if err != nil {
+					t.Fatal(err)
+				}
+				t.Cleanup(func() { _ = v.Close() })
+				out, err := v.Run(ctx, env)
+				if !errors.Is(err, want) || out != nil {
+					t.Fatalf("Run result %T error %v, expected cause %v", out, err, want)
+				}
+				after := l.counts()
+				l.phase = "vm-close"
+				if err := v.Close(); err != nil {
+					t.Fatal(err)
+				}
+				t.Logf("cause=%v closes after-run=%v after-vm=%v", want, after, l.counts())
+				l.verify(t, 1)
+			})
+		}
+		for _, n := range []int{16, 64, 256} {
+			t.Run(fmt.Sprintf("%s/retention_%d", c.Level(), n), func(t *testing.T) {
+				query := fmt.Sprintf(`VAR h=NONE FOR i IN 1..%d {h=RESOURCE(i)} RETURN 7`, n)
+				p, err := c.Resolve(t, "retention", spec.NewExpressionInput(query))
+				if err != nil {
+					t.Fatal(err)
+				}
+				l := newProbeLedger()
+				env, err := vm.NewEnvironment(l.opts())
+				if err != nil {
+					t.Fatal(err)
+				}
+				v, err := vm.New(p)
+				if err != nil {
+					t.Fatal(err)
+				}
+				t.Cleanup(func() { _ = v.Close() })
+				out, err := v.Run(t.Context(), env)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if out.Root() != runtime.Int(7) {
+					t.Fatalf("root=%v", out.Root())
+				}
+				open := l.live
+				l.phase = "result-close"
+				if err := out.Close(); err != nil {
+					t.Fatal(err)
+				}
+				after := l.live
+				l.phase = "vm-close"
+				if err := v.Close(); err != nil {
+					t.Fatal(err)
+				}
+				t.Logf("acquired=%d peak=%d open=%d after-result=%d after-vm=%d", len(l.owned), l.peak, open, after, l.live)
+				l.verify(t, n)
+			})
+		}
+	})
+}
