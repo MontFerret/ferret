@@ -1409,6 +1409,16 @@ The reviewer found zero material issues. `git diff --check 4eafd4ff`
 passed, and the existing audit and qualification records and references
 match the baseline.
 
+## 18. Task 2.7a — Resource ownership investigation
+
+The [resource ownership review](../architecture/resource-ownership-review.md)
+replays the discarded COLLECT projection from #1124 at None, Basic and Full.
+It compares raw open-result, post-result and post-VM resource observations
+with the materialized, public embedding and debugger lifecycles. The existing
+escaping-projection fixtures continue to qualify explicit adoption. The audit
+uses independent acquisition and close recorders for automatic cleanup and
+records outstanding Beta decisions and their owning issues.
+
 [parent]: https://github.com/MontFerret/ferret/issues/1115
 [s1]: https://github.com/MontFerret/ferret/issues/1116
 [s2]: https://github.com/MontFerret/ferret/issues/1117
