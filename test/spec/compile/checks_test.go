@@ -55,6 +55,27 @@ func TestRegisterExpectationControls(t *testing.T) {
 			}
 		})
 	}
+
+	t.Run("empty concat source window", func(t *testing.T) {
+		p := &bytecode.Program{
+			ISAVersion: bytecode.Version,
+			Registers:  8,
+			Bytecode: []bytecode.Instruction{
+				bytecode.NewInstruction(bytecode.OpConcat, bytecode.NewRegister(0), bytecode.NewRegister(7), 0),
+				bytecode.NewInstruction(bytecode.OpReturn, bytecode.NewRegister(0)),
+			},
+		}
+		if err := bytecode.ValidateProgram(p); err != nil {
+			t.Fatalf("invalid control program: %v", err)
+		}
+		if err := EqualRegisters(p, 0); err != nil {
+			t.Fatal(err)
+		}
+		if err := EqualRegisters(p, 7); err == nil {
+			t.Fatal("counted the start of an empty CONCAT source window")
+		}
+	})
+
 	p := &bytecode.Program{Bytecode: []bytecode.Instruction{bytecode.NewInstruction(bytecode.OpReturn, 0)}}
 	if err := EqualRegisters(p, int64(1)<<32); err == nil {
 		t.Fatal("wide expectation matched R0")

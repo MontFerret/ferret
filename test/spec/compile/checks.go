@@ -218,7 +218,10 @@ func maxInstructionRegister(inst bytecode.Instruction) (int, error) {
 		if first < 0 || second < 0 || (second > 0 && first > math.MaxInt-(second-1)) {
 			return 0, fmt.Errorf("invalid CONCAT register range starting at %d with count %d", first, second)
 		}
-		return max(dst, first+max(0, second-1)), nil
+		if second == 0 {
+			return dst, nil
+		}
+		return max(dst, first+(second-1)), nil
 	case bytecode.OpLoadRange, bytecode.OpLoadIndex, bytecode.OpLoadIndexOptional, bytecode.OpLoadKey,
 		bytecode.OpLoadKeyOptional, bytecode.OpLoadProperty, bytecode.OpLoadPropertyOptional,
 		bytecode.OpPushKV, bytecode.OpObjectSet, bytecode.OpDispatch, bytecode.OpStream, bytecode.OpStreamIter,

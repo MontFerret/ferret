@@ -27,16 +27,62 @@ func TestRunRoundTripsAppliesEnvironmentOptionsToBothExecutions(t *testing.T) {
 	runRoundTripEnvironmentControl(t)
 }
 
+func TestRoundTripExecutesDecodedProgram(t *testing.T) {
+	if codec := RoundTripCodec(os.Getenv(matrixControlKey)); codec != "" {
+		program := &bytecode.Program{
+			ISAVersion: bytecode.Version,
+			Registers:  1,
+			Constants:  []runtime.Value{runtime.Int(1)},
+			Bytecode: []bytecode.Instruction{
+				bytecode.NewInstruction(bytecode.OpLoadConst, 0, bytecode.NewConstant(0)),
+				bytecode.NewInstruction(bytecode.OpReturn, 0),
+			},
+		}
+		control := RoundTrip{
+			Input: spec.NewProgramInput(program, string(codec)),
+			Codec: codec,
+			Fixture: func(t *testing.T) (spec.Fixture, error) {
+				// Decoding precedes fixture setup. Change the test-owned original
+				// before its VM is constructed so only the decoded program returns Int.
+				if strings.HasSuffix(t.Name(), "/original") {
+					program.Constants[0] = runtime.Float(1)
+				}
+				return spec.Fixture{}, nil
+			},
+		}.ExpectNative(float64(1))
+		RunRoundTrips(t, []RoundTrip{control})
+		return
+	}
+
+	const failure = "native result: $: expected Float(1, bits 0x3ff0000000000000), got Int(1)"
+	for _, codec := range []RoundTripCodec{ProgramJSON, MessagePackArtifact} {
+		t.Run(string(codec), func(t *testing.T) {
+			log := matrixChild(t, string(codec), "", failure)
+			prefix := "VM/Program/" + string(codec)
+			if got := matrixLeaves(t, log, "PASS"); !slices.Equal(got, []string{prefix + "/original"}) {
+				t.Fatalf("passing leaves = %v, want only %s/original\n%s", got, prefix, log)
+			}
+			if got := matrixLeaves(t, log, "FAIL"); !slices.Equal(got, []string{prefix + "/decoded"}) {
+				t.Fatalf("failing leaves = %v, want only %s/decoded\n%s", got, prefix, log)
+			}
+			if got := matrixLeaves(t, log, "SKIP"); len(got) != 0 {
+				t.Fatalf("unexpected skipped leaves %v\n%s", got, log)
+			}
+		})
+	}
+}
+
 func runRoundTripEnvironmentControl(t *testing.T) {
 	t.Helper()
 	var calls int
 	RunRoundTrips(t, []RoundTrip{
 		{
-			Input:       spec.NewExpressionInput("RETURN PING(@value)"),
-			Expected:    7,
+			Input:       spec.NewExpressionInput("RETURN [PING(@value), @case_value, @runner_value]"),
+			Expected:    []any{7, 5, 6},
 			Description: "env options apply to original and decoded programs",
 			Env: []vm.EnvironmentOption{
 				vm.WithParam("value", runtime.Int(2)),
+				vm.WithParam("case_value", runtime.Int(5)),
 				vm.WithFunction("PING", func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
 					calls++
 					return args[0], nil
@@ -54,7 +100,11 @@ func runRoundTripEnvironmentControl(t *testing.T) {
 				}, nil
 			},
 		},
-	}, vm.WithParam("value", runtime.Int(1)))
+	},
+		vm.WithParam("value", runtime.Int(1)),
+		vm.WithParam("case_value", runtime.Int(4)),
+		vm.WithParam("runner_value", runtime.Int(6)),
+	)
 }
 
 func TestRunRoundTripsSupportsProgramInput(t *testing.T) {

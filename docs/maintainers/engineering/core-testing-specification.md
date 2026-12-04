@@ -1157,6 +1157,57 @@ for each material finding. The open production issues, remaining named skips
 and bounds on native capture limit which behaviors subsequent stages can
 claim. They do not block the scoped harness prerequisites for #1098 or #1099.
 
+### PR #1128 review fixes
+
+The follow-up candidate is the working-tree diff on PR head
+`d5dbf1829a0405448e4d35adb87bac55aa54b35d` under review policy
+`ec2bae08646dd39dbf7f86acbd374cdfc19fa273`.
+
+- `TestRoundTripExecutesDecodedProgram` serializes a prebuilt program that
+  returns Int(1) with each codec. After decoding, the original execution's
+  fixture changes its constant to Float(1). Each child must pass the original
+  leaf and fail the decoded leaf with the native type mismatch.
+- The legacy round-trip control expects `[7, 5, 6]` at None and Full for both
+  variants. The three values verify the fixture wins over the case, the case
+  wins over the runner, and the runner supplies an otherwise unset parameter.
+  Each leaf still requires one `PING` call.
+- The register control validates a program with `CONCAT R0, R7, 0` followed by
+  `RETURN R0`. The source window is empty, so the highest used register is R0.
+  The matcher accepts R0 and rejects R7.
+
+Each replay used `go test -count=1 -overlay "$overlay" -run "$selector" "$pkg"`
+with a separate temporary replacement. All three commands exited 1 for the
+expected named failures.
+
+| Replacement | Package and selector | Wall time and outcome |
+| --- | --- | --- |
+| Execute the original program again for the decoded leaf | `./test/spec/exec`, `^TestRoundTripExecutesDecodedProgram$` | 1.21 s. Both decoded leaves passed unexpectedly, and both outer codec controls rejected those passes. |
+| Reverse runner and case environment options | `./test/spec/exec`, `^TestRunRoundTripsAppliesEnvironmentOptionsToBothExecutions$` | 1.50 s. All four leaves returned 4 where the case must supply 5. |
+| Restore the former CONCAT register calculation | `./test/spec/compile`, `^TestRegisterExpectationControls$/^empty_concat_source_window$` | 0.92 s. The matcher reported R7 for the empty window. |
+
+The focused, affected, and race runs used Go 1.27.4 on Darwin 25.6.0 arm64
+with `GOMAXPROCS=4` and a writable temporary build cache. The race run set
+`GORACE=atexit_sleep_ms=0`. Pinned tools and Go 1.26.9 supplied the formatting
+and full-tier checks. Initial Go invocations hit sandbox permissions on the
+default build cache and were retried with the temporary cache.
+
+| Follow-up command | Exit and wall time | Observed outcome |
+| --- | --- | --- |
+| `go test -count=1 -v -run '^Test(RoundTripExecutesDecodedProgram\|RunRoundTripsAppliesEnvironmentOptionsToBothExecutions\|RegisterExpectationControls)$' ./test/spec/compile ./test/spec/exec` | 0, 0.93 s | The codec controls, four legacy executions and empty CONCAT control passed. |
+| `go test -count=1 ./test/spec/... ./scripts/verify-test ./test/integration/compiler ./test/integration/optimization ./test/integration/vm` | 0, 32.25 s | All ten tested packages passed. |
+| `go test -race -count=1 ./test/spec/...` | 0, 15.27 s | All six tested harness packages passed. |
+| `make fmt` in a temporary copy of the candidate | 0, 13.98 s | All three changed Go files match the formatter output. |
+| `make verify-full` in the working tree | 2, 225.38 s | Tests and staticcheck passed. Revive reported 216 diagnostics in an ignored generated parser copy under `bin/website-output-docs`. |
+| `make compile` in the working tree | 0, 0.64 s | CLI build passed. |
+| `make verify-full` in a clean copy of tracked source with the follow-up Go diff | 0, 202.75 s | Race-enabled suites, security and harness suites, both linters, and the CLI build passed. |
+| `git diff --check d5dbf182` | 0, under 0.1 s | Complete follow-up diff. All 147 local links and anchors in this report resolve. |
+
+The `GOOS=linux GOARCH=386 CGO_ENABLED=0 go test -c -o "$out/compile.test" ./test/spec/compile`
+command exited 0 in 14.39 s. Running the `compile.test` selection from the
+Linux/386 procedure above with `--pull=never` reported i686 and exited 0 in
+1.49 s. Both matcher suites passed, including the empty CONCAT control and
+wide-index rejection.
+
 [parent]: https://github.com/MontFerret/ferret/issues/1115
 [s1]: https://github.com/MontFerret/ferret/issues/1116
 [s2]: https://github.com/MontFerret/ferret/issues/1117
