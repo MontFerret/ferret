@@ -789,6 +789,87 @@ remain tracked in [#1081][resources] and
 [#1124](https://github.com/MontFerret/ferret/issues/1124). Stage 7 owns broader
 coverage reporting. The selected pilots use synchronous fixtures.
 
+### Execution cost and verification
+
+Candidate `5b73346292802f56ae95763eddfd134540c2d2a3` has `test/` tree
+`5b1ce64928f268b51f384043f7f95ce86c6169cb`. Focused verification and timing used
+Go 1.27.4 on Darwin 25.6.0 arm64 with Apple clang 21.0.0, warm Go build and
+module caches, a writable `GOCACHE`, and `GOMAXPROCS=2`. Race checks used
+`CGO_ENABLED=1` and `GORACE=atexit_sleep_ms=0`. Timing used `CGO_ENABLED=0`.
+
+```sh
+pilot='^Test(NormalizedNonTemporalArithmetic|ConcatChainPreservesLeftToRightEvaluationOrder|HostFunctionRecoveryFallbackFailurePropagates|WarmupRebindsWhenEnvironmentFunctionNamesMatch|CollectScope(Sorted)?ProjectedResources|Program(JSON|Artifact)RoundTrip|ForWhile)$'
+controls='^Test(OptimizationMatrixControls|FixtureIsolationControls|MislabeledCompilerControls)$'
+go test -c -o "$binary" ./test/integration/vm
+cd test/integration/vm
+GOMAXPROCS=2 /usr/bin/time -p "$binary" -test.cpu=2 -test.run "$pilot"
+```
+
+Build the binary from each revision. Warm it with the selector and collect
+named outcomes using `-test.v`. Run the timing command five times per revision,
+alternating baseline and candidate. The measurements exclude Go package build
+time and exercise the same top-level test selection.
+
+| Pilot workload | Wall samples (s) | Median (s) | Passing leaves | VM executions |
+| --- | --- | --- | --- | --- |
+| Baseline | 0.36, 0.36, 0.37, 0.37, 0.37 | 0.37 | 102 | 130 |
+| Candidate | 0.39, 0.40, 0.40, 0.40, 0.40 | 0.40 | 149 | 149 |
+
+Median wall time grew by 30 ms (8.1%) for 19 additional VM runs. The baseline
+counts two executions per artifact leaf. The candidate names each variant and
+passed 15 explicit source leaves per level, including both variants of both
+codecs and the sequence steps. The timed selection had zero skips. The figures
+describe this pilot workload and support keeping the matrix opt-in.
+
+| Fresh command from the repository root | Outcome |
+| --- | --- |
+| `go test -count=1 ./test/spec/...` | Exit 0 in 3.85 s. All spec harness packages with tests passed. |
+| `go test -count=1 ./test/spec/... ./test/integration/compiler ./test/integration/optimization ./test/integration/vm` | Exit 0 in 22.10 s. Includes the independent optimization-pipeline assertions and both artifact suites. |
+| `go test -count=10 -cpu=1,2 -run "$controls" ./test/spec ./test/spec/exec` | Exit 0 in 12.51 s. All 28 control scenarios passed at both CPU settings in every repetition. The subprocess checks require the intended failures and exact named outcomes. |
+| `go test -count=10 -cpu=1,2 -shuffle=73 -run "$pilot" ./test/integration/vm` | Exit 0 in 4.53 s. All pilot repetitions passed. |
+| `go test -race -count=1 ./test/spec/...` | Exit 0 in 16.86 s. All spec harness packages with tests passed. |
+| `go test -race -count=3 -cpu=1,2 -shuffle=73 -run "$pilot" ./test/integration/vm` | Exit 0 in 9.85 s. All pilot repetitions passed under the race detector. |
+
+Clean-checkout verification used Go 1.26.9, `GOMAXPROCS=4`, loopback access,
+and the Makefile's pinned staticcheck 0.7.0, revive 1.15.0, and `x/tools`
+0.50.0 binaries. `make fmt` exited 0 in 10.82 s and `git diff --exit-code`
+found no formatter changes. `make verify-full` exited 0 in 212.89 s. It ran
+the race-enabled unit, integration, compatibility, and tooling-module tests,
+the security and spec suites, pinned lint, and the CLI harness build.
+The clean checkout remained clean. `git diff 01b3ee1a --check` passed.
+
+For each row below run
+`make verify-fast VERIFY_PACKAGE="$package" VERIFY_TEST="$name"`.
+`$package` is `./test/integration/vm` for VM tests and `./test/spec/exec` for
+`TestOptimizationMatrixControls`.
+
+| Exact `$name` | Environment override | Outcome |
+| --- | --- | --- |
+| `TestConcatChainPreservesLeftToRightEvaluationOrder/VM/source/basic/concat_call_order` | Default | Exit 0, one execution. |
+| `TestWarmupRebindsWhenEnvironmentFunctionNamesMatch/VM/source/basic/rebind_same_function_name` | Default | Exit 0, two sequence steps. |
+| `TestProgramJSONRoundTrip/VM/source/basic/json/configured_query_with_mutable_parameter/original` | Default | Exit 0, one original JSON execution. |
+| `TestProgramArtifactRoundTrip/VM/source/basic/msgpack/configured_query_with_mutable_parameter/decoded` | Default | Exit 0, one decoded MessagePack execution. |
+| `TestVariables/CompileOnly/VM/none/RETURN_foo` | Default | Exit 0, one compilation expectation. |
+| `TestVariables/VM/none/RETURN_foo` | Default | Exit 2 via Make, empty former selector. |
+| `TestOptimizationMatrixControls/VM/source/basic/matrix` | `FERRET_TEST_MATRIX_CONTROL=missing` | Exit 2 via Make, empty. |
+| `TestOptimizationMatrixControls/VM/source/basic/matrix` | `FERRET_TEST_MATRIX_CONTROL=excluded` | Exit 2 via Make, one skipped and zero passed. |
+
+### Independent review
+
+A fresh reviewer used the full candidate diff against verification policy
+from `01b3ee1a`. Review restored the original JSON UDF and literal-query
+coverage in both codecs where applicable, added a distinct prefix for
+compile-only cases on mixed legacy paths, and preserved fixed programs
+returned on the second legacy factory invocation. The debug probe now checks
+point emission on a source that has an executable statement. A valid implicit
+return with no points also passes. The historical state helper link now leads
+to the audited revision.
+
+The reviewer replayed the harness, both artifact suites, variable
+classification, exact selection, delayed factory inputs and debug controls.
+Affected suites and race checks were rerun on the revised candidate. The
+final independent disposition had no unresolved material findings.
+
 [parent]: https://github.com/MontFerret/ferret/issues/1115
 [s1]: https://github.com/MontFerret/ferret/issues/1116
 [s2]: https://github.com/MontFerret/ferret/issues/1117
