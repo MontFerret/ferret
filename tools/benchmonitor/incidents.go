@@ -204,7 +204,7 @@ func issueSection(body string, inc incident, closed githubIssue, create bool) (s
 
 		if row.Len() == 0 {
 			fmt.Fprintln(&row, cell)
-			fmt.Fprintf(&row, "\n### %s · %s · %s\n\n", markdownValue(e.Series.Name), e.Metric, e.Outcome)
+			fmt.Fprintf(&row, "\n### %s · %s · %s · %s\n\n", markdownValue(e.Series.Name), e.Metric, e.Outcome, markdownValue(e.Candidate.Environment.label()))
 			if e.Outcome == "accepted" {
 				fmt.Fprintf(&row, "Accepted at [`%s`](%s) with the maintainer justification below.\n\n> %s\n",
 					e.Candidate.SHA, e.Candidate.RunURL, strings.ReplaceAll(markdownValue(e.Note), "\n", "\n> "))

@@ -114,6 +114,7 @@ func TestMaintenanceRequiresApprovalAndAuditsCompatibleChanges(t *testing.T) {
 	}
 
 	current.Previous[newer.Environment.cohort()] = newer.ID
+	current.Measured[newer.Environment.cohort()+"/"+newer.SHA] = newer.ID
 	confirmFixture(t, &current, base, newer, p, false)
 	if err := storage.save(current); err != nil {
 		t.Fatal(err)
@@ -126,12 +127,13 @@ func TestMaintenanceRequiresApprovalAndAuditsCompatibleChanges(t *testing.T) {
 	}
 
 	request.Reviewer = "maintainer"
+	request = previewFixture(t, pages, p, request)
 	if err := applyMaintenance(pages, p, request); err != nil {
 		t.Fatal(err)
 	}
 
 	current = loadTestState(t, storage)
-	if current.Accepted[fixtureSeries] != newer.ID || current.Findings[findingKey(newer.Rows[fixtureSeries], "ns/op", newer)].Latest.Outcome != "accepted" {
+	if current.Accepted.Cohorts[newer.Environment.cohort()][fixtureSeries] != newer.ID || current.Findings[findingKey(newer.Rows[fixtureSeries], "ns/op", newer)].Latest.Outcome != "accepted" {
 		t.Fatalf("explicit acceptance missing: %+v", current)
 	}
 
@@ -148,17 +150,23 @@ func TestMaintenanceRequiresApprovalAndAuditsCompatibleChanges(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	current.Measured[newHost.Environment.cohort()+"/"+newHost.SHA] = newHost.ID
+	current.Previous[newHost.Environment.cohort()] = newHost.ID
+	if err := storage.save(current); err != nil {
+		t.Fatal(err)
+	}
 	request.SourceRun, request.ActionRun = newHost.ID, "201-1"
 	if err := applyMaintenance(pages, p, request); err == nil {
 		t.Fatal("accept crossed incompatible benchmark environments")
 	}
 
 	request.Operation = "reset"
+	request = previewFixture(t, pages, p, request)
 	if err := applyMaintenance(pages, p, request); err != nil {
 		t.Fatal(err)
 	}
 
-	if got := loadTestState(t, storage).Accepted[fixtureSeries]; got != newHost.ID {
+	if got := loadTestState(t, storage).Accepted.Cohorts[newHost.Environment.cohort()][fixtureSeries]; got != newHost.ID {
 		t.Fatalf("reset recorded %s, want %s", got, newHost.ID)
 	}
 }
@@ -294,4 +302,14 @@ func BenchmarkLookup(b *testing.B) {}
 	if second.Measurement != first.Measurement || !strings.Contains(report.String(), "Reusing complete") {
 		t.Fatalf("reuse: %+v %s", second, report.String())
 	}
+}
+
+func previewFixture(t *testing.T, pages string, p policy, r maintenance) maintenance {
+	t.Helper()
+	hash, err := previewMaintenance(pages, p, r, filepath.Join(t.TempDir(), "preview.json"), io.Discard)
+	if err != nil {
+		t.Fatal(err)
+	}
+	r.Preview = hash
+	return r
 }

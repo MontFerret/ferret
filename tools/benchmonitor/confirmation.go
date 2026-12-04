@@ -33,7 +33,7 @@ type (
 // selectors and resume at the next family when a nightly budget expires.
 func collectConfirmations(ctx context.Context, w io.Writer, p policy, storage *store, current state, runner *pairRunner, result *product, env environment, runURL string) error {
 	groups := make(map[string]map[string][]check)
-	incompatible := make(map[string]bool)
+	incompatible := make(map[string]int)
 	for key, req := range current.Pending {
 		if _, done := current.Progress[key]; done {
 			continue
@@ -43,10 +43,7 @@ func collectConfirmations(ctx context.Context, w io.Writer, p policy, storage *s
 			return err
 		}
 		if env.cohort() != m.Environment.cohort() {
-			if !incompatible[m.ID] {
-				fmt.Fprintf(w, "- Deferred %s confirmations because this runner has an incompatible environment.\n", m.ID)
-				incompatible[m.ID] = true
-			}
+			incompatible[m.Environment.differences(env)]++
 			continue
 		}
 		row := m.Rows[req.Series]
@@ -63,6 +60,9 @@ func collectConfirmations(ctx context.Context, w io.Writer, p policy, storage *s
 		}
 		selector := req.Base + "/" + req.Series
 		groups[family][selector] = append(groups[family][selector], req)
+	}
+	for _, diff := range slices.Sorted(maps.Keys(incompatible)) {
+		fmt.Fprintf(w, "- Deferred %d confirmation checks on this incompatible runner (%s).\n", incompatible[diff], diff)
 	}
 	names := slices.Sorted(maps.Keys(groups))
 	start := 0
@@ -120,6 +120,9 @@ func measureSelector(ctx context.Context, p policy, storage *store, runner *pair
 		return err
 	}
 	row := candidate.Rows[first.Series]
+	if base.Environment.cohort() != env.cohort() || candidate.Environment.cohort() != env.cohort() || base.Rows[first.Series].Method != row.Method {
+		return fmt.Errorf("incompatible confirmation references")
+	}
 	old, newer, err := runner.pairs(ctx, base, candidate, row)
 	if err != nil {
 		return err
@@ -167,7 +170,7 @@ func reconcileConfirmations(w io.Writer, p policy, storage *store, current *stat
 			if err != nil {
 				return err
 			}
-			if e.Base.SHA != base.SHA || e.Candidate.SHA != m.SHA || e.Metric != req.Metric || e.Series.Name != row.Name || e.Series.Package != row.Package || e.Pairs != pairCount || e.PairEnvironment.cohort() != m.Environment.cohort() {
+			if base.Environment.cohort() != m.Environment.cohort() || base.Rows[req.Series].Method != row.Method || e.Base.Environment.cohort() != base.Environment.cohort() || e.Candidate.Environment.cohort() != m.Environment.cohort() || e.Base.SHA != base.SHA || e.Candidate.SHA != m.SHA || e.Metric != req.Metric || e.Series.Name != row.Name || e.Series.Package != row.Package || e.Pairs != pairCount || e.PairEnvironment.cohort() != m.Environment.cohort() {
 				return fmt.Errorf("invalid confirmation for %s", key)
 			}
 			if _, done := current.Progress[key]; !done {
@@ -234,6 +237,9 @@ func checkLatestRecovery(p policy, storage *store, current *state, group *checkG
 		anchor, err := storage.get(f.Anchor)
 		if err != nil {
 			return err
+		}
+		if anchor.Environment.cohort() != latest.Environment.cohort() || anchor.Rows[req.Series].Method != row.Method {
+			continue
 		}
 		before := anchor.Rows[req.Series].Values[req.Metric]
 		if len(before) == 0 {

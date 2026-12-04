@@ -28,6 +28,10 @@ func TestArchivedChartReplay(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	source := os.Getenv("BENCH_REPLAY_SOURCE")
+	if source == "" {
+		source = root
+	}
 	tmp := t.TempDir()
 	pages := filepath.Join(tmp, "pages")
 	gitFixture(t, tmp, "init", "--initial-branch=gh-pages", pages)
@@ -58,7 +62,7 @@ func TestArchivedChartReplay(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		w, err := inventory(ctx, root, suite, p)
+		w, err := inventory(ctx, source, suite, p)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -97,11 +101,12 @@ func TestArchivedChartReplay(t *testing.T) {
 		if err != nil {
 			t.Fatalf("action: %s %v", out, err)
 		}
-		if err := saveChart(pages, chart, suite, sha, m.At); err != nil {
+		if err := saveChart(pages, chart, m); err != nil {
 			t.Fatal(err)
 		}
-		points := readChartFixture(t, chartPath(pages, suite)).Entries[chartName(suite)]
-		if len(points) != 20 || string(points[0].Commit) != string(old[len(old)-19].Commit) {
+		points := readChartFixture(t, cohortChartPath(pages, suite, m.Environment.cohort())).Entries[chartName(suite)]
+		legacy := readChartFixture(t, cohortChartPath(pages, suite, "legacy")).Entries[chartName(suite)]
+		if len(points) != 1 || len(legacy) != len(old) || digest(legacy) != digest(old) {
 			t.Fatalf("lost historical window for %s", suite)
 		}
 		prior, next := benchNames(t, old[len(old)-1]), benchNames(t, points[len(points)-1])

@@ -29,6 +29,9 @@ func (s *store) load() (state, error) {
 	}
 
 	current.initialize()
+	if err := s.migrateAccepted(&current); err != nil {
+		return current, err
+	}
 	// Older records included the reference label in their request key.
 	for key, req := range current.Pending {
 		id := req.key()
@@ -110,7 +113,23 @@ func (s *store) get(id string) (*measurement, error) {
 }
 
 func (s *store) write(m *measurement) error {
+	if !validMeasurementID(m.ID) || m.Suite != s.suite {
+		return fmt.Errorf("invalid measurement identity %q", m.ID)
+	}
 	filename := s.filename(m.ID)
+	if _, err := os.Stat(filename); err == nil {
+		existing := store{root: s.root, suite: s.suite, cache: make(map[string]*measurement)}
+		old, err := existing.get(m.ID)
+		if err != nil {
+			return err
+		}
+		if digest(old) != digest(m) {
+			return fmt.Errorf("conflicting immutable measurement %s/%s", m.Suite, m.ID)
+		}
+		return nil
+	} else if !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
 	if err := writeFile(filename, func(w io.Writer) error {
 		compressed := gzip.NewWriter(w)
 		if err := json.NewEncoder(compressed).Encode(m); err != nil {

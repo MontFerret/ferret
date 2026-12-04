@@ -81,17 +81,17 @@ func TestPartialRetriesLateObservationAndMaintenance(t *testing.T) {
 		t.Fatal("suite publication was coupled")
 	}
 	op := maintenance{Operation: "accept", SourceRun: latest.ID, Series: "unit:" + fixtureSeries, Reason: "reviewed", ActionRun: "200-1", Reviewer: "maintainer", Requester: "maintainer", At: latest.At}
-	if err := applyMaintenance(pages, policy{Epoch: "1"}, op); err != nil {
+	if err := applyMaintenance(pages, policy{Epoch: "1"}, previewFixture(t, pages, policy{Epoch: "1"}, op)); err != nil {
 		t.Fatal(err)
 	}
 	publishFixture(t, root, pages, late)
 	publishFixture(t, root, pages, latest)
 	publishFixture(t, root, pages, fixtureMeasurement(t, "103-2", "integration", "c", samples(12)))
 	state := loadTestState(t, unit)
-	if state.Previous[base.Environment.cohort()] != latest.ID || state.Accepted[fixtureSeries] != latest.ID || len(state.Measured) != 3 {
+	if state.Previous[base.Environment.cohort()] != latest.ID || state.Accepted.Cohorts[latest.Environment.cohort()][fixtureSeries] != latest.ID || len(state.Measured) != 3 {
 		t.Fatalf("out-of-order retry replaced newer state: %+v", state)
 	}
-	chartFile := chartPath(pages, "unit")
+	chartFile := cohortChartPath(pages, "unit", base.Environment.cohort())
 	data := readChartFixture(t, chartFile)
 	if points := data.Entries[chartName("unit")]; len(points) != 3 || points[1].Date != late.At.UnixMilli() {
 		t.Fatalf("late observation duplicated or displaced newer chart entry: %+v", points)
@@ -189,7 +189,7 @@ func TestLateStableReleaseUsesStoredCandidate(t *testing.T) {
 		}
 	}
 	state := loadTestState(t, newStore(pages, "unit"))
-	if len(state.Pending) != 1 || state.Accepted[fixtureSeries] != candidate.ID || state.Previous[candidate.Environment.cohort()] != candidate.ID {
+	if len(state.Pending) != 1 || state.Accepted.Cohorts[candidate.Environment.cohort()][fixtureSeries] != candidate.ID || state.Previous[candidate.Environment.cohort()] != candidate.ID {
 		t.Fatalf("late release changed candidate history: %+v", state)
 	}
 	for _, req := range state.Pending {
@@ -234,7 +234,7 @@ func TestConfirmationAfterConcurrentAcceptance(t *testing.T) {
 	publishFixture(t, root, pages, accepted)
 	finishFixture(t, pages, accepted)
 	op := maintenance{Operation: "accept", SourceRun: accepted.ID, Series: "unit:" + fixtureSeries, Reason: "intentional", ActionRun: "201-1", Requester: "owner", Reviewer: "owner", At: inflight.At.Add(time.Hour)}
-	if err := applyMaintenance(pages, policy{Epoch: "1"}, op); err != nil {
+	if err := applyMaintenance(pages, policy{Epoch: "1"}, previewFixture(t, pages, policy{Epoch: "1"}, op)); err != nil {
 		t.Fatal(err)
 	}
 	publishFixture(t, root, pages, inflight)
@@ -315,9 +315,11 @@ func TestSameCommitInTwoCohorts(t *testing.T) {
 	publishFixture(t, root, pages, a)
 	publishFixture(t, root, pages, b)
 	publishFixture(t, root, pages, b)
-	points := readChartFixture(t, chartPath(pages, "unit")).Entries[chartName("unit")]
-	if len(points) != 2 || points[0].Date == points[1].Date {
-		t.Fatalf("new cohort lost or retry duplicated: %+v", points)
+	for _, m := range []*measurement{a, b} {
+		points := readChartFixture(t, cohortChartPath(pages, "unit", m.Environment.cohort())).Entries[chartName("unit")]
+		if len(points) != 1 || points[0].Date != m.At.UnixMilli() {
+			t.Fatalf("cohort %s: %+v", m.Environment.CPU, points)
+		}
 	}
 }
 

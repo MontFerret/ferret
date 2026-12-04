@@ -86,7 +86,7 @@ func TestCumulativeAndIncompatibleComparisons(t *testing.T) {
 		}
 	}
 
-	if len(current.Pending) != 1 || current.Accepted[fixtureSeries] != accepted.ID {
+	if len(current.Pending) != 1 || current.Accepted.Cohorts[accepted.Environment.cohort()][fixtureSeries] != accepted.ID {
 		t.Fatalf("cumulative regression was lost: %+v", current)
 	}
 
@@ -124,7 +124,7 @@ func TestSyntheticNightlyPublicationAndIncidentLifecycle(t *testing.T) {
 	finishFixture(t, pages, candidate)
 
 	gitFixture(t, pages, "merge-base", "--is-ancestor", initial, "HEAD")
-	charts, err := os.ReadFile(chartPath(pages, "unit"))
+	charts, err := os.ReadFile(cohortChartPath(pages, "unit", "legacy"))
 	if err != nil || !bytes.Contains(charts, []byte("old-chart-sha")) {
 		t.Fatalf("chart history missing: %s %v", charts, err)
 	}
@@ -287,7 +287,7 @@ func publishFixture(t *testing.T, root, pages string, m *measurement) {
 	if err := writeJSON(file, chart); err != nil {
 		t.Fatal(err)
 	}
-	if err := saveChart(pages, file, m.Suite, m.SHA, m.At); err != nil {
+	if err := saveChart(pages, file, m); err != nil {
 		t.Fatal(err)
 	}
 	gitFixture(t, pages, "add", ".")
@@ -300,7 +300,7 @@ func fixtureMeasurement(t *testing.T, id, suite, sha string, ns []float64) *meas
 	var atOffset int
 	_, _ = fmt.Sscanf(id, "%d", &atOffset)
 	m := &measurement{ID: id, Module: fixtureModule, Suite: suite, SHA: strings.Repeat(sha, 40),
-		Environment: environment{Go: "go1.26.0", OS: "linux", Arch: "amd64", Image: "ubuntu24", CPU: "host", CPUs: 4, Procs: 4, Epoch: "1"},
+		Environment: environment{Go: "go1.26.0", OS: "linux", Arch: "amd64", Image: "ubuntu24", CPU: "host", BenchTime: "500ms", Timeout: "55m", Settings: "fixture", CPUs: 4, Procs: 4, Epoch: "1"},
 		Samples:     sampleCount, RunURL: "https://github.com/example/fixture/actions/runs/" + id, At: time.Unix(int64(atOffset)*3600, 0)}
 	for i, value := range ns {
 		data := fmt.Sprintf("pkg: %s\nBenchmarkLookup/small-4 100 %g ns/op 0 B/op 0 allocs/op\n", fixturePackage, value)

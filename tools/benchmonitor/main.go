@@ -48,6 +48,7 @@ func dispatch(ctx context.Context, args []string, out io.Writer) error {
 	operation := flags.String("operation", "", "maintenance operation")
 	run := flags.String("run-id", "", "successful benchmark run ID and attempt")
 	selected := flags.String("series", "", "comma-separated series selectors")
+	preview := flags.String("preview", "", "approved preview digest")
 	reason := flags.String("reason", "", "audit justification")
 	if err := flags.Parse(args[1:]); err != nil {
 		return err
@@ -110,37 +111,60 @@ func dispatch(ctx context.Context, args []string, out io.Writer) error {
 			return fmt.Errorf("invalid chart suite or SHA")
 		}
 
-		return saveChart(j.pages, *input, j.suite, j.sha, j.scheduled)
-	case "approve", "maintenance":
+		if !validProducer(j.run, *producer) {
+			return fmt.Errorf("invalid chart producer")
+		}
+		m, err := newStore(j.pages, j.suite).get(*producer)
+		if err != nil {
+			return err
+		}
+		if m.SHA != j.sha || !m.At.Equal(j.scheduled) || m.Release != "" {
+			return fmt.Errorf("chart does not match published candidate")
+		}
+		return saveChart(j.pages, *input, m)
+	case "preview", "approve", "maintenance":
 		if err := assertWorkflow("workflow_dispatch", "benchmark-maintenance.yml"); err != nil {
 			return err
 		}
 
+		r := maintenance{Operation: *operation, SourceRun: *run, Series: *selected, Suite: j.suite, Reason: *reason, Preview: *preview, ActionRun: j.run, Requester: os.Getenv("GITHUB_ACTOR"), At: time.Now().UTC()}
+		if action == "preview" {
+			p, err := loadPolicy(j.policyFile)
+			if err != nil {
+				return err
+			}
+			hash, err := previewMaintenance(j.pages, p, r, filepath.Join(j.output, "baseline-preview.json"), out)
+			if err != nil {
+				return err
+			}
+			if file := os.Getenv("GITHUB_OUTPUT"); file != "" {
+				f, err := os.OpenFile(file, os.O_APPEND|os.O_WRONLY, 0)
+				if err != nil {
+					return err
+				}
+				defer f.Close()
+				_, err = fmt.Fprintln(f, "digest="+hash)
+				return err
+			}
+			return nil
+		}
 		api, err := actionAPI()
 		if err != nil {
 			return err
 		}
-
-		reviewer, err := api.maintenanceReviewer(ctx, os.Getenv("GITHUB_RUN_ID"))
+		r.Reviewer, err = api.maintenanceReviewer(ctx, os.Getenv("GITHUB_RUN_ID"))
 		if err != nil {
 			return err
 		}
-
 		if action == "approve" {
-			fmt.Fprintf(out, "Verified environment approval by %s.\n", reviewer)
-
+			fmt.Fprintf(out, "Verified environment approval by %s.\n", r.Reviewer)
 			return nil
 		}
-
 		p, err := loadPolicy(j.policyFile)
 		if err != nil {
 			return err
 		}
-
-		return applyMaintenance(j.pages, p, maintenance{
-			Operation: *operation, SourceRun: *run, Series: *selected, Reason: *reason,
-			ActionRun: j.run, Requester: os.Getenv("GITHUB_ACTOR"), Reviewer: reviewer, At: time.Now().UTC(),
-		})
+		return applyMaintenance(j.pages, p, r)
 	case "report":
 		if err := assertWorkflow("schedule", "benchmark-nightly.yml"); err != nil {
 			return err
