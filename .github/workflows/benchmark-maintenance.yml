@@ -70,6 +70,8 @@ jobs:
 
   authorize:
     needs: preview
+    outputs:
+      approved-digest: ${{ needs.preview.outputs.digest }}
     name: Approve the baseline operation
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
@@ -94,7 +96,7 @@ jobs:
   update:
     name: Update the selected accepted baselines
     if: github.ref == 'refs/heads/main'
-    needs: [preview, authorize]
+    needs: authorize
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -113,6 +115,14 @@ jobs:
         with:
           ref: gh-pages
           path: pages
+      - name: Read current main qualification policy under the writer queue
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: current-policy
+          sparse-checkout: .github/benchmark-policy.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
       - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
@@ -121,7 +131,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SUITE: ${{ inputs.suite }}
-          PREVIEW: ${{ needs.preview.outputs.digest }}
+          PREVIEW: ${{ needs.authorize.outputs.approved-digest }}
           OPERATION: ${{ inputs.operation }}
           SOURCE_RUN: ${{ inputs.run_id }}
           SERIES: ${{ inputs.series }}
@@ -129,7 +139,7 @@ jobs:
         run: |
           set -euo pipefail
           go -C tools/benchmonitor build -o "$RUNNER_TEMP/benchmonitor" .
-          "$RUNNER_TEMP/benchmonitor" maintenance -pages pages -operation "$OPERATION" -run-id "$SOURCE_RUN" \
+          "$RUNNER_TEMP/benchmonitor" maintenance -policy current-policy/.github/benchmark-policy.json -pages pages -operation "$OPERATION" -run-id "$SOURCE_RUN" \
             -suite "$SUITE" -preview "$PREVIEW" -series "$SERIES" -reason "$REASON"
           git -C pages add -- dev/bench/monitor/v1
           if git -C pages diff --cached --quiet; then

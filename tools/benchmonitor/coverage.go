@@ -28,7 +28,17 @@ func (e environment) differences(other environment) string {
 		new  any
 		name string
 	}{
-		{"CPU", e.CPU, other.CPU}, {"Go", e.Go, other.Go}, {"OS", e.OS, other.OS}, {"architecture", e.Arch, other.Arch}, {"runner image", e.Image, other.Image}, {"logical CPUs", e.CPUs, other.CPUs}, {"GOMAXPROCS", e.Procs, other.Procs}, {"settings", e.Settings, other.Settings}, {"benchtime", e.BenchTime, other.BenchTime}, {"timeout", e.Timeout, other.Timeout}, {"epoch", e.Epoch, other.Epoch},
+		{name: "CPU", old: e.CPU, new: other.CPU},
+		{name: "Go", old: e.Go, new: other.Go},
+		{name: "OS", old: e.OS, new: other.OS},
+		{name: "architecture", old: e.Arch, new: other.Arch},
+		{name: "runner image", old: e.Image, new: other.Image},
+		{name: "logical CPUs", old: e.CPUs, new: other.CPUs},
+		{name: "GOMAXPROCS", old: e.Procs, new: other.Procs},
+		{name: "settings", old: e.Settings, new: other.Settings},
+		{name: "benchtime", old: e.BenchTime, new: other.BenchTime},
+		{name: "timeout", old: e.Timeout, new: other.Timeout},
+		{name: "epoch", old: e.Epoch, new: other.Epoch},
 	}
 	var changed []string
 	for _, f := range fields {
@@ -64,12 +74,15 @@ func (r *screeningReport) compared(reference, id string) {
 	}
 }
 
-func (r *screeningReport) coverage(p policy, s *store, current state, m *measurement, previous string, discovered bool) error {
+func (r *screeningReport) coverage(p policy, s *store, current state, m *measurement, previous *string, discovered bool) error {
 	cohort := m.Environment.cohort()
 	accepted := current.Accepted.Cohorts[cohort]
 	available := map[string]int{}
 	missing, unqualified, incompatible := 0, 0, 0
-	refs := map[string]string{"previous": previous, "stable": current.Stable[cohort]}
+	refs := map[string]string{"stable": current.Stable[cohort]}
+	if previous != nil {
+		refs["previous"] = *previous
+	}
 	for id, row := range m.Rows {
 		ok, reason, err := qualifies(p, s, current, row)
 		if err != nil {
@@ -113,6 +126,10 @@ func (r *screeningReport) coverage(p policy, s *store, current state, m *measure
 	fmt.Fprintf(r.summary, "\n**%s** · %s\n\nSuccessful measurement: %s, %d benchmarks. Newly observed cohort: %t.\n\n", m.Suite, m.Environment.label(), m.ID, len(m.Rows), discovered)
 	fmt.Fprintln(r.summary, "| Reference | Qualified workloads with a compatible reference | Workloads statistically screened this publication |\n|---|---:|---:|")
 	for _, label := range []string{"previous", "accepted", "stable"} {
+		if label == "previous" && previous == nil {
+			fmt.Fprintln(r.summary, "| previous | Not reassessed | 0 |")
+			continue
+		}
 		fmt.Fprintf(r.summary, "| %s | %d | %d |\n", label, available[label], len(r.screened[label]))
 	}
 	fmt.Fprintf(r.summary, "\nUnqualified workloads: %d. Workloads with changed methodology: %d. Pending confirmation checks in this suite: %d.\n", unqualified, incompatible, len(current.Pending))
@@ -127,7 +144,7 @@ func (r *screeningReport) coverage(p policy, s *store, current state, m *measure
 	}
 	// A single cohort can account for gaps in more than one reference.
 	others := map[string]string{}
-	if previous == "" {
+	if previous != nil && *previous == "" {
 		maps.Copy(others, current.Previous)
 	}
 	if current.Stable[cohort] == "" {

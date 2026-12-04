@@ -40,7 +40,9 @@ Intel observation supplies chart history and a previous-successful reference.
 A later Intel run can be screened against it. An AMD runner continues to use
 its original accepted references. The summary counts available references and
 workloads actually screened this publication separately. A reused commit can
-have reference coverage and zero fresh comparisons.
+have accepted coverage and zero fresh comparisons. Cached publications and
+late stable-release jobs mark historical previous-successful coverage as
+**Not reassessed**.
 
 1. Dispatch **Benchmark baseline maintenance** from `main`. Choose
    `establish-missing`, run `47289740535-1`, suite `unit`, and provide the
@@ -52,7 +54,7 @@ have reference coverage and zero fresh comparisons.
    Intel workloads. Already accepted, unqualified, and incompatible workloads
    appear with exclusion reasons.
 3. Approve the protected Environment deployment after reviewing the preview.
-   The queued writer rechecks the selection against current Pages state. A
+   The queued writer rechecks the selection against current Pages state and current main qualification policy. A
    changed selection requires a fresh dispatch and approval. A successful
    operation commits the cohort references and audit together. The audit
    identifies the measurement, old and new references, environment, requester,

@@ -104,6 +104,9 @@ func TestDecemberCohortReplay(t *testing.T) {
 					t.Fatal("missing attributable point")
 				}
 				if cut == after {
+					if !strings.Contains(report.String(), "| previous | Not reassessed | 0 |") {
+						t.Fatal("replayed candidate claimed a previous reference", report.String())
+					}
 					var migrated map[string]json.RawMessage
 					if err := readJSON(stateFile, &migrated); err != nil {
 						t.Fatal(err)
@@ -240,7 +243,7 @@ func TestLargeCohortCoverageSummary(t *testing.T) {
 	if err := screen(r, policy{}, s, &c, b, nil); err != nil {
 		t.Fatal(err)
 	}
-	if err := r.coverage(policy{}, s, c, b, "", true); err != nil {
+	if err := r.coverage(policy{}, s, c, b, new(string), true); err != nil {
 		t.Fatal(err)
 	}
 	if out.Len() > 3000 || strings.Contains(out.String(), "BenchmarkLookup/") || !strings.Contains(out.String(), "unavailable for 1399") || !strings.Contains(out.String(), a.Environment.CPU+" → "+b.Environment.CPU) {

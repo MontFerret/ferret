@@ -46,21 +46,9 @@ func applyMaintenance(pages string, p policy, request maintenance) error {
 	if request.Requester == "" || request.Reviewer == "" || !runPattern.MatchString(request.ActionRun) {
 		return fmt.Errorf("maintenance requires verified approval")
 	}
-	auditDir := filepath.Join(pages, storePath, "maintenance")
-	run, _, _ := strings.Cut(request.ActionRun, "-")
-	files, err := filepath.Glob(filepath.Join(auditDir, run+"-*.json"))
-	if err != nil {
+	prior, err := completedMaintenance(pages, request)
+	if err != nil || prior != nil {
 		return err
-	}
-	for _, file := range files {
-		var old maintenance
-		if err := readJSON(file, &old); err != nil {
-			return err
-		}
-		if old.Operation != request.Operation || old.SourceRun != request.SourceRun || old.Series != request.Series || old.Suite != request.Suite || old.Reason != request.Reason || old.Requester != request.Requester {
-			return fmt.Errorf("conflicting replay of maintenance run %s", run)
-		}
-		return nil
 	}
 	updates, err := planMaintenance(pages, p, &request)
 	if err != nil {
@@ -77,7 +65,32 @@ func applyMaintenance(pages string, p policy, request maintenance) error {
 			return err
 		}
 	}
-	return writeJSON(filepath.Join(auditDir, request.ActionRun+".json"), request)
+	return writeJSON(filepath.Join(pages, storePath, "maintenance", request.ActionRun+".json"), request)
+}
+
+// All attempts of a dispatch share an operation identity. A completed named
+// accept/reset would no longer pass eligibility if previewed from scratch.
+func completedMaintenance(pages string, request maintenance) (*maintenance, error) {
+	if !runPattern.MatchString(request.ActionRun) {
+		return nil, fmt.Errorf("invalid maintenance dispatch identity")
+	}
+	auditDir := filepath.Join(pages, storePath, "maintenance")
+	run, _, _ := strings.Cut(request.ActionRun, "-")
+	files, err := filepath.Glob(filepath.Join(auditDir, run+"-*.json"))
+	if err != nil {
+		return nil, err
+	}
+	for _, file := range files {
+		var old maintenance
+		if err := readJSON(file, &old); err != nil {
+			return nil, err
+		}
+		if old.Operation != request.Operation || old.SourceRun != request.SourceRun || old.Series != request.Series || old.Suite != request.Suite || old.Reason != request.Reason || old.Requester != request.Requester {
+			return nil, fmt.Errorf("conflicting replay of maintenance run %s", run)
+		}
+		return &old, nil
+	}
+	return nil, nil
 }
 
 func (m maintenance) selectionDigest() string {
@@ -85,7 +98,14 @@ func (m maintenance) selectionDigest() string {
 }
 
 func previewMaintenance(pages string, p policy, r maintenance, file string, w io.Writer) (string, error) {
-	if _, err := planMaintenance(pages, p, &r); err != nil {
+	prior, err := completedMaintenance(pages, r)
+	if err != nil {
+		return "", err
+	}
+	if prior != nil {
+		r = *prior
+		fmt.Fprintf(w, "Already applied in maintenance run %s. Showing the recorded decisions.\n", r.ActionRun)
+	} else if _, err := planMaintenance(pages, p, &r); err != nil {
 		return "", err
 	}
 	hash := r.selectionDigest()

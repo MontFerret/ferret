@@ -28,11 +28,11 @@ func TestCohortCompatibility(t *testing.T) {
 		name string
 		same bool
 	}{
-		{"image revision", func(e *environment) { e.ImageVersion = intel.ImageVersion }, true},
-		{"CPU", func(e *environment) { e.CPU = intel.CPU }, false},
-		{"Go", func(e *environment) { e.Go = "go1.27.0" }, false},
-		{"settings", func(e *environment) { e.Settings += "; changed" }, false},
-		{"timing", func(e *environment) { e.BenchTime = "1s" }, false},
+		{name: "image revision", edit: func(e *environment) { e.ImageVersion = intel.ImageVersion }, same: true},
+		{name: "CPU", edit: func(e *environment) { e.CPU = intel.CPU }, same: false},
+		{name: "Go", edit: func(e *environment) { e.Go = "go1.27.0" }, same: false},
+		{name: "settings", edit: func(e *environment) { e.Settings += "; changed" }, same: false},
+		{name: "timing", edit: func(e *environment) { e.BenchTime = "1s" }, same: false},
 	}
 	for _, c := range changes {
 		t.Run(c.name, func(t *testing.T) {
@@ -176,9 +176,24 @@ func TestCohortLifecycleAndProtectedOnboarding(t *testing.T) {
 	if c.Findings[key].Latest.Outcome != "confirmed" || c.Findings[findingKey(b.Rows[fixtureSeries], "ns/op", b)].Latest.Outcome != "recovered" {
 		t.Fatal("recovery crossed cohorts", c.Findings)
 	}
+	api, issues := mockIssues(t)
+	if err := reportIncidents(context.Background(), pages, api); err != nil {
+		t.Fatal(err)
+	}
+	if len(issues.issues) != 1 || !strings.Contains(issues.issues[0].Body, amd.CPU) || !strings.Contains(issues.issues[0].Body, intel.CPU) {
+		t.Fatal("family issue split or missing cohort evidence", issues.issues)
+	}
 	p := policy{Epoch: "1"}
 	bulk := maintenance{Operation: "establish-missing", Suite: "unit", SourceRun: b.ID, ActionRun: "200-1", Requester: "requester", Reviewer: "approver", Reason: "onboard Intel"}
 	approved := previewFixture(t, pages, p, bulk)
+	revoked := p
+	revoked.Rules = []rule{{Package: fixturePackage, Status: "unqualified", Reason: "review required"}}
+	if err := applyMaintenance(pages, revoked, approved); err == nil || !strings.Contains(err.Error(), "differs from approved preview") {
+		t.Fatal("stale qualification policy passed approval", err)
+	}
+	if state := loadTestState(t, s); len(state.Accepted.Cohorts) != 1 {
+		t.Fatal("stale policy advanced state")
+	}
 	if err := applyMaintenance(pages, p, approved); err != nil {
 		t.Fatal(err)
 	}
@@ -282,5 +297,52 @@ func TestChartRetentionPerCohort(t *testing.T) {
 	m.At = m.At.Add(-time.Hour)
 	if ok, err := prepareChart(pages, t.TempDir(), m); err != nil || ok {
 		t.Fatal("older point displaced retained dates", ok, err)
+	}
+}
+
+func TestStableAndConfirmationRequireMatchingCohorts(t *testing.T) {
+	s := newStore(t.TempDir(), "unit")
+	c := loadTestState(t, s)
+	amd, intel := archivedEnvironments(t)
+	base := fixtureMeasurement(t, "100-1", "unit", "a", samples(100))
+	candidate := fixtureMeasurement(t, "101-1", "unit", "b", samples(180))
+	base.Environment, candidate.Environment = amd, intel
+	s.cache[base.ID], s.cache[candidate.ID] = base, candidate
+	c.Bootstrap[fixtureSeries] = candidate.Rows[fixtureSeries].Method
+	if err := screenRelease(io.Discard, policy{}, s, &c, candidate, base.ID); err != nil || len(c.Pending) != 0 {
+		t.Fatal("cross-CPU stable comparison", err, c.Pending)
+	}
+	r := check{Series: fixtureSeries, Metric: "ns/op", Base: base.ID, Candidate: candidate.ID, Reference: "stable"}
+	c.enqueue(r)
+	row := candidate.Rows[fixtureSeries]
+	e := pairedEvidence(r, base, candidate, row, repeated(100, pairCount), repeated(180, pairCount), r.limits(policy{}, row))
+	e.PairEnvironment = intel
+	if err := reconcileConfirmations(io.Discard, policy{}, s, &c, product{Progress: map[string]evidence{r.key(): e}}); err == nil || len(c.Findings) != 0 {
+		t.Fatal("cross-CPU evidence produced a finding", err)
+	}
+}
+
+func TestLegacyCheckpointCollisionFailsExplicitly(t *testing.T) {
+	s := newStore(t.TempDir(), "unit")
+	c := loadTestState(t, s)
+	r := check{Series: fixtureSeries, Metric: "ns/op", Base: "100-1", Candidate: "101-1", Reference: "previous"}
+	c.Pending["old-previous"] = r
+	r.Reference = "accepted"
+	c.Pending["old-accepted"] = r
+	c.Progress["old-previous"] = evidence{Old: 100}
+	c.Progress["old-accepted"] = evidence{Old: 110}
+	if err := s.save(c); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.load(); err == nil || !strings.Contains(err.Error(), "conflicting legacy confirmation evidence") {
+		t.Fatal("lost conflicting checkpoints", err)
+	}
+	c.Progress["old-accepted"] = evidence{Old: 100}
+	if err := s.save(c); err != nil {
+		t.Fatal(err)
+	}
+	got := loadTestState(t, s)
+	if len(got.Pending) != 1 || len(got.Progress) != 1 || got.Progress[r.key()].Reference != "accepted, previous" {
+		t.Fatal("legacy evidence did not migrate deterministically", got)
 	}
 }

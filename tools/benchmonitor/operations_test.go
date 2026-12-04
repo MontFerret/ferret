@@ -132,6 +132,15 @@ func TestMaintenanceRequiresApprovalAndAuditsCompatibleChanges(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	retry := request
+	retry.ActionRun = "200-2"
+	retry = previewFixture(t, pages, p, retry)
+	if retry.Preview != request.Preview {
+		t.Fatal("completed named preview changed on retry")
+	}
+	if err := applyMaintenance(pages, p, retry); err != nil {
+		t.Fatal("completed named operation failed on retry", err)
+	}
 	current = loadTestState(t, storage)
 	if current.Accepted.Cohorts[newer.Environment.cohort()][fixtureSeries] != newer.ID || current.Findings[findingKey(newer.Rows[fixtureSeries], "ns/op", newer)].Latest.Outcome != "accepted" {
 		t.Fatalf("explicit acceptance missing: %+v", current)

@@ -80,7 +80,7 @@ func stagePublication(j job, input, producer string, p policy, report io.Writer)
 		if err != nil {
 			return false, err
 		}
-		if err := details.coverage(p, storage, current, canonical, current.Previous[cohort], false); err != nil {
+		if err := details.coverage(p, storage, current, canonical, nil, false); err != nil {
 			return false, err
 		}
 		return false, storage.save(current)
@@ -121,7 +121,7 @@ func publishRelease(j job, p policy, storage *store, current *state, m *measurem
 		if err != nil {
 			return err
 		}
-		if err := report.coverage(p, storage, *current, c, current.Previous[cohort], false); err != nil {
+		if err := report.coverage(p, storage, *current, c, nil, false); err != nil {
 			return err
 		}
 	} else {
@@ -173,7 +173,7 @@ func publishCandidate(j job, p policy, storage *store, current *state, m *measur
 	if current.Stable[cohort] != "" {
 		current.ComparedRelease[m.ID] = current.Stable[cohort]
 	}
-	if err := report.coverage(p, storage, *current, m, previous, discovered); err != nil {
+	if err := report.coverage(p, storage, *current, m, &previous, discovered); err != nil {
 		return false, err
 	}
 	current.Measured[key] = m.ID

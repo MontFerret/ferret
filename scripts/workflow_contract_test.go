@@ -61,7 +61,8 @@ func TestBenchmarkDiagnosticsOnlyAcceptOneShotOptIns(t *testing.T) {
 	}
 
 	maintenance := readWorkflow(t, root, "benchmark-maintenance.yml")
-	for _, required := range []string{"environment: benchmark-maintenance", "needs: authorize", "run . approve", "refs/heads/main"} {
+	for _, required := range []string{"environment: benchmark-maintenance", "needs: preview", "needs: authorize",
+		"maintenance -policy current-policy/.github/benchmark-policy.json", "approved-digest: ${{ needs.preview.outputs.digest }}", "PREVIEW: ${{ needs.authorize.outputs.approved-digest }}", "run . approve", "refs/heads/main"} {
 		if !strings.Contains(maintenance, required) {
 			t.Fatalf("baseline maintenance workflow is missing %q", required)
 		}
