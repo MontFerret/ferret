@@ -1403,7 +1403,8 @@
     "github.com/MontFerret/ferret/v2/uapi#BenchmarkSessionCreation/ordinary/options/Universal": "e3b86bd13e3ecad6aa898286d16f2cc46ec0d1b901cbaa546719de629b91b167"
   },
   "Previous": {
-    "2bbf04610b223604b868934137f595a6e3a96161286c8759f9a0cad4e2bfcb25": "47059780561-1"
+    "2bbf04610b223604b868934137f595a6e3a96161286c8759f9a0cad4e2bfcb25": "47059780561-1",
+    "8a3f82ed51fc5a61c84b35f46f05f4610ca86aaab6c8f25c1d910b888552e734": "47289740535-1"
   },
   "Accepted": {
     "github.com/MontFerret/ferret/v2/pkg/bytecode/artifact#BenchmarkMarshalJSON": "47059780561-1",
@@ -2812,7 +2813,8 @@
   "LastSelector": {},
   "Findings": {},
   "Measured": {
-    "2bbf04610b223604b868934137f595a6e3a96161286c8759f9a0cad4e2bfcb25/49c1ad8cd9e5016d6e353d752283054ede2d4196": "47059780561-1"
+    "2bbf04610b223604b868934137f595a6e3a96161286c8759f9a0cad4e2bfcb25/49c1ad8cd9e5016d6e353d752283054ede2d4196": "47059780561-1",
+    "8a3f82ed51fc5a61c84b35f46f05f4610ca86aaab6c8f25c1d910b888552e734/01b3ee1a3b745af09f8eed56cc022603acf23d15": "47289740535-1"
   },
   "Cursor": ""
 }
