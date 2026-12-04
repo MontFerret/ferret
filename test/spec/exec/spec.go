@@ -9,6 +9,11 @@ func S(expression string, expected any, desc ...string) spec.Spec {
 	return spec.NewSpec(expression, desc...).Expect().Exec(assert.ShouldEqual, expected)
 }
 
+// Native matches an open execution result against a typed Go literal.
+func Native(expression string, expected any, desc ...string) spec.Spec {
+	return spec.NewSpec(expression, desc...).Expect().ExecNative(expected)
+}
+
 func Nil(expression string, desc ...string) spec.Spec {
 	return spec.NewSpec(expression, desc...).Expect().Exec(assert.ShouldBeNil)
 }

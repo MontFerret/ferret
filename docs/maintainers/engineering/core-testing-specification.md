@@ -547,6 +547,58 @@ copied caller cell handles at each UDF call took 332.73 µs and used 659.40 KiB
 per operation. The VM now gives the callee the unused capacity beyond the
 caller's saved handles, so the fix retains resources without those copies.
 
+## 14. Task 2.3 native observation qualification
+
+Native specifications compare independently authored Go literals with detached,
+typed data captured from the open result. The encoded path still materializes
+JSON, closes the result and then applies the assertion. The explicit result
+callback serves cases whose contract involves a host type or resource identity.
+Both runners close each result on success, assertion failure and panic, and
+report returned cleanup errors alongside the original outcome.
+[Assertion usage](testing.md#fql-specification-assertions)
+
+Capture admits concrete native scalars and collections. This includes the VM's
+internal object and buffered List representations, identified by concrete Go
+type and package before calling any traversal method. A host object with the
+same name or collection interfaces stays opaque. Array and List have distinct
+types and preserve item order. Object key presence is part of the observation.
+Float bits, signed 64-bit integers,
+binary bytes and DateTime zone metadata survive capture. DateTime omits Go's
+monotonic clock and location transition tables. Observations retain detached
+data only, with limits of 32 levels below the root, 4,096 value visits and
+1 MiB of scalar and property bytes. The native object's backing must also
+permit bounded traversal, including after deletions. Lazy ranges, regexps, host objects,
+resources and cycles require an explicit specialized assertion if relevant.
+
+### Pilots and controls
+
+| Pilot | Additional evidence |
+| --- | --- |
+| Integer and mixed addition | Requires native Int and Float results. JSON number equality does not carry either kind. |
+| Integer literals around native-width and precision boundaries | Reads the exact Int directly instead of inferring its value and kind through `TO_STRING`, `TYPENAME` or FQL comparison. Other conversion cases still exercise those operators. |
+| Coalescing to None and assignments of nested, mixed collections | Requires the actual None sentinel and typed leaves at their nested positions. Encoded `null` or numeric tokens alone do not establish either contract. |
+| Fractional Duration conversion and DateTime addition | Rejects strings with the same encoded text. Retained cases cover the encoded temporal output. |
+| Escaping `COLLECT` projections, with and without a preceding sort | Runs through the specification runner, checks the original open resource instances and adopts the fixture-owned resources before inspecting the return shape. Verifies one close per resource after result and VM cleanup. |
+
+The subprocess pairs verify actual pass or fail outcomes at the named leaves,
+including same-JSON Int and Float, adjacent large Ints, wrong nested type,
+array order, property presence and opaque host values. Lifecycle controls
+check zero host observations on borrowed resources and exactly-once close on
+success, unsupported values, mismatches and assertion panics. A second sequence
+step observes that the first result closed before VM reuse. Independent Go
+checks cover copied data, Float bits, cycles and each capture limit. Diagnostic
+controls exercise stable runtime kind and message, source kind and primary
+span, and the count and order of collected diagnostics. The existing identity
+and entire-message controls remain in use.
+
+The native path observes resources already owned by the result but never
+acquires ownership to compare a value. A specialized callback may explicitly
+adopt fixture-owned values. The known limitations for internally drained
+closers and discarded `COLLECT` projections remain with
+[#1081](https://github.com/MontFerret/ferret/issues/1081) and
+[#1124](https://github.com/MontFerret/ferret/issues/1124).
+Task 2.4 owns wider optimization-mode selection and fixture isolation.
+
 [parent]: https://github.com/MontFerret/ferret/issues/1115
 [s1]: https://github.com/MontFerret/ferret/issues/1116
 [s2]: https://github.com/MontFerret/ferret/issues/1117

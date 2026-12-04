@@ -7,8 +7,9 @@ import (
 )
 
 type Expectation struct {
-	Value     any
-	Assertion assert.Assertion
+	Value      any
+	Assertion  assert.Assertion
+	openResult bool
 }
 
 func NewExpectation(fn assert.Assertion, val ...any) Expectation {
@@ -34,6 +35,10 @@ func (exp Expectation) Assert(t *testing.T, actual any) {
 }
 
 func (exp Expectation) Merge(other Expectation) Expectation {
+	if other.openResult || (exp.openResult && other.Defined()) {
+		return other
+	}
+
 	out := exp
 
 	if other.Assertion != nil {

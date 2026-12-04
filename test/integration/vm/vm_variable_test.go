@@ -9,6 +9,12 @@ import (
 )
 
 func TestVariables(t *testing.T) {
+	runSpecsAtAllLevels(t, []spec.Spec{
+		Native(`LET i = [None, FALSE, "foo", 1, 1.1] RETURN i`, []any{nil, false, "foo", int64(1), float64(1.1)}),
+		Native(`LET i = [{a: {c: 1}, b: [1]}] RETURN i`,
+			[]any{map[string]any{"a": map[string]any{"c": int64(1)}, "b": []any{int64(1)}}}, "Nested object in array"),
+	})
+
 	RunSpecs(t, []spec.Spec{
 		spec.NewSpec(`RETURN foo`, "Should not compile if a variable not defined").Expect().CompileError(assert.ShouldNotBeNil),
 		spec.NewSpec(`
@@ -36,7 +42,6 @@ func TestVariables(t *testing.T) {
 		),
 		Array(`LET i = [] RETURN i`, []any{}),
 		Array(`LET i = [1, 2, 3] RETURN i`, []any{1, 2, 3}),
-		Array(`LET i = [None, FALSE, "foo", 1, 1.1] RETURN i`, []any{nil, false, "foo", 1, 1.1}),
 		Array(`
 		LET n = None
 		LET b = FALSE
@@ -56,8 +61,6 @@ func TestVariables(t *testing.T) {
 			map[string]any{"name": "foo"}, "Computed property name"),
 		Object(`LET name="foo" LET i = { name } RETURN i`,
 			map[string]any{"name": "foo"}, "Property name shorthand"),
-		Array(`LET i = [{a: {c: 1}, b: [1]}] RETURN i`,
-			[]any{map[string]any{"a": map[string]any{"c": 1}, "b": []any{1}}}, "Nested object in array"),
 		S("LET a = 'a' LET b = a LET c = 'c' RETURN b",
 			"a", "Variable reference"),
 		Array("LET i = (FOR i IN [1,2,3] RETURN i) RETURN i",

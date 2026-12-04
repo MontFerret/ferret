@@ -11,7 +11,7 @@ import (
 )
 
 func TestForCollect(t *testing.T) {
-	runCollectSpecs(t, []spec.Spec{
+	runSpecsAtAllLevels(t, []spec.Spec{
 		Array(`
 			LET users = [
 				{

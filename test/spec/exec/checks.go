@@ -25,6 +25,10 @@ func IsRuntimeError(actual, expected any) error {
 		if ex == nil {
 			return errors.New("nil runtime error expectation")
 		}
+		if ex.Kind != "" && rtErr.Kind != ex.Kind {
+			return fmt.Errorf("expected runtime error kind %s, got %s", ex.Kind, rtErr.Kind)
+		}
+
 		if ex.Message != "" && rtErr.Message != ex.Message {
 			return fmt.Errorf("expected runtime error message '%s', got '%s'", ex.Message, rtErr.Message)
 		}

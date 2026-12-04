@@ -90,6 +90,14 @@ func (r *SequenceRunner) runStep(
 ) {
 	t.Helper()
 
+	if step.Error.openResult || step.Panic.openResult {
+		t.Fatal("open result expectation requires an execution result")
+	}
+
+	if step.Result.openResult && !step.Result.Defined() {
+		t.Fatal("open result expectation requires a callback")
+	}
+
 	if countStepExpectations(step) != 1 {
 		t.Fatal("sequence step must define exactly one of result, error, or panic expectation")
 	}
