@@ -146,7 +146,7 @@ required for these reductions; namespaced selectors remain ordinary calls.
 
 ## Resource ownership
 
-The following describes the alpha implementation. The [Beta ownership specification](resource-ownership.md) defines the target for producer registration, result handoff and cleanup.
+The VM uses the alpha ownership rules below. The [Beta ownership specification](resource-ownership.md) defines the migration. Native producers can construct a canonical handle with `runtime.NewAcquisition` and expose it through `runtime.ManagedResource`. The [isolated ledger](resource-ownership-qualification.md#task-27c--canonical-handles-and-isolated-ledger) exercises admission and handoff independently of VM execution.
 
 Runtime values may own closable resources. `runtime.Resource` adds a stable live
 resource identity to `io.Closer`; other comparable closers can also participate

@@ -1,0 +1,267 @@
+package ownership
+
+import (
+	"container/list"
+	"errors"
+	"sync"
+)
+
+type (
+	// Owner is a credential for one execution, private scope or detached result.
+	// Copies share revocation. The zero credential has no authority.
+	Owner struct {
+		scope *scope
+	}
+
+	// The account mutex protects credentials, budgets and order lists. When
+	// both locks are needed, take account.mu before acquisitionState.mu.
+	// No operation locks two accounts. Host code always runs outside both.
+	account struct {
+		mu      sync.Mutex
+		limit   int
+		charged int
+		pending list.List
+	}
+
+	scope struct {
+		account *account
+		parent  *scope
+		ledger  *ledger
+		result  bool
+		closed  bool
+	}
+
+	ledger struct {
+		order    list.List
+		releases sync.WaitGroup
+	}
+)
+
+// NewExecution creates an independent finite budget. Storage for ledger
+// entries and reservations is acquired on demand.
+func NewExecution(capacity int) (Owner, error) {
+	if capacity <= 0 {
+		return Owner{}, ErrCapacity
+	}
+
+	return Owner{&scope{account: &account{limit: capacity}}}, nil
+}
+
+// Permit grants revocable admission to this owner, for example to joined
+// workers of one invocation. Revocation does not settle accepted acquisitions.
+func (o Owner) Permit() Permit {
+	if o.scope == nil {
+		return Permit{}
+	}
+
+	return Permit{&grant{account: o.scope.account, owner: o.scope}}
+}
+
+// Private opens an operation-owned scope sharing the enclosing budget.
+// Its caller must drain it on exit, including after the parent closes.
+func (o Owner) Private() (Owner, error) {
+	if o.scope == nil {
+		return Owner{}, ErrUnavailable
+	}
+
+	s := o.scope
+	s.account.mu.Lock()
+	defer s.account.mu.Unlock()
+
+	if s.closed || s.parent != nil {
+		return Owner{}, ErrUnavailable
+	}
+
+	return Owner{&scope{account: s.account, parent: s}}, nil
+}
+
+// Publish moves a private obligation to its enclosing owner. Publication
+// appends at the parent's acceptance point without spending another slot.
+func (o Owner) Publish(a *Acquisition) error {
+	if o.scope == nil {
+		return ErrUnavailable
+	}
+
+	s := o.scope
+	s.account.mu.Lock()
+	defer s.account.mu.Unlock()
+
+	if s.parent == nil || !s.active() {
+		return ErrUnavailable
+	}
+
+	key, err := s.owned(a)
+	if err != nil {
+		return err
+	}
+	defer key.mu.Unlock()
+
+	s.ledger.order.Remove(key.entry)
+	s.parent.register(key)
+
+	return nil
+}
+
+// Handoff revokes execution credentials and moves the ledger as a unit.
+// Running factories retain only rollback authority and their original charge.
+func (o Owner) Handoff() (Owner, error) {
+	if o.scope == nil {
+		return Owner{}, ErrUnavailable
+	}
+
+	s := o.scope
+	s.account.mu.Lock()
+	defer s.account.mu.Unlock()
+
+	if s.closed || s.parent != nil || s.result {
+		return Owner{}, ErrUnavailable
+	}
+
+	result := &scope{account: s.account, ledger: s.ledger, result: true}
+	s.seal()
+
+	return Owner{result}, nil
+}
+
+// Settle consumes a single owned obligation before attempting release. Its
+// caller receives the attempt's error, including when a concurrent drain waits.
+func (o Owner) Settle(a *Acquisition) error {
+	if o.scope == nil {
+		return ErrUnavailable
+	}
+
+	s := o.scope
+	s.account.mu.Lock()
+	key, err := s.owned(a)
+	if err != nil {
+		s.account.mu.Unlock()
+		if err == ErrSettled {
+			return nil
+		}
+
+		return err
+	}
+
+	l := s.ledger
+	release := l.take(key)
+	l.releases.Add(1)
+	key.mu.Unlock()
+	s.account.mu.Unlock()
+
+	defer l.releases.Done()
+
+	return s.account.release(release)
+}
+
+// Drain seals this owner's ledger and attempts every outstanding release in
+// reverse acceptance order. Concurrent or reentrant repeats perform no work.
+// Already-started individual settlements return their errors to their callers.
+func (o Owner) Drain() error {
+	if o.scope == nil {
+		return nil
+	}
+
+	s := o.scope
+	account := s.account
+	account.mu.Lock()
+	if s.closed {
+		account.mu.Unlock()
+		return nil
+	}
+
+	l := s.ledger
+	s.seal()
+	account.mu.Unlock()
+
+	if l == nil {
+		return nil
+	}
+
+	var failures []error
+
+	for {
+		account.mu.Lock()
+		last := l.order.Back()
+		if last == nil {
+			account.mu.Unlock()
+			break
+		}
+
+		key := last.Value.(*acquisitionState)
+		key.mu.Lock()
+		release := l.take(key)
+		key.mu.Unlock()
+		account.mu.Unlock()
+
+		if err := account.release(release); err != nil {
+			failures = append(failures, err)
+		}
+	}
+
+	l.releases.Wait()
+
+	return errors.Join(failures...)
+}
+
+func (s *scope) active() bool {
+	return !s.closed && (s.parent == nil || !s.parent.closed)
+}
+
+func (s *scope) seal() {
+	s.closed = true
+	s.ledger = nil
+	s.parent = nil
+	s.account.revokePending()
+}
+
+// owned returns a locked state only on success. Caller holds the account lock.
+func (s *scope) owned(a *Acquisition) (*acquisitionState, error) {
+	if a.ResourceID() == 0 {
+		return nil, ErrInvalid
+	}
+
+	key := a.state
+	key.mu.Lock()
+	switch {
+	case key.release == nil:
+		key.mu.Unlock()
+		return nil, ErrSettled
+	case s.closed:
+		key.mu.Unlock()
+		return nil, ErrUnavailable
+	case key.owner == nil || key.owner != s.ledger:
+		key.mu.Unlock()
+		return nil, ErrOwned
+	}
+
+	return key, nil
+}
+
+func (s *scope) register(key *acquisitionState) {
+	if s.ledger == nil {
+		s.ledger = new(ledger)
+	}
+
+	key.owner = s.ledger
+	key.entry = s.ledger.order.PushBack(key)
+}
+
+func (l *ledger) take(key *acquisitionState) func() error {
+	l.order.Remove(key.entry)
+	release := key.release
+	key.entry = nil
+	key.owner = nil
+	key.release = nil
+
+	return release
+}
+
+func (a *account) release(release func() error) error {
+	defer func() {
+		a.mu.Lock()
+		a.charged--
+		a.mu.Unlock()
+	}()
+
+	return attemptRelease(release)
+}
