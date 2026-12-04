@@ -146,6 +146,8 @@ required for these reductions; namespaced selectors remain ordinary calls.
 
 ## Resource ownership
 
+The following describes the alpha implementation. The [Beta ownership specification](resource-ownership.md) defines the target for producer registration, result handoff and cleanup.
+
 Runtime values may own closable resources. `runtime.Resource` adds a stable live
 resource identity to `io.Closer`; other comparable closers can also participate
 in VM tracking when their identity is safe to use.
