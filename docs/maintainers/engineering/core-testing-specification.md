@@ -891,6 +891,323 @@ offline Alpine 3.22 Linux/386 container documented in section 14.
 | `go test -count=1 ./test/spec/... ./test/integration/compiler ./test/integration/optimization ./test/integration/vm` | Exit 0. All affected packages with tests passed. |
 | `GOOS=linux GOARCH=386 CGO_ENABLED=0 go test -c -o "$qual386/vm.test" ./test/integration/vm`, then `/checks/vm.test -test.v -test.run '^TestForWhileUntilAccepts64BitLimit$'` in the section 14 container | Exit 0. The Basic execution returned Boolean true. The same test on the original fixture returned Boolean false and exited 1. |
 
+## 16. Task 2.5 — Final specification harness qualification
+
+**Candidate** `3e72488273b9f7f513fb696987e3ad8b111a8ae6` (`test/` tree
+`f72ec52d1741a2a364ec7fb2a34e307ba64d743f`). The review policy came from
+`ec2bae08646dd39dbf7f86acbd374cdfc19fa273`, the verified main revision
+containing #1127. The coverage comparison starts at audit revision
+`49c1ad8cd9e5016d6e353d752283054ede2d4196` and includes #1122, #1125,
+the SORT follow-up `2c822232`, #1126 and #1127. Sections 12–15 retain the
+historical experiments, review dispositions and performance measurements.
+
+### Requirements and independent evidence
+
+Each row has disposition **qualified** for the stated observation. Test names
+refer to the candidate. The process controls inspect the child exit code,
+named outcomes and diagnostic text. Lower-level matcher tests compare against
+authored literals, expected errors or concrete Go values. [Assertion controls](../../../test/spec/exec/controls_test.go) · [Matrix and fixture controls](../../../test/spec/exec/matrix_controls_test.go) · [Native observation controls](../../../test/spec/native/observation_test.go)
+
+| Stage 2 requirement | Implementation and executable evidence | Discriminating observation |
+| --- | --- | --- |
+| Numerical precision | `assert.Equal`, `EqualJSON` and `TestNumericComparison`, `TestJSONNumberComparison`, `TestExecutionAssertionControls/adjacent_integer` | Adjacent integers at 2⁵³ differ, including inside collections. Exact decimal spellings and numeric-looking strings have their specified comparisons. |
+| Native type fidelity | `native.Capture`, `Match` and `TestNativeNumericResultTypes`, `TestNativeObservationFloatBits` | Both numbers serialize to `1`. Reading the open result distinguishes Int from Float. Independent bit patterns exercise signed zero and NaN. |
+| Nested observations | `native.Observation` and `TestExecutionAssertionControls` children `native_nested_type`, `native_array_order`, `native_missing_property`, `native_extra_none_property` | Checks the mismatching path, item order, and absent versus present None. `TestNativeObservation` inspects the detached structure directly and detects later source mutation. |
+| Error matching | `assert.ErrorIs`, `ErrorMessage`, diagnostic matchers and `TestErrorMatchers`, `TestDiagnosticExpectationControls`, `TestCollectScopeDiagnosticExpectation`, `wrong_runtime_kind` | Same wording with a different cause, wrong category, changed primary byte span, missing or reordered diagnostics each fail. |
+| Failure phases | `Input.Resolve`, `Runner` and `assertExecution` with `fixture_as_compile_error`, `compile_as_execution_error`, `constructor_as_execution_error`, `invalid_environment`, `materialization`, `decoding` | Only the faulting VM run satisfies a runtime-error expectation. Host-entry counts separate failed setup from an executed host fault. |
+| Observation bounds | `native.Capture` and `TestNativeObservationBounds`, `native_host_is_opaque` | Within-budget shared data succeeds. Cycles, oversized backing, depth/node/byte limits and unsupported values produce an invalid observation or a named failure. Borrowed host hooks stay untouched. |
+| Resource lifetime | Open-result callback and encoded-result path in `assertExecution` with `native_open_result`, `result_closed_before_assertion`, `TestCollectScopeSortedProjectedResources` | Check identity while open, detached data after closure, and exactly one close for each of three adopted resources. |
+| Cleanup | Deferred result and VM close in ordinary and sequence runners with `native_mismatch_cleanup`, `native_panic_cleanup`, their sequence counterparts and `TestExpectedExecutionErrorAndVMClose` | Mismatch or panic still closes the result. A matched division fault plus a failing VM close fails independently. Omitted/double-close challenges below test the count itself. |
+| Optimization selection | `SourceCompiler.Resolve`, `TestMislabeledCompilerControls`, `TestSourceMatrixUsesDistinctOptimizationPipelines` and `TestRegisterExpectationControls` | A falsely labeled compiler fails. Independently expected UDF counts distinguish None from Basic, and register counts distinguish Basic from Full, alongside a typed result. |
+| Fixture isolation | `FixtureFactory` and `TestFixtureIsolationControls/fresh`, `shared`, `fixture_error`, `environment_error` and `TestSiblingSpecOptions` | Reversed level order gets a fresh array and one host call per run. Shared state fails the second and third leaves. Extending a sibling preserves the first case’s environment and VM options. |
+| Stateful sequences | `Sequence.Fixture`, `SequenceRunner`, `TestFixtureIsolationControls/sequence`, `TestWarmupRebindsWhenEnvironmentFunctionNamesMatch` | Two environments dispatch different implementations of the same host name. Reuse of the same VM result and closure before the next step are observed separately. Repetitions start with fresh fixtures. |
+| Artifact isolation | `RunRoundTripsLevels` with `TestFixtureIsolationControls/shared_artifact`, `TestArtifactObservationControls`, and the configured query in both codec suites | Deliberate sharing fails on the decoded variant. Independent original and decoded fixtures each check a typed result, arguments, effects and mutation. |
+| Side effects | Fixture and step `After` with `TestArtifactObservationControls/wrong_order`, `TestFixtureIsolationControls/sequence_effect`, `TestHostFunctionRecoveryFallbackFailurePropagates` | Swapping two host arguments preserves the nested return value and still fails the trace. The fault pilot checks two calls and the second call's diagnostic. |
+| Selection integrity | `scripts/verify-test`, `TestVerifyTestReportsGoResults`, `TestOptimizationMatrixControls/missing`, `excluded`, `TestFixtureIsolationControls/sequence_selection` | Exact missing and skipped leaves give different nonzero results. A directly selected later sequence step fails before execution. A required matrix is checked against an independently enumerated set of leaves. |
+| Compatibility | Legacy and explicit runners, `TestOptimizationMatrixControls/legacy_artifact`, `composed_program`, `legacy_compile_only`, `TestBytecodeExpectationControls`, `TestRegisterCoalescing` | Retains encoded and native assertions, compile-only diagnostics, register/bytecode checks and the fixed-program route. Only direct source executions supply compiler-mode evidence. |
+
+### Integrated challenge and corrections
+
+- **Composed input.** On `ec2bae08` with the four new controls overlaid,
+  `go test -json -count=1 -run '^TestOptimizationMatrixControls$/^composed_' ./test/spec/exec`
+  exited 1 in 2.05 s. A valid `RETURN 7` with a source-free compile-error
+  expectation passed the child process as `Compiler/basic/Anonymous_program`.
+  The native, replacement and prebuilt cases failed to compile empty source.
+  `Input.Merge` now inherits input until an extender supplies an expression
+  or builder. The four controls require the original Int, replacement Int,
+  rejection of the false compilation fault and a single fixed-program leaf.
+- **Compiler assertions.** At `c2a1c352` with the new matcher controls,
+  `go test -json -count=1 -run '^Test(BytecodeExpectationControls|DiagnosticExpectationControls)$/^(trailing|truncated_prefix)$' ./test/spec/compile ./test/spec/assert`
+  exited 1 in 0.96 s. Both matchers returned nil for a wrong answer. Instruction
+  equality now checks length, opcode and operands. A diagnostic prefix must
+  contain every promised entry, and an explicit count still requires exact
+  cardinality. The good prefix permits additional diagnostics. The original
+  `TestString` bytecode specification passes unchanged. One intermediate check
+  stopped at build time while indexing a diagnostic iterator. Using the
+  owning `Get` accessor restored compilation. The focused matcher, string
+  and DISTINCT tests then passed in 3.52 s.
+- **Types across codecs and effects.** Each independent `MARK` fixture
+  records its arguments and returns Float(1) for either call. The positive
+  control requires two native Floats nested in an object. Reversing arguments
+  fails only the trace. Substituting an expected Int fails only the native
+  assertion at `$["items"][0]`. The outer process requires 12 named leaves for
+  each control (three modes, two codecs, two variants) and checks the reason
+  at each leaf. [Artifact controls](../../../test/spec/exec/roundtrip_test.go)
+- **Lifecycle challenge.** On the candidate, replace the one deferred
+  `reportClose(t, "VM", instance.Close)` in `assertProgram` with zero or two
+  copies using temporary Go overlays. Run
+  `FERRET_TEST_VM_CLOSE_CONTROL=clean go test -json -count=1 -overlay="$overlay" -run '^TestExpectedExecutionErrorAndVMClose$' ./test/spec`.
+  Both processes exited 1. The genuine division fault matched, and the close
+  counter reported 0 (2.28 s) or 2 (2.41 s) instead of 1. The unmodified
+  clean/failed pair separately challenges the error returned from close.
+
+### Coverage integrity, ownership and review
+
+The independent comparison found three lost observations. Task 2.5 restored
+the encoded `"1.5ms"` duration alongside its native 1500 µs value, and
+`TYPENAME` for five boundary integers alongside direct Int observations.
+For legacy round trips, a temporary change omitting Full made the old
+four-call control fail with two calls, while the Task 2.4 control passed.
+The revised control requires all four None/Full × original/decoded leaves,
+one `PING` per leaf and fixture-over-case-over-runner parameter precedence.
+The unchanged legacy JSON UDF, literal query, MessagePack opcodes, host
+bindings, metadata and encoded output comparisons still run.
+
+Other material dispositions are traceable to sections 12–15. Unsupported
+bytecode is checked at the VM constructor. Divide-by-zero retains its opcode
+and specific error identity. Scalar DISTINCT checks the message and note.
+WAITFOR retains read counts of one, two and two, and the dictionary benchmark
+retains its hit/miss prechecks. Source-level COLLECT acceptance, symbol
+visibility, SORT snapshots and captured-cell cleanup keep their independent
+expectations. Replacing a shared host trace with a per-execution trace retained
+the concat result and strengthened the argument and order checks. Four
+formerly skipped COLLECT source cases now supply all three configured outcomes
+(applied to compilation or execution as authored).
+
+The remaining normally skipped cases have these dispositions. The independent
+review enabled the original assertions in temporary archives of both
+`49c1ad8c` and `ec2bae08`. Both revisions produced identical outcomes.
+The six compiler cases and both deferred operators had already been excluded
+at the audit. A passing original grouped DISTINCT case was restored. The two
+gender groups both yield min 39 and max 45, so DISTINCT returns one object.
+
+| Owner and named family | Candidate skips on Darwin arm64 | Reason and disposition |
+| --- | ---: | --- |
+| Parser/compiler diagnostics, `TestLiteralsSyntaxErrors` and `TestSyntaxErrors` | 5 + 1 | Incomplete string, member and object literals and dangling return comma. No original skip reason recorded. Reactivation finds different messages (one expected text is a placeholder). Parser diagnostic owners retain these exclusions. |
+| VM integration loop fixtures, `TestForWhileDistinct` and `TestForWhileNested` | 6 + 4 | Five nested cases at None and Full use one stateful UNTIL counter for multiple loops. Replaying with each loop's own index passes the original results. Fixture repair belongs with these loop suites. |
+| FQL array comparison, `TestArrayComparisonOperator` | 4 | The two `AT LEAST` forms are deferred to v2.1 in the source and fail compilation at None and Full. |
+| SDK, stdlib objects, VM data | 4 | `TestToSliceOversizedHint`, `TestDecodeIteratorFailuresAndCancellation/collection_length_overflow`, `TestCopyListOversizedHint` and `TestObjectSnapshotOversizedHint` require a 32-bit Go int. |
+
+To replay the skip review, remove only the 14 original `.Skip(...)` calls in
+the two compiler syntax suites and three VM suites above in archives of each
+historical SHA. Run `go test -count=1 -json -run '^Test(LiteralsSyntaxErrors|SyntaxErrors)$' ./test/integration/compiler`
+and `go test -count=1 -json -run '^Test(ForWhileDistinct|ForWhileNested|ArrayComparisonOperator)$' ./test/integration/vm`
+with the changed files supplied by `-overlay`. All four commands exited 1.
+Compiler package times were 0.456/0.515 s (audit/main), with 6 of 61 leaves
+failing. VM times were 1.467/1.544 s with 14 of 244 failing. Replacing only
+nested UNTIL predicates with the corresponding index bound at `ec2bae08`
+passed both complete loop suites in 1.248 s.
+
+Fresh candidate review identified two further false passes on `54da028b`.
+
+1. Building a second spec from the same base overwrote a slot in the first
+   spec's environment options when the base slice had spare capacity. In the
+   reviewer's `TestComposeEnvIndependent`, the first spec bound `x=1` but
+   expected Int(2). It failed alone and passed after constructing an unused
+   sibling binding `x=2`. Both composition and value builders now allocate a
+   new option list on extension. `go test -json -count=1 -run '^TestSiblingSpecOptions$' ./test/spec/exec`
+   failed in 1.16 s on the former implementation with four named controls.
+   Building an unused sibling can now change neither the original parameter
+   nor its VM constructor options. Mutable objects inside an option still
+   belong to their fixture. The reviewer replayed the deliberately wrong
+   spec with and without the sibling on `3e724882`. Both runs exited 1 at
+   `expected Int(2), got Int(1)`.
+2. The legacy register matcher accepted maximum R0 for a valid program
+   containing `RAND R7`, `LOADZERO R0`, `RET R0`. Its private use/def
+   switch silently ignored instructions outside its list. The test helper
+   now counts only register-bearing operand positions, including the end
+   of a CONCAT source window, and rejects unknown opcodes. Expected indices
+   retain their width on 386. Direct compilation of the existing coalescing
+   pilot declared four slots and returned R3 at Basic, versus two slots and
+   R1 at Full. The independent reviewer compared operand roles for all 143
+   opcodes against bytecode validation and replayed the R7 case. The two
+   review findings were resolved on `3e724882`.
+
+The shared execution assertion owns observation and result closure for
+ordinary cases and sequence steps. The sequence runner additionally owns
+cross-step VM lifetime. Both artifact variants reuse the ordinary program
+runner. The changes stay in test support, integration fixtures and the
+existing maintainer guides. No production API, FQL semantics, CI gate or
+throughput-sensitive path changed in Task 2.5. The usage guide covers
+native/encoded choice, factory ownership, sequence state, effect and close
+timing, and exact selections. The base policy governed this review. The
+candidate's review checklist adds explicit scrutiny of independent answers,
+goldens, deletions and skips. [Usage](testing.md#fql-specification-assertions) · [Verification](verification.md) · [Review checklist](../../../REVIEW.md)
+
+### Verification on the candidate
+
+Fresh focused runs used Go 1.27.4 on Darwin 25.6.0 arm64, Apple clang
+21.0.0, GNU Make 3.81, Git 2.56.1, warm module/build caches, no Go workspace
+and `GOMAXPROCS=2`. Race runs set `CGO_ENABLED=1 GORACE=atexit_sleep_ms=0`.
+The formatter and full tier ran in a clean local clone, with loopback access,
+`GOTOOLCHAIN=go1.26.9 GOMAXPROCS=4` and the Makefile-pinned tools on PATH
+(staticcheck 0.7.0, revive 1.15.0 and x/tools 0.50.0). Full uses normal Go
+test caching. Some commands overlapped. Elapsed times describe this run.
+
+The following selectors are shell variables used in the command table.
+
+```sh
+controls='^Test(SiblingSpecOptions|OptimizationMatrixControls|FixtureIsolationControls|MislabeledCompilerControls|ExpectedExecutionErrorAndVMClose|ArtifactObservationControls|WarmupRebindsWhenEnvironmentFunctionNamesMatch|CollectScope(Sorted)?ProjectedResources)$'
+pilots='^Test(CollectScope(Sorted)?ProjectedResources|WarmupRebindsWhenEnvironmentFunctionNamesMatch|HostFunctionRecoveryFallbackFailurePropagates|ConcatChainPreservesLeftToRightEvaluationOrder)$'
+width='^Test(ToSliceOversizedHint|DecodeIteratorFailuresAndCancellation|CopyListOversizedHint|ObjectSnapshotOversizedHint)$'
+```
+
+| Candidate command | Exit and wall time | Observed outcome |
+| --- | --- | --- |
+| `go test -json -count=1 ./test/spec/... ./scripts/verify-test ./test/integration/compiler ./test/integration/optimization ./test/integration/vm` | 0, 65.27 s | 10 tested packages passed, four had no tests. 20 named integration skips. Three nested failure events belong to the deliberately panicking inner run in `TestSequenceRunnerFailsUnexpectedPanics`. Its outer test and package passed. |
+| `go test -json -count=10 -cpu=1,2 -shuffle=73 -run "$controls" ./test/spec ./test/spec/exec ./test/integration/vm` | 0, 36.13 s | Each of 79 named outcomes, including parents, passed 20 times. No skips. |
+| `go test -race -json -count=1 ./test/spec/...` | 0, 39.72 s | All six tested harness packages passed under race. |
+| `go test -race -json -count=3 -cpu=1,2 -shuffle=73 -run "$pilots" ./test/integration/vm` | 0, 27.28 s | Each of 32 named outcomes, including parents, passed six times. No skips. |
+| `go test -json -count=1 -run "$width" ./pkg/sdk ./pkg/stdlib/objects ./pkg/vm/internal/data` | 0, 4.25 s | Four width-dependent cases skipped on arm64, as listed above. |
+| `make fmt` followed by `git diff --exit-code` | 0, 28.97 s for Make | A preliminary format run reordered fields in a positional test table. The final keyed table formats cleanly. |
+| `make verify-full` | 0, 172.94 s | Race-enabled package, integration and tooling suites, security, harness, pinned lint and CLI build. |
+| `git diff --check ec2bae08 HEAD` | 0, under 0.1 s | Complete Task 2.5 diff. All 162 local links/anchors in the three changed documents resolved. Sections 1–15 and their reference definitions match the baseline byte for byte. |
+
+**Named pilot accounting.** The fresh JSON log contained exactly one run and
+one pass for each of 86 independently enumerated execution leaves and three
+compile-only diagnostic leaves. At each level the 15 Task 2.4 leaves are two
+arithmetic results, concat order, fallback fault, two warmup steps, two
+resource steps, four configured artifact variants and three WHILE cases.
+Add two temporal results, six integer boundaries, coalesced None, two nested
+variable assignments and the sorted group-key regression per level. Five pipeline executions check UDF elimination
+at all three and register coalescing at Basic/Full. The three compilation
+rejections check the undefined final `i` and its primary span. Prebuilt and
+debug controls were checked separately.
+
+Each row below ran `make verify-fast VERIFY_PACKAGE="$pkg" VERIFY_TEST="$name"`.
+Use `./test/integration/vm` for the first five rows, `./test/spec/exec` for
+the last three. The control column sets `FERRET_TEST_MATRIX_CONTROL` only
+where shown.
+
+| Exact name | Control | Exit / seconds | Named evidence |
+| --- | --- | --- | --- |
+| `TestConcatChainPreservesLeftToRightEvaluationOrder/VM/source/basic/concat_call_order` | — | 0 / 3.06 | One execution |
+| `TestWarmupRebindsWhenEnvironmentFunctionNamesMatch/VM/source/basic/rebind_same_function_name` | — | 0 / 2.05 | Both ordered steps |
+| `TestProgramJSONRoundTrip/VM/source/basic/json/configured_query_with_mutable_parameter/original` | — | 0 / 1.66 | Original JSON execution |
+| `TestProgramArtifactRoundTrip/VM/source/basic/msgpack/configured_query_with_mutable_parameter/decoded` | — | 0 / 1.71 | Decoded MessagePack execution |
+| `TestVariables/CompileOnly/VM/none/RETURN_foo` | — | 0 / 1.84 | One compilation rejection |
+| `TestOptimizationMatrixControls/VM/source/basic/matrix` | missing | 2 / 1.24 | Empty selection |
+| `TestOptimizationMatrixControls/VM/source/basic/matrix` | excluded | 2 / 1.93 | One intentional skip, zero passes |
+| `TestFixtureIsolationControls/VM/source/basic/sequence/fault` | sequence_selection | 2 / 1.29 | Named failure requiring the predecessor |
+
+**Linux/386.** The native observation package tree matches the Task 2.3/2.4
+evidence. Section 14 records the prior independent bit-pattern, bound and
+integer tests. For Task 2.5, build the affected binaries with
+`GOOS=linux GOARCH=386 CGO_ENABLED=0 go test -c -o "$out/exec.test" ./test/spec/exec`
+and `GOOS=linux GOARCH=386 CGO_ENABLED=0 go test -c -o "$out/vm.test" ./test/integration/vm`.
+Build the matcher controls with `GOOS=linux GOARCH=386 CGO_ENABLED=0 go test -c -o "$out/compile.test" ./test/spec/compile`.
+Run the following using the digest in section 14.
+
+```sh
+docker run --rm --network none --platform linux/386 -v "$out:/checks:ro" \
+  alpine@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f sh -ec '
+    uname -m
+    /checks/compile.test -test.v -test.run "^Test(BytecodeExpectationControls|RegisterExpectationControls)$"
+    /checks/exec.test -test.v -test.run "^Test(ArtifactObservationControls|OptimizationMatrixControls|SiblingSpecOptions)$"
+    /checks/vm.test -test.v -test.run "^Test(IntegerLiteralBoundaries|ForWhileUntilAccepts64BitLimit|NativeDurationValues|ForWhileDistinct)$"'
+```
+
+The compile, exec and VM binaries built in 2.22, 4.00 and 6.88 s respectively
+(all exit 0). The container reported i686 and exited 0 in 38.31 s.
+318 leaves passed, including the wide-index rejection, register and sibling
+controls, five boundary TYPENAME cases at both legacy levels, and the 64-bit
+UNTIL limit. The six remaining WHILE DISTINCT leaves skipped as expected.
+
+### Production exclusions and downstream readiness
+
+On 2026-12-04, [#1123](https://github.com/MontFerret/ferret/issues/1123)
+(grouping key overwritten during projection),
+[#1124](https://github.com/MontFerret/ferret/issues/1124) (discarded projected
+resources) and [#1081][resources] (runtime resource management, including
+internally suppressed close errors) were open. A valid scope regression can
+check visible bindings independently of the known key defect. The resource
+pilots check escaping/adopted resources and runner-visible close results.
+Returning the wrong key or leaking a discarded value remains a production
+defect. All three require pre-Beta disposition. None prevents the harness
+from observing its promised boundaries.
+
+[Stage 3][s3] can use bounded deterministic inputs and fresh fixtures with
+independent literal/reference expectations and detached native values. Replay
+uses fixed inputs, CPU settings and shuffle seed. [Stage 4][s4] can run
+equivalent sources at all three effective levels, compare detached captures,
+match applicable errors and trace effects. Each requested execution needs a
+named outcome. Both stages still own their generators, domain contracts and
+reproduction/minimization policies. The current runner seeds randomness on a
+background context. Future generated runs own per-case cancellation and the
+outer timeout. Opaque host values require an explicit
+fixture observation. Nondeterministic ordering and runtime-internal cleanup
+need owner-specified oracles. [Trusted CI enforcement][trusted] remains
+separate.
+
+**Decision — Qualified with explicit limitations.** The 15 scoped harness
+requirements have executable evidence on the candidate. The controls reject
+wrong results, effects, cleanup counts and incomplete selections for their
+intended reasons. The coverage and fresh candidate reviews have dispositions
+for each material finding. The open production issues, remaining named skips
+and bounds on native capture limit which behaviors subsequent stages can
+claim. They do not block the scoped harness prerequisites for #1098 or #1099.
+
+### PR #1128 review fixes
+
+The follow-up candidate is the working-tree diff on PR head
+`d5dbf1829a0405448e4d35adb87bac55aa54b35d` under review policy
+`ec2bae08646dd39dbf7f86acbd374cdfc19fa273`.
+
+- `TestRoundTripExecutesDecodedProgram` serializes a prebuilt program that
+  returns Int(1) with each codec. After decoding, the original execution's
+  fixture changes its constant to Float(1). Each child must pass the original
+  leaf and fail the decoded leaf with the native type mismatch.
+- The legacy round-trip control expects `[7, 5, 6]` at None and Full for both
+  variants. The three values verify the fixture wins over the case, the case
+  wins over the runner, and the runner supplies an otherwise unset parameter.
+  Each leaf still requires one `PING` call.
+- The register control validates a program with `CONCAT R0, R7, 0` followed by
+  `RETURN R0`. The source window is empty, so the highest used register is R0.
+  The matcher accepts R0 and rejects R7.
+
+Each replay used `go test -count=1 -overlay "$overlay" -run "$selector" "$pkg"`
+with a separate temporary replacement. All three commands exited 1 for the
+expected named failures.
+
+| Replacement | Package and selector | Wall time and outcome |
+| --- | --- | --- |
+| Execute the original program again for the decoded leaf | `./test/spec/exec`, `^TestRoundTripExecutesDecodedProgram$` | 1.21 s. Both decoded leaves passed unexpectedly, and both outer codec controls rejected those passes. |
+| Reverse runner and case environment options | `./test/spec/exec`, `^TestRunRoundTripsAppliesEnvironmentOptionsToBothExecutions$` | 1.50 s. All four leaves returned 4 where the case must supply 5. |
+| Restore the former CONCAT register calculation | `./test/spec/compile`, `^TestRegisterExpectationControls$/^empty_concat_source_window$` | 0.92 s. The matcher reported R7 for the empty window. |
+
+The focused, affected, and race runs used Go 1.27.4 on Darwin 25.6.0 arm64
+with `GOMAXPROCS=4` and a writable temporary build cache. The race run set
+`GORACE=atexit_sleep_ms=0`. Pinned tools and Go 1.26.9 supplied the formatting
+and full-tier checks. Initial Go invocations hit sandbox permissions on the
+default build cache and were retried with the temporary cache.
+
+| Follow-up command | Exit and wall time | Observed outcome |
+| --- | --- | --- |
+| `go test -count=1 -v -run '^Test(RoundTripExecutesDecodedProgram\|RunRoundTripsAppliesEnvironmentOptionsToBothExecutions\|RegisterExpectationControls)$' ./test/spec/compile ./test/spec/exec` | 0, 0.93 s | The codec controls, four legacy executions and empty CONCAT control passed. |
+| `go test -count=1 ./test/spec/... ./scripts/verify-test ./test/integration/compiler ./test/integration/optimization ./test/integration/vm` | 0, 32.25 s | All ten tested packages passed. |
+| `go test -race -count=1 ./test/spec/...` | 0, 15.27 s | All six tested harness packages passed. |
+| `make fmt` in a temporary copy of the candidate | 0, 13.98 s | All three changed Go files match the formatter output. |
+| `make verify-full` in the working tree | 2, 225.38 s | Tests and staticcheck passed. Revive reported 216 diagnostics in an ignored generated parser copy under `bin/website-output-docs`. |
+| `make compile` in the working tree | 0, 0.64 s | CLI build passed. |
+| `make verify-full` in a clean copy of tracked source with the follow-up Go diff | 0, 202.75 s | Race-enabled suites, security and harness suites, both linters, and the CLI build passed. |
+| `git diff --check d5dbf182` | 0, under 0.1 s | Complete follow-up diff. All 147 local links and anchors in this report resolve. |
+
+The `GOOS=linux GOARCH=386 CGO_ENABLED=0 go test -c -o "$out/compile.test" ./test/spec/compile`
+command exited 0 in 14.39 s. Running the `compile.test` selection from the
+Linux/386 procedure above with `--pull=never` reported i686 and exited 0 in
+1.49 s. Both matcher suites passed, including the empty CONCAT control and
+wide-index rejection.
+
 [parent]: https://github.com/MontFerret/ferret/issues/1115
 [s1]: https://github.com/MontFerret/ferret/issues/1116
 [s2]: https://github.com/MontFerret/ferret/issues/1117

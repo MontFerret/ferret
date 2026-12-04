@@ -48,6 +48,7 @@ func TestDiagnosticExpectationControls(t *testing.T) {
 	}}
 	second := &diagnostics.Diagnostic{Kind: "TypeError", Message: "invalid value"}
 	ordered := assert.ExpectedMultiError{Number: 2, Errors: []*assert.ExpectedError{&want, {Kind: "TypeError", Message: "invalid value"}}}
+	prefix := assert.ExpectedMultiError{Errors: ordered.Errors}
 	set := func(issues ...*diagnostics.Diagnostic) *diagnostics.DiagnosticSet {
 		return diagnostics.NewDiagnosticsOf(issues)
 	}
@@ -67,6 +68,8 @@ func TestDiagnosticExpectationControls(t *testing.T) {
 		{&noPrimary, want, assert.DiagnosticError, "missing_primary", "got 0 primary spans"},
 		{second, want, assert.DiagnosticError, "wrong_kind", "expected error kind NameError"},
 		{set(first, second), ordered, assert.DiagnosticErrors, "ordered_pair", ""},
+		{set(first, second, first), prefix, assert.DiagnosticErrors, "complete_prefix", ""},
+		{set(first), prefix, assert.DiagnosticErrors, "truncated_prefix", "expected at least 2 errors, got 1"},
 		{set(second, first), ordered, assert.DiagnosticErrors, "wrong_order", "expected error kind NameError"},
 		{set(first), ordered, assert.DiagnosticErrors, "missing_second", "expected 2 errors, got 1"},
 	} {

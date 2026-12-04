@@ -18,6 +18,7 @@ func TestIntegerLiteralBoundaries(t *testing.T) {
 			runSpecsAtAllLevels(t, []spec.Spec{Native("RETURN "+literal, value)})
 			RunSpecs(t, []spec.Spec{
 				S("RETURN TO_STRING("+literal+")", literal),
+				S("RETURN TYPENAME("+literal+")", "Int"),
 				S(`RETURN "" + (`+literal+")", literal),
 				S("RETURN @value == ("+literal+")", true).Env(vm.WithParam("value", runtime.NewInt64(value))),
 			})

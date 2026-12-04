@@ -12,7 +12,7 @@ import (
 )
 
 func TestNativeDurationValues(t *testing.T) {
-	runSpecsAtAllLevels(t, []spec.Spec{Native(`RETURN TO_DURATION(1.5)`, 1500*time.Microsecond)})
+	RunSpecsLevels(t, []spec.Spec{Native(`RETURN TO_DURATION(1.5)`, 1500*time.Microsecond)}, spec.AllOptimizationLevels()...)
 
 	RunSpecs(t, []spec.Spec{
 		S(`RETURN 250ms`, "250ms"),
@@ -42,6 +42,7 @@ func TestNativeDurationValues(t *testing.T) {
 		S(`RETURN TO_DURATION("250ms")`, "250ms"),
 		S(`RETURN TO_DURATION("1h30m")`, "1h30m0s"),
 		S(`RETURN TO_DURATION(5000)`, "5s"),
+		S(`RETURN TO_DURATION(1.5)`, "1.5ms"),
 		S(`RETURN [TO_DURATION(NONE), TO_DURATION(false), TO_DURATION(true)]`, []any{"0s", "0s", "1ms"}),
 		S(`RETURN TO_DURATION([[2]])`, "2ms"),
 		S(`RETURN TYPENAME(TO_DURATION("500ms"))`, "Duration"),

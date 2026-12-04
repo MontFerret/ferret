@@ -180,7 +180,7 @@ func TestForWhileDistinct(t *testing.T) {
 			  }
 `, []any{
 			map[string]any{"maxAge": 45, "minAge": 39},
-		}, "Should collect and aggregate values by a single key").Skip(),
+		}, "Should collect and aggregate values by a single key"),
 		// Test DISTINCT with null values
 		Array(`
 			LET users = [

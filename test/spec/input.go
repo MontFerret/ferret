@@ -60,15 +60,11 @@ func NewProgramSourceInput(source ProgramSource) Input {
 }
 
 func (i Input) Merge(other Input) Input {
-	if i.Expression == "" && other.Expression != "" {
-		return Input{
-			Expression: other.Expression,
-		}
+	if other.Expression != "" || other.Source.Build != nil {
+		return other
 	}
 
-	return Input{
-		Source: other.Source,
-	}
+	return i
 }
 
 func (i Input) String() string {

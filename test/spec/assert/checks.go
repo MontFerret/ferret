@@ -199,13 +199,13 @@ func DiagnosticErrors(a, e any) error {
 
 	actual, ok := a.(*diagnostics.Diagnostics[*diagnostics.Diagnostic])
 
-	if !ok {
+	if !ok || actual == nil {
 		return fmt.Errorf("actual value is not diagnostics.Diagnostics[*diagnostics.Diagnostic]: %T", a)
 	}
 
 	expected, ok := CastExpectedMultiError(e)
 
-	if !ok {
+	if !ok || expected == nil {
 		return fmt.Errorf("expected value is not *ExpectedMultiError: %T", e)
 	}
 
@@ -213,17 +213,13 @@ func DiagnosticErrors(a, e any) error {
 		return fmt.Errorf("expected %d errors, got %d", expected.Number, actual.Size())
 	}
 
-	if len(expected.Errors) > 0 {
-		for i, err := range actual.Errors() {
-			if i >= len(expected.Errors) {
-				break
-			}
+	if actual.Size() < len(expected.Errors) {
+		return fmt.Errorf("expected at least %d errors, got %d", len(expected.Errors), actual.Size())
+	}
 
-			msg := DiagnosticError(err, expected.Errors[i])
-
-			if msg != nil {
-				return msg
-			}
+	for i, want := range expected.Errors {
+		if err := DiagnosticError(actual.Get(i), want); err != nil {
+			return err
 		}
 	}
 

@@ -37,7 +37,8 @@ Choose the observation that the case promises.
 Use `ExpectedRuntimeError.Kind` for the structured VM category and
 `ExpectedError.PrimarySpan` for the exact primary byte range. For an exact
 ordered diagnostic collection, set `ExpectedMultiError.Number` and provide
-one expected entry per position.
+one expected entry per position. With the count omitted, each supplied entry
+must match its position in the diagnostic prefix.
 
 Encoded assertions run after encoding and result closure. Native assertions run
 before result closure. Both runners close results on success, failure and panic
@@ -54,7 +55,11 @@ unspecified. Use `test/spec/native.Capture` within the source value's lifetime
 to retain a detached observation, then `Match` against a literal or `Compare`
 against another capture.
 
-When composing specs, a value-only override inherits the existing assertion.
+When composing specs, an expectation-only extender inherits the input. An
+extender with a source expression or a program builder replaces the input.
+Sibling specs keep independent option lists when extended with `Env`, `VM`
+or `Compose`. A factory owns mutable values captured by those options.
+A value-only override inherits the existing assertion.
 Set the extending spec's `Exec.Result` to `spec.NewExpectation(nil, nil)` to
 expect None with a native assertion. `spec.NewExpectation(nil)` preserves the
 inherited value.

@@ -38,6 +38,16 @@ func TestOptimizationMatrixControls(t *testing.T) {
 		skip    bool
 	}{
 		{name: "all", leaves: all},
+		{name: "legacy_artifact", leaves: []string{
+			"VM/none/env_options_apply_to_original_and_decoded_programs/original",
+			"VM/none/env_options_apply_to_original_and_decoded_programs/decoded",
+			"VM/full/env_options_apply_to_original_and_decoded_programs/original",
+			"VM/full/env_options_apply_to_original_and_decoded_programs/decoded",
+		}},
+		{name: "composed_source", leaves: []string{"VM/source/basic/composed"}},
+		{name: "composed_replacement", leaves: []string{"VM/source/basic/composed"}},
+		{name: "composed_compile_fault", leaves: []string{"Compiler/basic/RETURN_7"}, failure: "expected compilation error, got none"},
+		{name: "composed_program", leaves: []string{"VM/Program/fixed_program"}},
 		{name: "subset", leaves: []string{"VM/source/full/matrix", "VM/source/none/matrix"}},
 		{name: "single", leaves: []string{"VM/source/basic/matrix"}},
 		{name: "missing", leaves: all, missing: "VM/source/basic/matrix"},
@@ -217,6 +227,19 @@ func runMatrixControl(t *testing.T, name string) {
 
 	cases := []spec.Spec{Native("RETURN 7", int64(7), "matrix")}
 	switch name {
+	case "legacy_artifact":
+		runRoundTripEnvironmentControl(t)
+	case "composed_source", "composed_replacement":
+		base := spec.NewSpec("RETURN 7", "composed")
+		expectation := Native("", int64(7))
+		if name == "composed_replacement" {
+			expectation = Native("RETURN 8", int64(8))
+		}
+		RunSpecsLevels(t, []spec.Spec{spec.Compose(base, expectation)}, compiler.Basic)
+	case "composed_compile_fault":
+		base := spec.NewSpec("RETURN 7")
+		fault := spec.NewSpec("").Expect().CompileError(assert.ShouldBeError)
+		compile.RunSpecsLevels(t, []spec.Spec{spec.Compose(base, fault)}, compiler.Basic)
 	case "all":
 		RunSpecsLevels(t, cases, spec.AllOptimizationLevels()...)
 	case "missing", "subset":
@@ -239,7 +262,7 @@ func runMatrixControl(t *testing.T, name string) {
 		compile.RunSpecsLevels(t, nil, compiler.Basic)
 	case "debug":
 		RunDebugSpecs(t, append(cases, Native("// comment only", nil, "implicit return")))
-	case "prebuilt", "prebuilt_in_matrix", "late_program_factory", "late_sequence_factory":
+	case "prebuilt", "composed_program", "prebuilt_in_matrix", "late_program_factory", "late_sequence_factory":
 		program := &bytecode.Program{
 			ISAVersion: bytecode.Version, Constants: []runtime.Value{runtime.Int(7)}, Registers: 1,
 			Bytecode: []bytecode.Instruction{
@@ -249,6 +272,8 @@ func runMatrixControl(t *testing.T, name string) {
 		}
 		fixed := spec.NewSpecWith(spec.NewProgramInput(program, "fixed program")).Expect().ExecNative(int64(7))
 		switch name {
+		case "composed_program":
+			RunSpecs(t, []spec.Spec{spec.Compose(fixed, Native("", int64(7)))})
 		case "prebuilt":
 			RunSpecs(t, []spec.Spec{fixed})
 		case "prebuilt_in_matrix":
@@ -445,4 +470,31 @@ func runSequenceFixtureControl(t *testing.T, name string) {
 		levels = []compiler.OptimizationLevel{compiler.Full, compiler.Basic}
 	}
 	RunSequencesLevels(t, []spec.Sequence{sequence}, levels...)
+}
+
+func TestSiblingSpecOptions(t *testing.T) {
+	for _, method := range []string{"builder", "compose"} {
+		t.Run(method, func(t *testing.T) {
+			base := Native("RETURN @value", int64(1), "first sibling")
+			// Spare capacity exposes an append that overwrites a sibling's options.
+			base.Exec.Env = make([]vm.EnvironmentOption, 0, 1)
+			base.Exec.VM = make([]vm.Option, 0, 1)
+			extend := func(value runtime.Int, limit int) spec.Spec {
+				param, cache := vm.WithParam("value", value), vm.WithShapeCacheLimit(limit)
+				if method == "compose" {
+					return spec.Compose(base, spec.NewSpec("").Env(param).VM(cache))
+				}
+				return base.Env(param).VM(cache)
+			}
+			first := extend(1, 1)
+			t.Run("environment", func(t *testing.T) {
+				_ = extend(2, 1)
+				RunSpecsLevels(t, []spec.Spec{first}, compiler.Basic)
+			})
+			t.Run("vm", func(t *testing.T) {
+				_ = extend(1, 0)
+				RunSpecsLevels(t, []spec.Spec{first}, compiler.Basic)
+			})
+		})
+	}
 }

@@ -20,6 +20,11 @@ address risks introduced by the change.
   meaningful positive, negative, boundary, error, cleanup, and cancellation cases
   as applicable. Check assertions for strength and brittleness. Confirm that
   affected repository and public docs match the candidate.
+- For material behavior or evaluator changes, derive expected results from the
+  approved contract. Check changes to assertions and golden outputs against that
+  contract. For a deleted assertion, new skip or exclusion, identify the regression
+  it previously detected and the remaining executable coverage or owning issue.
+  Follow the [independent verification workflow](docs/maintainers/engineering/core-testing-specification.md#7-independent-verification-workflow).
 
 ## Checks by change
 
