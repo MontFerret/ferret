@@ -578,7 +578,7 @@ resources and cycles require an explicit specialized assertion if relevant.
 | Integer literals around native-width and precision boundaries | Reads the exact Int directly instead of inferring its value and kind through `TO_STRING`, `TYPENAME` or FQL comparison. Other conversion cases still exercise those operators. |
 | Coalescing to None and assignments of nested, mixed collections | Requires the actual None sentinel and typed leaves at their nested positions. Encoded `null` or numeric tokens alone do not establish either contract. |
 | Fractional Duration conversion and DateTime addition | Rejects strings with the same encoded text. Retained cases cover the encoded temporal output. |
-| Escaping `COLLECT` projections, with and without a preceding sort | Runs through the specification runner, checks the original open resource instances and adopts the fixture-owned resources before inspecting the return shape. Verifies one close per resource after result and VM cleanup. |
+| Escaping `COLLECT` projections, with and without a preceding sort | A sequence step adopts the fixture-owned resources and checks their identity and order while open. Each close count must be one when the step finishes and still one after the VM closes. |
 
 The subprocess pairs verify actual pass or fail outcomes at the named leaves,
 including same-JSON Int and Float, adjacent large Ints, wrong nested type,
@@ -601,11 +601,11 @@ Task 2.4 owns wider optimization-mode selection and fixture isolation.
 
 ### Verification and review
 
-The qualified code revision is `6fb6525d1e07b167a121c3bdf99a755bfe05ed0d`,
+The original qualification used code revision `6fb6525d1e07b167a121c3bdf99a755bfe05ed0d`,
 with `test/` tree `3fee797b7f4b201c467e375d7b23ddf59760ecfb`. The harness and
 cross-compilation checks ran on `0ba61fa09866316e2db36f6544833df936013758`.
-The only subsequent code change routes an invalid resource fixture ID through
-the VM error path. The implementation and review base is
+The change between those revisions routes an invalid resource fixture ID
+through the VM error path. The implementation and review base is
 `2c82223229468a867695bd84370334b20bac0eb4`. Host checks ran
 on Darwin 25.6.0 arm64 with Go 1.27.4, no active Go workspace and the normal
 warm Go caches. Formatting, full verification and the compile-only cross-check
@@ -621,7 +621,7 @@ commands used normal cache access.
 | `go test -count=1 -json ./test/integration/...` | Exit 0 in 18.41 s at the final code revision. All four packages passed with 7,754 named pass events, including parents. All 48 selected pilot leaves passed, 16 per optimization level. |
 | `env CGO_ENABLED=1 go test -race -count=1 -json ./test/spec/...` | Exit 0 in 57.43 s. All five harness packages with tests passed. |
 | `env CGO_ENABLED=1 go test -race -count=1 -json -run '^TestCollectScope(Sorted)?ProjectedResources$' ./test/integration/vm` | Exit 0 in 5.27 s. All six final projected-resource leaves passed. |
-| `go test -count=10 -cpu=1,2 -json -run "$lifecycle" ./test/spec/exec` | Exit 0 in 21.54 s. All 200 lifecycle leaves passed, with ten cases at each of two CPU settings across ten repetitions. |
+| `go test -count=10 -cpu=1,2 -json -run "$lifecycle" ./test/spec/exec` | Exit 0 in 21.54 s. All 200 parent subtests passed. The child processes used their default CPU setting. |
 | `env PATH="$qual_tools:$PATH" GOTOOLCHAIN=go1.26.9 make fmt` and `git diff --exit-code` | Exit 0. Formatting took 4.61 s at the final revision and the clean clone had no diff. |
 | `env PATH="$qual_tools:$PATH" GOTOOLCHAIN=go1.26.9 make verify-full` | Exit 0. The first clean run took 210.94 s. The final revision passed in 84.79 s with warm caches, including the race-enabled integration suites, security tests, harness, static analysis and CLI build. |
 | `env GOTOOLCHAIN=go1.26.9 make compile-32bit` | Exit 0 in 11.08 s. Repository-wide Linux/386 build and test compilation. |
@@ -684,7 +684,35 @@ independent probe induced the intended mismatch at None and Full after a
 value-only merge and confirmed rejection of a VM object with 4,097 removed
 keys and one live property. The reviewer replayed the native and execution
 controls and `TestDataSetBufferedLengthSkipsUnknownBacking` after the List
-change. No material findings remained.
+change.
+
+### PR #1126 review fixes
+
+The revised working tree is based on `b7b93453` and has Git `test/` tree
+`fc23f6e085fc04373788734a33749424d08ed1c1`. Verification ran on Darwin
+arm64 with Go 1.27.4. Formatting and full verification used Go 1.26.9 and the
+Makefile's pinned tools.
+
+| Review finding | Regression evidence |
+| --- | --- |
+| A value-only None override inherited the previous Int. | Before the fix, `RETURN 1` passed an explicit None expectation at None and Full. The new controls require the mismatch at both levels. They also check a matching None, an omitted override, and an explicit nil carried through a second merge. |
+| Projected resource counts were checked only after VM cleanup. | Both original PR fixtures passed when a temporary Go overlay deferred result-owned closers until VM teardown. All six revised cases caught that delay at step cleanup. A second overlay closed the same resources again during VM teardown. All six caught the duplicate at the post-VM check. |
+| The child processes used the host CPU setting. | Before forwarding `-test.cpu`, the child reported `GOMAXPROCS=12` for parent settings 1 and 2. Each child now reports its active setting before the fixture runs, and the parent checks it for passing and intentionally failing fixtures. |
+
+Using the ten-case `lifecycle` selector above,
+`go test -count=10 -cpu=1,2 -json -run "$lifecycle" ./test/spec/exec` passed
+all 200 controls. Each case reported the requested child setting ten times at
+1 and ten times at 2. The package elapsed time was 11.12 s.
+
+`go test -count=1 -json ./test/spec/... ./test/integration/...` passed all
+nine packages with tests, including 81 execution controls.
+`go test -race -count=1 -json ./test/spec/...` passed, as did all six resource
+leaves under `go test -race -count=1 -json -run '^TestCollectScope(Sorted)?ProjectedResources$' ./test/integration/vm`.
+
+`make fmt` passed. The first `make verify-full` reached lint, where revive
+reported 216 findings in an ignored website snapshot under `bin/`.
+`make verify-full` passed in 215.91 s in a clean checkout with the same test
+tree, including lint and the CLI build. `git diff 2c822232 --check` passed.
 
 [parent]: https://github.com/MontFerret/ferret/issues/1115
 [s1]: https://github.com/MontFerret/ferret/issues/1116

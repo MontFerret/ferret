@@ -70,7 +70,7 @@ func assertExecution(t *testing.T, instance executionVM, env *vm.Environment, ra
 }
 
 func nativeExpectation(want any) Expectation {
-	return Expectation{Value: want, Assertion: assertNativeResult, openResult: true}
+	return Expectation{Value: want, Assertion: assertNativeResult, openResult: true, valueSet: true}
 }
 
 func assertNativeResult(t *testing.T, actual any, want ...any) {

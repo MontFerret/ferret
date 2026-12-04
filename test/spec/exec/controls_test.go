@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	goruntime "runtime"
 	"strings"
 	"testing"
 
@@ -218,6 +219,12 @@ func TestExecutionAssertionControls(t *testing.T) {
 	nativeOverride.Exec.Result.Value = int64(2)
 	nativeOverrideMismatch := spec.NewSpec("RETURN 1")
 	nativeOverrideMismatch.Exec.Result.Value = int64(2)
+	valueOnly := func(query string, want ...any) spec.Spec {
+		s := spec.NewSpec(query)
+		s.Exec.Result = spec.NewExpectation(nil, want...)
+		return s
+	}
+	chainedNone := spec.Compose(spec.NewSpec(""), spec.NewSpec("RETURN NONE").Expect().Exec(nil, nil))
 	for _, tc := range []struct {
 		step         *spec.SequenceStep
 		laterStep    *spec.SequenceStep
@@ -311,6 +318,10 @@ RETURN obj`, map[string]any{"answer": int64(42)}), failure: "Object backing exce
 		{name: "native_none_overrides_typed_value", s: spec.Compose(Native("", int64(7)), Native("RETURN NONE", nil))},
 		{name: "native_value_only_override", s: spec.Compose(Native("", int64(1)), nativeOverride)},
 		{name: "native_value_only_override_mismatch", s: spec.Compose(Native("", int64(1)), nativeOverrideMismatch), failure: "expected Int(2), got Int(1)"},
+		{name: "native_value_only_none", s: spec.Compose(Native("", int64(1)), valueOnly("RETURN NONE", nil))},
+		{name: "native_value_only_none_mismatch", s: spec.Compose(Native("", int64(1)), valueOnly("RETURN 1", nil)), failure: "expected None, got Int(1)"},
+		{name: "native_value_only_omitted", s: spec.Compose(Native("", int64(1)), valueOnly("RETURN 1"))},
+		{name: "native_value_only_chained_none", s: spec.Compose(Native("", int64(1)), chainedNone)},
 		{name: "execution_error_replaces_native", s: Native("RETURN 1 / 0", nil).Expect().ExecError(assert.ShouldMatchError, vm.ErrDivisionByZero)},
 		{name: "native_replaces_execution_error", s: Error("RETURN 1").Expect().ExecNative(int64(1))},
 		{name: "native_compile_only", s: spec.NewSpec("RETURN FAULT()").Env(host).Expect().Compile(assert.ShouldNotBeNil)},
@@ -320,6 +331,7 @@ RETURN obj`, map[string]any{"answer": int64(42)}), failure: "Object backing exce
 	} {
 		if selected := os.Getenv(selector); selected != "" {
 			if selected == tc.name {
+				fmt.Printf("child GOMAXPROCS=%d\n", goruntime.GOMAXPROCS(0))
 				switch {
 				case tc.step != nil:
 					steps := []spec.SequenceStep{*tc.step}
@@ -342,10 +354,16 @@ RETURN obj`, map[string]any{"answer": int64(42)}), failure: "Object backing exce
 			continue
 		}
 		t.Run(tc.name, func(t *testing.T) {
-			cmd := exec.CommandContext(t.Context(), os.Args[0], "-test.run=^TestExecutionAssertionControls$", "-test.v")
+			cpus := goruntime.GOMAXPROCS(0)
+			cmd := exec.CommandContext(t.Context(), os.Args[0], "-test.run=^TestExecutionAssertionControls$", "-test.v", fmt.Sprintf("-test.cpu=%d", cpus))
 			cmd.Env = append(os.Environ(), selector+"="+tc.name)
 			output, err := cmd.CombinedOutput()
 			log := string(output)
+			cpuReport := fmt.Sprintf("child GOMAXPROCS=%d", cpus)
+			if !strings.Contains(log, "\n"+cpuReport+"\n") {
+				t.Fatalf("missing child report %q\n%s", cpuReport, log)
+			}
+			t.Log(cpuReport)
 			status := "PASS"
 			if tc.failure != "" {
 				status = "FAIL"

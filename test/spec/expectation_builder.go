@@ -21,10 +21,7 @@ func (b ExpectationBuilder[T]) Exec(fn assert.Assertion, val ...any) T {
 		spec.Exec.Result = Expectation{}
 	}
 
-	if len(val) > 0 {
-		spec.Exec.Result.Value = val[0]
-	}
-
+	spec.Exec.Result.setOptionalValue(val)
 	spec.Exec.Result.Assertion = fn
 	spec.Exec.Error = Expectation{}
 
@@ -45,10 +42,7 @@ func (b ExpectationBuilder[T]) ExecResult(fn ResultAssertion) T {
 func (b ExpectationBuilder[T]) ExecError(fn assert.Assertion, val ...any) T {
 	spec := b.base(b.ret)
 
-	if len(val) > 0 {
-		spec.Exec.Error.Value = val[0]
-	}
-
+	spec.Exec.Error.setOptionalValue(val)
 	spec.Exec.Error.Assertion = fn
 	spec.Exec.Result = Expectation{}
 
@@ -58,10 +52,7 @@ func (b ExpectationBuilder[T]) ExecError(fn assert.Assertion, val ...any) T {
 func (b ExpectationBuilder[T]) Compile(fn assert.Assertion, val ...any) T {
 	spec := b.base(b.ret)
 
-	if len(val) > 0 {
-		spec.Compile.Result.Value = val[0]
-	}
-
+	spec.Compile.Result.setOptionalValue(val)
 	spec.Compile.Result.Assertion = fn
 	spec.Compile.Error = Expectation{}
 
@@ -71,10 +62,7 @@ func (b ExpectationBuilder[T]) Compile(fn assert.Assertion, val ...any) T {
 func (b ExpectationBuilder[T]) CompileError(fn assert.Assertion, val ...any) T {
 	spec := b.base(b.ret)
 
-	if len(val) > 0 {
-		spec.Compile.Error.Value = val[0]
-	}
-
+	spec.Compile.Error.setOptionalValue(val)
 	spec.Compile.Error.Assertion = fn
 	spec.Compile.Result = Expectation{}
 

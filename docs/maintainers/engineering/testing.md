@@ -54,6 +54,11 @@ unspecified. Use `test/spec/native.Capture` within the source value's lifetime
 to retain a detached observation, then `Match` against a literal or `Compare`
 against another capture.
 
+When composing specs, a value-only override inherits the existing assertion.
+Set the extending spec's `Exec.Result` to `spec.NewExpectation(nil, nil)` to
+expect None with a native assertion. `spec.NewExpectation(nil)` preserves the
+inherited value.
+
 The capture uses only concrete native values. It allows 32 levels below the
 root, 4,096 value visits and 1 MiB of string, key, binary and time-zone data.
 Nonempty objects must pass the runtime's bounded backing check, which accounts

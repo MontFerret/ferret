@@ -197,6 +197,14 @@ func testCollectScopeProjectedResources(t *testing.T, query string) {
 		t.Run(level.String(), func(t *testing.T) {
 			var closed [3]atomic.Int32
 			var resources []*bodyCompletionResource
+			assertClosed := func(t *testing.T, phase string) {
+				t.Helper()
+				for idx := range closed {
+					if count := closed[idx].Load(); count != 1 {
+						t.Errorf("%s: resource %d closed %d times, want once", phase, idx+1, count)
+					}
+				}
+			}
 			resource := vm.WithFunction("RESOURCE", func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
 				id := args[0].(runtime.Int)
 				if id < 1 || id > runtime.Int(len(closed)) {
@@ -208,7 +216,9 @@ func testCollectScopeProjectedResources(t *testing.T, query string) {
 
 				return res, nil
 			})
-			fixture := spec.NewSpec(query, "projected resource identities").Env(resource).Expect().ExecResult(func(t *testing.T, out *vm.Result) {
+			inspect := spec.InspectResultStep("projected resource identities", func(t *testing.T, out *vm.Result) {
+				// Step cleanup runs after result closure while the sequence still owns the VM.
+				t.Cleanup(func() { assertClosed(t, "after result close") })
 				for _, res := range resources {
 					out.AdoptValue(res)
 				}
@@ -231,13 +241,10 @@ func testCollectScopeProjectedResources(t *testing.T, query string) {
 					}
 				}
 			})
-			exec.RunSpecsWith(t, "VM", mustNewCompiler(t, compiler.WithOptimizationLevel(level)), []spec.Spec{fixture})
-
-			for idx := range closed {
-				if count := closed[idx].Load(); count != 1 {
-					t.Fatalf("resource %d closed %d times", idx+1, count)
-				}
-			}
+			sequence := spec.NewSequence(query)
+			sequence.Steps = []spec.SequenceStep{inspect}
+			exec.RunSequencesWith(t, level, []spec.Sequence{sequence}, resource)
+			assertClosed(t, "after VM close")
 		})
 	}
 }
