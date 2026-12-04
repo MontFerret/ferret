@@ -4,9 +4,25 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/MontFerret/ferret/v2/pkg/compiler"
 	parserd "github.com/MontFerret/ferret/v2/pkg/parser/diagnostics"
 	"github.com/MontFerret/ferret/v2/pkg/source"
+	"github.com/MontFerret/ferret/v2/test/spec"
+	"github.com/MontFerret/ferret/v2/test/spec/assert"
+	compilespec "github.com/MontFerret/ferret/v2/test/spec/compile"
 )
+
+func TestCollectScopeDiagnosticExpectation(t *testing.T) {
+	fixture := compilespec.Failure("RETURN FOR i IN [1,2] { COLLECT g = i RETURN i }", assert.ExpectedError{
+		Kind:        parserd.NameError,
+		Message:     "Variable 'i' is not defined",
+		PrimarySpan: &source.Span{Start: 45, End: 46},
+	})
+	for _, level := range []compiler.OptimizationLevel{compiler.None, compiler.Basic, compiler.Full} {
+		runner := spec.NewRunner("Compiler/"+level.String(), compiler.WithOptimizationLevel(level))
+		runner.Run(t, []spec.Spec{fixture})
+	}
+}
 
 func TestCollectScopeDiagnostics(t *testing.T) {
 	// Mark the exact offending source occurrence independently of the compiler.

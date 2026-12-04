@@ -29,15 +29,49 @@ Choose the observation that the case promises.
 | --- | --- |
 | Decoded output | `exec.S`, `Items`, sequence results and `spec.Exec` observe serialized JSON. Callbacks receive numbers as `encoding/json.Number`, including inside arrays and objects. Use `assert.Equal` for value comparisons and `Items` for positional comparisons. It is possible to assert a numeric-looking string independently of a number. |
 | JSON or exact bytes | `Array`, `Object`, `JSON` and artifact round trips compare exact decimal values, array order and object keys. Equivalent decimal spellings compare equal. A Go float used as a JSON expectation supplies its serialized decimal spelling. A valid JSON string argument to `EqualJSON` supplies a document. Other plain strings supply string values. Use `json.RawMessage` to require a document and `Raw()` with a string expectation to check exact encoded text. |
-| Native numeric type | Inspect `vm.Result.Root()` while the result is open. Use a Go type assertion and an independent expected value to distinguish `runtime.Int` from `runtime.Float`. For plain Go numbers, `assert.Equal` compares the actual binary float value to integers exactly. |
+| Native result | Use `exec.Native`, `Expect().ExecNative` or `spec.NativeStep` with an independently specified Go literal. For example, `exec.Native("RETURN 1", int64(1))` requires a Ferret Int and `exec.Native("RETURN 1.0", float64(1))` requires a Float. |
+| Explicit host or resource behavior | Use `Expect().ExecResult` or `spec.InspectResultStep` for synchronous inspection of an open `*vm.Result`. The callback may explicitly adopt fixture-owned resources or materialize once under the VM ownership contract. The runner closes the result. |
 | Execution error | `exec.Error` checks presence. `ErrorAs(query, target)` and optimizer `OpcodeErr` use `errors.Is` for identity or a sentinel category, including wrapped causes. `ErrorStr` compares the entire `err.Error()` string. Use `ShouldBeRuntimeError` for a typed VM diagnostic and its exact message, note or rendering. Use its explicit `Contains` fields for promised fragments of formatted output. |
 | Failure phase | Only `VM.Run` supplies execution faults, including its binding and warmup diagnostics. Check invalid environments and rejected bytecode at their constructors. Program-builder errors are fixture failures. Observation and result/VM close errors independently fail the test. Sequence panic expectations cover the call to `VM.Run`. |
 
-Ordinary specs and sequence steps close the VM result after encoding and before
-invoking result assertion callbacks. They also close the result if encoding
-fails or panics.
+Use `ExpectedRuntimeError.Kind` for the structured VM category and
+`ExpectedError.PrimarySpan` for the exact primary byte range. For an exact
+ordered diagnostic collection, set `ExpectedMultiError.Number` and provide
+one expected entry per position.
 
-The [harness qualification](core-testing-specification.md#12-task-21-harness-qualification) records the paired controls and the boundary of observable cleanup errors.
+Encoded assertions run after encoding and result closure. Native assertions run
+before result closure. Both runners close results on success, failure and panic
+and report close errors independently. A sequence closes each result before
+advancing to the next step.
+
+Native literals use `nil` for None, `bool`, `int64`, `float64`, `string`,
+`time.Time`, `time.Duration`, `[]byte`, `[]any` for Array, `native.List` for a
+buffered List such as a `FOR` result, and `map[string]any` for Object. Float
+observations preserve the binary representation. DateTime observations preserve
+the instant (including nanoseconds), location name, zone name and offset at the
+instant. Array order and object key presence are significant. Object order is
+unspecified. Use `test/spec/native.Capture` within the source value's lifetime
+to retain a detached observation, then `Match` against a literal or `Compare`
+against another capture.
+
+When composing specs, a value-only override inherits the existing assertion.
+Set the extending spec's `Exec.Result` to `spec.NewExpectation(nil, nil)` to
+expect None with a native assertion. `spec.NewExpectation(nil)` preserves the
+inherited value.
+
+The capture uses only concrete native values. It allows 32 levels below the
+root, 4,096 value visits and 1 MiB of string, key, binary and time-zone data.
+Nonempty objects must pass the runtime's bounded backing check, which accounts
+for dictionary allocation history, property names and sparse VM shapes.
+Cycles, malformed values, lazy ranges, regexps, opaque host values and resources
+fail observation. Capture invokes no host hooks and takes no ownership. A
+specialized callback can inspect host objects using the fixture's explicit
+contract. Keep live values and the result inside the callback's lifetime.
+Use synchronous checks, with no `t.Parallel` or live-result access in `t.Cleanup`.
+
+The [Task 2.1 harness qualification](core-testing-specification.md#12-task-21-harness-qualification)
+and [Task 2.3 native observation qualification](core-testing-specification.md#14-task-23-native-observation-qualification)
+record the paired controls and the boundary of observable cleanup errors.
 
 ## Validation
 

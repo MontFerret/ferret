@@ -12,6 +12,8 @@ import (
 )
 
 func TestNativeDurationValues(t *testing.T) {
+	runSpecsAtAllLevels(t, []spec.Spec{Native(`RETURN TO_DURATION(1.5)`, 1500*time.Microsecond)})
+
 	RunSpecs(t, []spec.Spec{
 		S(`RETURN 250ms`, "250ms"),
 		S(`RETURN 1.5s`, "1.5s"),
@@ -40,7 +42,6 @@ func TestNativeDurationValues(t *testing.T) {
 		S(`RETURN TO_DURATION("250ms")`, "250ms"),
 		S(`RETURN TO_DURATION("1h30m")`, "1h30m0s"),
 		S(`RETURN TO_DURATION(5000)`, "5s"),
-		S(`RETURN TO_DURATION(1.5)`, "1.5ms"),
 		S(`RETURN [TO_DURATION(NONE), TO_DURATION(false), TO_DURATION(true)]`, []any{"0s", "0s", "1ms"}),
 		S(`RETURN TO_DURATION([[2]])`, "2ms"),
 		S(`RETURN TYPENAME(TO_DURATION("500ms"))`, "Duration"),
@@ -145,6 +146,10 @@ func TestNativeDurationValues(t *testing.T) {
 }
 
 func TestDateTimeOperators(t *testing.T) {
+	runSpecsAtAllLevels(t, []spec.Spec{
+		Native(`RETURN TO_DATETIME("2026-08-01T12:00:00Z") + 30m`, time.Date(2026, 8, 1, 12, 30, 0, 0, time.UTC)),
+	})
+
 	RunSpecs(t, []spec.Spec{
 		S(`RETURN TO_DATETIME("2026-08-01T12:00:00Z")`, "2026-08-01T12:00:00Z"),
 		S(`RETURN TO_DATETIME(TO_DATETIME("2026-08-01T12:00:00Z"))`, "2026-08-01T12:00:00Z"),
@@ -156,7 +161,6 @@ func TestDateTimeOperators(t *testing.T) {
 		S(`RETURN TO_DATETIME(1.5, "s")`, "1970-01-01T00:00:01.5Z"),
 		S(`RETURN TO_DATETIME(1.5, "ms")`, "1970-01-01T00:00:00.0015Z"),
 		S(`RETURN TO_DATETIME(-1, "s")`, "1969-12-31T23:59:59Z"),
-		S(`RETURN TO_DATETIME("2026-08-01T12:00:00Z") + 30m`, "2026-08-01T12:30:00Z"),
 		S(`RETURN 30m + TO_DATETIME("2026-08-01T12:00:00Z")`, "2026-08-01T12:30:00Z"),
 		S(`RETURN TO_DATETIME("2026-08-01T12:00:00Z") - 30m`, "2026-08-01T11:30:00Z"),
 		S(`RETURN TO_DATETIME("2026-08-01T12:00:00Z") - TO_DATETIME("2026-08-01T11:59:30Z")`, "30s"),

@@ -41,6 +41,16 @@ func ResultStep(name string, fn assert.Assertion, val ...any) SequenceStep {
 	}
 }
 
+// NativeStep matches a detached observation of the open result against want.
+func NativeStep(name string, want any) SequenceStep {
+	return SequenceStep{Name: name, Result: nativeExpectation(want)}
+}
+
+// InspectResultStep runs a synchronous assertion before the runner closes the result.
+func InspectResultStep(name string, fn ResultAssertion) SequenceStep {
+	return SequenceStep{Name: name, Result: openResultExpectation(fn)}
+}
+
 func ErrorStep(name string, fn assert.Assertion, val ...any) SequenceStep {
 	return SequenceStep{
 		Name:  name,

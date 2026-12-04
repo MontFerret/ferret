@@ -7,20 +7,23 @@ import (
 )
 
 type Expectation struct {
-	Value     any
-	Assertion assert.Assertion
+	Value      any
+	Assertion  assert.Assertion
+	openResult bool
+	valueSet   bool
 }
 
 func NewExpectation(fn assert.Assertion, val ...any) Expectation {
-	exp := Expectation{
-		Assertion: fn,
-	}
-
-	if len(val) > 0 {
-		exp.Value = val[0]
-	}
-
+	exp := Expectation{Assertion: fn}
+	exp.setOptionalValue(val)
 	return exp
+}
+
+func (exp *Expectation) setOptionalValue(values []any) {
+	if len(values) > 0 {
+		exp.Value = values[0]
+		exp.valueSet = true
+	}
 }
 
 func (exp Expectation) Defined() bool {
@@ -34,14 +37,19 @@ func (exp Expectation) Assert(t *testing.T, actual any) {
 }
 
 func (exp Expectation) Merge(other Expectation) Expectation {
+	if other.openResult || (exp.openResult && other.Defined()) {
+		return other
+	}
+
 	out := exp
 
 	if other.Assertion != nil {
 		out.Assertion = other.Assertion
 	}
 
-	if other.Value != nil {
+	if other.valueSet || other.Value != nil {
 		out.Value = other.Value
+		out.valueSet = true
 	}
 
 	return out

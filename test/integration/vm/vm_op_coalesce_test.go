@@ -12,6 +12,8 @@ import (
 )
 
 func TestCoalesceOperator(t *testing.T) {
+	runSpecsAtAllLevels(t, []spec.Spec{Native("RETURN NONE ?? NONE", nil)})
+
 	RunSpecs(t, []spec.Spec{
 		S("RETURN NONE ?? 42", 42),
 		S("RETURN NULL ?? 42", 42),
@@ -21,7 +23,6 @@ func TestCoalesceOperator(t *testing.T) {
 		S(`RETURN "" ?? "fallback"`, ""),
 		Array("RETURN [] ?? [1, 2, 3]", []any{}),
 		Object("RETURN {} ?? { fallback: true }", map[string]any{}),
-		S("RETURN NONE ?? NONE", nil),
 		S("RETURN NONE ?? NONE ?? 3", 3),
 		S("RETURN NONE ?? 0 ?? 3", 0),
 		S(`RETURN NONE ?? "unknown"`, "unknown"),

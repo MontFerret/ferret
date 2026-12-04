@@ -547,6 +547,173 @@ copied caller cell handles at each UDF call took 332.73 µs and used 659.40 KiB
 per operation. The VM now gives the callee the unused capacity beyond the
 caller's saved handles, so the fix retains resources without those copies.
 
+## 14. Task 2.3 native observation qualification
+
+Native specifications compare independently authored Go literals with detached,
+typed data captured from the open result. The encoded path still materializes
+JSON, closes the result and then applies the assertion. The explicit result
+callback serves cases whose contract involves a host type or resource identity.
+Both runners close each result on success, assertion failure and panic, and
+report returned cleanup errors alongside the original outcome.
+[Assertion usage](testing.md#fql-specification-assertions)
+
+Capture admits concrete native scalars and collections. This includes the VM's
+internal object and buffered List representations, identified by concrete Go
+type and package before calling any traversal method. A host object with the
+same name or collection interfaces stays opaque. Array and List have distinct
+types and preserve item order. Object key presence is part of the observation.
+Float bits, signed 64-bit integers,
+binary bytes and DateTime zone metadata survive capture. DateTime omits Go's
+monotonic clock and location transition tables. Observations retain detached
+data only, with limits of 32 levels below the root, 4,096 value visits and
+1 MiB of scalar and property bytes. The native object's backing must also
+permit bounded traversal, including after deletions. Lazy ranges, regexps, host objects,
+resources and cycles require an explicit specialized assertion if relevant.
+
+### Pilots and controls
+
+| Pilot | Additional evidence |
+| --- | --- |
+| Integer and mixed addition | Requires native Int and Float results. JSON number equality does not carry either kind. |
+| Integer literals around native-width and precision boundaries | Reads the exact Int directly instead of inferring its value and kind through `TO_STRING`, `TYPENAME` or FQL comparison. Other conversion cases still exercise those operators. |
+| Coalescing to None and assignments of nested, mixed collections | Requires the actual None sentinel and typed leaves at their nested positions. Encoded `null` or numeric tokens alone do not establish either contract. |
+| Fractional Duration conversion and DateTime addition | Rejects strings with the same encoded text. Retained cases cover the encoded temporal output. |
+| Escaping `COLLECT` projections, with and without a preceding sort | A sequence step adopts the fixture-owned resources and checks their identity and order while open. Each close count must be one when the step finishes and still one after the VM closes. |
+
+The subprocess pairs verify actual pass or fail outcomes at the named leaves,
+including same-JSON Int and Float, adjacent large Ints, wrong nested type,
+array order, property presence and opaque host values. Lifecycle controls
+check zero host observations on borrowed resources and exactly-once close on
+success, unsupported values, mismatches and assertion panics. A second sequence
+step observes that the first result closed before VM reuse. Independent Go
+checks cover copied data, Float bits, cycles and each capture limit. Diagnostic
+controls exercise stable runtime kind and message, source kind and primary
+span, and the count and order of collected diagnostics. The existing identity
+and entire-message controls remain in use.
+
+Specialized callbacks can inspect resources while the result is open and
+explicitly adopt fixture-owned values. Capture takes no ownership. The known
+limitations for internally drained
+closers and discarded `COLLECT` projections remain with
+[#1081](https://github.com/MontFerret/ferret/issues/1081) and
+[#1124](https://github.com/MontFerret/ferret/issues/1124).
+Task 2.4 owns wider optimization-mode selection and fixture isolation.
+
+### Verification and review
+
+The original qualification used code revision `6fb6525d1e07b167a121c3bdf99a755bfe05ed0d`,
+with `test/` tree `3fee797b7f4b201c467e375d7b23ddf59760ecfb`. The harness and
+cross-compilation checks ran on `0ba61fa09866316e2db36f6544833df936013758`.
+The change between those revisions routes an invalid resource fixture ID
+through the VM error path. The implementation and review base is
+`2c82223229468a867695bd84370334b20bac0eb4`. Host checks ran
+on Darwin 25.6.0 arm64 with Go 1.27.4, no active Go workspace and the normal
+warm Go caches. Formatting, full verification and the compile-only cross-check
+used Go 1.26.9. The formatter and full tier used a clean clone and the tools
+pinned by the Makefile, including staticcheck 0.7.0 and revive 1.15.0.
+Wall times include concurrent checks. The initial sandboxed Go invocation hit a
+build-cache permission error and ran no new harness controls. The subsequent
+commands used normal cache access.
+
+| Command | Outcome |
+| --- | --- |
+| `go test -count=1 -json ./test/spec/...` | Exit 0 in 9.93 s. Five packages passed and five contain no tests. All 77 named execution controls passed, including 42 native-related leaves. All seven diagnostic controls passed. Three internal failure events in the existing unexpected sequence panic control are intentional. |
+| `go test -count=1 -json ./test/integration/...` | Exit 0 in 18.41 s at the final code revision. All four packages passed with 7,754 named pass events, including parents. All 48 selected pilot leaves passed, 16 per optimization level. |
+| `env CGO_ENABLED=1 go test -race -count=1 -json ./test/spec/...` | Exit 0 in 57.43 s. All five harness packages with tests passed. |
+| `env CGO_ENABLED=1 go test -race -count=1 -json -run '^TestCollectScope(Sorted)?ProjectedResources$' ./test/integration/vm` | Exit 0 in 5.27 s. All six final projected-resource leaves passed. |
+| `go test -count=10 -cpu=1,2 -json -run "$lifecycle" ./test/spec/exec` | Exit 0 in 21.54 s. All 200 parent subtests passed. The child processes used their default CPU setting. |
+| `env PATH="$qual_tools:$PATH" GOTOOLCHAIN=go1.26.9 make fmt` and `git diff --exit-code` | Exit 0. Formatting took 4.61 s at the final revision and the clean clone had no diff. |
+| `env PATH="$qual_tools:$PATH" GOTOOLCHAIN=go1.26.9 make verify-full` | Exit 0. The first clean run took 210.94 s. The final revision passed in 84.79 s with warm caches, including the race-enabled integration suites, security tests, harness, static analysis and CLI build. |
+| `env GOTOOLCHAIN=go1.26.9 make compile-32bit` | Exit 0 in 11.08 s. Repository-wide Linux/386 build and test compilation. |
+| `git diff 2c822232 --check` | Exit 0. No whitespace errors in the complete change. |
+
+The lifecycle selector was:
+
+```sh
+lifecycle='^TestExecutionAssertionControls$/^native_(open_result|success_cleanup|unsupported_cleanup|mismatch_cleanup|panic_cleanup|sequence_open_result|sequence_mismatch_cleanup|sequence_panic_cleanup|host_is_opaque|object_lookalike_is_opaque)$'
+```
+
+The integration pilots ran under `TestNormalizedNonTemporalArithmetic`,
+`TestIntegerLiteralBoundaries`, `TestCoalesceOperator`, `TestVariables`,
+`TestNativeDurationValues`, `TestDateTimeOperators`,
+`TestCollectScopeProjectedResources`, `TestCollectScopeSortedProjectedResources`,
+and `TestCollectScopeDiagnosticExpectation`. The 22 unchanged skips were in
+`TestLiteralsSyntaxErrors` (5), `TestSyntaxErrors` (1), `TestForWhileDistinct` (8),
+`TestForWhileNested` (4) and `TestArrayComparisonOperator` (4).
+
+Linux/386 ran with Go 1.27.4 binaries in a network-disabled Alpine 3.22
+container under Docker emulation. The container reported `i686`.
+`TestNativeObservation`, `TestNativeObservationFloatBits`, all 12 bounds
+cases, 42 native-related execution controls and 52 integer integration leaves
+passed. The integer tests include all six native-boundary cases at each
+optimization level. The three builds took 1.85 s, 3.52 s and 4.50 s, and
+execution took 34.89 s. The replay used these commands.
+
+```sh
+GOOS=linux GOARCH=386 CGO_ENABLED=0 go test -c -o "$qual386/native.test" ./test/spec/native
+GOOS=linux GOARCH=386 CGO_ENABLED=0 go test -c -o "$qual386/exec.test" ./test/spec/exec
+GOOS=linux GOARCH=386 CGO_ENABLED=0 go test -c -o "$qual386/vm.test" ./test/integration/vm
+docker run --rm --network none --platform linux/386 -v "$qual386:/checks:ro" \
+  alpine@sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f sh -ec '
+    uname -m
+    /checks/native.test -test.v
+    /checks/exec.test -test.v -test.run "^TestExecutionAssertionControls$/^(native_.*|encoded_builder_replaces_native)$"
+    /checks/vm.test -test.v -test.run "^TestIntegerLiteralBoundaries$"
+  '
+```
+
+After the fixture correction, recompiling `vm.test` took 2.86 s. The repeat
+used the same container mount and image with
+`/checks/vm.test -test.v -test.run '^(TestIntegerLiteralBoundaries|TestCollectScope(Sorted)?ProjectedResources)$'`.
+All 52 integer leaves and the six projected-resource leaves passed in 3.45 s.
+
+The initial candidate failed object controls because it omitted the VM's
+built-in object representation. Its first composition and sequence retry
+fixtures also misused input merging or injected a close error into the step that
+was required to pass. The harness now admits both concrete object
+representations, and the corrected fixtures exercise the intended behavior.
+No new production defect or unresolved semantic contract surfaced in these
+checks. This test-only change did not need a throughput benchmark.
+
+Fresh independent review found two material harness defects. The native
+assertion initially retained a captured expected value across a value-only
+merge, so it now reads `Expectation.Value`. The traversal limit initially
+counted only live keys, which hid unbounded work scanning a sparse backing.
+Capture now checks the existing native backing bound before traversal. An
+independent probe induced the intended mismatch at None and Full after a
+value-only merge and confirmed rejection of a VM object with 4,097 removed
+keys and one live property. The reviewer replayed the native and execution
+controls and `TestDataSetBufferedLengthSkipsUnknownBacking` after the List
+change.
+
+### PR #1126 review fixes
+
+The revised working tree is based on `b7b93453` and has Git `test/` tree
+`fc23f6e085fc04373788734a33749424d08ed1c1`. Verification ran on Darwin
+arm64 with Go 1.27.4. Formatting and full verification used Go 1.26.9 and the
+Makefile's pinned tools.
+
+| Review finding | Regression evidence |
+| --- | --- |
+| A value-only None override inherited the previous Int. | Before the fix, `RETURN 1` passed an explicit None expectation at None and Full. The new controls require the mismatch at both levels. They also check a matching None, an omitted override, and an explicit nil carried through a second merge. |
+| Projected resource counts were checked only after VM cleanup. | Both original PR fixtures passed when a temporary Go overlay deferred result-owned closers until VM teardown. All six revised cases caught that delay at step cleanup. A second overlay closed the same resources again during VM teardown. All six caught the duplicate at the post-VM check. |
+| The child processes used the host CPU setting. | Before forwarding `-test.cpu`, the child reported `GOMAXPROCS=12` for parent settings 1 and 2. Each child now reports its active setting before the fixture runs, and the parent checks it for passing and intentionally failing fixtures. |
+
+Using the ten-case `lifecycle` selector above,
+`go test -count=10 -cpu=1,2 -json -run "$lifecycle" ./test/spec/exec` passed
+all 200 controls. Each case reported the requested child setting ten times at
+1 and ten times at 2. The package elapsed time was 11.12 s.
+
+`go test -count=1 -json ./test/spec/... ./test/integration/...` passed all
+nine packages with tests, including 81 execution controls.
+`go test -race -count=1 -json ./test/spec/...` passed, as did all six resource
+leaves under `go test -race -count=1 -json -run '^TestCollectScope(Sorted)?ProjectedResources$' ./test/integration/vm`.
+
+`make fmt` passed. The first `make verify-full` reached lint, where revive
+reported 216 findings in an ignored website snapshot under `bin/`.
+`make verify-full` passed in 215.91 s in a clean checkout with the same test
+tree, including lint and the CLI build. `git diff 2c822232 --check` passed.
+
 [parent]: https://github.com/MontFerret/ferret/issues/1115
 [s1]: https://github.com/MontFerret/ferret/issues/1116
 [s2]: https://github.com/MontFerret/ferret/issues/1117

@@ -35,6 +35,14 @@ func (r *Runner) Run(t *testing.T, specs []Spec) {
 				t.Skip(spec.Base.SkipInfo.Reason)
 			}
 
+			if spec.Compile.Result.openResult || spec.Compile.Error.openResult || spec.Exec.Error.openResult {
+				t.Fatal("open result expectation requires an execution result")
+			}
+
+			if spec.Exec.Result.openResult && (spec.Exec.RawOutput || !spec.Exec.Result.Defined()) {
+				t.Fatal("open result expectation requires a callback and cannot use raw output")
+			}
+
 			if spec.Compile.Error.Defined() && (spec.Compile.Result.Defined() || spec.Exec.Result.Defined() || spec.Exec.Error.Defined()) {
 				t.Fatal("fixture expects both compilation failure and successful compilation")
 			}

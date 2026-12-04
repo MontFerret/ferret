@@ -12,7 +12,7 @@ import (
 )
 
 func TestForWhileCollect(t *testing.T) {
-	runCollectSpecs(t, []spec.Spec{
+	runSpecsAtAllLevels(t, []spec.Spec{
 		compile.Failure(`
 			LET users = [
 				{

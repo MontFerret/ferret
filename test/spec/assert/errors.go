@@ -5,14 +5,16 @@ import (
 	"fmt"
 
 	"github.com/MontFerret/ferret/v2/pkg/diagnostics"
+	"github.com/MontFerret/ferret/v2/pkg/source"
 )
 
 type (
 	ExpectedError struct {
-		Message string
-		Kind    diagnostics.Kind
-		Hint    string
-		Format  string
+		PrimarySpan *source.Span
+		Message     string
+		Kind        diagnostics.Kind
+		Hint        string
+		Format      string
 	}
 
 	ExpectedMultiError struct {

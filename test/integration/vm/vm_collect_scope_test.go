@@ -13,15 +13,8 @@ import (
 	"github.com/MontFerret/ferret/v2/test/spec/exec"
 )
 
-func runCollectSpecs(t *testing.T, cases []spec.Spec, opts ...vm.EnvironmentOption) {
-	t.Helper()
-	for _, level := range []compiler.OptimizationLevel{compiler.None, compiler.Basic, compiler.Full} {
-		exec.RunSpecsWith(t, "VM/"+level.String(), mustNewCompiler(t, compiler.WithOptimizationLevel(level)), cases, opts...)
-	}
-}
-
 func TestCollectScope(t *testing.T) {
-	runCollectSpecs(t, []spec.Spec{
+	runSpecsAtAllLevels(t, []spec.Spec{
 		exec.Items("RETURN FOR i IN [1,2] { COLLECT g = i SORT g RETURN g }", 1, 2),
 		exec.Items("RETURN FOR i IN [1] { COLLECT g = i LET i = g + 10 RETURN i }", 11),
 		exec.Items("LET i = 42 RETURN FOR i IN [1,2] { COLLECT g = i SORT g RETURN [g,i] }", []any{1, 42}, []any{2, 42}),
@@ -48,7 +41,7 @@ func TestCollectScope(t *testing.T) {
 }
 
 func TestCollectScopeSortSnapshots(t *testing.T) {
-	runCollectSpecs(t, []spec.Spec{
+	runSpecsAtAllLevels(t, []spec.Spec{
 		exec.JSON(`
 VAR x = 0
 FUNC set(v) { x = v }
@@ -203,56 +196,55 @@ func testCollectScopeProjectedResources(t *testing.T, query string) {
 	for _, level := range []compiler.OptimizationLevel{compiler.None, compiler.Basic, compiler.Full} {
 		t.Run(level.String(), func(t *testing.T) {
 			var closed [3]atomic.Int32
-			program, err := spec.Compile(query, level)
-			if err != nil {
-				t.Fatal(err)
-			}
-			instance, err := vm.New(program)
-			if err != nil {
-				t.Fatal(err)
-			}
-			t.Cleanup(func() {
-				if err := instance.Close(); err != nil {
-					t.Fatal(err)
+			var resources []*bodyCompletionResource
+			assertClosed := func(t *testing.T, phase string) {
+				t.Helper()
+				for idx := range closed {
+					if count := closed[idx].Load(); count != 1 {
+						t.Errorf("%s: resource %d closed %d times, want once", phase, idx+1, count)
+					}
 				}
-			})
-			env, err := vm.NewEnvironment([]vm.EnvironmentOption{vm.WithFunction("RESOURCE", func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
+			}
+			resource := vm.WithFunction("RESOURCE", func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
 				id := args[0].(runtime.Int)
-				return newBodyCompletionResource(uint64(id), &closed[id-1]), nil
-			})})
-			if err != nil {
-				t.Fatal(err)
-			}
-			out, err := instance.Run(t.Context(), env)
-			if err != nil {
-				t.Fatal(err)
-			}
-			t.Cleanup(func() {
-				if err := out.Close(); err != nil {
-					t.Fatal(err)
+				if id < 1 || id > runtime.Int(len(closed)) {
+					return nil, runtime.Errorf(runtime.ErrInvalidArgument, "unexpected resource ID %d", id)
+				}
+
+				res := newBodyCompletionResource(uint64(id), &closed[id-1])
+				resources = append(resources, res)
+
+				return res, nil
+			})
+			inspect := spec.InspectResultStep("projected resource identities", func(t *testing.T, out *vm.Result) {
+				// Step cleanup runs after result closure while the sequence still owns the VM.
+				t.Cleanup(func() { assertClosed(t, "after result close") })
+				for _, res := range resources {
+					out.AdoptValue(res)
+				}
+
+				if len(resources) != len(closed) {
+					t.Fatalf("created %d resources, want %d", len(resources), len(closed))
+				}
+
+				group := collectArrayItems(t, out.Root(), 1)
+				pair := collectArrayItems(t, group[0], 2)
+				if pair[0] != runtime.Int(7) {
+					t.Fatalf("group key = %T(%v), want Int(7)", pair[0], pair[0])
+				}
+
+				items := collectArrayItems(t, pair[1], 3)
+				for idx, item := range items {
+					res, ok := item.(*bodyCompletionResource)
+					if !ok || res != resources[idx] || res.id != uint64(idx+1) || res.closeCount.Load() != 0 {
+						t.Fatalf("projected resource %d = %v, want original open resource", idx+1, item)
+					}
 				}
 			})
-			group := collectArrayItems(t, out.Root(), 1)
-			pair := collectArrayItems(t, group[0], 2)
-			if pair[0] != runtime.Int(7) {
-				t.Fatalf("group key = %T(%v), want Int(7)", pair[0], pair[0])
-			}
-			items := collectArrayItems(t, pair[1], 3)
-			for idx, item := range items {
-				res, ok := item.(*bodyCompletionResource)
-				if !ok || res.id != uint64(idx+1) || res.closeCount.Load() != 0 {
-					t.Fatalf("projected resource %d = %v", idx+1, item)
-				}
-				out.AdoptValue(res)
-			}
-			if err := out.Close(); err != nil {
-				t.Fatal(err)
-			}
-			for idx := range closed {
-				if count := closed[idx].Load(); count != 1 {
-					t.Fatalf("resource %d closed %d times", idx+1, count)
-				}
-			}
+			sequence := spec.NewSequence(query)
+			sequence.Steps = []spec.SequenceStep{inspect}
+			exec.RunSequencesWith(t, level, []spec.Sequence{sequence}, resource)
+			assertClosed(t, "after VM close")
 		})
 	}
 }

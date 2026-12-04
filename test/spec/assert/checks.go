@@ -139,13 +139,13 @@ func DiagnosticError(a, e any) error {
 
 	actual, ok := a.(*diagnostics.Diagnostic)
 
-	if !ok {
+	if !ok || actual == nil {
 		return fmt.Errorf("actual value is not diagnostics.Diagnostic: %T", a)
 	}
 
 	expected, ok := CastExpectedError(e)
 
-	if !ok {
+	if !ok || expected == nil {
 		return fmt.Errorf("expected value is not *ExpectedError: %T", e)
 	}
 
@@ -159,6 +159,22 @@ func DiagnosticError(a, e any) error {
 
 	if expected.Hint != "" && actual.Hint != expected.Hint {
 		return fmt.Errorf("expected error hint '%s', got '%s'", expected.Hint, actual.Hint)
+	}
+
+	if expected.PrimarySpan != nil {
+		matches := 0
+		for _, span := range actual.Spans {
+			if span.Main {
+				matches++
+				if span.Span != *expected.PrimarySpan {
+					return fmt.Errorf("expected primary span %v, got %v", *expected.PrimarySpan, span.Span)
+				}
+			}
+		}
+
+		if matches != 1 {
+			return fmt.Errorf("expected one primary span %v, got %d primary spans", *expected.PrimarySpan, matches)
+		}
 	}
 
 	if expected.Format != "" {

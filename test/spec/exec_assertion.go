@@ -5,12 +5,19 @@ import (
 	"testing"
 
 	"github.com/MontFerret/ferret/v2/pkg/vm"
+	"github.com/MontFerret/ferret/v2/test/spec/native"
 )
 
-type executionVM interface {
-	Run(context.Context, *vm.Environment) (*vm.Result, error)
-	Close() error
-}
+type (
+	// ResultAssertion inspects an open result synchronously. Use native.Capture
+	// to retain detached data, and leave result closure to the runner.
+	ResultAssertion func(*testing.T, *vm.Result)
+
+	executionVM interface {
+		Run(context.Context, *vm.Environment) (*vm.Result, error)
+		Close() error
+	}
+)
 
 func assertProgram(t *testing.T, instance executionVM, execution ExecInfo, opts []vm.EnvironmentOption) {
 	t.Helper()
@@ -39,6 +46,16 @@ func assertExecution(t *testing.T, instance executionVM, env *vm.Environment, ra
 		t.Error("expected runtime error, got none")
 	}
 
+	if out == nil {
+		t.Fatal("execution returned no result")
+	}
+
+	if outcomes.Result.openResult {
+		defer reportClose(t, "result", out.Close)
+		outcomes.Result.Assert(t, out)
+		return
+	}
+
 	data, err := encodeAssertionResult(t, ctx, out)
 	if err != nil {
 		t.Fatalf("result materialization: %v", err)
@@ -50,6 +67,37 @@ func assertExecution(t *testing.T, instance executionVM, env *vm.Environment, ra
 	if outcomes.Result.Defined() {
 		outcomes.Result.Assert(t, actual)
 	}
+}
+
+func nativeExpectation(want any) Expectation {
+	return Expectation{Value: want, Assertion: assertNativeResult, openResult: true, valueSet: true}
+}
+
+func assertNativeResult(t *testing.T, actual any, want ...any) {
+	t.Helper()
+	out := actual.(*vm.Result)
+	observed, err := native.Capture(t.Context(), out.Root())
+	if err != nil {
+		t.Fatalf("native observation: %v", err)
+	}
+
+	if err := observed.Match(want[0]); err != nil {
+		t.Fatalf("native result: %v", err)
+	}
+}
+
+func openResultExpectation(fn ResultAssertion) Expectation {
+	exp := Expectation{openResult: true}
+	if fn == nil {
+		return exp
+	}
+
+	exp.Assertion = func(t *testing.T, actual any, _ ...any) {
+		t.Helper()
+		fn(t, actual.(*vm.Result))
+	}
+
+	return exp
 }
 
 func encodeAssertionResult(t *testing.T, ctx context.Context, out *vm.Result) ([]byte, error) {
