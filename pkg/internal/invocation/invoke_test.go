@@ -212,3 +212,31 @@ func TestDeadlineBeforeResourceInspection(t *testing.T) {
 	})
 	check(t, err, nil)
 }
+
+// Only the concrete issued context carries the reservation capability. Deriving
+// a Go context from it, or wrapping a parent in a direct context, cannot
+// recover that authority.
+func TestIssuedAuthorityIsNotPromotedThroughDerivedContexts(t *testing.T) {
+	owner := execution(t, 1)
+	_, err := invocation.Invoke(t.Context(), owner, func(ctx runtime.CallContext) (runtime.Value, error) {
+		ticket, err := invocation.Reserve(ctx)
+		check(t, err, nil)
+		check(t, ticket.Cancel(), nil)
+
+		derived := pretendContext{context.WithValue(ctx, struct{}{}, "value")}
+		if _, err := invocation.Reserve(derived); err != runtime.ErrOwnershipUnavailable {
+			t.Fatalf("derived context reserved: %v", err)
+		}
+
+		if _, err := invocation.Reserve(runtime.NewDirectCallContext(ctx)); err != runtime.ErrOwnershipUnavailable {
+			t.Fatalf("direct context reserved: %v", err)
+		}
+
+		if invocation.SameAuthority(ctx, derived) || !invocation.SameAuthority(ctx, ctx) {
+			t.Fatal("authority comparison follows derived contexts")
+		}
+
+		return runtime.None, nil
+	})
+	check(t, err, nil)
+}

@@ -1,10 +1,14 @@
 package codecutil_test
 
 import (
+	"context"
 	"errors"
 	"testing"
 
 	"github.com/MontFerret/ferret/v2/pkg/encoding/internal/codecutil"
+	"github.com/MontFerret/ferret/v2/pkg/internal/encodingownership"
+	"github.com/MontFerret/ferret/v2/pkg/internal/invocation"
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -120,5 +124,106 @@ func TestIteratorManagedResourceIdentity(t *testing.T) {
 				t.Fatalf("source closes=%d, iterator closes=%d, want 0 and %d", sourceCloses, iteratorCloses, wantIteratorCloses)
 			}
 		})
+	}
+}
+
+// Explicit traversal honors the producer's grant: a borrowed cursor and an
+// undeclared iterator are loans, and a fresh cursor is reserved against the
+// operation's issued authority before its factory runs, then settled once at
+// handle close. The visitor context reaches the producer without authority.
+func TestExplicitOpenIteratorHonorsCursorGrants(t *testing.T) {
+	owner, err := ownership.NewExecution(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	visitor := context.WithValue(t.Context(), struct{}{}, "visitor")
+	var legacyCloses, borrowedCloses, freshCloses, rejectedCloses int
+	legacy := acquiredIterator{iterator: acquiredIterator{closes: &legacyCloses}, closes: &legacyCloses}
+	borrowed := &grantedIterable{grant: func(context.Context) (runtime.CursorGrant, error) {
+		return runtime.BorrowedCursor(acquiredIterator{closes: &borrowedCloses}), nil
+	}}
+	var factoryCtx context.Context
+	opens := 0
+	fresh := &grantedIterable{grant: func(context.Context) (runtime.CursorGrant, error) {
+		return runtime.FreshCursor(func(ctx context.Context) (runtime.Iterator, error) {
+			opens++
+			factoryCtx = ctx
+
+			return acquiredIterator{closes: &freshCloses}, nil
+		}), nil
+	}}
+	rejected := &grantedIterable{grant: func(context.Context) (runtime.CursorGrant, error) {
+		return runtime.FreshCursor(func(context.Context) (runtime.Iterator, error) {
+			t.Fatal("factory ran without capacity")
+
+			return acquiredIterator{closes: &rejectedCloses}, nil
+		}), nil
+	}}
+
+	marked := encodingownership.WithExplicitTraversal(t.Context())
+	_, err = invocation.Invoke(marked, owner, func(call runtime.CallContext) (runtime.Value, error) {
+		op, err := codecutil.NewOperation(call, "input", "input")
+		if err != nil {
+			return nil, err
+		}
+		op.BindTraversal()
+
+		handle, err := op.OpenIterator(visitor, legacy)
+		if err != nil {
+			return nil, err
+		}
+		if err := handle.Close(); err != nil || legacyCloses != 0 {
+			t.Fatalf("undeclared iterator released: closes=%d err=%v", legacyCloses, err)
+		}
+
+		handle, err = op.OpenIterator(visitor, borrowed)
+		if err != nil {
+			return nil, err
+		}
+		if err := handle.Close(); err != nil || borrowedCloses != 0 || borrowed.grantCtx != visitor {
+			t.Fatalf("borrowed grant: closes=%d err=%v visitor=%t", borrowedCloses, err, borrowed.grantCtx == visitor)
+		}
+
+		handle, err = op.OpenIterator(visitor, fresh)
+		if err != nil {
+			return nil, err
+		}
+		if _, ok := factoryCtx.(runtime.CallContext); ok || factoryCtx != visitor {
+			t.Fatal("factory received admission authority or lost the visitor context")
+		}
+
+		// The result account holds the open cursor; another fresh grant is
+		// refused before its factory runs.
+		if _, err := op.OpenIterator(visitor, rejected); !errors.Is(err, runtime.ErrAcquisitionLimit) {
+			t.Fatalf("second fresh cursor = %v", err)
+		}
+
+		for range 2 {
+			if err := handle.Close(); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if opens != 1 || freshCloses != 1 {
+			t.Fatalf("fresh cursor opens=%d closes=%d", opens, freshCloses)
+		}
+
+		// Settlement returned the slot.
+		handle, err = op.OpenIterator(visitor, fresh)
+		if err != nil {
+			return nil, err
+		}
+
+		return runtime.None, handle.Close()
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if opens != 2 || freshCloses != 2 || rejectedCloses != 0 {
+		t.Fatalf("opens=%d fresh closes=%d rejected closes=%d", opens, freshCloses, rejectedCloses)
+	}
+
+	if err := owner.Drain(); err != nil {
+		t.Fatal(err)
 	}
 }

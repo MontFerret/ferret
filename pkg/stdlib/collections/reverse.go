@@ -2,8 +2,6 @@ package collections
 
 import (
 	"context"
-	"errors"
-	"io"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
@@ -35,7 +33,7 @@ func Reverse(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) 
 	}
 }
 
-func reverseList(ctx context.Context, col runtime.List) (_ runtime.Value, err error) {
+func reverseList(ctx context.Context, col runtime.List) (runtime.Value, error) {
 	size, err := col.Length(ctx)
 	if err != nil {
 		return runtime.None, err
@@ -45,30 +43,25 @@ func reverseList(ctx context.Context, col runtime.List) (_ runtime.Value, err er
 		return runtime.None, runtime.Error(runtime.ErrInvalidOperation, "negative list length")
 	}
 
-	result, err := col.New(ctx)
-	if err != nil {
-		return runtime.None, err
-	}
+	// The factory transfers the destination to this operation until it is
+	// returned; BuildCollection rolls it back once if population fails or
+	// panics, keeping the source and its elements borrowed.
+	result, err := runtime.BuildCollection(ctx, col, func(ctx context.Context, result runtime.List) error {
+		for i := size; i > 0; i-- {
+			item, err := col.At(ctx, i-1)
+			if err != nil {
+				return err
+			}
 
-	defer func() {
-		if err != nil {
-			if closer, ok := result.(io.Closer); ok {
-				if closeErr := closer.Close(); closeErr != nil {
-					err = errors.Join(err, closeErr)
-				}
+			if err := result.Append(ctx, item); err != nil {
+				return err
 			}
 		}
-	}()
 
-	for i := size; i > 0; i-- {
-		item, err := col.At(ctx, i-1)
-		if err != nil {
-			return runtime.None, err
-		}
-
-		if err := result.Append(ctx, item); err != nil {
-			return runtime.None, err
-		}
+		return nil
+	})
+	if err != nil {
+		return runtime.None, err
 	}
 
 	return result, nil

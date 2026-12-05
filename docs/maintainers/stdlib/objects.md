@@ -88,12 +88,14 @@ the factory owns failed-construction cleanup. See the runtime guide's
 [collection construction migration](../architecture/runtime.md#collection-construction-and-migration).
 
 After successful factory construction, immutable merge owns its destination until
-successful return. Population or cancellation failures close that incomplete
-destination exactly once when it implements `io.Closer`, joining cleanup failures
-with the attributed primary error. Failed calls return `runtime.None`; successful
-destinations stay open and transfer through normal result lifecycle handling.
-Sources remain borrowed. This is resource cleanup, not transactional rollback;
-mutable merge never closes its caller-owned target.
+successful return through `runtime.BuildCollection`. Population or cancellation
+failures and a panic during population close that incomplete destination
+exactly once when it implements `io.Closer`; a returned failure joins cleanup
+failures with the attributed primary error, while a panic propagates unchanged.
+Failed calls return `runtime.None`; successful destinations stay open and
+transfer through normal result lifecycle handling. Sources remain borrowed. This
+is resource cleanup, not transactional rollback; mutable merge never closes its
+caller-owned target.
 
 Mutable shallow merge and key filters use the same runtime operations directly
 on their target, without cloning it. Retained existing values are untouched.

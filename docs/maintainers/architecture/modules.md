@@ -107,6 +107,15 @@ and shares one canonical acquisition across copies. Wrap a borrowed target with
 `sdk.NewHostValue` and keep it live for the agreed borrow lifetime. Passing,
 storing, copying, or returning a value preserves its existing ownership.
 
+An iterable whose traversal opens an independent cursor implements
+`runtime.CursorProvider` and returns `runtime.FreshCursor` with its factory;
+one that lends an existing iterator returns `runtime.BorrowedCursor`. Ordinary
+in-memory iterables need no declaration. `sdk.IteratorValue` lends the wrapped
+host iterator and `sdk.IterableValue` forwards its target's declaration, so no
+traversal closes a host iterator through those wrappers. Observables declare
+subscriptions with `runtime.StreamProvider`, and collection factories whose
+destinations are independently closable declare `runtime.ManagedDestination`.
+
 Use `sdktest.NewManagedScope(t, capacity)` to exercise resource-producing
 callbacks in isolation. Invoke a callback with `scope.Invoke`. Its accepted
 resources live until `scope.Close`, which returns cleanup errors. The test

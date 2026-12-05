@@ -26,6 +26,12 @@ func (v *IteratorValue[T]) Iterate(_ context.Context) (runtime.Iterator, error) 
 	return v.Target(), nil
 }
 
+// CursorGrant lends the wrapped iterator. The host that supplied it keeps
+// its ownership; no traversal closes it.
+func (v *IteratorValue[T]) CursorGrant(_ context.Context) (runtime.CursorGrant, error) {
+	return runtime.BorrowedCursor(v.Target()), nil
+}
+
 // Next delegates to the wrapped iterator.
 func (v *IteratorValue[T]) Next(ctx context.Context) (runtime.Value, runtime.Value, error) {
 	return v.Target().Next(ctx)

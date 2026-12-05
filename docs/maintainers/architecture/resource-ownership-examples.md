@@ -72,6 +72,34 @@ them in a native array or inside an opaque host value. If opening the second
 file fails, the first stays owned by the enclosing scope. A file used only
 inside a single callback can use ordinary Go `defer`, as in `fileSize`.
 
+## Iterating with a cursor grant
+
+An iterable whose traversal needs an independent cursor declares it before
+anything opens. The example's `Pages` takes one cursor slot from an
+application pool per traversal. `CursorGrant` returns the fresh factory;
+`Iterate` serves consumers that predate grants, which own the cursor they
+receive.
+
+```go
+func (p *Pages) CursorGrant(context.Context) (runtime.CursorGrant, error) {
+	return runtime.FreshCursor(p.open), nil
+}
+
+func (p *Pages) Iterate(ctx context.Context) (runtime.Iterator, error) {
+	return p.open(ctx)
+}
+```
+
+`runtime.ForEach`, the conversions, SDK decoding and the explicit codec
+traversal resolve the grant with `runtime.OpenCursor`, reserve one slot of the
+enclosing account under issued authority, run the factory, and settle the
+cursor exactly once when the traversal ends, fails or panics. Outside any
+issued scope the traversal is its own operation and settles the cursor before
+returning. A producer that lends an existing iterator returns
+`runtime.BorrowedCursor(iter)` instead and keeps responsibility for it. The
+compiled test opens two cursors inside a one-slot scope and checks that the
+second is refused before the pool is touched.
+
 ## Test a resource-producing function
 
 This excerpt uses the same bound Go callback a module author can register.

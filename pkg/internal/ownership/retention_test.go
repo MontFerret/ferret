@@ -129,3 +129,52 @@ func TestStaleHandleDetachesFormerLedger(t *testing.T) {
 	t.Logf("post-GC former ledger reachable=%t, captured buffer reachable=%t", former.Value() != nil, released.Value() != nil)
 	runtime.KeepAlive(stale)
 }
+
+// Repeated private operations leave no ledger, pending or scope storage behind.
+func TestPrivateScopeCyclesPlateau(t *testing.T) {
+	o, err := NewExecution(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := o.Permit()
+	a := o.scope.account
+	attempts := 0
+	for cycle := 0; cycle < 20000; cycle++ {
+		child, err := p.Private()
+		if err != nil {
+			t.Fatal(err)
+		}
+		ticket, err := child.Permit().Reserve()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if o.scope.pending.Len() != 1 || a.charged != 1 {
+			t.Fatalf("cycle %d: pending=%d charged=%d", cycle, o.scope.pending.Len(), a.charged)
+		}
+		h := NewAcquisition(func() error { attempts++; return nil })
+		if err := ticket.Start(); err != nil {
+			t.Fatal(err)
+		}
+		if err := ticket.CommitAcquisition(ResolveAcquisition(h)); err != nil {
+			t.Fatal(err)
+		}
+		if o.scope.pending.Len() != 0 || child.scope.ledger.order.Len() != 1 || o.scope.ledger != nil {
+			t.Fatalf("cycle %d: private grant leaked into the parent", cycle)
+		}
+		if err := child.Settle(h); err != nil {
+			t.Fatal(err)
+		}
+		if err := child.Drain(); err != nil {
+			t.Fatal(err)
+		}
+		if a.charged != 0 || child.scope.ledger != nil || o.scope.pending.Len() != 0 {
+			t.Fatalf("cycle %d: charged=%d", cycle, a.charged)
+		}
+	}
+	if attempts != 20000 || o.scope.ledger != nil {
+		t.Fatalf("attempts=%d", attempts)
+	}
+	if err := o.Drain(); err != nil {
+		t.Fatal(err)
+	}
+}

@@ -59,7 +59,7 @@ func ParseInt(input any) (Int, error) {
 	}
 }
 
-func ToInt(ctx context.Context, input Value) (Int, error) {
+func ToInt(ctx context.Context, input Value) (_ Int, err error) {
 	switch val := input.(type) {
 	case Int:
 		return val, nil
@@ -88,18 +88,30 @@ func ToInt(ctx context.Context, input Value) (Int, error) {
 
 		return NewInt64(dt.Unix()), nil
 	case List:
-		iterator, err := val.Iterate(ctx)
-
-		if err != nil {
-			return ZeroInt, err
+		cursor, openErr := OpenCursor(ctx, val)
+		if openErr != nil {
+			return ZeroInt, openErr
 		}
 
+		defer func() {
+			if closeErr := cursor.Close(); closeErr != nil {
+				err = errors.Join(err, closeErr)
+			}
+		}()
+
 		res := ZeroInt
+		iterator := cursor.Iterator()
 
 		for {
 			item, _, err := iterator.Next(ctx)
-			if errors.Is(err, io.EOF) {
+			if IsIteratorEOF(err) {
 				break
+			}
+
+			// Exhaustion joined with a fault is terminal. Only a bare timeout
+			// and isolated item failures keep the existing skip behavior.
+			if errors.Is(err, io.EOF) {
+				return ZeroInt, err
 			}
 
 			if errors.Is(err, ErrTimeout) {

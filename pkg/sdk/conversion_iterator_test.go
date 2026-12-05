@@ -75,3 +75,44 @@ func (value *conversionIteratorValue) Close() error {
 	value.closed = true
 	return value.closeErr
 }
+
+// declaredConversionIteratorValue lends itself through a borrowed grant.
+type declaredConversionIteratorValue struct{ *conversionIteratorValue }
+
+func (value declaredConversionIteratorValue) CursorGrant(ctx context.Context) (runtime.CursorGrant, error) {
+	if err := ctx.Err(); err != nil {
+		return runtime.CursorGrant{}, err
+	}
+
+	return runtime.BorrowedCursor(value.conversionIteratorValue), nil
+}
+
+// freshConversionSource opens an independent closable cursor per traversal.
+type freshConversionSource struct {
+	closeErr error
+	cursor   *conversionIteratorValue
+	values   []runtime.Value
+	opens    int
+}
+
+func (s *freshConversionSource) String() string      { return "freshConversionSource" }
+func (s *freshConversionSource) Hash() uint64        { return 2 }
+func (s *freshConversionSource) Copy() runtime.Value { return s }
+
+func (s *freshConversionSource) Iterate(ctx context.Context) (runtime.Iterator, error) {
+	cursor, err := runtime.OpenCursor(ctx, s)
+	if err != nil {
+		return nil, err
+	}
+
+	return cursor.Iterator(), nil
+}
+
+func (s *freshConversionSource) CursorGrant(context.Context) (runtime.CursorGrant, error) {
+	return runtime.FreshCursor(func(context.Context) (runtime.Iterator, error) {
+		s.opens++
+		s.cursor = &conversionIteratorValue{values: s.values, closeErr: s.closeErr}
+
+		return s.cursor, nil
+	}), nil
+}

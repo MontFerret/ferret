@@ -60,7 +60,8 @@ When a codec-owned iterator's release panics, the encoder captures the panic
 as a structured cleanup error. Returned read and release failures are joined.
 If a read panic is already unwinding, that original panic propagates after
 the cleanup attempt. The [materialization qualification record](resource-ownership-qualification.md#task-27g--materialization-and-retained-debugger-completion)
-describes staged borrowed traversal and the pending producer-granted cursor contract.
+describes staged borrowed traversal; the explicit traversal now takes the
+[producer-granted cursor contract](resource-ownership-qualification.md#task-27h--operation-local-resource-management).
 
 ## Implementations and materialization
 
@@ -116,14 +117,22 @@ determine the length required by a MessagePack container header. Decoding in bot
 formats returns a fully materialized runtime.Value and may read ahead. This is
 not a constant-memory guarantee or a lazy decoding API.
 
-Both encoders borrow the source value. Their internal iterator handle owns only
-a distinct acquired iterator, traversed with runtime.ForEachIter. An iterator
-that is the source itself, or shares its runtime.Resource identity, remains with
-the source's owner. Managed source and iterator wrappers share an identity when
-they expose the same canonical acquisition. ID-only resources share an identity
-when their numeric IDs match. A mixed pair represents distinct resources.
-Non-comparable resource aliases require runtime.Resource for stable identity. The encoders do
-not change runtime.ForEach's cleanup contract for other callers.
+Both encoders borrow the source value and traverse with runtime.ForEachIter.
+Under explicit traversal (the detached materialization path) the iterator
+handle takes the producer's cursor grant through `runtime.OpenScopedCursor`:
+admission authority comes from the operation's issued context, while the
+visitor context reaches the producer so a host map that replaces it keeps its
+presentation values without gaining authority. A borrowed grant and an
+undeclared `Iterate` result are loans; a fresh grant is reserved against the
+result's account before its factory runs and settled once at encoder exit. The
+legacy operation keeps its identity rule until Task 2.7e: it owns only a
+distinct acquired iterator, and an iterator that is the source itself, or
+shares its runtime.Resource identity, remains with the source's owner. Managed
+source and iterator wrappers share an identity when they expose the same
+canonical acquisition. ID-only resources share an identity when their numeric
+IDs match. A mixed pair represents distinct resources. Non-comparable resource
+aliases require runtime.Resource for stable identity. The encoders do not
+change runtime.ForEach's cleanup contract for other callers.
 
 Distinct acquired iterators close once after traversal and child encoding,
 including on failure and cancellation. MessagePack collects the items, encodes
@@ -163,7 +172,9 @@ before reuse.
 
 Iterator close errors join encoding errors before the parent's post-hooks. The
 VM result remains responsible for closing adopted source
-and child resources. Direct codec callers retain that responsibility themselves.
+and child resources. Direct codec callers retain that responsibility themselves;
+a fresh cursor grant met outside any issued scope is a standalone operation that
+settles its cursor before the encoding call returns.
 
 Native and UAPI output remain eager and byte-backed. Native materialization
 collects into an owned buffer with the original invocation context; before-run

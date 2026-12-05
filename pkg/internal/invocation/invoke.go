@@ -33,13 +33,15 @@ func SameAuthority(a, b context.Context) bool {
 	return permit != (ownership.Permit{}) && permit == issuedPermit(b)
 }
 
+// permitHolder is satisfied only by the issued context types above.
+type permitHolder interface {
+	OwnershipPermit() ownership.Permit
+}
+
 func issuedPermit(ctx context.Context) ownership.Permit {
-	switch c := ctx.(type) {
-	case callContext:
-		return c.permit
-	case callContextWithAfterFunc:
-		return c.permit
-	default:
-		return ownership.Permit{}
+	if holder, ok := ctx.(permitHolder); ok {
+		return holder.OwnershipPermit()
 	}
+
+	return ownership.Permit{}
 }
