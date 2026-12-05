@@ -46,7 +46,6 @@ func acquire[T io.Closer](ctx runtime.CallContext, factory func() (T, error)) (t
 	}
 
 	var candidate runtime.Acquisition
-	var factoryErr error
 	committed := false
 	defer func() {
 		if committed {
@@ -54,18 +53,20 @@ func acquire[T io.Closer](ctx runtime.CallContext, factory func() (T, error)) (t
 		}
 
 		revoked, cleanup := ticket.RollbackFactory(candidate)
-		// Factory errors skip commit. Observe revocation at refund instead.
-		if factoryErr != nil && revoked {
+
+		// The permit can be revoked between a failed commit and rollback.
+		if revoked && err != nil && err != runtime.ErrOwnershipUnavailable {
 			err = errors.Join(err, runtime.ErrOwnershipUnavailable)
 		}
+
 		if cleanup != nil {
 			err = errors.Join(err, cleanup)
 		}
 	}()
 
-	target, factoryErr = factory()
-	if factoryErr != nil {
-		return zero, runtime.Acquisition{}, factoryErr
+	target, err = factory()
+	if err != nil {
+		return zero, runtime.Acquisition{}, err
 	}
 
 	if managed, ok := any(target).(runtime.ManagedResource); ok {

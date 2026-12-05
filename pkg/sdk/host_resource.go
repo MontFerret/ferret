@@ -55,13 +55,16 @@ func (r *HostResource[T]) Equal(ctx context.Context, other runtime.Value) (bool,
 	return r.host().Equal(ctx, other)
 }
 
-// Acquisition returns the canonical handle shared by this resource's aliases.
+// Acquisition returns a handle to the same acquisition even if the wrapper is
+// later overwritten or moved.
 func (r *HostResource[T]) Acquisition() *runtime.Acquisition {
 	if r == nil {
 		return nil
 	}
 
-	return &r.acquisition
+	handle := r.acquisition
+
+	return &handle
 }
 
 // ResourceID returns the canonical handle's diagnostic ID.

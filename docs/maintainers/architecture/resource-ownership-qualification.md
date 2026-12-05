@@ -199,19 +199,20 @@ closers get a new acquisition. A dynamic managed closer supplies its existing
 release obligation even through an `io.Closer` return type.
 
 `HostResource` stores the canonical handle alongside its opaque host value.
-Shallow copies share the same wrapper identity and canonical state. The public
-close delegates to the acquisition guard. The existing owner check allows the
-ledger to retain the release obligation after admission.
+Shallow copies share the same wrapper identity and canonical state.
+`Acquisition()` returns a copy of the handle that continues to identify the
+original resource when the wrapper is moved or overwritten. Public close
+delegates to the acquisition guard.
 
 A failed factory owns its partial work and the helper refunds its reservation.
 A malformed output confers no cleanup authority. After a failed commit, the
 canonical guard claims the release action only if the producer still owns it.
 The ticket remains charged through a running release. Rollback failures join
 the primary error with their original identity intact, including through
-`CleanupPanic`. A revoked invocation can finish its rollback without regaining
-publication authority. If the late factory itself failed, the helper returns
-both the factory error and revocation while leaving partial cleanup to the
-factory.
+`CleanupPanic`. When rollback observes revocation, the helper reports
+`ErrOwnershipUnavailable` alongside the factory or commit error and any
+release failure. A worker whose commit observed cancellation can therefore
+inspect the cancellation cause and a subsequent revocation independently.
 
 `sdktest.NewManagedScope(t, capacity)` runs callbacks against a separate test
 owner. Return and panic unwind revoke the individual permit. The owner retains
@@ -222,9 +223,9 @@ from the external SDK test package.
 
 | Permanent tests | Qualification |
 | --- | --- |
-| `TestAcquireKeepsNativeType`, `TestAcquireHostPreservesValueAndCanonicalIdentity`, `TestAcquireHostReusesDynamicManagedHandle`, `TestHostResourceNilPresentation` | Typed return and target access, ordinary and dynamic managed output, nil-safe presentation, wrapper identity, borrowing, and a single physical release. |
+| `TestAcquireKeepsNativeType`, `TestAcquireHostPreservesValueAndCanonicalIdentity`, `TestAcquireHostReusesDynamicManagedHandle`, `TestHostResourceNilPresentation`, `TestHostResourceHandleSurvivesReordering` | Typed return and target access, ordinary and dynamic managed output, nil-safe presentation, wrapper identity, a stable handle across wrapper reordering, borrowing, and a single physical release. |
 | `TestAcquisitionRequiresIssuedAuthorityAndCapacity`, `TestAcquireRefundsFailedFactoryAndAccessor`, `TestAcquireRejectsMalformedOutputWithoutCleanupAuthority`, `TestAcquireRejectsForeignAndSettledOutput` | Pre-open rejection, factory and accessor panics, refund, malformed and typed-nil rejection, and owned or settled handles. |
-| `TestAcquireConcurrentFactories`, `TestAcquireConcurrentAliasedOffers`, `TestAcquireNestedIndependentResources`, `TestAcquireCanceledFactoryRollback`, `TestAcquireRevokedWorkerRetainsChargeDuringRollback`, `TestAcquireRevokedWorkerPreservesFactoryError` | Final-slot contention, competing canonical claims, nested tickets, cause and cleanup identity, and late rollback retaining the slot through release. |
+| `TestAcquireConcurrentFactories`, `TestAcquireConcurrentAliasedOffers`, `TestAcquireNestedIndependentResources`, `TestAcquireCanceledFactoryRollback`, `TestAcquireRevokedAfterCanceledCommit`, `TestAcquireRevokedWorkerRetainsChargeDuringRollback`, `TestAcquireRevokedWorkerPreservesFactoryError` | Final-slot contention, competing canonical claims, nested tickets, cancellation, revocation observed at rollback, cleanup errors, and late rollback retaining the slot through release. |
 | `TestManagedScopeRetainsAcceptedResourcesThroughErrorsAndPanics`, `TestManagedScopeCleanupBoundary`, `TestManagedScopeRejectsInvalidCapacity`, `TestResourceProducingFunction`, `TestResourceAuthoringExamples` | Explicit and automatic teardown, exhaustive draining, revocation, and external examples using real files and leases. |
 | `TestProductionCallContextKeepsLegacyOwnership` | Normal and debug VM reject both public helpers before invoking a factory. Legacy result cleanup remains authoritative. |
 
@@ -238,7 +239,7 @@ The focused race cases passed in ten repetitions.
 
 ```sh
 go test -race -count=10 -json ./pkg/sdk/... ./pkg/internal/ownership ./pkg/internal/invocation ./pkg/vm \
-  -run '^Test(Acqui|HostResourceNil|ManagedScope|Resource(ProducingFunction|AuthoringExamples)|ProductionCallContextKeepsLegacyOwnership|Reservation|ReservedCommit|AdmissionDuringResourceInspection)'
+  -run '^Test(Acqui|HostResource|ManagedScope|Resource(ProducingFunction|AuthoringExamples)|ProductionCallContextKeepsLegacyOwnership|Reservation|ReservedCommit|AdmissionDuringResourceInspection)'
 ```
 
 Pinned `make fmt` completed with an empty formatting diff. `git diff --check`
@@ -252,11 +253,17 @@ The first review found that promoted host methods could panic on typed-nil
 wrappers and that a late factory error could hide revocation. Nil-safe
 delegation now matches `HostValue`, and failed-factory rollback reports
 revocation while preserving the factory error. Permanent regressions cover
-both paths. A follow-up fresh review confirmed the fixes and found no
-remaining material issue in cleanup, copies, admission, refunds, stale
-contexts, or production isolation.
+both paths. A subsequent review of `501578be` reproduced two more failures.
+Reversing a slice of host resource values redirected a saved handle to the
+second resource. Revoking a permit after a canceled commit hid revocation
+from the worker. Both regression tests failed on that revision and each passed
+ten times under `-race` with the fixes. The focused race command above passed
+all 400 named outcomes. Pinned `make fmt` and `git diff --check` passed.
+The sandbox blocked the public engine HTTP test's loopback listener on the
+first `make verify-full` run. The full rerun with loopback access passed in
+15.70 s on Go 1.26.9 with a warm cache.
 
-The benchmarks used five 300 ms samples with `-benchmem` on Apple M2 Max,
+The benchmarks at `501578be` used five 300 ms samples with `-benchmem` on Apple M2 Max,
 darwin/arm64, Go 1.26.9 and 12 active CPUs. Admission timings include the
 synthetic factory and exclude settlement. Cycle timings include both.
 
@@ -282,6 +289,22 @@ the existing ticket and its pending-list node. Review of the first
 implementation found a duplicate canonical validation step. Submitting the
 validated snapshot directly through the same reserved commit removed one
 allocation and 8 B per SDK admission or rejection.
+
+A paired run of the SDK benchmark above compared `501578be` with the two
+review fixes on the same machine and Go version. The host admission cases
+retain the extracted `*runtime.Acquisition` until the batch settles. Giving
+that handle independent storage added one 8-byte allocation per extraction.
+
+| Workload | Median ns/op, before → after | B/op, before → after | Allocations/op, before → after |
+| --- | ---: | ---: | ---: |
+| Ordinary host acquisition with retained handle | 196.4 → 214.5 | 264 → 272 | 6 → 7 |
+| Managed host acquisition with retained handle | 200.8 → 209.0 | 248 → 256 | 6 → 7 |
+| HostResource construction | 17.77 → 17.92 | 48 → 48 | 1 → 1 |
+| HostResource copy | 17.38 → 17.51 | 48 → 48 | 1 → 1 |
+
+Native acquisition measured 168.5 → 174.6 ns/op at 200 B and five
+allocations per operation. All eight workloads outside the two retained-handle
+cases preserved their allocation counts.
 
 The base controls at `93541bfb` used the following command.
 

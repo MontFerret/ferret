@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"slices"
 	"sync/atomic"
 	"testing"
 
@@ -153,6 +154,46 @@ func TestAcquireHostPreservesValueAndCanonicalIdentity(t *testing.T) {
 	}
 
 	requireAcquisitionError(t, borrowed.Target().Close(), nil)
+}
+
+func TestHostResourceHandleSurvivesReordering(t *testing.T) {
+	scopes := [2]*sdktest.ManagedScope{sdktest.NewManagedScope(t, 1), sdktest.NewManagedScope(t, 1)}
+	var resources [2]sdk.HostResource[*factoryCloser]
+	var releases [2]int
+
+	for i, scope := range scopes {
+		invokeManaged(t, scope, func(ctx runtime.CallContext) {
+			resource, err := sdk.AcquireHost(ctx, func() (*factoryCloser, error) {
+				return &factoryCloser{release: func() error {
+					releases[i]++
+
+					return nil
+				}}, nil
+			})
+			requireAcquisitionError(t, err, nil)
+			resources[i] = *resource
+		})
+	}
+
+	first := resources[0].Acquisition()
+	id := first.ResourceID()
+	slices.Reverse(resources[:])
+	if got := first.ResourceID(); got != id {
+		t.Errorf("retained handle ID after reversal = %d, want %d", got, id)
+	}
+
+	requireAcquisitionError(t, scopes[0].Close(), nil)
+	requireAcquisitionError(t, first.Close(), nil)
+	requireAcquisitionError(t, resources[0].Close(), runtime.ErrAcquisitionOwned)
+
+	if releases != [2]int{1, 0} {
+		t.Fatalf("after first scope close: releases = %v", releases)
+	}
+
+	requireAcquisitionError(t, scopes[1].Close(), nil)
+	if releases != [2]int{1, 1} {
+		t.Fatalf("after both scopes close: releases = %v", releases)
+	}
 }
 
 func TestHostResourceNilPresentation(t *testing.T) {

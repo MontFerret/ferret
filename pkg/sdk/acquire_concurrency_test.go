@@ -234,6 +234,67 @@ func TestAcquireCanceledFactoryRollback(t *testing.T) {
 	}
 }
 
+func TestAcquireRevokedAfterCanceledCommit(t *testing.T) {
+	scope := sdktest.NewManagedScope(t, 1)
+	parent, cancel := context.WithCancelCause(t.Context())
+	defer cancel(nil)
+	observed, proceed := make(chan struct{}), make(chan struct{})
+	resume := sync.OnceFunc(func() { close(proceed) })
+	defer resume()
+	ctx := cancellationBarrier{
+		Context: parent,
+		onCanceled: sync.OnceFunc(func() {
+			close(observed)
+			<-proceed
+		}),
+	}
+	cause, cleanup := errors.New("factory canceled"), errors.New("rollback failed")
+	outcome := make(chan error, 1)
+	var releases atomic.Int32
+
+	_, err := scope.Invoke(ctx, func(call runtime.CallContext) (runtime.Value, error) {
+		go func() {
+			resource, err := sdk.AcquireHost(call, func() (*factoryCloser, error) {
+				cancel(cause)
+
+				return &factoryCloser{release: func() error {
+					releases.Add(1)
+
+					return cleanup
+				}}, nil
+			})
+			if resource != nil {
+				t.Error("canceled commit published a resource")
+			}
+
+			outcome <- err
+		}()
+
+		// Return while the worker reads the cancellation error from the parent.
+		// Invoke revokes the permit before the worker can start rollback.
+		awaitAcquireEvent(t, observed)
+
+		return runtime.None, nil
+	})
+	requireAcquisitionError(t, err, nil)
+	resume()
+	err = awaitAcquireEvent(t, outcome)
+	for _, want := range []error{context.Canceled, cause, runtime.ErrOwnershipUnavailable, cleanup} {
+		requireAcquisitionError(t, err, want)
+	}
+
+	invokeManaged(t, scope, func(ctx runtime.CallContext) {
+		_, err := sdk.Acquire(ctx, func() (*runtime.Acquisition, error) {
+			return runtime.NewAcquisition(func() error { return nil }), nil
+		})
+		requireAcquisitionError(t, err, nil)
+	})
+	requireAcquisitionError(t, scope.Close(), nil)
+	if got := releases.Load(); got != 1 {
+		t.Fatalf("rollback releases = %d, want 1", got)
+	}
+}
+
 func TestAcquireRevokedWorkerRetainsChargeDuringRollback(t *testing.T) {
 	scope := sdktest.NewManagedScope(t, 1)
 	factoryEntered, finishFactory := make(chan struct{}), make(chan struct{})
@@ -353,6 +414,20 @@ func TestAcquireRevokedWorkerPreservesFactoryError(t *testing.T) {
 	if releases.Load() != 1 {
 		t.Fatalf("producer cleanup attempts = %d", releases.Load())
 	}
+}
+
+type cancellationBarrier struct {
+	context.Context
+	onCanceled func()
+}
+
+func (c cancellationBarrier) Err() error {
+	err := c.Context.Err()
+	if err != nil {
+		c.onCanceled()
+	}
+
+	return err
 }
 
 func awaitAcquireEvent[T any](t *testing.T, channel <-chan T) T {
