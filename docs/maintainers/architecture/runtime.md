@@ -181,7 +181,11 @@ open; `vm.Materialize` performs a terminal ownership-aware conversion.
 A result can be materialized at most once, including when the materializer
 fails. Materializers may return additional closers or explicitly adopt values
 discovered during traversal. The result remains responsible for those resources
-until `Close`.
+until `Close`. The detached result attempts each registered release, even when
+an earlier closer panics. The first close returns joined failures, including
+`runtime.CleanupPanic` with the original payload and stack. Repeated close
+returns nil. The staged [Beta materializer](resource-ownership-qualification.md#task-27g--materialization-and-retained-debugger-completion)
+uses explicit acquisition on the result's original account.
 
 The native engine uses this mechanism to produce detached `encoding.Content`, also exposed
 through the root embedding façade.

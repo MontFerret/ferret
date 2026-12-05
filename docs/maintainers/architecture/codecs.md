@@ -56,6 +56,12 @@ I/O and context-free custom marshalers cannot be forcibly interrupted.
 Context-free Go MarshalJSON protocols use background context only at that
 unavoidable boundary; stdlib and HTTP adapters use their caller's context.
 
+When a codec-owned iterator's release panics, the encoder captures the panic
+as a structured cleanup error. Returned read and release failures are joined.
+If a read panic is already unwinding, that original panic propagates after
+the cleanup attempt. The [materialization qualification record](resource-ownership-qualification.md#task-27g--materialization-and-retained-debugger-completion)
+describes staged borrowed traversal and the pending producer-granted cursor contract.
+
 ## Implementations and materialization
 
 Built-in codec values share immutable hook configuration through a private

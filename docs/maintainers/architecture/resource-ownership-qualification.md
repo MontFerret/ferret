@@ -394,6 +394,103 @@ in [#1081](https://github.com/MontFerret/ferret/issues/1081). Keep the original
 audit replays pinned to their historical revision. Public website migration
 belongs to 2.7l.
 
+### Regression and performance evidence
+
+* [Public debugger and native replay](../../../materialization_lifecycle_test.go) covers the nine marshaler/closer success, error, and panic pairs per embedding. [Boundary controls](../../../materialization_boundaries_test.go) compare borrowed and fresh origins at None, Basic and Full for raw/native/Universal, and effective None for debug. The missing-codec control bypasses legacy discovery. Two overlapping real VM results remain independently readable after VM reuse and shutdown.
+* [Isolated result regressions](../../../pkg/internal/materialization/result_test.go) track physical opens and releases, reverse order, alias charges, late factory rollback and budget readmission. [Encoder regressions](../../../pkg/engine/internal/session/detached_output_test.go) exercise map keys, aliases, opaque loans, canceled and partial conversion, decoration, registered resources and replacement visitor contexts. A known borrowed cursor's yield is covered directly. Built-in cursor-grant traversal awaits 2.7h.
+* Production controls also exercise raw release order and reentry, owned cursor read/close panic precedence, debugger termination while running or paused, rejected/admitted resume, and the output's partial-content and cleanup/error timing contracts.
+
+Compared base `3b60c009` and code candidate `b8c318da` on Darwin/arm64,
+Apple M2 Max, Go 1.27.4. The production benchmarks run the same workloads and
+fixtures in each checkout. Each cell gives median **ns/op / B/op / allocs/op**.
+Six samples per workload alternated base-first and candidate-first order.
+The small collection has two integers. The nested collection contains 256
+distinct small arrays. The alias case repeats one small array 256 times.
+For the twelve materialization rows, production includes VM execution and
+result close. The corresponding isolated workload creates an account, hands
+off the same root, encodes and drains it. Cursor rows measure direct codec
+encoding. Raw cleanup admits and closes a resource without running a VM.
+The SDK row measures acquisition during typed conversion and subsequent drain.
+The isolated timings cannot establish a production speedup.
+
+| Workload | Base | Candidate | Time delta | Isolated target |
+| --- | ---: | ---: | ---: | ---: |
+| JSON cursor/borrowed/Buffer | 25,754 / 6,148 / 768 | 25,960.5 / 6,148 / 768 | +0.8% | — |
+| JSON cursor/borrowed/Discard | 26,772.5 / 6,147 / 768 | 26,800.5 / 6,146.5 / 768 | +0.1% | — |
+| JSON cursor/owned/Buffer | 25,883.5 / 6,148 / 768 | 25,825.5 / 6,148 / 768 | -0.2% | — |
+| JSON cursor/owned/Discard | 26,885.5 / 6,147 / 768 | 27,091 / 6,146.5 / 768 | +0.8% | — |
+| MsgPack cursor/borrowed/Buffer | 26,830 / 65,962.5 / 781 | 26,683.5 / 65,963 / 781 | -0.5% | — |
+| MsgPack cursor/borrowed/Discard | 26,380.5 / 65,962 / 781 | 25,798 / 65,962 / 781 | -2.2% | — |
+| MsgPack cursor/owned/Buffer | 26,948.5 / 65,964 / 781 | 26,868.5 / 65,963 / 781 | -0.3% | — |
+| MsgPack cursor/owned/Discard | 25,928 / 65,961.5 / 781 | 26,053.5 / 65,962 / 781 | +0.5% | — |
+| Raw result cleanup | 86.1 / 56 / 2 | 92.6 / 56 / 2 | +7.5% | — |
+| decorated/alias | 63,183 / 14,204.5 / 31 | 65,769 / 14,205 / 31 | +4.1% | 16,316.5 / 4,602 / 20 |
+| decorated/nested | 122,183.5 / 41,086.5 / 44 | 126,968 / 41,086 / 44 | +3.9% | 16,173 / 4,602 / 20 |
+| decorated/scalar | 603 / 640 / 15 | 625.5 / 640 / 15 | +3.7% | 458.2 / 632 / 15 |
+| decorated/small | 1,003 / 944 / 19 | 1,055.5 / 944 / 19 | +5.2% | 506.3 / 632 / 15 |
+| json/alias | 26,970 / 13,989 / 25 | 27,185.5 / 13,989 / 25 | +0.8% | 14,587 / 4,426 / 16 |
+| json/nested | 47,938 / 40,874 / 38 | 48,992.5 / 40,873 / 38 | +2.2% | 14,469 / 4,426 / 16 |
+| json/scalar | 446.4 / 424 / 9 | 458.8 / 424 / 9 | +2.8% | 382.7 / 456 / 11 |
+| json/small | 699.1 / 728 / 13 | 715.4 / 728 / 13 | +2.3% | 425.5 / 456 / 11 |
+| msgpack/alias | 18,875 / 11,939.5 / 24 | 19,669.5 / 11,939.5 / 24 | +4.2% | 9,339 / 2,377 / 15 |
+| msgpack/nested | 40,031.5 / 38,825 / 37 | 40,725.5 / 38,825 / 37 | +1.7% | 9,235.5 / 2,377 / 15 |
+| msgpack/scalar | 469.4 / 424 / 9 | 476.4 / 424 / 9 | +1.5% | 398.2 / 456 / 11 |
+| msgpack/small | 701.7 / 728 / 13 | 719.2 / 728 / 13 | +2.5% | 420.7 / 456 / 11 |
+| SDK acquisition and result drain | — | — | — | 283.9 / 496 / 13 |
+
+Production materialization's time geomean increased 2.9% with stable allocation
+counts. A longer six-pair check of the small decorated case did not reproduce
+the initial +5.2% (1,047 vs 1,044 ns/op, 944 B/op and 19 allocs/op,
+benchstat p=0.619). The raw cleanup benchmark includes one canonical acquisition
+and an individually guarded legacy release. The measured cost increased by
+6.5 ns/op with equal allocations. The eight iterator comparisons had no
+statistically distinguishable timing change. The target's lower allocation
+counts on large containers accompany the removal of recursive discovery.
+
+Reproduction uses the candidate's `materialization_bench_test.go` and
+`result_cleanup_bench_test.go` fixtures on the baseline as well. Build the
+three package test binaries with `go test -c`, then run each revision in
+alternating order six times with the following test-binary arguments:
+
+```sh
+-test.run '^$' -test.bench 'Benchmark(DetachedResultCleanup|CodecIterable|ProductionMaterialization)$' -test.benchmem -test.benchtime=150ms -test.count=1
+```
+
+The packages are `./pkg/vm`, `./pkg/encoding`, and
+`./pkg/engine/internal/session`. For isolated measurements on the session binary
+use `-test.bench 'Benchmark(IsolatedMaterialization|MaterializerAcquisition)$'`
+and `-test.count=6`. The longer decorated repeat uses
+`-test.bench '^BenchmarkProductionMaterialization$/^decorated$/^small$'` and
+`-test.benchtime=500ms`.
+
+### Independent review
+
+The reviewer applied the policy at `3b60c009` to the complete diff starting at
+`45bf57a2`. Independent Go overlays reproduced a host map redirecting admission
+to a foreign account in both formats, and a custom parent's lost AfterFunc hook.
+The first context fix at `9e2ff1b6` also discarded visitor-specific presentation
+values. The final candidate preserves the visitor's I/O context, masks foreign
+authority, forwards optional AfterFunc, and retains the original call capability
+for explicit acquisition. The reviewer passed five race-enabled probe groups
+including cancellation cause and non-comparable parents. Historical codec tests
+also detected a second ownership lookup in the initial candidate. Binding the
+policy once at operation entry restored those tests without changing expectations.
+
+Local verification of the final code at `b8c318da` passed. The following
+commands used the repository toolchain on the benchmark host:
+
+```sh
+go test . ./pkg/internal/{materialization,ownership,invocation,encodingownership} ./pkg/vm/... ./pkg/encoding/... ./pkg/engine/... ./pkg/sdk/... ./pkg/debugger ./uapi
+go test -race . ./pkg/internal/{materialization,ownership,invocation,encodingownership} ./pkg/vm/... ./pkg/encoding/... ./pkg/engine/... ./pkg/sdk/... ./pkg/debugger ./uapi
+make fmt
+make verify-full
+git diff --check 3b60c009
+```
+
+The full target also exercised the race-enabled integration suite, compatibility
+and tool modules, specification harness, lint, and CLI build. An independent
+comparison against the six-sample logs verified all 22 benchmark rows.
+
 ### Task 2.7l — Public Go documentation migration
 
 Publish one coordinated website update after ownership activation and
