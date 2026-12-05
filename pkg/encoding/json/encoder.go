@@ -144,7 +144,8 @@ func (enc *encoder) encodeMap(ctx context.Context, state *encodeState, value run
 
 	_, stored := value.(*runtime.Object)
 	first := true
-	err := value.ForEach(ctx, func(ctx context.Context, val, key runtime.Value) (runtime.Boolean, error) {
+	err := value.ForEach(ctx, func(visitor context.Context, val, key runtime.Value) (runtime.Boolean, error) {
+		ctx := state.writer.Op.VisitorContext(visitor, stored)
 		state.writer.Op.Adopt(val, !stored)
 		state.writer.Op.Adopt(key, !stored)
 
@@ -226,7 +227,7 @@ func (enc *encoder) encodeIterable(ctx context.Context, state *encodeState, valu
 		return err
 	}
 
-	iter, err := codecutil.NewIterator(ctx, value)
+	iter, err := state.writer.Op.OpenIterator(ctx, value)
 	if err != nil {
 		return err
 	}

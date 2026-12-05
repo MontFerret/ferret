@@ -2,7 +2,8 @@ package ownership
 
 import "runtime/debug"
 
-func attemptRelease(release func() error) (err error) {
+// AttemptRelease isolates one release callback and preserves a panic as a cleanup error.
+func AttemptRelease(release func() error) (err error) {
 	returned := false
 
 	defer func() {

@@ -42,10 +42,19 @@ func (s *CloserSet) Add(closer io.Closer) bool {
 // CloseAll closes every closer in insertion order, joining any errors, then
 // resets the set.
 func (s *CloserSet) CloseAll() error {
+	return s.closeAll(io.Closer.Close)
+}
+
+// CloseResult isolates each release after a raw result has detached from the VM.
+func (s *CloserSet) CloseResult() error {
+	return s.closeAll(func(c io.Closer) error { return ownership.AttemptRelease(c.Close) })
+}
+
+func (s *CloserSet) closeAll(release func(io.Closer) error) error {
 	var err error
 
 	for _, closer := range s.closers {
-		if closeErr := closer.Close(); closeErr != nil {
+		if closeErr := release(closer); closeErr != nil {
 			err = errors.Join(err, closeErr)
 		}
 	}

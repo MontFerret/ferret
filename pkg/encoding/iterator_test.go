@@ -196,3 +196,41 @@ func TestCodecIteratorRetainsJoinedExhaustionFailure(t *testing.T) {
 		}
 	}
 }
+
+type faultingCursor struct {
+	*codecIterator
+	failure error
+}
+
+func (v *faultingCursor) Close() error { v.closes++; panic(v.failure) }
+
+func TestCodecCursorCleanupPanic(t *testing.T) {
+	for _, codec := range []encoding.Codec{ferretjson.Default, ferretmsgpack.Default} {
+		for _, readPanic := range []bool{false, true} {
+			primary, release := errors.New("read"), errors.New("release")
+			iter := &faultingCursor{codecIterator: &codecIterator{nextErr: primary}, failure: release}
+			if readPanic {
+				iter.onNext = func() { panic(primary) }
+			}
+			var caught any
+			var err error
+			func() {
+				defer func() { caught = recover() }()
+				err = codec.Encode(t.Context(), io.Discard, &codecIterable{iter: iter})
+			}()
+			if iter.closes != 1 {
+				t.Fatalf("cursor closed %d times", iter.closes)
+			}
+			if readPanic {
+				if caught != primary {
+					t.Fatalf("propagated panic %v", caught)
+				}
+				continue
+			}
+			var fault *runtime.CleanupPanic
+			if caught != nil || !errors.Is(err, primary) || !errors.Is(err, release) || !errors.As(err, &fault) || len(fault.Stack) == 0 {
+				t.Fatalf("panic %v error %v", caught, err)
+			}
+		}
+	}
+}

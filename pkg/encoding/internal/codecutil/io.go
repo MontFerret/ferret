@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/MontFerret/ferret/v2/pkg/internal/encodingownership"
+	"github.com/MontFerret/ferret/v2/pkg/internal/invocation"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -21,9 +22,10 @@ type (
 	// Operation samples traversal cancellation every 256 values or tokens. I/O and
 	// fallback boundaries can check directly without adding ctx.Err to hot loops.
 	Operation struct {
-		ctx   context.Context
-		done  <-chan struct{}
-		steps uint8
+		ctx      context.Context
+		done     <-chan struct{}
+		steps    uint8
+		explicit bool
 	}
 
 	// Writer detects short writes and stops forwarding after the first failure.
@@ -86,12 +88,23 @@ func NewOperation(ctx context.Context, input any, name string) (Operation, error
 	return Operation{ctx: ctx, done: ctx.Done()}, nil
 }
 
-// CacheValueAdopter binds a borrowed callback once after operation validation.
-// It changes neither the cancellation lifetime nor the context passed to hooks.
-func (op *Operation) CacheValueAdopter() {
-	if adopt := encodingownership.ValueAdopterFromContext(op.ctx); adopt != nil {
+// BindTraversal samples the ownership policy once after operation validation.
+func (op *Operation) BindTraversal() {
+	adopt, explicit := encodingownership.TraversalFromContext(op.ctx)
+	op.explicit = explicit
+	if adopt != nil {
 		op.ctx = &adopterContext{Context: op.ctx, adopt: adopt}
 	}
+}
+
+// VisitorContext preserves a host map's I/O context. Only the issued
+// materializer capability carries admission. A replacement context keeps its
+// presentation and cancellation semantics without lending foreign authority.
+func (op *Operation) VisitorContext(visitor context.Context, stored bool) context.Context {
+	if stored || !op.explicit || invocation.SameAuthority(op.ctx, visitor) {
+		return visitor
+	}
+	return encodingownership.WithExplicitTraversal(visitor)
 }
 
 // HasValueAdopter reports whether native values must pass through the visitor.

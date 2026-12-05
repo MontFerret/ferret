@@ -179,7 +179,8 @@ func (enc *encoder) encodeMap(ctx context.Context, op *codecutil.Operation, menc
 	_, stored := value.(*runtime.Object)
 	directInts := !op.HasValueAdopter() && len(enc.pre) == 0 && len(enc.post) == 0
 
-	return value.ForEach(ctx, func(ctx context.Context, val, key runtime.Value) (runtime.Boolean, error) {
+	return value.ForEach(ctx, func(visitor context.Context, val, key runtime.Value) (runtime.Boolean, error) {
+		ctx := op.VisitorContext(visitor, stored)
 		op.Adopt(val, !stored)
 		op.Adopt(key, !stored)
 
@@ -256,7 +257,7 @@ func (enc *encoder) encodeList(ctx context.Context, op *codecutil.Operation, men
 }
 
 func (enc *encoder) encodeIterable(ctx context.Context, op *codecutil.Operation, menc *vmmsgpack.Encoder, value runtime.Iterable) (err error) {
-	iter, err := codecutil.NewIterator(ctx, value)
+	iter, err := op.OpenIterator(ctx, value)
 	if err != nil {
 		return err
 	}

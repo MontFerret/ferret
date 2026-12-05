@@ -142,5 +142,5 @@ func (r *Result) Close() error {
 		return nil
 	}
 
-	return r.set.CloseAll()
+	return r.set.CloseResult()
 }

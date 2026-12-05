@@ -54,7 +54,7 @@ func (c Codec) Encode(ctx context.Context, dst io.Writer, value runtime.Value) e
 	}
 
 	// Register stored ownership before cancellation can abandon the root.
-	op.CacheValueAdopter()
+	op.BindTraversal()
 	op.Adopt(value, true)
 
 	if err := op.Check(); err != nil {
