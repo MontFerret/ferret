@@ -17,6 +17,12 @@
 // IteratorValue, SliceView, and MapView opt in to only the additional runtime
 // capabilities they implement.
 //
-// The sdktest subpackage provides an Engine-backed black-box test harness for
-// executing module functions through FQL.
+// Acquire and AcquireHost admit fresh resources through an issued invocation.
+// HostResource combines opaque host-value behavior with one canonical
+// acquisition. Passing, storing, copying, or returning a value preserves
+// its existing ownership. Use HostValue for borrowed targets.
+//
+// The sdktest subpackage provides an engine-backed black-box test harness and
+// an isolated managed invocation scope. Production VM callbacks have
+// reject-only admission until the ownership cutover in Task 2.7e.
 package sdk

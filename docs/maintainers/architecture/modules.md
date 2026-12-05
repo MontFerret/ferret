@@ -99,6 +99,21 @@ Production host calls and direct contexts return `runtime.ErrOwnershipUnavailabl
 from `Adopt`. Existing resource producers follow the register/frame cleanup
 contract until the atomic VM migration. See the [qualification record](resource-ownership-qualification.md#task-27d--ownership-aware-runtime-functions).
 
+### Acquiring resources
+
+Use `sdk.Acquire` for a fresh native managed resource and `sdk.AcquireHost` for
+a fresh Go closer. `sdk.HostResource` preserves opaque `HostValue` presentation
+and shares one canonical acquisition across copies. Wrap a borrowed target with
+`sdk.NewHostValue` and keep it live for the agreed borrow lifetime. Passing,
+storing, copying, or returning a value preserves its existing ownership.
+
+Use `sdktest.NewManagedScope(t, capacity)` to exercise resource-producing
+callbacks in isolation. Invoke a callback with `scope.Invoke`. Its accepted
+resources live until `scope.Close`, which returns cleanup errors. The test
+also registers cleanup for scopes left open. Production VM calls reject both
+SDK helpers before opening resources until Task 2.7e enables managed
+admission. See the [compiled extension examples](resource-ownership-examples.md).
+
 ## Runtime ownership
 
 Module and SDK code consume runtime value semantics; they do not redefine them.

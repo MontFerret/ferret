@@ -19,8 +19,8 @@ func IdentityOf(closer io.Closer) (Identity, bool) {
 	case nil:
 		return Identity{}, false
 	case ManagedResource:
-		state, err := resolve(resource)
-		if err != nil {
+		state := resolve(resource)
+		if state == nil {
 			return Identity{}, false
 		}
 

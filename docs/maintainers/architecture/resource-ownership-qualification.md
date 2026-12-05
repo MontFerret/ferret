@@ -32,7 +32,7 @@ Track embedding and extension migration under [#1079](https://github.com/MontFer
 | 2.7e · VM activation | Integrate c/d and the necessary f/g/h/i producer/consumer slices. In one cutover enable explicit producers, remove produced-value/adoption inference and frame/storage retirement, detach result ownership and disable legacy cleanup of those resources. Ship admission enforcement with activation, using an explicit test configuration in pre-Beta qualification. | At every shippable revision one engine is authoritative per acquisition. Check supported producer paths end to end, including old manual result adoption and private cursors. Never dual-write a live obligation as a migration strategy. |
 | 2.7j · Safe early release | After e/h. Keep proven private release and add other early release only with an explicit escape argument. Compare against conservative retention with a sufficiently high budget. | Same visible values and access lifetimes, prompt private release and bounded bookkeeping. |
 | 2.7k · Budget and performance | Stage the reserve/charge primitive with c/d before e. Qualify configuration, contention, error classification and measured default after e/j. Keep Beta activation gated until a finite production default is approved. | Independent slot/physical-handle measurements, repeatable benchmark comparisons and documented default. |
-| 2.7l · Ecosystem | Inventory can start immediately. Stage consumer source changes against d/f. Publish compatible versions in dependency order after e/g/h/i. | Pinned downstream builds and native/remote lease lifecycle tests. |
+| 2.7l · Ecosystem | Inventory can start immediately. Stage consumer source changes against d/f. Publish compatible versions in dependency order after e/g/h/i. Include the [public Go documentation migration](#task-27l--public-go-documentation-migration). | Pinned downstream builds and native/remote lease lifecycle tests. |
 | 2.7m · Independent Beta qualification | After c–l, including the numeric limit decision. A fresh verifier derives expected events from this contract, examines changed historical assertions and runs the matrix on a clean candidate. | 275 historical leaves accounted for, all 15 defect regressions permanent, new matrix and performance gates below satisfied. |
 
 ## Task 2.7c — Canonical handles and isolated ledger
@@ -188,6 +188,149 @@ single-call run, and 2,184 B and 133 allocations for the loop. The geometric
 mean for the six single-call timings increased by 0.9%. Benchstat found
 no significant timing change for any workload. Timing varied substantially
 between samples.
+
+## Task 2.7f — SDK-managed resource acquisition
+
+The SDK exposes `Acquire`, `AcquireHost`, and `HostResource`. The helpers
+share one reservation path. After an issued permit reserves a slot, the
+factory runs outside the account lock. The SDK validates a native acquisition
+once and submits the canonical snapshot to reserved admission. Ordinary Go
+closers get a new acquisition. A dynamic managed closer supplies its existing
+release obligation even through an `io.Closer` return type.
+
+`HostResource` stores the canonical handle alongside its opaque host value.
+Shallow copies share the same wrapper identity and canonical state. The public
+close delegates to the acquisition guard. The existing owner check allows the
+ledger to retain the release obligation after admission.
+
+A failed factory owns its partial work and the helper refunds its reservation.
+A malformed output confers no cleanup authority. After a failed commit, the
+canonical guard claims the release action only if the producer still owns it.
+The ticket remains charged through a running release. Rollback failures join
+the primary error with their original identity intact, including through
+`CleanupPanic`. A revoked invocation can finish its rollback without regaining
+publication authority. If the late factory itself failed, the helper returns
+both the factory error and revocation while leaving partial cleanup to the
+factory.
+
+`sdktest.NewManagedScope(t, capacity)` runs callbacks against a separate test
+owner. Return and panic unwind revoke the individual permit. The owner retains
+accepted resources until explicit close or test cleanup. The explicit boundary
+returns cleanup failures and test cleanup reports failures for an open scope.
+The [extension examples](resource-ownership-examples.md) are compiled and run
+from the external SDK test package.
+
+| Permanent tests | Qualification |
+| --- | --- |
+| `TestAcquireKeepsNativeType`, `TestAcquireHostPreservesValueAndCanonicalIdentity`, `TestAcquireHostReusesDynamicManagedHandle`, `TestHostResourceNilPresentation` | Typed return and target access, ordinary and dynamic managed output, nil-safe presentation, wrapper identity, borrowing, and a single physical release. |
+| `TestAcquisitionRequiresIssuedAuthorityAndCapacity`, `TestAcquireRefundsFailedFactoryAndAccessor`, `TestAcquireRejectsMalformedOutputWithoutCleanupAuthority`, `TestAcquireRejectsForeignAndSettledOutput` | Pre-open rejection, factory and accessor panics, refund, malformed and typed-nil rejection, and owned or settled handles. |
+| `TestAcquireConcurrentFactories`, `TestAcquireConcurrentAliasedOffers`, `TestAcquireNestedIndependentResources`, `TestAcquireCanceledFactoryRollback`, `TestAcquireRevokedWorkerRetainsChargeDuringRollback`, `TestAcquireRevokedWorkerPreservesFactoryError` | Final-slot contention, competing canonical claims, nested tickets, cause and cleanup identity, and late rollback retaining the slot through release. |
+| `TestManagedScopeRetainsAcceptedResourcesThroughErrorsAndPanics`, `TestManagedScopeCleanupBoundary`, `TestManagedScopeRejectsInvalidCapacity`, `TestResourceProducingFunction`, `TestResourceAuthoringExamples` | Explicit and automatic teardown, exhaustive draining, revocation, and external examples using real files and leases. |
+| `TestProductionCallContextKeepsLegacyOwnership` | Normal and debug VM reject both public helpers before invoking a factory. Legacy result cleanup remains authoritative. |
+
+On Go 1.26.9, the focused package command passed.
+
+```sh
+go test ./pkg/internal/ownership ./pkg/internal/invocation ./pkg/sdk/... ./pkg/vm
+```
+
+The focused race cases passed in ten repetitions.
+
+```sh
+go test -race -count=10 -json ./pkg/sdk/... ./pkg/internal/ownership ./pkg/internal/invocation ./pkg/vm \
+  -run '^Test(Acqui|HostResourceNil|ManagedScope|Resource(ProducingFunction|AuthoringExamples)|ProductionCallContextKeepsLegacyOwnership|Reservation|ReservedCommit|AdmissionDuringResourceInspection)'
+```
+
+Pinned `make fmt` completed with an empty formatting diff. `git diff --check`
+passed and all four Go excerpts were checked against the compiled examples.
+`make verify-full` passed on the reviewed source in 27.23 s with a warm cache.
+It ran the package and integration race suites, security tests, specification
+harness, static analysis, and CLI build.
+
+A fresh reviewer checked the complete diff against base policy `93541bfb`.
+The first review found that promoted host methods could panic on typed-nil
+wrappers and that a late factory error could hide revocation. Nil-safe
+delegation now matches `HostValue`, and failed-factory rollback reports
+revocation while preserving the factory error. Permanent regressions cover
+both paths. A follow-up fresh review confirmed the fixes and found no
+remaining material issue in cleanup, copies, admission, refunds, stale
+contexts, or production isolation.
+
+The benchmarks used five 300 ms samples with `-benchmem` on Apple M2 Max,
+darwin/arm64, Go 1.26.9 and 12 active CPUs. Admission timings include the
+synthetic factory and exclude settlement. Cycle timings include both.
+
+| SDK workload | Median ns/op | B/op | Allocations/op |
+| --- | ---: | ---: | ---: |
+| Native acquisition | 166.4 | 200 | 5 |
+| Ordinary host acquisition | 192.5 | 264 | 6 |
+| Managed target through the host helper | 189.6 | 248 | 6 |
+| HostValue construction | 15.58 | 32 | 1 |
+| HostResource construction | 17.47 | 48 | 1 |
+| HostValue copy | 15.69 | 32 | 1 |
+| HostResource copy | 17.53 | 48 | 1 |
+| Reject an already owned handle | 142.0 | 96 | 2 |
+| Acquire and settle | 174.6 | 200 | 5 |
+| Acquire and settle concurrently | 875.4 | 200 | 5 |
+
+Run the SDK benchmark with `go test ./pkg/sdk -run '^$' -bench
+'^BenchmarkManagedAcquisition$' -benchmem -benchtime=300ms -count=5`.
+The inlined host representation keeps construction and copy to one wrapper
+allocation each. The extra 16 B for an ordinary closer in the full helper
+comes from the bound release action. Rejection spends two allocations on
+the existing ticket and its pending-list node. Review of the first
+implementation found a duplicate canonical validation step. Submitting the
+validated snapshot directly through the same reserved commit removed one
+allocation and 8 B per SDK admission or rejection.
+
+The base controls at `93541bfb` used the following command.
+
+```sh
+go test ./pkg/internal/ownership ./pkg/internal/invocation ./pkg/sdk -run '^$' \
+  -bench '^(BenchmarkOwnership|BenchmarkCallContext|BenchmarkHostValueMarshalJSON)$/(ReservedCommit|ReserveCancel|Rejected|InvokeRevoke|ConcurrentReserveAdopt)$' \
+  -benchmem -benchtime=300ms -count=5
+```
+
+The SDK package produced no match under that selector. The final candidate
+replayed the matched controls and measured prepared canonical commit.
+
+```sh
+go test ./pkg/internal/ownership ./pkg/internal/invocation -run '^$' \
+  -bench '^(BenchmarkOwnership|BenchmarkCallContext)$/^(ReservedCommit|ReserveCancel|Rejected|InvokeRevoke|ConcurrentReserveAdopt|ContendedReserveCancel|CommitAcquisition)$' \
+  -benchmem -benchtime=300ms -count=5
+```
+
+| Primitive | Median ns/op, base → candidate | B/op | Allocations/op |
+| --- | ---: | ---: | ---: |
+| Reject over-budget adoption | 45.60 → 38.95 | 0 | 0 |
+| Reserve and cancel | 52.74 → 49.48 | 96 | 2 |
+| Reserved commit | 102.30 → 79.94 | 112 | 2 |
+| Contended reserve and cancel | 130.2 → 124.7 | 7 | 0 |
+| Invoke and revoke | 46.01 → 49.90 | 72 | 2 |
+| Concurrent reserve and adopt | 902.4 → 837.6 | 200 | 5 |
+| Prepared canonical commit | 65.41 on candidate | 112 | 2 |
+
+Existing allocation counts were unchanged. These short local runs characterize
+the primitives. Production comparisons are part of 2.7e and 2.7k.
+
+Production VM activation remains in 2.7e together with the applicable
+materialization, private producer and teardown work in 2.7g–i. The production
+budget default remains a 2.7k decision. The isolated tests add evidence for
+the production ownership issues, whose end-to-end qualification is still
+pending.
+
+### Task 2.7l — Public Go documentation migration
+
+Publish one coordinated website update after ownership activation and
+qualification are included in a released Core version. Pin and compile all
+published Go examples against that release.
+
+| Go documentation | Required change |
+| --- | --- |
+| **Custom Functions** | Migrate callback signatures, direct calls, and typed binders to `CallContext`. Explain when admission authority is available. |
+| **Host Values** | Document explicit acquisition and borrowing, `HostResource` copies, canonical handles, and authorized adoption. Replace legacy cleanup and materialization guidance with the qualified behavior. |
+| **Executing** and **Output** | Explain execution and raw result ownership, embedding lifetimes, materialization, and when cleanup failures are observable through Native outputs. |
+| **Modules** and **Develop a Ferret module** | Distinguish module lifecycle hooks from acquired execution resources. Update the extension walkthrough and show isolated `sdktest` scope testing. |
 
 ## Confirmed defect to permanent regression
 

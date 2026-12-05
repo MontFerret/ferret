@@ -109,8 +109,11 @@ func (g *grant) admit(resource ManagedResource, r *reservation) error {
 		return err
 	}
 
-	key, invalid := resolve(resource)
+	return g.commit(resolve(resource), r)
+}
 
+func (g *grant) commit(key *acquisitionState, r *reservation) error {
+	a := g.account
 	a.mu.Lock()
 	defer a.mu.Unlock()
 
@@ -123,8 +126,8 @@ func (g *grant) admit(resource ManagedResource, r *reservation) error {
 		return err
 	}
 
-	if invalid != nil {
-		return invalid
+	if key == nil {
+		return ErrInvalid
 	}
 
 	switch {
