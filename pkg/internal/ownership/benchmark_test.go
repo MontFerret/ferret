@@ -75,7 +75,7 @@ func BenchmarkOwnership(b *testing.B) {
 			}
 		}
 	})
-	for _, operation := range []string{"Adopt", "ReservedCommit", "Settle", "Handoff", "Drain32"} {
+	for _, operation := range []string{"Adopt", "ReservedCommit", "CommitAcquisition", "Settle", "Handoff", "Drain32"} {
 		b.Run(operation, func(b *testing.B) { benchmarkPrepared(b, operation) })
 	}
 	b.Run("ContendedReserveCancel", func(b *testing.B) {
@@ -135,7 +135,7 @@ func benchmarkPrepared(b *testing.B, operation string) {
 			f.permit = f.owner.Permit()
 			f.handle = runtime.NewAcquisition(releaseNothing)
 			switch operation {
-			case "ReservedCommit":
+			case "ReservedCommit", "CommitAcquisition":
 				f.ticket = reserve(b, f.permit)
 				check(b, f.ticket.Start(), nil)
 			case "Settle", "Handoff", "Drain32":
@@ -156,6 +156,8 @@ func benchmarkPrepared(b *testing.B, operation string) {
 				err = f.permit.Adopt(f.handle)
 			case "ReservedCommit":
 				err = f.ticket.Commit(f.handle)
+			case "CommitAcquisition":
+				err = f.ticket.CommitAcquisition(*f.handle)
 			case "Settle":
 				err = f.owner.Settle(f.handle)
 			case "Handoff":

@@ -9,6 +9,7 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/internal/invocation"
 	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
+	"github.com/MontFerret/ferret/v2/pkg/sdk"
 	"github.com/MontFerret/ferret/v2/pkg/source"
 )
 
@@ -41,6 +42,18 @@ func TestProductionCallContextKeepsLegacyOwnership(t *testing.T) {
 					if _, err := invocation.Reserve(ctx); !errors.Is(err, runtime.ErrOwnershipUnavailable) {
 						t.Fatalf("production reservation = %v", err)
 					}
+					factory := func() (*runtime.Acquisition, error) {
+						t.Fatal("production callback started a managed factory")
+
+						return nil, nil
+					}
+					if _, err := sdk.Acquire(ctx, factory); !errors.Is(err, runtime.ErrOwnershipUnavailable) {
+						t.Fatalf("production SDK acquisition = %v", err)
+					}
+					if _, err := sdk.AcquireHost(ctx, factory); !errors.Is(err, runtime.ErrOwnershipUnavailable) {
+						t.Fatalf("production SDK host acquisition = %v", err)
+					}
+
 					return value, nil
 				})})
 				if err != nil {

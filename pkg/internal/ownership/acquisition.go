@@ -65,24 +65,31 @@ func (a *Acquisition) ResourceID() uint64 {
 // Close releases a producer-owned acquisition. A live Ferret owner must use
 // its own credential. Closing a settled alias succeeds without another attempt.
 func (a *Acquisition) Close() error {
+	release, err := a.takeProducerRelease()
+	if release == nil {
+		return err
+	}
+
+	return attemptRelease(release)
+}
+
+// takeProducerRelease consumes the producer's action only while it still owns
+// the acquisition. Its authority error is distinct from any release error.
+func (a *Acquisition) takeProducerRelease() (func() error, error) {
 	if a.ResourceID() == 0 {
-		return ErrInvalid
+		return nil, ErrInvalid
 	}
 
 	s := a.state
 	s.mu.Lock()
+	defer s.mu.Unlock()
+
 	if s.owner != nil {
-		s.mu.Unlock()
-		return ErrOwned
+		return nil, ErrOwned
 	}
 
 	release := s.release
 	s.release = nil
-	s.mu.Unlock()
 
-	if release == nil {
-		return nil
-	}
-
-	return attemptRelease(release)
+	return release, nil
 }

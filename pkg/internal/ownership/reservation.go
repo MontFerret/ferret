@@ -56,20 +56,23 @@ func (r Reservation) Start() error {
 // On error the worker must still roll back. Panics from malformed accessors
 // propagate to the worker with its rollback responsibility intact.
 func (r Reservation) Commit(resource ManagedResource) error {
-	t := r.ticket
-	if t == nil {
-		return ErrUnavailable
-	}
-
-	t.account.mu.Lock()
-	g := t.grant
-	t.account.mu.Unlock()
-
+	g := r.currentGrant()
 	if g == nil {
 		return ErrUnavailable
 	}
 
-	return g.cancel.explain(g.admit(resource, t))
+	return g.cancel.explain(g.admit(resource, r.ticket))
+}
+
+// CommitAcquisition spends the reservation using an already validated
+// canonical snapshot. The live owner and budget are checked at commit.
+func (r Reservation) CommitAcquisition(candidate Acquisition) error {
+	g := r.currentGrant()
+	if g == nil {
+		return ErrUnavailable
+	}
+
+	return g.cancel.explain(g.commit(candidate.state, r.ticket))
 }
 
 // Cancel refunds an unused slot. It cannot release a running worker's charge.
@@ -96,31 +99,74 @@ func (r Reservation) Cancel() error {
 // factory has cleaned up its own partial work. Otherwise pass the proven
 // fresh handle. A transferred handle retains its owner's release authority.
 func (r Reservation) Rollback(fresh *Acquisition) error {
+	var release func() error
+	if fresh != nil {
+		release = fresh.Close
+	}
+
+	_, err := r.rollback(release)
+
+	return err
+}
+
+// RollbackFactory refunds a factory's reservation. A candidate that still has
+// producer authority is released before the refund. Another owner's claim or
+// a prior settlement requires no release. The boolean reports revocation
+// observed when the worker acknowledges completion.
+func (r Reservation) RollbackFactory(candidate Acquisition) (bool, error) {
+	if candidate.state == nil {
+		return r.rollback(nil)
+	}
+
+	return r.rollback(func() error {
+		release, _ := candidate.takeProducerRelease()
+		if release == nil {
+			return nil
+		}
+
+		return release()
+	})
+}
+
+func (r Reservation) currentGrant() *grant {
 	t := r.ticket
 	if t == nil {
-		return ErrUnavailable
+		return nil
+	}
+
+	t.account.mu.Lock()
+	defer t.account.mu.Unlock()
+
+	return t.grant
+}
+
+func (r Reservation) rollback(release func() error) (bool, error) {
+	t := r.ticket
+	if t == nil {
+		return false, ErrUnavailable
 	}
 
 	a := t.account
 	a.mu.Lock()
 	if t.phase != running {
 		a.mu.Unlock()
-		return ErrUnavailable
+
+		return false, ErrUnavailable
+	}
+
+	revoked := t.grant == nil || !t.grant.active()
+	if release == nil {
+		t.refund()
+		a.mu.Unlock()
+
+		return revoked, nil
 	}
 
 	t.detach()
 	t.phase = done
 	a.mu.Unlock()
 
-	if fresh != nil {
-		return a.release(fresh.Close)
-	}
-
-	a.mu.Lock()
-	a.charged--
-	a.mu.Unlock()
-
-	return nil
+	return revoked, a.release(release)
 }
 
 // revokePending scans only outstanding publication rights. Detached running
