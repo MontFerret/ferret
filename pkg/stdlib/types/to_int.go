@@ -5,14 +5,11 @@ import (
 )
 
 // to_int takes an input value of any type and convert it into an integer value.
-// None and false are converted to the value 0
-// true is converted to 1
-// Numbers keep their original value
-// Strings are converted to their numeric equivalent if the string contains a valid representation of a number.
-// String values that do not contain any valid representation of a number will be converted to the number 0.
-// An empty array is converted to 0, an array with one member is converted into the result of to_number() for its sole member.
-// An array with two or more members is converted to the number 0.
-// An object / HTML node is converted to the number 0.
+// false is converted to 0 and true to 1.
+// Numeric values are converted to integers, with fractional values truncated.
+// Strings must contain a valid base-10 integer; invalid strings return a conversion error.
+// Arrays are converted by summing the members that convert successfully. An empty array produces 0.
+// None, objects, HTML nodes, and other unsupported values return a conversion error.
 // @param value {Any} Input value of arbitrary type.
 // @return {Int} An integer value.
 func ToInt(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
