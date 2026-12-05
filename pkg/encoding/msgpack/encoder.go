@@ -180,7 +180,7 @@ func (enc *encoder) encodeMap(ctx context.Context, op *codecutil.Operation, menc
 	directInts := !op.HasValueAdopter() && len(enc.pre) == 0 && len(enc.post) == 0
 
 	return value.ForEach(ctx, func(visitor context.Context, val, key runtime.Value) (runtime.Boolean, error) {
-		ctx := op.VisitorContext(visitor)
+		ctx := op.VisitorContext(visitor, stored)
 		op.Adopt(val, !stored)
 		op.Adopt(key, !stored)
 

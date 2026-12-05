@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/MontFerret/ferret/v2/pkg/internal/encodingownership"
+	"github.com/MontFerret/ferret/v2/pkg/internal/invocation"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -96,13 +97,14 @@ func (op *Operation) BindTraversal() {
 	}
 }
 
-// VisitorContext keeps explicit result authority with this conversion. A
-// host map may supply an unrelated context to its visitor.
-func (op *Operation) VisitorContext(visitor context.Context) context.Context {
-	if op.explicit {
-		return op.ctx
+// VisitorContext preserves a host map's I/O context. Only the issued
+// materializer capability carries admission. A replacement context keeps its
+// presentation and cancellation semantics without lending foreign authority.
+func (op *Operation) VisitorContext(visitor context.Context, stored bool) context.Context {
+	if stored || !op.explicit || invocation.SameAuthority(op.ctx, visitor) {
+		return visitor
 	}
-	return visitor
+	return encodingownership.WithExplicitTraversal(visitor)
 }
 
 // HasValueAdopter reports whether native values must pass through the visitor.

@@ -244,23 +244,45 @@ func (v *substitutedVisitor) ForEach(_ context.Context, visit runtime.KeyReadabl
 	return err
 }
 
-func TestDetachedCodecHooksRetainResultAuthority(t *testing.T) {
+func TestDetachedCodecHookVisitorContexts(t *testing.T) {
+	type rowKey struct{}
 	for _, base := range []encoding.Codec{j.Default, m.Default} {
 		foreign := detachValue(t, runtime.None)
 		_, err := materialization.Materialize(t.Context(), foreign, func(other runtime.CallContext, _ runtime.Value) (int, error) {
-			for _, visitor := range []context.Context{context.Background(), other} {
-				root := &substitutedVisitor{Object: runtime.NewObjectWith(map[string]runtime.Value{"key": runtime.Int(7)}), ctx: visitor}
+			for _, replace := range []bool{false, true} {
+				var own runtime.CallContext
+				root := &substitutedVisitor{Object: runtime.NewObjectWith(map[string]runtime.Value{"key": runtime.Int(7)})}
 				result := detachValue(t, root)
 				var calls, closed int
 				configured := base.EncodeWith().PreHook(func(ctx context.Context, v runtime.Value) error {
+					if v == root {
+						own = ctx.(runtime.CallContext)
+						if replace {
+							root.ctx = other
+						} else {
+							root.ctx = context.WithValue(ctx, rowKey{}, "row")
+						}
+						return nil
+					}
 					if v != runtime.Int(7) {
 						return nil
 					}
-					call, ok := ctx.(runtime.CallContext)
-					if !ok {
-						t.Fatal("visitor stripped result authority")
+					if _, ok := ctx.(runtime.CallContext); ok {
+						t.Fatal("replacement visitor granted adoption authority")
 					}
-					_, err := sdk.Acquire(call, func() (*runtime.Acquisition, error) {
+					if ctx.Done() != root.ctx.Done() || context.Cause(ctx) != context.Cause(root.ctx) {
+						t.Fatal("lost visitor cancellation")
+					}
+					if _, err := sdk.Acquire(runtime.NewDirectCallContext(ctx), func() (*runtime.Acquisition, error) {
+						t.Fatal("visitor started an unauthorized factory")
+						return nil, nil
+					}); !errors.Is(err, runtime.ErrOwnershipUnavailable) {
+						t.Fatalf("visitor admission: %v", err)
+					}
+					if !replace && ctx.Value(rowKey{}) != "row" {
+						t.Fatal("lost visitor presentation context")
+					}
+					_, err := sdk.Acquire(own, func() (*runtime.Acquisition, error) {
 						calls++
 						return runtime.NewAcquisition(func() error { closed++; return nil }), nil
 					})

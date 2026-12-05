@@ -23,12 +23,23 @@ func Invoke[T any](parent context.Context, owner ownership.Owner, callback func(
 
 // Reserve authorizes factory work only through the original issued capability.
 func Reserve(ctx runtime.CallContext) (ownership.Reservation, error) {
+	return issuedPermit(ctx).Reserve()
+}
+
+// SameAuthority reports whether both contexts carry the same issued capability.
+// A derived or host-supplied Go context cannot acquire authority by embedding it.
+func SameAuthority(a, b context.Context) bool {
+	permit := issuedPermit(a)
+	return permit != (ownership.Permit{}) && permit == issuedPermit(b)
+}
+
+func issuedPermit(ctx context.Context) ownership.Permit {
 	switch c := ctx.(type) {
 	case callContext:
-		return c.permit.Reserve()
+		return c.permit
 	case callContextWithAfterFunc:
-		return c.permit.Reserve()
+		return c.permit
 	default:
-		return ownership.Reservation{}, ownership.ErrUnavailable
+		return ownership.Permit{}
 	}
 }

@@ -145,7 +145,7 @@ func (enc *encoder) encodeMap(ctx context.Context, state *encodeState, value run
 	_, stored := value.(*runtime.Object)
 	first := true
 	err := value.ForEach(ctx, func(visitor context.Context, val, key runtime.Value) (runtime.Boolean, error) {
-		ctx := state.writer.Op.VisitorContext(visitor)
+		ctx := state.writer.Op.VisitorContext(visitor, stored)
 		state.writer.Op.Adopt(val, !stored)
 		state.writer.Op.Adopt(key, !stored)
 

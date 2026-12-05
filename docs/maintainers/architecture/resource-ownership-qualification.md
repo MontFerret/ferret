@@ -356,7 +356,11 @@ and transfer authority. The owner credential stays private.
 
 [The staged encoder](../../../pkg/engine/internal/session/detached_output.go)
 masks inherited legacy discovery once, keeps configured codec hooks and shares
-the native detached-byte and partial-error path. A visit, alias, custom
+the native detached-byte and partial-error path. A host map may replace its
+visitor context. Nested hooks keep that context's presentation values and
+cancellation lifetime. A replaced Go context has no admission capability.
+A codec creating resources keeps the originally issued call context for
+admission, as it would when deriving a context for I/O. A visit, alias, custom
 marshaler input, or opaque host reference supplies no ownership. The isolated
 built-ins stop before calling a legacy iterable's factory, even if a host map
 substitutes the visitor context. An independent cursor could already be open
