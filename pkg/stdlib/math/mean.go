@@ -10,7 +10,7 @@ import (
 // @param values {Int[] | Float[]} Numeric list; non-numeric elements are rejected. The list is not mutated.
 // @return {Float} The arithmetic mean, or NaN for an empty list.
 // @throws {TypeError} An argument or list element has an invalid type.
-func canonicalMean(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
+func canonicalMean(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgValue(arg, 0, runtime.AssertList); err != nil {
 		return runtime.None, err
 	}

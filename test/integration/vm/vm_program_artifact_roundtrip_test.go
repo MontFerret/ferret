@@ -1,7 +1,6 @@
 package vm_test
 
 import (
-	"context"
 	"reflect"
 	"slices"
 	"testing"
@@ -17,13 +16,13 @@ import (
 func TestProgramArtifactRoundTrip(t *testing.T) {
 	queryable := &roundTripQueryable{}
 	postgres := runtime.NewNamespace("DB").Namespace("POSTGRES")
-	postgres.Function().A1().Add("PICK", func(context.Context, runtime.Value) (runtime.Value, error) {
+	postgres.Function().A1().Add("PICK", func(runtime.CallContext, runtime.Value) (runtime.Value, error) {
 		return runtime.NewString("fixed1"), nil
 	})
-	postgres.Function().A2().Add("PICK", func(context.Context, runtime.Value, runtime.Value) (runtime.Value, error) {
+	postgres.Function().A2().Add("PICK", func(runtime.CallContext, runtime.Value, runtime.Value) (runtime.Value, error) {
 		return runtime.NewString("fixed2"), nil
 	})
-	postgres.Function().Var().Add("PICK", func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
+	postgres.Function().Var().Add("PICK", func(_ runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 		return runtime.NewString("var" + runtime.NewInt(len(args)).String()), nil
 	})
 

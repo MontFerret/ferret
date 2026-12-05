@@ -95,7 +95,7 @@ RETURN Outer()
 			).Expect().ExecError(ShouldBeRuntimeError, &ExpectedRuntimeError{
 				Contains: stack,
 			}).Env(
-				vm.WithFunction("FAIL", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+				vm.WithFunction("FAIL", func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 					return runtime.None, errors.New("boom")
 				}),
 			),
@@ -649,7 +649,7 @@ func TestRuntimeErrorFormatsArgumentTypeFailuresWithArgumentSpan(t *testing.T) {
 			}()
 
 			env, err := vm.NewEnvironment([]vm.EnvironmentOption{
-				vm.WithFunction("BROKEN", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+				vm.WithFunction("BROKEN", func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 					return runtime.None, runtime.ValidateArgTypeAt(args, 1, runtime.TypeString, runtime.TypeInt, runtime.TypeObject)
 				}),
 			})

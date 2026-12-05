@@ -1,7 +1,6 @@
 package math_test
 
 import (
-	"context"
 	"errors"
 	"fmt"
 	stdmath "math"
@@ -14,7 +13,7 @@ import (
 
 type aggregateCase struct {
 	name string
-	call func(context.Context, runtime.Value) (runtime.Value, error)
+	call func(runtime.CallContext, runtime.Value) (runtime.Value, error)
 	want []runtime.Value
 }
 
@@ -35,7 +34,7 @@ func TestMathAggregates(t *testing.T) {
 			t.Run(fn.name+"/"+input.name, func(t *testing.T) {
 				source := runtime.NewArrayWith(input.values...)
 				before := source.String()
-				got, err := fn.call(t.Context(), source)
+				got, err := fn.call(runtime.NewDirectCallContext(t.Context()), source)
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -65,7 +64,7 @@ func TestMathAggregatesFilterValues(t *testing.T) {
 							source = &aggregateList{values: values}
 						}
 
-						got, err := fn.call(t.Context(), source)
+						got, err := fn.call(runtime.NewDirectCallContext(t.Context()), source)
 						if err != nil {
 							t.Fatal(err)
 						}
@@ -95,7 +94,7 @@ func TestMathAggregatesWithoutNumbers(t *testing.T) {
 						source = &aggregateList{values: values}
 					}
 
-					got, err := fn.call(t.Context(), source)
+					got, err := fn.call(runtime.NewDirectCallContext(t.Context()), source)
 					if err != nil {
 						t.Fatal(err)
 					}
@@ -115,7 +114,7 @@ func TestMathAggregatesWithoutNumbers(t *testing.T) {
 func TestMathAggregatesRejectNonLists(t *testing.T) {
 	for _, fn := range append(aggregateCases(), canonicalAggregateCases(t)...) {
 		t.Run(fn.name, func(t *testing.T) {
-			_, err := fn.call(t.Context(), runtime.Int(1))
+			_, err := fn.call(runtime.NewDirectCallContext(t.Context()), runtime.Int(1))
 			if !errors.Is(err, runtime.ErrInvalidType) {
 				t.Fatalf("error = %v, want type error", err)
 			}
@@ -127,7 +126,7 @@ func TestMathAggregatesAcceptNonFiniteNumbers(t *testing.T) {
 	for _, fn := range append(aggregateCases(), canonicalAggregateCases(t)...) {
 		for _, value := range []runtime.Float{runtime.NaN(), runtime.Float(stdmath.Inf(1)), runtime.Float(stdmath.Inf(-1))} {
 			t.Run(fn.name+"/"+value.String(), func(t *testing.T) {
-				_, err := fn.call(t.Context(), runtime.NewArrayWith(value, runtime.Int(1)))
+				_, err := fn.call(runtime.NewDirectCallContext(t.Context()), runtime.NewArrayWith(value, runtime.Int(1)))
 				if err != nil {
 					t.Fatalf("non-finite numeric value rejected: %v", err)
 				}
@@ -150,7 +149,7 @@ func TestMedianMiddleElements(t *testing.T) {
 		source := runtime.NewArrayWith(test.values...)
 		t.Run(source.String(), func(t *testing.T) {
 			before := source.String()
-			got, err := math.Median(t.Context(), source)
+			got, err := math.Median(runtime.NewDirectCallContext(t.Context()), source)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -174,10 +173,10 @@ func aggregateCases() []aggregateCase {
 		{"variance_sample", math.SampleVariance, []runtime.Value{runtime.Float(11), runtime.Float(1), runtime.Float(7), runtime.Float(4), runtime.NaN(), runtime.NaN()}},
 		{"stddev_population", math.StandardDeviationPopulation, []runtime.Value{runtime.Float(stdmath.Sqrt(8.25)), runtime.Float(stdmath.Sqrt(2.0 / 3)), runtime.Float(stdmath.Sqrt(14.0 / 3)), runtime.Float(stdmath.Sqrt(8.0 / 3)), runtime.Float(0), runtime.NaN()}},
 		{"stddev_sample", math.StandardDeviationSample, []runtime.Value{runtime.Float(stdmath.Sqrt(11)), runtime.Float(1), runtime.Float(stdmath.Sqrt(7)), runtime.Float(2), runtime.NaN(), runtime.NaN()}},
-		{"percentile_rank", func(ctx context.Context, value runtime.Value) (runtime.Value, error) {
+		{"percentile_rank", func(ctx runtime.CallContext, value runtime.Value) (runtime.Value, error) {
 			return math.Percentile(ctx, value, runtime.Int(50))
 		}, []runtime.Value{runtime.Int(2), runtime.Float(2.5), runtime.Float(1), runtime.Int(-3), runtime.Int(7), runtime.NaN()}},
-		{"percentile_interpolation", func(ctx context.Context, value runtime.Value) (runtime.Value, error) {
+		{"percentile_interpolation", func(ctx runtime.CallContext, value runtime.Value) (runtime.Value, error) {
 			return math.Percentile(ctx, value, runtime.Int(50), runtime.String("interpolation"))
 		}, []runtime.Value{runtime.Float(3.5), runtime.Float(2.5), runtime.Float(1), runtime.Int(-3), runtime.Int(7), runtime.NaN()}},
 	}

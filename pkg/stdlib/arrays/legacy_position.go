@@ -1,8 +1,6 @@
 package arrays
 
 import (
-	"context"
-
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -11,7 +9,7 @@ import (
 // @param value {Any} The target value.
 // @return {Boolean} Whether an equal value is present.
 // @deprecated Use arrays::contains or arrays::index_of.
-func legacyPosition2(ctx context.Context, arg1, arg2 runtime.Value) (runtime.Value, error) {
+func legacyPosition2(ctx runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, error) {
 	return Contains(ctx, arg1, arg2)
 }
 
@@ -21,7 +19,7 @@ func legacyPosition2(ctx context.Context, arg1, arg2 runtime.Value) (runtime.Val
 // @param position {Boolean} Boolean value which indicates whether to return item's position.
 // @return {Boolean | Int} A value indicating whether an element is contained in array.
 // @deprecated Use arrays::contains or arrays::index_of.
-func legacyPosition3(ctx context.Context, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
+func legacyPosition3(ctx runtime.CallContext, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
 	arr, err := runtime.CastArg[runtime.List](arg1, 0)
 	if err != nil {
 		return runtime.None, err

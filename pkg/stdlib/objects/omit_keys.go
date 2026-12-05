@@ -1,8 +1,6 @@
 package objects
 
 import (
-	"context"
-
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -11,7 +9,7 @@ import (
 // @param value {Map} Source map.
 // @param keys {String|String[], repeated} Variadic keys, or one list of keys; an empty list omits nothing.
 // @return {Map} Independent map without selected keys.
-func OmitKeys(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+func OmitKeys(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 	return filterKeys(ctx, args, runtime.OmitMapKeys)
 }
 
@@ -21,6 +19,6 @@ func OmitKeys(ctx context.Context, args ...runtime.Value) (runtime.Value, error)
 // @param target {Map} Map to mutate.
 // @param keys {String|String[], repeated} Variadic keys, or one list of keys; an empty list omits nothing.
 // @return {Map} The original target without selected keys.
-func OmitKeysMutable(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+func OmitKeysMutable(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 	return filterMutableKeys(ctx, args, runtime.OmitMapKeys)
 }

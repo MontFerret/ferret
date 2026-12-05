@@ -16,7 +16,7 @@ import (
 // @param haystack {String | Containable | Iterable} The value container.
 // @param needle {Any} The target value to assert.
 // @return {Boolean} A boolean value that indicates whether a container contains a given value.
-func Includes(ctx context.Context, arg1, arg2 runtime.Value) (runtime.Value, error) {
+func Includes(ctx runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, error) {
 	var err error
 	var result runtime.Boolean
 	haystack := arg1

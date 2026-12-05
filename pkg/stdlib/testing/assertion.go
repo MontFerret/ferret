@@ -9,7 +9,7 @@ import (
 )
 
 type (
-	assertionFn func(context.Context, []runtime.Value) (bool, error)
+	assertionFn func(runtime.CallContext, []runtime.Value) (bool, error)
 
 	messageFn func(context.Context, []runtime.Value) string
 
@@ -41,7 +41,7 @@ var failAssertion = assertion{
 		min: 0,
 		max: 1,
 	},
-	fn: func(_ context.Context, _ []runtime.Value) (bool, error) {
+	fn: func(_ runtime.CallContext, _ []runtime.Value) (bool, error) {
 		return false, nil
 	},
 }
@@ -68,7 +68,7 @@ func newTypeAssertion(expected runtime.Type, customExpectation ...string) assert
 			min: 1,
 			max: 2,
 		},
-		fn: func(_ context.Context, args []runtime.Value) (bool, error) {
+		fn: func(_ runtime.CallContext, args []runtime.Value) (bool, error) {
 			return expected.Is(args[0]), nil
 		},
 	}
@@ -84,7 +84,7 @@ func newComparisonAssertion(op comparisonOperator, failureMessage failureMessage
 			min: 2,
 			max: 3,
 		},
-		fn: func(ctx context.Context, args []runtime.Value) (bool, error) {
+		fn: func(ctx runtime.CallContext, args []runtime.Value) (bool, error) {
 			return op.compare(ctx, args)
 		},
 	}
@@ -99,7 +99,7 @@ func (a assertion) negative() runtime.Function {
 }
 
 func (a assertion) function(positive bool) runtime.Function {
-	return func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+	return func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 		err := runtime.ValidateArgs(args, a.args.min, a.args.max)
 		if err != nil {
 			return runtime.None, err

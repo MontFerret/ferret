@@ -1,7 +1,6 @@
 package random
 
 import (
-	"context"
 	"fmt"
 	"math"
 	"testing"
@@ -11,19 +10,19 @@ import (
 )
 
 func BenchmarkRandom(b *testing.B) {
-	for name, call := range map[string]func(context.Context) (runtime.Value, error){
+	for name, call := range map[string]func(runtime.CallContext) (runtime.Value, error){
 		"float": float0,
-		"float_range": func(ctx context.Context) (runtime.Value, error) {
+		"float_range": func(ctx runtime.CallContext) (runtime.Value, error) {
 			return float2(ctx, runtime.Int(-10), runtime.Int(10))
 		},
-		"int": func(ctx context.Context) (runtime.Value, error) { return Int(ctx, runtime.Int(1), runtime.Int(6)) },
-		"int_full": func(ctx context.Context) (runtime.Value, error) {
+		"int": func(ctx runtime.CallContext) (runtime.Value, error) { return Int(ctx, runtime.Int(1), runtime.Int(6)) },
+		"int_full": func(ctx runtime.CallContext) (runtime.Value, error) {
 			return Int(ctx, runtime.Int(math.MinInt64), runtime.Int(math.MaxInt64))
 		},
 		"bool": Bool,
 	} {
 		b.Run(name, func(b *testing.B) {
-			ctx := rnd.WithContext(b.Context(), rnd.NewSeed(42))
+			ctx := runtime.NewDirectCallContext(rnd.WithContext(b.Context(), rnd.NewSeed(42)))
 			b.ReportAllocs()
 			b.ResetTimer()
 
@@ -60,10 +59,10 @@ func BenchmarkRandomCollections(b *testing.B) {
 	})
 }
 
-func benchmarkRandomCollection(b *testing.B, call func(context.Context, runtime.Value) (runtime.Value, error), values runtime.List) {
+func benchmarkRandomCollection(b *testing.B, call func(runtime.CallContext, runtime.Value) (runtime.Value, error), values runtime.List) {
 	b.Helper()
 
-	ctx := rnd.WithContext(b.Context(), rnd.NewSeed(42))
+	ctx := runtime.NewDirectCallContext(rnd.WithContext(b.Context(), rnd.NewSeed(42)))
 	b.ReportAllocs()
 	b.ResetTimer()
 

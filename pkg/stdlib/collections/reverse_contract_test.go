@@ -13,7 +13,7 @@ import (
 
 func TestReversePreservesListImplementationAndOwnership(t *testing.T) {
 	for _, size := range []int{0, 1, 3} {
-		ctx := t.Context()
+		ctx := runtime.NewDirectCallContext(t.Context())
 		resource := &scanValue{}
 		values := []runtime.Value{resource, runtime.NewObject(), runtime.Int(3)}[:size]
 		source := &configuredList{Array: runtime.NewArrayWith(values...), backend: &listBackend{encoding: "binary", limit: 100}, expected: ctx, calls: make(map[string]int)}
@@ -72,14 +72,15 @@ func TestReverseClosesPopulatedDestination(t *testing.T) {
 	for _, operation := range []string{"At", "Append"} {
 		for _, failAt := range []int{1, 2, 3} {
 			t.Run(fmt.Sprintf("%s/%d", operation, failAt), func(t *testing.T) {
+				ctx := runtime.NewDirectCallContext(t.Context())
 				resource := &scanValue{}
 				source := &configuredList{
 					Array:    runtime.NewArrayWith(runtime.Int(1), runtime.Int(2), resource),
-					expected: t.Context(), calls: make(map[string]int),
+					expected: ctx, calls: make(map[string]int),
 					failures: map[string]error{operation: primary},
 					failAt:   map[string]int{operation: failAt}, closeErr: cleanup,
 				}
-				out, err := collections.Reverse(t.Context(), source)
+				out, err := collections.Reverse(ctx, source)
 				if out != runtime.None || !errors.Is(err, primary) || !errors.Is(err, cleanup) {
 					t.Fatalf("lost failure: %v, %v", out, err)
 				}
@@ -99,8 +100,9 @@ func TestReverseClosesPopulatedDestination(t *testing.T) {
 
 func TestReverseRejectsNegativeHostLengthBeforeConstruction(t *testing.T) {
 	for _, size := range []runtime.Int{-1, math.MinInt64} {
-		source := &configuredList{Array: runtime.NewArray(0), expected: t.Context(), calls: make(map[string]int), length: &size}
-		result, err := collections.Reverse(t.Context(), source)
+		ctx := runtime.NewDirectCallContext(t.Context())
+		source := &configuredList{Array: runtime.NewArray(0), expected: ctx, calls: make(map[string]int), length: &size}
+		result, err := collections.Reverse(ctx, source)
 		if result != runtime.None || !errors.Is(err, runtime.ErrInvalidOperation) || source.calls["New"] != 0 || source.closes != 0 {
 			t.Fatalf("negative length: %v, %v", result, err)
 		}
@@ -112,7 +114,8 @@ func TestReverseFailureOwnership(t *testing.T) {
 	for _, stage := range []string{"Length", "New", "At", "Append", "pre-cancel", "cancel-Length", "cancel-New", "cancel-At", "cancel-Append"} {
 		for _, closeFails := range []bool{false, true} {
 			t.Run(stage+map[bool]string{false: "", true: "+cleanup"}[closeFails], func(t *testing.T) {
-				ctx, cancel := context.WithCancel(t.Context())
+				parentCtx, cancel := context.WithCancel(t.Context())
+				ctx := runtime.NewDirectCallContext(parentCtx)
 				defer cancel()
 				value := &scanValue{}
 				source := &configuredList{Array: runtime.NewArrayWith(value), backend: &listBackend{}, expected: ctx, calls: make(map[string]int), failures: make(map[string]error)}

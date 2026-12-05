@@ -1,7 +1,6 @@
 package math
 
 import (
-	"context"
 	"math"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
@@ -10,7 +9,7 @@ import (
 // asin returns the arcsine, in radians, of a given number.
 // @param number {Int | Float} Input number.
 // @return {Float} The arcsine, in radians, of a given number.
-func Asin(_ context.Context, arg runtime.Value) (runtime.Value, error) {
+func Asin(_ runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgValue(arg, 0, runtime.AssertNumber); err != nil {
 		return runtime.None, err
 	}

@@ -19,7 +19,7 @@ func TestUnshift(t *testing.T) {
 			runtime.NewInt(5),
 		)
 
-		out, err := callLegacy("unshift", context.Background(), arr, runtime.NewInt(0))
+		out, err := callLegacy("unshift", runtime.NewDirectCallContext(context.Background()), arr, runtime.NewInt(0))
 
 		So(err, ShouldBeNil)
 		So(out, ShouldNotEqual, arr)
@@ -36,7 +36,7 @@ func TestUnshift(t *testing.T) {
 		)
 
 		out, err := callLegacy("unshift",
-			context.Background(),
+			runtime.NewDirectCallContext(context.Background()),
 			arr,
 			runtime.NewInt(0),
 			runtime.True,
@@ -47,7 +47,7 @@ func TestUnshift(t *testing.T) {
 		So(out.String(), ShouldEqual, "[0,1,2,3,4,5]")
 
 		out2, err := callLegacy("unshift",
-			context.Background(),
+			runtime.NewDirectCallContext(context.Background()),
 			arr,
 			runtime.NewInt(0),
 			runtime.True,

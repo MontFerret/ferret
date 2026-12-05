@@ -1,8 +1,6 @@
 package objects
 
 import (
-	"context"
-
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -25,7 +23,7 @@ func registerLegacy(ns runtime.Namespace) {
 // @param value {Map} Map whose keys are returned.
 // @return {String[]} Independent list of keys in unspecified order.
 // @deprecated Use object::keys instead.
-func legacyKeys(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
+func legacyKeys(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 	return Keys(ctx, arg)
 }
 
@@ -33,7 +31,7 @@ func legacyKeys(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
 // @param value {Map} Map whose values are returned.
 // @return {Any[]} Independent list of values, following each value's clone or copy contract.
 // @deprecated Use object::values instead.
-func legacyValues(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
+func legacyValues(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 	return Values(ctx, arg)
 }
 
@@ -42,7 +40,7 @@ func legacyValues(ctx context.Context, arg runtime.Value) (runtime.Value, error)
 // @param key {String} The key name string.
 // @return {Boolean} True if the key exists else false.
 // @deprecated Use object::has_key instead.
-func legacyHas(ctx context.Context, arg1, arg2 runtime.Value) (runtime.Value, error) {
+func legacyHas(ctx runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, error) {
 	return HasKey(ctx, arg1, arg2)
 }
 
@@ -52,7 +50,7 @@ func legacyHas(ctx context.Context, arg1, arg2 runtime.Value) (runtime.Value, er
 // @param keys {String|String[], repeated} Variadic keys, or one list of keys; an empty list keeps nothing.
 // @return {Map} Independent map containing only selected keys.
 // @deprecated Use object::keep_keys instead.
-func legacyKeepKeys(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+func legacyKeepKeys(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 	return KeepKeys(ctx, args...)
 }
 
@@ -60,7 +58,7 @@ func legacyKeepKeys(ctx context.Context, args ...runtime.Value) (runtime.Value, 
 // @param values {Map|Map[], repeated} Variadic maps, or one list of maps.
 // @return {Map} Shallow merge with cloned or copied values.
 // @deprecated Use object::merge instead.
-func legacyMerge(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+func legacyMerge(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 	return Merge(ctx, args...)
 }
 
@@ -69,7 +67,7 @@ func legacyMerge(ctx context.Context, args ...runtime.Value) (runtime.Value, err
 // @param values {Map|Map[], repeated} Variadic maps, or one list of maps.
 // @return {Map} Deep merge with cloned or copied values.
 // @deprecated Use object::merge_deep instead.
-func legacyMergeRecursive(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+func legacyMergeRecursive(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 	return MergeDeep(ctx, args...)
 }
 
@@ -79,6 +77,6 @@ func legacyMergeRecursive(ctx context.Context, args ...runtime.Value) (runtime.V
 // @param values {Any[]} Parallel list of values.
 // @return {Map} Independent object containing cloned or copied values.
 // @deprecated Use object::zip instead.
-func legacyZip(ctx context.Context, arg1, arg2 runtime.Value) (runtime.Value, error) {
+func legacyZip(ctx runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, error) {
 	return Zip(ctx, arg1, arg2)
 }

@@ -19,7 +19,7 @@ func TestPop(t *testing.T) {
 			runtime.NewInt(5),
 		)
 
-		out, err := callLegacy("pop", context.Background(), arr)
+		out, err := callLegacy("pop", runtime.NewDirectCallContext(context.Background()), arr)
 
 		So(err, ShouldBeNil)
 		So(out.String(), ShouldEqual, "[1,2,3,4]")
@@ -28,7 +28,7 @@ func TestPop(t *testing.T) {
 	Convey("Should return empty array if a given one is empty", t, func() {
 		arr := runtime.NewArray(0)
 
-		out, err := callLegacy("pop", context.Background(), arr)
+		out, err := callLegacy("pop", runtime.NewDirectCallContext(context.Background()), arr)
 
 		So(err, ShouldBeNil)
 		So(out.String(), ShouldEqual, "[]")

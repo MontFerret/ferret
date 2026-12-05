@@ -1,8 +1,6 @@
 package datetime
 
 import (
-	"context"
-
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -14,7 +12,7 @@ import (
 // @throws {InvalidArgument} The unit is unknown or is a calendar unit.
 // @throws {RangeError} The elapsed interval cannot fit a runtime Duration.
 // @deprecated Use datetime::diff instead; it always returns a Float.
-func legacyDiff3(ctx context.Context, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
+func legacyDiff3(ctx runtime.CallContext, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
 	return legacyDiff4(ctx, arg1, arg2, arg3, runtime.False)
 }
 
@@ -27,7 +25,7 @@ func legacyDiff3(ctx context.Context, arg1, arg2, arg3 runtime.Value) (runtime.V
 // @throws {InvalidArgument} The unit is unknown or is a calendar unit.
 // @throws {RangeError} The elapsed interval cannot fit a runtime Duration.
 // @deprecated Use datetime::diff instead; it always returns a Float without an asFloat flag.
-func legacyDiff4(ctx context.Context, arg1, arg2, arg3, arg4 runtime.Value) (runtime.Value, error) {
+func legacyDiff4(ctx runtime.CallContext, arg1, arg2, arg3, arg4 runtime.Value) (runtime.Value, error) {
 	asFloat, err := runtime.CastArg[runtime.Boolean](arg4, 3)
 	if err != nil {
 		return runtime.None, err

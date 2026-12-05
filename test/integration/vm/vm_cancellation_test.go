@@ -57,7 +57,7 @@ RETURN signal`,
 				instance := compileCancellationVM(t, level, query)
 				started := make(chan struct{})
 				var startedOnce sync.Once
-				env := cancellationEnvironment(t, vm.WithFunction("START", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+				env := cancellationEnvironment(t, vm.WithFunction("START", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 					startedOnce.Do(func() { close(started) })
 					return runtime.True, nil
 				}))
@@ -111,7 +111,7 @@ RETURN spin()
 			instance := compileCancellationVM(t, level, query)
 			started := make(chan struct{})
 			var startedOnce sync.Once
-			env := cancellationEnvironment(t, vm.WithFunction("START", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+			env := cancellationEnvironment(t, vm.WithFunction("START", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 				startedOnce.Do(func() { close(started) })
 				return runtime.True, nil
 			}))
@@ -186,7 +186,7 @@ RETURN "after-" + @probe
 			probe := &cancellationStringValue{calls: &stringCalls}
 			env := cancellationEnvironment(t,
 				vm.WithParam("probe", probe),
-				vm.WithFunction("CANCEL", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+				vm.WithFunction("CANCEL", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 					cancel()
 					return runtime.None, nil
 				}),
@@ -226,14 +226,14 @@ func TestCancellationBypassesProtectedRecovery(t *testing.T) {
 				defer cancel()
 				var afterCalls atomic.Int64
 				env := cancellationEnvironment(t,
-					vm.WithFunction("CANCEL", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+					vm.WithFunction("CANCEL", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 						if test.cancelCtx {
 							cancel()
 						}
 
 						return runtime.None, test.err
 					}),
-					vm.WithFunction("AFTER", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+					vm.WithFunction("AFTER", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 						afterCalls.Add(1)
 						return runtime.NewInt(42), nil
 					}),

@@ -24,7 +24,7 @@ func TestSumPropagatesIterationError(t *testing.T) {
 			return nil
 		},
 	}
-	_, err := math.Sum(t.Context(), source)
+	_, err := math.Sum(runtime.NewDirectCallContext(t.Context()), source)
 	if !errors.Is(err, sentinel) {
 		t.Fatalf("error = %v, want iteration error after partial sum", err)
 	}
@@ -35,7 +35,7 @@ func TestMathAggregatesHostLists(t *testing.T) {
 		t.Run(fn.name, func(t *testing.T) {
 			values := []runtime.Value{runtime.Int(5), runtime.Int(2), runtime.Int(9), runtime.Int(2)}
 			before := slices.Clone(values)
-			ctx := t.Context()
+			ctx := runtime.NewDirectCallContext(t.Context())
 			source := &aggregateList{
 				values: values,
 				visit: func(_ context.Context, pass, _ int) error {
@@ -83,7 +83,7 @@ func TestMathAggregatesIterationErrors(t *testing.T) {
 								return nil
 							},
 						}
-						_, err := fn.call(t.Context(), source)
+						_, err := fn.call(runtime.NewDirectCallContext(t.Context()), source)
 						if err != sentinel {
 							t.Fatalf("error = %v, want original host error %v", err, sentinel)
 						}
@@ -105,12 +105,12 @@ func TestMathAggregatesCompleteWithCanceledContext(t *testing.T) {
 					source = runtime.NewArrayWith(runtime.Int(1))
 				}
 
-				got, err := fn.call(ctx, source)
+				got, err := fn.call(runtime.NewDirectCallContext(ctx), source)
 				if err != nil {
 					t.Fatal(err)
 				}
 
-				want, err := fn.call(t.Context(), source)
+				want, err := fn.call(runtime.NewDirectCallContext(t.Context()), source)
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -140,12 +140,12 @@ func TestMathAggregatesCompleteWithCanceledContext(t *testing.T) {
 							return nil
 						},
 					}
-					got, err := fn.call(ctx, source)
+					got, err := fn.call(runtime.NewDirectCallContext(ctx), source)
 					if err != nil {
 						t.Fatal(err)
 					}
 
-					want, err := fn.call(t.Context(), runtime.NewArrayWith(values...))
+					want, err := fn.call(runtime.NewDirectCallContext(t.Context()), runtime.NewArrayWith(values...))
 					if err != nil {
 						t.Fatal(err)
 					}
@@ -165,7 +165,7 @@ func TestMathAggregatesCompleteWithCanceledContext(t *testing.T) {
 
 				return sentinel
 			}}
-			_, err := fn.call(ctx, source)
+			_, err := fn.call(runtime.NewDirectCallContext(ctx), source)
 			if err != sentinel || errors.Is(err, context.Canceled) {
 				t.Fatalf("error = %v, want causal host error without joined cancellation", err)
 			}

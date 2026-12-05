@@ -15,7 +15,7 @@ import (
 // @return {Int | Float} The selected number or interpolated Float, or NaN when no numbers remain.
 // @throws {TypeError} An argument has an invalid type.
 // @deprecated Use math::percentile instead.
-func Percentile(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+func Percentile(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgs(args, 2, 3); err != nil {
 		return runtime.None, err
 	}
@@ -33,7 +33,7 @@ func Percentile(ctx context.Context, args ...runtime.Value) (runtime.Value, erro
 // @return {Int | Float} The selected number or interpolated Float, or NaN when no numbers remain.
 // @throws {TypeError} An argument has an invalid type.
 // @deprecated Use math::percentile instead.
-func percentile2(ctx context.Context, arg1, arg2 runtime.Value) (runtime.Value, error) {
+func percentile2(ctx runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, error) {
 	return percentile(ctx, arg1, arg2, "rank")
 }
 
@@ -44,7 +44,7 @@ func percentile2(ctx context.Context, arg1, arg2 runtime.Value) (runtime.Value, 
 // @return {Int | Float} The selected number or interpolated Float, or NaN when no numbers remain.
 // @throws {TypeError} An argument has an invalid type.
 // @deprecated Use math::percentile instead.
-func percentile3(ctx context.Context, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
+func percentile3(ctx runtime.CallContext, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
 	method, err := runtime.CastArg[runtime.String](arg3, 2)
 	if err != nil {
 		return runtime.None, err
@@ -102,7 +102,7 @@ func percentile(ctx context.Context, arg1, arg2 runtime.Value, method string) (r
 // @return {Int | Float} The selected number or interpolated Float, or NaN for an empty list.
 // @throws {TypeError} An argument or list element has an invalid type.
 // @throws {InvalidArgument} The percentile is non-finite or outside zero through 100.
-func canonicalPercentile(ctx context.Context, arg, percent runtime.Value) (runtime.Value, error) {
+func canonicalPercentile(ctx runtime.CallContext, arg, percent runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgValue(arg, 0, runtime.AssertList); err != nil {
 		return runtime.None, err
 	}

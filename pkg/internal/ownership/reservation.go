@@ -34,13 +34,20 @@ func (r Reservation) Start() error {
 	}
 
 	t.account.mu.Lock()
-	defer t.account.mu.Unlock()
-
 	if t.phase != unused {
+		t.account.mu.Unlock()
 		return ErrUnavailable
 	}
 
+	g := t.grant
+	if err := g.check(nil); err != nil {
+		t.refund()
+		t.account.mu.Unlock()
+		return g.cancel.explain(err)
+	}
+
 	t.phase = running
+	t.account.mu.Unlock()
 
 	return nil
 }
@@ -62,7 +69,7 @@ func (r Reservation) Commit(resource ManagedResource) error {
 		return ErrUnavailable
 	}
 
-	return g.admit(resource, t)
+	return g.cancel.explain(g.admit(resource, t))
 }
 
 // Cancel refunds an unused slot. It cannot release a running worker's charge.
@@ -77,9 +84,7 @@ func (r Reservation) Cancel() error {
 
 	switch t.phase {
 	case unused:
-		t.detach()
-		t.phase = done
-		t.account.charged--
+		t.refund()
 	case running:
 		return ErrUnavailable
 	}
@@ -138,6 +143,12 @@ func (s *scope) revokePending() {
 
 		entry = next
 	}
+}
+
+func (t *reservation) refund() {
+	t.detach()
+	t.phase = done
+	t.account.charged--
 }
 
 func (t *reservation) detach() {

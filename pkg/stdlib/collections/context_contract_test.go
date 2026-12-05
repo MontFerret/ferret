@@ -207,5 +207,5 @@ func collectionTestContext(kind string) (*doneCountingContext, context.CancelFun
 		}
 	}
 
-	return &doneCountingContext{Context: ctx}, cancel
+	return &doneCountingContext{CallContext: runtime.NewDirectCallContext(ctx)}, cancel
 }

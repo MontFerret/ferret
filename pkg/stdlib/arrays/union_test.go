@@ -41,7 +41,7 @@ func TestUnion(t *testing.T) {
 		)
 
 		out, err := arrays.Union(
-			context.Background(),
+			runtime.NewDirectCallContext(context.Background()),
 			arr1,
 			arr2,
 			arr3,

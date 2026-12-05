@@ -40,7 +40,7 @@ func TestExecutionPreservesOutputPresence(t *testing.T) {
 				opts := []ferret.Option{
 					ferret.WithEncodingCodec("application/empty", emptyOutputCodec{}),
 					ferret.WithFunctionsRegistrar(func(ns runtime.Namespace) {
-						ns.Function().A0().Add("FAIL_OUTPUT", func(context.Context) (runtime.Value, error) {
+						ns.Function().A0().Add("FAIL_OUTPUT", func(runtime.CallContext) (runtime.Value, error) {
 							return runtime.None, cause
 						})
 					}),

@@ -1,15 +1,13 @@
 package math
 
 import (
-	"context"
-
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
 // degrees returns the angle converted from radians to degrees.
 // @param number {Int | Float} The input number.
 // @return {Float} The angle in degrees
-func Degrees(_ context.Context, arg runtime.Value) (runtime.Value, error) {
+func Degrees(_ runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgValue(arg, 0, runtime.AssertNumber); err != nil {
 		return runtime.None, err
 	}

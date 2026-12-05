@@ -1,7 +1,6 @@
 package vm_test
 
 import (
-	"context"
 	"errors"
 	"fmt"
 	"testing"
@@ -75,31 +74,31 @@ func TestBuiltinFunctions(t *testing.T) {
 
 func TestHostFunctionCallArities(t *testing.T) {
 	builder := runtime.NewFunctionsBuilder()
-	builder.A0().Add("FIX0", func(context.Context) (runtime.Value, error) {
+	builder.A0().Add("FIX0", func(runtime.CallContext) (runtime.Value, error) {
 		return runtime.NewString("fixed0"), nil
 	})
-	builder.A1().Add("FIX1", func(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
+	builder.A1().Add("FIX1", func(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 		return hostSum(arg), nil
 	})
-	builder.A2().Add("FIX2", func(ctx context.Context, arg1, arg2 runtime.Value) (runtime.Value, error) {
+	builder.A2().Add("FIX2", func(ctx runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, error) {
 		return hostSum(arg1, arg2), nil
 	})
-	builder.A3().Add("FIX3", func(ctx context.Context, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
+	builder.A3().Add("FIX3", func(ctx runtime.CallContext, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
 		return hostSum(arg1, arg2, arg3), nil
 	})
-	builder.A4().Add("FIX4", func(ctx context.Context, arg1, arg2, arg3, arg4 runtime.Value) (runtime.Value, error) {
+	builder.A4().Add("FIX4", func(ctx runtime.CallContext, arg1, arg2, arg3, arg4 runtime.Value) (runtime.Value, error) {
 		return hostSum(arg1, arg2, arg3, arg4), nil
 	})
-	builder.Var().Add("VAR", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+	builder.Var().Add("VAR", func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 		return runtime.NewInt(len(args)), nil
 	})
-	builder.A1().Add("OVERLOAD", func(context.Context, runtime.Value) (runtime.Value, error) {
+	builder.A1().Add("OVERLOAD", func(runtime.CallContext, runtime.Value) (runtime.Value, error) {
 		return runtime.NewString("fixed1"), nil
 	})
-	builder.A2().Add("OVERLOAD", func(context.Context, runtime.Value, runtime.Value) (runtime.Value, error) {
+	builder.A2().Add("OVERLOAD", func(runtime.CallContext, runtime.Value, runtime.Value) (runtime.Value, error) {
 		return runtime.NewString("fixed2"), nil
 	})
-	builder.Var().Add("OVERLOAD", func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
+	builder.Var().Add("OVERLOAD", func(_ runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 		return runtime.NewString(fmt.Sprintf("var%d", len(args))), nil
 	})
 
@@ -129,7 +128,7 @@ func TestHostFunctionProtectedCall(t *testing.T) {
 		Nil("RETURN (FAIL() + 1) ON ERROR RETURN NONE", "Grouped explicit suppress should return none"),
 		Error("RETURN FAIL()", "Non-protected host call should fail"),
 		Error("RETURN FAIL() ON ERROR FAIL", "Explicit FAIL should preserve propagation"),
-	}, vm.WithFunction("FAIL", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+	}, vm.WithFunction("FAIL", func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 		return runtime.None, boom
 	}))
 }
@@ -140,7 +139,7 @@ func TestHostFunctionRecoveryFallbackFailurePropagates(t *testing.T) {
 	).WithFixture(func(*testing.T) (spec.Fixture, error) {
 		callCount := 0
 		return spec.Fixture{
-			Env: []vm.EnvironmentOption{vm.WithFunction("STEP", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+			Env: []vm.EnvironmentOption{vm.WithFunction("STEP", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 				callCount++
 				if callCount <= 2 {
 					return runtime.None, fmt.Errorf("boom-%d", callCount)
@@ -161,7 +160,7 @@ func TestHostFunctionRecoveryFallbackFailurePropagates(t *testing.T) {
 
 func TestHostFunctionLookupIsCaseInsensitive(t *testing.T) {
 	builder := runtime.NewFunctionsBuilder()
-	builder.A0().Add("Foo", func(context.Context) (runtime.Value, error) {
+	builder.A0().Add("Foo", func(runtime.CallContext) (runtime.Value, error) {
 		return runtime.NewString("resolved"), nil
 	})
 

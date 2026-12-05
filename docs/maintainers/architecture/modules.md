@@ -72,6 +72,33 @@ Host-boundary conversion must preserve context, optional configuration,
 explicit `None`, unknown-field policy, and root-type validation as configured by
 the SDK codec.
 
+### Migrating a Go function
+
+All v2 host callbacks, including the typed inputs to `sdk.Bind` and `Bind0`–`Bind4`,
+take `runtime.CallContext` as their first argument. Change that parameter in
+existing Go declarations. Names, overload registration, argument order and FQL
+results keep their existing contracts. A direct Go caller can wrap its parent
+once and share that context across borrowing functions.
+
+```go
+func identity(_ runtime.CallContext, value runtime.Value) (runtime.Value, error) {
+	return value, nil
+}
+
+func callIdentity(parent context.Context) (runtime.Value, error) {
+	ctx := runtime.NewDirectCallContext(parent)
+	return identity(ctx, runtime.Int(42))
+}
+```
+
+Pass the callback context directly to Go I/O libraries. Deadlines, cancellation
+causes and values follow the parent. Keep the original callback context for
+admission and join every worker using it before returning. Only an isolated
+Ferret-issued invocation currently has authority to accept an acquisition.
+Production host calls and direct contexts return `runtime.ErrOwnershipUnavailable`
+from `Adopt`. Existing resource producers follow the register/frame cleanup
+contract until the atomic VM migration. See the [qualification record](resource-ownership-qualification.md#task-27d--ownership-aware-runtime-functions).
+
 ## Runtime ownership
 
 Module and SDK code consume runtime value semantics; they do not redefine them.

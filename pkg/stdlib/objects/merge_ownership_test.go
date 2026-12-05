@@ -21,7 +21,8 @@ func TestImmutableMergeDestinationOwnership(t *testing.T) {
 					}
 
 					t.Run(fmt.Sprintf("%s/list=%v/cleanup=%v/%s", name, listForm, cleanupFails, stage), func(t *testing.T) {
-						ctx, cancel := context.WithCancel(t.Context())
+						parentCtx, cancel := context.WithCancel(t.Context())
+						ctx := runtime.NewDirectCallContext(parentCtx)
 						defer cancel()
 						primary, cleanup := errors.New("population failed"), errors.New("destination close failed")
 						first := &configuredMap{Object: runtime.NewObjectWith(map[string]runtime.Value{"existing": runtime.Int(1)}), backend: "configured storage"}
@@ -174,7 +175,8 @@ func TestMutableMergeBorrowsClosableTarget(t *testing.T) {
 	for name, merge := range map[string]runtime.Function{"shallow": objects.MergeMutable, "deep": objects.MergeDeepMutable} {
 		for _, stage := range []string{"success", "failure", "cancel"} {
 			t.Run(name+"/"+stage, func(t *testing.T) {
-				ctx, cancel := context.WithCancel(t.Context())
+				parentCtx, cancel := context.WithCancel(t.Context())
+				ctx := runtime.NewDirectCallContext(parentCtx)
 				defer cancel()
 				primary := errors.New("mutation failed")
 				if stage == "cancel" {

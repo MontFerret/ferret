@@ -9,7 +9,7 @@ import (
 )
 
 func TestKeys(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 	for _, source := range []*runtime.Object{
 		runtime.NewObject(),
 		runtime.NewObjectWith(map[string]runtime.Value{"a": runtime.Int(1), "é 😀": runtime.None, "a.b": runtime.True}),

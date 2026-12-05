@@ -1,7 +1,6 @@
 package encoding
 
 import (
-	"context"
 	"strings"
 
 	ferretencoding "github.com/MontFerret/ferret/v2/pkg/encoding"
@@ -12,7 +11,7 @@ import (
 // json_parse returns a value described by the JSON-encoded input string.
 // @param str {String} The string to parse as JSON.
 // @return {Any} Parsed value.
-func JSONParse(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
+func JSONParse(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 	text, err := runtime.CastArg[runtime.String](arg, 0)
 	if err != nil {
 		return runtime.None, err
@@ -29,7 +28,7 @@ func JSONParse(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
 // json_stringify returns a JSON string representation of the input value.
 // @param str {Any} The input value to serialize.
 // @return {String} JSON string.
-func JSONStringify(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
+func JSONStringify(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 	out, err := ferretencoding.EncodeBytes(ctx, encodingjson.Default, arg)
 	if err != nil {
 		return runtime.EmptyString, err

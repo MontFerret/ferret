@@ -1,7 +1,6 @@
 package math
 
 import (
-	"context"
 	"math"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
@@ -12,7 +11,7 @@ import (
 // @return {Int} Minus one for negative values, zero for either signed zero, or one for positive values.
 // @throws {TypeError} The argument is not numeric.
 // @throws {InvalidArgument} The argument is NaN and has no ordered sign.
-func Sign(_ context.Context, value runtime.Value) (runtime.Value, error) {
+func Sign(_ runtime.CallContext, value runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgValue(value, 0, runtime.AssertNumber); err != nil {
 		return runtime.None, err
 	}

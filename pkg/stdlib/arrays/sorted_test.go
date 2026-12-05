@@ -12,6 +12,7 @@ import (
 )
 
 func TestSorted(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	Convey("Should sort numbers", t, func() {
 		arr := runtime.NewArrayWith(
 			runtime.NewInt(3),
@@ -22,7 +23,7 @@ func TestSorted(t *testing.T) {
 			runtime.NewInt(4),
 		)
 
-		out, err := arrays.Sorted(context.Background(), arr)
+		out, err := arrays.Sorted(callCtx, arr)
 
 		So(err, ShouldBeNil)
 		So(out.String(), ShouldEqual, "[1,2,3,4,5,6]")
@@ -38,7 +39,7 @@ func TestSorted(t *testing.T) {
 			runtime.NewString("f"),
 		)
 
-		out, err := arrays.Sorted(context.Background(), arr)
+		out, err := arrays.Sorted(callCtx, arr)
 
 		So(err, ShouldBeNil)
 		So(out.String(), ShouldEqual, `["a","b","c","d","e","f"]`)
@@ -47,7 +48,7 @@ func TestSorted(t *testing.T) {
 	Convey("Should return empty array", t, func() {
 		arr := runtime.NewArrayWith()
 
-		out, err := arrays.Sorted(context.Background(), arr)
+		out, err := arrays.Sorted(callCtx, arr)
 
 		So(err, ShouldBeNil)
 		So(out.String(), ShouldEqual, `[]`)

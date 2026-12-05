@@ -42,7 +42,7 @@ An authorized explicit close (including low-level VM close of a private cursor) 
 
 ## Runtime and SDK interface
 
-Proposed declarations in `runtime` preserve the existing variadic and fixed-arity calling conventions and their value/error results.
+Task 2.7d implements the following runtime declarations through `Function4`. The final declaration describes future member dispatch. Managed admission is active in isolated invocation scopes. Production VM dispatch and `runtime.NewDirectCallContext(parent)` return `runtime.ErrOwnershipUnavailable` from `Adopt`. See the [implementation and qualification record](resource-ownership-qualification.md#task-27d--ownership-aware-runtime-functions).
 
 ```go
 type Resource interface {

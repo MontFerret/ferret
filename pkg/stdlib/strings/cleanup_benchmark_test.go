@@ -11,7 +11,7 @@ import (
 var cleanupBenchmarkResult runtime.Value
 
 func BenchmarkRepeat(b *testing.B) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 	for _, input := range []struct{ name, text string }{
 		{name: "ASCII", text: "a"},
 		{name: "Unicode", text: "😀"},
@@ -43,23 +43,33 @@ func BenchmarkRepeat(b *testing.B) {
 }
 
 func BenchmarkStringsCleanup(b *testing.B) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 	text := runtime.NewString("héllo 😀 world héllo 😀 world")
 	for _, test := range []struct {
 		run  func() (runtime.Value, error)
 		name string
 	}{
-		{name: "left", run: func() (runtime.Value, error) { return strings.Left(ctx, text, runtime.Int(5)) }},
-		{name: "right", run: func() (runtime.Value, error) { return strings.Right(ctx, text, runtime.Int(5)) }},
-		{name: "substring", run: func() (runtime.Value, error) { return strings.Substring(ctx, text, runtime.Int(2), runtime.Int(8)) }},
+		{name: "left", run: func() (runtime.Value, error) {
+			return strings.Left(ctx, text, runtime.Int(5))
+		}},
+		{name: "right", run: func() (runtime.Value, error) {
+			return strings.Right(ctx, text, runtime.Int(5))
+		}},
+		{name: "substring", run: func() (runtime.Value, error) {
+			return strings.Substring(ctx, text, runtime.Int(2), runtime.Int(8))
+		}},
 		{name: "fmt", run: func() (runtime.Value, error) {
 			return strings.Fmt(ctx, runtime.String("{1}: {0} {1}"), text, runtime.Int(42))
 		}},
-		{name: "regex_find", run: func() (runtime.Value, error) { return strings.RegexFind(ctx, text, runtime.String(`(héllo) (😀)`)) }},
+		{name: "regex_find", run: func() (runtime.Value, error) {
+			return strings.RegexFind(ctx, text, runtime.String(`(héllo) (😀)`))
+		}},
 		{name: "regex_replace", run: func() (runtime.Value, error) {
 			return strings.RegexReplace(ctx, text, runtime.String(`héllo`), runtime.String("hello"))
 		}},
-		{name: "split", run: func() (runtime.Value, error) { return strings.Split(ctx, text, runtime.String(" ")) }},
+		{name: "split", run: func() (runtime.Value, error) {
+			return strings.Split(ctx, text, runtime.String(" "))
+		}},
 		{name: "join", run: func() (runtime.Value, error) {
 			return strings.Join(ctx, runtime.NewArrayWith(text, text, text), runtime.String(","))
 		}},

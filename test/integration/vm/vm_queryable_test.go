@@ -234,12 +234,12 @@ func TestQueryExpressionClausesEvaluatedOnce(t *testing.T) {
 		),
 	},
 		vm.WithParam("doc", queryable),
-		vm.WithFunction("PARAMS_FN", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+		vm.WithFunction("PARAMS_FN", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 			paramsCalls++
 			clauseOrder = append(clauseOrder, "params")
 			return runtime.NewObjectWith(map[string]runtime.Value{"value": runtime.NewInt(1)}), nil
 		}),
-		vm.WithFunction("OPTIONS_FN", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+		vm.WithFunction("OPTIONS_FN", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 			optionsCalls++
 			clauseOrder = append(clauseOrder, "options")
 			return runtime.NewObjectWith(map[string]runtime.Value{"timeout": runtime.NewInt(5000)}), nil

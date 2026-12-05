@@ -1,7 +1,6 @@
 package vm_test
 
 import (
-	"context"
 	"fmt"
 	"math"
 	"testing"
@@ -22,7 +21,7 @@ func TestRetryCountIntegerWidth(t *testing.T) {
 				RunSpecsWith(t, "retry",
 					mustNewCompiler(t, compiler.WithOptimizationLevel(level)),
 					[]spec.Spec{S(fmt.Sprintf("RETURN STEP() ON ERROR RETRY %d", count), 99)},
-					vm.WithFunction("STEP", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+					vm.WithFunction("STEP", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 						calls++
 						if calls == 1 {
 							return runtime.None, fmt.Errorf("retry once")

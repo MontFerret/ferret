@@ -18,7 +18,7 @@ func TestRunChecksCancellationBeforeFirstInstruction(t *testing.T) {
 	t.Cleanup(func() { _ = instance.Close() })
 
 	calls := 0
-	env := mustNewEnvironment(t, WithFunction("CALL", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+	env := mustNewEnvironment(t, WithFunction("CALL", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 		calls++
 		return runtime.None, nil
 	}))
@@ -49,12 +49,12 @@ func TestRunChecksCancellationBetweenInstructions(t *testing.T) {
 	cancelCompleted := false
 	afterCalls := 0
 	env := mustNewEnvironment(t,
-		WithFunction("CANCEL", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+		WithFunction("CANCEL", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 			cancel()
 			cancelCompleted = true
 			return runtime.NewInt(1), nil
 		}),
-		WithFunction("AFTER", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+		WithFunction("AFTER", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 			afterCalls++
 			return runtime.NewInt(2), nil
 		}),

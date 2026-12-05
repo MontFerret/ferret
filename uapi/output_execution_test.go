@@ -27,7 +27,7 @@ func TestRealOutputEagerExecutionAndEarlyCleanup(t *testing.T) {
 				_, run := newOutputExecutor(t, portable,
 					ferret.WithMaxActiveSessions(1),
 					ferret.WithFunctionsRegistrar(func(ns runtime.Namespace) {
-						ns.Function().A0().Add("PROBE", func(context.Context) (runtime.Value, error) { executions.Add(1); return runtime.NewInt(42), nil })
+						ns.Function().A0().Add("PROBE", func(runtime.CallContext) (runtime.Value, error) { executions.Add(1); return runtime.NewInt(42), nil })
 					}),
 					ferret.WithSessionCloseHook(func() error { sessions.Add(1); return nil }),
 					ferret.WithPlanCloseHook(func() error { plans.Add(1); return nil }),

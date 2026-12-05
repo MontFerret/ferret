@@ -12,7 +12,7 @@ import (
 )
 
 func TestAt_Basic(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 
 	Convey("Should return item by index", t, func() {
 		arr := runtime.NewArrayWith(
@@ -49,7 +49,7 @@ func TestAt_Basic(t *testing.T) {
 }
 
 func TestAt_EdgeCases(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 
 	Convey("Should handle very large index", t, func() {
 		arr := runtime.NewArrayWith(
@@ -105,7 +105,7 @@ func TestAt_EdgeCases(t *testing.T) {
 }
 
 func TestAt_ArgumentValidation(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 
 	Convey("Should reject invalid argument types", t, func() {
 		nonArray := runtime.NewString("not an array")
@@ -121,7 +121,7 @@ func TestAt_ArgumentValidation(t *testing.T) {
 }
 
 func TestAt_SpecialValues(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 
 	Convey("Should handle None values correctly", t, func() {
 		arr := runtime.NewArrayWith(

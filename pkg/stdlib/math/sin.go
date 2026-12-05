@@ -1,7 +1,6 @@
 package math
 
 import (
-	"context"
 	"math"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
@@ -10,7 +9,7 @@ import (
 // sin returns the sine of the radian argument.
 // @param number {Int | Float} Input number.
 // @return {Float} The sin, in radians, of a given number.
-func Sin(_ context.Context, arg runtime.Value) (runtime.Value, error) {
+func Sin(_ runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgValue(arg, 0, runtime.AssertNumber); err != nil {
 		return runtime.None, err
 	}

@@ -9,7 +9,7 @@ import (
 // concat concatenates values using their string representations. With one List argument, concatenates its elements. None contributes no text; nested lists are not flattened.
 // @param src {Any, repeated} Values to concatenate, or a single List of values.
 // @return {String} A string value.
-func Concat(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+func Concat(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgs(args, 1, runtime.MaxArgs); err != nil {
 		return runtime.EmptyString, err
 	}

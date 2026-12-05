@@ -1,7 +1,6 @@
 package benchmarks_test
 
 import (
-	"context"
 	"encoding/json"
 	"fmt"
 	"strconv"
@@ -263,7 +262,7 @@ func BenchmarkObjectComputedLiterals_Full(b *testing.B) {
 }
 
 func benchmarkSpreadSource(value runtime.Value) vm.EnvironmentOption {
-	return vm.WithFunction("SOURCE", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+	return vm.WithFunction("SOURCE", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 		return value, nil
 	})
 }

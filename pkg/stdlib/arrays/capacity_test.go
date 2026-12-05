@@ -27,10 +27,12 @@ func TestArrayCapacityHints(t *testing.T) {
 		call func() (runtime.Value, error)
 		want string
 	}{
-		{"concat", func() (runtime.Value, error) { return Concat(t.Context(), host, input) }, "[7,7]"},
-		{"union", func() (runtime.Value, error) { return Union(t.Context(), host, input) }, "[7]"},
-		{"flatten", func() (runtime.Value, error) { return Flatten(t.Context(), host) }, "[7]"},
-		{"unshift", func() (runtime.Value, error) { return legacyUnshift2(t.Context(), host, runtime.Int(1)) }, "[1,7]"},
+		{"concat", func() (runtime.Value, error) { return Concat(runtime.NewDirectCallContext(t.Context()), host, input) }, "[7,7]"},
+		{"union", func() (runtime.Value, error) { return Union(runtime.NewDirectCallContext(t.Context()), host, input) }, "[7]"},
+		{"flatten", func() (runtime.Value, error) { return Flatten(runtime.NewDirectCallContext(t.Context()), host) }, "[7]"},
+		{"unshift", func() (runtime.Value, error) {
+			return legacyUnshift2(runtime.NewDirectCallContext(t.Context()), host, runtime.Int(1))
+		}, "[1,7]"},
 	}
 	for _, tc := range functions {
 		t.Run(tc.name, func(t *testing.T) {

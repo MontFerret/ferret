@@ -1,7 +1,6 @@
 package vm_test
 
 import (
-	"context"
 	"encoding/json"
 	"fmt"
 	"reflect"
@@ -22,10 +21,10 @@ import (
 
 func TestCollectAggregateIndependentOfMath(t *testing.T) {
 	custom := runtime.NewLibrary()
-	custom.Function().A1().Add("custom_count", func(ctx context.Context, v runtime.Value) (runtime.Value, error) {
+	custom.Function().A1().Add("custom_count", func(ctx runtime.CallContext, v runtime.Value) (runtime.Value, error) {
 		return v.(runtime.List).Length(ctx)
 	})
-	custom.Namespace("custom").Function().A1().Add("sum", func(context.Context, runtime.Value) (runtime.Value, error) { return runtime.Int(99), nil })
+	custom.Namespace("custom").Function().A1().Add("sum", func(runtime.CallContext, runtime.Value) (runtime.Value, error) { return runtime.Int(99), nil })
 	tests := []struct{ name, query, want string }{
 		{"case insensitive", `RETURN FOR v IN [1,none,3] COLLECT g=1 AGGREGATE a=sUm(v),b=aVeRaGe(v) RETURN [a,b]`, `[[4,2]]`},
 		{"generic grouped", `RETURN FOR v IN [1,"2",none,true,3] COLLECT g=1 AGGREGATE a=SUM(v),b=AVERAGE(v) RETURN [g,a,b]`, `[[1,4,2]]`},

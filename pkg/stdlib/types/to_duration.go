@@ -1,8 +1,6 @@
 package types
 
 import (
-	"context"
-
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -11,6 +9,6 @@ import (
 // Booleans, and supported list shapes are also accepted.
 // @param value {Any} A value coercible to Duration.
 // @return {Duration} A native duration value.
-func ToDuration(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
+func ToDuration(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 	return runtime.ToDuration(ctx, arg)
 }

@@ -10,12 +10,13 @@ import (
 )
 
 func TestToDateTime(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(t.Context())
 	t.Parallel()
 
 	expected := runtime.NewDateTime(time.Date(2026, time.August, 1, 12, 0, 0, 0, time.UTC))
 
 	for _, input := range []runtime.Value{expected, runtime.NewString("2026-08-01T12:00:00Z")} {
-		actual, err := ToDateTime(t.Context(), input)
+		actual, err := ToDateTime(callCtx, input)
 		if err != nil {
 			t.Fatalf("ToDateTime(%s): %v", input, err)
 		}
@@ -27,7 +28,7 @@ func TestToDateTime(t *testing.T) {
 	}
 
 	for _, input := range []runtime.Value{runtime.NewInt(0), runtime.NewFloat(0)} {
-		if _, err := ToDateTime(t.Context(), input); !errors.Is(err, runtime.ErrInvalidArgument) ||
+		if _, err := ToDateTime(callCtx, input); !errors.Is(err, runtime.ErrInvalidArgument) ||
 			!strings.Contains(err.Error(), "requires an explicit epoch unit") {
 			t.Fatalf("ToDateTime(%s) error = %v", runtime.TypeOf(input), err)
 		}
@@ -59,7 +60,7 @@ func TestToDateTimeEpoch(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			value, err := toDateTime2(t.Context(), test.value, test.unit)
+			value, err := toDateTime2(runtime.NewDirectCallContext(t.Context()), test.value, test.unit)
 			if err != nil {
 				t.Fatal(err)
 			}

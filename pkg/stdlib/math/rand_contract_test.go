@@ -34,7 +34,7 @@ func TestLegacyRandContracts(t *testing.T) {
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			src := rnd.NewSeed(42)
-			ctx := rnd.WithContext(t.Context(), src)
+			ctx := runtime.NewDirectCallContext(rnd.WithContext(t.Context(), src))
 			control := rand.New(rand.NewPCG(42, 0))
 			for range 32 {
 				unit := control.Float64()
@@ -63,7 +63,7 @@ func TestLegacyRandErrors(t *testing.T) {
 		{runtime.Int(1), runtime.Int(2), runtime.Int(3)},
 	} {
 		src, control := rnd.NewSeed(42), rnd.NewSeed(42)
-		if got, err := math.Rand(rnd.WithContext(t.Context(), src), args...); err == nil || got != runtime.None {
+		if got, err := math.Rand(runtime.NewDirectCallContext(rnd.WithContext(t.Context(), src)), args...); err == nil || got != runtime.None {
 			t.Fatalf("invalid call returned %v, %v", got, err)
 		}
 
@@ -73,7 +73,7 @@ func TestLegacyRandErrors(t *testing.T) {
 	}
 
 	for _, args := range [][]runtime.Value{nil, {runtime.Int(5)}, {runtime.Int(5), runtime.Int(5)}} {
-		if got, err := math.Rand(t.Context(), args...); got != runtime.None || !errors.Is(err, runtime.ErrUnexpected) {
+		if got, err := math.Rand(runtime.NewDirectCallContext(t.Context()), args...); got != runtime.None || !errors.Is(err, runtime.ErrUnexpected) {
 			t.Fatalf("missing source returned %v, %v", got, err)
 		}
 	}

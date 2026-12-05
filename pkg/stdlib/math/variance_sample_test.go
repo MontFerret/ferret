@@ -5,7 +5,6 @@ import (
 	"testing"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
-
 	"github.com/MontFerret/ferret/v2/pkg/stdlib/math"
 
 	. "github.com/smartystreets/goconvey/convey"
@@ -14,7 +13,7 @@ import (
 func TestSampleVariance(t *testing.T) {
 	Convey("Should return a value", t, func() {
 		out, err := math.SampleVariance(
-			context.Background(),
+			runtime.NewDirectCallContext(context.Background()),
 			runtime.NewArrayWith(
 				runtime.NewInt(1),
 				runtime.NewInt(3),

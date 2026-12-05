@@ -58,26 +58,58 @@ func TestCanonicalArrayOperations(t *testing.T) {
 		run  func() (runtime.Value, error)
 		want string
 	}{
-		{name: "first", run: func() (runtime.Value, error) { return arrays.First(t.Context(), input) }, want: "3"},
-		{name: "last", run: func() (runtime.Value, error) { return arrays.Last(t.Context(), input) }, want: "2"},
-		{name: "at", run: func() (runtime.Value, error) { return arrays.At(t.Context(), input, runtime.Int(1)) }, want: "1"},
-		{name: "append", run: func() (runtime.Value, error) { return arrays.Append(t.Context(), input, runtime.Int(3)) }, want: "[3,1,3,2,3]"},
-		{name: "append array as element", run: func() (runtime.Value, error) { return arrays.Append(t.Context(), input, other) }, want: "[3,1,3,2,[2,4,4]]"},
-		{name: "concat", run: func() (runtime.Value, error) { return arrays.Concat(t.Context(), input, other) }, want: "[3,1,3,2,2,4,4]"},
-		{name: "slice", run: func() (runtime.Value, error) { return arrays.Slice(t.Context(), input, runtime.Int(1), runtime.Int(2)) }, want: "[1,3]"},
-		{name: "flatten", run: func() (runtime.Value, error) { return arrays.Flatten(t.Context(), runtime.NewArrayWith(input, other)) }, want: "[3,1,3,2,2,4,4]"},
-		{name: "contains", run: func() (runtime.Value, error) { return arrays.Contains(t.Context(), input, runtime.Float(3)) }, want: "true"},
-		{name: "index_of", run: func() (runtime.Value, error) { return arrays.IndexOf(t.Context(), input, runtime.Int(3)) }, want: "0"},
-		{name: "missing index", run: func() (runtime.Value, error) { return arrays.IndexOf(t.Context(), input, runtime.Int(99)) }, want: "-1"},
-		{name: "unique", run: func() (runtime.Value, error) { return arrays.Unique(t.Context(), input) }, want: "[3,1,2]"},
-		{name: "sorted", run: func() (runtime.Value, error) { return arrays.Sorted(t.Context(), input) }, want: "[1,2,3,3]"},
-		{name: "remove", run: func() (runtime.Value, error) { return arrays.Remove(t.Context(), input, runtime.Int(3)) }, want: "[1,2]"},
-		{name: "remove_at", run: func() (runtime.Value, error) { return arrays.RemoveAt(t.Context(), input, runtime.Int(2)) }, want: "[3,1,2]"},
-		{name: "remove_any", run: func() (runtime.Value, error) { return arrays.RemoveAny(t.Context(), input, other) }, want: "[3,1,3]"},
-		{name: "union", run: func() (runtime.Value, error) { return arrays.Union(t.Context(), input, other) }, want: "[3,1,2,4]"},
-		{name: "intersection", run: func() (runtime.Value, error) { return arrays.Intersection(t.Context(), input, other) }, want: "[2]"},
-		{name: "difference", run: func() (runtime.Value, error) { return arrays.Difference(t.Context(), input, other) }, want: "[3,1]"},
-		{name: "symmetric_difference", run: func() (runtime.Value, error) { return arrays.SymmetricDifference(t.Context(), input, other) }, want: "[3,1,4]"},
+		{name: "first", run: func() (runtime.Value, error) { return arrays.First(runtime.NewDirectCallContext(t.Context()), input) }, want: "3"},
+		{name: "last", run: func() (runtime.Value, error) { return arrays.Last(runtime.NewDirectCallContext(t.Context()), input) }, want: "2"},
+		{name: "at", run: func() (runtime.Value, error) {
+			return arrays.At(runtime.NewDirectCallContext(t.Context()), input, runtime.Int(1))
+		}, want: "1"},
+		{name: "append", run: func() (runtime.Value, error) {
+			return arrays.Append(runtime.NewDirectCallContext(t.Context()), input, runtime.Int(3))
+		}, want: "[3,1,3,2,3]"},
+		{name: "append array as element", run: func() (runtime.Value, error) {
+			return arrays.Append(runtime.NewDirectCallContext(t.Context()), input, other)
+		}, want: "[3,1,3,2,[2,4,4]]"},
+		{name: "concat", run: func() (runtime.Value, error) {
+			return arrays.Concat(runtime.NewDirectCallContext(t.Context()), input, other)
+		}, want: "[3,1,3,2,2,4,4]"},
+		{name: "slice", run: func() (runtime.Value, error) {
+			return arrays.Slice(runtime.NewDirectCallContext(t.Context()), input, runtime.Int(1), runtime.Int(2))
+		}, want: "[1,3]"},
+		{name: "flatten", run: func() (runtime.Value, error) {
+			return arrays.Flatten(runtime.NewDirectCallContext(t.Context()), runtime.NewArrayWith(input, other))
+		}, want: "[3,1,3,2,2,4,4]"},
+		{name: "contains", run: func() (runtime.Value, error) {
+			return arrays.Contains(runtime.NewDirectCallContext(t.Context()), input, runtime.Float(3))
+		}, want: "true"},
+		{name: "index_of", run: func() (runtime.Value, error) {
+			return arrays.IndexOf(runtime.NewDirectCallContext(t.Context()), input, runtime.Int(3))
+		}, want: "0"},
+		{name: "missing index", run: func() (runtime.Value, error) {
+			return arrays.IndexOf(runtime.NewDirectCallContext(t.Context()), input, runtime.Int(99))
+		}, want: "-1"},
+		{name: "unique", run: func() (runtime.Value, error) { return arrays.Unique(runtime.NewDirectCallContext(t.Context()), input) }, want: "[3,1,2]"},
+		{name: "sorted", run: func() (runtime.Value, error) { return arrays.Sorted(runtime.NewDirectCallContext(t.Context()), input) }, want: "[1,2,3,3]"},
+		{name: "remove", run: func() (runtime.Value, error) {
+			return arrays.Remove(runtime.NewDirectCallContext(t.Context()), input, runtime.Int(3))
+		}, want: "[1,2]"},
+		{name: "remove_at", run: func() (runtime.Value, error) {
+			return arrays.RemoveAt(runtime.NewDirectCallContext(t.Context()), input, runtime.Int(2))
+		}, want: "[3,1,2]"},
+		{name: "remove_any", run: func() (runtime.Value, error) {
+			return arrays.RemoveAny(runtime.NewDirectCallContext(t.Context()), input, other)
+		}, want: "[3,1,3]"},
+		{name: "union", run: func() (runtime.Value, error) {
+			return arrays.Union(runtime.NewDirectCallContext(t.Context()), input, other)
+		}, want: "[3,1,2,4]"},
+		{name: "intersection", run: func() (runtime.Value, error) {
+			return arrays.Intersection(runtime.NewDirectCallContext(t.Context()), input, other)
+		}, want: "[2]"},
+		{name: "difference", run: func() (runtime.Value, error) {
+			return arrays.Difference(runtime.NewDirectCallContext(t.Context()), input, other)
+		}, want: "[3,1]"},
+		{name: "symmetric_difference", run: func() (runtime.Value, error) {
+			return arrays.SymmetricDifference(runtime.NewDirectCallContext(t.Context()), input, other)
+		}, want: "[3,1,4]"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			result, err := test.run()
@@ -93,13 +125,14 @@ func TestCanonicalArrayOperations(t *testing.T) {
 }
 
 func TestSymmetricDifferenceParityAndRepresentatives(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(t.Context())
 	for count := 2; count <= 4; count++ {
 		inputs := []runtime.Value{runtime.NewArrayWith(runtime.Int(7), runtime.Int(3), runtime.Int(7))}
 		for index := 1; index < count; index++ {
 			inputs = append(inputs, runtime.NewArrayWith(runtime.Float(7), runtime.Float(7)))
 		}
 
-		result, err := arrays.SymmetricDifference(t.Context(), inputs...)
+		result, err := arrays.SymmetricDifference(callCtx, inputs...)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -123,7 +156,7 @@ func TestSymmetricDifferenceParityAndRepresentatives(t *testing.T) {
 
 	first := distinctCollisionValue{label: "first"}
 	second := distinctCollisionValue{label: "second"}
-	result, err := arrays.SymmetricDifference(t.Context(), runtime.NewArrayWith(first, first, second), runtime.NewArrayWith(first), runtime.NewArrayWith(first))
+	result, err := arrays.SymmetricDifference(callCtx, runtime.NewArrayWith(first, first, second), runtime.NewArrayWith(first), runtime.NewArrayWith(first))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -132,15 +165,16 @@ func TestSymmetricDifferenceParityAndRepresentatives(t *testing.T) {
 }
 
 func TestCanonicalArrayEdgeCases(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(t.Context())
 	for _, list := range []runtime.List{runtime.EmptyArray(), runtime.NewArrayWith(runtime.Int(1))} {
 		before := list.String()
 		for _, index := range []runtime.Int{math.MinInt64, -1, math.MaxInt64} {
-			value, err := arrays.At(t.Context(), list, index)
+			value, err := arrays.At(callCtx, list, index)
 			if err != nil || value != runtime.None {
 				t.Fatalf("at(%s,%d): %v, %v", list, index, value, err)
 			}
 
-			result, err := arrays.RemoveAt(t.Context(), list, index)
+			result, err := arrays.RemoveAt(callCtx, list, index)
 			if err != nil || result.String() != before || result == list {
 				t.Fatalf("remove_at(%s,%d): %v, %v", list, index, result, err)
 			}
@@ -148,42 +182,43 @@ func TestCanonicalArrayEdgeCases(t *testing.T) {
 	}
 
 	input := runtime.NewArrayWith(runtime.Int(1), runtime.Int(2), runtime.Int(3))
-	result, err := arrays.Slice(t.Context(), input, runtime.Int(1), runtime.Int(math.MaxInt64))
+	result, err := arrays.Slice(callCtx, input, runtime.Int(1), runtime.Int(math.MaxInt64))
 	if err != nil || result.String() != "[2,3]" {
 		t.Fatalf("overflow slice: %v, %v", result, err)
 	}
 
 	probe := &sliceProbe{List: runtime.EmptyArray()}
-	result, err = callLegacy("pop", t.Context(), probe)
+	result, err = callLegacy("pop", runtime.NewDirectCallContext(t.Context()), probe)
 	if err != nil || result.String() != "[]" || probe.called {
 		t.Fatalf("empty host pop: %v, %v, sliced=%t", result, err, probe.called)
 	}
 
 	for _, fn := range []runtime.Function{arrays.Concat, arrays.Union, arrays.Intersection, arrays.Difference, arrays.SymmetricDifference} {
-		if _, err := fn(t.Context(), input); err == nil {
+		if _, err := fn(callCtx, input); err == nil {
 			t.Fatal("set/concat accepted fewer than two inputs")
 		}
 
-		if _, err := fn(t.Context(), runtime.EmptyArray(), runtime.EmptyArray(), runtime.Int(1)); err == nil {
+		if _, err := fn(callCtx, runtime.EmptyArray(), runtime.EmptyArray(), runtime.Int(1)); err == nil {
 			t.Fatal("empty inputs bypassed type validation")
 		}
 	}
 }
 
 func TestCanonicalArrayErrors(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(t.Context())
 	sentinel := errors.New("host list failed")
 	host := &failingList{Array: runtime.NewArrayWith(runtime.Int(1)), err: sentinel}
 	for _, fn := range []func() (runtime.Value, error){
-		func() (runtime.Value, error) { return arrays.Contains(t.Context(), host, runtime.Int(1)) },
-		func() (runtime.Value, error) { return arrays.IndexOf(t.Context(), host, runtime.Int(1)) },
-		func() (runtime.Value, error) { return arrays.Append(t.Context(), host, runtime.Int(1)) },
-		func() (runtime.Value, error) { return arrays.Remove(t.Context(), host, runtime.Int(1)) },
-		func() (runtime.Value, error) { return arrays.RemoveAny(t.Context(), runtime.EmptyArray(), host) },
-		func() (runtime.Value, error) { return arrays.Union(t.Context(), host, runtime.EmptyArray()) },
-		func() (runtime.Value, error) { return arrays.Intersection(t.Context(), host, runtime.EmptyArray()) },
-		func() (runtime.Value, error) { return arrays.Difference(t.Context(), host, runtime.EmptyArray()) },
+		func() (runtime.Value, error) { return arrays.Contains(callCtx, host, runtime.Int(1)) },
+		func() (runtime.Value, error) { return arrays.IndexOf(callCtx, host, runtime.Int(1)) },
+		func() (runtime.Value, error) { return arrays.Append(callCtx, host, runtime.Int(1)) },
+		func() (runtime.Value, error) { return arrays.Remove(callCtx, host, runtime.Int(1)) },
+		func() (runtime.Value, error) { return arrays.RemoveAny(callCtx, runtime.EmptyArray(), host) },
+		func() (runtime.Value, error) { return arrays.Union(callCtx, host, runtime.EmptyArray()) },
+		func() (runtime.Value, error) { return arrays.Intersection(callCtx, host, runtime.EmptyArray()) },
+		func() (runtime.Value, error) { return arrays.Difference(callCtx, host, runtime.EmptyArray()) },
 		func() (runtime.Value, error) {
-			return arrays.SymmetricDifference(t.Context(), host, runtime.EmptyArray())
+			return arrays.SymmetricDifference(callCtx, host, runtime.EmptyArray())
 		},
 	} {
 		if _, err := fn(); !errors.Is(err, sentinel) {
@@ -193,13 +228,13 @@ func TestCanonicalArrayErrors(t *testing.T) {
 
 	bad := runtime.NewArrayWith(failingEqualityValue{err: sentinel})
 	for _, fn := range []runtime.Function{arrays.Union, arrays.Intersection, arrays.Difference, arrays.SymmetricDifference} {
-		if _, err := fn(t.Context(), bad, bad); !errors.Is(err, sentinel) {
+		if _, err := fn(callCtx, bad, bad); !errors.Is(err, sentinel) {
 			t.Fatalf("lost equality error: %v", err)
 		}
 
 		canceled, cancel := context.WithCancel(t.Context())
 		cancel()
-		if _, err := fn(canceled, bad, bad); !errors.Is(err, context.Canceled) {
+		if _, err := fn(runtime.NewDirectCallContext(canceled), bad, bad); !errors.Is(err, context.Canceled) {
 			t.Fatalf("lost cancellation: %v", err)
 		}
 	}
@@ -210,17 +245,17 @@ func TestArrayHostLengthPolicy(t *testing.T) {
 	list := &lengthFailingList{Array: runtime.NewArrayWith(runtime.Int(1), runtime.Int(2)), err: sentinel}
 	other := runtime.NewArrayWith(runtime.Int(2))
 	for _, name := range []string{"intersection", "outersection"} {
-		if _, err := callLegacy(name, t.Context(), list, other); err != nil {
+		if _, err := callLegacy(name, runtime.NewDirectCallContext(t.Context()), list, other); err != nil {
 			t.Fatalf("%s must not request host length for capacity: %v", name, err)
 		}
 	}
 
-	result, err := callLegacy("remove_nth", t.Context(), list, runtime.Int(0))
+	result, err := callLegacy("remove_nth", runtime.NewDirectCallContext(t.Context()), list, runtime.Int(0))
 	if err != nil || result.String() != "[2]" || list.String() != "[1,2]" {
 		t.Fatalf("legacy indexed removal: %v, %v; source=%s", result, err, list)
 	}
 
-	if _, err := arrays.RemoveAt(t.Context(), list, runtime.Int(0)); !errors.Is(err, sentinel) {
+	if _, err := arrays.RemoveAt(runtime.NewDirectCallContext(t.Context()), list, runtime.Int(0)); !errors.Is(err, sentinel) {
 		t.Fatalf("canonical bounds validation must preserve length errors: %v", err)
 	}
 }

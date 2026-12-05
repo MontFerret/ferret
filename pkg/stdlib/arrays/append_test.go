@@ -19,7 +19,7 @@ func TestAppend(t *testing.T) {
 			runtime.NewInt(5),
 		)
 
-		out, err := callLegacy("append", context.Background(), arr, runtime.NewInt(6))
+		out, err := callLegacy("append", runtime.NewDirectCallContext(context.Background()), arr, runtime.NewInt(6))
 
 		So(err, ShouldBeNil)
 		So(out, ShouldNotEqual, arr)
@@ -37,7 +37,7 @@ func TestAppend(t *testing.T) {
 			runtime.NewInt(5),
 		)
 
-		out, err := callLegacy("append", context.Background(), arr, runtime.NewInt(5), runtime.True)
+		out, err := callLegacy("append", runtime.NewDirectCallContext(context.Background()), arr, runtime.NewInt(5), runtime.True)
 
 		So(err, ShouldBeNil)
 		So(out, ShouldNotPointTo, arr)
@@ -45,7 +45,7 @@ func TestAppend(t *testing.T) {
 		actual, _ := out.(runtime.Measurable).Length(context.Background())
 		So(actual, ShouldEqual, expected)
 
-		out2, err := callLegacy("append", context.Background(), arr, runtime.NewInt(6), runtime.True)
+		out2, err := callLegacy("append", runtime.NewDirectCallContext(context.Background()), arr, runtime.NewInt(6), runtime.True)
 
 		So(err, ShouldBeNil)
 		So(out2, ShouldNotEqual, arr)

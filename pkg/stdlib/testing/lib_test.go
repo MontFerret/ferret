@@ -101,6 +101,7 @@ func TestAssertionCatalogDefinesExactRuntimeTopology(t *testing.T) {
 }
 
 func TestRegisteredAssertionFunctionsPreservePolarity(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	t.Parallel()
 
 	library := runtime.NewLibrary()
@@ -120,12 +121,12 @@ func TestRegisteredAssertionFunctionsPreservePolarity(t *testing.T) {
 		t.Fatal("t::not::eq/2 is not registered")
 	}
 
-	out, err := positive(context.Background(), runtime.NewInt(1), runtime.NewInt(1))
+	out, err := positive(callCtx, runtime.NewInt(1), runtime.NewInt(1))
 	if err != nil || out != runtime.None {
 		t.Fatalf("t::eq success = (%v, %v), want (None, nil)", out, err)
 	}
 
-	out, err = negative(context.Background(), runtime.NewInt(1), runtime.NewInt(2))
+	out, err = negative(callCtx, runtime.NewInt(1), runtime.NewInt(2))
 	if err != nil || out != runtime.None {
 		t.Fatalf("t::not::eq success = (%v, %v), want (None, nil)", out, err)
 	}

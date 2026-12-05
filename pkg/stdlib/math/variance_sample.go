@@ -1,8 +1,6 @@
 package math
 
 import (
-	"context"
-
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -11,7 +9,7 @@ import (
 // @return {Float} The sample variance, or NaN for fewer than two numbers.
 // @throws {TypeError} An argument has an invalid type.
 // @deprecated Use math::variance_sample instead.
-func SampleVariance(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
+func SampleVariance(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgValue(arg, 0, runtime.AssertList); err != nil {
 		return runtime.None, err
 	}
@@ -23,7 +21,7 @@ func SampleVariance(ctx context.Context, arg runtime.Value) (runtime.Value, erro
 // @param values {Int[] | Float[]} Numeric list; non-numeric elements are rejected. The list is not mutated.
 // @return {Float} The statistic, or NaN for fewer than two numbers.
 // @throws {TypeError} An argument or list element has an invalid type.
-func canonicalVarianceSample(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
+func canonicalVarianceSample(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgValue(arg, 0, runtime.AssertList); err != nil {
 		return runtime.None, err
 	}

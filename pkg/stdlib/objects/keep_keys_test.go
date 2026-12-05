@@ -12,36 +12,37 @@ import (
 )
 
 func TestKeepKeys(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	Convey("When not enough arguments)", t, func() {
 		// there is no object
-		obj, err := objects.KeepKeys(context.Background())
+		obj, err := objects.KeepKeys(callCtx)
 
 		So(err, ShouldBeError)
 		So(obj, ShouldEqual, runtime.None)
 
 		// there are no keys
-		obj, err = objects.KeepKeys(context.Background(), runtime.NewObject())
+		obj, err = objects.KeepKeys(callCtx, runtime.NewObject())
 
 		So(err, ShouldBeError)
 		So(obj, ShouldEqual, runtime.None)
 	})
 
 	Convey("When first argument isn't object", t, func() {
-		obj, err := objects.KeepKeys(context.Background(), runtime.NewInt(0))
+		obj, err := objects.KeepKeys(callCtx, runtime.NewInt(0))
 
 		So(err, ShouldBeError)
 		So(obj, ShouldEqual, runtime.None)
 	})
 
 	Convey("When wrong keys arguments", t, func() {
-		obj, err := objects.KeepKeys(context.Background(), runtime.NewObject(), runtime.NewInt(0))
+		obj, err := objects.KeepKeys(callCtx, runtime.NewObject(), runtime.NewInt(0))
 
 		So(err, ShouldBeError)
 		So(obj, ShouldEqual, runtime.None)
 
 		// looks like a valid case
 		// but there is another argument besides an array
-		obj, err = objects.KeepKeys(context.Background(), runtime.NewObject(), runtime.NewArray(0), runtime.NewInt(0))
+		obj, err = objects.KeepKeys(callCtx, runtime.NewObject(), runtime.NewArray(0), runtime.NewInt(0))
 
 		So(err, ShouldBeError)
 		So(obj, ShouldEqual, runtime.None)
@@ -55,7 +56,7 @@ func TestKeepKeys(t *testing.T) {
 			},
 		)
 
-		afterKeepKeys, err := objects.KeepKeys(context.Background(), obj, runtime.NewString("a"))
+		afterKeepKeys, err := objects.KeepKeys(callCtx, obj, runtime.NewString("a"))
 
 		So(err, ShouldBeNil)
 
@@ -71,6 +72,7 @@ func TestKeepKeys(t *testing.T) {
 }
 
 func TestKeepKeysStrings(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	Convey("KeepKeys key 'a'", t, func() {
 		obj := runtime.NewObjectWith(
 			map[string]runtime.Value{
@@ -84,7 +86,7 @@ func TestKeepKeysStrings(t *testing.T) {
 			},
 		)
 
-		afterKeepKeys, err := objects.KeepKeys(context.Background(), obj, runtime.NewString("a"))
+		afterKeepKeys, err := objects.KeepKeys(callCtx, obj, runtime.NewString("a"))
 
 		So(err, ShouldEqual, nil)
 		So(compareValues(afterKeepKeys, resultObj), ShouldEqual, 0)
@@ -99,7 +101,7 @@ func TestKeepKeysStrings(t *testing.T) {
 		)
 		resultObj := runtime.NewObject()
 
-		afterKeepKeys, err := objects.KeepKeys(context.Background(), obj, runtime.NewString("c"))
+		afterKeepKeys, err := objects.KeepKeys(callCtx, obj, runtime.NewString("c"))
 
 		So(err, ShouldEqual, nil)
 		So(isEqualObjects(afterKeepKeys.(runtime.Map), resultObj), ShouldEqual, true)
@@ -119,7 +121,7 @@ func TestKeepKeysStrings(t *testing.T) {
 			},
 		)
 
-		afterKeepKeys, err := objects.KeepKeys(context.Background(), obj,
+		afterKeepKeys, err := objects.KeepKeys(callCtx, obj,
 			runtime.NewString("a"), runtime.NewString("b"), runtime.NewString("c"),
 		)
 
@@ -129,6 +131,7 @@ func TestKeepKeysStrings(t *testing.T) {
 }
 
 func TestKeepKeysArray(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	Convey("KeepKeys array", t, func() {
 		obj := runtime.NewObjectWith(
 			map[string]runtime.Value{
@@ -143,7 +146,7 @@ func TestKeepKeysArray(t *testing.T) {
 			},
 		)
 
-		afterKeepKeys, err := objects.KeepKeys(context.Background(), obj, keys)
+		afterKeepKeys, err := objects.KeepKeys(callCtx, obj, keys)
 
 		So(err, ShouldEqual, nil)
 		So(isEqualObjects(afterKeepKeys.(*runtime.Object), resultObj), ShouldEqual, true)
@@ -159,7 +162,7 @@ func TestKeepKeysArray(t *testing.T) {
 		keys := runtime.NewArray(0)
 		resultObj := runtime.NewObject()
 
-		afterKeepKeys, err := objects.KeepKeys(context.Background(), obj, keys)
+		afterKeepKeys, err := objects.KeepKeys(callCtx, obj, keys)
 
 		So(err, ShouldEqual, nil)
 		So(isEqualObjects(afterKeepKeys.(*runtime.Object), resultObj), ShouldEqual, true)
@@ -182,7 +185,7 @@ func TestKeepKeysArray(t *testing.T) {
 			},
 		)
 
-		afterKeepKeys, err := objects.KeepKeys(context.Background(), obj, keys)
+		afterKeepKeys, err := objects.KeepKeys(callCtx, obj, keys)
 
 		So(err, ShouldEqual, nil)
 		So(isEqualObjects(afterKeepKeys.(*runtime.Object), resultObj), ShouldEqual, true)
@@ -200,7 +203,7 @@ func TestKeepKeysArray(t *testing.T) {
 			runtime.NewInt(0),
 		)
 
-		afterKeepKeys, err := objects.KeepKeys(context.Background(), obj, keys)
+		afterKeepKeys, err := objects.KeepKeys(callCtx, obj, keys)
 
 		So(err, ShouldBeError)
 		So(afterKeepKeys, ShouldEqual, runtime.None)

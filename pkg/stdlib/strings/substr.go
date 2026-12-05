@@ -11,7 +11,7 @@ import (
 // @param offset {Int} Zero-based rune offset. Negative or out-of-range offsets return an empty string.
 // @param length {Int} Non-negative maximum rune count; omitted means the rest of the string.
 // @return {String} A substring of value.
-func Substring(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+func Substring(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgs(args, 2, 3); err != nil {
 		return runtime.EmptyString, err
 	}
@@ -27,7 +27,7 @@ func Substring(ctx context.Context, args ...runtime.Value) (runtime.Value, error
 // @param str {String} The source string.
 // @param offset {Int} Zero-based rune offset. Negative or out-of-range offsets return an empty string.
 // @return {String} A substring of value.
-func substring2(ctx context.Context, arg1, arg2 runtime.Value) (runtime.Value, error) {
+func substring2(ctx runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, error) {
 	return substring(ctx, arg1, arg2, runtime.None, false)
 }
 
@@ -36,7 +36,7 @@ func substring2(ctx context.Context, arg1, arg2 runtime.Value) (runtime.Value, e
 // @param offset {Int} Zero-based rune offset. Negative or out-of-range offsets return an empty string.
 // @param length {Int} Non-negative maximum rune count; omitted means the rest of the string.
 // @return {String} A substring of value.
-func substring3(ctx context.Context, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
+func substring3(ctx runtime.CallContext, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
 	return substring(ctx, arg1, arg2, arg3, true)
 }
 
@@ -73,7 +73,7 @@ func substring(_ context.Context, arg1, arg2, arg3 runtime.Value, hasLength bool
 // @param str {String} The source string.
 // @param length {Int} Non-negative rune count, clamped to the string length.
 // @return {String} The leftmost characters of the string value by index.
-func Left(_ context.Context, arg1, arg2 runtime.Value) (runtime.Value, error) {
+func Left(_ runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, error) {
 	text, length, err := runtime.CastArgs2[runtime.String, runtime.Int](arg1, arg2)
 	if err != nil {
 		return runtime.None, err
@@ -95,7 +95,7 @@ func Left(_ context.Context, arg1, arg2 runtime.Value) (runtime.Value, error) {
 // @param str {String} The source string.
 // @param length {Int} Non-negative rune count, clamped to the string length.
 // @return {String} The rightmost characters of the string value.
-func Right(_ context.Context, arg1, arg2 runtime.Value) (runtime.Value, error) {
+func Right(_ runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, error) {
 	text, length, err := runtime.CastArgs2[runtime.String, runtime.Int](arg1, arg2)
 	if err != nil {
 		return runtime.None, err

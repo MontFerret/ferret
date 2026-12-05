@@ -33,7 +33,8 @@ func TestShuffleDestinationFailures(t *testing.T) {
 			for _, cancelAlongside := range []bool{false, true} {
 				t.Run(fmt.Sprintf("%s/cleanup=%t/cancel=%t", test.name, closeErr != nil, cancelAlongside), func(t *testing.T) {
 					rng, control := rnd.NewSeed(42), rnd.NewSeed(42)
-					ctx, cancel := context.WithCancel(rnd.WithContext(t.Context(), rng))
+					parentCtx, cancel := context.WithCancel(rnd.WithContext(t.Context(), rng))
+					ctx := runtime.NewDirectCallContext(parentCtx)
 					defer cancel()
 					borrowed := &borrowedValue{}
 					values := []runtime.Value{borrowed, runtime.Int(2), runtime.Int(3), borrowed}
@@ -125,7 +126,8 @@ func TestShuffleCancellationAfterHostOperations(t *testing.T) {
 		for _, closeErr := range []error{nil, cleanup} {
 			t.Run(fmt.Sprintf("%s/cleanup=%t", test.name, closeErr != nil), func(t *testing.T) {
 				rng, control := rnd.NewSeed(42), rnd.NewSeed(42)
-				ctx, cancel := context.WithCancel(rnd.WithContext(t.Context(), rng))
+				parentCtx, cancel := context.WithCancel(rnd.WithContext(t.Context(), rng))
+				ctx := runtime.NewDirectCallContext(parentCtx)
 				defer cancel()
 				source := newShuffleList(&traversalList{values: collectionValues()[:test.size]})
 				source.expected, source.cleanupErr = ctx, closeErr
@@ -199,7 +201,7 @@ func TestShufflePreservesTraversalAndBothCleanupErrors(t *testing.T) {
 	})
 	source.cleanupErr = destinationCleanup
 	rng, control := rnd.NewSeed(42), rnd.NewSeed(42)
-	got, err := Shuffle(rnd.WithContext(t.Context(), rng), source)
+	got, err := Shuffle(runtime.NewDirectCallContext(rnd.WithContext(t.Context(), rng)), source)
 	if got != runtime.None || !errors.Is(err, primary) || !errors.Is(err, iteratorCleanup) || !errors.Is(err, destinationCleanup) {
 		t.Fatalf("joined failure lost: result %T, error %v", got, err)
 	}

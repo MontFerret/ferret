@@ -51,15 +51,16 @@ func TestRandomTokenSampling(t *testing.T) {
 }
 
 func TestRandomTokenValidationAndConcurrency(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	for _, bad := range []runtime.Value{runtime.Int(-1), runtime.Int(0), runtime.Int(65537), runtime.Int(1<<63 - 1), runtime.True, runtime.String("32"), runtime.Float(32), runtime.None} {
-		_, err := RandomToken(context.Background(), bad)
+		_, err := RandomToken(callCtx, bad)
 		if !errors.Is(err, runtime.ErrInvalidArgument) {
 			t.Fatalf("error = %v, want %v", err, runtime.ErrInvalidArgument)
 		}
 	}
 
 	for _, size := range []runtime.Int{1, 32, 65536} {
-		got, err := RandomToken(context.Background(), size)
+		got, err := RandomToken(callCtx, size)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -73,7 +74,9 @@ func TestRandomTokenValidationAndConcurrency(t *testing.T) {
 		}
 	}
 
-	ctx, cancel := context.WithCancel(context.Background())
+	parentCtx, cancel := context.WithCancel(context.Background())
+
+	ctx := runtime.NewDirectCallContext(parentCtx)
 	cancel()
 	got, err := RandomToken(ctx, runtime.Int(32))
 	if err != nil || len(got.String()) != 32 {
@@ -85,7 +88,7 @@ func TestRandomTokenValidationAndConcurrency(t *testing.T) {
 			t.Parallel()
 
 			for j := 0; j < 32; j++ {
-				got, err := RandomToken(context.Background(), runtime.Int(128))
+				got, err := RandomToken(callCtx, runtime.Int(128))
 				if err != nil {
 					t.Fatal(err)
 				}

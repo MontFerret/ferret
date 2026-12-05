@@ -1,7 +1,6 @@
 package arrays_test
 
 import (
-	"context"
 	"testing"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
@@ -27,22 +26,22 @@ func TestMutableArrayCopyIsolation(t *testing.T) {
 				case "copy":
 					copied, err = runtime.Copy[runtime.List](source)
 				case "slice":
-					copied, err = arrays.Slice(t.Context(), source, runtime.Int(0), runtime.Int(3))
+					copied, err = arrays.Slice(runtime.NewDirectCallContext(t.Context()), source, runtime.Int(0), runtime.Int(3))
 				case "append":
-					copied, err = arrays.Append(t.Context(), source, runtime.Int(4))
+					copied, err = arrays.Append(runtime.NewDirectCallContext(t.Context()), source, runtime.Int(4))
 				case "remove":
-					copied, err = arrays.Remove(t.Context(), source, runtime.Int(99))
+					copied, err = arrays.Remove(runtime.NewDirectCallContext(t.Context()), source, runtime.Int(99))
 				case "remove_at":
-					copied, err = arrays.RemoveAt(t.Context(), source, runtime.Int(-1))
+					copied, err = arrays.RemoveAt(runtime.NewDirectCallContext(t.Context()), source, runtime.Int(-1))
 				case "sorted":
-					copied, err = arrays.Sorted(t.Context(), source)
+					copied, err = arrays.Sorted(runtime.NewDirectCallContext(t.Context()), source)
 				}
 
 				if err != nil {
 					t.Fatal(err)
 				}
 
-				if _, err := callLegacy("arrays::mut::"+name, t.Context(), mutableOperationArgs(name, copied)...); err != nil {
+				if _, err := callLegacy("arrays::mut::"+name, runtime.NewDirectCallContext(t.Context()), mutableOperationArgs(name, copied)...); err != nil {
 					t.Fatal(err)
 				}
 
@@ -51,7 +50,7 @@ func TestMutableArrayCopyIsolation(t *testing.T) {
 				}
 
 				copiedBefore := copied.String()
-				if _, err := arrays.SetMutable(t.Context(), source, runtime.Int(0), runtime.Int(88)); err != nil {
+				if _, err := arrays.SetMutable(runtime.NewDirectCallContext(t.Context()), source, runtime.Int(0), runtime.Int(88)); err != nil {
 					t.Fatal(err)
 				}
 
@@ -64,23 +63,24 @@ func TestMutableArrayCopyIsolation(t *testing.T) {
 }
 
 func TestMutableArrayNestedValuesAndBorrowedResources(t *testing.T) {
-	for _, operation := range []func(context.Context, runtime.Value, runtime.Value) (runtime.Value, error){
+	callCtx := runtime.NewDirectCallContext(t.Context())
+	for _, operation := range []func(runtime.CallContext, runtime.Value, runtime.Value) (runtime.Value, error){
 		arrays.PushMutable, arrays.UnshiftMutable,
-		func(ctx context.Context, array, value runtime.Value) (runtime.Value, error) {
+		func(ctx runtime.CallContext, array, value runtime.Value) (runtime.Value, error) {
 			return arrays.SetMutable(ctx, array, runtime.Int(0), value)
 		},
-		func(ctx context.Context, array, value runtime.Value) (runtime.Value, error) {
+		func(ctx runtime.CallContext, array, value runtime.Value) (runtime.Value, error) {
 			return arrays.InsertMutable(ctx, array, runtime.Int(0), value)
 		},
 	} {
 		nested := runtime.NewArrayWith(runtime.Int(1))
 		target := runtime.NewArrayWith(runtime.None)
-		got, err := operation(t.Context(), target, nested)
+		got, err := operation(callCtx, target, nested)
 		if err != nil || got != target {
 			t.Fatalf("insert: result=%v err=%v", got, err)
 		}
 
-		_, _ = arrays.PushMutable(t.Context(), nested, runtime.Int(2))
+		_, _ = arrays.PushMutable(callCtx, nested, runtime.Int(2))
 		found, err := target.Contains(t.Context(), runtime.NewArrayWith(runtime.Int(1), runtime.Int(2)))
 		if err != nil || !found {
 			t.Fatalf("nested value was copied: target=%s err=%v", target, err)
@@ -89,14 +89,14 @@ func TestMutableArrayNestedValuesAndBorrowedResources(t *testing.T) {
 
 	nested := runtime.NewArrayWith(runtime.Int(1))
 	target := runtime.NewArrayWith(nested, runtime.NewArrayWith(runtime.Float(1)), runtime.Int(2))
-	if _, err := arrays.RemoveMutable(t.Context(), target, nested); err != nil || target.String() != "[2]" {
+	if _, err := arrays.RemoveMutable(callCtx, target, nested); err != nil || target.String() != "[2]" {
 		t.Fatalf("nested equality: target=%s err=%v", target, err)
 	}
 
 	for _, name := range []string{"pop", "shift", "remove_at", "clear"} {
 		resource := &mutableBorrowedValue{Value: runtime.None}
 		target := runtime.NewArrayWith(resource)
-		got, err := callLegacy("arrays::mut::"+name, t.Context(), mutableOperationArgs(name, target)...)
+		got, err := callLegacy("arrays::mut::"+name, runtime.NewDirectCallContext(t.Context()), mutableOperationArgs(name, target)...)
 		if err != nil || resource.closes != 0 || resource.copies != 0 {
 			t.Fatalf("%s: result=%v copies=%d closes=%d err=%v", name, got, resource.copies, resource.closes, err)
 		}

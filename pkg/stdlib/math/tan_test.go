@@ -11,18 +11,19 @@ import (
 )
 
 func TestTan(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	Convey("Should return tan value", t, func() {
-		out, err := math.Tan(context.Background(), runtime.NewFloat(10))
+		out, err := math.Tan(callCtx, runtime.NewFloat(10))
 
 		So(err, ShouldBeNil)
 		So(out, ShouldEqual, 0.6483608274590867)
 
-		out, err = math.Tan(context.Background(), runtime.NewInt(5))
+		out, err = math.Tan(callCtx, runtime.NewInt(5))
 
 		So(err, ShouldBeNil)
 		So(out, ShouldEqual, -3.3805150062465854)
 
-		out, err = math.Tan(context.Background(), runtime.NewInt(0))
+		out, err = math.Tan(callCtx, runtime.NewInt(0))
 
 		So(err, ShouldBeNil)
 		So(out, ShouldEqual, 0)

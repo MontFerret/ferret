@@ -14,6 +14,7 @@ import (
 )
 
 func TestRegexMatchShapes(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	for _, tc := range []struct{ text, pattern, want string }{
 		{text: "abc", pattern: "b", want: `{"match":"b","groups":[],"named":{}}`},
 		{text: "é😀", pattern: "(?P<letter>é)(😀)?", want: `{"match":"é😀","groups":["é","😀"],"named":{"letter":"é"}}`},
@@ -26,14 +27,14 @@ func TestRegexMatchShapes(t *testing.T) {
 		{text: "", pattern: "", want: "{\"match\":\"\",\"groups\":[],\"named\":{}}"},
 	} {
 		for _, fn := range []struct {
-			run        func(context.Context, runtime.Value, runtime.Value) (runtime.Value, error)
+			run        func(runtime.CallContext, runtime.Value, runtime.Value) (runtime.Value, error)
 			name, want string
 		}{
 			{name: "find", run: strings.RegexFind, want: tc.want},
 			{name: "find_all", run: strings.RegexFindAll, want: "[" + tc.want + "]"},
 		} {
 			t.Run(fn.name+"/"+tc.pattern, func(t *testing.T) {
-				got, err := fn.run(context.Background(), runtime.String(tc.text), runtime.String(tc.pattern))
+				got, err := fn.run(callCtx, runtime.String(tc.text), runtime.String(tc.pattern))
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -45,7 +46,7 @@ func TestRegexMatchShapes(t *testing.T) {
 		}
 	}
 
-	got, err := strings.RegexFind(context.Background(), runtime.String("a"), runtime.String("z"))
+	got, err := strings.RegexFind(callCtx, runtime.String("a"), runtime.String("z"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -61,7 +62,7 @@ func TestRegexMatchShapes(t *testing.T) {
 		{text: "é", pattern: "", want: `[{"match":"","groups":[],"named":{}},{"match":"","groups":[],"named":{}}]`},
 		{text: "a", pattern: "a*", want: `[{"match":"a","groups":[],"named":{}}]`},
 	} {
-		got, err := strings.RegexFindAll(context.Background(), runtime.String(tc.text), runtime.String(tc.pattern))
+		got, err := strings.RegexFindAll(callCtx, runtime.String(tc.text), runtime.String(tc.pattern))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -71,7 +72,7 @@ func TestRegexMatchShapes(t *testing.T) {
 		}
 	}
 
-	got, err = strings.RegexTest(context.Background(), runtime.String("ABC"), runtime.String("(?i)abc"))
+	got, err = strings.RegexTest(callCtx, runtime.String("ABC"), runtime.String("(?i)abc"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -80,7 +81,7 @@ func TestRegexMatchShapes(t *testing.T) {
 		t.Fatalf("got %#v, want %#v", got, runtime.True)
 	}
 
-	got, err = strings.RegexTest(context.Background(), runtime.String("ABC"), runtime.String("abc"))
+	got, err = strings.RegexTest(callCtx, runtime.String("ABC"), runtime.String("abc"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -89,7 +90,7 @@ func TestRegexMatchShapes(t *testing.T) {
 		t.Fatalf("got %#v, want %#v", got, runtime.False)
 	}
 
-	got, err = strings.RegexReplace(context.Background(), runtime.String("a1 a2"), runtime.String("(?P<letter>a)([0-9])"), runtime.String("${letter}:$2:$$"))
+	got, err = strings.RegexReplace(callCtx, runtime.String("a1 a2"), runtime.String("(?P<letter>a)([0-9])"), runtime.String("${letter}:$2:$$"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -98,7 +99,7 @@ func TestRegexMatchShapes(t *testing.T) {
 		t.Fatalf("got %#v, want %#v", got, runtime.String("a:1:$ a:2:$"))
 	}
 
-	got, err = strings.RegexReplace(context.Background(), runtime.String("é"), runtime.String(""), runtime.String("x"))
+	got, err = strings.RegexReplace(callCtx, runtime.String("é"), runtime.String(""), runtime.String("x"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -110,7 +111,7 @@ func TestRegexMatchShapes(t *testing.T) {
 
 func TestRegexDuplicateNamedCaptures(t *testing.T) {
 	for _, fn := range []struct {
-		run  func(context.Context, runtime.Value, runtime.Value) (runtime.Value, error)
+		run  func(runtime.CallContext, runtime.Value, runtime.Value) (runtime.Value, error)
 		name string
 	}{
 		{name: "find", run: strings.RegexFind},
@@ -126,7 +127,7 @@ func TestRegexDuplicateNamedCaptures(t *testing.T) {
 			{text: "abcd", pattern: `(?P<z>a)(?P<a>b)(?P<z>c)(?P<a>d)`, duplicate: "z"},
 		} {
 			t.Run(fn.name+"/"+tc.pattern+"/"+tc.text, func(t *testing.T) {
-				got, err := fn.run(context.Background(), runtime.String(tc.text), runtime.String(tc.pattern))
+				got, err := fn.run(runtime.NewDirectCallContext(context.Background()), runtime.String(tc.text), runtime.String(tc.pattern))
 				if !errors.Is(err, runtime.ErrInvalidArgument) {
 					t.Fatalf("value = %v, error = %v, want invalid argument", got, err)
 				}
@@ -149,7 +150,7 @@ func TestRegexDuplicateNamedCaptures(t *testing.T) {
 }
 
 func TestRegexDuplicateNamesOutsideStructuredCaptures(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 	pattern := runtime.String(`(?P<value>a)(?P<value>b)`)
 	got, err := strings.RegexTest(ctx, runtime.String("ab"), pattern)
 	if err != nil || got != runtime.True {
@@ -172,19 +173,20 @@ func TestRegexDuplicateNamesOutsideStructuredCaptures(t *testing.T) {
 }
 
 func TestRegexCompileErrors(t *testing.T) {
-	for _, fn := range []func(context.Context, runtime.Value, runtime.Value) (runtime.Value, error){strings.RegexTest, strings.RegexFind, strings.RegexFindAll} {
-		_, err := fn(context.Background(), runtime.String("text"), runtime.String("["))
+	callCtx := runtime.NewDirectCallContext(context.Background())
+	for _, fn := range []func(runtime.CallContext, runtime.Value, runtime.Value) (runtime.Value, error){strings.RegexTest, strings.RegexFind, strings.RegexFindAll} {
+		_, err := fn(callCtx, runtime.String("text"), runtime.String("["))
 		if !errors.Is(err, runtime.ErrInvalidArgument) {
 			t.Fatalf("error = %v, want %v", err, runtime.ErrInvalidArgument)
 		}
 	}
 
-	_, err := strings.RegexReplace(context.Background(), runtime.String("text"), runtime.String("["), runtime.String(""))
+	_, err := strings.RegexReplace(callCtx, runtime.String("text"), runtime.String("["), runtime.String(""))
 	if !errors.Is(err, runtime.ErrInvalidArgument) {
 		t.Fatalf("error = %v, want %v", err, runtime.ErrInvalidArgument)
 	}
 
-	_, err = strings.RegexSplit(context.Background(), runtime.String("text"), runtime.String("["), runtime.Int(0))
+	_, err = strings.RegexSplit(callCtx, runtime.String("text"), runtime.String("["), runtime.Int(0))
 	if !errors.Is(err, runtime.ErrInvalidArgument) {
 		t.Fatalf("error = %v, want %v", err, runtime.ErrInvalidArgument)
 	}

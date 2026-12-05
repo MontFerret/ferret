@@ -1,7 +1,6 @@
 package vm_test
 
 import (
-	"context"
 	"slices"
 	"testing"
 
@@ -23,7 +22,7 @@ func TestWarmupClearsStaleHostCacheAcrossEnvironments(t *testing.T) {
 					{
 						Name: "with function",
 						Env: []vm.EnvironmentOption{
-							vm.WithFunction("F", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+							vm.WithFunction("F", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 								return runtime.NewInt(7), nil
 							}),
 						},
@@ -50,7 +49,7 @@ func TestWarmupRebindsWhenEnvironmentFunctionNamesMatch(t *testing.T) {
 		second := spec.NativeStep("env b", int64(2))
 		for i, step := range []*spec.SequenceStep{&first, &second} {
 			value := int64(i + 1)
-			step.Env = []vm.EnvironmentOption{vm.WithFunction("F", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+			step.Env = []vm.EnvironmentOption{vm.WithFunction("F", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 				calls = append(calls, value)
 				return runtime.Int(value), nil
 			})}
@@ -81,7 +80,7 @@ func TestWarmupRebindThrashesAcrossSameNamedHostImplementations(t *testing.T) {
 						Name: "env a",
 						Env: []vm.EnvironmentOption{
 							vm.WithFunctionsRegistrar(func(fns runtime.FunctionDefs) {
-								fns.A0().Add("F", func(context.Context) (runtime.Value, error) {
+								fns.A0().Add("F", func(runtime.CallContext) (runtime.Value, error) {
 									return runtime.NewInt(1), nil
 								})
 							}),
@@ -92,7 +91,7 @@ func TestWarmupRebindThrashesAcrossSameNamedHostImplementations(t *testing.T) {
 						Name: "env b",
 						Env: []vm.EnvironmentOption{
 							vm.WithFunctionsRegistrar(func(fns runtime.FunctionDefs) {
-								fns.A0().Add("F", func(context.Context) (runtime.Value, error) {
+								fns.A0().Add("F", func(runtime.CallContext) (runtime.Value, error) {
 									return runtime.NewInt(2), nil
 								})
 							}),
@@ -103,7 +102,7 @@ func TestWarmupRebindThrashesAcrossSameNamedHostImplementations(t *testing.T) {
 						Name: "env a again",
 						Env: []vm.EnvironmentOption{
 							vm.WithFunctionsRegistrar(func(fns runtime.FunctionDefs) {
-								fns.A0().Add("F", func(context.Context) (runtime.Value, error) {
+								fns.A0().Add("F", func(runtime.CallContext) (runtime.Value, error) {
 									return runtime.NewInt(1), nil
 								})
 							}),
@@ -126,7 +125,7 @@ func TestWarmupRebindSwitchesBetweenFixedArityAndVarargImplementations(t *testin
 						Name: "fixed arity",
 						Env: []vm.EnvironmentOption{
 							vm.WithFunctionsRegistrar(func(fns runtime.FunctionDefs) {
-								fns.A2().Add("F", func(context.Context, runtime.Value, runtime.Value) (runtime.Value, error) {
+								fns.A2().Add("F", func(runtime.CallContext, runtime.Value, runtime.Value) (runtime.Value, error) {
 									return runtime.NewInt(12), nil
 								})
 							}),
@@ -136,7 +135,7 @@ func TestWarmupRebindSwitchesBetweenFixedArityAndVarargImplementations(t *testin
 					{
 						Name: "vararg",
 						Env: []vm.EnvironmentOption{
-							vm.WithFunction("F", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+							vm.WithFunction("F", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 								return runtime.NewInt(102), nil
 							}),
 						},
@@ -146,7 +145,7 @@ func TestWarmupRebindSwitchesBetweenFixedArityAndVarargImplementations(t *testin
 						Name: "fixed arity again",
 						Env: []vm.EnvironmentOption{
 							vm.WithFunctionsRegistrar(func(fns runtime.FunctionDefs) {
-								fns.A2().Add("F", func(context.Context, runtime.Value, runtime.Value) (runtime.Value, error) {
+								fns.A2().Add("F", func(runtime.CallContext, runtime.Value, runtime.Value) (runtime.Value, error) {
 									return runtime.NewInt(22), nil
 								})
 							}),
@@ -169,7 +168,7 @@ func TestWarmupRepeatedMissingRunsAfterSuccessRecoverCleanly(t *testing.T) {
 						Name: "valid",
 						Env: []vm.EnvironmentOption{
 							vm.WithFunctionsRegistrar(func(fns runtime.FunctionDefs) {
-								fns.A0().Add("F", func(context.Context) (runtime.Value, error) {
+								fns.A0().Add("F", func(runtime.CallContext) (runtime.Value, error) {
 									return runtime.NewInt(7), nil
 								})
 							}),
@@ -194,7 +193,7 @@ func TestWarmupRepeatedMissingRunsAfterSuccessRecoverCleanly(t *testing.T) {
 						Name: "recovered",
 						Env: []vm.EnvironmentOption{
 							vm.WithFunctionsRegistrar(func(fns runtime.FunctionDefs) {
-								fns.A0().Add("F", func(context.Context) (runtime.Value, error) {
+								fns.A0().Add("F", func(runtime.CallContext) (runtime.Value, error) {
 									return runtime.NewInt(9), nil
 								})
 							}),
@@ -217,7 +216,7 @@ func TestWarmupArityMismatchProducesDescriptiveError(t *testing.T) {
 						Name: "arity mismatch",
 						Env: []vm.EnvironmentOption{
 							vm.WithFunctionsRegistrar(func(fns runtime.FunctionDefs) {
-								fns.A1().Add("F", func(_ context.Context, arg runtime.Value) (runtime.Value, error) {
+								fns.A1().Add("F", func(_ runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 									return arg, nil
 								})
 							}),
@@ -247,10 +246,10 @@ func TestWarmupOverloadArityMismatchListsAvailableAritiesDeterministically(t *te
 						Name: "arity mismatch",
 						Env: []vm.EnvironmentOption{
 							vm.WithFunctionsRegistrar(func(fns runtime.FunctionDefs) {
-								fns.A3().Add("F", func(context.Context, runtime.Value, runtime.Value, runtime.Value) (runtime.Value, error) {
+								fns.A3().Add("F", func(runtime.CallContext, runtime.Value, runtime.Value, runtime.Value) (runtime.Value, error) {
 									return runtime.None, nil
 								})
-								fns.A1().Add("F", func(context.Context, runtime.Value) (runtime.Value, error) {
+								fns.A1().Add("F", func(runtime.CallContext, runtime.Value) (runtime.Value, error) {
 									return runtime.None, nil
 								})
 							}),
@@ -279,7 +278,7 @@ func TestWarmupArityMismatchRecovery(t *testing.T) {
 						Name: "correct arity",
 						Env: []vm.EnvironmentOption{
 							vm.WithFunctionsRegistrar(func(fns runtime.FunctionDefs) {
-								fns.A2().Add("F", func(_ context.Context, a, b runtime.Value) (runtime.Value, error) {
+								fns.A2().Add("F", func(_ runtime.CallContext, a, b runtime.Value) (runtime.Value, error) {
 									return runtime.NewInt(12), nil
 								})
 							}),
@@ -290,7 +289,7 @@ func TestWarmupArityMismatchRecovery(t *testing.T) {
 						Name: "wrong arity",
 						Env: []vm.EnvironmentOption{
 							vm.WithFunctionsRegistrar(func(fns runtime.FunctionDefs) {
-								fns.A1().Add("F", func(_ context.Context, arg runtime.Value) (runtime.Value, error) {
+								fns.A1().Add("F", func(_ runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 									return arg, nil
 								})
 							}),
@@ -301,7 +300,7 @@ func TestWarmupArityMismatchRecovery(t *testing.T) {
 						Name: "recovered",
 						Env: []vm.EnvironmentOption{
 							vm.WithFunctionsRegistrar(func(fns runtime.FunctionDefs) {
-								fns.A2().Add("F", func(_ context.Context, a, b runtime.Value) (runtime.Value, error) {
+								fns.A2().Add("F", func(_ runtime.CallContext, a, b runtime.Value) (runtime.Value, error) {
 									return runtime.NewInt(22), nil
 								})
 							}),
@@ -349,10 +348,10 @@ RETURN [a, b, c]
 						Name: "all functions",
 						Env: []vm.EnvironmentOption{
 							vm.WithFunctionsRegistrar(func(fns runtime.FunctionDefs) {
-								fns.A0().Add("F", func(context.Context) (runtime.Value, error) {
+								fns.A0().Add("F", func(runtime.CallContext) (runtime.Value, error) {
 									return runtime.NewInt(1), nil
 								})
-								fns.A0().Add("G", func(context.Context) (runtime.Value, error) {
+								fns.A0().Add("G", func(runtime.CallContext) (runtime.Value, error) {
 									return runtime.NewInt(2), nil
 								})
 							}),
@@ -363,7 +362,7 @@ RETURN [a, b, c]
 						Name: "missing g",
 						Env: []vm.EnvironmentOption{
 							vm.WithFunctionsRegistrar(func(fns runtime.FunctionDefs) {
-								fns.A0().Add("F", func(context.Context) (runtime.Value, error) {
+								fns.A0().Add("F", func(runtime.CallContext) (runtime.Value, error) {
 									return runtime.NewInt(20), nil
 								})
 							}),
@@ -374,10 +373,10 @@ RETURN [a, b, c]
 						Name: "recovered",
 						Env: []vm.EnvironmentOption{
 							vm.WithFunctionsRegistrar(func(fns runtime.FunctionDefs) {
-								fns.A0().Add("F", func(context.Context) (runtime.Value, error) {
+								fns.A0().Add("F", func(runtime.CallContext) (runtime.Value, error) {
 									return runtime.NewInt(30), nil
 								})
-								fns.A0().Add("G", func(context.Context) (runtime.Value, error) {
+								fns.A0().Add("G", func(runtime.CallContext) (runtime.Value, error) {
 									return runtime.NewInt(40), nil
 								})
 							}),

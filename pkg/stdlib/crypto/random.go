@@ -13,7 +13,7 @@ const tokenAlphabet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ01234
 // random_token generates a cryptographically secure token with uniformly sampled lowercase letters, uppercase letters, and digits.
 // @param length {Int} Token length, from 1 through 65536 inclusive.
 // @return {String} The generated token. Entropy-source errors are propagated.
-func RandomToken(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
+func RandomToken(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 	length, err := runtime.CastArg[runtime.Int](arg, 0)
 	if err != nil {
 		return runtime.None, err

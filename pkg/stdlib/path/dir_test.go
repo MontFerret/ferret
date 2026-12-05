@@ -7,21 +7,21 @@ import (
 	. "github.com/smartystreets/goconvey/convey"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
-
 	"github.com/MontFerret/ferret/v2/pkg/stdlib/path"
 )
 
 func TestDir(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	Convey("Wrong argument", t, func() {
 		var err error
-		_, err = path.Dir(context.Background(), runtime.NewInt(0))
+		_, err = path.Dir(callCtx, runtime.NewInt(0))
 
 		So(err, ShouldBeError)
 	})
 
 	Convey("Dir('pkg/path/dir.go') should return 'pkg/path'", t, func() {
 		out, _ := path.Dir(
-			context.Background(),
+			callCtx,
 			runtime.NewString("pkg/path/dir.go"),
 		)
 
@@ -30,7 +30,7 @@ func TestDir(t *testing.T) {
 
 	Convey("Dir('/') should return '/'", t, func() {
 		out, _ := path.Dir(
-			context.Background(),
+			callCtx,
 			runtime.NewString("/"),
 		)
 
@@ -39,7 +39,7 @@ func TestDir(t *testing.T) {
 
 	Convey("Dir('') should return '.'", t, func() {
 		out, _ := path.Dir(
-			context.Background(),
+			callCtx,
 			runtime.NewString(""),
 		)
 
@@ -48,7 +48,7 @@ func TestDir(t *testing.T) {
 
 	Convey("Dir('file') should return '.'", t, func() {
 		out, _ := path.Dir(
-			context.Background(),
+			callCtx,
 			runtime.NewString("file"),
 		)
 
@@ -57,7 +57,7 @@ func TestDir(t *testing.T) {
 
 	Convey("Dir('/a/b/c') should return '/a/b'", t, func() {
 		out, _ := path.Dir(
-			context.Background(),
+			callCtx,
 			runtime.NewString("/a/b/c"),
 		)
 

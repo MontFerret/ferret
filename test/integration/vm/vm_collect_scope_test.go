@@ -1,7 +1,6 @@
 package vm_test
 
 import (
-	"context"
 	"slices"
 	"sync/atomic"
 	"testing"
@@ -128,12 +127,12 @@ RETURN FOR r IN [2,1] {
 				})
 
 				env, err := vm.NewEnvironment([]vm.EnvironmentOption{
-					vm.WithFunction("RESOURCE", func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
+					vm.WithFunction("RESOURCE", func(_ runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 						id := args[0].(runtime.Int)
 
 						return newBodyCompletionResource(uint64(id), &closed[id-1]), nil
 					}),
-					vm.WithFunction("USE_RESOURCE", func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
+					vm.WithFunction("USE_RESOURCE", func(_ runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 						resource, ok := args[0].(*bodyCompletionResource)
 						if !ok || resource.closeCount.Load() != 0 {
 							t.Fatalf("expected an open resource, got %v", args[0])
@@ -205,7 +204,7 @@ func testCollectScopeProjectedResources(t *testing.T, query string) {
 				}
 			}
 		}
-		resource := vm.WithFunction("RESOURCE", func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
+		resource := vm.WithFunction("RESOURCE", func(_ runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 			id := args[0].(runtime.Int)
 			if id < 1 || id > runtime.Int(len(closed)) {
 				return nil, runtime.Errorf(runtime.ErrInvalidArgument, "unexpected resource ID %d", id)

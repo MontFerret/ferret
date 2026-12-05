@@ -34,8 +34,14 @@ type (
 var (
 	// ErrInvalidAcquisition identifies an invalid canonical handle.
 	ErrInvalidAcquisition = ownership.ErrInvalid
-	// ErrAcquisitionOwned identifies a close attempted without owner authority.
+	// ErrAcquisitionOwned identifies a claim or close attempted without owner authority.
 	ErrAcquisitionOwned = ownership.ErrOwned
+	// ErrAcquisitionSettled identifies an acquisition already released.
+	ErrAcquisitionSettled = ownership.ErrSettled
+	// ErrOwnershipUnavailable identifies absent or revoked invocation authority.
+	ErrOwnershipUnavailable = ownership.ErrUnavailable
+	// ErrAcquisitionLimit identifies an exhausted acquisition budget.
+	ErrAcquisitionLimit = ownership.ErrLimit
 )
 
 // NewAcquisition binds one fresh release action. Passing nil yields an

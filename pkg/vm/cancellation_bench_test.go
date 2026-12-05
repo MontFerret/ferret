@@ -134,7 +134,7 @@ func benchmarkHostCallCancellationSafepoint(b *testing.B) {
 	query.WriteString("RETURN 1")
 
 	program := benchmarkCompileCancellationProgram(b, mustNewCompiler(b, compiler.WithOptimizationLevel(compiler.None)), query.String())
-	env, err := NewEnvironment([]EnvironmentOption{WithFunction("PING", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+	env, err := NewEnvironment([]EnvironmentOption{WithFunction("PING", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 		return runtime.NewInt(1), nil
 	})})
 	if err != nil {

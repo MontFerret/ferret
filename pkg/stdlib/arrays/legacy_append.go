@@ -1,8 +1,6 @@
 package arrays
 
 import (
-	"context"
-
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -13,7 +11,7 @@ import (
 // @param unique {Boolean} Skip an already present value.
 // @return {Any[]} New array.
 // @deprecated Use arrays::append; compose arrays::unique to deduplicate the entire result.
-func legacyAppend3(ctx context.Context, array, value, mode runtime.Value) (runtime.Value, error) {
+func legacyAppend3(ctx runtime.CallContext, array, value, mode runtime.Value) (runtime.Value, error) {
 	list, err := runtime.CastArg[runtime.List](array, 0)
 	if err != nil {
 		return runtime.None, err

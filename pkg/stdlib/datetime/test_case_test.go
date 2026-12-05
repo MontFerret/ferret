@@ -19,7 +19,7 @@ type testCase struct {
 
 func (tc *testCase) Do(t *testing.T, fn runtime.Function) {
 	Convey(tc.Name, t, func() {
-		actual, err := fn(context.Background(), tc.Args...)
+		actual, err := fn(runtime.NewDirectCallContext(context.Background()), tc.Args...)
 
 		if tc.ShouldErr {
 			So(err, ShouldNotBeNil)

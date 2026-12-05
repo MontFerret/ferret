@@ -56,6 +56,139 @@ Registration, duplicate checks, reserve, commit, individual unlinking and privat
 
 Production regression evidence, VM panic policy, reporting and the default capacity belong to the later activation and qualification tasks.
 
+## Task 2.7d — Ownership-aware runtime functions
+
+`runtime.Function` and `Function0`–`Function4` accept `runtime.CallContext`.
+The context embeds `context.Context` and exposes `Adopt(ManagedResource) error`.
+This breaks source compatibility for registered Go functions and typed SDK
+binders. The v1 compatibility adapter translates at its existing boundary.
+The [module guide](modules.md#migrating-a-go-function) shows a direct call.
+
+An isolated execution uses a caller-sized `ownership.Owner`. The
+[invocation package](../../../pkg/internal/invocation) issues a distinct permit
+per callback and defers revocation across returns, errors and panic unwinding.
+An earlier attempt's acquisitions stay in the enclosing ledger through recovery
+and retry. Its caller drains that ledger explicitly. Parent values, deadline,
+done channel, error and cancellation cause remain available after the callback.
+Derived contexts can serve I/O. The original invocation capability authorizes
+admission by workers joined before return.
+
+Both direct and isolated contexts forward a custom parent's optional Go
+`AfterFunc` hook. `TestCallContextAfterFunc` checks registrations, successful
+stops, and cancellation cause through both wrappers and through a direct
+wrapper around an isolated call. Revoking admission leaves those Go
+cancellation registrations attached to their parent.
+
+Admission checks revocation before cancellation and before resource inspection.
+The permit samples the parent's done channel under the account lock and rechecks
+at commit after both host accessors have run. The final check and owner/charge
+transition share the account and acquisition locks. Cancellation that wins
+returns the context error and preserves its cause for `errors.Is`. A winning
+commit obligates the execution to clean up. Reading a custom parent's error or
+cause happens outside those locks. No goroutine watches each invocation.
+
+Direct callers use `runtime.NewDirectCallContext` for scalar and borrowing
+functions. A custom implementation may forward to a live delegate. Its own
+`Adopt` implementation cannot transfer a canonical handle to Ferret. Only the
+private, issued context can reserve capacity through the internal SDK boundary.
+An ordinary adoption excludes outstanding reservations. Reserved commit spends
+its own running ticket at full capacity. Cancellation at start refunds an unused
+ticket. Revocation refunds unused tickets immediately and a running ticket
+retains its charge until commit or completed rollback.
+
+**Production boundary.** The interpreter wraps the run or debug-resume parent
+on its first host call, even when that parent carries isolated authority. The
+VM retains its existing register, frame and result cleanup paths. In particular
+the active callback signatures alone do not fix the audited production defects.
+
+**Permanent evidence.** `TestInvocationLifetime`, `TestScopedAdoptionIdentity`,
+`TestBorrowedManagedReturn` and `TestCallContextParentAndAuthority` check
+physical release counts, canonical validation, retained capabilities, fabricated
+contexts and Go I/O propagation. `TestAdmissionDuringResourceInspection`,
+`TestConcurrentScopedAdopt`, `TestReservationLifetime` and
+`TestReservationCancellation` use worker barriers or independent slot probes
+to check commit order, refunds and rollback. `TestProductionCallContextKeepsLegacyOwnership`
+runs both VM entry points with an active outer context. `TestIsolatedAcquisitionSurvivesProtectedCall`
+uses actual FQL recovery and retry with a separate test-host owner. Only a scalar
+or error crosses into the legacy VM.
+
+**Remaining producer work.** 2.7f consumes the internal ticket for `sdk.Acquire`,
+`AcquireHost` and the developer test harness. 2.7h must migrate `Queryable`,
+`QueryFunc` and the default query modifiers together with the callers that read
+or materialize their outputs. Iterable and observable providers, collection
+factory destinations, and callbacks that yield potentially fresh values need
+their borrow or reserved-open choice at the producer. Materializer and debugger
+integration belongs to 2.7g, followed by the shared 2.7e cutover. This change
+selects no production budget and leaves the defect issues open.
+
+### Paired performance
+
+The base is `b4c281cd`. Both revisions used Go 1.27.4 on the same Apple M2
+Max (darwin/arm64), `GOWORK=off` and `GOFLAGS=-mod=readonly`. Prebuilt test
+binaries ran five alternating rounds, two samples per revision per round.
+Each binary used `-test.run '^$' -test.benchmem -test.benchtime=200ms
+-test.count=2 -test.cpu=4`. The selectors were
+`^BenchmarkFunctionCall[0-4]?_Full$`,
+`^BenchmarkTailCallEliminationExecution$/^Recursive$/^full$`,
+`^BenchmarkCallContextHostLoop$` and `^BenchmarkCallContext$`.
+
+The fixed and variadic workloads use the same existing one-call FQL queries.
+The host loop performs 128 calls on a cancellable parent. A Go test overlay
+supplied the new loop at base with the old function signature. For the scoped
+workloads, the base overlay used the same benchmark body with a plain parent
+for Go context reads, an owner permit plus deferred revocation for invocation,
+and the 2.7c permit's Adopt and Reserve operations. The publish/settle workload
+includes handle creation and settlement. The contention workload holds one
+reservation while adopting an independent handle, then cancels and settles.
+The table gives medians of ten samples.
+
+| Workload | ns/op, base → candidate | Δ time | B/op | allocs/op |
+| --- | ---: | ---: | ---: | ---: |
+| `FunctionCall_Full` | 152.50 → 173.20 | +13.6% | 24 → 40 | 1 → 2 |
+| `FunctionCall0_Full` | 126.75 → 147.90 | +16.7% | 24 → 40 | 1 → 2 |
+| `FunctionCall1_Full` | 129.60 → 150.85 | +16.4% | 24 → 40 | 1 → 2 |
+| `FunctionCall2_Full` | 132.15 → 153.60 | +16.2% | 24 → 40 | 1 → 2 |
+| `FunctionCall3_Full` | 135.55 → 157.00 | +15.8% | 24 → 40 | 1 → 2 |
+| `FunctionCall4_Full` | 139.00 → 159.50 | +14.7% | 24 → 40 | 1 → 2 |
+| `TailCallEliminationExecution/Recursive/full` | 18,675.50 → 18,912.00 | +1.3% | 4136 → 4136 | 258 → 258 |
+| `CallContextHostLoop` | 7,688.50 → 7,672.50 | -0.2% | 2168 → 2184 | 132 → 133 |
+| `CallContext/GoContext` | 11.13 → 47.69 | +328.5% | 0 → 0 | 0 → 0 |
+| `CallContext/InvokeRevoke` | 21.85 → 38.78 | +77.5% | 16 → 72 | 1 → 2 |
+| `CallContext/AdoptSettle` | 103.40 → 107.70 | +4.2% | 104 → 104 | 3 → 3 |
+| `CallContext/RejectInvalid` | 31.23 → 36.21 | +15.9% | 0 → 0 | 0 → 0 |
+| `CallContext/ConcurrentReserveAdopt` | 613.15 → 617.35 | +0.7% | 200 → 200 | 5 → 5 |
+
+The one-call FQL workloads add a 16-byte allocation per host-calling run with
+their value-bearing parent. The same allocation covers the entire 128-call
+loop. The interpreter constructs the wrapper lazily and reuses it until the
+run or debug resume ends. A background parent uses an immutable shared wrapper.
+Pooling a mutable wrapper would let a retained Go context observe a later
+parent. Direct callers with a stable parent can construct the adapter once.
+
+Go context reads exercise Value, Err and Done together on a live cancellable
+parent. The forwarding path costs an additional 36.56 ns for those three reads
+and allocates zero bytes. Caching arbitrary values or a successful Err result
+would change the parent contract. Creating and revoking a managed invocation
+uses a distinct grant and context object. Its two allocations buy an independent
+lifetime for retained contexts. Production scalar calls allocate no managed
+grant. Benchstat found no significant timing difference for the loop, recursive
+execution or concurrent reserve/adopt in this comparison.
+
+The parallel reservation benchmark creates its owner inside the measured
+sub-benchmark, with two slots per worker at the active CPU count. On the
+reviewed head `4e270101`, `-cpu=128,1` exhausted the parent fixture's budget.
+With the per-run owner, `go test ./pkg/internal/invocation -run '^$'
+-bench '^BenchmarkCallContext$/^ConcurrentReserveAdopt$' -benchtime=300ms
+-count=3` passed with both `-cpu=128,1` and `-cpu=1,128`.
+
+Against `4e270101`, ten paired samples on Go 1.27.4 (Apple M2 Max,
+`-cpu=4 -benchtime=200ms -benchmem`) compared the six single-call workloads
+and the 128-call loop. Both revisions used 40 B and 2 allocations per
+single-call run, and 2,184 B and 133 allocations for the loop. The geometric
+mean for the six single-call timings increased by 0.9%. Benchstat found
+no significant timing change for any workload. Timing varied substantially
+between samples.
+
 ## Confirmed defect to permanent regression
 
 Each case counts physical cleanup **attempts** independently of the owner's counters. Record when a handle was opened, used and closed. For an error or panic record both primary and cleanup causes. Count setup/teardown effects even if the query returned the expected bytes.

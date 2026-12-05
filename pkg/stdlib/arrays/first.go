@@ -1,15 +1,13 @@
 package arrays
 
 import (
-	"context"
-
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
 // first returns a first element from a given array.
 // @param arr {Any[]} Target array.
 // @return {Any} First element in a given array.
-func First(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
+func First(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 	arr, err := runtime.CastArg[runtime.List](arg, 0)
 
 	if err != nil {

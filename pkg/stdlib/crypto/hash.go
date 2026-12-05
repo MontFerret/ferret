@@ -1,7 +1,6 @@
 package crypto
 
 import (
-	"context"
 	"crypto/md5"
 	"crypto/sha1"
 	"crypto/sha256"
@@ -14,7 +13,7 @@ import (
 // md5 computes the MD5 digest of raw bytes. Strings supply their UTF-8 bytes. This legacy digest is unsuitable for security-sensitive collision resistance.
 // @param value {String | Binary} The input data.
 // @return {String} The lowercase hexadecimal digest.
-func MD5(_ context.Context, arg runtime.Value) (runtime.Value, error) {
+func MD5(_ runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgType(arg, 0, runtime.TypeString, runtime.TypeBinary); err != nil {
 		return runtime.None, err
 	}
@@ -27,7 +26,7 @@ func MD5(_ context.Context, arg runtime.Value) (runtime.Value, error) {
 // sha1 computes the SHA1 digest of raw bytes. Strings supply their UTF-8 bytes. This legacy digest is unsuitable for security-sensitive collision resistance.
 // @param value {String | Binary} The input data.
 // @return {String} The lowercase hexadecimal digest.
-func SHA1(_ context.Context, arg runtime.Value) (runtime.Value, error) {
+func SHA1(_ runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgType(arg, 0, runtime.TypeString, runtime.TypeBinary); err != nil {
 		return runtime.None, err
 	}
@@ -40,7 +39,7 @@ func SHA1(_ context.Context, arg runtime.Value) (runtime.Value, error) {
 // sha256 computes the SHA256 digest of raw bytes. Strings supply their UTF-8 bytes.
 // @param value {String | Binary} The input data.
 // @return {String} The lowercase hexadecimal digest.
-func SHA256(_ context.Context, arg runtime.Value) (runtime.Value, error) {
+func SHA256(_ runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgType(arg, 0, runtime.TypeString, runtime.TypeBinary); err != nil {
 		return runtime.None, err
 	}
@@ -53,7 +52,7 @@ func SHA256(_ context.Context, arg runtime.Value) (runtime.Value, error) {
 // sha512 computes the SHA512 digest of raw bytes. Strings supply their UTF-8 bytes.
 // @param value {String | Binary} The input data.
 // @return {String} The lowercase hexadecimal digest.
-func SHA512(_ context.Context, arg runtime.Value) (runtime.Value, error) {
+func SHA512(_ runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgType(arg, 0, runtime.TypeString, runtime.TypeBinary); err != nil {
 		return runtime.None, err
 	}

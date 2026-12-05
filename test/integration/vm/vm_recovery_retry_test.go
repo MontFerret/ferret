@@ -1,7 +1,6 @@
 package vm_test
 
 import (
-	"context"
 	"fmt"
 	"testing"
 
@@ -24,7 +23,7 @@ func TestHostFunctionRetryRecoverySuccess(t *testing.T) {
 			[]spec.Spec{
 				S("RETURN STEP() ON ERROR RETRY 2 DELAY 0s BACKOFF EXPONENTIAL", 99, "Retry should return the first successful attempt"),
 			},
-			vm.WithFunction("STEP", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+			vm.WithFunction("STEP", func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 				callCount++
 				if callCount <= 2 {
 					return runtime.None, fmt.Errorf("boom-%d", callCount)
@@ -54,7 +53,7 @@ func TestHostFunctionRetryExhaustionPropagatesFinalError(t *testing.T) {
 					&ExpectedRuntimeError{Contains: []string{"boom-2"}},
 				),
 			},
-			vm.WithFunction("STEP", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+			vm.WithFunction("STEP", func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 				callCount++
 				return runtime.None, fmt.Errorf("boom-%d", callCount)
 			}),
@@ -80,7 +79,7 @@ func TestHostFunctionRetryFallbackFailurePropagates(t *testing.T) {
 					&ExpectedRuntimeError{Contains: []string{"boom-3"}},
 				),
 			},
-			vm.WithFunction("STEP", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+			vm.WithFunction("STEP", func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 				callCount++
 				return runtime.None, fmt.Errorf("boom-%d", callCount)
 			}),
@@ -104,7 +103,7 @@ func TestGroupedForRetryRecovery(t *testing.T) {
 				Array(`LET xs = (FOR i IN [1, 2] LET y = STEP() RETURN y + i) ON ERROR RETRY 1 OR RETURN []
 RETURN xs`, []any{11, 12}, "Grouped FOR retry should restart after cleanup without leaking partial results"),
 			},
-			vm.WithFunction("STEP", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+			vm.WithFunction("STEP", func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 				callCount++
 				if callCount == 1 {
 					return runtime.None, fmt.Errorf("boom-%d", callCount)
@@ -132,7 +131,7 @@ func TestWaitForPredicateRetryRecovery(t *testing.T) {
 				S(`LET token = WAITFOR VALUE STEP() TIMEOUT 20ms EVERY 0ms ON TIMEOUT RETURN "timeout" ON ERROR RETRY 2 DELAY 0s OR RETURN "error"
 RETURN token`, "ok", "WAITFOR predicate should retry runtime failures and keep timeout handling separate"),
 			},
-			vm.WithFunction("STEP", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+			vm.WithFunction("STEP", func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 				callCount++
 				if callCount <= 2 {
 					return runtime.None, fmt.Errorf("boom-%d", callCount)
@@ -159,7 +158,7 @@ func TestWaitForEventRetryRecovery(t *testing.T) {
 			[]spec.Spec{
 				NotNil(`RETURN WAITFOR EVENT "test" IN SOURCE() TIMEOUT 20ms ON TIMEOUT RETURN "timeout" ON ERROR RETRY 2 DELAY 0s OR RETURN "error"`, "WAITFOR EVENT should retry source evaluation failures"),
 			},
-			vm.WithFunction("SOURCE", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+			vm.WithFunction("SOURCE", func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 				successCalls++
 				if successCalls <= 2 {
 					return runtime.None, fmt.Errorf("boom-%d", successCalls)
@@ -182,7 +181,7 @@ func TestWaitForEventRetryRecovery(t *testing.T) {
 			[]spec.Spec{
 				S(`RETURN WAITFOR EVENT "test" IN SOURCE() TIMEOUT 1ms ON TIMEOUT RETURN "timeout" ON ERROR RETRY 2 DELAY 0s OR RETURN "error"`, "timeout", "WAITFOR EVENT timeout should not be retried by ON ERROR RETRY"),
 			},
-			vm.WithFunction("SOURCE", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+			vm.WithFunction("SOURCE", func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 				timeoutCalls++
 				return NewBlockingObservable(), nil
 			}),

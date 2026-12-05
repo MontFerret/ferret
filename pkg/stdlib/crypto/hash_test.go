@@ -11,9 +11,10 @@ import (
 )
 
 func TestDigestVectors(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	for _, tc := range []struct {
 		name string
-		fn   func(context.Context, runtime.Value) (runtime.Value, error)
+		fn   func(runtime.CallContext, runtime.Value) (runtime.Value, error)
 		want string
 	}{
 		{name: "md5", fn: crypto.MD5, want: "3858f62230ac3c915f300c664312c63f"},
@@ -23,7 +24,7 @@ func TestDigestVectors(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			for _, value := range []runtime.Value{runtime.String("foobar"), runtime.Binary("foobar")} {
-				got, err := tc.fn(context.Background(), value)
+				got, err := tc.fn(callCtx, value)
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -34,7 +35,7 @@ func TestDigestVectors(t *testing.T) {
 			}
 
 			for _, bad := range []runtime.Value{runtime.Int(1), runtime.True, runtime.None, runtime.NewArray(0)} {
-				_, err := tc.fn(context.Background(), bad)
+				_, err := tc.fn(callCtx, bad)
 				if !errors.Is(err, runtime.ErrInvalidArgument) {
 					t.Fatalf("error = %v, want %v", err, runtime.ErrInvalidArgument)
 				}

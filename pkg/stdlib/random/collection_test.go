@@ -11,7 +11,7 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
-var collectionOperations = map[string]func(context.Context, runtime.Value) (runtime.Value, error){
+var collectionOperations = map[string]func(runtime.CallContext, runtime.Value) (runtime.Value, error){
 	"choice":  Choice,
 	"shuffle": Shuffle,
 }
@@ -39,7 +39,7 @@ func TestRandomCollectionValues(t *testing.T) {
 						input = collectionInput(name, list)
 					}
 
-					ctx := rnd.WithContext(t.Context(), rnd.NewSeed(42))
+					ctx := runtime.NewDirectCallContext(rnd.WithContext(t.Context(), rnd.NewSeed(42)))
 					got, err := call(ctx, input)
 					if err != nil {
 						t.Fatal(err)
@@ -124,7 +124,7 @@ func TestRandomCollectionTrivialCallsDoNotDraw(t *testing.T) {
 		for size := 0; size <= 1; size++ {
 			t.Run(fmt.Sprintf("%s/%d", name, size), func(t *testing.T) {
 				src, control := rnd.NewSeed(42), rnd.NewSeed(42)
-				ctx := rnd.WithContext(t.Context(), src)
+				ctx := runtime.NewDirectCallContext(rnd.WithContext(t.Context(), src))
 				for range 3 {
 					input := collectionInput(name, &traversalList{values: collectionValues()[:size]})
 					result, err := call(ctx, input)
@@ -157,7 +157,7 @@ func TestRandomCollectionValidation(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			for _, value := range []runtime.Value{runtime.None, runtime.Int(1), runtime.Float(1), runtime.True, runtime.String("a"), runtime.NewObject()} {
 				src, control := rnd.NewSeed(42), rnd.NewSeed(42)
-				got, err := call(rnd.WithContext(t.Context(), src), value)
+				got, err := call(runtime.NewDirectCallContext(rnd.WithContext(t.Context(), src)), value)
 				position, ok, _ := runtime.InvalidArgumentDetails(err)
 				if got != runtime.None || !errors.Is(err, runtime.ErrInvalidType) || !ok || position != 0 {
 					t.Fatalf("invalid argument: result %v, error %v", got, err)
@@ -170,7 +170,7 @@ func TestRandomCollectionValidation(t *testing.T) {
 
 			for size := 0; size <= 2; size++ {
 				list := &traversalList{values: collectionValues()[:size]}
-				got, err := call(t.Context(), list)
+				got, err := call(runtime.NewDirectCallContext(t.Context()), list)
 				if got != runtime.None || !errors.Is(err, runtime.ErrUnexpected) || list.calls != 0 {
 					t.Fatalf("missing source: result %v, error %v, traversals %d", got, err, list.calls)
 				}
@@ -186,7 +186,8 @@ func TestRandomCollectionTraversalErrors(t *testing.T) {
 			for _, closeErr := range []error{nil, cleanup} {
 				t.Run(fmt.Sprintf("%s/after=%d/cleanup=%t", name, failAt, closeErr != nil), func(t *testing.T) {
 					src, control := rnd.NewSeed(42), rnd.NewSeed(42)
-					ctx, cancel := context.WithCancel(rnd.WithContext(t.Context(), src))
+					parentCtx, cancel := context.WithCancel(rnd.WithContext(t.Context(), src))
+					ctx := runtime.NewDirectCallContext(parentCtx)
 					defer cancel()
 					value := &borrowedValue{}
 					list := &traversalList{values: []runtime.Value{value, value, value}, closeErr: closeErr}
@@ -230,7 +231,7 @@ func TestRandomCollectionTraversalErrors(t *testing.T) {
 		t.Run(name+"/cleanup-only", func(t *testing.T) {
 			list := &traversalList{values: []runtime.Value{&borrowedValue{}}, closeErr: cleanup}
 			input := collectionInput(name, list)
-			got, err := call(rnd.WithContext(t.Context(), rnd.NewSeed(42)), input)
+			got, err := call(runtime.NewDirectCallContext(rnd.WithContext(t.Context(), rnd.NewSeed(42))), input)
 			if got != runtime.None || err != list.traversalErr || !errors.Is(err, cleanup) || list.cursorCloses != 1 || list.closes != 0 {
 				t.Fatalf("cleanup error lost: result %v, error %v", got, err)
 			}
@@ -247,7 +248,8 @@ func TestRandomCollectionCancellationOwnership(t *testing.T) {
 		for _, stage := range []string{"before", "first callback", "later callback", "after traversal", "empty traversal"} {
 			t.Run(name+"/"+stage, func(t *testing.T) {
 				src, control := rnd.NewSeed(42), rnd.NewSeed(42)
-				ctx, cancel := context.WithCancel(rnd.WithContext(t.Context(), src))
+				parentCtx, cancel := context.WithCancel(rnd.WithContext(t.Context(), src))
+				ctx := runtime.NewDirectCallContext(parentCtx)
 				defer cancel()
 				list := &traversalList{values: collectionValues()[:3]}
 				cancelAt := 0

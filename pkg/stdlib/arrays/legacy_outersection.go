@@ -12,7 +12,7 @@ import (
 // @param arrays {Any[], repeated} At least two arrays.
 // @return {Any[]} Values present in exactly one source array.
 // @deprecated Use arrays::symmetric_difference for set XOR; it differs for three or more arrays.
-func legacyOutersection(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+func legacyOutersection(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgs(args, 2, runtime.MaxArgs); err != nil {
 		return runtime.None, err
 	}

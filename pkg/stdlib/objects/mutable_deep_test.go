@@ -11,7 +11,7 @@ import (
 )
 
 func TestMutableDeepMergeBranchFailurePreservesAliases(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 	sentinel := errors.New("branch failure")
 	for _, failure := range []string{"clone", "clone type", "nested write", "nested lookup", "replacement"} {
 		t.Run(failure, func(t *testing.T) {
@@ -50,7 +50,7 @@ func TestMutableDeepMergeBranchFailurePreservesAliases(t *testing.T) {
 }
 
 func TestMutableMergesPreserveEarlierUpdatesOnFailure(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 	sentinel := errors.New("incoming clone failed")
 	for _, merge := range []runtime.Function{objects.MergeMutable, objects.MergeDeepMutable} {
 		clones := 0
@@ -67,7 +67,7 @@ func TestMutableMergesPreserveEarlierUpdatesOnFailure(t *testing.T) {
 }
 
 func TestMutableMergesCopyIncomingValues(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 	for _, merge := range []runtime.Function{objects.MergeMutable, objects.MergeDeepMutable} {
 		copies, clones := 0, 0
 		copyLeaf := &copyOnlyValue{Value: runtime.None, copies: &copies, number: 1}
@@ -97,7 +97,7 @@ func TestMutableMergesCopyIncomingValues(t *testing.T) {
 }
 
 func TestMutableDeepMergeDiscardsPartiallyMergedBranch(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 	sentinel := errors.New("second nested write")
 	working := &fallibleWriteMap{hostMap: &hostMap{Map: runtime.NewObject()}, failure: sentinel}
 	branch := &hostMap{Map: runtime.NewObject(), cloned: working}

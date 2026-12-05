@@ -148,6 +148,11 @@ required for these reductions; namespaced selectors remain ordinary calls.
 
 The VM uses the alpha ownership rules below. The [Beta ownership specification](resource-ownership.md) defines the migration. Native producers can construct a canonical handle with `runtime.NewAcquisition` and expose it through `runtime.ManagedResource`. The [isolated ledger](resource-ownership-qualification.md#task-27c--canonical-handles-and-isolated-ledger) exercises admission and handoff independently of VM execution.
 
+Host callbacks receive `runtime.CallContext`. Normal, protected and debug
+execution supply a context that forwards the run or resume parent and rejects
+managed admission. The VM creates it on the first host call of that run or
+resume. The first managed production admissions belong to Task 2.7e.
+
 Runtime values may own closable resources. `runtime.Resource` adds a stable live
 resource identity to `io.Closer`. The legacy VM compares managed resources by
 canonical acquisition and ID-only resources by numeric ID. A mixed pair has

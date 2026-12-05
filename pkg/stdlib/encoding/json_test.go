@@ -11,10 +11,11 @@ import (
 )
 
 func TestJSONParse(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	Convey("When invalid JSON", t, func() {
 		Convey("It should return an error", func() {
 			_, err := encoding.JSONParse(
-				context.Background(),
+				callCtx,
 				runtime.NewString("invalid json"),
 			)
 
@@ -24,7 +25,7 @@ func TestJSONParse(t *testing.T) {
 
 	Convey("Should parse null", t, func() {
 		out, err := encoding.JSONParse(
-			context.Background(),
+			callCtx,
 			runtime.NewString("null"),
 		)
 
@@ -34,7 +35,7 @@ func TestJSONParse(t *testing.T) {
 
 	Convey("Should parse boolean", t, func() {
 		out, err := encoding.JSONParse(
-			context.Background(),
+			callCtx,
 			runtime.NewString("true"),
 		)
 
@@ -44,7 +45,7 @@ func TestJSONParse(t *testing.T) {
 
 	Convey("Should parse string", t, func() {
 		out, err := encoding.JSONParse(
-			context.Background(),
+			callCtx,
 			runtime.NewString(`"hello"`),
 		)
 
@@ -55,9 +56,10 @@ func TestJSONParse(t *testing.T) {
 }
 
 func TestJSONStringify(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	Convey("It should serialize none", t, func() {
 		out, err := encoding.JSONStringify(
-			context.Background(),
+			callCtx,
 			runtime.None,
 		)
 
@@ -67,7 +69,7 @@ func TestJSONStringify(t *testing.T) {
 
 	Convey("It should serialize boolean", t, func() {
 		out, err := encoding.JSONStringify(
-			context.Background(),
+			callCtx,
 			runtime.False,
 		)
 
@@ -77,7 +79,7 @@ func TestJSONStringify(t *testing.T) {
 
 	Convey("It should serialize string", t, func() {
 		out, err := encoding.JSONStringify(
-			context.Background(),
+			callCtx,
 			runtime.NewString("foobar"),
 		)
 
@@ -87,7 +89,7 @@ func TestJSONStringify(t *testing.T) {
 
 	Convey("It should serialize int", t, func() {
 		out, err := encoding.JSONStringify(
-			context.Background(),
+			callCtx,
 			runtime.NewInt(1),
 		)
 
@@ -97,7 +99,7 @@ func TestJSONStringify(t *testing.T) {
 
 	Convey("It should serialize float", t, func() {
 		out, err := encoding.JSONStringify(
-			context.Background(),
+			callCtx,
 			runtime.NewFloat(1.1),
 		)
 
@@ -107,7 +109,7 @@ func TestJSONStringify(t *testing.T) {
 
 	Convey("It should serialize array", t, func() {
 		out, err := encoding.JSONStringify(
-			context.Background(),
+			callCtx,
 			runtime.NewArrayWith(
 				runtime.NewString("foo"),
 				runtime.NewString("bar"),
@@ -124,7 +126,7 @@ func TestJSONStringify(t *testing.T) {
 		So(err, ShouldBeNil)
 
 		out, err := encoding.JSONStringify(
-			context.Background(),
+			callCtx,
 			obj,
 		)
 

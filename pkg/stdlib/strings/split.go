@@ -12,7 +12,7 @@ import (
 // @param separator {String} The separator.
 // @param limit {Int} Non-negative maximum result count. Zero returns an empty array; positive limits preserve the unsplit remainder. If no limit is given, the number of splits returned is not bounded.
 // @return {String[]} arrayList of strings.
-func Split(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+func Split(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 	err := runtime.ValidateArgs(args, 2, 3)
 	if err != nil {
 		return runtime.None, err
@@ -29,7 +29,7 @@ func Split(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
 // @param str {String} The string to split.
 // @param separator {String} The separator.
 // @return {String[]} arrayList of strings.
-func split2(ctx context.Context, arg1, arg2 runtime.Value) (runtime.Value, error) {
+func split2(ctx runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, error) {
 	return split(ctx, arg1, arg2, -1)
 }
 
@@ -38,7 +38,7 @@ func split2(ctx context.Context, arg1, arg2 runtime.Value) (runtime.Value, error
 // @param separator {String} The separator.
 // @param limit {Int} Non-negative maximum result count. Zero returns an empty array; positive limits preserve the unsplit remainder. If no limit is given, the number of splits returned is not bounded.
 // @return {String[]} arrayList of strings.
-func split3(ctx context.Context, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
+func split3(ctx runtime.CallContext, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
 	limit, err := nonNegativeLimit(arg3, 2)
 	if err != nil {
 		return runtime.None, err

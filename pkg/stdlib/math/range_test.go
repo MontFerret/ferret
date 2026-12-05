@@ -10,6 +10,7 @@ import (
 )
 
 func TestRangeCompatibility(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(t.Context())
 	for _, args := range [][]runtime.Value{
 		{runtime.Int(1), runtime.Int(4)},
 		{runtime.Float(-0.75), runtime.Float(1.1), runtime.Float(0.5)},
@@ -17,8 +18,8 @@ func TestRangeCompatibility(t *testing.T) {
 		{runtime.Int(1), runtime.Int(4), runtime.Int(0)},
 		{runtime.Int(1)},
 	} {
-		got, err := math.Range(t.Context(), args...)
-		want, wantErr := arrays.Range(t.Context(), args...)
+		got, err := math.Range(callCtx, args...)
+		want, wantErr := arrays.Range(callCtx, args...)
 		if (err == nil) != (wantErr == nil) || got.String() != want.String() {
 			t.Fatalf("range compatibility: %v, %v; want %v, %v", got, err, want, wantErr)
 		}
@@ -28,7 +29,7 @@ func TestRangeCompatibility(t *testing.T) {
 var rangeBenchmarkResult runtime.Value
 
 func BenchmarkRange(b *testing.B) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 	tests := []struct {
 		name string
 		args []runtime.Value

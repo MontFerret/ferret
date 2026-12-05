@@ -12,6 +12,7 @@ import (
 )
 
 func TestDifference(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	Convey("Should find differences between 2 arrays", t, func() {
 		arr1 := runtime.NewArrayWith(
 			runtime.NewInt(1),
@@ -27,7 +28,7 @@ func TestDifference(t *testing.T) {
 			runtime.NewInt(6),
 		)
 
-		out, err := arrays.Difference(context.Background(), arr1, arr2)
+		out, err := arrays.Difference(callCtx, arr1, arr2)
 
 		check := map[int]bool{
 			1: true,
@@ -73,7 +74,7 @@ func TestDifference(t *testing.T) {
 			runtime.NewInt(8),
 		)
 
-		out, err := arrays.Difference(context.Background(), arr1, arr2, arr3)
+		out, err := arrays.Difference(callCtx, arr1, arr2, arr3)
 
 		check := map[int]bool{
 			1: true,

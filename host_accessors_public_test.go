@@ -2,7 +2,6 @@ package ferret_test
 
 import (
 	"bytes"
-	"context"
 	"encoding/json"
 	"errors"
 	"reflect"
@@ -157,7 +156,7 @@ func TestPublicEngineExecutionCodecRegistrationsAreReadOnly(t *testing.T) {
 	replacement := &hostAccessorCodec{Codec: encodingmsgpack.Default, contentType: contentType}
 	added := &hostAccessorCodec{Codec: encodingjson.Default, contentType: addedType}
 	register := ferret.WithFunctionsRegistrar(func(ns runtime.Namespace) {
-		ns.Function().A0().Add("CHECK_CODEC_REGISTRATIONS", func(ctx context.Context) (runtime.Value, error) {
+		ns.Function().A0().Add("CHECK_CODEC_REGISTRATIONS", func(ctx runtime.CallContext) (runtime.Value, error) {
 			snapshot, err := encoding.RegistryFrom(ctx)
 			if err != nil {
 				return runtime.None, err
@@ -298,13 +297,13 @@ func TestPublicEngineHostAccessorsFunctions(t *testing.T) {
 	var library runtime.Library
 	mod := sdk.NewModule("host-accessor-functions", func(boot module.Bootstrap) error {
 		library = boot.Host().Library()
-		library.Namespace("Accessors").Function().A0().Add("ModuleValue", func(context.Context) (runtime.Value, error) {
+		library.Namespace("Accessors").Function().A0().Add("ModuleValue", func(runtime.CallContext) (runtime.Value, error) {
 			return runtime.Int(22), nil
 		})
 		return nil
 	})
 	eng := newHostAccessorTestEngine(t, ferret.WithModules(mod), ferret.WithFunctionsRegistrar(func(ns runtime.Namespace) {
-		ns.Function().A0().Add("CustomValue", func(context.Context) (runtime.Value, error) {
+		ns.Function().A0().Add("CustomValue", func(runtime.CallContext) (runtime.Value, error) {
 			return runtime.Int(20), nil
 		})
 	}))
@@ -340,7 +339,7 @@ func TestPublicEngineHostAccessorsFunctions(t *testing.T) {
 	moduleFunctions := functions.A0().GetAll()
 	delete(moduleFunctions, "Accessors::ModuleValue")
 	library.Namespace("Accessors").Function().A0().Remove("ModuleValue")
-	library.Function().A0().Add("BootstrapOnly", func(context.Context) (runtime.Value, error) {
+	library.Function().A0().Add("BootstrapOnly", func(runtime.CallContext) (runtime.Value, error) {
 		return runtime.None, nil
 	})
 

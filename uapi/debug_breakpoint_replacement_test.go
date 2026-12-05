@@ -31,7 +31,7 @@ func TestPortableBreakpointReplacementReachesRunningNativeSession(t *testing.T) 
 			defer cancel()
 			entered, release := make(chan struct{}), make(chan struct{})
 			native, err := engine.New(engine.WithFunctionsRegistrar(func(ns runtime.Namespace) {
-				ns.Function().A0().Add("WAIT_NATIVE", func(ctx context.Context) (runtime.Value, error) {
+				ns.Function().A0().Add("WAIT_NATIVE", func(ctx runtime.CallContext) (runtime.Value, error) {
 					close(entered)
 					select {
 					case <-release:

@@ -25,7 +25,7 @@ func BenchmarkCollectionContexts(b *testing.B) {
 		stream := &benchmarkIterable{values: array}
 		cases := []struct {
 			input runtime.Value
-			call  func(context.Context, runtime.Value) (runtime.Value, error)
+			call  func(runtime.CallContext, runtime.Value) (runtime.Value, error)
 			name  string
 		}{
 			{name: "CountNative", input: array, call: collections.Count},
@@ -48,7 +48,7 @@ func BenchmarkCollectionContexts(b *testing.B) {
 						if lifetime == "Fresh" {
 							for b.Loop() {
 								ctx, cancel := collectionBenchmarkContext(kind)
-								_, err := tc.call(ctx, tc.input)
+								_, err := tc.call(runtime.NewDirectCallContext(ctx), tc.input)
 								cancel()
 								if err != nil {
 									b.Fatal(err)
@@ -60,9 +60,10 @@ func BenchmarkCollectionContexts(b *testing.B) {
 
 						ctx, cancel := collectionBenchmarkContext(kind)
 						defer cancel()
-						_ = ctx.Done()
+						callCtx := runtime.NewDirectCallContext(ctx)
+						_ = callCtx.Done()
 						for b.Loop() {
-							if _, err := tc.call(ctx, tc.input); err != nil {
+							if _, err := tc.call(callCtx, tc.input); err != nil {
 								b.Fatal(err)
 							}
 						}
@@ -94,10 +95,10 @@ func collectionBenchmarkContext(kind string) (context.Context, context.CancelFun
 	}
 }
 
-func benchmarkCollectionMissing(ctx context.Context, source runtime.Value) (runtime.Value, error) {
+func benchmarkCollectionMissing(ctx runtime.CallContext, source runtime.Value) (runtime.Value, error) {
 	return collections.Includes(ctx, source, runtime.Int(-1))
 }
 
-func benchmarkCollectionFirst(ctx context.Context, source runtime.Value) (runtime.Value, error) {
+func benchmarkCollectionFirst(ctx runtime.CallContext, source runtime.Value) (runtime.Value, error) {
 	return collections.Includes(ctx, source, runtime.Int(0))
 }

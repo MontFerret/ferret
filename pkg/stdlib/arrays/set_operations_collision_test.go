@@ -11,7 +11,7 @@ import (
 )
 
 func TestSetOperationsVerifyHashCollisions(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 	first := distinctCollisionValue{label: "first"}
 	second := distinctCollisionValue{label: "second"}
 
@@ -57,7 +57,7 @@ func TestSetOperationsVerifyHashCollisions(t *testing.T) {
 }
 
 func TestSetOperationsUseNumericEqualityAcrossRepresentations(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 	integers := runtime.NewArrayWith(runtime.NewInt(1))
 	floats := runtime.NewArrayWith(runtime.NewFloat(1))
 
@@ -93,7 +93,7 @@ func TestSetOperationsUseNumericEqualityAcrossRepresentations(t *testing.T) {
 }
 
 func TestSetOperationsUseStrictDurationEquality(t *testing.T) {
-	ctx := t.Context()
+	ctx := runtime.NewDirectCallContext(t.Context())
 	duration := runtime.NewDuration(time.Second)
 	equivalentDuration := runtime.NewDuration(1000 * time.Millisecond)
 	durationString := runtime.NewString("1s")
@@ -126,24 +126,24 @@ func TestHashSetOperationsPropagateEqualityErrors(t *testing.T) {
 	input := runtime.NewArrayWith(value)
 
 	for _, tc := range []struct {
-		run  func(context.Context) (runtime.Value, error)
+		run  func(runtime.CallContext) (runtime.Value, error)
 		name string
 	}{
-		{name: "intersection", run: func(ctx context.Context) (runtime.Value, error) {
+		{name: "intersection", run: func(ctx runtime.CallContext) (runtime.Value, error) {
 			return arrays.Intersection(ctx, input, input)
 		}},
-		{name: "outersection", run: func(ctx context.Context) (runtime.Value, error) {
+		{name: "outersection", run: func(ctx runtime.CallContext) (runtime.Value, error) {
 			return callLegacy("outersection", ctx, input, input)
 		}},
-		{name: "minus", run: func(ctx context.Context) (runtime.Value, error) {
+		{name: "minus", run: func(ctx runtime.CallContext) (runtime.Value, error) {
 			return arrays.Difference(ctx, input, input)
 		}},
-		{name: "remove values", run: func(ctx context.Context) (runtime.Value, error) {
+		{name: "remove values", run: func(ctx runtime.CallContext) (runtime.Value, error) {
 			return arrays.RemoveAny(ctx, input, input)
 		}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			_, err := tc.run(context.Background())
+			_, err := tc.run(runtime.NewDirectCallContext(context.Background()))
 			if !errors.Is(err, sentinel) {
 				t.Fatalf("expected equality error, got %v", err)
 			}

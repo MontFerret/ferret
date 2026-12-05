@@ -9,7 +9,7 @@ import (
 // Concat concatenates arrays in input order, retaining duplicates.
 // @param arrays {Any[], repeated} List of arrays to combine.
 // @return {Any[]} All array elements combined in input order.
-func Concat(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+func Concat(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgs(args, 2, runtime.MaxArgs); err != nil {
 		return runtime.None, err
 	}

@@ -1,7 +1,6 @@
 package benchmarks_test
 
 import (
-	"context"
 	"errors"
 	"testing"
 
@@ -29,7 +28,7 @@ RETURN WAITFOR EVENT "test" IN SOURCE() TIMEOUT 20ms ON TIMEOUT RETURN "timeout"
 func BenchmarkSuppressedHostCall_None(b *testing.B) {
 	boom := errors.New("boom")
 
-	RunBenchmarkNone(b, suppressedHostCallQuery, vm.WithFunction("FAIL", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+	RunBenchmarkNone(b, suppressedHostCallQuery, vm.WithFunction("FAIL", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 		return runtime.None, boom
 	}))
 }
@@ -37,7 +36,7 @@ func BenchmarkSuppressedHostCall_None(b *testing.B) {
 func BenchmarkSuppressedHostCall_Basic(b *testing.B) {
 	boom := errors.New("boom")
 
-	RunBenchmarkBasic(b, suppressedHostCallQuery, vm.WithFunction("FAIL", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+	RunBenchmarkBasic(b, suppressedHostCallQuery, vm.WithFunction("FAIL", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 		return runtime.None, boom
 	}))
 }
@@ -45,7 +44,7 @@ func BenchmarkSuppressedHostCall_Basic(b *testing.B) {
 func BenchmarkSuppressedHostCall_Full(b *testing.B) {
 	boom := errors.New("boom")
 
-	RunBenchmarkFull(b, suppressedHostCallQuery, vm.WithFunction("FAIL", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+	RunBenchmarkFull(b, suppressedHostCallQuery, vm.WithFunction("FAIL", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 		return runtime.None, boom
 	}))
 }
@@ -53,7 +52,7 @@ func BenchmarkSuppressedHostCall_Full(b *testing.B) {
 func BenchmarkRetriedHostCall_None(b *testing.B) {
 	callCount := 0
 
-	RunBenchmarkNone(b, retriedHostCallQuery, vm.WithFunction("STEP", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+	RunBenchmarkNone(b, retriedHostCallQuery, vm.WithFunction("STEP", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 		callCount++
 		if callCount%3 != 0 {
 			return runtime.None, errors.New("boom")
@@ -66,7 +65,7 @@ func BenchmarkRetriedHostCall_None(b *testing.B) {
 func BenchmarkRetriedHostCall_Basic(b *testing.B) {
 	callCount := 0
 
-	RunBenchmarkBasic(b, retriedHostCallQuery, vm.WithFunction("STEP", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+	RunBenchmarkBasic(b, retriedHostCallQuery, vm.WithFunction("STEP", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 		callCount++
 		if callCount%3 != 0 {
 			return runtime.None, errors.New("boom")
@@ -79,7 +78,7 @@ func BenchmarkRetriedHostCall_Basic(b *testing.B) {
 func BenchmarkRetriedHostCall_Full(b *testing.B) {
 	callCount := 0
 
-	RunBenchmarkFull(b, retriedHostCallQuery, vm.WithFunction("STEP", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+	RunBenchmarkFull(b, retriedHostCallQuery, vm.WithFunction("STEP", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 		callCount++
 		if callCount%3 != 0 {
 			return runtime.None, errors.New("boom")
@@ -90,19 +89,19 @@ func BenchmarkRetriedHostCall_Full(b *testing.B) {
 }
 
 func BenchmarkRetriedHostCallFallback_None(b *testing.B) {
-	RunBenchmarkNone(b, retriedHostCallQuery, vm.WithFunction("STEP", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+	RunBenchmarkNone(b, retriedHostCallQuery, vm.WithFunction("STEP", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 		return runtime.None, errors.New("boom")
 	}))
 }
 
 func BenchmarkRetriedHostCallFallback_Basic(b *testing.B) {
-	RunBenchmarkBasic(b, retriedHostCallQuery, vm.WithFunction("STEP", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+	RunBenchmarkBasic(b, retriedHostCallQuery, vm.WithFunction("STEP", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 		return runtime.None, errors.New("boom")
 	}))
 }
 
 func BenchmarkRetriedHostCallFallback_Full(b *testing.B) {
-	RunBenchmarkFull(b, retriedHostCallQuery, vm.WithFunction("STEP", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+	RunBenchmarkFull(b, retriedHostCallQuery, vm.WithFunction("STEP", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 		return runtime.None, errors.New("boom")
 	}))
 }
@@ -122,7 +121,7 @@ func BenchmarkWaitForTimeoutReturnNone_Full(b *testing.B) {
 func BenchmarkGroupedForRetry_None(b *testing.B) {
 	callCount := 0
 
-	RunBenchmarkNone(b, groupedForRetryQuery, vm.WithFunction("STEP", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+	RunBenchmarkNone(b, groupedForRetryQuery, vm.WithFunction("STEP", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 		callCount++
 		if callCount%3 == 1 {
 			return runtime.None, errors.New("boom")
@@ -135,7 +134,7 @@ func BenchmarkGroupedForRetry_None(b *testing.B) {
 func BenchmarkGroupedForRetry_Basic(b *testing.B) {
 	callCount := 0
 
-	RunBenchmarkBasic(b, groupedForRetryQuery, vm.WithFunction("STEP", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+	RunBenchmarkBasic(b, groupedForRetryQuery, vm.WithFunction("STEP", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 		callCount++
 		if callCount%3 == 1 {
 			return runtime.None, errors.New("boom")
@@ -148,7 +147,7 @@ func BenchmarkGroupedForRetry_Basic(b *testing.B) {
 func BenchmarkGroupedForRetry_Full(b *testing.B) {
 	callCount := 0
 
-	RunBenchmarkFull(b, groupedForRetryQuery, vm.WithFunction("STEP", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+	RunBenchmarkFull(b, groupedForRetryQuery, vm.WithFunction("STEP", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 		callCount++
 		if callCount%3 == 1 {
 			return runtime.None, errors.New("boom")
@@ -161,7 +160,7 @@ func BenchmarkGroupedForRetry_Full(b *testing.B) {
 func BenchmarkWaitForEventRetry_None(b *testing.B) {
 	sourceCalls := 0
 
-	RunBenchmarkNone(b, waitForEventRetryQuery, vm.WithFunction("SOURCE", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+	RunBenchmarkNone(b, waitForEventRetryQuery, vm.WithFunction("SOURCE", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 		sourceCalls++
 		if sourceCalls%3 != 0 {
 			return runtime.None, errors.New("boom")
@@ -174,7 +173,7 @@ func BenchmarkWaitForEventRetry_None(b *testing.B) {
 func BenchmarkWaitForEventRetry_Basic(b *testing.B) {
 	sourceCalls := 0
 
-	RunBenchmarkBasic(b, waitForEventRetryQuery, vm.WithFunction("SOURCE", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+	RunBenchmarkBasic(b, waitForEventRetryQuery, vm.WithFunction("SOURCE", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 		sourceCalls++
 		if sourceCalls%3 != 0 {
 			return runtime.None, errors.New("boom")
@@ -187,7 +186,7 @@ func BenchmarkWaitForEventRetry_Basic(b *testing.B) {
 func BenchmarkWaitForEventRetry_Full(b *testing.B) {
 	sourceCalls := 0
 
-	RunBenchmarkFull(b, waitForEventRetryQuery, vm.WithFunction("SOURCE", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+	RunBenchmarkFull(b, waitForEventRetryQuery, vm.WithFunction("SOURCE", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 		sourceCalls++
 		if sourceCalls%3 != 0 {
 			return runtime.None, errors.New("boom")

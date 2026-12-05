@@ -11,14 +11,15 @@ import (
 )
 
 func TestLike(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	Convey("When args are not passed", t, func() {
 		Convey("It should return an error", func() {
 			var err error
-			_, err = strings.Like(context.Background())
+			_, err = strings.Like(callCtx)
 
 			So(err, ShouldBeError)
 
-			_, err = strings.Like(context.Background(), runtime.NewString(""))
+			_, err = strings.Like(callCtx, runtime.NewString(""))
 
 			So(err, ShouldBeError)
 		})
@@ -26,7 +27,7 @@ func TestLike(t *testing.T) {
 
 	Convey("Should return true when matches with ? pattern", t, func() {
 		out, _ := strings.Like(
-			context.Background(),
+			callCtx,
 			runtime.NewString("cart"),
 			runtime.NewString("ca?t"),
 		)
@@ -36,7 +37,7 @@ func TestLike(t *testing.T) {
 
 	Convey("Should return true when matches with * pattern", t, func() {
 		out, _ := strings.Like(
-			context.Background(),
+			callCtx,
 			runtime.NewString("foo bar baz"),
 			runtime.NewString("*bar*"),
 		)
@@ -46,7 +47,7 @@ func TestLike(t *testing.T) {
 
 	Convey("Should return false when matches with no caseInsensitive parameter", t, func() {
 		out, _ := strings.Like(
-			context.Background(),
+			callCtx,
 			runtime.NewString("FoO bAr BaZ"),
 			runtime.NewString("fOo*bAz"),
 		)
@@ -56,7 +57,7 @@ func TestLike(t *testing.T) {
 
 	Convey("Should return true when matches with caseInsensitive parameter", t, func() {
 		out, _ := strings.Like(
-			context.Background(),
+			callCtx,
 			runtime.NewString("FoO bAr BaZ"),
 			runtime.NewString("fOo*bAz"),
 			runtime.True,

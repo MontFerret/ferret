@@ -1,7 +1,6 @@
 package datetime
 
 import (
-	"context"
 	"time"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
@@ -11,7 +10,7 @@ import (
 // @param time {String} String representation of DateTime.
 // @param layout {String} Go time layout.
 // @return {DateTime} Parsed DateTime, preserving the parsed offset.
-func Parse(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+func Parse(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgs(args, 1, 2); err != nil {
 		return runtime.None, err
 	}
@@ -26,7 +25,7 @@ func Parse(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
 // parse reads an RFC3339 datetime String.
 // @param time {String} String representation of DateTime.
 // @return {DateTime} Parsed DateTime, preserving the parsed offset.
-func parse1(ctx context.Context, arg1 runtime.Value) (runtime.Value, error) {
+func parse1(ctx runtime.CallContext, arg1 runtime.Value) (runtime.Value, error) {
 	return parse2(ctx, arg1, runtime.NewString(runtime.DefaultTimeLayout))
 }
 
@@ -34,7 +33,7 @@ func parse1(ctx context.Context, arg1 runtime.Value) (runtime.Value, error) {
 // @param time {String} String representation of DateTime.
 // @param layout {String} Go time layout.
 // @return {DateTime} Parsed DateTime, preserving the parsed offset.
-func parse2(_ context.Context, arg1, arg2 runtime.Value) (runtime.Value, error) {
+func parse2(_ runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, error) {
 	str, err := runtime.CastArg[runtime.String](arg1, 0)
 	if err != nil {
 		return runtime.None, err

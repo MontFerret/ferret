@@ -1,15 +1,13 @@
 package datetime
 
 import (
-	"context"
-
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
 // Year returns the year extracted from the given date.
 // @param date {DateTime} Source DateTime.
 // @return {Int} A year number.
-func Year(_ context.Context, arg runtime.Value) (runtime.Value, error) {
+func Year(_ runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 	dt, err := runtime.CastArg[runtime.DateTime](arg, 0)
 	if err != nil {
 		return runtime.None, err

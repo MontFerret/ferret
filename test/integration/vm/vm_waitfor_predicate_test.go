@@ -1,7 +1,6 @@
 package vm_test
 
 import (
-	"context"
 	"fmt"
 	"testing"
 
@@ -178,11 +177,11 @@ func TestWaitforPredicateSynchronizationShortCircuit(t *testing.T) {
 				S(`RETURN WAITFOR ANY { true ANY_SECOND() }`, true, "WAITFOR ANY should short-circuit in declaration order"),
 				S(`RETURN WAITFOR ALL { false ALL_SECOND() } TIMEOUT 2ms EVERY 0ms ON TIMEOUT RETURN false`, false, "WAITFOR ALL should short-circuit in declaration order"),
 			},
-			vm.WithFunction("ANY_SECOND", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+			vm.WithFunction("ANY_SECOND", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 				anySecondCalls++
 				return runtime.True, nil
 			}),
-			vm.WithFunction("ALL_SECOND", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+			vm.WithFunction("ALL_SECOND", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 				allSecondCalls++
 				return runtime.True, nil
 			}),
@@ -209,11 +208,11 @@ func TestWaitforPredicateSynchronizationDoesNotAccumulateAcrossCycles(t *testing
 			[]spec.Spec{
 				S(`RETURN WAITFOR ALL { LEFT() RIGHT() } TIMEOUT 5ms EVERY 0ms ON TIMEOUT RETURN false`, false, "WAITFOR ALL should require every arm to pass in the same polling cycle"),
 			},
-			vm.WithFunction("LEFT", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+			vm.WithFunction("LEFT", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 				leftCalls++
 				return runtime.NewBoolean(leftCalls == 1), nil
 			}),
-			vm.WithFunction("RIGHT", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+			vm.WithFunction("RIGHT", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 				rightCalls++
 				return runtime.NewBoolean(rightCalls > 1), nil
 			}),
@@ -242,7 +241,7 @@ func TestWaitforPredicateWhenRetriesUntilTrue(t *testing.T) {
 					RETURN token.value
 				`, "ok", "WAITFOR VALUE WHEN should retry until the predicate passes"),
 			},
-			vm.WithFunction("CANDIDATE", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+			vm.WithFunction("CANDIDATE", func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 				callCount++
 
 				state := "pending"
@@ -274,7 +273,7 @@ func TestWaitforValueExpressionReevaluatesUntilPresent(t *testing.T) {
 			[]spec.Spec{
 				S(`RETURN WAITFOR VALUE CANDIDATE() TIMEOUT 100ms EVERY 0ms`, "ready", "WAITFOR VALUE should reevaluate its expression on every polling cycle"),
 			},
-			vm.WithFunction("CANDIDATE", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+			vm.WithFunction("CANDIDATE", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 				callCount++
 				if callCount < 3 {
 					return runtime.None, nil
@@ -308,7 +307,7 @@ func TestWaitforPredicateWhenSkipsPredicateUntilBasePasses(t *testing.T) {
 					RETURN value
 				`, "WAITFOR VALUE WHEN should not evaluate the predicate before presence passes"),
 			},
-			vm.WithFunction("PREDICATE", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+			vm.WithFunction("PREDICATE", func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 				predicateCalls++
 
 				return runtime.True, nil
@@ -336,12 +335,12 @@ func TestWaitforPredicateMultipleWhenShortCircuits(t *testing.T) {
 					RETURN token
 				`, "WAITFOR VALUE repeated WHEN clauses should short-circuit after the first false predicate"),
 			},
-			vm.WithFunction("REPEATED_WHEN_FIRST", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+			vm.WithFunction("REPEATED_WHEN_FIRST", func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 				firstCalls++
 
 				return runtime.False, nil
 			}),
-			vm.WithFunction("REPEATED_WHEN_SECOND", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+			vm.WithFunction("REPEATED_WHEN_SECOND", func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 				secondCalls++
 
 				return runtime.True, nil
@@ -368,7 +367,7 @@ func TestWaitforPredicateWhenUsesOperationErrorPolicy(t *testing.T) {
 		S(`
 			RETURN WAITFOR ANY { FAIL_PREDICATE(NONE) true } TIMEOUT 20ms EVERY 0ms ON ERROR RETURN "error"
 		`, "error", "WAITFOR predicate group arm errors should use the shared wait error policy"),
-	}, vm.WithFunction("FAIL_PREDICATE", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+	}, vm.WithFunction("FAIL_PREDICATE", func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 		return runtime.None, fmt.Errorf("predicate failed")
 	}))
 }

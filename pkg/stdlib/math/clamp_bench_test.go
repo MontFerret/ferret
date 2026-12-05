@@ -19,7 +19,7 @@ func BenchmarkClamp(b *testing.B) {
 	} {
 		for index, name := range []string{"below", "inside", "above"} {
 			b.Run(test.name+"/"+name, func(b *testing.B) {
-				ctx := b.Context()
+				ctx := runtime.NewDirectCallContext(b.Context())
 				value := test.values[index]
 				b.ReportAllocs()
 				b.ResetTimer()

@@ -7,19 +7,19 @@ import (
 	. "github.com/smartystreets/goconvey/convey"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
-
 	"github.com/MontFerret/ferret/v2/pkg/stdlib/strings"
 )
 
 func TestSplit(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	Convey("When args are not passed", t, func() {
 		Convey("It should return an error", func() {
 			var err error
-			_, err = strings.Split(context.Background())
+			_, err = strings.Split(callCtx)
 
 			So(err, ShouldBeError)
 
-			_, err = strings.Split(context.Background(), runtime.NewString("foo"))
+			_, err = strings.Split(callCtx, runtime.NewString("foo"))
 
 			So(err, ShouldBeError)
 		})
@@ -27,7 +27,7 @@ func TestSplit(t *testing.T) {
 
 	Convey("Split('foo-bar-baz', '-' ) should return an array", t, func() {
 		out, err := strings.Split(
-			context.Background(),
+			callCtx,
 			runtime.NewString("foo-bar-baz"),
 			runtime.NewString("-"),
 		)
@@ -39,7 +39,7 @@ func TestSplit(t *testing.T) {
 
 	Convey("Split('foo-bar-baz', '-', 2) should return an array", t, func() {
 		out, err := strings.Split(
-			context.Background(),
+			callCtx,
 			runtime.NewString("foo-bar-baz"),
 			runtime.NewString("-"),
 			runtime.NewInt(2),

@@ -11,7 +11,7 @@ import (
 // Duplicates within one input count once. Results follow first-encounter order.
 // @param arrays {Any[], repeated} At least two arrays.
 // @return {Any[]} Odd-presence values, retaining their first representatives.
-func SymmetricDifference(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+func SymmetricDifference(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgs(args, 2, runtime.MaxArgs); err != nil {
 		return runtime.None, err
 	}

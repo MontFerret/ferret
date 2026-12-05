@@ -71,7 +71,7 @@ var (
 			min: 3,
 			max: 4,
 		},
-		fn: func(ctx context.Context, args []runtime.Value) (bool, error) {
+		fn: func(ctx runtime.CallContext, args []runtime.Value) (bool, error) {
 			for pos, arg := range args[:3] {
 				if !runtime.IsNumber(arg) {
 					return false, runtime.ArgTypeError(arg, pos, runtime.TypeInt, runtime.TypeFloat)
@@ -134,7 +134,7 @@ var (
 			min: 3,
 			max: 4,
 		},
-		fn: func(ctx context.Context, args []runtime.Value) (bool, error) {
+		fn: func(ctx runtime.CallContext, args []runtime.Value) (bool, error) {
 			bounds, err := runtime.CompareValues(ctx, args[1], args[2])
 			if err != nil {
 				return false, err

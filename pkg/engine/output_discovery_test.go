@@ -28,7 +28,7 @@ func TestSessionCustomCodecRetainsOwnershipHook(t *testing.T) {
 			}).Encoder().(encoding.Codec)
 			codec := hookOwnershipCodec{Codec: configured}
 			eng := mustNewEngine(t, WithEncodingCodec(codec.ContentType(), codec), WithFunctionsRegistrar(func(ns runtime.Namespace) {
-				ns.Function().A0().Add("MAKE", func(context.Context) (runtime.Value, error) { return root, nil })
+				ns.Function().A0().Add("MAKE", func(runtime.CallContext) (runtime.Value, error) { return root, nil })
 			}))
 			defer eng.Close()
 			plan := mustCompilePlan(t, eng, "RETURN MAKE()")
@@ -94,7 +94,7 @@ func TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook(t *testing.T) {
 				}
 
 				eng := mustNewEngine(t, WithEncodingCodec(codec.ContentType(), codec), WithFunctionsRegistrar(func(ns runtime.Namespace) {
-					ns.Function().A0().Add("MAKE", func(context.Context) (runtime.Value, error) { return root, nil })
+					ns.Function().A0().Add("MAKE", func(runtime.CallContext) (runtime.Value, error) { return root, nil })
 				}))
 				plan := mustCompilePlan(t, eng, "RETURN MAKE()")
 				session := mustNewSession(t, plan, WithOutputContentType(codec.ContentType()))
@@ -148,7 +148,7 @@ func TestSessionCodecAdoptsCanceledCyclicYield(t *testing.T) {
 				}
 			}}
 			eng := mustNewEngine(t, WithEncodingCodec(codec.ContentType(), codec), WithFunctionsRegistrar(func(ns runtime.Namespace) {
-				ns.Function().A0().Add("MAKE", func(context.Context) (runtime.Value, error) { return &outputIterable{iter: iter}, nil })
+				ns.Function().A0().Add("MAKE", func(runtime.CallContext) (runtime.Value, error) { return &outputIterable{iter: iter}, nil })
 			}))
 			defer eng.Close()
 			plan := mustCompilePlan(t, eng, "RETURN MAKE()")
@@ -217,7 +217,7 @@ func TestSessionCodecAdoptsHookMutationsAndDeepStoredResources(t *testing.T) {
 				}
 
 				eng := mustNewEngine(t, WithEncodingCodec(codec.ContentType(), codec), WithFunctionsRegistrar(func(ns runtime.Namespace) {
-					ns.Function().A0().Add("MAKE", func(context.Context) (runtime.Value, error) { return root, nil })
+					ns.Function().A0().Add("MAKE", func(runtime.CallContext) (runtime.Value, error) { return root, nil })
 				}))
 				defer eng.Close()
 				plan := mustCompilePlan(t, eng, "RETURN MAKE()")
@@ -282,7 +282,7 @@ func TestSessionCodecAdoptsHostAcquisitionsBeforeChildHook(t *testing.T) {
 					return nil
 				}).Encoder().(encoding.Codec)
 				eng := mustNewEngine(t, WithEncodingCodec(codec.ContentType(), codec), WithFunctionsRegistrar(func(ns runtime.Namespace) {
-					ns.Function().A0().Add("MAKE", func(context.Context) (runtime.Value, error) { return value, nil })
+					ns.Function().A0().Add("MAKE", func(runtime.CallContext) (runtime.Value, error) { return value, nil })
 				}))
 				defer eng.Close()
 				plan := mustCompilePlan(t, eng, "RETURN MAKE()")
@@ -359,7 +359,7 @@ func TestSessionMsgpackAdoptsMutatedBufferedContainerOnFailure(t *testing.T) {
 			}
 
 			eng := mustNewEngine(t, WithEncodingCodec(codec.ContentType(), codec), WithFunctionsRegistrar(func(ns runtime.Namespace) {
-				ns.Function().A0().Add("MAKE", func(context.Context) (runtime.Value, error) { return &outputIterable{iter: iter}, nil })
+				ns.Function().A0().Add("MAKE", func(runtime.CallContext) (runtime.Value, error) { return &outputIterable{iter: iter}, nil })
 			}))
 			defer eng.Close()
 			plan := mustCompilePlan(t, eng, "RETURN MAKE()")
@@ -402,7 +402,7 @@ func TestSessionCodecAdoptsResourcesAppendedBySuccessfulChildHook(t *testing.T) 
 				return nil
 			}).Encoder().(encoding.Codec)
 			eng := mustNewEngine(t, WithEncodingCodec(codec.ContentType(), codec), WithFunctionsRegistrar(func(ns runtime.Namespace) {
-				ns.Function().A0().Add("MAKE", func(context.Context) (runtime.Value, error) { return root, nil })
+				ns.Function().A0().Add("MAKE", func(runtime.CallContext) (runtime.Value, error) { return root, nil })
 			}))
 			defer eng.Close()
 			plan := mustCompilePlan(t, eng, "RETURN MAKE()")

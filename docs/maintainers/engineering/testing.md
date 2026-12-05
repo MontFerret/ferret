@@ -120,7 +120,7 @@ probe := exec.ErrorAs(`RETURN FAIL_ONCE()`, sentinel, "host fault").WithFixture(
         calls := 0
         return spec.Fixture{
             Env: []vm.EnvironmentOption{vm.WithFunction("FAIL_ONCE",
-                func(context.Context, ...runtime.Value) (runtime.Value, error) {
+                func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
                     calls++
                     return nil, sentinel
                 })},

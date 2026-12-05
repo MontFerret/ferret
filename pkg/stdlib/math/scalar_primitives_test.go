@@ -1,7 +1,6 @@
 package math_test
 
 import (
-	"context"
 	"errors"
 	"fmt"
 	stdmath "math"
@@ -67,7 +66,7 @@ func TestClamp(t *testing.T) {
 		{name: "equal signed zero bounds", value: negativeZero, min: runtime.Float(0), max: negativeZero, want: negativeZero},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			got, err := math.Clamp(t.Context(), test.value, test.min, test.max)
+			got, err := math.Clamp(runtime.NewDirectCallContext(t.Context()), test.value, test.min, test.max)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -103,7 +102,7 @@ func TestClampInvalidBounds(t *testing.T) {
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			for _, value := range []runtime.Value{runtime.Int(5), runtime.NaN()} {
-				got, err := math.Clamp(t.Context(), value, test.min, test.max)
+				got, err := math.Clamp(runtime.NewDirectCallContext(t.Context()), value, test.min, test.max)
 				assertScalarMathError(t, got, err, runtime.ErrInvalidArgument, test.position)
 			}
 		})
@@ -127,7 +126,7 @@ func TestSign(t *testing.T) {
 		{runtime.Float(stdmath.Inf(-1)), runtime.Int(-1)},
 	})
 
-	got, err := math.Sign(t.Context(), runtime.NaN())
+	got, err := math.Sign(runtime.NewDirectCallContext(t.Context()), runtime.NaN())
 	assertScalarMathError(t, got, err, runtime.ErrInvalidArgument, 1)
 }
 
@@ -187,7 +186,7 @@ func TestHypot(t *testing.T) {
 		{runtime.Float(stdmath.Inf(-1)), runtime.NaN(), runtime.Float(stdmath.Inf(1))},
 	} {
 		t.Run(fmt.Sprintf("%v/%v", test.x, test.y), func(t *testing.T) {
-			got, err := math.Hypot(t.Context(), test.x, test.y)
+			got, err := math.Hypot(runtime.NewDirectCallContext(t.Context()), test.x, test.y)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -228,7 +227,7 @@ func TestExpm1(t *testing.T) {
 }
 
 func TestE(t *testing.T) {
-	got, err := math.E(t.Context())
+	got, err := math.E(runtime.NewDirectCallContext(t.Context()))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -240,21 +239,21 @@ func TestE(t *testing.T) {
 
 func TestScalarPrimitivesRejectNonNumbers(t *testing.T) {
 	type invocation struct {
-		call func(context.Context, ...runtime.Value) (runtime.Value, error)
+		call func(runtime.CallContext, ...runtime.Value) (runtime.Value, error)
 		name string
 		args []runtime.Value
 	}
 
 	functions := []invocation{
-		{name: "clamp", args: []runtime.Value{runtime.Int(5), runtime.Int(0), runtime.Int(10)}, call: func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+		{name: "clamp", args: []runtime.Value{runtime.Int(5), runtime.Int(0), runtime.Int(10)}, call: func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 			return math.Clamp(ctx, args[0], args[1], args[2])
 		}},
-		{name: "hypot", args: []runtime.Value{runtime.Int(3), runtime.Int(4)}, call: func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+		{name: "hypot", args: []runtime.Value{runtime.Int(3), runtime.Int(4)}, call: func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 			return math.Hypot(ctx, args[0], args[1])
 		}},
 	}
 	for name, fn := range map[string]runtime.Function1{"sign": math.Sign, "trunc": math.Trunc, "cbrt": math.Cbrt, "log1p": math.Log1p, "expm1": math.Expm1} {
-		functions = append(functions, invocation{name: name, args: []runtime.Value{runtime.Int(1)}, call: func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+		functions = append(functions, invocation{name: name, args: []runtime.Value{runtime.Int(1)}, call: func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 			return fn(ctx, args[0])
 		}})
 	}
@@ -265,7 +264,7 @@ func TestScalarPrimitivesRejectNonNumbers(t *testing.T) {
 				t.Run(fmt.Sprintf("%s/%d/%T", fn.name, pos, invalid), func(t *testing.T) {
 					args := slices.Clone(fn.args)
 					args[pos] = invalid
-					got, err := fn.call(t.Context(), args...)
+					got, err := fn.call(runtime.NewDirectCallContext(t.Context()), args...)
 					assertScalarMathError(t, got, err, runtime.ErrInvalidType, pos+1)
 					if !strings.Contains(err.Error(), "Int") || !strings.Contains(err.Error(), "Float") {
 						t.Fatalf("error = %v, want expected numeric types", err)
@@ -275,9 +274,9 @@ func TestScalarPrimitivesRejectNonNumbers(t *testing.T) {
 		}
 	}
 
-	got, err := math.Clamp(t.Context(), runtime.None, runtime.True, runtime.String("2"))
+	got, err := math.Clamp(runtime.NewDirectCallContext(t.Context()), runtime.None, runtime.True, runtime.String("2"))
 	assertScalarMathError(t, got, err, runtime.ErrInvalidType, 1)
-	got, err = math.Hypot(t.Context(), runtime.None, runtime.True)
+	got, err = math.Hypot(runtime.NewDirectCallContext(t.Context()), runtime.None, runtime.True)
 	assertScalarMathError(t, got, err, runtime.ErrInvalidType, 1)
 }
 
@@ -291,7 +290,7 @@ func testUnaryMath(t *testing.T, fn runtime.Function1, cases []unaryMathCase) {
 
 	for index, test := range cases {
 		t.Run(fmt.Sprintf("%d/%T/%v", index, test.input, test.input), func(t *testing.T) {
-			got, err := fn(t.Context(), test.input)
+			got, err := fn(runtime.NewDirectCallContext(t.Context()), test.input)
 			if err != nil {
 				t.Fatal(err)
 			}

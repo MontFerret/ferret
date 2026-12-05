@@ -1,7 +1,6 @@
 package strings
 
 import (
-	"context"
 	"strconv"
 	"strings"
 
@@ -12,7 +11,7 @@ import (
 // @param template {String} The format string. Indexes contain decimal digits only.
 // @param values {Any, repeated} Values substituted using their string representations.
 // @return {String} The formatted string. Malformed braces, missing values, and unused values are errors.
-func Fmt(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
+func Fmt(_ runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgs(args, 1, runtime.MaxArgs); err != nil {
 		return runtime.None, err
 	}

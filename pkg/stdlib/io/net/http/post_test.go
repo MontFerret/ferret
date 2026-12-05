@@ -64,7 +64,7 @@ func TestPOST(t *testing.T) {
 
 		So(err, ShouldBeNil)
 
-		out, err := http.POST(ctx, runtime.NewObjectWith(
+		out, err := http.POST(runtime.NewDirectCallContext(ctx), runtime.NewObjectWith(
 			map[string]runtime.Value{
 				"url":  runtime.NewString(url),
 				"body": runtime.NewBinary(b),
@@ -116,7 +116,7 @@ func TestPOST(t *testing.T) {
 			},
 		)
 
-		out, err := http.POST(ctx, runtime.NewObjectWith(
+		out, err := http.POST(runtime.NewDirectCallContext(ctx), runtime.NewObjectWith(
 			map[string]runtime.Value{
 				"url":  runtime.NewString(url),
 				"body": j,

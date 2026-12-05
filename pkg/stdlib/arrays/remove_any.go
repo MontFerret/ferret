@@ -12,7 +12,7 @@ import (
 // @param array {Any[]} Source array.
 // @param values {Any[]} Values whose occurrences are removed.
 // @return {Any[]} Remaining elements in their original order.
-func RemoveAny(ctx context.Context, array, values runtime.Value) (runtime.Value, error) {
+func RemoveAny(ctx runtime.CallContext, array, values runtime.Value) (runtime.Value, error) {
 	list, targets, err := runtime.CastArgs2[runtime.List, runtime.List](array, values)
 	if err != nil {
 		return runtime.None, err

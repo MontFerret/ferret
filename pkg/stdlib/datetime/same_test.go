@@ -35,7 +35,7 @@ func TestSamePrecision(t *testing.T) {
 		{"different ISO week", "2024-06-17T10:20:30Z", "week", false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			got, err := datetime.Same(t.Context(), base, mustDefaultLayoutDt(tc.right), runtime.String(tc.unit))
+			got, err := datetime.Same(runtime.NewDirectCallContext(t.Context()), base, mustDefaultLayoutDt(tc.right), runtime.String(tc.unit))
 			if err != nil || got != runtime.Boolean(tc.want) {
 				t.Fatalf("Same = %v, %v; want %v", got, err, tc.want)
 			}
@@ -50,7 +50,7 @@ func TestSamePrecision(t *testing.T) {
 		{"2021-01-03T12:00:00Z", "2021-01-04T12:00:00Z", false},
 		{"2023-01-02T12:00:00Z", "2024-01-01T12:00:00Z", false},
 	} {
-		got, err := datetime.Same(t.Context(), mustDefaultLayoutDt(tc.left), mustDefaultLayoutDt(tc.right), runtime.String("week"))
+		got, err := datetime.Same(runtime.NewDirectCallContext(t.Context()), mustDefaultLayoutDt(tc.left), mustDefaultLayoutDt(tc.right), runtime.String("week"))
 		if err != nil || got != runtime.Boolean(tc.want) {
 			t.Fatalf("ISO weeks %s / %s = %v, %v", tc.left, tc.right, got, err)
 		}

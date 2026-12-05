@@ -1,7 +1,6 @@
 package formatter_test
 
 import (
-	"context"
 	"errors"
 	"testing"
 
@@ -213,7 +212,7 @@ func TestFormatterGrammarBoundaries(t *testing.T) {
 
 	t.Run("failing call uses the recovery range endpoint", func(t *testing.T) {
 		calls := 0
-		fail := vm.WithFunction("STEP", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+		fail := vm.WithFunction("STEP", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 			calls++
 			return runtime.None, errors.New("step failed")
 		})
@@ -232,7 +231,7 @@ func TestFormatterGrammarBoundaries(t *testing.T) {
 func TestFormatterRetryDelayRangeBoundaries(t *testing.T) {
 	const function = "func f() => 1\n"
 
-	toDuration := vm.WithFunction("TO_DURATION", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+	toDuration := vm.WithFunction("TO_DURATION", func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 		return runtime.ToDuration(ctx, args[0])
 	})
 	tests := []grammarBoundaryCase{
@@ -326,7 +325,7 @@ func TestFormatterRetryDelayRangeBoundaries(t *testing.T) {
 func TestFormatterRecoveryRangeFallbacks(t *testing.T) {
 	const function = "func f() => 1\n"
 
-	toDuration := vm.WithFunction("TO_DURATION", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+	toDuration := vm.WithFunction("TO_DURATION", func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 		return runtime.ToDuration(ctx, args[0])
 	})
 	tests := []grammarBoundaryCase{
@@ -353,7 +352,7 @@ func TestFormatterRecoveryRangeFallbacks(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			calls := 0
-			fail := vm.WithFunction("BAD", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+			fail := vm.WithFunction("BAD", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 				calls++
 				return runtime.None, errors.New("bad")
 			})

@@ -1,8 +1,6 @@
 package arrays
 
 import (
-	"context"
-
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -10,7 +8,7 @@ import (
 // The function will use the default comparison order for FQL value types.
 // @param array {Any[]} Target array.
 // @return {Any[]} Sorted array.
-func Sorted(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
+func Sorted(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 	list, err := runtime.CastArg[runtime.List](arg, 0)
 
 	if err != nil {

@@ -15,7 +15,7 @@ import (
 func TestRead(t *testing.T) {
 	Convey("Arguments passed", t, func() {
 		Convey("Passed not a string", func() {
-			out, err := fs.Read(context.Background(), runtime.NewInt(0))
+			out, err := fs.Read(runtime.NewDirectCallContext(context.Background()), runtime.NewInt(0))
 
 			So(out, ShouldEqual, runtime.None)
 			So(err, ShouldBeError)
@@ -33,7 +33,7 @@ func TestRead(t *testing.T) {
 
 			fname := runtime.NewString(path)
 
-			out, err := fs.Read(ctx, fname)
+			out, err := fs.Read(runtime.NewDirectCallContext(ctx), fname)
 			So(err, ShouldBeNil)
 
 			SoMsg("Output should be binary", runtime.AssertBinary(out), ShouldBeNil)
@@ -47,7 +47,7 @@ func TestRead(t *testing.T) {
 
 			fname := runtime.NewString("not_exist.file")
 
-			out, err := fs.Read(ctx, fname)
+			out, err := fs.Read(runtime.NewDirectCallContext(ctx), fname)
 			So(out, ShouldEqual, runtime.None)
 			So(err, ShouldBeError)
 		})

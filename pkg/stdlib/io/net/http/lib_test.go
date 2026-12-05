@@ -73,7 +73,7 @@ func TestREQUEST(t *testing.T) {
 
 		ctx := testNetworkContext(t)
 
-		out, err := http.REQUEST(ctx, runtime.NewObjectWith(
+		out, err := http.REQUEST(runtime.NewDirectCallContext(ctx), runtime.NewObjectWith(
 			map[string]runtime.Value{
 				"method": runtime.NewString("GET"),
 				"url":    runtime.NewString(url),
@@ -95,7 +95,7 @@ func TestREQUEST(t *testing.T) {
 
 		ctx := testNetworkContext(t)
 
-		out, err := http.REQUEST(ctx, runtime.NewObjectWith(
+		out, err := http.REQUEST(runtime.NewDirectCallContext(ctx), runtime.NewObjectWith(
 			map[string]runtime.Value{
 				"method": runtime.NewString("POST"),
 				"url":    runtime.NewString(url),
@@ -121,7 +121,7 @@ func TestREQUEST(t *testing.T) {
 
 		ctx := testNetworkContext(t)
 
-		out, err := http.REQUEST(ctx, runtime.NewObjectWith(
+		out, err := http.REQUEST(runtime.NewDirectCallContext(ctx), runtime.NewObjectWith(
 			map[string]runtime.Value{
 				"method": runtime.NewString("POST"),
 				"url":    runtime.NewString(url),
@@ -151,7 +151,7 @@ func TestREQUEST(t *testing.T) {
 
 		ctx := testNetworkContext(t)
 
-		out, err := http.REQUEST(ctx, runtime.NewObjectWith(
+		out, err := http.REQUEST(runtime.NewDirectCallContext(ctx), runtime.NewObjectWith(
 			map[string]runtime.Value{
 				"method": runtime.NewString("POST"),
 				"url":    runtime.NewString(url),
@@ -170,7 +170,7 @@ func TestREQUEST(t *testing.T) {
 	Convey("Should return error when url is missing", t, func() {
 		ctx := testNetworkContext(t)
 
-		out, err := http.REQUEST(ctx, runtime.NewObjectWith(
+		out, err := http.REQUEST(runtime.NewDirectCallContext(ctx), runtime.NewObjectWith(
 			map[string]runtime.Value{
 				"method": runtime.NewString("GET"),
 			},
@@ -184,7 +184,7 @@ func TestREQUEST(t *testing.T) {
 	Convey("Should return error with invalid argument type", t, func() {
 		ctx := testNetworkContext(t)
 
-		out, err := http.REQUEST(ctx, runtime.NewString("invalid"))
+		out, err := http.REQUEST(runtime.NewDirectCallContext(ctx), runtime.NewString("invalid"))
 
 		So(out, ShouldEqual, runtime.None)
 		So(err, ShouldBeError)

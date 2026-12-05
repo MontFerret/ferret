@@ -11,7 +11,7 @@ import (
 )
 
 func TestLast_Basic(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 
 	Convey("Should return a last element form a given array", t, func() {
 		arr := runtime.NewArrayWith(
@@ -39,7 +39,7 @@ func TestLast_Basic(t *testing.T) {
 }
 
 func TestLast_ArgumentValidation(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 
 	Convey("Should properly validate arguments", t, func() {
 		nonArray := runtime.NewString("not an array")
@@ -59,7 +59,7 @@ func TestLast_ArgumentValidation(t *testing.T) {
 }
 
 func TestLast_SpecialValues(t *testing.T) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 
 	Convey("Should handle arrays with only None values", t, func() {
 		noneOnlyArr := runtime.NewArrayWith(runtime.None, runtime.None, runtime.None)

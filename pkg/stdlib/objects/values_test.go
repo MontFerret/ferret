@@ -11,9 +11,10 @@ import (
 )
 
 func TestValues(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	Convey("Invalid arguments", t, func() {
 		Convey("When there is not object argument", func() {
-			actual, err := objects.Values(context.Background(), runtime.NewInt(0))
+			actual, err := objects.Values(callCtx, runtime.NewInt(0))
 
 			So(err, ShouldBeError)
 			So(actual, ShouldEqual, runtime.None)
@@ -28,7 +29,7 @@ func TestValues(t *testing.T) {
 			},
 		)
 
-		actual, err := objects.Values(context.Background(), obj)
+		actual, err := objects.Values(callCtx, obj)
 		actualArray := actual.(*runtime.Array)
 
 		So(err, ShouldBeNil)
@@ -65,7 +66,7 @@ func TestValues(t *testing.T) {
 			},
 		)
 
-		actual, err := objects.Values(context.Background(), obj)
+		actual, err := objects.Values(callCtx, obj)
 		actualArray := actual.(*runtime.Array)
 
 		So(err, ShouldBeNil)
@@ -107,7 +108,7 @@ func TestValues(t *testing.T) {
 			},
 		)
 
-		actual, err := objects.Values(context.Background(), obj)
+		actual, err := objects.Values(callCtx, obj)
 		actualArray := actual.(*runtime.Array)
 
 		So(err, ShouldBeNil)
@@ -160,7 +161,7 @@ func TestValues(t *testing.T) {
 			},
 		)
 
-		actual, err := objects.Values(context.Background(), obj)
+		actual, err := objects.Values(callCtx, obj)
 		actualArray := actual.(*runtime.Array)
 
 		So(err, ShouldBeNil)
@@ -197,7 +198,7 @@ func TestValues(t *testing.T) {
 			},
 		)
 
-		actual, err := objects.Values(context.Background(), obj)
+		actual, err := objects.Values(callCtx, obj)
 		actualArray := actual.(*runtime.Array)
 
 		So(err, ShouldBeNil)
@@ -229,7 +230,7 @@ func TestValues(t *testing.T) {
 			},
 		)
 
-		actual, err := objects.Values(context.Background(), obj)
+		actual, err := objects.Values(callCtx, obj)
 		actualArray := actual.(*runtime.Array)
 
 		So(err, ShouldBeNil)
@@ -252,7 +253,7 @@ func TestValues(t *testing.T) {
 	Convey("Empty object", t, func() {
 		obj := runtime.NewObject()
 
-		actual, err := objects.Values(context.Background(), obj)
+		actual, err := objects.Values(callCtx, obj)
 		actualArray := actual.(*runtime.Array)
 
 		So(err, ShouldBeNil)
@@ -269,7 +270,7 @@ func TestValues(t *testing.T) {
 			},
 		)
 
-		actual, err := objects.Values(context.Background(), obj)
+		actual, err := objects.Values(callCtx, obj)
 		actualArray := actual.(*runtime.Array)
 
 		So(err, ShouldBeNil)
@@ -319,7 +320,7 @@ func TestValues(t *testing.T) {
 			},
 		)
 
-		actual, err := objects.Values(context.Background(), obj)
+		actual, err := objects.Values(callCtx, obj)
 		actualArray := actual.(*runtime.Array)
 
 		So(err, ShouldBeNil)
@@ -357,7 +358,7 @@ func TestValues(t *testing.T) {
 				},
 			)
 
-			actual, err := objects.Values(context.Background(), obj)
+			actual, err := objects.Values(callCtx, obj)
 			actualArray := actual.(*runtime.Array)
 
 			So(err, ShouldBeNil)

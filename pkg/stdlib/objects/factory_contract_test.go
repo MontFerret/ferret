@@ -10,9 +10,9 @@ import (
 )
 
 func TestImmutableMergeUsesFirstMapFactory(t *testing.T) {
-	for name, merge := range map[string]func(context.Context, ...runtime.Value) (runtime.Value, error){"shallow": objects.Merge, "deep": objects.MergeDeep} {
+	for name, merge := range map[string]func(runtime.CallContext, ...runtime.Value) (runtime.Value, error){"shallow": objects.Merge, "deep": objects.MergeDeep} {
 		t.Run(name, func(t *testing.T) {
-			ctx := t.Context()
+			ctx := runtime.NewDirectCallContext(t.Context())
 			nested := runtime.NewArrayWith(runtime.Int(1))
 			first := &configuredMap{Object: runtime.NewObjectWith(map[string]runtime.Value{"nested": nested, "a": runtime.Int(1)}), backend: "remote/utf8/limit=100"}
 			second := &configuredMap{Object: runtime.NewObjectWith(map[string]runtime.Value{"a": runtime.Int(2)}), backend: "different"}
@@ -90,7 +90,7 @@ func TestImmutableMergeUsesFirstMapFactory(t *testing.T) {
 				t.Fatalf("factory cancellation: %v, %v", result, err)
 			}
 
-			if result, err := merge(canceled, first); result != runtime.None || !errors.Is(err, context.Canceled) {
+			if result, err := merge(runtime.NewDirectCallContext(canceled), first); result != runtime.None || !errors.Is(err, context.Canceled) {
 				t.Fatalf("merge cancellation: %v, %v", result, err)
 			}
 

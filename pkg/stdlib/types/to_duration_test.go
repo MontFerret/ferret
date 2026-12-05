@@ -42,7 +42,7 @@ func TestToDuration(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
 
-			actual, err := ToDuration(t.Context(), tt.input)
+			actual, err := ToDuration(runtime.NewDirectCallContext(t.Context()), tt.input)
 			if err != nil {
 				t.Fatalf("ToDuration() error = %v", err)
 			}
@@ -62,7 +62,7 @@ func TestToDuration(t *testing.T) {
 func TestToDurationRejectsUnsupportedType(t *testing.T) {
 	t.Parallel()
 
-	_, err := ToDuration(t.Context(), runtime.NewObject())
+	_, err := ToDuration(runtime.NewDirectCallContext(t.Context()), runtime.NewObject())
 	if !errors.Is(err, runtime.ErrInvalidType) {
 		t.Fatalf("ToDuration() error = %v, want invalid type", err)
 	}
@@ -71,7 +71,7 @@ func TestToDurationRejectsUnsupportedType(t *testing.T) {
 func TestToDurationRejectsInvalidString(t *testing.T) {
 	t.Parallel()
 
-	if _, err := ToDuration(t.Context(), runtime.NewString("1fortnight")); err == nil {
+	if _, err := ToDuration(runtime.NewDirectCallContext(t.Context()), runtime.NewString("1fortnight")); err == nil {
 		t.Fatal("ToDuration() accepted an invalid duration string")
 	}
 }

@@ -7,15 +7,15 @@ import (
 	. "github.com/smartystreets/goconvey/convey"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
-
 	"github.com/MontFerret/ferret/v2/pkg/stdlib/strings"
 )
 
 func TestLTrim(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	Convey("When args are not passed", t, func() {
 		Convey("It should return an error", func() {
 			var err error
-			_, err = strings.LTrim(context.Background())
+			_, err = strings.LTrim(callCtx)
 
 			So(err, ShouldBeError)
 
@@ -24,7 +24,7 @@ func TestLTrim(t *testing.T) {
 
 	Convey("LTrim('  foo bar  ') should return 'foo bar  '", t, func() {
 		out, _ := strings.LTrim(
-			context.Background(),
+			callCtx,
 			runtime.NewString("  foo bar  "),
 		)
 
@@ -33,7 +33,7 @@ func TestLTrim(t *testing.T) {
 
 	Convey("LTrim('--==[foo-bar]==--', '-=[]') should return 'foo-bar]==--'", t, func() {
 		out, _ := strings.LTrim(
-			context.Background(),
+			callCtx,
 			runtime.NewString("--==[foo-bar]==--"),
 			runtime.NewString("-=[]"),
 		)
@@ -43,10 +43,11 @@ func TestLTrim(t *testing.T) {
 }
 
 func TestRTrim(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	Convey("When args are not passed", t, func() {
 		Convey("It should return an error", func() {
 			var err error
-			_, err = strings.RTrim(context.Background())
+			_, err = strings.RTrim(callCtx)
 
 			So(err, ShouldBeError)
 
@@ -55,7 +56,7 @@ func TestRTrim(t *testing.T) {
 
 	Convey("RTrim('  foo bar  ') should return '  foo bar'", t, func() {
 		out, _ := strings.RTrim(
-			context.Background(),
+			callCtx,
 			runtime.NewString("  foo bar  "),
 		)
 
@@ -64,7 +65,7 @@ func TestRTrim(t *testing.T) {
 
 	Convey("LTrim('--==[foo-bar]==--', '-=[]') should return '--==[foo-bar'", t, func() {
 		out, _ := strings.RTrim(
-			context.Background(),
+			callCtx,
 			runtime.NewString("--==[foo-bar]==--"),
 			runtime.NewString("-=[]"),
 		)
@@ -74,10 +75,11 @@ func TestRTrim(t *testing.T) {
 }
 
 func TestTrim(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	Convey("When args are not passed", t, func() {
 		Convey("It should return an error", func() {
 			var err error
-			_, err = strings.Trim(context.Background())
+			_, err = strings.Trim(callCtx)
 
 			So(err, ShouldBeError)
 
@@ -86,7 +88,7 @@ func TestTrim(t *testing.T) {
 
 	Convey("Trim('  foo bar  ') should return 'foo bar'", t, func() {
 		out, _ := strings.Trim(
-			context.Background(),
+			callCtx,
 			runtime.NewString("  foo bar  "),
 		)
 
@@ -95,7 +97,7 @@ func TestTrim(t *testing.T) {
 
 	Convey("Trim('--==[foo-bar]==--', '-=[]') should return 'foo-bar'", t, func() {
 		out, _ := strings.Trim(
-			context.Background(),
+			callCtx,
 			runtime.NewString("--==[foo-bar]==--"),
 			runtime.NewString("-=[]"),
 		)

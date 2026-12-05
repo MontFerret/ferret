@@ -1,7 +1,6 @@
 package benchmarks_test
 
 import (
-	"context"
 	"fmt"
 	"strings"
 	"testing"
@@ -108,27 +107,27 @@ func hostOption(a udfArityCase) vm.EnvironmentOption {
 	return withBuilder(func(b *runtime.FunctionsBuilder) {
 		switch a.name {
 		case "A0":
-			b.A0().Add("TEST", func(ctx context.Context) (runtime.Value, error) {
+			b.A0().Add("TEST", func(ctx runtime.CallContext) (runtime.Value, error) {
 				return runtime.True, nil
 			})
 		case "A1":
-			b.A1().Add("TEST", func(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
+			b.A1().Add("TEST", func(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 				return runtime.True, nil
 			})
 		case "A2":
-			b.A2().Add("TEST", func(ctx context.Context, arg1, arg2 runtime.Value) (runtime.Value, error) {
+			b.A2().Add("TEST", func(ctx runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, error) {
 				return runtime.True, nil
 			})
 		case "A3":
-			b.A3().Add("TEST", func(ctx context.Context, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
+			b.A3().Add("TEST", func(ctx runtime.CallContext, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
 				return runtime.True, nil
 			})
 		case "A4":
-			b.A4().Add("TEST", func(ctx context.Context, arg1, arg2, arg3, arg4 runtime.Value) (runtime.Value, error) {
+			b.A4().Add("TEST", func(ctx runtime.CallContext, arg1, arg2, arg3, arg4 runtime.Value) (runtime.Value, error) {
 				return runtime.True, nil
 			})
 		default:
-			b.Var().Add("TEST", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+			b.Var().Add("TEST", func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 				return runtime.True, nil
 			})
 		}

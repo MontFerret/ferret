@@ -110,7 +110,7 @@ func newLiveSession(t *testing.T, hold *deferredStopExecution) (*Session, *liveE
 	return session, gate
 }
 
-func (g *liveExecutionGate) call(ctx context.Context, _ ...runtime.Value) (runtime.Value, error) {
+func (g *liveExecutionGate) call(ctx runtime.CallContext, _ ...runtime.Value) (runtime.Value, error) {
 	select {
 	case g.entered <- struct{}{}:
 	case <-ctx.Done():

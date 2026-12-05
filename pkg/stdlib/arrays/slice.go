@@ -11,7 +11,7 @@ import (
 // @param start {Int} Start position of extraction.
 // @param length {Int} Read indicating how many elements to extract.
 // @return {Any[]} Sliced array.
-func Slice(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+func Slice(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgs(args, 2, 3); err != nil {
 		return runtime.None, err
 	}
@@ -27,7 +27,7 @@ func Slice(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
 // @param array {Any[]} Source array.
 // @param start {Int} Start position of extraction.
 // @return {Any[]} Sliced array.
-func slice2(ctx context.Context, arg1, arg2 runtime.Value) (runtime.Value, error) {
+func slice2(ctx runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, error) {
 	return sliceList(ctx, arg1, arg2, runtime.None, false)
 }
 
@@ -36,7 +36,7 @@ func slice2(ctx context.Context, arg1, arg2 runtime.Value) (runtime.Value, error
 // @param start {Int} Start position of extraction.
 // @param length {Int} Read indicating how many elements to extract.
 // @return {Any[]} Sliced array.
-func slice3(ctx context.Context, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
+func slice3(ctx runtime.CallContext, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
 	return sliceList(ctx, arg1, arg2, arg3, true)
 }
 

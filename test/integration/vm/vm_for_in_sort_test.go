@@ -1,7 +1,6 @@
 package vm_test
 
 import (
-	"context"
 	"testing"
 
 	"github.com/MontFerret/ferret/v2/test/spec"
@@ -274,7 +273,7 @@ LET users = [
 			
 			RETURN sorted[0]
 		`, map[string]any{"active": true, "age": 31, "gender": "m"}, "Should return correct value from a sorted DataSet."),
-	}, vm.WithFunction("TEST", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+	}, vm.WithFunction("TEST", func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 		return runtime.None, nil
 	}))
 }

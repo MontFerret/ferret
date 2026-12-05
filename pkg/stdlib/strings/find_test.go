@@ -13,15 +13,16 @@ import (
 var findBenchmarkResult runtime.Value
 
 func TestFindFirst(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	Convey("When args are not passed", t, func() {
 		Convey("It should return an error", func() {
 			var err error
-			_, err = strings.FindFirst(context.Background())
+			_, err = strings.FindFirst(callCtx)
 
 			So(err, ShouldBeError)
 
 			_, err = strings.FindFirst(
-				context.Background(),
+				callCtx,
 				runtime.NewString("foo"),
 			)
 
@@ -32,7 +33,7 @@ func TestFindFirst(t *testing.T) {
 	Convey("When args are strings", t, func() {
 		Convey("FindFirst('foobarbaz', 'ba') should return 3", func() {
 			out, _ := strings.FindFirst(
-				context.Background(),
+				callCtx,
 				runtime.NewString("foobarbaz"),
 				runtime.NewString("ba"),
 			)
@@ -42,7 +43,7 @@ func TestFindFirst(t *testing.T) {
 
 		Convey("FindFirst('foobarbaz', 'ba', 4) should return 6", func() {
 			out, _ := strings.FindFirst(
-				context.Background(),
+				callCtx,
 				runtime.NewString("foobarbaz"),
 				runtime.NewString("ba"),
 				runtime.NewInt(4),
@@ -53,7 +54,7 @@ func TestFindFirst(t *testing.T) {
 
 		Convey("FindFirst('foobarbaz', 'ba', 4) should return -1", func() {
 			out, _ := strings.FindFirst(
-				context.Background(),
+				callCtx,
 				runtime.NewString("foobarbaz"),
 				runtime.NewString("ba"),
 				runtime.NewInt(7),
@@ -64,7 +65,7 @@ func TestFindFirst(t *testing.T) {
 
 		Convey("FindFirst('foobarbaz', 'ba', 0, 3) should return -1", func() {
 			out, _ := strings.FindFirst(
-				context.Background(),
+				callCtx,
 				runtime.NewString("foobarbaz"),
 				runtime.NewString("ba"),
 				runtime.NewInt(0),
@@ -76,7 +77,7 @@ func TestFindFirst(t *testing.T) {
 
 		Convey("FindFirst('foobarbaz', 'ba', 4, 9) should return 6", func() {
 			out, _ := strings.FindFirst(
-				context.Background(),
+				callCtx,
 				runtime.NewString("foobarbaz"),
 				runtime.NewString("ba"),
 				runtime.NewInt(4),
@@ -89,15 +90,16 @@ func TestFindFirst(t *testing.T) {
 }
 
 func TestFindLast(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	Convey("When args are not passed", t, func() {
 		Convey("It should return an error", func() {
 			var err error
-			_, err = strings.FindLast(context.Background())
+			_, err = strings.FindLast(callCtx)
 
 			So(err, ShouldBeError)
 
 			_, err = strings.FindLast(
-				context.Background(),
+				callCtx,
 				runtime.NewString("foo"),
 			)
 
@@ -108,7 +110,7 @@ func TestFindLast(t *testing.T) {
 	Convey("When args are strings", t, func() {
 		Convey("FindLast('foobarbaz', 'ba') should return 6", func() {
 			out, _ := strings.FindLast(
-				context.Background(),
+				callCtx,
 				runtime.NewString("foobarbaz"),
 				runtime.NewString("ba"),
 			)
@@ -118,7 +120,7 @@ func TestFindLast(t *testing.T) {
 
 		Convey("FindLast('foobarbaz', 'ba', 7) should return -1", func() {
 			out, _ := strings.FindLast(
-				context.Background(),
+				callCtx,
 				runtime.NewString("foobarbaz"),
 				runtime.NewString("ba"),
 				runtime.NewInt(7),
@@ -129,7 +131,7 @@ func TestFindLast(t *testing.T) {
 
 		Convey("FindLast('foobarbaz', 'ba', 0, 5) should return 3", func() {
 			out, _ := strings.FindLast(
-				context.Background(),
+				callCtx,
 				runtime.NewString("foobarbaz"),
 				runtime.NewString("ba"),
 				runtime.NewInt(0),
@@ -141,7 +143,7 @@ func TestFindLast(t *testing.T) {
 
 		Convey("FindLast('foobarbaz', 'ba', 4, 6) should return -1", func() {
 			out, _ := strings.FindLast(
-				context.Background(),
+				callCtx,
 				runtime.NewString("foobarbaz"),
 				runtime.NewString("ba"),
 				runtime.NewInt(4),
@@ -156,7 +158,7 @@ func TestFindLast(t *testing.T) {
 func TestFindUnicodeAndBounds(t *testing.T) {
 	tests := []struct {
 		name     string
-		fn       func(context.Context, ...runtime.Value) (runtime.Value, error)
+		fn       func(runtime.CallContext, ...runtime.Value) (runtime.Value, error)
 		args     []runtime.Value
 		expected runtime.Int
 	}{
@@ -248,7 +250,7 @@ func TestFindUnicodeAndBounds(t *testing.T) {
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			result, err := test.fn(context.Background(), test.args...)
+			result, err := test.fn(runtime.NewDirectCallContext(context.Background()), test.args...)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -261,10 +263,10 @@ func TestFindUnicodeAndBounds(t *testing.T) {
 }
 
 func BenchmarkFind(b *testing.B) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 	tests := []struct {
 		name string
-		fn   func(context.Context, ...runtime.Value) (runtime.Value, error)
+		fn   func(runtime.CallContext, ...runtime.Value) (runtime.Value, error)
 		args []runtime.Value
 	}{
 		{

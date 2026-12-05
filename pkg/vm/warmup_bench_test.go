@@ -1,14 +1,13 @@
 package vm
 
 import (
-	"context"
 	"errors"
 	"testing"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
-var benchmarkWarmupBindHostCallA1 = func(_ context.Context, arg runtime.Value) (runtime.Value, error) {
+var benchmarkWarmupBindHostCallA1 = func(_ runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 	return arg, nil
 }
 

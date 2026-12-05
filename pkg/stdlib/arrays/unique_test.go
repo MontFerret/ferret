@@ -27,7 +27,7 @@ func TestUnique(t *testing.T) {
 		)
 
 		res, err := arrays.Unique(
-			context.Background(),
+			runtime.NewDirectCallContext(context.Background()),
 			arr,
 		)
 

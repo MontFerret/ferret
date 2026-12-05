@@ -12,7 +12,7 @@ import (
 // @param values {Any[]} Input list, traversed once without copying or modifying it.
 // @return {Any} One original value, or None for an empty list. Empty and singleton lists consume no randomness.
 // @throws {TypeError} The argument is not a List.
-func Choice(ctx context.Context, values runtime.Value) (runtime.Value, error) {
+func Choice(ctx runtime.CallContext, values runtime.Value) (runtime.Value, error) {
 	list, err := runtime.CastArg[runtime.List](values, 0)
 	if err != nil {
 		return runtime.None, err

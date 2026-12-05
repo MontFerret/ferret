@@ -1,8 +1,6 @@
 package random
 
 import (
-	"context"
-
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -12,7 +10,7 @@ import (
 // @return {Int} A uniformly distributed integer in [min, max]. Equal bounds return min without drawing.
 // @throws {TypeError} A bound is not an Int.
 // @throws {InvalidArgument} The minimum exceeds the maximum.
-func Int(ctx context.Context, min, max runtime.Value) (runtime.Value, error) {
+func Int(ctx runtime.CallContext, min, max runtime.Value) (runtime.Value, error) {
 	lower, err := runtime.CastArg[runtime.Int](min, 0)
 	if err != nil {
 		return runtime.None, err

@@ -64,7 +64,7 @@ func TestDELETE(t *testing.T) {
 
 		So(err, ShouldBeNil)
 
-		out, err := http.DELETE(ctx, runtime.NewObjectWith(
+		out, err := http.DELETE(runtime.NewDirectCallContext(ctx), runtime.NewObjectWith(
 			map[string]runtime.Value{
 				"url":  runtime.NewString(url),
 				"body": runtime.NewBinary(b),

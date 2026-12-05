@@ -216,6 +216,7 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 	// The VM owns query cancellation at explicit execution safepoints. Code
 	// between safepoints is atomic unless an invoked operation honors ctx.
 	cancellation := newExecutionCancellation(ctx)
+	var hostContext runtime.CallContext
 
 	for state.pc < len(instructions) {
 		pc := state.pc
@@ -526,7 +527,13 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 			}
 
 			hostFn := &hostFunctions[call.ID]
-			out, err := callCachedHostFunction(ctx, cancellation, call, hostFn, reg, &state.scratch)
+			// Until ownership activation, every production callback borrows
+			// its Go context and has no managed admission authority.
+			if hostContext == nil {
+				hostContext = runtime.NewDirectCallContext(ctx)
+			}
+
+			out, err := callCachedHostFunction(hostContext, cancellation, call, hostFn, reg, &state.scratch)
 			state.setCallResult(pc, op, dst, out, err)
 		case bytecode.OpCall, bytecode.OpProtectedCall:
 			callID := inst.InlineSlot

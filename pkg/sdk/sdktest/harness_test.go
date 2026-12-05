@@ -1,7 +1,6 @@
 package sdktest_test
 
 import (
-	"context"
 	"testing"
 
 	"github.com/MontFerret/ferret/v2"
@@ -24,7 +23,7 @@ func TestHarnessRunsExternalModuleAndCleansUp(t *testing.T) {
 			return sdk.RegisterFunctions(
 				bootstrap.Host().Library().Namespace("synthetic"),
 				sdk.Func("ADD", sdk.Bind2(func(
-					_ context.Context,
+					_ runtime.CallContext,
 					left runtime.Int,
 					right runtime.Int,
 				) (runtime.Value, error) {

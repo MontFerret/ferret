@@ -1,7 +1,6 @@
 package vm
 
 import (
-	"context"
 	"errors"
 	"testing"
 
@@ -32,7 +31,7 @@ func TestNewEnvironmentUsesDefaultsAndIgnoresNilOptions(t *testing.T) {
 func TestNewEnvironmentPreservesOptionOrderingAndNoOps(t *testing.T) {
 	t.Parallel()
 
-	function := func(context.Context, ...runtime.Value) (runtime.Value, error) {
+	function := func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 		return runtime.None, nil
 	}
 	env, err := NewEnvironment([]EnvironmentOption{

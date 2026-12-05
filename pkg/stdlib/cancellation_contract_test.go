@@ -24,7 +24,8 @@ func TestStdlibTraversalsCompleteWhenHostsIgnoreCancellation(t *testing.T) {
 	} {
 		for _, cancelAt := range []int{1, 4096} {
 			t.Run(fmt.Sprintf("%s/after=%d", operation, cancelAt), func(t *testing.T) {
-				ctx, cancel := context.WithCancel(rnd.WithContext(t.Context(), rnd.NewSeed(42)))
+				parentCtx, cancel := context.WithCancel(rnd.WithContext(t.Context(), rnd.NewSeed(42)))
+				ctx := runtime.NewDirectCallContext(parentCtx)
 				defer cancel()
 				list := &contextList{
 					expected: ctx, cancel: cancel, cancelAt: cancelAt, stage: "visit",
@@ -161,7 +162,8 @@ func TestStdlibMutationsCompleteWhenHostsIgnoreCancellation(t *testing.T) {
 	for _, operation := range []string{"reverse-read", "reverse-append", "shuffle-append", "shuffle-swap", "remove-read", "remove-tail"} {
 		for _, cancelAt := range []int{1, 4095} {
 			t.Run(fmt.Sprintf("%s/after=%d", operation, cancelAt), func(t *testing.T) {
-				ctx, cancel := context.WithCancel(rnd.WithContext(t.Context(), rnd.NewSeed(42)))
+				parentCtx, cancel := context.WithCancel(rnd.WithContext(t.Context(), rnd.NewSeed(42)))
+				ctx := runtime.NewDirectCallContext(parentCtx)
 				defer cancel()
 				cleanup := errors.New("destination cleanup")
 				list := &contextList{
@@ -232,7 +234,8 @@ func TestShortStdlibWrappersPropagateHostContextAndErrors(t *testing.T) {
 	for _, failure := range []error{errors.New("host failed"), context.Canceled, context.DeadlineExceeded} {
 		for _, operation := range []string{"has-key", "array-set", "array-push"} {
 			t.Run(operation+"/"+failure.Error(), func(t *testing.T) {
-				ctx, cancel := context.WithCancel(t.Context())
+				parentCtx, cancel := context.WithCancel(t.Context())
+				ctx := runtime.NewDirectCallContext(parentCtx)
 				defer cancel()
 				list := &contextList{
 					expected: ctx, cancel: cancel, cancelAt: 1, failure: failure,

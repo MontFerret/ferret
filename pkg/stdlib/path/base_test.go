@@ -12,16 +12,17 @@ import (
 )
 
 func TestBase(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	Convey("Wrong argument", t, func() {
 		var err error
-		_, err = path.Base(context.Background(), runtime.NewInt(0))
+		_, err = path.Base(callCtx, runtime.NewInt(0))
 
 		So(err, ShouldBeError)
 	})
 
 	Convey("Base('') should return '.'", t, func() {
 		out, _ := path.Base(
-			context.Background(),
+			callCtx,
 			runtime.NewString(""),
 		)
 
@@ -30,7 +31,7 @@ func TestBase(t *testing.T) {
 
 	Convey("Base('.') should return '.'", t, func() {
 		out, _ := path.Base(
-			context.Background(),
+			callCtx,
 			runtime.NewString("."),
 		)
 
@@ -39,7 +40,7 @@ func TestBase(t *testing.T) {
 
 	Convey("Base('pkg/path/base.go') should return 'base.go'", t, func() {
 		out, _ := path.Base(
-			context.Background(),
+			callCtx,
 			runtime.NewString("pkg/path/base.go"),
 		)
 
@@ -48,7 +49,7 @@ func TestBase(t *testing.T) {
 
 	Convey("Base('/') should return '/'", t, func() {
 		out, _ := path.Base(
-			context.Background(),
+			callCtx,
 			runtime.NewString("/"),
 		)
 
@@ -57,7 +58,7 @@ func TestBase(t *testing.T) {
 
 	Convey("Base('/usr/bin/') should return 'bin'", t, func() {
 		out, _ := path.Base(
-			context.Background(),
+			callCtx,
 			runtime.NewString("/usr/bin/"),
 		)
 
@@ -66,7 +67,7 @@ func TestBase(t *testing.T) {
 
 	Convey("Base('a/b/c') should return 'c'", t, func() {
 		out, _ := path.Base(
-			context.Background(),
+			callCtx,
 			runtime.NewString("a/b/c"),
 		)
 

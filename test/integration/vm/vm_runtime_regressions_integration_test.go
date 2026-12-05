@@ -1,7 +1,6 @@
 package vm_test
 
 import (
-	"context"
 	"errors"
 	"fmt"
 	"strings"
@@ -164,7 +163,7 @@ func TestStrictWarmupFailsOnDeadCodeUnresolvedHostCall(t *testing.T) {
 					{
 						Name: "dummy",
 						Env: []vm.EnvironmentOption{
-							vm.WithFunction("DUMMY", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+							vm.WithFunction("DUMMY", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 								return runtime.None, nil
 							}),
 						},
@@ -247,7 +246,7 @@ func TestStrictWarmupFailureIsRepeatableUntilEnvironmentFixed(t *testing.T) {
 					{
 						Name: "fixed env",
 						Env: []vm.EnvironmentOption{
-							vm.WithFunction("F", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+							vm.WithFunction("F", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 								return runtime.NewInt(7), nil
 							}),
 						},
@@ -337,7 +336,7 @@ func TestHostNilResultIsNormalizedToNone(t *testing.T) {
 	RunSpecFactory(t, func() []spec.Spec {
 		return []spec.Spec{
 			spec.NewSpec("RETURN NIL_FN()").
-				Env(vm.WithFunction("NIL_FN", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+				Env(vm.WithFunction("NIL_FN", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
 					return nil, nil
 				})).
 				Expect().Exec(assert.ShouldBeNil),

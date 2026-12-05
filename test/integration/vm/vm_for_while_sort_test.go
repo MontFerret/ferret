@@ -1,7 +1,6 @@
 package vm_test
 
 import (
-	"context"
 	"testing"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
@@ -232,7 +231,7 @@ func TestForWhileSort(t *testing.T) {
 			RETURN sorted[0]
 		`, map[string]any{"active": true, "age": 31, "gender": "m"}),
 	}, vm.WithFunctionsRegistrar(func(fns runtime.FunctionDefs) {
-		fns.Var().Add("TEST", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+		fns.Var().Add("TEST", func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 			return runtime.None, nil
 		})
 

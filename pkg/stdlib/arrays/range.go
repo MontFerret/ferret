@@ -12,7 +12,7 @@ import (
 // @param end {Int | Float} The value to end the range with (inclusive).
 // @param step {Int | Float} How much to change the value in every step. Positive steps ascend, negative steps descend, and zero is invalid.
 // @return {Float[]} Numbers in the inclusive range, using a default step of one.
-func Range(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+func Range(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgs(args, 2, 3); err != nil {
 		return runtime.None, err
 	}
@@ -28,7 +28,7 @@ func Range(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
 // @param start {Int | Float} The value to start the range at (inclusive).
 // @param end {Int | Float} The value to end the range with (inclusive).
 // @return {Float[]} Numbers in the inclusive range, using a default step of one.
-func range2(ctx context.Context, arg1, arg2 runtime.Value) (runtime.Value, error) {
+func range2(ctx runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, error) {
 	return range3(ctx, arg1, arg2, runtime.Float(1))
 }
 
@@ -37,7 +37,7 @@ func range2(ctx context.Context, arg1, arg2 runtime.Value) (runtime.Value, error
 // @param end {Int | Float} The value to end the range with (inclusive).
 // @param step {Int | Float} How much to change the value in every step. Positive steps ascend, negative steps descend, and zero is invalid.
 // @return {Float[]} Numbers in the inclusive range, using a default step of one.
-func range3(ctx context.Context, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
+func range3(ctx runtime.CallContext, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgValue(arg1, 0, runtime.AssertNumber); err != nil {
 		return runtime.None, err
 	}

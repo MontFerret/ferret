@@ -1,7 +1,6 @@
 package strings
 
 import (
-	"context"
 	"strings"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
@@ -11,7 +10,7 @@ import (
 // @param text {String} The source string.
 // @param search {String} The literal string to match.
 // @return {Boolean} Whether the literal string matches.
-func Contains(_ context.Context, arg1, arg2 runtime.Value) (runtime.Value, error) {
+func Contains(_ runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, error) {
 	text, search, err := runtime.CastArgs2[runtime.String, runtime.String](arg1, arg2)
 	if err != nil {
 		return runtime.None, err
@@ -24,7 +23,7 @@ func Contains(_ context.Context, arg1, arg2 runtime.Value) (runtime.Value, error
 // @param text {String} The source string.
 // @param prefix {String} The literal string to match.
 // @return {Boolean} Whether the literal string matches.
-func StartsWith(_ context.Context, arg1, arg2 runtime.Value) (runtime.Value, error) {
+func StartsWith(_ runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, error) {
 	text, search, err := runtime.CastArgs2[runtime.String, runtime.String](arg1, arg2)
 	if err != nil {
 		return runtime.None, err
@@ -37,7 +36,7 @@ func StartsWith(_ context.Context, arg1, arg2 runtime.Value) (runtime.Value, err
 // @param text {String} The source string.
 // @param suffix {String} The literal string to match.
 // @return {Boolean} Whether the literal string matches.
-func EndsWith(_ context.Context, arg1, arg2 runtime.Value) (runtime.Value, error) {
+func EndsWith(_ runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, error) {
 	text, search, err := runtime.CastArgs2[runtime.String, runtime.String](arg1, arg2)
 	if err != nil {
 		return runtime.None, err

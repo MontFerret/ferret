@@ -76,7 +76,7 @@ func TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure(t *tes
 						return nil
 					}).Encoder().(encoding.Codec)
 					eng := mustNewEngine(t, WithEncodingCodec(codec.ContentType(), codec), WithFunctionsRegistrar(func(ns runtime.Namespace) {
-						ns.Function().A0().Add("MAKE", func(context.Context) (runtime.Value, error) {
+						ns.Function().A0().Add("MAKE", func(runtime.CallContext) (runtime.Value, error) {
 							return value, nil
 						})
 					}))
@@ -154,7 +154,7 @@ func TestSessionMsgpackOutputAdoptsValueAtCancellationCheckpoint(t *testing.T) {
 				}
 			}}
 			eng := mustNewEngine(t, WithFunctionsRegistrar(func(ns runtime.Namespace) {
-				ns.Function().A0().Add("MAKE", func(context.Context) (runtime.Value, error) {
+				ns.Function().A0().Add("MAKE", func(runtime.CallContext) (runtime.Value, error) {
 					return &outputIterable{iter: iterator}, nil
 				})
 			}))
@@ -187,7 +187,7 @@ func TestSessionMsgpackEarlyAdoptionDoesNotReadHostCollections(t *testing.T) {
 	hostList := &outputIteratorHostList{Array: runtime.NewArrayWith(leaf)}
 	iterator := &outputIterator{items: []runtime.Value{runtime.NewArrayWith(lazy, hostList)}, nextErr: context.Canceled}
 	eng := mustNewEngine(t, WithFunctionsRegistrar(func(ns runtime.Namespace) {
-		ns.Function().A0().Add("MAKE", func(context.Context) (runtime.Value, error) {
+		ns.Function().A0().Add("MAKE", func(runtime.CallContext) (runtime.Value, error) {
 			return &outputIterable{iter: iterator}, nil
 		})
 	}))
@@ -223,7 +223,7 @@ func TestSessionMsgpackEarlyAdoptionRescansMutatedYieldedContainer(t *testing.T)
 		}
 	}}
 	eng := mustNewEngine(t, WithFunctionsRegistrar(func(ns runtime.Namespace) {
-		ns.Function().A0().Add("MAKE", func(context.Context) (runtime.Value, error) {
+		ns.Function().A0().Add("MAKE", func(runtime.CallContext) (runtime.Value, error) {
 			return &outputIterable{iter: iterator}, nil
 		})
 	}))
@@ -260,7 +260,7 @@ func TestSessionMsgpackCollectedResourcesSurviveChildHookFailure(t *testing.T) {
 		return nil
 	}).Encoder().(encoding.Codec)
 	eng := mustNewEngine(t, WithEncodingCodec(codec.ContentType(), codec), WithFunctionsRegistrar(func(ns runtime.Namespace) {
-		ns.Function().A0().Add("MAKE", func(context.Context) (runtime.Value, error) {
+		ns.Function().A0().Add("MAKE", func(runtime.CallContext) (runtime.Value, error) {
 			return &outputIterable{iter: iterator}, nil
 		})
 	}))
@@ -350,7 +350,7 @@ func TestSessionMsgpackEarlyAdoptionPreservesHookAndCleanupOrder(t *testing.T) {
 		return nil
 	}).Encoder().(encoding.Codec)
 	eng := mustNewEngine(t, WithEncodingCodec(codec.ContentType(), codec), WithFunctionsRegistrar(func(ns runtime.Namespace) {
-		ns.Function().A0().Add("MAKE", func(context.Context) (runtime.Value, error) {
+		ns.Function().A0().Add("MAKE", func(runtime.CallContext) (runtime.Value, error) {
 			return value, nil
 		})
 	}))

@@ -14,7 +14,7 @@ import (
 // @param values {List} Input list, traversed once and never modified. Its factory creates the destination; values retain their identity.
 // @return {List} A new list preserving the source's implementation family and backend configuration, containing the original values in randomized order. Empty and singleton lists consume no randomness.
 // @throws {TypeError} The argument is not a List.
-func Shuffle(ctx context.Context, values runtime.Value) (_ runtime.Value, err error) {
+func Shuffle(ctx runtime.CallContext, values runtime.Value) (_ runtime.Value, err error) {
 	list, err := runtime.CastArg[runtime.List](values, 0)
 	if err != nil {
 		return runtime.None, err

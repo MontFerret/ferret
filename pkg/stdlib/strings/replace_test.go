@@ -11,14 +11,15 @@ import (
 )
 
 func TestReplace(t *testing.T) {
+	callCtx := runtime.NewDirectCallContext(context.Background())
 	Convey("When args are not passed", t, func() {
 		Convey("It should return an error", func() {
 			var err error
-			_, err = strings.Replace(context.Background())
+			_, err = strings.Replace(callCtx)
 
 			So(err, ShouldBeError)
 
-			_, err = strings.Replace(context.Background(), runtime.NewString("foo"))
+			_, err = strings.Replace(callCtx, runtime.NewString("foo"))
 
 			So(err, ShouldBeError)
 		})
@@ -26,7 +27,7 @@ func TestReplace(t *testing.T) {
 
 	Convey("Replace('foo-bar-baz', 'a', 'o') should return 'foo-bor-boz'", t, func() {
 		out, err := strings.Replace(
-			context.Background(),
+			callCtx,
 			runtime.NewString("foo-bar-baz"),
 			runtime.NewString("a"),
 			runtime.NewString("o"),
@@ -38,7 +39,7 @@ func TestReplace(t *testing.T) {
 
 	Convey("Replace('foo-bar-baz', 'a', 'o', 1) should return 'foo-bor-baz'", t, func() {
 		out, err := strings.Replace(
-			context.Background(),
+			callCtx,
 			runtime.NewString("foo-bar-baz"),
 			runtime.NewString("a"),
 			runtime.NewString("o"),

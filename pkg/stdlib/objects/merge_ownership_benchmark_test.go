@@ -10,7 +10,7 @@ import (
 )
 
 func BenchmarkConfiguredMapMerge(b *testing.B) {
-	ctx := context.Background()
+	ctx := runtime.NewDirectCallContext(context.Background())
 	for _, size := range []int{0, 1, 16, 1024} {
 		for name, merge := range map[string]runtime.Function{"shallow": objects.Merge, "deep": objects.MergeDeep} {
 			b.Run(fmt.Sprintf("%s/size=%d", name, size), func(b *testing.B) {

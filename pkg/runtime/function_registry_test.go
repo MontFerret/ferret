@@ -7,13 +7,13 @@ import (
 )
 
 func TestFunctionsBuilderBuildAndHash(t *testing.T) {
-	varFn := func(ctx context.Context, args ...Value) (Value, error) {
+	varFn := func(ctx CallContext, args ...Value) (Value, error) {
 		return None, nil
 	}
-	fn0 := func(ctx context.Context) (Value, error) {
+	fn0 := func(ctx CallContext) (Value, error) {
 		return None, nil
 	}
-	fn1 := func(ctx context.Context, arg Value) (Value, error) {
+	fn1 := func(ctx CallContext, arg Value) (Value, error) {
 		return arg, nil
 	}
 
@@ -137,10 +137,10 @@ func TestFunctionsBuilderBuildAndHash(t *testing.T) {
 }
 
 func TestNewFunctionsFromAndFromMap(t *testing.T) {
-	fn0 := func(ctx context.Context) (Value, error) {
+	fn0 := func(ctx CallContext) (Value, error) {
 		return None, nil
 	}
-	fn1 := func(ctx context.Context, arg Value) (Value, error) {
+	fn1 := func(ctx CallContext, arg Value) (Value, error) {
 		return arg, nil
 	}
 
@@ -207,7 +207,7 @@ func TestNewFunctionsFromAndFromMap(t *testing.T) {
 	}
 
 	fromMap, err := NewFunctionsFromMap(map[string]Function{
-		"Foo": func(ctx context.Context, args ...Value) (Value, error) {
+		"Foo": func(ctx CallContext, args ...Value) (Value, error) {
 			return None, nil
 		},
 	})
@@ -244,7 +244,7 @@ func TestNewFunctionsFromAndFromMap(t *testing.T) {
 	}
 
 	equivalent, err := NewFunctionsFromMap(map[string]Function{
-		"fOO": func(ctx context.Context, args ...Value) (Value, error) {
+		"fOO": func(ctx CallContext, args ...Value) (Value, error) {
 			return None, nil
 		},
 	})
@@ -262,9 +262,9 @@ func TestNewFunctionsFromAndFromMap(t *testing.T) {
 }
 
 func TestNewFunctionsBuilderFromPreservesOverloadsAndRejectsSameSignature(t *testing.T) {
-	fn0 := func(context.Context) (Value, error) { return None, nil }
-	fn1 := func(_ context.Context, arg Value) (Value, error) { return arg, nil }
-	varFn := func(context.Context, ...Value) (Value, error) { return None, nil }
+	fn0 := func(CallContext) (Value, error) { return None, nil }
+	fn1 := func(_ CallContext, arg Value) (Value, error) { return arg, nil }
+	varFn := func(CallContext, ...Value) (Value, error) { return None, nil }
 
 	sourceBuilder := NewFunctionsBuilder()
 	sourceBuilder.A0().Add("OVERLOAD", fn0)
@@ -307,7 +307,7 @@ func TestNewFunctionsBuilderFromPreservesOverloadsAndRejectsSameSignature(t *tes
 }
 
 func TestFunctionLookupUsesNormalizedQualifiedNameAndPreservesDeclaration(t *testing.T) {
-	foo := func(context.Context) (Value, error) {
+	foo := func(CallContext) (Value, error) {
 		return NewString("foo"), nil
 	}
 
@@ -355,7 +355,7 @@ func TestFunctionLookupUsesNormalizedQualifiedNameAndPreservesDeclaration(t *tes
 			t.Fatalf("expected %q lookup to succeed", name)
 		}
 
-		if got, _ := resolved(context.Background()); got != NewString("foo") {
+		if got, _ := resolved(NewDirectCallContext(context.Background())); got != NewString("foo") {
 			t.Fatalf("unexpected %q result: %v", name, got)
 		}
 	}
@@ -383,8 +383,8 @@ func TestFunctionLookupUsesNormalizedQualifiedNameAndPreservesDeclaration(t *tes
 }
 
 func TestFunctionsListReleasesDisplayNameAfterFinalOverloadRemoval(t *testing.T) {
-	fn0 := func(context.Context) (Value, error) { return None, nil }
-	fn1 := func(_ context.Context, value Value) (Value, error) { return value, nil }
+	fn0 := func(CallContext) (Value, error) { return None, nil }
+	fn1 := func(_ CallContext, value Value) (Value, error) { return value, nil }
 
 	builder := NewFunctionsBuilder()
 	builder.A0().Add("FIRST", fn0)
@@ -414,7 +414,7 @@ func TestFunctionsListReleasesDisplayNameAfterFinalOverloadRemoval(t *testing.T)
 }
 
 func TestStandaloneFunctionCollectionPreservesExactMapKeys(t *testing.T) {
-	fn := func(context.Context) (Value, error) { return None, nil }
+	fn := func(CallContext) (Value, error) { return None, nil }
 	functions := NewFunctionCollectionFromMap(map[string]Function0{"Foo": fn})
 
 	if !functions.Has("Foo") {
@@ -431,7 +431,7 @@ func TestStandaloneFunctionCollectionPreservesExactMapKeys(t *testing.T) {
 }
 
 func TestFunctionRegistrationRejectsEmptyTerminalName(t *testing.T) {
-	fn := func(context.Context) (Value, error) { return None, nil }
+	fn := func(CallContext) (Value, error) { return None, nil }
 	builder := NewFunctionsBuilder()
 	builder.A0().Add("", fn)
 
@@ -448,7 +448,7 @@ func TestFunctionRegistrationRejectsEmptyTerminalName(t *testing.T) {
 }
 
 func TestNewFunctionsFromMapRejectsCaseOnlyDuplicate(t *testing.T) {
-	fn := func(context.Context, ...Value) (Value, error) { return None, nil }
+	fn := func(CallContext, ...Value) (Value, error) { return None, nil }
 
 	if _, err := NewFunctionsFromMap(map[string]Function{"Foo": fn, "foo": fn}); err == nil {
 		t.Fatal("expected case-only duplicate map registrations to fail")
@@ -473,7 +473,7 @@ func assertEmptyFunctionCollection[T FunctionConstraint](t *testing.T, name stri
 
 func TestEmptyFunctionAccessorsRemainSparse(t *testing.T) {
 	builder := NewFunctionsBuilder()
-	builder.A1().Add("one", func(_ context.Context, arg Value) (Value, error) {
+	builder.A1().Add("one", func(_ CallContext, arg Value) (Value, error) {
 		return arg, nil
 	})
 

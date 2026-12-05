@@ -30,7 +30,7 @@ var (
 		Tags: []string{"admin", "author", "reviewer"},
 	}
 	benchmarkValue runtime.Value
-	benchmarkBound = sdk.Bind2(func(_ context.Context, left runtime.String, right runtime.Int) (runtime.Value, error) {
+	benchmarkBound = sdk.Bind2(func(_ runtime.CallContext, left runtime.String, right runtime.Int) (runtime.Value, error) {
 		return runtime.NewString(left.String() + right.String()), nil
 	})
 )
@@ -89,13 +89,14 @@ func BenchmarkDecodeNestedStrict(b *testing.B) {
 }
 
 func BenchmarkTypedBinder(b *testing.B) {
+	callCtx := runtime.NewDirectCallContext(b.Context())
 	left := runtime.NewString("value")
 	right := runtime.NewInt(42)
 	b.ReportAllocs()
 
 	for b.Loop() {
 		var err error
-		benchmarkValue, err = benchmarkBound(b.Context(), left, right)
+		benchmarkValue, err = benchmarkBound(callCtx, left, right)
 		if err != nil {
 			b.Fatal(err)
 		}

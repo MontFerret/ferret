@@ -1,7 +1,6 @@
 package vm_test
 
 import (
-	"context"
 	"fmt"
 	"testing"
 
@@ -32,7 +31,7 @@ func TestLogicalOperators(t *testing.T) {
 		S(`RETURN ERROR()? || 'boo'`, "boo"),
 		Error(`RETURN !ERROR()? && TRUE`),
 		S(`LET u = { valid: false } RETURN u.valid || TRUE`, true),
-	}, vm.WithFunction("ERROR", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+	}, vm.WithFunction("ERROR", func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 		return runtime.None, fmt.Errorf("test")
 	}))
 }

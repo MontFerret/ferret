@@ -11,7 +11,7 @@ import (
 // Keys must be strings. Duplicate keys use the last value encountered.
 // @param entries {Iterable} Entries containing a String key and any value.
 // @return {Map} Independent object containing cloned or copied entry values.
-func FromEntries(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
+func FromEntries(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgType(arg, 0, runtime.TypeIterable); err != nil {
 		return runtime.None, err
 	}

@@ -23,16 +23,16 @@ func ExampleRegisterFunctions() {
 			return err
 		}
 		ns := library.Namespace("example")
-		one := runtime.Function1(func(context.Context, runtime.Value) (runtime.Value, error) {
+		one := runtime.Function1(func(runtime.CallContext, runtime.Value) (runtime.Value, error) {
 			return runtime.NewString("fixed-one"), nil
 		})
 
 		if err := sdk.RegisterFunctions(ns,
 			sdk.Func("pick", one),
-			sdk.Func("pick", runtime.Function2(func(context.Context, runtime.Value, runtime.Value) (runtime.Value, error) {
+			sdk.Func("pick", runtime.Function2(func(runtime.CallContext, runtime.Value, runtime.Value) (runtime.Value, error) {
 				return runtime.NewString("fixed-two"), nil
 			})),
-			sdk.Func("pick", runtime.Function(func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
+			sdk.Func("pick", runtime.Function(func(_ runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
 				return runtime.NewString(fmt.Sprintf("variadic-%d", len(args))), nil
 			})),
 		); err != nil {

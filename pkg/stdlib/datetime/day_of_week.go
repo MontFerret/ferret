@@ -1,15 +1,13 @@
 package datetime
 
 import (
-	"context"
-
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
 // DayOfWeek returns number of the weekday from the date. Sunday is the 0th day of week.
 // @param date {DateTime} Source DateTime.
 // @return {Int} Number of the weekday.
-func DayOfWeek(_ context.Context, arg runtime.Value) (runtime.Value, error) {
+func DayOfWeek(_ runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 	dt, err := runtime.CastArg[runtime.DateTime](arg, 0)
 	if err != nil {
 		return runtime.None, err

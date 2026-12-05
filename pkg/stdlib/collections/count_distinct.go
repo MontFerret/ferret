@@ -14,7 +14,7 @@ import (
 // equality, cancellation, and close failures are returned without a partial count.
 // @param collection {Iterable} Source whose distinct yielded values are counted.
 // @return {Int} Number of distinct yielded values.
-func CountDistinct(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
+func CountDistinct(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
 	collection, ok := arg.(runtime.Iterable)
 	if !ok {
 		return runtime.ZeroInt, runtime.ArgError(runtime.TypeErrorOf(arg, runtime.TypeIterable), 0)

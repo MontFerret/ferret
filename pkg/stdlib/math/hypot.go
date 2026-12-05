@@ -1,7 +1,6 @@
 package math
 
 import (
-	"context"
 	"math"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
@@ -12,7 +11,7 @@ import (
 // @param y {Int | Float} Second coordinate.
 // @return {Float} The nonnegative distance; infinity takes precedence over NaN.
 // @throws {TypeError} An argument is not numeric.
-func Hypot(_ context.Context, x, y runtime.Value) (runtime.Value, error) {
+func Hypot(_ runtime.CallContext, x, y runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgValue(x, 0, runtime.AssertNumber); err != nil {
 		return runtime.None, err
 	}

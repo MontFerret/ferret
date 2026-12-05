@@ -23,7 +23,7 @@ func TestRemoveAny(t *testing.T) {
 		)
 
 		out, err := arrays.RemoveAny(
-			context.Background(),
+			runtime.NewDirectCallContext(context.Background()),
 			arr,
 			runtime.NewArrayWith(
 				runtime.NewInt(3),

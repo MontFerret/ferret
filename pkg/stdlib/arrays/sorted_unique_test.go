@@ -24,7 +24,7 @@ func TestSortedUnique(t *testing.T) {
 			runtime.NewInt(4),
 		)
 
-		out, err := callLegacy("sorted_unique", context.Background(), arr)
+		out, err := callLegacy("sorted_unique", runtime.NewDirectCallContext(context.Background()), arr)
 
 		So(err, ShouldBeNil)
 		So(out.String(), ShouldEqual, "[1,2,3,4,5,6]")
@@ -44,7 +44,7 @@ func TestSortedUnique(t *testing.T) {
 			runtime.NewString("f"),
 		)
 
-		out, err := callLegacy("sorted_unique", context.Background(), arr)
+		out, err := callLegacy("sorted_unique", runtime.NewDirectCallContext(context.Background()), arr)
 
 		So(err, ShouldBeNil)
 		So(out.String(), ShouldEqual, `["a","b","c","d","e","f"]`)
@@ -53,7 +53,7 @@ func TestSortedUnique(t *testing.T) {
 	Convey("Should return empty array", t, func() {
 		arr := runtime.NewArrayWith()
 
-		out, err := callLegacy("sorted_unique", context.Background(), arr)
+		out, err := callLegacy("sorted_unique", runtime.NewDirectCallContext(context.Background()), arr)
 
 		So(err, ShouldBeNil)
 		So(out.String(), ShouldEqual, `[]`)
