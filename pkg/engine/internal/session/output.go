@@ -38,26 +38,9 @@ func Materialize(ctx context.Context, registry *encoding.Registry, contentType s
 			}).Encoder()
 		}
 
-		data, err := encoding.EncodeBytes(encodeCtx, enc, value)
+		content, err := encodeContent(encodeCtx, codec, enc, value)
 		encodeErr = err
-		if err != nil && len(data) == 0 {
-			return vm.Materialized[*encoding.Content]{}, nil
-		}
-
-		// The collecting buffer owns its bytes. Keep the failure separate because vm.Materialize
-		// intentionally discards a materializer's value when it returns an error.
-		metadata := encoding.Metadata{ContentType: codec.ContentType()}
-		if err == nil {
-			metadata.Length = int64(len(data))
-			metadata.LengthKnown = true
-		}
-
-		return vm.Materialized[*encoding.Content]{
-			Value: &encoding.Content{
-				Metadata: metadata,
-				Data:     data,
-			},
-		}, nil
+		return vm.Materialized[*encoding.Content]{Value: content}, nil
 	})
 
 	if materializeErr != nil {
@@ -65,4 +48,20 @@ func Materialize(ctx context.Context, registry *encoding.Registry, contentType s
 	}
 
 	return content, encodeErr
+}
+
+// encodeContent preserves a written prefix even when conversion fails. Terminal
+// conversion discards its typed value on error, so callers carry the encoding
+// error separately until they publish detached content.
+func encodeContent(ctx context.Context, codec encoding.Codec, enc encoding.Encoder, value runtime.Value) (*encoding.Content, error) {
+	data, err := encoding.EncodeBytes(ctx, enc, value)
+	if err != nil && len(data) == 0 {
+		return nil, err
+	}
+	metadata := encoding.Metadata{ContentType: codec.ContentType()}
+	if err == nil {
+		metadata.Length = int64(len(data))
+		metadata.LengthKnown = true
+	}
+	return &encoding.Content{Metadata: metadata, Data: data}, err
 }

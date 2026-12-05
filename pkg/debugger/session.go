@@ -361,6 +361,9 @@ func (s *Session) convertEvent(ctx context.Context, event *vm.DebugExecutionEven
 	}
 
 	if event.Reason == vm.DebugStopCompleted {
+		// The VM has handed off this result. Guard even event conversion
+		// before materialization. Normal completion closes it before after-run hooks.
+		defer event.Result.Close()
 		s.lifecycle.finishTerminal("completed")
 	} else if event.Reason == vm.DebugStopTerminated {
 		s.lifecycle.finishTerminal("terminated")

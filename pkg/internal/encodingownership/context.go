@@ -33,3 +33,19 @@ func ValueAdopterFromContext(ctx context.Context) func(runtime.Value, bool) {
 
 	return adopt
 }
+
+type explicitTraversal struct{}
+
+// WithExplicitTraversal marks an isolated result's encoding operation.
+func WithExplicitTraversal(ctx context.Context) context.Context {
+	if ctx == nil {
+		return nil
+	}
+	return context.WithValue(ctx, valueAdopterKey{}, explicitTraversal{})
+}
+
+// RequiresCursorGrant distinguishes explicit materialization at cursor open.
+func RequiresCursorGrant(ctx context.Context) bool {
+	_, ok := ctx.Value(valueAdopterKey{}).(explicitTraversal)
+	return ok
+}

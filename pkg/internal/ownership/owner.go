@@ -285,5 +285,5 @@ func (a *account) release(release func() error) error {
 		a.mu.Unlock()
 	}()
 
-	return attemptRelease(release)
+	return AttemptRelease(release)
 }

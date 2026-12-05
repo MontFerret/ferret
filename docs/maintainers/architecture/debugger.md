@@ -258,6 +258,10 @@ failures retain their existing error identities.
 
 Debug session services apply the same before-run, after-run, encoding,
 filesystem, network, logging, and close-hook behavior as normal sessions.
+The debugger arms raw-result cleanup when it receives a completed VM event.
+Materialization runs while the result is open. Normal completion closes the result
+before the after-run hooks. If conversion panics, unwinding closes the result and
+preserves the original panic payload.
 Completion materializes detached `*encoding.Content` through the embedding layer.
 `SessionServices.Materialize(ctx, result)` receives the active execution context
 for Start or the active command context for resume completion, before command

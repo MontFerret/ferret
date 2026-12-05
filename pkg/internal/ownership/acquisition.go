@@ -70,7 +70,7 @@ func (a *Acquisition) Close() error {
 		return err
 	}
 
-	return attemptRelease(release)
+	return AttemptRelease(release)
 }
 
 // takeProducerRelease consumes the producer's action only while it still owns

@@ -256,7 +256,7 @@ func (enc *encoder) encodeList(ctx context.Context, op *codecutil.Operation, men
 }
 
 func (enc *encoder) encodeIterable(ctx context.Context, op *codecutil.Operation, menc *vmmsgpack.Encoder, value runtime.Iterable) (err error) {
-	iter, err := codecutil.NewIterator(ctx, value)
+	iter, err := op.OpenIterator(ctx, value)
 	if err != nil {
 		return err
 	}

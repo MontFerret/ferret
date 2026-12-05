@@ -9,7 +9,7 @@ import (
 
 // Invoke runs one callback attempt. Its caller owns the enclosing execution
 // and must explicitly drain it. Revocation precedes any outer recovery.
-func Invoke(parent context.Context, owner ownership.Owner, callback runtime.Function0) (runtime.Value, error) {
+func Invoke[T any](parent context.Context, owner ownership.Owner, callback func(runtime.CallContext) (T, error)) (T, error) {
 	permit := owner.PermitContext(parent)
 	defer permit.Revoke()
 

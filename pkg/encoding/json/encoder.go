@@ -226,7 +226,7 @@ func (enc *encoder) encodeIterable(ctx context.Context, state *encodeState, valu
 		return err
 	}
 
-	iter, err := codecutil.NewIterator(ctx, value)
+	iter, err := state.writer.Op.OpenIterator(ctx, value)
 	if err != nil {
 		return err
 	}

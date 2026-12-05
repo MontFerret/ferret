@@ -319,6 +319,77 @@ budget default remains a 2.7k decision. The isolated tests add evidence for
 the production ownership issues, whose end-to-end qualification is still
 pending.
 
+## Task 2.7g — Materialization and retained debugger completion
+
+### Production boundaries
+
+| Boundary | Authority and observable outcome on this revision |
+| --- | --- |
+| Raw VM success | `finishRunInto` extracts the owned root and detaches pending closers. `Root` lends the value. `vm.Materialize` marks the attempt used before invoking the callback. A successful `Materialized.Closers` list and manual `AdoptValue` or `AdoptCloser` add legacy obligations. A failed conversion discards its returned list. Raw callers own `Close`. |
+| Native run and Universal output | Native arms rollback immediately after VM return, runs after-run hooks, then resolves the codec and materializes. Missing codecs can fail before discovery. The raw result closes before detached bytes reach the output. A written prefix survives an encoding failure with unknown length. Collect and Consume deliver terminal causes. Output.Close reports its cleanup component. Universal delegates these operations. |
+| JSON, MessagePack, and decorators | The legacy operation caches a value-adoption callback once. It registers roots, list reads, map keys and values, and iterator yields at traversal and abandonment checkpoints. The native visitor also walks stored arrays and objects with cycle protection. Custom codec configuration adds a pre-hook that adopts the visited value. All of these can encounter an external loan. Production still depends on discovery to recover some untracked nested acquisitions. |
+| Encoder-private cursor | Both codecs defer cleanup around iteration. The legacy adapter uses source/iterator identity to distinguish self from a distinct closer. A cleanup panic now becomes a structured cleanup error and cannot replace an unwinding read panic. These consumers require the explicit 2.7h grant for budgeted opens and wrappers. |
+| Retained debug | Start and admitted resume return VM events through the same completion path. A completed event arms cleanup before terminal bookkeeping, location conversion, reference invalidation, and materialization. Ordinary completion closes the result before after-run hooks. A propagated panic drains the result during unwinding. Failed execution, close while paused, and cancellation use existing execution teardown. Inspection borrows within the stop. Rejected resume preserves handles, admitted resume and termination invalidate them. |
+| Result release | The legacy result still owns its ordered closer set. Each release attempt uses the foundation's panic capture, preserving insertion order, stack, payload, and other errors. The result is already closed when callbacks run. Repeated or reentrant result close returns nil. Legacy frame and register teardown still belongs to 2.7i/e. |
+
+### Isolated materializer and activation
+
+[The staged result](../../../pkg/internal/materialization) receives the existing
+ledger and budget through `Detach(root, execution)`, which calls `Owner.Handoff`.
+Only isolated tests and benchmarks construct it. The typed API destined for
+`vm` at activation is:
+
+```go
+type Materializer[T any] func(runtime.CallContext, runtime.Value) (T, error)
+func Materialize[T any](ctx context.Context, result *Result, fn Materializer[T]) (T, error)
+func (result *Result) Adopt(resource runtime.ManagedResource) error
+```
+
+The callback borrows the root and receives one invocation permit. It can admit
+a producer-owned handle or reserve a factory using `sdk.Acquire` or
+`sdk.AcquireHost`. A repeated same-owner admission costs zero. Cancellation,
+invalid handles, conflicting owners, and exhausted capacity use the existing
+invocation errors. The typed return conveys data. Accepted obligations survive
+an error or panic. Returning or unwinding revokes the capability. The result
+drains in reverse acceptance order. Direct adoption requires the raw result
+and transfer authority. The owner credential stays private.
+
+[The staged encoder](../../../pkg/engine/internal/session/detached_output.go)
+masks inherited legacy discovery once, keeps configured codec hooks and shares
+the native detached-byte and partial-error path. A visit, alias, custom
+marshaler input, or opaque host reference supplies no ownership. The isolated
+built-ins stop before calling a legacy iterable's factory, even if a host map
+substitutes the visitor context. An independent cursor could already be open
+by the time `Iterate` returns.
+
+* **2.7h** replaces this cursor-open gate with the producer's explicit loan or
+  reserved private open. Settle the private grant at encoder exit, including
+  errors, cancellation, and panic. Qualify borrowed self, distinct, and shared
+  wrappers with physical event probes before enabling this path.
+* **2.7i** supplies secondary cleanup reporting when a primary panic propagates,
+  plus general session, VM, and pool fault isolation. The result-specific fixes
+  preserve the primary payload. The unwinding boundary currently has no channel
+  for a secondary cleanup failure.
+* **2.7e** registers producers before publication, hands the execution owner to
+  the detached result, and switches native and debugger services to this encoder.
+  In the same change remove the legacy result closer set and compensating
+  adoptions, promote the staged signatures, migrate callers and test harnesses,
+  and remove the codec adoption context, visitor, checkpoints and custom pre-hook.
+  Retain presentation hooks, writer checks, traversal cancellation and cycle
+  handling. An isolated scope cannot be attached to a legacy production result.
+
+[OW-22 / #1144](https://github.com/MontFerret/ferret/issues/1144) has a production
+regression using a real compiled program and a panicking marshaler. The base
+recorded one open, one read and zero releases before debugger close. Native
+and debug now record one of each before session teardown across success,
+returned errors and propagated panics, including faulting releases.
+[OW-04 / #1133](https://github.com/MontFerret/ferret/issues/1133) remains open
+until the production switch. Track embedding and release migration in
+[#1079](https://github.com/MontFerret/ferret/issues/1079) and cleanup reporting
+in [#1081](https://github.com/MontFerret/ferret/issues/1081). Keep the original
+audit replays pinned to their historical revision. Public website migration
+belongs to 2.7l.
+
 ### Task 2.7l — Public Go documentation migration
 
 Publish one coordinated website update after ownership activation and

@@ -1,6 +1,8 @@
 package vm
 
 import (
+	"errors"
+	"slices"
 	"testing"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
@@ -61,5 +63,26 @@ func TestResultClosesMixedResourceIdentities(t *testing.T) {
 					physical, firstWrapper, secondWrapper, independent, legacy.closed, legacyAlias.closed)
 			}
 		})
+	}
+}
+
+type resultRelease func() error
+
+func (f resultRelease) Close() error { return f() }
+
+func TestDetachedResultDrainsPastCleanupPanic(t *testing.T) {
+	first, last := errors.New("first"), errors.New("last")
+	var result Result
+	var events []string
+	result.AdoptCloser(resultRelease(func() error { events = append(events, "first"); panic(first) }))
+	result.AdoptCloser(resultRelease(func() error { events = append(events, "middle"); return result.Close() }))
+	result.AdoptCloser(resultRelease(func() error { events = append(events, "last"); return last }))
+	err := result.Close()
+	var fault *runtime.CleanupPanic
+	if !errors.Is(err, first) || !errors.Is(err, last) || !errors.As(err, &fault) || fault.Payload != first || len(fault.Stack) == 0 {
+		t.Fatalf("cleanup %v", err)
+	}
+	if err := result.Close(); err != nil || !slices.Equal(events, []string{"first", "middle", "last"}) {
+		t.Fatalf("repeat %v, attempts %v", err, events)
 	}
 }
