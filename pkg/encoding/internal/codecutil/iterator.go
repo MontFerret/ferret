@@ -5,7 +5,6 @@ import (
 	"io"
 	"reflect"
 
-	"github.com/MontFerret/ferret/v2/pkg/internal/encodingownership"
 	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
@@ -20,7 +19,7 @@ type Iterator struct {
 // OpenIterator keeps the ownership policy of the original codec operation,
 // even if a host collection supplies a different context to its visitor.
 func (op *Operation) OpenIterator(ctx context.Context, source runtime.Iterable) (Iterator, error) {
-	if encodingownership.RequiresCursorGrant(op.ctx) {
+	if op.explicit {
 		// Task 2.7h will resolve the producer's loan or reserved private grant here.
 		// Asking a legacy producer to Iterate could already open a physical cursor.
 		return Iterator{}, runtime.Error(runtime.ErrOwnershipUnavailable, "encoding requires a producer-granted cursor")

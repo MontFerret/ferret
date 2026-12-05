@@ -21,9 +21,10 @@ type (
 	// Operation samples traversal cancellation every 256 values or tokens. I/O and
 	// fallback boundaries can check directly without adding ctx.Err to hot loops.
 	Operation struct {
-		ctx   context.Context
-		done  <-chan struct{}
-		steps uint8
+		ctx      context.Context
+		done     <-chan struct{}
+		steps    uint8
+		explicit bool
 	}
 
 	// Writer detects short writes and stops forwarding after the first failure.
@@ -86,12 +87,22 @@ func NewOperation(ctx context.Context, input any, name string) (Operation, error
 	return Operation{ctx: ctx, done: ctx.Done()}, nil
 }
 
-// CacheValueAdopter binds a borrowed callback once after operation validation.
-// It changes neither the cancellation lifetime nor the context passed to hooks.
-func (op *Operation) CacheValueAdopter() {
-	if adopt := encodingownership.ValueAdopterFromContext(op.ctx); adopt != nil {
+// BindTraversal samples the ownership policy once after operation validation.
+func (op *Operation) BindTraversal() {
+	adopt, explicit := encodingownership.TraversalFromContext(op.ctx)
+	op.explicit = explicit
+	if adopt != nil {
 		op.ctx = &adopterContext{Context: op.ctx, adopt: adopt}
 	}
+}
+
+// VisitorContext keeps explicit result authority with this conversion. A
+// host map may supply an unrelated context to its visitor.
+func (op *Operation) VisitorContext(visitor context.Context) context.Context {
+	if op.explicit {
+		return op.ctx
+	}
+	return visitor
 }
 
 // HasValueAdopter reports whether native values must pass through the visitor.

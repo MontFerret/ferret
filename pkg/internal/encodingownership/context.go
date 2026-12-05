@@ -8,7 +8,15 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
-type valueAdopterKey struct{}
+type (
+	valueAdopterKey        struct{}
+	explicitTraversal      struct{}
+	afterFuncHook          interface{ AfterFunc(func()) func() bool }
+	traversalWithAfterFunc struct {
+		context.Context
+		afterFuncHook
+	}
+)
 
 // WithValueAdopter lends adopt to codecs for this materialization only. Codecs
 // must not retain it or call it after returning. It registers ownership without
@@ -23,29 +31,27 @@ func WithValueAdopter(ctx context.Context, adopt func(runtime.Value, bool)) cont
 	return context.WithValue(ctx, valueAdopterKey{}, adopt)
 }
 
-// ValueAdopterFromContext returns the operation's adoption callback, if present.
-func ValueAdopterFromContext(ctx context.Context) func(runtime.Value, bool) {
-	if ctx == nil {
-		return nil
+// TraversalFromContext reads the operation policy once at codec entry.
+func TraversalFromContext(ctx context.Context) (adopt func(runtime.Value, bool), explicit bool) {
+	if ctx != nil {
+		switch policy := ctx.Value(valueAdopterKey{}).(type) {
+		case func(runtime.Value, bool):
+			return policy, false
+		case explicitTraversal:
+			return nil, true
+		}
 	}
-
-	adopt, _ := ctx.Value(valueAdopterKey{}).(func(runtime.Value, bool))
-
-	return adopt
+	return nil, false
 }
-
-type explicitTraversal struct{}
 
 // WithExplicitTraversal marks an isolated result's encoding operation.
 func WithExplicitTraversal(ctx context.Context) context.Context {
 	if ctx == nil {
 		return nil
 	}
-	return context.WithValue(ctx, valueAdopterKey{}, explicitTraversal{})
-}
-
-// RequiresCursorGrant distinguishes explicit materialization at cursor open.
-func RequiresCursorGrant(ctx context.Context) bool {
-	_, ok := ctx.Value(valueAdopterKey{}).(explicitTraversal)
-	return ok
+	marked := context.WithValue(ctx, valueAdopterKey{}, explicitTraversal{})
+	if parent, ok := ctx.(afterFuncHook); ok {
+		return traversalWithAfterFunc{marked, parent}
+	}
+	return marked
 }

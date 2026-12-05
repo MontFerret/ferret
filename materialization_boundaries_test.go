@@ -125,3 +125,51 @@ func TestMaterializationOwnershipBoundaries(t *testing.T) {
 		}
 	}
 }
+
+func TestDetachedResultsSurviveVMReuse(t *testing.T) {
+	ctx := t.Context()
+	c, err := compiler.New()
+	if err != nil {
+		t.Fatal(err)
+	}
+	prog, err := c.Compile(ctx, source.NewAnonymous("RETURN OPEN()"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	machine, err := vm.New(prog)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var releases [2]int
+	var opens int
+	env, err := vm.NewEnvironment([]vm.EnvironmentOption{vm.WithFunctionsRegistrar(func(f runtime.FunctionDefs) {
+		f.A0().Add("OPEN", func(runtime.CallContext) (runtime.Value, error) {
+			i := opens
+			opens++
+			return &terminalResource{Value: runtime.NewInt(i), release: func() error { releases[i]++; return nil }}, nil
+		})
+	})})
+	if err != nil {
+		t.Fatal(err)
+	}
+	first, err := machine.Run(ctx, env)
+	if err != nil {
+		t.Fatal(err)
+	}
+	second, err := machine.Run(ctx, env)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := machine.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if opens != 2 || releases != [2]int{} || first.Root().String() != "0" || second.Root().String() != "1" {
+		t.Fatalf("opens %d releases %v roots %v %v", opens, releases, first.Root(), second.Root())
+	}
+	if err := second.Close(); err != nil || releases != [2]int{0, 1} {
+		t.Fatalf("second close %v releases %v", err, releases)
+	}
+	if err := first.Close(); err != nil || releases != [2]int{1, 1} {
+		t.Fatalf("first close %v releases %v", err, releases)
+	}
+}

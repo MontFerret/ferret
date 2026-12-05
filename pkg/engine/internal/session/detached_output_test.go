@@ -233,3 +233,54 @@ func TestDetachedEncodingKeepsAcquiredAliasesLive(t *testing.T) {
 		}
 	}
 }
+
+type substitutedVisitor struct {
+	*runtime.Object
+	ctx context.Context
+}
+
+func (v *substitutedVisitor) ForEach(_ context.Context, visit runtime.KeyReadablePredicate) error {
+	_, err := visit(v.ctx, runtime.Int(7), runtime.String("key"))
+	return err
+}
+
+func TestDetachedCodecHooksRetainResultAuthority(t *testing.T) {
+	for _, base := range []encoding.Codec{j.Default, m.Default} {
+		foreign := detachValue(t, runtime.None)
+		_, err := materialization.Materialize(t.Context(), foreign, func(other runtime.CallContext, _ runtime.Value) (int, error) {
+			for _, visitor := range []context.Context{context.Background(), other} {
+				root := &substitutedVisitor{Object: runtime.NewObjectWith(map[string]runtime.Value{"key": runtime.Int(7)}), ctx: visitor}
+				result := detachValue(t, root)
+				var calls, closed int
+				configured := base.EncodeWith().PreHook(func(ctx context.Context, v runtime.Value) error {
+					if v != runtime.Int(7) {
+						return nil
+					}
+					call, ok := ctx.(runtime.CallContext)
+					if !ok {
+						t.Fatal("visitor stripped result authority")
+					}
+					_, err := sdk.Acquire(call, func() (*runtime.Acquisition, error) {
+						calls++
+						return runtime.NewAcquisition(func() error { closed++; return nil }), nil
+					})
+					return err
+				}).Encoder().(encoding.Codec)
+				_, err := MaterializeDetached(t.Context(), encoding.NewRegistry(configured), configured.ContentType(), result)
+				if err != nil || calls != 1 || closed != 0 {
+					t.Fatalf("encode %v starts %d releases %d", err, calls, closed)
+				}
+				if err := result.Close(); err != nil || closed != 1 {
+					t.Fatalf("wrong owner: result close %v releases %d", err, closed)
+				}
+			}
+			return 0, nil
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := foreign.Close(); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
