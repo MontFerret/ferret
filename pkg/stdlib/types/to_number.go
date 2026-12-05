@@ -5,14 +5,11 @@ import (
 )
 
 // to_number takes an input value of any type and convert it into a number value.
-// None and false are converted to the zero float
-// true is converted to 1 float
-// Numbers keep their original value
-// Strings are converted to their numeric equivalent if the string contains a valid representation of a number.
-// String values that do not contain any valid representation of a number will be converted to the number 0.
-// An empty array is converted to 0, an array with one member is converted into the result of to_number() for its sole member.
-// An array with two or more members is converted to the number 0.
-// An object / HTML node is converted to the number 0.
+// Numbers keep their original type and value. Other values follow the to_float conversion rules.
+// false is converted to 0 and true to 1.
+// Strings must contain a valid floating-point representation; invalid strings return a conversion error.
+// Arrays are converted by summing the members that convert successfully. An empty array produces 0.
+// None, objects, HTML nodes, and other unsupported values return a conversion error.
 // @param value {Any} Input value of arbitrary type.
 // @return {Int|Float} An integer or float value.
 func ToNumber(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
