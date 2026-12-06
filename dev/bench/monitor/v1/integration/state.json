@@ -594,7 +594,7 @@
     "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkWaitForValuePresent_None": "be859886c99fefdf2a6705f64a9a5bf7a915d6a8952e846b0e0bbf74e5aa94ab"
   },
   "Previous": {
-    "59d0b54ca48199487693aae6b4f42abdce37b8783c623be1d1ae9871719d2b22": "47494294344-1"
+    "59d0b54ca48199487693aae6b4f42abdce37b8783c623be1d1ae9871719d2b22": "47623144911-1"
   },
   "Accepted": {
     "Cohorts": {
@@ -1153,6 +1153,32 @@
   },
   "Stable": {},
   "Pending": {
+    "012d11db74264e9ac475663053aa27d36412e05722e048e0ca18561690c054b5": {
+      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkCountDistinct_Full",
+      "Metric": "allocs/op",
+      "Base": "47059780561-1",
+      "Candidate": "47623144911-1",
+      "Reference": "accepted",
+      "Limits": {
+        "Warning": 10,
+        "Significant": 25,
+        "Floor": 1
+      },
+      "Recover": false
+    },
+    "029397c60b81b974a6b2d2d779a2dcda34250d4949228c9105e96620dfa68951": {
+      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkWaitForTimeoutReturnNone_None",
+      "Metric": "B/op",
+      "Base": "47059780561-1",
+      "Candidate": "47623144911-1",
+      "Reference": "accepted",
+      "Limits": {
+        "Warning": 10,
+        "Significant": 25,
+        "Floor": 1
+      },
+      "Recover": false
+    },
     "055a336b94559c23437733c95fa6b0a1aa2db49187e026178e968389fc0fa5a2": {
       "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimChars_Full",
       "Metric": "B/op",
@@ -1205,12 +1231,51 @@
       },
       "Recover": false
     },
+    "19f5581f3cb91086e04a7237ff0e174e5b13be558ec0713caef8b83503c6761d": {
+      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkWaitForTimeoutReturnNone_Full",
+      "Metric": "B/op",
+      "Base": "47059780561-1",
+      "Candidate": "47623144911-1",
+      "Reference": "accepted",
+      "Limits": {
+        "Warning": 10,
+        "Significant": 25,
+        "Floor": 1
+      },
+      "Recover": false
+    },
     "1bcc89eae0f8f03ca41c923df404b225e5603f47ed9691b7851c289ec62ad544": {
       "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimChars_Basic",
       "Metric": "B/op",
       "Base": "47289740535-1",
       "Candidate": "47494294344-1",
       "Reference": "previous",
+      "Limits": {
+        "Warning": 10,
+        "Significant": 25,
+        "Floor": 1
+      },
+      "Recover": false
+    },
+    "207f0e50f55c29441f2c98856bedb975316e09834419c93be5f10a4bcc4941f5": {
+      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimDefault_Full",
+      "Metric": "B/op",
+      "Base": "47059780561-1",
+      "Candidate": "47623144911-1",
+      "Reference": "accepted",
+      "Limits": {
+        "Warning": 10,
+        "Significant": 25,
+        "Floor": 1
+      },
+      "Recover": false
+    },
+    "2113929ff67d798e87a3c1a2b96dc0a1360eedd3cbc6c965bde92991ab03a99e": {
+      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimDefault_Basic",
+      "Metric": "allocs/op",
+      "Base": "47059780561-1",
+      "Candidate": "47623144911-1",
+      "Reference": "accepted",
       "Limits": {
         "Warning": 10,
         "Significant": 25,
@@ -1250,6 +1315,32 @@
       "Base": "47289740535-1",
       "Candidate": "47494294344-1",
       "Reference": "previous",
+      "Limits": {
+        "Warning": 10,
+        "Significant": 25,
+        "Floor": 1
+      },
+      "Recover": false
+    },
+    "367b6db3dfad4cab2730a22e997fc8a69f30ccfb68b307b425be7bd3ff295fed": {
+      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimChars_Full",
+      "Metric": "B/op",
+      "Base": "47059780561-1",
+      "Candidate": "47623144911-1",
+      "Reference": "accepted",
+      "Limits": {
+        "Warning": 10,
+        "Significant": 25,
+        "Floor": 1
+      },
+      "Recover": false
+    },
+    "38f31e22b5a2c4f22c73d0292c76e25b97c483de40fd96fa19de9708a779610c": {
+      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimDefault_None",
+      "Metric": "allocs/op",
+      "Base": "47059780561-1",
+      "Candidate": "47623144911-1",
+      "Reference": "accepted",
       "Limits": {
         "Warning": 10,
         "Significant": 25,
@@ -1309,6 +1400,19 @@
       },
       "Recover": false
     },
+    "3df48dce36268cd47619d0daee4f9e57adf3a34028a04ad6e01d5cba65fcfc52": {
+      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkWaitForTimeoutReturnNone_Basic",
+      "Metric": "allocs/op",
+      "Base": "47059780561-1",
+      "Candidate": "47623144911-1",
+      "Reference": "accepted",
+      "Limits": {
+        "Warning": 10,
+        "Significant": 25,
+        "Floor": 1
+      },
+      "Recover": false
+    },
     "3ee5f5890e23783a4fafe88342b32598cec9290f2ba937e3c950c6f245353dbc": {
       "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkWaitForTimeoutReturnNone_Basic",
       "Metric": "allocs/op",
@@ -1328,6 +1432,19 @@
       "Base": "47059780561-1",
       "Candidate": "47289740535-1",
       "Reference": "accepted, previous",
+      "Limits": {
+        "Warning": 10,
+        "Significant": 25,
+        "Floor": 1
+      },
+      "Recover": false
+    },
+    "4447154a24f21dcdb7398c99444fead37001c0ff7a1e1a6b9cdff4b08d73cc69": {
+      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkWaitForTimeoutReturnNone_None",
+      "Metric": "allocs/op",
+      "Base": "47059780561-1",
+      "Candidate": "47623144911-1",
+      "Reference": "accepted",
       "Limits": {
         "Warning": 10,
         "Significant": 25,
@@ -1361,6 +1478,19 @@
       },
       "Recover": false
     },
+    "4da7831687b4033094c7980bf819d7e78336dc0a230f681dd4d235568bcc3d80": {
+      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimChars_Basic",
+      "Metric": "B/op",
+      "Base": "47059780561-1",
+      "Candidate": "47623144911-1",
+      "Reference": "accepted",
+      "Limits": {
+        "Warning": 10,
+        "Significant": 25,
+        "Floor": 1
+      },
+      "Recover": false
+    },
     "5723eecc73a8fba9afcf1b8b1f4887a0573bacef7624b6dd36f9cc7aa0040597": {
       "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkCountDistinct_Basic",
       "Metric": "allocs/op",
@@ -1380,6 +1510,19 @@
       "Base": "47289740535-1",
       "Candidate": "47494294344-1",
       "Reference": "previous",
+      "Limits": {
+        "Warning": 10,
+        "Significant": 25,
+        "Floor": 1
+      },
+      "Recover": false
+    },
+    "5c581cc4d8afeb46ce616afe35dd104139e3ade072a02e309a4eda6175e6393b": {
+      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimDefault_None",
+      "Metric": "B/op",
+      "Base": "47059780561-1",
+      "Candidate": "47623144911-1",
+      "Reference": "accepted",
       "Limits": {
         "Warning": 10,
         "Significant": 25,
@@ -1426,12 +1569,51 @@
       },
       "Recover": false
     },
+    "667c5d0ac12eba0fa8e020f366e0ae92f661c6bfb9f8e2c1cd1f95aa586b0144": {
+      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimChars_None",
+      "Metric": "B/op",
+      "Base": "47059780561-1",
+      "Candidate": "47623144911-1",
+      "Reference": "accepted",
+      "Limits": {
+        "Warning": 10,
+        "Significant": 25,
+        "Floor": 1
+      },
+      "Recover": false
+    },
     "69d97afe0f52046cdf5eebe68f0dcbf35ce5362b1f40b009036436450a56c415": {
       "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimChars_Basic",
       "Metric": "allocs/op",
       "Base": "47289740535-1",
       "Candidate": "47494294344-1",
       "Reference": "previous",
+      "Limits": {
+        "Warning": 10,
+        "Significant": 25,
+        "Floor": 1
+      },
+      "Recover": false
+    },
+    "7385a28d37570f5800eeb7ee69ed8101661e6709d11b2c92143f6551a4ac7517": {
+      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkWaitForTimeoutReturnNone_Basic",
+      "Metric": "B/op",
+      "Base": "47059780561-1",
+      "Candidate": "47623144911-1",
+      "Reference": "accepted",
+      "Limits": {
+        "Warning": 10,
+        "Significant": 25,
+        "Floor": 1
+      },
+      "Recover": false
+    },
+    "76ad1e270ead32e54db1b0e7fb457f2072cbf16e5fb2772277623a2f61ed89c1": {
+      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkCountDistinct_None",
+      "Metric": "allocs/op",
+      "Base": "47059780561-1",
+      "Candidate": "47623144911-1",
+      "Reference": "accepted",
       "Limits": {
         "Warning": 10,
         "Significant": 25,
@@ -1478,12 +1660,38 @@
       },
       "Recover": false
     },
+    "7e718cafa8850df5da5c1147026eec25e6e20c4c4d540c2a6c3ff67cada92a7d": {
+      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkCountDistinct_Basic",
+      "Metric": "allocs/op",
+      "Base": "47059780561-1",
+      "Candidate": "47623144911-1",
+      "Reference": "accepted",
+      "Limits": {
+        "Warning": 10,
+        "Significant": 25,
+        "Floor": 1
+      },
+      "Recover": false
+    },
     "800fc8bdf53b3b4045a0e5860e5e2f0b2ca035626b1a01b21f87dcb6a18f0349": {
       "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkWaitForTimeoutReturnNone_Full",
       "Metric": "allocs/op",
       "Base": "47059780561-1",
       "Candidate": "47289740535-1",
       "Reference": "accepted, previous",
+      "Limits": {
+        "Warning": 10,
+        "Significant": 25,
+        "Floor": 1
+      },
+      "Recover": false
+    },
+    "83e4f1a3ab498b8aad711315ef75ed5187660149a543a3eca22c6b0ec3b16f0b": {
+      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkWaitForTimeoutReturnNone_Full",
+      "Metric": "allocs/op",
+      "Base": "47059780561-1",
+      "Candidate": "47623144911-1",
+      "Reference": "accepted",
       "Limits": {
         "Warning": 10,
         "Significant": 25,
@@ -1509,6 +1717,19 @@
       "Metric": "B/op",
       "Base": "47059780561-1",
       "Candidate": "47494294344-1",
+      "Reference": "accepted",
+      "Limits": {
+        "Warning": 10,
+        "Significant": 25,
+        "Floor": 1
+      },
+      "Recover": false
+    },
+    "8e5319ef5e149c1cf44fd585993d679bb7b6c3735b0b8a19363b7ddaa2de66a6": {
+      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimDefault_Full",
+      "Metric": "allocs/op",
+      "Base": "47059780561-1",
+      "Candidate": "47623144911-1",
       "Reference": "accepted",
       "Limits": {
         "Warning": 10,
@@ -1608,6 +1829,19 @@
       },
       "Recover": false
     },
+    "a8208cacdca76e8a0d9ced7c0ccf3781145ca9990a43132511a2d35ba60d7b15": {
+      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimChars_Basic",
+      "Metric": "allocs/op",
+      "Base": "47059780561-1",
+      "Candidate": "47623144911-1",
+      "Reference": "accepted",
+      "Limits": {
+        "Warning": 10,
+        "Significant": 25,
+        "Floor": 1
+      },
+      "Recover": false
+    },
     "a9996486b239c80839591c8b4b5737bea4322f59101d64932d07219324fc0d0c": {
       "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkDateTimeAdd_Basic",
       "Metric": "ns/op",
@@ -1627,6 +1861,19 @@
       "Base": "47289740535-1",
       "Candidate": "47494294344-1",
       "Reference": "previous",
+      "Limits": {
+        "Warning": 10,
+        "Significant": 25,
+        "Floor": 1
+      },
+      "Recover": false
+    },
+    "ad358b3a5f152bda678695e0f22c66b78c54d767bfcf84c47b367f546f8ab29b": {
+      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimChars_None",
+      "Metric": "allocs/op",
+      "Base": "47059780561-1",
+      "Candidate": "47623144911-1",
+      "Reference": "accepted",
       "Limits": {
         "Warning": 10,
         "Significant": 25,
@@ -1842,6 +2089,19 @@
       },
       "Recover": false
     },
+    "e0c5e5a979f10215265e9f5b1831cfdeebbf99731226b844a6628f3e9304c55a": {
+      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimChars_Full",
+      "Metric": "allocs/op",
+      "Base": "47059780561-1",
+      "Candidate": "47623144911-1",
+      "Reference": "accepted",
+      "Limits": {
+        "Warning": 10,
+        "Significant": 25,
+        "Floor": 1
+      },
+      "Recover": false
+    },
     "e3ed1420a0399b3a5a328ba9ea383c3de6a5d051c95745e737c35010a8a4ba30": {
       "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimDefault_Full",
       "Metric": "B/op",
@@ -1860,6 +2120,19 @@
       "Metric": "B/op",
       "Base": "47059780561-1",
       "Candidate": "47494294344-1",
+      "Reference": "accepted",
+      "Limits": {
+        "Warning": 10,
+        "Significant": 25,
+        "Floor": 1
+      },
+      "Recover": false
+    },
+    "e57f7257542540e4a58f3259ad24cbeebaf06cbbf305f6c31cb643a38b688b86": {
+      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimDefault_Basic",
+      "Metric": "B/op",
+      "Base": "47059780561-1",
+      "Candidate": "47623144911-1",
       "Reference": "accepted",
       "Limits": {
         "Warning": 10,
@@ -1900,6 +2173,7 @@
   "Findings": {},
   "Measured": {
     "59d0b54ca48199487693aae6b4f42abdce37b8783c623be1d1ae9871719d2b22/01b3ee1a3b745af09f8eed56cc022603acf23d15": "47289740535-1",
+    "59d0b54ca48199487693aae6b4f42abdce37b8783c623be1d1ae9871719d2b22/2d3b4a4302c18eacb30f679855718a02885408dc": "47623144911-1",
     "59d0b54ca48199487693aae6b4f42abdce37b8783c623be1d1ae9871719d2b22/49c1ad8cd9e5016d6e353d752283054ede2d4196": "47059780561-1",
     "59d0b54ca48199487693aae6b4f42abdce37b8783c623be1d1ae9871719d2b22/a9fe980bfdcf87c6155211329c820bf12f57fe20": "47494294344-1"
   },
