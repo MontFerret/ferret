@@ -68,7 +68,7 @@ func MustParseFloat(input any) Float {
 	return res
 }
 
-func ToFloat(ctx context.Context, input Value) (Float, error) {
+func ToFloat(ctx context.Context, input Value) (_ Float, err error) {
 	switch val := input.(type) {
 	case Float:
 		return val, nil
@@ -97,18 +97,30 @@ func ToFloat(ctx context.Context, input Value) (Float, error) {
 
 		return NewFloat(float64(dt.Unix())), nil
 	case List:
-		iterator, err := val.Iterate(ctx)
-
-		if err != nil {
-			return ZeroFloat, err
+		cursor, openErr := OpenCursor(ctx, val)
+		if openErr != nil {
+			return ZeroFloat, openErr
 		}
 
+		defer func() {
+			if closeErr := cursor.Close(); closeErr != nil {
+				err = errors.Join(err, closeErr)
+			}
+		}()
+
 		res := ZeroFloat
+		iterator := cursor.Iterator()
 
 		for {
 			val, _, err := iterator.Next(ctx)
-			if errors.Is(err, io.EOF) {
+			if IsIteratorEOF(err) {
 				break
+			}
+
+			// Exhaustion joined with a fault is terminal. Only a bare timeout
+			// and isolated item failures keep the existing skip behavior.
+			if errors.Is(err, io.EOF) {
+				return ZeroFloat, err
 			}
 
 			if errors.Is(err, ErrTimeout) {

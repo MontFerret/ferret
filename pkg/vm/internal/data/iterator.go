@@ -43,6 +43,13 @@ func NewIterator(src runtime.Iterator) *Iterator {
 func NewClosableIterator(src runtime.Iterator) *ClosableIterator {
 	closer, _ := src.(io.Closer)
 
+	return NewClosableIteratorWithCloser(src, closer)
+}
+
+// NewClosableIteratorWithCloser binds the iterator state to an explicit release
+// obligation, for example a lease shared with the value that produced src.
+// The cursor's own Close method is never consulted.
+func NewClosableIteratorWithCloser(src runtime.Iterator, closer io.Closer) *ClosableIterator {
 	return &ClosableIterator{
 		iteratorState: newIteratorState(src),
 		closer:        closer,

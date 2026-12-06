@@ -1,0 +1,309 @@
+package runtime
+
+import (
+	"context"
+	"errors"
+	"io"
+
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
+)
+
+type (
+	// CursorProvider is an Iterable that declares, before any resource opens,
+	// whether a traversal borrows an existing iterator or must acquire a fresh
+	// one. Ordinary in-memory iterables need not implement it: an undeclared
+	// Iterate result is a loan. Consumers detect the declaration with
+	// CursorProviderOf and prefer it, so a type that embeds a CursorProvider
+	// and overrides Iterate must override CursorGrant as well.
+	CursorProvider interface {
+		Iterable
+		// CursorGrant resolves the producer's declaration. It must not open a
+		// physical resource; a fresh grant carries the factory that does.
+		CursorGrant(ctx context.Context) (CursorGrant, error)
+	}
+
+	// CursorForwarder is a CursorProvider that wraps another Iterable and
+	// forwards its declaration, such as sdk.IterableValue. ForwardsCursorGrant
+	// reports whether the wrapped source declares a grant. When it does not,
+	// consumers treat the wrapper as an undeclared Iterable and call Iterate,
+	// never CursorGrant, so wrapping never changes how a traversal treats the
+	// wrapped source.
+	CursorForwarder interface {
+		CursorProvider
+		ForwardsCursorGrant() bool
+	}
+
+	// CursorFactory opens one fresh, exclusively held cursor. The traversal
+	// takes the release obligation from the returned iterator: its canonical
+	// acquisition when it is a ManagedResource, otherwise its Close method.
+	// On error or panic the factory has already rolled back its partial work.
+	CursorFactory func(ctx context.Context) (Iterator, error)
+
+	// CursorGrant is a producer declaration: exactly one of a borrowed
+	// iterator or a fresh-cursor factory. The zero grant is invalid.
+	CursorGrant struct {
+		borrowed Iterator
+		open     CursorFactory
+	}
+
+	// Cursor is a traversal's handle on a granted iterator. Borrowed cursors
+	// carry no obligation. A fresh cursor is privately owned by the traversal
+	// until Close settles it or Publish transfers it. Cursor is not safe for
+	// concurrent use.
+	Cursor struct {
+		iter    Iterator
+		private *privateGrant
+	}
+
+	// privateGrant is one operation-owned acquisition shared by the cursor and
+	// stream handles.
+	privateGrant struct {
+		owner       ownership.Owner
+		acquisition Acquisition
+		settled     bool
+		published   bool
+		standalone  bool
+	}
+
+	// permitHolder is implemented only by Ferret-issued call contexts.
+	permitHolder interface {
+		OwnershipPermit() ownership.Permit
+	}
+)
+
+// BorrowedCursor declares that iter already exists and stays with its owner.
+func BorrowedCursor(iter Iterator) CursorGrant {
+	return CursorGrant{borrowed: iter}
+}
+
+// FreshCursor declares that the traversal must open an independent cursor.
+func FreshCursor(open CursorFactory) CursorGrant {
+	return CursorGrant{open: open}
+}
+
+// Borrowed returns the lent iterator of a borrowed grant.
+func (g CursorGrant) Borrowed() (Iterator, bool) {
+	return g.borrowed, g.borrowed != nil
+}
+
+// Fresh reports whether the grant declares a fresh cursor. A grant that is
+// neither borrowed nor fresh is the invalid zero grant.
+func (g CursorGrant) Fresh() bool {
+	return g.open != nil
+}
+
+// CursorProviderOf returns source's cursor declaration. Consumers use it
+// instead of a CursorProvider type assertion, so a CursorForwarder whose
+// wrapped source declares nothing is undeclared.
+func CursorProviderOf(source Iterable) (CursorProvider, bool) {
+	provider, ok := source.(CursorProvider)
+	if !ok {
+		return nil, false
+	}
+
+	if forwarder, ok := provider.(CursorForwarder); ok && !forwarder.ForwardsCursorGrant() {
+		return nil, false
+	}
+
+	return provider, true
+}
+
+// OpenCursor resolves the producer's grant and, for a fresh grant, acquires the
+// cursor under ctx's authority. See OpenScopedCursor.
+func OpenCursor(ctx context.Context, source Iterable) (Cursor, error) {
+	return OpenScopedCursor(ctx, ctx, source)
+}
+
+// OpenScopedCursor resolves source's grant with ctx and takes admission
+// authority from scope. A fresh grant under a Ferret-issued scope reserves one
+// slot of the enclosing account before the factory runs and holds the cursor
+// in a private scope. Without issued authority the traversal is its own
+// operation: the cursor is still privately held and settled, but it cannot be
+// published. A borrowed grant, or an Iterable without a declaration (see
+// CursorProviderOf), yields a loan that Close leaves untouched.
+func OpenScopedCursor(scope, ctx context.Context, source Iterable) (Cursor, error) {
+	if source == nil {
+		return Cursor{}, Error(ErrInvalidArgument, "iterable is nil")
+	}
+
+	provider, ok := CursorProviderOf(source)
+	if !ok {
+		iter, err := source.Iterate(ctx)
+		if err != nil {
+			return Cursor{}, err
+		}
+
+		return Cursor{iter: iter}, nil
+	}
+
+	grant, err := provider.CursorGrant(ctx)
+	if err != nil {
+		return Cursor{}, err
+	}
+
+	if grant.borrowed != nil {
+		return Cursor{iter: grant.borrowed}, nil
+	}
+
+	if grant.open == nil {
+		return Cursor{}, ErrInvalidAcquisition
+	}
+
+	return openFreshCursor(scope, ctx, grant.open)
+}
+
+// Iterator returns the granted iterator.
+func (c Cursor) Iterator() Iterator {
+	return c.iter
+}
+
+// Close settles a privately held cursor with exactly one release attempt and
+// returns that attempt's error. Borrowed, published and already settled
+// cursors return nil.
+func (c *Cursor) Close() error {
+	return c.private.settle()
+}
+
+// Publish transfers a privately held cursor to the enclosing owner together
+// with its existing charge, after which Close has nothing left to settle. A
+// standalone traversal has no enclosing owner, and a revoked or handed-off
+// owner no longer accepts publication; both return ErrOwnershipUnavailable and
+// leave the cursor private. Publishing a borrowed cursor changes nothing.
+func (c *Cursor) Publish() error {
+	return c.private.publish()
+}
+
+func openFreshCursor(scope, ctx context.Context, open CursorFactory) (Cursor, error) {
+	iter, grant, err := openPrivate(scope, ctx, open, releaseOf[Iterator])
+	if err != nil {
+		return Cursor{}, err
+	}
+
+	return Cursor{iter: iter, private: grant}, nil
+}
+
+func (p *privateGrant) settle() error {
+	if p == nil || p.settled {
+		return nil
+	}
+
+	p.settled = true
+
+	var err error
+	if !p.published {
+		err = p.owner.Settle(&p.acquisition)
+	}
+
+	if drainErr := p.owner.Drain(); drainErr != nil {
+		err = errors.Join(err, drainErr)
+	}
+
+	return err
+}
+
+func (p *privateGrant) publish() error {
+	if p == nil || p.published {
+		return nil
+	}
+
+	if p.settled {
+		return ErrAcquisitionSettled
+	}
+
+	if p.standalone {
+		return ErrOwnershipUnavailable
+	}
+
+	if err := p.owner.Publish(&p.acquisition); err != nil {
+		return err
+	}
+
+	p.published = true
+	// The private scope has nothing left to hold; sealing it now keeps the
+	// enclosing owner's bookkeeping bounded.
+	_ = p.owner.Drain()
+
+	return nil
+}
+
+// openPrivate reserves, runs the factory and accepts its fresh output into the
+// operation's private scope. On any failure the reservation is refunded and a
+// still producer-owned output is released, while a foreign or settled handle is
+// left to its owner.
+func openPrivate[T any](scope, ctx context.Context, open func(context.Context) (T, error), acquisitionOf func(T) Acquisition) (_ T, _ *privateGrant, err error) {
+	var zero T
+	owner, standalone, err := privateScope(scope)
+	if err != nil {
+		return zero, nil, err
+	}
+
+	committed := false
+	defer func() {
+		if !committed {
+			_ = owner.Drain()
+		}
+	}()
+
+	ticket, err := owner.PermitContext(ctx).Reserve()
+	if err != nil {
+		return zero, nil, err
+	}
+
+	if err := ticket.Start(); err != nil {
+		return zero, nil, err
+	}
+
+	var candidate Acquisition
+	defer func() {
+		if committed {
+			return
+		}
+
+		if _, cleanup := ticket.RollbackFactory(candidate); cleanup != nil {
+			err = errors.Join(err, cleanup)
+		}
+	}()
+
+	output, err := open(ctx)
+	if err != nil {
+		return zero, nil, err
+	}
+
+	candidate = acquisitionOf(output)
+	if err := ticket.CommitAcquisition(candidate); err != nil {
+		return zero, nil, err
+	}
+
+	committed = true
+
+	return output, &privateGrant{owner: owner, acquisition: candidate, standalone: standalone}, nil
+}
+
+// privateScope opens the operation's private scope. An issued scope publishes
+// to its owner; a standalone operation owns an account of one.
+func privateScope(scope context.Context) (ownership.Owner, bool, error) {
+	if holder, ok := scope.(permitHolder); ok {
+		owner, err := holder.OwnershipPermit().Private()
+
+		return owner, false, err
+	}
+
+	owner, err := ownership.NewExecution(1)
+
+	return owner, true, err
+}
+
+// releaseOf derives the release obligation of a fresh output. The factory
+// contract establishes freshness; an output without any release action yields
+// the invalid handle and is rejected at commit.
+func releaseOf[T any](output T) Acquisition {
+	if managed, ok := any(output).(ManagedResource); ok {
+		return ownership.ResolveAcquisition(managed)
+	}
+
+	if closer, ok := any(output).(io.Closer); ok && !ownership.IsNilCloser(closer) {
+		return *NewAcquisition(closer.Close)
+	}
+
+	return Acquisition{}
+}

@@ -27,7 +27,7 @@ Track embedding and extension migration under [#1079](https://github.com/MontFer
 | 2.7d · Runtime API | After c's handle contract. Stage CallContext, arities, callback adapters, revocation, direct invocation and the internal reservation operation. Update all in-tree registration consumers together when changing function types. | Build all arities and exercise concurrent admissions and revocation. No live acquisition through both systems. |
 | 2.7f · SDK | Develop on c/d in a stack. Combine reserved admission and rollback for native/host factories. Test SDK examples and wrappers against an isolated scope. | Failed factory, adopted-then-failed callback, conflicting claim, duplicate lease, typed nil and stale context. |
 | 2.7g · Materialization/debug | Prepare on c/d in parallel with f. Switch discovery, custom hooks, terminal-result cleanup and materializer admission together with e wherever they observe the same acquisitions. | Raw/native/Universal and debug terminal paths agree about external and owned handles on success and failure. |
-| 2.7h · Private operations | Specify provider/caller pairs together. Atomic local fixes such as all-causes EOF can land independently. Stack cursor, stream and factory changes with e when legacy VM wrappers still close those resources. | Producer-declared borrow/fresh paths, partial group setup, protected failure, early exit and fault injection. |
+| 2.7h · Private operations | Specify provider/caller pairs together. Atomic local fixes such as all-causes EOF can land independently. Stack cursor, stream and factory changes with e when legacy VM wrappers still close those resources. See the [2.7h record](#task-27h--operation-local-resource-management). | Producer-declared borrow/fresh paths, partial group setup, protected failure, early exit and fault injection. |
 | 2.7i · Fault-isolated teardown | Can stage per-callback drain, reporting and session/permit safeguards independently. Basic fault isolation and error reporting are prerequisites for activating e. | All attempts finish, primary error/panic survives, reporter receives secondary errors, session and pool capacity returns. |
 | 2.7e · VM activation | Integrate c/d and the necessary f/g/h/i producer/consumer slices. In one cutover enable explicit producers, remove produced-value/adoption inference and frame/storage retirement, detach result ownership and disable legacy cleanup of those resources. Ship admission enforcement with activation, using an explicit test configuration in pre-Beta qualification. | At every shippable revision one engine is authoritative per acquisition. Check supported producer paths end to end, including old manual result adoption and private cursors. Never dual-write a live obligation as a migration strategy. |
 | 2.7j · Safe early release | After e/h. Keep proven private release and add other early release only with an explicit escape argument. Compare against conservative retention with a sufficiently high budget. | Same visible values and access lifetimes, prompt private release and bounded bookkeeping. |
@@ -389,10 +389,10 @@ built-ins stop before calling a legacy iterable's factory, even if a host map
 substitutes the visitor context. An independent cursor could already be open
 by the time `Iterate` returns.
 
-* **2.7h** replaces this cursor-open gate with the producer's explicit loan or
-  reserved private open. Settle the private grant at encoder exit, including
-  errors, cancellation, and panic. Qualify borrowed self, distinct, and shared
-  wrappers with physical event probes before enabling this path.
+* **2.7h** replaced this cursor-open gate with the producer's explicit loan or
+  reserved private open (`TestDetachedEncodingHonorsCursorGrants`,
+  `TestExplicitOpenIteratorHonorsCursorGrants`). The private grant settles at
+  encoder exit, including errors, cancellation, and panic.
 * **2.7i** supplies secondary cleanup reporting when a primary panic propagates,
   plus general session, VM, and pool fault isolation. The result-specific fixes
   preserve the primary payload. The unwinding boundary currently has no channel
@@ -527,6 +527,231 @@ published Go examples against that release.
 | **Executing** and **Output** | Explain execution and raw result ownership, embedding lifetimes, materialization, and when cleanup failures are observable through Native outputs. |
 | **Modules** and **Develop a Ferret module** | Distinguish module lifecycle hooks from acquired execution resources. Update the extension walkthrough and show isolated `sdktest` scope testing. |
 
+## Task 2.7h — Operation-local resource management
+
+### Producer contracts
+
+Producers declare how an operation obtains a resource before anything opens.
+`runtime.CursorProvider.CursorGrant` returns `BorrowedCursor(iter)` for an
+iterator the producer keeps responsibility for, or `FreshCursor(factory)` for an
+independent cursor. `runtime.StreamProvider.StreamGrant` does the same for
+subscriptions with `BorrowedStream` and `FreshStream`; an `Observable` without
+the declaration subscribes afresh, so its `Subscribe` is the fresh factory.
+`runtime.DestinationProvider.Destination` declares `PlainDestination` or
+`ManagedDestination` for a collection factory. `runtime.ManagedQueryable` and
+`ManagedQueryFunc` receive `CallContext` so a query producer can publish a
+fresh result through `Adopt`; the `DefaultQuery*With` helpers never settle a
+returned list. `Iterable`, `Observable`, `Factory` and `Queryable` are
+unchanged; an undeclared `Iterate` result is a loan.
+
+Consumers resolve grants with `runtime.OpenCursor`, `OpenScopedCursor(scope,
+ctx, source)`, `OpenStream`, `OpenScopedStream` and `BuildCollection`. A fresh
+grant under issued authority reserves one slot of the enclosing account through
+`Permit.Private`, runs the factory, commits the output's canonical acquisition
+(a `ManagedResource` handle, otherwise the output's `Close`) into a private
+scope, and settles or publishes it through `Cursor.Close`/`Publish` and
+`OpenedStream.Close`/`Publish`. A foreign, settled or release-free output is
+rejected without release and the reservation is refunded. Without issued
+authority the operation owns a private account of one: the cursor is still
+settled exactly once and `Publish` returns `ErrOwnershipUnavailable`. Resolving
+a grant on a cancelled context refunds before the factory. `IsIteratorEOF` is
+the single exhaustion rule. `OpenedStream.Iterator` returns a reading cursor
+that shares the grant. Consumers detect a declaration with `CursorProviderOf`
+and prefer it, so a type that embeds a `CursorProvider` and overrides `Iterate`
+must override `CursorGrant`; the native collections therefore stay undeclared.
+A `CursorForwarder` such as `sdk.IterableValue` is declared only when its
+wrapped source is, so a wrapper never turns an undeclared source into a loan.
+
+### Migration inventory
+
+| Producer | Classification | Consumers | Change |
+| --- | --- | --- | --- |
+| `*runtime.Array`, `*Object`, `*Range`, VM collectors, sorters, `DataSet`, `FastObject`, `sdk.SliceView`, `sdk.MapView` | Borrowed (fresh in-memory iterator, no resource) | all | Undeclared: `Iterate` is a loan everywhere. No change. |
+| `sdk.IteratorValue` | Borrowed (lends the wrapped host iterator) | `ForEach`, SDK decode, VM FOR, codecs | Declares `BorrowedCursor(target)`. Traversals no longer close a host iterator wrapped in it. |
+| `sdk.IterableValue` | Mixed (forwards the target) | same | `CursorForwarder`: forwards a declared target's grant. An undeclared target stays undeclared (`CursorProviderOf`), its grant is never resolved and it keeps the alpha consumer rules below. |
+| Host iterables that open a physical cursor in `Iterate` | Private acquisition | same | Must declare `FreshCursor`; undeclared ones keep the alpha consumer rules below until 2.7e (#1079). |
+| `runtime.StreamIterator` | Wrapper | VM WAITFOR | Borrows the stream when created by `OpenedStream.Iterator`; the public constructor keeps closing its stream. |
+| `Observable.Subscribe` | Private acquisition (fresh per call) | VM `OpStream`, `OpStreamGroup`, `OpenStream` | Production VM owns the `StreamValue`; its reading cursor shares one lease (#1136). `OpenStream` treats `Subscribe` as the fresh factory. |
+| `Factory.New` on `Array`, `Object`, `DataSet`, `FastObject` | Plain destination | Reverse, Shuffle, immutable Merge | `BuildCollection` arms rollback only when the destination is closable; in-memory destinations never touch the budget. |
+| Host factories with closable destinations | Private acquisition, published on success | same | Owned by the operation from `New` until return; rolled back once on error or panic (#1143); a `ManagedDestination` declaration is reserved and published under issued authority. |
+| `Queryable` implementations (test mocks only in tree) | Borrowed or fresh per producer | VM `applyQuery*`, default modifiers | `ManagedQueryable` staged; VM dispatch unchanged. |
+
+| Consumer | Declared grant | Undeclared iterator until 2.7e |
+| --- | --- | --- |
+| `runtime.ForEach` | honored; deferred settlement (#1140) | closable iterator released once (`forEachUndeclared`) |
+| `ToList`, `ToMap`, `ToInt`, `ToFloat` | honored; one settlement, read and release causes joined (#1135) | loan, as before |
+| SDK decode (`pkg/sdk/decode_cursor.go`) | honored | closable iterator released once |
+| Codec explicit traversal (`codecutil.OpenIterator`) | honored; authority from the operation's issued context, visitor context to the producer | loan (replaces the 2.7g rejection) |
+| Codec legacy traversal | unchanged identity rule | unchanged |
+| VM `OpIter` (`openLoopIterator`) | borrowed grant → untracked loop state; fresh grant → legacy `Iterate` + `WrapIterator` | legacy `WrapIterator` |
+| VM `OpStream`/`OpStreamIter` | n/a | VM-owned `StreamValue`; one shared lease |
+
+### Production and staged paths
+
+Production changes: all-causes exhaustion in the VM, the conversions and SDK
+decode (#1138); the shared stream lease (#1136); deferred cursor settlement in
+`ForEach` and the conversions (#1140, #1135 for declared producers); the VM
+loop honoring borrowed declarations and the SDK wrapper declarations (#1134
+for declared producers); `BuildCollection` rollback on error and panic in
+Reverse, Shuffle and immutable Merge (#1143); the explicit codec path taking
+cursor grants (reachable only through `session.MaterializeDetached`).
+
+Staged and inactive: `data.CursorIterator` (activation target for `OpIter`),
+`openStreamGroup` in `pkg/vm` (reserve per arm, reverse rollback of opened
+arms; activation target for `OpStreamGroup`), `OpenStream`/`StreamProvider`
+(no production caller), the managed destination path of `BuildCollection`
+(runs only under issued authority), `ManagedQueryable` and the `DefaultQuery*With`
+helpers (no VM dispatch; `TypeOf` still classifies by `Queryable`). Fresh
+cursor budget enforcement is isolated evidence until production contexts carry
+authority.
+
+Legacy cleanup paths to remove at activation: `forEachUndeclared`, the legacy
+branch of `openDecodeCursor`, `data.WrapIterator` for fresh and undeclared
+iterators in `openLoopIterator`, the VM-owned `StreamValue`/`StreamGroupValue`
+wrappers in favor of `OpenStream` grants, `codecutil.NewIterator`'s identity
+rule, the standalone private owner inside a VM execution, and the VM's
+produced-register tracking of host-returned destinations so a published
+destination is not double-owned.
+
+### Permanent evidence
+
+| Issue | Permanent tests |
+| --- | --- |
+| [#1134](https://github.com/MontFerret/ferret/issues/1134) | `TestBorrowedCursorGrantsAreLoans`, `TestUndeclaredIteratorIsLoanToOpenCursor`, `TestForLoopHonorsBorrowedCursorDeclarations` (None/Basic/Full), `TestSDKWrappersDeclareCursorGrants`, `TestCursorProviderOfHonorsForwarders`, `TestForLoopSeesThroughIterableValue` (None/Basic/Full), `TestDecodeHonorsCursorGrants/borrowed self is not closed`, `TestDecodeHonorsCursorGrants/undeclared target through IterableValue keeps the alpha release`, `TestExplicitOpenIteratorHonorsCursorGrants`, `TestDetachedEncodingHonorsCursorGrants/undeclared loan`. Undeclared self-iterators keep the alpha release in `TestDecodeIteratorFailuresAndCancellation` and `TestForLoopHonorsBorrowedCursorDeclarations/undeclared *` until 2.7e. |
+| [#1135](https://github.com/MontFerret/ferret/issues/1135) | `TestFreshCursorStandaloneSettlesOnEveryExit` over ForEach, ToList, ToMap, ToInt, ToFloat and OpenCursor (exhaustion, read error, read and release errors, release error, panicking read, joined exhaustion). |
+| [#1136](https://github.com/MontFerret/ferret/issues/1136) | `TestWaitForSubscriptionClosesOnce` (match, exhaustion, timeout with handler, failing timeout, read error, cancellation, recovered and propagated read panic; None/Basic/Full; fail-on-second-close stream), `TestStreamValueSharesOneLeaseWithItsCursors`, `TestStreamLeaseReportsReleaseFailureOnce`, `TestOpenStreamOwnsLegacySubscriptionOnce`, `TestOpenStreamHonorsDeclarations`, `TestOpenStreamReservesUnderIssuedAuthority`, `TestManagedStreamGroupOpensEachArmOnce`. |
+| [#1138](https://github.com/MontFerret/ferret/issues/1138) | `TestIsIteratorEOF`, `TestIterationPreservesFaultJoinedWithEOF`, `TestTimedIterationPreservesFaultJoinedWithEOF` (None/Basic/Full), `TestDecodeHonorsCursorGrants/wrapped exhaustion ends decoding`, `TestFreshCursorStandaloneSettlesOnEveryExit/*/joined exhaustion`. |
+| [#1140](https://github.com/MontFerret/ferret/issues/1140) | `TestFreshCursorStandaloneSettlesOnEveryExit/*/panicking read`, `TestFreshCursorCleanupPanicBecomesError`, `TestFreshCursorStandaloneEarlyExitAndCallbackFailure`. |
+| [#1143](https://github.com/MontFerret/ferret/issues/1143) | `TestBuildCollectionRollsBackOnErrorAndPanic`, `TestReverseReleasesDestinationOnPopulationPanic`, `TestShuffleReleasesDestinationOnPopulationPanic`, `TestMergeReleasesDestinationOnPopulationPanic`, `TestBuildCollectionManagedDestination`. |
+| [#1079](https://github.com/MontFerret/ferret/issues/1079) | `TestFreshCursorRejectsMalformedFactoryOutput` (foreign, settled, release-free and nil outputs), `TestFreshCursorRejectsBeforeTheFactoryRuns`, `TestCursorGrantExample` (compiled producer example), `TestManagedDefaultQueryModifiers`. |
+| [#1081](https://github.com/MontFerret/ferret/issues/1081) | `TestFreshCursorUnderIssuedAuthority` (reserve before factory, limit rejection without factory, borrowed traversal at capacity, publish and release once, publish after handoff), `TestRepeatedFreshTraversalsReleasePromptly` (peak one), `TestPrivateScopeCyclesPlateau`, `TestPermitPrivateScope`, `TestPermitPrivateRequiresAuthority`, `TestIssuedAuthorityIsNotPromotedThroughDerivedContexts`, `TestDetachedEncodingHonorsCursorGrants/fresh grant at capacity`, `TestForEachBorrowedPathAllocations`. |
+
+### Verification
+
+The candidate `100423ca` was verified on Darwin 25.6.0 (arm64, Apple M2 Max)
+with Go 1.27.4 and the pinned repository tools.
+
+| Command | Outcome | Exit | Wall time | Evidence or reason |
+| --- | --- | --- | --- | --- |
+| `go test` on the owning packages (`./pkg/runtime ./pkg/internal/... ./pkg/sdk/... ./pkg/encoding/... ./pkg/engine/internal/session ./pkg/vm/... ./pkg/stdlib/...`) | Pass | `0` | per package in the log | All packages `ok` after each step. |
+| `go test -race -count=10` on the 2.7h selector (see below) over eleven packages | Pass | `0` | 5.6 s wall | 43 named tests and 182 subtests selected, zero skipped, zero failures in each of ten repetitions. |
+| `make fmt` then `git diff --check` | Pass | `0` | — | `fieldalignment` reordered the new table structs; the tables use keyed literals. The second run rewrote nothing. |
+| `make verify-full` in a clean worktree of the candidate | Pass | `0` | 3 min 2 s | Race-enabled package and integration suites, security tests, specification harness, static analysis, lint and CLI build (91 `ok` packages). |
+| `make verify-full` in the development checkout | Fail at `lint` | `2` | 2 min 46 s | `revive` reports 216 `unreachable-code` findings in `bin/website-output-docs/core-snapshot/pkg/parser/fql/*.go`, a git-ignored website snapshot present only in that checkout; the base revision's clean worktree lints cleanly and the candidate's clean worktree passes. Every test stage passed before lint. |
+
+The race selector was
+`^Test(OpenCursor|OpenScopedCursor|ForEach|BorrowedCursor|UndeclaredIterator|FreshCursor|RepeatedFresh|NativeCollections|BuildCollection|ManagedDefaultQuery|OpenStream|IsIteratorEOF|PermitPrivate|PrivateScopeCycles|IssuedAuthority|DecodeHonors|SDKWrappers|CursorGrantExample|WaitForSubscription|IterationPreserves|TimedIteration|ForLoopHonors|ManagedStreamGroup|CursorIterator|StreamValueShares|StreamLease|ExplicitOpenIterator|DetachedEncodingHonors|Reverse.*Panic|Shuffle.*Panic|Merge.*Panic)`.
+`go list -deps ./pkg/runtime` shows `pkg/internal/ownership` as the only
+ownership-related internal dependency of the runtime; the invocation package is
+not imported. `TestForEachBorrowedPathAllocations` holds `ForEach` over a native
+array to its single iterator allocation, and escape analysis of the borrowed
+`OpenCursor` path reports heap allocation only for the joined error on the
+failure branch.
+
+### Paired performance
+
+Base `2d3b4a43` and the candidate were built as test binaries (`go test -c`) on
+Darwin/arm64 (Apple M2 Max, Go 1.27.4) and run in five alternating rounds with
+`-test.benchmem -test.benchtime=200ms -test.count=1 -test.cpu=4`, giving five
+samples per side per workload; `benchstat` compared them. The new runtime
+benchmarks ran at base through a Go overlay that expresses the same workloads
+with the alpha `Iterate` contract. Packages: `pkg/runtime`, `pkg/encoding`,
+`pkg/sdk`, `pkg/stdlib/{collections,random,objects}`,
+`pkg/engine/internal/session`, `pkg/vm` and `test/benchmarks`.
+
+A first pass found three attributable allocation costs, all removed before the
+final pass: `BuildCollection` eagerly allocated a rollback acquisition on
+success (+2 allocs on small host merges), the stream lease was a separate
+allocation (+1 alloc per singular WAITFOR) and `IsIteratorEOF` paid a type
+switch per successful read (+0.3 ns per element in `ToList` and FOR). After the
+fixes every allocs/op row equals base, B/op is unchanged except singular
+WAITFOR (+56 B, the lease embedded in the stream value), and `ForEachArray`,
+`ToListIterable`, `IteratorEOF`, FOR, spread, WAITFOR, codec iteration, SDK
+decoding and isolated materialization have no statistically significant
+timing change (benchstat `~`, n=5).
+
+| Workload | Base | Candidate | Note |
+| --- | ---: | ---: | --- |
+| `ForEachArray` (ns/op, allocs) | 6,960 / 769 | 6,867 / 769 | undeclared loan path |
+| `ForEachCursor/borrowed` | — | 7,172 / 769 | declared loan, same allocations |
+| `ForEachCursor/fresh/standalone` | — | 7,482 / 782 | peak live 1 |
+| `ForEachCursor/fresh/scoped` | — | 7,501 / 780 | peak live 1 |
+| `PrivateCursorCycle` | — | 280 ns, 568 B, 12 allocs | open and settle, peak live 1 |
+| `ToListIterable` | 11,140 / 778 | 11,020 / 778 | |
+| `ForResultRequired_Full` | 725,800 | 716,700 | |
+| `WaitForEventPresent_Full` | 896 ns, 592 B, 11 | 907 ns, 648 B, 11 | lease embedded |
+| `DetachedCursorEncoding/borrowed` | — | 6,554 / 17 | explicit codec path |
+| `DetachedCursorEncoding/fresh` | — | 6,722 / 27 | reserved against the result account |
+| `ConfiguredMapMerge/shallow/size=0` | 185 ns / 9 | 217 ns / 9 | see below |
+| `Collections/ReverseNative` | 3,430 ns / 2 | 3,691 ns / 2 | see below |
+
+Two timing deltas remained repeatable over ten paired samples: native Reverse
+(+7.6%) and `ConfiguredMapMerge` at sizes 0 and 1 (+15% and +10%, about 30 ns).
+A micro-benchmark puts `BuildCollection`'s fixed cost at roughly 30 ns per
+call over a direct `New` and fill loop. The remaining Reverse delta is layout:
+`Collections/IncludesContainable`, which executes no changed code, moved by the
+same +4% to +5% in every pass, and a candidate binary with the pre-change
+`reverse.go` overlaid still differs from the candidate by that band on both
+workloads. `Collections/IncludesEarly` pays about 2 ns for the `CursorProvider`
+check in `ForEach`. Repeated private traversal held peak live acquisitions at
+one for 1,000 iterations (`TestRepeatedFreshTraversalsReleasePromptly`) and
+20,000 scope cycles left no ledger or pending storage behind
+(`TestPrivateScopeCyclesPlateau`).
+
+### Independent review
+
+A fresh-context reviewer applied the policy at base `2d3b4a43` to the complete
+diff of candidate `100423ca` (68 files). It traced ownership and aliasing,
+acquisition and rollback, cleanup on failure, cancellation and panic, the
+production activation boundary and the documentation against the owning
+sources, and found no blocking or should-fix issue. Its five nits and their
+dispositions:
+
+1. `TestForEachBorrowedPathAllocations` exercised only the undeclared native
+   array. Fixed: the test now also measures a declared `BorrowedCursor` grant,
+   and both stay at the producer's single iterator allocation.
+2. The destination rollback comment understated that a destination another
+   owner already holds reports `ErrAcquisitionOwned` with the primary error.
+   Fixed: the comment states that the guard reports, not releases, such a
+   destination because its factory broke the `New` contract.
+3. `openLoopIterator` fell through to the legacy `Iterate` on an invalid zero
+   grant while `OpenCursor` rejects it. Fixed: `CursorGrant.Fresh` was added and
+   the loop opener returns `ErrInvalidAcquisition` for a grant that is neither
+   borrowed nor fresh.
+4. A `ManagedResource` whose accessors panic after a successful factory leaves
+   the fresh output with the producer; the reservation is refunded. Kept: the
+   specification assigns recovery to the producer in that case.
+5. The `IterableValue.CursorGrant` comment now states that an undeclared
+   target's `Iterate` runs at grant time, its iterator is lent, and a host whose
+   `Iterate` opens a physical cursor must implement `CursorProvider` itself.
+   Superseded by the follow-up review below.
+
+The reviewer also noted the pre-existing `ToInt`/`ToFloat` retry on a persistent
+non-terminal read error, which this change leaves in place and whose test
+cases skip those two conversions. After the review the first benchmark pass
+led to three allocation fixes (no eager rollback acquisition in
+`BuildCollection`, the stream lease embedded in `StreamValue`, a nil fast path
+in `IsIteratorEOF`); the owning packages, the race selector and `make fmt`
+were rerun on the amended candidate.
+
+A follow-up review of `dcc7b89c` found that `sdk.IterableValue` turned an
+undeclared target into a loan. Its `CursorGrant` ran the target's `Iterate`
+during resolution and lent the result. That contradicted the rule that resolving
+a grant acquires nothing and the decision that undeclared producers keep each
+consumer's alpha cleanup rule until 2.7e. A distinct closable cursor opened by
+such a host was therefore no longer released by `ForEach`, SDK decoding or the
+VM loop. Fixed: `runtime.CursorForwarder` lets a wrapper report whether its
+source declares a grant, `runtime.CursorProviderOf` replaces the
+`CursorProvider` assertion in `OpenScopedCursor`, `ForEach`, `openDecodeCursor`
+and `openLoopIterator`, and `IterableValue` forwards a declared target's grant
+while an undeclared target stays undeclared. A direct `CursorGrant` call on an
+undeclared target returns `ErrInvalidOperation` without running `Iterate`.
+`TestCursorProviderOfHonorsForwarders`,
+`TestSDKWrappersDeclareCursorGrants`, `TestForLoopSeesThroughIterableValue` and
+`TestDecodeHonorsCursorGrants/undeclared target through IterableValue keeps the
+alpha release` cover it; the SDK, decode and VM cases fail against the previous
+wrapper.
+
 ## Confirmed defect to permanent regression
 
 Each case counts physical cleanup **attempts** independently of the owner's counters. Record when a handle was opened, used and closed. For an error or panic record both primary and cleanup causes. Count setup/teardown effects even if the query returned the expected bytes.
@@ -537,16 +762,16 @@ Each case counts physical cleanup **attempts** independently of the owner's coun
 | OW-02 [#1131](https://github.com/MontFerret/ferret/issues/1131) | e | Raw VM nested array/object, spread, overwrite/delete, cycle, sorted/UDF list and failure after insertion. Loans get zero, every owned child gets one, including with no reachable result. |
 | OW-03 [#1132](https://github.com/MontFerret/ferret/issues/1132) | e | VM host Set and SetAt record accepted/rejected/partial writes. Keep valid aliases through protected recovery. Drain on unhandled failure and close accepted acquisitions once on success. |
 | OW-04 [#1133](https://github.com/MontFerret/ferret/issues/1133) | g/e | Native/Universal outputs preserve borrowed root, children, map keys and yields through normal and failed JSON/MsgPack/decorated encoding. Genuine acquisitions still close. |
-| OW-05 [#1134](https://github.com/MontFerret/ferret/issues/1134) | h/e | VM FOR, runtime.ForEach, SDK decode and codec traversal keep self-returning sources usable. An independent cursor closes at operation end. |
-| OW-06 [#1135](https://github.com/MontFerret/ferret/issues/1135) | h | ToList/ToMap/ToInt/ToFloat release an independent cursor once on success and read failure. Preserve read and close causes. |
-| OW-07 [#1136](https://github.com/MontFerret/ferret/issues/1136) | h/e | Singular WAITFOR opens one subscription and closes once on match and exhaustion. Fail-on-second-close must stay silent. Add timeout/cancel/partial group cases. |
+| OW-05 [#1134](https://github.com/MontFerret/ferret/issues/1134) | h/e | VM FOR, runtime.ForEach, SDK decode and codec traversal keep self-returning sources usable. An independent cursor closes at operation end. 2.7h: declared producers (`TestForLoopHonorsBorrowedCursorDeclarations`, `TestBorrowedCursorGrantsAreLoans`, `TestSDKWrappersDeclareCursorGrants`); undeclared producers at 2.7e. |
+| OW-06 [#1135](https://github.com/MontFerret/ferret/issues/1135) | h | ToList/ToMap/ToInt/ToFloat release an independent cursor once on success and read failure. Preserve read and close causes. 2.7h: `TestFreshCursorStandaloneSettlesOnEveryExit` for a declared fresh cursor. |
+| OW-07 [#1136](https://github.com/MontFerret/ferret/issues/1136) | h/e | Singular WAITFOR opens one subscription and closes once on match and exhaustion. Fail-on-second-close must stay silent. Add timeout/cancel/partial group cases. 2.7h: `TestWaitForSubscriptionClosesOnce`, `TestManagedStreamGroupOpensEachArmOnce`. |
 | OW-08 [#1137](https://github.com/MontFerret/ferret/issues/1137) | i/e | Result and failed run drain multiple faulting closers. Verify order, panic payload, stack, ordinary sentinels and original execution panic identity. No retry on VM close. |
-| OW-09 [#1138](https://github.com/MontFerret/ferret/issues/1138) | h | VM ordinary/timed iteration preserves a fault joined with EOF. Wrapped all-EOF ends normally. Also check read and release causes together. |
+| OW-09 [#1138](https://github.com/MontFerret/ferret/issues/1138) | h | VM ordinary/timed iteration preserves a fault joined with EOF. Wrapped all-EOF ends normally. Also check read and release causes together. 2.7h: `TestIterationPreservesFaultJoinedWithEOF`, `TestTimedIterationPreservesFaultJoinedWithEOF`, `TestIsIteratorEOF`. |
 | OW-10 [#1139](https://github.com/MontFerret/ferret/issues/1139) | e/j | Grouped, ungrouped, fused and generic COUNT/selectors preserve scalar results and settle the three resource inputs once apiece. |
-| OW-11 [#1140](https://github.com/MontFerret/ferret/issues/1140) | h/i | VM spread pairs returned and panicking reads on an independent cursor. Install cleanup before first read. One attempt on either path. |
+| OW-11 [#1140](https://github.com/MontFerret/ferret/issues/1140) | h/i | VM spread pairs returned and panicking reads on an independent cursor. Install cleanup before first read. One attempt on either path. 2.7h: `ForEach` (spread's traversal) settles under `defer`; `TestFreshCursorStandaloneSettlesOnEveryExit/ForEach/panicking read`. |
 | OW-12 [#1141](https://github.com/MontFerret/ferret/issues/1141) | i | Ordinary/debug session close hooks panic with one permit. Verify other hooks, independent service closes and immediate readmission with a usable VM. |
 | OW-15 [#1142](https://github.com/MontFerret/ferret/issues/1142) | c | Alpha accepts a NaN-containing comparable key twice. Beta rejects unmanaged admission without closing, and two aliases of a canonical managed wrapper close once, irrespective of value equality. |
-| OW-21 [#1143](https://github.com/MontFerret/ferret/issues/1143) | h/i | Reverse, Shuffle and immutable Merge population failures and panics each release the fresh destination once. Borrowed inputs and their children remain open. |
+| OW-21 [#1143](https://github.com/MontFerret/ferret/issues/1143) | h/i | Reverse, Shuffle and immutable Merge population failures and panics each release the fresh destination once. Borrowed inputs and their children remain open. 2.7h: the three `*ReleasesDestinationOnPopulationPanic` tests and `TestBuildCollectionRollsBackOnErrorAndPanic`. |
 | OW-22 [#1144](https://github.com/MontFerret/ferret/issues/1144) | g/i | At ordinary/debug completion, a panicking or failing materializer sees an open resource, then the result closes once before session teardown. |
 
 OW-13 is a documented reporting limitation (i), OW-14 a producer contract gap (d/e/f), OW-16 a measured consumption risk (j/k), OW-17 an identity precondition (c/f), OW-18 supported raw behavior (e/g), OW-19 a test-side adoption weakness (m), and OW-20 an unconfirmed alias hypothesis (j/m). Keep their controls separate from the 15 confirmed defects. Add raw escaping tests with zero test-side adoption, and compare same-key writes/cell unwind across all optimization levels.

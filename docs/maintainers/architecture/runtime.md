@@ -60,6 +60,17 @@ elements are copied. Native Array may reserve capacity without populating it;
 FastObject preserves its shape cache and dictionary threshold, and DataSet
 preserves its distinctness policy with fresh membership state.
 
+Operations that construct and fill a destination use `runtime.BuildCollection`.
+It owns the destination from a successful `New` until it is returned and rolls
+it back with one release attempt when population returns an error or unwinds,
+preserving the primary failure and joining a cleanup error on the error path.
+A factory that opens an independently closable destination may implement
+`DestinationProvider` and return `ManagedDestination`; under issued admission
+authority the helper then reserves one slot before `New`, holds the destination
+privately while it is populated and publishes it to the enclosing owner before
+returning it. In-memory destinations never touch the budget, and without issued
+authority the caller owns the destination as the factory contract already says.
+
 `Copy` makes a shallow copy containing the elements; `Clone` makes a deep copy;
 `Clear` removes elements from the existing collection. None replaces `New`.
 Construction may perform I/O or fail and must honor the caller's context when
@@ -89,9 +100,25 @@ Array bounds, shallow copy ownership, and independent slice backing storage are
 described in [Array library contracts](../stdlib/arrays.md).
 
 Map destination operations, immutable copies, and mutable object-library
-ownership are described in [Object library contracts](../stdlib/objects.md). Runtime iterator traversal
-closes acquired closable iterators and preserves both traversal and close errors;
-the iterable itself remains borrowed.
+ownership are described in [Object library contracts](../stdlib/objects.md).
+
+Runtime traversal follows the producer's cursor declaration. A `CursorProvider`
+returns `BorrowedCursor` for an iterator it keeps responsibility for, or
+`FreshCursor` with a factory for an independent cursor that the traversal
+reserves, opens, uses and settles with exactly one release attempt on every
+exit, including panics. `OpenCursor` resolves the grant; `ForEach`, `ToList`,
+`ToMap`, `ToInt`, `ToFloat`, SDK decoding and the explicit codec traversal use
+it. Every consumer detects a declaration with `CursorProviderOf`, which
+treats a `CursorForwarder` around an undeclared source, such as
+`sdk.IterableValue`, as undeclared. An undeclared `Iterate` result is a loan
+to `OpenCursor` and the conversions. Until the ownership activation in Task
+2.7e, `ForEach`, SDK decoding and the VM loop keep the alpha rule of releasing
+an undeclared closable iterator once; that branch is separate and marked for
+removal.
+Exhaustion is `IsIteratorEOF`: every cause must be `io.EOF`, so a fault joined
+with exhaustion fails the traversal. Traversal and release errors are joined
+and the iterable itself remains borrowed. See the
+[ownership specification](resource-ownership.md#producers-and-short-lived-operations).
 
 ## Equality, comparison, and hashing
 
@@ -152,6 +179,13 @@ Host callbacks receive `runtime.CallContext`. Normal, protected and debug
 execution supply a context that forwards the run or resume parent and rejects
 managed admission. The VM creates it on the first host call of that run or
 resume. The first managed production admissions belong to Task 2.7e.
+
+A FOR source that declares a borrowed cursor is iterated through a loop state
+that owns nothing, so the loop never closes a source through its own iterator.
+Fresh and undeclared iterators keep the alpha loop-owned wrapper until the
+activation; `data.CursorIterator` is the activation target. A singular WAITFOR
+subscription has one release shared by the stream value and its reading
+cursor, so it closes exactly once at the loop's close instruction.
 
 Runtime values may own closable resources. `runtime.Resource` adds a stable live
 resource identity to `io.Closer`. The legacy VM compares managed resources by

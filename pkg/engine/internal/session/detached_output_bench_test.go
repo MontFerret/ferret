@@ -1,9 +1,11 @@
 package session
 
 import (
+	"context"
 	"testing"
 
 	"github.com/MontFerret/ferret/v2/pkg/encoding"
+	encodingjson "github.com/MontFerret/ferret/v2/pkg/encoding/json"
 	"github.com/MontFerret/ferret/v2/pkg/internal/materialization"
 	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
@@ -50,4 +52,41 @@ func detachValue(t testing.TB, v runtime.Value) *materialization.Result {
 		t.Fatal(err)
 	}
 	return r
+}
+
+// BenchmarkDetachedCursorEncoding encodes a 256-row iterable through the
+// explicit traversal: a borrowed grant versus a fresh cursor reserved against
+// the result's account and settled at encoder exit.
+func BenchmarkDetachedCursorEncoding(b *testing.B) {
+	rows := make([]runtime.Value, 256)
+	for i := range rows {
+		rows[i] = runtime.NewInt(i)
+	}
+	registry := encoding.NewRegistry(encodingjson.Default)
+	for _, mode := range []string{"borrowed", "fresh"} {
+		b.Run(mode, func(b *testing.B) {
+			source := &grantIterable{Value: runtime.String("rows")}
+			if mode == "borrowed" {
+				source.grant = func(context.Context) (runtime.CursorGrant, error) {
+					return runtime.BorrowedCursor(runtime.NewArrayIterator(runtime.NewArrayWith(rows...))), nil
+				}
+			} else {
+				source.grant = func(context.Context) (runtime.CursorGrant, error) {
+					return runtime.FreshCursor(func(context.Context) (runtime.Iterator, error) {
+						return &rowCursor{rows: rows}, nil
+					}), nil
+				}
+			}
+			b.ReportAllocs()
+			for b.Loop() {
+				r := detachValue(b, source)
+				if _, err := MaterializeDetached(b.Context(), registry, encodingjson.ContentType, r); err != nil {
+					b.Fatal(err)
+				}
+				if err := r.Close(); err != nil {
+					b.Fatal(err)
+				}
+			}
+		})
+	}
 }

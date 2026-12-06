@@ -57,3 +57,16 @@ func (v managedIterator) Acquisition() *runtime.Acquisition { return v.handle }
 func (v managedIterator) ResourceID() uint64 { return v.handle.ResourceID() }
 
 func (v managedIterator) Close() error { return v.handle.Close() }
+
+// grantedIterable declares its cursor grant and records the contexts it sees.
+type grantedIterable struct {
+	acquiredIterator
+	grant    func(ctx context.Context) (runtime.CursorGrant, error)
+	grantCtx context.Context
+}
+
+func (v *grantedIterable) CursorGrant(ctx context.Context) (runtime.CursorGrant, error) {
+	v.grantCtx = ctx
+
+	return v.grant(ctx)
+}

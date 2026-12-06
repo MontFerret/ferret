@@ -33,3 +33,26 @@ func TestForEachIterPreservesWrappedExhaustion(t *testing.T) {
 		}
 	}
 }
+
+func TestIsIteratorEOF(t *testing.T) {
+	failure := errors.New("iterator failed")
+	for _, tc := range []struct {
+		err  error
+		want bool
+	}{
+		{nil, false},
+		{io.EOF, true},
+		{fmt.Errorf("exhausted: %w", io.EOF), true},
+		{errors.Join(io.EOF, fmt.Errorf("wrapped: %w", io.EOF)), true},
+		{exhaustionError{}, true},
+		{errors.Join(io.EOF, failure), false},
+		{errors.Join(failure, io.EOF), false},
+		{fmt.Errorf("outer: %w", errors.Join(io.EOF, failure)), false},
+		{failure, false},
+		{errors.Join(), false},
+	} {
+		if got := runtime.IsIteratorEOF(tc.err); got != tc.want {
+			t.Fatalf("IsIteratorEOF(%v) = %t, want %t", tc.err, got, tc.want)
+		}
+	}
+}

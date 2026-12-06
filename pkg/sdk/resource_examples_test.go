@@ -4,6 +4,8 @@ package sdk_test
 import (
 	"context"
 	"errors"
+	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"testing"
@@ -292,5 +294,93 @@ func TestResourceAuthoringExamples(t *testing.T) {
 	}
 	if _, err := external.Stat(); err != nil {
 		t.Fatalf("external borrowed file closed: %v", err)
+	}
+}
+
+// Pages is an application-owned page store. Every traversal needs its own
+// cursor from a fixed pool, so the store declares a fresh cursor grant and the
+// traversal reserves, opens and settles that cursor.
+type Pages struct {
+	pool chan int
+	rows []runtime.Value
+}
+
+type pageCursor struct {
+	release func() error
+	rows    []runtime.Value
+	pos     int
+}
+
+func (p *Pages) String() string      { return "pages" }
+func (p *Pages) Hash() uint64        { return 0 }
+func (p *Pages) Copy() runtime.Value { return p }
+
+// CursorGrant declares the fresh cursor before anything opens.
+func (p *Pages) CursorGrant(context.Context) (runtime.CursorGrant, error) {
+	return runtime.FreshCursor(p.open), nil
+}
+
+// Iterate serves consumers that predate cursor grants: they own the cursor it opens.
+func (p *Pages) Iterate(ctx context.Context) (runtime.Iterator, error) {
+	return p.open(ctx)
+}
+
+func (p *Pages) open(ctx context.Context) (runtime.Iterator, error) {
+	select {
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	case slot := <-p.pool:
+		return &pageCursor{rows: p.rows, release: func() error {
+			p.pool <- slot
+			return nil
+		}}, nil
+	}
+}
+
+func (c *pageCursor) Next(context.Context) (runtime.Value, runtime.Value, error) {
+	if c.pos >= len(c.rows) {
+		return runtime.None, runtime.None, io.EOF
+	}
+
+	c.pos++
+
+	return c.rows[c.pos-1], runtime.NewInt(c.pos - 1), nil
+}
+
+// Close returns the cursor's slot to the pool.
+func (c *pageCursor) Close() error { return c.release() }
+
+func TestCursorGrantExample(t *testing.T) {
+	pool := make(chan int, 1)
+	pool <- 1
+	pages := &Pages{pool: pool, rows: []runtime.Value{runtime.Int(1), runtime.Int(2)}}
+
+	// A standalone traversal opens, reads and settles the cursor itself.
+	list, err := runtime.ToList(t.Context(), pages)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if length, err := list.Length(t.Context()); err != nil || length != 2 || len(pool) != 1 {
+		t.Fatalf("length=%d err=%v pool=%d", length, err, len(pool))
+	}
+
+	// Under a managed scope the traversal reserves one slot of the scope's budget
+	// before the cursor opens, so the capacity bound is enforced before the pool is touched.
+	scope := sdktest.NewManagedScope(t, 1)
+	_, err = scope.Invoke(t.Context(), func(ctx runtime.CallContext) (runtime.Value, error) {
+		cursor, err := runtime.OpenCursor(ctx, pages)
+		if err != nil {
+			return runtime.None, err
+		}
+		if _, err := runtime.OpenCursor(ctx, pages); !errors.Is(err, runtime.ErrAcquisitionLimit) {
+			return runtime.None, fmt.Errorf("second cursor at capacity: %w", err)
+		}
+		return runtime.None, cursor.Close()
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := scope.Close(); err != nil || len(pool) != 1 {
+		t.Fatalf("scope close=%v pool=%d", err, len(pool))
 	}
 }

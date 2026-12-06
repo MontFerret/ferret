@@ -153,19 +153,74 @@ func TestDetachedDecoratedMaterializer(t *testing.T) {
 	}
 }
 
-func TestDetachedEncodingRequiresCursorGrantBeforeOpen(t *testing.T) {
+// Explicit traversal takes the producer's cursor grant. An undeclared iterable
+// is a loan, a fresh cursor is reserved against the result's account and
+// settled at encoder exit, and a host that substitutes the visitor context
+// neither blocks the acquisition nor gains authority through it.
+func TestDetachedEncodingHonorsCursorGrants(t *testing.T) {
 	for _, codec := range []encoding.Codec{j.Default, m.Default} {
-		source := &abandonmentIterable{Value: runtime.String("iterable")}
 		// Host ForEach deliberately invokes its visitor with a different context.
-		root := &abandonmentMap{Object: runtime.NewObjectWith(map[string]runtime.Value{"cursor": source}), key: runtime.String("cursor"), value: source}
-		result := detachValue(t, root)
-		_, err := MaterializeDetached(t.Context(), encoding.NewRegistry(codec), codec.ContentType(), result)
-		if !errors.Is(err, runtime.ErrOwnershipUnavailable) || source.iterates != 0 || source.nexts != 0 {
-			t.Fatalf("%s: err=%v opens=%d reads=%d", codec.ContentType(), err, source.iterates, source.nexts)
+		wrap := func(source runtime.Value) runtime.Value {
+			return &abandonmentMap{Object: runtime.NewObjectWith(map[string]runtime.Value{"cursor": source}), key: runtime.String("cursor"), value: source}
 		}
-		if err := result.Close(); err != nil {
-			t.Fatal(err)
-		}
+		t.Run(codec.ContentType()+"/undeclared loan", func(t *testing.T) {
+			source := &abandonmentIterable{Value: runtime.String("iterable"), item: runtime.String("x")}
+			result := detachValue(t, wrap(source))
+			content, err := MaterializeDetached(t.Context(), encoding.NewRegistry(codec), codec.ContentType(), result)
+			if err != nil || content == nil || source.iterates != 1 || source.nexts != 2 {
+				t.Fatalf("err=%v content=%v iterates=%d reads=%d", err, content, source.iterates, source.nexts)
+			}
+			if err := result.Close(); err != nil {
+				t.Fatal(err)
+			}
+		})
+		t.Run(codec.ContentType()+"/fresh grant", func(t *testing.T) {
+			var cursor *countedCursor
+			var factoryCtx context.Context
+			source := &grantIterable{Value: runtime.String("iterable"), grant: func(context.Context) (runtime.CursorGrant, error) {
+				return runtime.FreshCursor(func(ctx context.Context) (runtime.Iterator, error) {
+					factoryCtx = ctx
+					cursor = &countedCursor{item: runtime.String("x")}
+					return cursor, nil
+				}), nil
+			}}
+			result := detachValue(t, wrap(source))
+			content, err := MaterializeDetached(t.Context(), encoding.NewRegistry(codec), codec.ContentType(), result)
+			if err != nil || content == nil || source.iterates != 0 || cursor == nil || cursor.nexts != 2 {
+				t.Fatalf("err=%v content=%v iterates=%d cursor=%v", err, content, source.iterates, cursor)
+			}
+			if cursor.closes != 1 {
+				t.Fatalf("fresh cursor closes=%d before result close, want settlement at encoder exit", cursor.closes)
+			}
+			if _, ok := factoryCtx.(runtime.CallContext); ok {
+				t.Fatal("replaced visitor context carried admission authority")
+			}
+			if err := result.Close(); err != nil || cursor.closes != 1 {
+				t.Fatalf("result close=%v closes=%d", err, cursor.closes)
+			}
+		})
+		t.Run(codec.ContentType()+"/fresh grant at capacity", func(t *testing.T) {
+			opens := 0
+			source := &grantIterable{Value: runtime.String("iterable"), grant: func(context.Context) (runtime.CursorGrant, error) {
+				return runtime.FreshCursor(func(context.Context) (runtime.Iterator, error) {
+					opens++
+					return &countedCursor{item: runtime.String("x")}, nil
+				}), nil
+			}}
+			result := detachValue(t, wrap(source))
+			releases := 0
+			held := runtime.NewAcquisition(func() error { releases++; return nil })
+			if err := result.Adopt(held); err != nil {
+				t.Fatal(err)
+			}
+			_, err := MaterializeDetached(t.Context(), encoding.NewRegistry(codec), codec.ContentType(), result)
+			if !errors.Is(err, runtime.ErrAcquisitionLimit) || opens != 0 {
+				t.Fatalf("err=%v opens=%d; the budget must reject before the factory runs", err, opens)
+			}
+			if err := result.Close(); err != nil || releases != 1 {
+				t.Fatalf("result close=%v releases=%d", err, releases)
+			}
+		})
 	}
 }
 

@@ -65,6 +65,26 @@ func (g *grant) reserve() (Reservation, error) {
 	return Reservation{r}, nil
 }
 
+// Private opens an operation-owned scope under this permit's owner. The scope
+// shares the owner's budget and publishes to it. Its operation must drain it
+// on exit. A revoked permit, or one issued by a nested scope, has no authority
+// to open another scope.
+func (p Permit) Private() (Owner, error) {
+	if p.grant == nil {
+		return Owner{}, ErrUnavailable
+	}
+
+	g := p.grant
+	g.account.mu.Lock()
+	defer g.account.mu.Unlock()
+
+	if !g.active() || g.owner.parent != nil {
+		return Owner{}, ErrUnavailable
+	}
+
+	return Owner{&scope{account: g.account, parent: g.owner}}, nil
+}
+
 // Revoke stops publication and refunds unused reservations. A running worker
 // retains its slot through the completion of its rollback.
 func (p Permit) Revoke() {
