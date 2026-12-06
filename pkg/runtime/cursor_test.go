@@ -103,6 +103,81 @@ func TestUndeclaredIteratorIsLoanToOpenCursor(t *testing.T) {
 	}
 }
 
+// A forwarder is declared only when its wrapped source is. Around an undeclared
+// source it is undeclared too: its grant is never resolved, OpenCursor lends
+// the Iterate result and ForEach keeps the alpha close-if-closer rule, exactly
+// as for the unwrapped source.
+func TestCursorProviderOfHonorsForwarders(t *testing.T) {
+	t.Run("plain provider and plain iterable", func(t *testing.T) {
+		if _, declared := runtime.CursorProviderOf(borrowedSource(&countingCursor{})); !declared {
+			t.Fatal("a CursorProvider is not declared")
+		}
+
+		if _, declared := runtime.CursorProviderOf(&traversalSource{iter: &countingCursor{}}); declared {
+			t.Fatal("a plain Iterable is declared")
+		}
+	})
+
+	for name, wrap := range map[string]func(runtime.Iterable) *forwardingSource{
+		"direct": func(target runtime.Iterable) *forwardingSource { return &forwardingSource{target: target} },
+		"nested": func(target runtime.Iterable) *forwardingSource {
+			return &forwardingSource{target: &forwardingSource{target: target}}
+		},
+	} {
+		t.Run(name+"/undeclared target", func(t *testing.T) {
+			cursor := &countingCursor{values: ints(1, 2)}
+			forwarder := wrap(&traversalSource{iter: cursor})
+			if _, declared := runtime.CursorProviderOf(forwarder); declared {
+				t.Fatal("forwarder of an undeclared target is declared")
+			}
+
+			opened, err := runtime.OpenCursor(t.Context(), forwarder)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			if err := runtime.ForEachIter(t.Context(), opened.Iterator(), visitAll); err != nil {
+				t.Fatal(err)
+			}
+
+			if err := opened.Close(); err != nil || cursor.closes != 0 {
+				t.Fatalf("OpenCursor released the loan: closes=%d err=%v", cursor.closes, err)
+			}
+
+			if err := runtime.ForEach(t.Context(), forwarder, visitAll); err != nil || cursor.closes != 1 {
+				t.Fatalf("legacy ForEach closes=%d err=%v, want the alpha single release", cursor.closes, err)
+			}
+
+			if forwarder.grants != 0 {
+				t.Fatalf("grants=%d; an undeclared forwarder's grant must not be resolved", forwarder.grants)
+			}
+		})
+
+		t.Run(name+"/borrowed target", func(t *testing.T) {
+			cursor := &countingCursor{values: ints(1, 2)}
+			forwarder := wrap(borrowedSource(cursor))
+			if err := runtime.ForEach(t.Context(), forwarder, visitAll); err != nil {
+				t.Fatal(err)
+			}
+
+			if cursor.closes != 0 || cursor.reads != 3 || forwarder.grants != 1 {
+				t.Fatalf("closes=%d reads=%d grants=%d; the forwarded loan is never released", cursor.closes, cursor.reads, forwarder.grants)
+			}
+		})
+
+		t.Run(name+"/fresh target", func(t *testing.T) {
+			target := freshSource(func() *countingCursor { return &countingCursor{values: ints(1, 2)} })
+			if err := runtime.ForEach(t.Context(), wrap(target), visitAll); err != nil {
+				t.Fatal(err)
+			}
+
+			if target.opens != 1 || target.last.closes != 1 || target.live != 0 {
+				t.Fatalf("opens=%d closes=%d live=%d; the forwarded fresh cursor settles once", target.opens, target.last.closes, target.live)
+			}
+		})
+	}
+}
+
 func TestFreshCursorStandaloneSettlesOnEveryExit(t *testing.T) {
 	fault, cleanup := errors.New("read failed"), errors.New("release failed")
 	payload := errors.New("read panicked")

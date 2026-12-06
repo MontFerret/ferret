@@ -23,12 +23,12 @@ type (
 	}
 )
 
-// ForEach traverses input once. A producer that declares its cursor grant
-// (CursorProvider) keeps a borrowed iterator and has a fresh one settled by the
-// traversal with exactly one release attempt on every exit, including panics.
-// Traversal and release errors are joined.
+// ForEach traverses input once. A producer that declares its cursor grant (see
+// CursorProviderOf) keeps a borrowed iterator and has a fresh one settled by
+// the traversal with exactly one release attempt on every exit, including
+// panics. Traversal and release errors are joined.
 func ForEach(ctx context.Context, input Iterable, predicate Predicate) (err error) {
-	provider, declared := input.(CursorProvider)
+	provider, declared := CursorProviderOf(input)
 	if !declared {
 		return forEachUndeclared(ctx, input, predicate)
 	}

@@ -19,7 +19,7 @@ type decodeCursor struct {
 }
 
 func openDecodeCursor(ctx context.Context, iterable runtime.Iterable) (decodeCursor, error) {
-	if _, declared := iterable.(runtime.CursorProvider); declared {
+	if _, declared := runtime.CursorProviderOf(iterable); declared {
 		cursor, err := runtime.OpenCursor(ctx, iterable)
 		if err != nil {
 			return decodeCursor{}, err

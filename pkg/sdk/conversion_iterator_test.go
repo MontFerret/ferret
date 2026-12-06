@@ -116,3 +116,26 @@ func (s *freshConversionSource) CursorGrant(context.Context) (runtime.CursorGran
 		return s.cursor, nil
 	}), nil
 }
+
+// undeclaredConversionSource opens a distinct closable cursor in Iterate
+// without declaring a grant, as an alpha host iterable does.
+type undeclaredConversionSource struct {
+	cursor *conversionIteratorValue
+	values []runtime.Value
+	opens  int
+}
+
+func (s *undeclaredConversionSource) String() string      { return "undeclaredConversionSource" }
+func (s *undeclaredConversionSource) Hash() uint64        { return 3 }
+func (s *undeclaredConversionSource) Copy() runtime.Value { return s }
+
+func (s *undeclaredConversionSource) Iterate(ctx context.Context) (runtime.Iterator, error) {
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
+
+	s.opens++
+	s.cursor = &conversionIteratorValue{values: s.values}
+
+	return s.cursor, nil
+}

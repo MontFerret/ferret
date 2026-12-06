@@ -108,10 +108,13 @@ returns `BorrowedCursor` for an iterator it keeps responsibility for, or
 reserves, opens, uses and settles with exactly one release attempt on every
 exit, including panics. `OpenCursor` resolves the grant; `ForEach`, `ToList`,
 `ToMap`, `ToInt`, `ToFloat`, SDK decoding and the explicit codec traversal use
-it. An undeclared `Iterate` result is a loan to `OpenCursor` and the
-conversions. Until the ownership activation in Task 2.7e, `ForEach`, SDK
-decoding and the VM loop keep the alpha rule of releasing an undeclared
-closable iterator once; that branch is separate and marked for removal.
+it. Every consumer detects a declaration with `CursorProviderOf`, which
+treats a `CursorForwarder` around an undeclared source, such as
+`sdk.IterableValue`, as undeclared. An undeclared `Iterate` result is a loan
+to `OpenCursor` and the conversions. Until the ownership activation in Task
+2.7e, `ForEach`, SDK decoding and the VM loop keep the alpha rule of releasing
+an undeclared closable iterator once; that branch is separate and marked for
+removal.
 Exhaustion is `IsIteratorEOF`: every cause must be `io.EOF`, so a fault joined
 with exhaustion fails the traversal. Traversal and release errors are joined
 and the iterable itself remains borrowed. See the

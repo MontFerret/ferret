@@ -556,9 +556,11 @@ authority the operation owns a private account of one: the cursor is still
 settled exactly once and `Publish` returns `ErrOwnershipUnavailable`. Resolving
 a grant on a cancelled context refunds before the factory. `IsIteratorEOF` is
 the single exhaustion rule. `OpenedStream.Iterator` returns a reading cursor
-that shares the grant. Consumers prefer the declaration, so a type that embeds
-a `CursorProvider` and overrides `Iterate` must override `CursorGrant`; the
-native collections therefore stay undeclared.
+that shares the grant. Consumers detect a declaration with `CursorProviderOf`
+and prefer it, so a type that embeds a `CursorProvider` and overrides `Iterate`
+must override `CursorGrant`; the native collections therefore stay undeclared.
+A `CursorForwarder` such as `sdk.IterableValue` is declared only when its
+wrapped source is, so a wrapper never turns an undeclared source into a loan.
 
 ### Migration inventory
 
@@ -566,7 +568,7 @@ native collections therefore stay undeclared.
 | --- | --- | --- | --- |
 | `*runtime.Array`, `*Object`, `*Range`, VM collectors, sorters, `DataSet`, `FastObject`, `sdk.SliceView`, `sdk.MapView` | Borrowed (fresh in-memory iterator, no resource) | all | Undeclared: `Iterate` is a loan everywhere. No change. |
 | `sdk.IteratorValue` | Borrowed (lends the wrapped host iterator) | `ForEach`, SDK decode, VM FOR, codecs | Declares `BorrowedCursor(target)`. Traversals no longer close a host iterator wrapped in it. |
-| `sdk.IterableValue` | Mixed (forwards the target) | same | Forwards the target's declaration; lends an undeclared target's iterator. |
+| `sdk.IterableValue` | Mixed (forwards the target) | same | `CursorForwarder`: forwards a declared target's grant. An undeclared target stays undeclared (`CursorProviderOf`), its grant is never resolved and it keeps the alpha consumer rules below. |
 | Host iterables that open a physical cursor in `Iterate` | Private acquisition | same | Must declare `FreshCursor`; undeclared ones keep the alpha consumer rules below until 2.7e (#1079). |
 | `runtime.StreamIterator` | Wrapper | VM WAITFOR | Borrows the stream when created by `OpenedStream.Iterator`; the public constructor keeps closing its stream. |
 | `Observable.Subscribe` | Private acquisition (fresh per call) | VM `OpStream`, `OpStreamGroup`, `OpenStream` | Production VM owns the `StreamValue`; its reading cursor shares one lease (#1136). `OpenStream` treats `Subscribe` as the fresh factory. |
@@ -615,7 +617,7 @@ destination is not double-owned.
 
 | Issue | Permanent tests |
 | --- | --- |
-| [#1134](https://github.com/MontFerret/ferret/issues/1134) | `TestBorrowedCursorGrantsAreLoans`, `TestUndeclaredIteratorIsLoanToOpenCursor`, `TestForLoopHonorsBorrowedCursorDeclarations` (None/Basic/Full), `TestSDKWrappersDeclareCursorGrants`, `TestDecodeHonorsCursorGrants/borrowed self is not closed`, `TestExplicitOpenIteratorHonorsCursorGrants`, `TestDetachedEncodingHonorsCursorGrants/undeclared loan`. Undeclared self-iterators keep the alpha release in `TestDecodeIteratorFailuresAndCancellation` and `TestForLoopHonorsBorrowedCursorDeclarations/undeclared *` until 2.7e. |
+| [#1134](https://github.com/MontFerret/ferret/issues/1134) | `TestBorrowedCursorGrantsAreLoans`, `TestUndeclaredIteratorIsLoanToOpenCursor`, `TestForLoopHonorsBorrowedCursorDeclarations` (None/Basic/Full), `TestSDKWrappersDeclareCursorGrants`, `TestCursorProviderOfHonorsForwarders`, `TestForLoopSeesThroughIterableValue` (None/Basic/Full), `TestDecodeHonorsCursorGrants/borrowed self is not closed`, `TestDecodeHonorsCursorGrants/undeclared target through IterableValue keeps the alpha release`, `TestExplicitOpenIteratorHonorsCursorGrants`, `TestDetachedEncodingHonorsCursorGrants/undeclared loan`. Undeclared self-iterators keep the alpha release in `TestDecodeIteratorFailuresAndCancellation` and `TestForLoopHonorsBorrowedCursorDeclarations/undeclared *` until 2.7e. |
 | [#1135](https://github.com/MontFerret/ferret/issues/1135) | `TestFreshCursorStandaloneSettlesOnEveryExit` over ForEach, ToList, ToMap, ToInt, ToFloat and OpenCursor (exhaustion, read error, read and release errors, release error, panicking read, joined exhaustion). |
 | [#1136](https://github.com/MontFerret/ferret/issues/1136) | `TestWaitForSubscriptionClosesOnce` (match, exhaustion, timeout with handler, failing timeout, read error, cancellation, recovered and propagated read panic; None/Basic/Full; fail-on-second-close stream), `TestStreamValueSharesOneLeaseWithItsCursors`, `TestStreamLeaseReportsReleaseFailureOnce`, `TestOpenStreamOwnsLegacySubscriptionOnce`, `TestOpenStreamHonorsDeclarations`, `TestOpenStreamReservesUnderIssuedAuthority`, `TestManagedStreamGroupOpensEachArmOnce`. |
 | [#1138](https://github.com/MontFerret/ferret/issues/1138) | `TestIsIteratorEOF`, `TestIterationPreservesFaultJoinedWithEOF`, `TestTimedIterationPreservesFaultJoinedWithEOF` (None/Basic/Full), `TestDecodeHonorsCursorGrants/wrapped exhaustion ends decoding`, `TestFreshCursorStandaloneSettlesOnEveryExit/*/joined exhaustion`. |
@@ -722,6 +724,7 @@ dispositions:
 5. The `IterableValue.CursorGrant` comment now states that an undeclared
    target's `Iterate` runs at grant time, its iterator is lent, and a host whose
    `Iterate` opens a physical cursor must implement `CursorProvider` itself.
+   Superseded by the follow-up review below.
 
 The reviewer also noted the pre-existing `ToInt`/`ToFloat` retry on a persistent
 non-terminal read error, which this change leaves in place and whose test
@@ -730,6 +733,24 @@ led to three allocation fixes (no eager rollback acquisition in
 `BuildCollection`, the stream lease embedded in `StreamValue`, a nil fast path
 in `IsIteratorEOF`); the owning packages, the race selector and `make fmt`
 were rerun on the amended candidate.
+
+A follow-up review of `dcc7b89c` found that `sdk.IterableValue` turned an
+undeclared target into a loan. Its `CursorGrant` ran the target's `Iterate`
+during resolution and lent the result. That contradicted the rule that resolving
+a grant acquires nothing and the decision that undeclared producers keep each
+consumer's alpha cleanup rule until 2.7e. A distinct closable cursor opened by
+such a host was therefore no longer released by `ForEach`, SDK decoding or the
+VM loop. Fixed: `runtime.CursorForwarder` lets a wrapper report whether its
+source declares a grant, `runtime.CursorProviderOf` replaces the
+`CursorProvider` assertion in `OpenScopedCursor`, `ForEach`, `openDecodeCursor`
+and `openLoopIterator`, and `IterableValue` forwards a declared target's grant
+while an undeclared target stays undeclared. A direct `CursorGrant` call on an
+undeclared target returns `ErrInvalidOperation` without running `Iterate`.
+`TestCursorProviderOfHonorsForwarders`,
+`TestSDKWrappersDeclareCursorGrants`, `TestForLoopSeesThroughIterableValue` and
+`TestDecodeHonorsCursorGrants/undeclared target through IterableValue keeps the
+alpha release` cover it; the SDK, decode and VM cases fail against the previous
+wrapper.
 
 ## Confirmed defect to permanent regression
 

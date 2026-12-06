@@ -283,6 +283,18 @@ func TestDecodeHonorsCursorGrants(t *testing.T) {
 		}
 	})
 
+	t.Run("undeclared target through IterableValue keeps the alpha release", func(t *testing.T) {
+		source := &undeclaredConversionSource{values: values}
+		var output []string
+		if err := sdk.Decode(t.Context(), sdk.NewIterableValue[runtime.Iterable](source), &output); err != nil || len(output) != 2 {
+			t.Fatalf("decode = %v, %v", output, err)
+		}
+
+		if source.opens != 1 || !source.cursor.closed {
+			t.Fatalf("opens = %d, closed = %t; the decoder releases an undeclared distinct cursor once until 2.7e", source.opens, source.cursor.closed)
+		}
+	})
+
 	t.Run("wrapped exhaustion ends decoding", func(t *testing.T) {
 		source := &conversionIteratorValue{values: values, terminalErr: fmt.Errorf("done: %w", io.EOF)}
 		var output []string

@@ -185,3 +185,30 @@ type selfCursor struct {
 func (c *selfCursor) Iterate(ctx context.Context) (runtime.Iterator, error) {
 	return c, nil
 }
+
+// forwardingSource wraps a target and forwards its declaration, as
+// sdk.IterableValue does. It records every grant resolution.
+type forwardingSource struct {
+	target runtime.Iterable
+	grants int
+}
+
+func (s *forwardingSource) Iterate(ctx context.Context) (runtime.Iterator, error) {
+	return s.target.Iterate(ctx)
+}
+
+func (s *forwardingSource) ForwardsCursorGrant() bool {
+	_, declared := runtime.CursorProviderOf(s.target)
+
+	return declared
+}
+
+func (s *forwardingSource) CursorGrant(ctx context.Context) (runtime.CursorGrant, error) {
+	s.grants++
+	provider, declared := runtime.CursorProviderOf(s.target)
+	if !declared {
+		return runtime.CursorGrant{}, runtime.Error(runtime.ErrInvalidOperation, "target declares no cursor grant")
+	}
+
+	return provider.CursorGrant(ctx)
+}

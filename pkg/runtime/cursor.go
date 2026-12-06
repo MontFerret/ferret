@@ -12,14 +12,25 @@ type (
 	// CursorProvider is an Iterable that declares, before any resource opens,
 	// whether a traversal borrows an existing iterator or must acquire a fresh
 	// one. Ordinary in-memory iterables need not implement it: an undeclared
-	// Iterate result is a loan. Consumers prefer the declaration, so a type
-	// that embeds a CursorProvider and overrides Iterate must override
-	// CursorGrant as well.
+	// Iterate result is a loan. Consumers detect the declaration with
+	// CursorProviderOf and prefer it, so a type that embeds a CursorProvider
+	// and overrides Iterate must override CursorGrant as well.
 	CursorProvider interface {
 		Iterable
 		// CursorGrant resolves the producer's declaration. It must not open a
 		// physical resource; a fresh grant carries the factory that does.
 		CursorGrant(ctx context.Context) (CursorGrant, error)
+	}
+
+	// CursorForwarder is a CursorProvider that wraps another Iterable and
+	// forwards its declaration, such as sdk.IterableValue. ForwardsCursorGrant
+	// reports whether the wrapped source declares a grant. When it does not,
+	// consumers treat the wrapper as an undeclared Iterable and call Iterate,
+	// never CursorGrant, so wrapping never changes how a traversal treats the
+	// wrapped source.
+	CursorForwarder interface {
+		CursorProvider
+		ForwardsCursorGrant() bool
 	}
 
 	// CursorFactory opens one fresh, exclusively held cursor. The traversal
@@ -81,6 +92,22 @@ func (g CursorGrant) Fresh() bool {
 	return g.open != nil
 }
 
+// CursorProviderOf returns source's cursor declaration. Consumers use it
+// instead of a CursorProvider type assertion, so a CursorForwarder whose
+// wrapped source declares nothing is undeclared.
+func CursorProviderOf(source Iterable) (CursorProvider, bool) {
+	provider, ok := source.(CursorProvider)
+	if !ok {
+		return nil, false
+	}
+
+	if forwarder, ok := provider.(CursorForwarder); ok && !forwarder.ForwardsCursorGrant() {
+		return nil, false
+	}
+
+	return provider, true
+}
+
 // OpenCursor resolves the producer's grant and, for a fresh grant, acquires the
 // cursor under ctx's authority. See OpenScopedCursor.
 func OpenCursor(ctx context.Context, source Iterable) (Cursor, error) {
@@ -92,14 +119,14 @@ func OpenCursor(ctx context.Context, source Iterable) (Cursor, error) {
 // slot of the enclosing account before the factory runs and holds the cursor
 // in a private scope. Without issued authority the traversal is its own
 // operation: the cursor is still privately held and settled, but it cannot be
-// published. A borrowed grant, or an Iterable without a declaration, yields a
-// loan that Close leaves untouched.
+// published. A borrowed grant, or an Iterable without a declaration (see
+// CursorProviderOf), yields a loan that Close leaves untouched.
 func OpenScopedCursor(scope, ctx context.Context, source Iterable) (Cursor, error) {
 	if source == nil {
 		return Cursor{}, Error(ErrInvalidArgument, "iterable is nil")
 	}
 
-	provider, ok := source.(CursorProvider)
+	provider, ok := CursorProviderOf(source)
 	if !ok {
 		iter, err := source.Iterate(ctx)
 		if err != nil {
