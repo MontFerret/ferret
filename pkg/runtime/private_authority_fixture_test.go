@@ -9,17 +9,34 @@ import (
 )
 
 type (
-	// gatedSource is a fresh producer for both cursors and subscriptions. Its
-	// factory and its release can each be held at a barrier, and its counters
-	// are independent of every ownership ledger.
+	// gatedSource is a fresh producer for cursors, subscriptions and, through
+	// gatedDestination, managed destinations. Its factory and its release can
+	// each be held at a barrier, and its counters are independent of every
+	// ownership ledger. A factory with fail set returns that error after its
+	// barrier; with partial it first releases the output it had opened and
+	// returns it beside the error, as the factory contract requires.
 	gatedSource struct {
 		seen      context.Context
+		fail      error
 		entered   chan struct{}
 		resume    chan struct{}
 		releasing chan struct{}
 		release   chan struct{}
 		starts    atomic.Int32
 		releases  atomic.Int32
+		partial   bool
+	}
+
+	// gatedDestination declares a gatedSource as a managed List destination.
+	gatedDestination struct {
+		source *gatedSource
+	}
+
+	// gatedList is the destination a gatedDestination opens. Its release is the
+	// source's.
+	gatedList struct {
+		*runtime.Array
+		resource *gatedResource
 	}
 
 	// gatedResource is the cursor or stream a gatedSource opens.
@@ -68,20 +85,33 @@ func newBlockedSource() *gatedSource {
 }
 
 func (s *gatedSource) Iterate(ctx context.Context) (runtime.Iterator, error) {
-	return s.open(ctx), nil
+	return s.iterator(ctx)
 }
 
 func (s *gatedSource) CursorGrant(context.Context) (runtime.CursorGrant, error) {
-	return runtime.FreshCursor(func(ctx context.Context) (runtime.Iterator, error) {
-		return s.open(ctx), nil
-	}), nil
+	return runtime.FreshCursor(s.iterator), nil
 }
 
 func (s *gatedSource) Subscribe(ctx context.Context, _ runtime.Subscription) (runtime.Stream, error) {
-	return s.open(ctx), nil
+	resource, err := s.open(ctx)
+	if resource == nil {
+		return nil, err
+	}
+
+	return resource, err
 }
 
-func (s *gatedSource) open(ctx context.Context) *gatedResource {
+func (s *gatedSource) iterator(ctx context.Context) (runtime.Iterator, error) {
+	resource, err := s.open(ctx)
+	if resource == nil {
+		return nil, err
+	}
+
+	return resource, err
+}
+
+// open returns a nil resource only for a failed factory without partial output.
+func (s *gatedSource) open(ctx context.Context) (*gatedResource, error) {
 	s.starts.Add(1)
 	s.seen = ctx
 	if s.entered != nil {
@@ -92,7 +122,35 @@ func (s *gatedSource) open(ctx context.Context) *gatedResource {
 		<-s.resume
 	}
 
-	return &gatedResource{source: s}
+	if s.fail == nil {
+		return &gatedResource{source: s}, nil
+	}
+
+	if !s.partial {
+		return nil, s.fail
+	}
+
+	partial := &gatedResource{source: s}
+	_ = partial.Close()
+
+	return partial, s.fail
+}
+
+func (d gatedDestination) New(ctx context.Context) (runtime.List, error) {
+	resource, err := d.source.open(ctx)
+	if resource == nil {
+		return nil, err
+	}
+
+	return &gatedList{Array: runtime.NewArray(0), resource: resource}, err
+}
+
+func (d gatedDestination) Destination(context.Context) (runtime.DestinationGrant[runtime.List], error) {
+	return runtime.ManagedDestination(d.New), nil
+}
+
+func (l *gatedList) Close() error {
+	return l.resource.Close()
 }
 
 func (r *gatedResource) Next(context.Context) (runtime.Value, runtime.Value, error) {

@@ -1,7 +1,6 @@
 package sdk
 
 import (
-	"errors"
 	"io"
 
 	"github.com/MontFerret/ferret/v2/pkg/internal/invocation"
@@ -52,16 +51,8 @@ func acquire[T io.Closer](ctx runtime.CallContext, factory func() (T, error)) (t
 			return
 		}
 
-		revoked, cleanup := ticket.RollbackFactory(candidate)
-
 		// The permit can be revoked between a failed commit and rollback.
-		if revoked && err != nil && err != runtime.ErrOwnershipUnavailable {
-			err = errors.Join(err, runtime.ErrOwnershipUnavailable)
-		}
-
-		if cleanup != nil {
-			err = errors.Join(err, cleanup)
-		}
+		err = ticket.AbortFactory(candidate, err)
 	}()
 
 	target, err = factory()

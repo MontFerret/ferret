@@ -1,6 +1,9 @@
 package ownership
 
-import "container/list"
+import (
+	"container/list"
+	"errors"
+)
 
 type (
 	// Reservation is a single charge shared by all copies of the ticket.
@@ -128,6 +131,25 @@ func (r Reservation) RollbackFactory(candidate Acquisition) (bool, error) {
 
 		return release()
 	})
+}
+
+// AbortFactory settles an uncommitted factory through RollbackFactory and
+// returns err with the outcome folded in. ErrUnavailable follows err when the
+// rollback observed revocation and err does not already carry it, so a factory
+// failure and a revocation stay independently discoverable. A rollback error
+// comes last. A nil err stays free of the revocation cause: it marks a factory
+// that is unwinding with its own panic.
+func (r Reservation) AbortFactory(candidate Acquisition, err error) error {
+	revoked, cleanup := r.RollbackFactory(candidate)
+	if revoked && err != nil && !errors.Is(err, ErrUnavailable) {
+		err = errors.Join(err, ErrUnavailable)
+	}
+
+	if cleanup != nil {
+		err = errors.Join(err, cleanup)
+	}
+
+	return err
 }
 
 func (r Reservation) currentGrant() *grant {

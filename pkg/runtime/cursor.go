@@ -256,7 +256,8 @@ func (p *privateGrant) publish() error {
 // openPrivate reserves, runs the factory and accepts its fresh output into the
 // operation's private scope. On any failure the reservation is refunded and a
 // still producer-owned output is released, while a foreign or settled handle is
-// left to its owner.
+// left to its owner. A failed factory keeps its partial output; its error is
+// returned with ErrOwnershipUnavailable when the invocation was revoked.
 func openPrivate[T any](scope, ctx context.Context, open func(context.Context) (T, error), acquisitionOf func(T) Acquisition) (_ T, _ *privateGrant, err error) {
 	var zero T
 	owner, standalone, err := privateScope(scope)
@@ -286,9 +287,7 @@ func openPrivate[T any](scope, ctx context.Context, open func(context.Context) (
 			return
 		}
 
-		if _, cleanup := ticket.RollbackFactory(candidate); cleanup != nil {
-			err = errors.Join(err, cleanup)
-		}
+		err = ticket.AbortFactory(candidate, err)
 	}()
 
 	output, err := open(ctx)
