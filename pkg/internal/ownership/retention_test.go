@@ -130,6 +130,62 @@ func TestStaleHandleDetachesFormerLedger(t *testing.T) {
 	runtime.KeepAlive(stale)
 }
 
+// A settled private scope keeps only its account: not the permit that opened
+// it, the enclosing owner or a ledger. A retained stale cursor therefore pins
+// neither the invocation's context nor the execution. Revoking the permit drops
+// its owner link as well, so a stale call context pins no execution either.
+func TestSettledPrivateScopeDropsItsOrigin(t *testing.T) {
+	o, err := NewExecution(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := o.PermitContext(t.Context())
+	work, err := p.Private()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if work.scope.origin != p.grant || work.scope.parent != o.scope {
+		t.Fatal("private scope is not bound to its permit and owner")
+	}
+
+	attempts := 0
+	h := NewAcquisition(func() error { attempts++; return nil })
+	ticket, err := work.Permit().Reserve()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := ticket.Start(); err != nil {
+		t.Fatal(err)
+	}
+	if err := ticket.CommitAcquisition(ResolveAcquisition(h)); err != nil {
+		t.Fatal(err)
+	}
+	if ticket.ticket.grant != nil || ticket.ticket.pending != nil || ticket.ticket.entry != nil {
+		t.Fatal("completed reservation kept its grant or pending link")
+	}
+
+	if err := work.Settle(h); err != nil || attempts != 1 {
+		t.Fatalf("settle = %v, attempts = %d", err, attempts)
+	}
+	if err := work.Drain(); err != nil {
+		t.Fatal(err)
+	}
+	if s := work.scope; s.origin != nil || s.parent != nil || s.ledger != nil || s.pending != nil {
+		t.Fatal("settled private scope kept a link to its permit, owner or ledger")
+	}
+
+	p.Revoke()
+	if p.grant.owner != nil {
+		t.Fatal("revoked permit kept its owner")
+	}
+	if o.scope.account.charged != 0 || o.scope.pending.Len() != 0 {
+		t.Fatalf("charged = %d, pending = %d", o.scope.account.charged, o.scope.pending.Len())
+	}
+	if err := o.Drain(); err != nil || attempts != 1 {
+		t.Fatalf("drain = %v, attempts = %d", err, attempts)
+	}
+}
+
 // Repeated private operations leave no ledger, pending or scope storage behind.
 func TestPrivateScopeCyclesPlateau(t *testing.T) {
 	o, err := NewExecution(2)

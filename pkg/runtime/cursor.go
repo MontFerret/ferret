@@ -69,6 +69,22 @@ type (
 	permitHolder interface {
 		OwnershipPermit() ownership.Permit
 	}
+
+	// admission classifies the context a fresh operation takes authority from.
+	admission uint8
+)
+
+const (
+	// admissionStandalone is a Go call with no Ferret owner, including one
+	// under a direct call context. The operation owns an account of one.
+	admissionStandalone admission = iota
+	// admissionIssued is a Ferret-issued call context. The operation shares
+	// its invocation's account, revocation and cancellation.
+	admissionIssued
+	// admissionLost is a Go context derived from an issued one. It no longer
+	// carries the capability, and falling back to a standalone account would
+	// open a second budget beside the managed one, so the operation is refused.
+	admissionLost
 )
 
 // BorrowedCursor declares that iter already exists and stays with its owner.
@@ -117,10 +133,19 @@ func OpenCursor(ctx context.Context, source Iterable) (Cursor, error) {
 // OpenScopedCursor resolves source's grant with ctx and takes admission
 // authority from scope. A fresh grant under a Ferret-issued scope reserves one
 // slot of the enclosing account before the factory runs and holds the cursor
-// in a private scope. Without issued authority the traversal is its own
-// operation: the cursor is still privately held and settled, but it cannot be
-// published. A borrowed grant, or an Iterable without a declaration (see
-// CursorProviderOf), yields a loan that Close leaves untouched.
+// in a private scope. That scope stays bound to the issuing invocation: once
+// the invocation returns the cursor can no longer be committed or published,
+// only closed, and the invocation's cancellation rejects the cursor whatever
+// ctx says. ctx is the producer's I/O context. It reaches the grant and the
+// factory, and its own cancellation also stops the cursor before the factory.
+//
+// A scope with no Ferret owner makes the traversal its own operation: the
+// cursor is still privately held and settled, but it cannot be published. A
+// scope merely derived from an issued context has lost the capability and is
+// refused with ErrOwnershipUnavailable before the factory runs; pass the
+// original call context as scope and the derived context as ctx instead. A
+// borrowed grant, or an Iterable without a declaration (see CursorProviderOf),
+// yields a loan that Close leaves untouched under any scope.
 func OpenScopedCursor(scope, ctx context.Context, source Iterable) (Cursor, error) {
 	if source == nil {
 		return Cursor{}, Error(ErrInvalidArgument, "iterable is nil")
@@ -166,9 +191,11 @@ func (c *Cursor) Close() error {
 
 // Publish transfers a privately held cursor to the enclosing owner together
 // with its existing charge, after which Close has nothing left to settle. A
-// standalone traversal has no enclosing owner, and a revoked or handed-off
-// owner no longer accepts publication; both return ErrOwnershipUnavailable and
-// leave the cursor private. Publishing a borrowed cursor changes nothing.
+// standalone traversal has no enclosing owner, and a returned invocation or a
+// handed-off owner no longer accepts publication; both return
+// ErrOwnershipUnavailable. A canceled invocation returns its cancellation.
+// Either way the cursor stays private for Close. Publishing a borrowed cursor
+// changes nothing.
 func (c *Cursor) Publish() error {
 	return c.private.publish()
 }
@@ -280,17 +307,37 @@ func openPrivate[T any](scope, ctx context.Context, open func(context.Context) (
 }
 
 // privateScope opens the operation's private scope. An issued scope publishes
-// to its owner; a standalone operation owns an account of one.
+// to its owner under its invocation's restrictions; a standalone operation
+// owns an account of one.
 func privateScope(scope context.Context) (ownership.Owner, bool, error) {
-	if holder, ok := scope.(permitHolder); ok {
-		owner, err := holder.OwnershipPermit().Private()
+	permit, kind := admissionOf(scope)
+	switch kind {
+	case admissionIssued:
+		owner, err := permit.Private()
 
 		return owner, false, err
+	case admissionLost:
+		return ownership.Owner{}, false, ErrOwnershipUnavailable
+	default:
+		owner, err := ownership.NewExecution(1)
+
+		return owner, true, err
+	}
+}
+
+// admissionOf classifies scope. Only the concrete issued context yields a
+// permit; the managed-origin marker a derived context still answers can refuse
+// an operation but never authorize one.
+func admissionOf(scope context.Context) (ownership.Permit, admission) {
+	if holder, ok := scope.(permitHolder); ok {
+		return holder.OwnershipPermit(), admissionIssued
 	}
 
-	owner, err := ownership.NewExecution(1)
+	if ownership.DerivesFromManaged(scope) {
+		return ownership.Permit{}, admissionLost
+	}
 
-	return owner, true, err
+	return ownership.Permit{}, admissionStandalone
 }
 
 // releaseOf derives the release obligation of a fresh output. The factory

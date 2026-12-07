@@ -152,3 +152,165 @@ func TestBuildCollectionManagedDestination(t *testing.T) {
 		t.Fatalf("standalone managed destination = %v, %v", result, err)
 	}
 }
+
+// A managed destination keeps the admission restrictions of the invocation it
+// was reserved under. A context that only derives from that invocation is
+// refused before New, and an invocation that returns or is canceled while the
+// destination is being filled can no longer publish it: the destination is
+// rolled back once, and the sources and members it borrowed stay with their
+// owners.
+func TestBuildCollectionManagedDestinationKeepsInvocationAuthority(t *testing.T) {
+	newMember := func(releases *int) managedMember {
+		return managedMember{runtime.String("member"), runtime.NewAcquisition(func() error { *releases++; return nil })}
+	}
+	expectNoFreeSlot := func(t *testing.T, owner ownership.Owner, when string) {
+		t.Helper()
+		invoke(t, t.Context(), owner, func(call runtime.CallContext) {
+			if _, err := invocation.Reserve(call); !errors.Is(err, runtime.ErrAcquisitionLimit) {
+				t.Fatalf("%s: reservation = %v, want the destination's slot still charged", when, err)
+			}
+		})
+	}
+
+	for _, d := range derivations {
+		t.Run("derived context/"+d.name, func(t *testing.T) {
+			owner := newExecution(t, 1)
+			managed := &closableList{Array: runtime.NewArray(0), declared: true}
+			plain := &closableList{Array: runtime.NewArray(0)}
+			var retained context.Context
+			invoke(t, t.Context(), owner, func(call runtime.CallContext) {
+				derived, cancel := d.derive(call)
+				defer cancel()
+
+				retained = derived
+				if _, err := runtime.BuildCollection(derived, runtime.Factory[runtime.List](managed), fill(runtime.Int(1))); !errors.Is(err, runtime.ErrOwnershipUnavailable) {
+					t.Fatalf("managed destination under a derived context = %v", err)
+				}
+
+				// An in-memory destination never consults authority.
+				result, err := runtime.BuildCollection(derived, runtime.Factory[runtime.List](plain), fill(runtime.Int(1)))
+				if err != nil || result != plain.created || plain.created.closes != 0 {
+					t.Fatalf("plain destination under a derived context = %v, %v", result, err)
+				}
+
+				if _, err := invocation.Reserve(call); err != nil {
+					t.Fatalf("a refused or plain destination spent the managed slot: %v", err)
+				}
+			})
+
+			if _, err := runtime.BuildCollection(retained, runtime.Factory[runtime.List](managed), fill(runtime.Int(1))); !errors.Is(err, runtime.ErrOwnershipUnavailable) {
+				t.Fatalf("managed destination after revocation = %v", err)
+			}
+
+			if managed.news != 0 {
+				t.Fatalf("refused destination was opened %d times", managed.news)
+			}
+
+			if err := owner.Drain(); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+
+	t.Run("revoked during population", func(t *testing.T) {
+		type built struct {
+			result runtime.List
+			err    error
+		}
+		owner := newExecution(t, 2)
+		memberReleases := 0
+		member := newMember(&memberReleases)
+		lent := &countingCursor{values: ints(1, 2)}
+		factory := &closableList{Array: runtime.NewArray(0), declared: true}
+		entered, resume := make(chan struct{}), make(chan struct{})
+		done := make(chan built, 1)
+		invoke(t, t.Context(), owner, func(call runtime.CallContext) {
+			if err := call.Adopt(member); err != nil {
+				t.Fatal(err)
+			}
+
+			go func() {
+				result, err := runtime.BuildCollection(call, runtime.Factory[runtime.List](factory), func(ctx context.Context, destination runtime.List) error {
+					close(entered)
+					<-resume
+
+					if err := destination.Append(ctx, member); err != nil {
+						return err
+					}
+
+					return runtime.ForEach(ctx, borrowedSource(lent), func(ctx context.Context, value, _ runtime.Value) (runtime.Boolean, error) {
+						return true, destination.Append(ctx, value)
+					})
+				})
+				done <- built{result, err}
+			}()
+
+			<-entered
+		})
+
+		expectNoFreeSlot(t, owner, "population running after revocation")
+		close(resume)
+
+		outcome := <-done
+		if !errors.Is(outcome.err, runtime.ErrOwnershipUnavailable) || outcome.result != nil {
+			t.Fatalf("publication after revocation = %v, %v", outcome.result, outcome.err)
+		}
+
+		if factory.news != 1 || factory.created.closes != 1 {
+			t.Fatalf("destination opens = %d, rollbacks = %d", factory.news, factory.created.closes)
+		}
+
+		if memberReleases != 0 || lent.closes != 0 {
+			t.Fatalf("rollback released a borrowed member (%d) or source (%d)", memberReleases, lent.closes)
+		}
+
+		// The rolled-back destination returned its slot.
+		next := &closableList{Array: runtime.NewArray(0), declared: true}
+		invoke(t, t.Context(), owner, func(call runtime.CallContext) {
+			if _, err := runtime.BuildCollection(call, runtime.Factory[runtime.List](next), fill(runtime.Int(1))); err != nil {
+				t.Fatalf("build after rollback = %v", err)
+			}
+		})
+
+		if err := owner.Drain(); err != nil || memberReleases != 1 || next.created.closes != 1 || factory.created.closes != 1 {
+			t.Fatalf("drain = %v, member = %d, published = %d, rolled back = %d", err, memberReleases, next.created.closes, factory.created.closes)
+		}
+	})
+
+	t.Run("canceled during population", func(t *testing.T) {
+		cause := errors.New("authority canceled")
+		owner := newExecution(t, 2)
+		memberReleases := 0
+		member := newMember(&memberReleases)
+		factory := &closableList{Array: runtime.NewArray(0), declared: true}
+		parent, cancel := context.WithCancelCause(t.Context())
+		defer cancel(nil)
+
+		invoke(t, parent, owner, func(call runtime.CallContext) {
+			if err := call.Adopt(member); err != nil {
+				t.Fatal(err)
+			}
+
+			result, err := runtime.BuildCollection(call, runtime.Factory[runtime.List](factory), func(ctx context.Context, destination runtime.List) error {
+				if err := destination.Append(ctx, member); err != nil {
+					return err
+				}
+
+				cancel(cause)
+
+				return nil
+			})
+			if !errors.Is(err, context.Canceled) || !errors.Is(err, cause) || result != nil {
+				t.Fatalf("publication after cancellation = %v, %v", result, err)
+			}
+		})
+
+		if factory.news != 1 || factory.created.closes != 1 || memberReleases != 0 {
+			t.Fatalf("opens = %d, rollbacks = %d, member releases = %d", factory.news, factory.created.closes, memberReleases)
+		}
+
+		if err := owner.Drain(); err != nil || memberReleases != 1 || factory.created.closes != 1 {
+			t.Fatalf("drain = %v, member = %d, rolled back = %d", err, memberReleases, factory.created.closes)
+		}
+	})
+}

@@ -122,7 +122,10 @@ Under explicit traversal (the detached materialization path) the iterator
 handle takes the producer's cursor grant through `runtime.OpenScopedCursor`:
 admission authority comes from the operation's issued context, while the
 visitor context reaches the producer so a host map that replaces it keeps its
-presentation values without gaining authority. A borrowed grant and an
+presentation values without gaining authority. The operation's context also
+keeps deciding the budget, cancellation and revocation of a fresh cursor, so a
+replacement visitor context can neither hide a canceled operation nor outlive
+its invocation. A borrowed grant and an
 undeclared `Iterate` result are loans; a fresh grant is reserved against the
 result's account before its factory runs and settled once at encoder exit. The
 legacy operation keeps its identity rule until Task 2.7e: it owns only a
@@ -174,7 +177,8 @@ Iterator close errors join encoding errors before the parent's post-hooks. The
 VM result remains responsible for closing adopted source
 and child resources. Direct codec callers retain that responsibility themselves;
 a fresh cursor grant met outside any issued scope is a standalone operation that
-settles its cursor before the encoding call returns.
+settles its cursor before the encoding call returns. Under a context that only
+derives from an issued one it is refused instead.
 
 Native and UAPI output remain eager and byte-backed. Native materialization
 collects into an owned buffer with the original invocation context; before-run

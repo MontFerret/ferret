@@ -108,7 +108,9 @@ returns `BorrowedCursor` for an iterator it keeps responsibility for, or
 reserves, opens, uses and settles with exactly one release attempt on every
 exit, including panics. `OpenCursor` resolves the grant; `ForEach`, `ToList`,
 `ToMap`, `ToInt`, `ToFloat`, SDK decoding and the explicit codec traversal use
-it. Every consumer detects a declaration with `CursorProviderOf`, which
+it. A fresh cursor keeps the admission restrictions of the invocation that
+authorized it, and a context merely derived from that invocation cannot open
+one; see [Producers and short-lived operations](resource-ownership.md#producers-and-short-lived-operations). Every consumer detects a declaration with `CursorProviderOf`, which
 treats a `CursorForwarder` around an undeclared source, such as
 `sdk.IterableValue`, as undeclared. An undeclared `Iterate` result is a loan
 to `OpenCursor` and the conversions. Until the ownership activation in Task

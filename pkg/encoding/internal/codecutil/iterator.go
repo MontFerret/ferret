@@ -24,7 +24,9 @@ type Iterator struct {
 // OpenIterator resolves the source's cursor for this operation. Explicit
 // traversal takes admission authority from the operation's issued context and
 // passes the visitor context to the producer, so a host that replaces the
-// visitor context keeps its presentation values without gaining authority.
+// visitor context keeps its presentation values without gaining authority. The
+// operation's context alone decides the budget, cancellation and revocation of
+// a fresh cursor, whatever the visitor context reports.
 func (op *Operation) OpenIterator(ctx context.Context, source runtime.Iterable) (Iterator, error) {
 	if op.explicit {
 		cursor, err := runtime.OpenScopedCursor(op.ctx, ctx, source)

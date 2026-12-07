@@ -23,9 +23,13 @@ type (
 		charged int
 	}
 
+	// A private scope opened through a permit keeps that permit's grant as
+	// its origin: the scope admits and publishes only while the grant is
+	// unrevoked and uncanceled. Settlement never consults it.
 	scope struct {
 		account *account
 		parent  *scope
+		origin  *grant
 		ledger  *ledger
 		pending *list.List
 		result  bool
@@ -86,7 +90,9 @@ func (o Owner) Private() (Owner, error) {
 }
 
 // Publish moves a private obligation to its enclosing owner. Publication
-// appends at the parent's acceptance point without spending another slot.
+// appends at the parent's acceptance point without spending another slot. A
+// scope whose originating permit is revoked or canceled keeps the obligation
+// for its own settlement.
 func (o Owner) Publish(a *Acquisition) error {
 	if o.scope == nil {
 		return ErrUnavailable
@@ -94,22 +100,10 @@ func (o Owner) Publish(a *Acquisition) error {
 
 	s := o.scope
 	s.account.mu.Lock()
-	defer s.account.mu.Unlock()
+	by, err := s.publish(a)
+	s.account.mu.Unlock()
 
-	if s.parent == nil || !s.active() {
-		return ErrUnavailable
-	}
-
-	key, err := s.owned(a)
-	if err != nil {
-		return err
-	}
-	defer key.mu.Unlock()
-
-	s.ledger.order.Remove(key.entry)
-	s.parent.register(key)
-
-	return nil
+	return by.explain(err)
 }
 
 // Handoff revokes execution credentials and moves the ledger as a unit.
@@ -215,8 +209,42 @@ func (o Owner) Drain() error {
 	return errors.Join(failures...)
 }
 
+// active reports whether the scope still admits and publishes. A private
+// scope also needs its originating grant: revoking that grant ends the scope's
+// admission for good while its accepted obligations stay settleable.
 func (s *scope) active() bool {
-	return !s.closed && (s.parent == nil || !s.parent.closed)
+	if s.closed {
+		return false
+	}
+
+	if s.parent == nil {
+		return true
+	}
+
+	return !s.parent.closed && (s.origin == nil || s.origin.owner != nil)
+}
+
+// publish runs under the account lock and returns the cancellation that
+// rejected, if any, for the caller to explain after unlocking.
+func (s *scope) publish(a *Acquisition) (cancellation, error) {
+	if s.parent == nil || !s.active() {
+		return cancellation{}, ErrUnavailable
+	}
+
+	if s.origin != nil && s.origin.cancel.observed() {
+		return s.origin.cancel, context.Canceled
+	}
+
+	key, err := s.owned(a)
+	if err != nil {
+		return cancellation{}, err
+	}
+	defer key.mu.Unlock()
+
+	s.ledger.order.Remove(key.entry)
+	s.parent.register(key)
+
+	return cancellation{}, nil
 }
 
 func (s *scope) root() *scope {
@@ -232,6 +260,7 @@ func (s *scope) seal() {
 	s.closed = true
 	s.ledger = nil
 	s.parent = nil
+	s.origin = nil
 	root.revokePending()
 	s.pending = nil
 }

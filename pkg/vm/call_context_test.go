@@ -54,6 +54,24 @@ func TestProductionCallContextKeepsLegacyOwnership(t *testing.T) {
 						t.Fatalf("production SDK host acquisition = %v", err)
 					}
 
+					// The production callback context is a declared standalone
+					// boundary. A fresh traversal under it, or under a context
+					// derived from it, owns itself although the VM runs inside
+					// a managed invocation whose budget is full.
+					for name, traversal := range map[string]context.Context{"callback context": ctx, "derived context": context.WithValue(ctx, marker{}, mode)} {
+						fresh := &freshEOFSource{eofCursorSource: &eofCursorSource{}}
+						cursor, err := runtime.OpenCursor(traversal, fresh)
+						if err != nil {
+							t.Fatalf("production traversal under the %s = %v", name, err)
+						}
+						if err := cursor.Publish(); !errors.Is(err, runtime.ErrOwnershipUnavailable) {
+							t.Fatalf("production traversal under the %s published: %v", name, err)
+						}
+						if err := cursor.Close(); err != nil || fresh.opens != 1 || fresh.cursor.closes != 1 {
+							t.Fatalf("production traversal under the %s: close = %v, opens = %d, closes = %d", name, err, fresh.opens, fresh.cursor.closes)
+						}
+					}
+
 					return value, nil
 				})})
 				if err != nil {
@@ -64,6 +82,10 @@ func TestProductionCallContextKeepsLegacyOwnership(t *testing.T) {
 					t.Fatal(err)
 				}
 				instance := mustNewVM(t, program)
+				held, err := invocation.Reserve(issued)
+				if err != nil {
+					t.Fatal(err)
+				}
 				var result *Result
 				if mode == "normal" {
 					result, err = instance.Run(issued, env)
@@ -89,6 +111,9 @@ func TestProductionCallContextKeepsLegacyOwnership(t *testing.T) {
 				}
 				if err != nil || result.Root() != value || physical != 0 || calls != 1 {
 					t.Fatalf("legacy result = %v, error = %v, releases = %d, calls = %d", result, err, physical, calls)
+				}
+				if err := held.Cancel(); err != nil {
+					t.Fatal(err)
 				}
 				slot, err := invocation.Reserve(issued)
 				if err != nil {

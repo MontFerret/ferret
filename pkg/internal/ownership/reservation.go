@@ -39,11 +39,11 @@ func (r Reservation) Start() error {
 		return ErrUnavailable
 	}
 
-	g := t.grant
-	if err := g.check(nil); err != nil {
+	if by, err := t.grant.check(nil); err != nil {
 		t.refund()
 		t.account.mu.Unlock()
-		return g.cancel.explain(err)
+
+		return by.explain(err)
 	}
 
 	t.phase = running
@@ -61,7 +61,7 @@ func (r Reservation) Commit(resource ManagedResource) error {
 		return ErrUnavailable
 	}
 
-	return g.cancel.explain(g.admit(resource, r.ticket))
+	return g.admit(resource, r.ticket)
 }
 
 // CommitAcquisition spends the reservation using an already validated
@@ -72,7 +72,9 @@ func (r Reservation) CommitAcquisition(candidate Acquisition) error {
 		return ErrUnavailable
 	}
 
-	return g.cancel.explain(g.commit(candidate.state, r.ticket))
+	by, err := g.commit(candidate.state, r.ticket)
+
+	return by.explain(err)
 }
 
 // Cancel refunds an unused slot. It cannot release a running worker's charge.

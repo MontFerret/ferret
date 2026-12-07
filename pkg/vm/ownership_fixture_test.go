@@ -176,6 +176,21 @@ func (s declaredSelfIterableSource) CursorGrant(context.Context) (runtime.Cursor
 	return runtime.BorrowedCursor(s.selfIterableSource), nil
 }
 
+// freshEOFSource declares eofCursorSource's per-traversal cursor as a fresh
+// grant and counts the factory runs.
+type freshEOFSource struct {
+	*eofCursorSource
+	opens int
+}
+
+func (s *freshEOFSource) CursorGrant(context.Context) (runtime.CursorGrant, error) {
+	return runtime.FreshCursor(func(ctx context.Context) (runtime.Iterator, error) {
+		s.opens++
+
+		return s.Iterate(ctx)
+	}), nil
+}
+
 // panickingObservable faults while subscribing.
 type panickingObservable struct{ payload any }
 

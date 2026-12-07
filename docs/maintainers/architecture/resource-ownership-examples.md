@@ -95,7 +95,11 @@ traversal resolve the grant with `runtime.OpenCursor`, reserve one slot of the
 enclosing account under issued authority, run the factory, and settle the
 cursor exactly once when the traversal ends, fails or panics. Outside any
 issued scope the traversal is its own operation and settles the cursor before
-returning. A producer that lends an existing iterator returns
+returning. A callback that derives a Go context for I/O keeps its call context
+for admission: `runtime.OpenScopedCursor(ctx, derived, source)` reserves against
+the callback's account and hands `derived` to the producer. A fresh traversal
+given only the derived context returns `runtime.ErrOwnershipUnavailable` before
+the factory runs. A producer that lends an existing iterator returns
 `runtime.BorrowedCursor(iter)` instead and keeps responsibility for it. The
 compiled test opens two cursors inside a one-slot scope and checks that the
 second is refused before the pool is touched.

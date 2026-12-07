@@ -36,3 +36,16 @@ func (c callContext) Adopt(resource runtime.ManagedResource) error {
 func (c callContext) OwnershipPermit() ownership.Permit {
 	return c.permit
 }
+
+// Value follows the parent and additionally marks this context, and so every
+// Go context derived from it, as descending from managed authority. The marker
+// is not a capability: a derived context still cannot adopt or reserve. It
+// only keeps a fresh operation that lost the original capability from being
+// mistaken for a standalone Go call with a budget of its own.
+func (c callContext) Value(key any) any {
+	if ownership.IsManagedOriginKey(key) {
+		return true
+	}
+
+	return c.parentContext.Value(key)
+}

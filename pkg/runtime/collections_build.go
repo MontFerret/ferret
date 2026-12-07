@@ -34,7 +34,8 @@ func PlainDestination[T Collection](open func(context.Context) (T, error)) Desti
 
 // ManagedDestination declares an independently closable destination. Under
 // issued authority BuildCollection reserves one slot before opening it and
-// publishes it to the enclosing owner after population.
+// publishes it to the enclosing owner after population. Under a context that
+// only derives from issued authority it is refused before it opens.
 func ManagedDestination[T Collection](open func(context.Context) (T, error)) DestinationGrant[T] {
 	return DestinationGrant[T]{open: open, managed: true}
 }
@@ -51,8 +52,13 @@ func (g DestinationGrant[T]) Managed() bool {
 // preserved and a cleanup error is joined to it (on the panic path the
 // cleanup error has no channel). Sources and elements remain borrowed. A
 // managed destination under issued authority is reserved before New and
-// published to the enclosing owner before it is returned; without authority
-// the caller owns the returned destination, as the factory contract says.
+// published to the enclosing owner before it is returned. If the invocation
+// returns or is canceled while populate runs, publication is refused and the
+// destination is rolled back once. A context derived from an issued one has
+// lost the capability, so a managed destination is refused before New with
+// ErrOwnershipUnavailable instead of opening outside the managed account. With
+// no Ferret owner at all the caller owns the returned destination, as the
+// factory contract says.
 func BuildCollection[T Collection](ctx context.Context, factory Factory[T], populate func(context.Context, T) error) (T, error) {
 	var zero T
 	if factory == nil || populate == nil {
@@ -73,11 +79,18 @@ func BuildCollection[T Collection](ctx context.Context, factory Factory[T], popu
 		return zero, ErrInvalidAcquisition
 	}
 
-	if _, issued := ctx.(permitHolder); grant.managed && issued {
-		return buildManaged(ctx, grant.open, populate)
+	if !grant.managed {
+		return buildOwned(ctx, grant.open, populate)
 	}
 
-	return buildOwned(ctx, grant.open, populate)
+	switch _, kind := admissionOf(ctx); kind {
+	case admissionIssued:
+		return buildManaged(ctx, grant.open, populate)
+	case admissionLost:
+		return zero, ErrOwnershipUnavailable
+	default:
+		return buildOwned(ctx, grant.open, populate)
+	}
 }
 
 func buildOwned[T Collection](ctx context.Context, open func(context.Context) (T, error), populate func(context.Context, T) error) (_ T, err error) {

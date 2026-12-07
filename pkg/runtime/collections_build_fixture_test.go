@@ -6,20 +6,29 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
-// closableList is a List family whose destinations hold an independent
-// resource. The declaration is optional so both factory paths are observable.
-type closableList struct {
-	*runtime.Array
-	appendErr   error
-	appendPanic any
-	closeErr    error
-	closePanic  any
-	newErr      error
-	created     *closableList
-	news        int
-	closes      int
-	declared    bool
-}
+type (
+	// closableList is a List family whose destinations hold an independent
+	// resource. The declaration is optional so both factory paths are observable.
+	closableList struct {
+		*runtime.Array
+		appendErr   error
+		appendPanic any
+		closeErr    error
+		closePanic  any
+		newErr      error
+		created     *closableList
+		news        int
+		closes      int
+		declared    bool
+	}
+
+	// managedMember is a value whose acquisition some owner already holds. A
+	// collection that stores it only borrows it.
+	managedMember struct {
+		runtime.Value
+		runtime.ManagedResource
+	}
+)
 
 func (l *closableList) New(ctx context.Context) (runtime.List, error) {
 	if err := ctx.Err(); err != nil {

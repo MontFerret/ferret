@@ -240,3 +240,83 @@ func TestIssuedAuthorityIsNotPromotedThroughDerivedContexts(t *testing.T) {
 	})
 	check(t, err, nil)
 }
+
+// An issued call context marks itself and everything derived from it as
+// descending from managed authority, so an operation that lost the capability
+// is not mistaken for a standalone Go call. The marker follows standard
+// derivation, survives revocation, is hidden by a direct call context, and
+// grants nothing: only the concrete issued context reserves.
+func TestCallContextMarksManagedOriginWithoutAuthority(t *testing.T) {
+	type key struct{}
+	plain := context.WithValue(t.Context(), key{}, "parent")
+	if ownership.DerivesFromManaged(plain) || ownership.DerivesFromManaged(runtime.NewDirectCallContext(plain)) {
+		t.Fatal("an unmanaged context reports managed origin")
+	}
+
+	hooked := &hookParent{Context: plain, done: make(chan struct{})}
+	for name, parent := range map[string]context.Context{"plain parent": plain, "parent with AfterFunc": hooked} {
+		t.Run(name, func(t *testing.T) {
+			var retained []context.Context
+			_, err := invocation.Invoke(parent, execution(t, 1), func(ctx runtime.CallContext) (runtime.Value, error) {
+				if ctx.Value(key{}) != "parent" {
+					t.Fatal("call context lost its parent's values")
+				}
+
+				cancelable, cancel := context.WithCancel(ctx)
+				defer cancel()
+
+				timed, end := context.WithTimeout(ctx, time.Hour)
+				defer end()
+
+				retained = []context.Context{
+					ctx,
+					context.WithValue(ctx, key{}, "derived"),
+					cancelable,
+					timed,
+					context.WithoutCancel(ctx),
+					pretendContext{context.WithValue(ctx, key{}, "third party")},
+				}
+				for idx, derived := range retained {
+					if !ownership.DerivesFromManaged(derived) {
+						t.Fatalf("derivation %d hides its managed origin", idx)
+					}
+
+					if idx == 0 {
+						continue
+					}
+
+					if invocation.SameAuthority(ctx, derived) {
+						t.Fatalf("derivation %d shares authority through the marker", idx)
+					}
+
+					if call, ok := derived.(runtime.CallContext); ok {
+						if _, err := invocation.Reserve(call); err != runtime.ErrOwnershipUnavailable {
+							t.Fatalf("derivation %d reserved through the marker: %v", idx, err)
+						}
+					}
+				}
+
+				// A direct call context is the declared standalone boundary,
+				// for itself and for everything derived beneath it.
+				direct := runtime.NewDirectCallContext(ctx)
+				beneath := context.WithValue(direct, key{}, "beneath")
+				if ownership.DerivesFromManaged(direct) || ownership.DerivesFromManaged(beneath) {
+					t.Fatal("direct call context exposes its parent's managed origin")
+				}
+
+				if direct.Value(key{}) != "parent" || beneath.Value(key{}) != "beneath" || direct.Done() != ctx.Done() {
+					t.Fatal("direct call context lost its parent's values or cancellation")
+				}
+
+				return runtime.None, nil
+			})
+			check(t, err, nil)
+
+			for idx, stale := range retained {
+				if !ownership.DerivesFromManaged(stale) {
+					t.Fatalf("derivation %d forgot its managed origin after revocation", idx)
+				}
+			}
+		})
+	}
+}

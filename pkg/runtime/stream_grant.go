@@ -58,9 +58,10 @@ func OpenStream(ctx context.Context, source Observable, subscription Subscriptio
 }
 
 // OpenScopedStream resolves source's grant with ctx and takes admission
-// authority from scope, with the same reservation, private ownership and
-// standalone rules as OpenScopedCursor. An Observable without a declaration
-// subscribes through a fresh grant whose release is the stream's Close.
+// authority from scope, with the same reservation, private ownership,
+// invocation binding, cancellation, derived-context and standalone rules as
+// OpenScopedCursor. An Observable without a declaration subscribes through a
+// fresh grant whose release is the stream's Close.
 func OpenScopedStream(scope, ctx context.Context, source Observable, subscription Subscription) (OpenedStream, error) {
 	if source == nil {
 		return OpenedStream{}, Error(ErrInvalidArgument, "observable is nil")
