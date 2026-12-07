@@ -849,6 +849,111 @@ private scope remains its only owner. This is the caller-settles rule of a
 private scope and is unchanged; Task 2.7i's activation qualification should
 count such handles as leaks of the callback.
 
+Verification. The correction was verified at `248871a6` on Darwin 25.6.0
+(arm64, Apple M2 Max) with Go 1.27.4 and the pinned repository tools. The
+commit that follows it adds only this evidence.
+
+| Command | Outcome | Exit | Wall time | Evidence or reason |
+| --- | --- | --- | --- | --- |
+| The new tests against `ddda5bbd` (test files copied into a worktree of that revision) | Fail as intended | `1` | — | Twelve of the tests added in `aa56d6ad` fail with the "Before" outcomes above; the four controls pass. `TestSettledPrivateScopeDropsItsOrigin` and `TestCallContextMarksManagedOriginWithoutAuthority` name the new fields and do not compile there. The reviewer repeated this independently. |
+| `go test` on the owning packages (`./pkg/runtime ./pkg/internal/... ./pkg/sdk/... ./pkg/encoding/... ./pkg/engine/internal/session ./pkg/vm/... ./pkg/stdlib/...`) | Pass | `0` | per package in the log | 40 packages `ok`. |
+| `go test -race -count=10 -json` on the selector below, same packages | Pass | `0` | 13.9 s | 69 named tests and 243 subtests selected, 3,120 pass events, zero failures and zero skips. |
+| `make fmt` then `git diff --check` | Pass | `0` | — | The second run rewrote nothing. |
+| `make verify-full` in a clean worktree of `248871a6` | Pass | `0` | 2 min 55 s | Race-enabled package and integration suites, security tests, specification harness, static analysis, lint and CLI build (91 `ok` packages). The reviewed revision `aa56d6ad` passed the same target in 3 min 7 s. |
+| `go vet` on the four changed packages | Pass | `0` | — | `go vet ./pkg/internal/...` and `./pkg/vm` report lock-copy findings in `debugpoint` and the VM that exist at `ddda5bbd`; they were not rerun as a gate. |
+
+The race selector was the 2.7h selector extended with
+`PrivateOperation|FreshFactoryCompleting|CanceledAuthority|AuthorityCanceled|CanceledVisitor|DerivedManaged|UnscopedOpen|BorrowedGrants|StandaloneOperations|PrivateScope|SettledPrivateScope|RevocationRaces|RejectionByASilent|RevokeFactory|CallContext|ProductionCallContext|InvocationLifetime`.
+`TestForEachBorrowedPathAllocations` is unchanged and passes: the borrowed and
+undeclared paths return before admission is classified.
+
+Paired performance. Base `ddda5bbd` and candidate `248871a6` were built as test
+binaries (`go test -c`) and run in six alternating rounds with
+`-test.benchmem -test.benchtime=200ms -test.count=1 -test.cpu=4`, six samples
+per side per workload, compared with `benchstat`. Packages:
+`pkg/internal/{invocation,ownership}`, `pkg/runtime`,
+`pkg/engine/internal/session`, `pkg/sdk`, `pkg/stdlib/{collections,objects}`
+and the VM host-call, WAITFOR and FOR workloads of `test/benchmarks`
+(85 workloads). Every allocs/op and B/op row equals base.
+
+| Workload | Base | Candidate | benchstat |
+| --- | ---: | ---: | --- |
+| `Ownership/Duplicate` | 38.48 ns | 41.34 ns | +7.4% (p=0.002) |
+| `Ownership/Rejected` | 39.95 ns | 42.21 ns | +5.7% (p=0.002) |
+| `Ownership/CommitAcquisition` | 57.37 ns | 60.75 ns | +5.9% (p=0.004) |
+| `Ownership/ReservedCommit` | 72.02 ns | 75.05 ns | +4.2% (p=0.041) |
+| `Ownership/Adopt` | 51.80 ns | 52.67 ns | +1.7% (p=0.026) |
+| `ManagedAcquisition/RejectedOwned` | 128.2 ns | 133.5 ns | +4.2% (p=0.004) |
+| `CallContext/GoContext` | 46.02 ns | 35.06 ns | −23.8% (p=0.002) |
+| `CallContext/InvokeRevoke` | 35.66 ns | 35.22 ns | `~` |
+| `PrivateCursorCycle` | 275.1 ns | 297.0 ns | `~` (p=0.132) |
+| `ForEachArray` | 7.237 µs | 7.281 µs | `~` |
+| `ForEachCursor/borrowed` | 7.236 µs | 7.266 µs | `~` |
+| `ForEachCursor/fresh/scoped` | 7.858 µs | 7.615 µs | `~` |
+| `ForEachCursor/fresh/standalone` | 7.990 µs | 7.482 µs | `~` |
+| `DetachedCursorEncoding/fresh` | 6.489 µs | 6.497 µs | `~` |
+| `FunctionCall0_{None,Basic,Full}` | 138.4 / 139.2 / 137.2 ns | 137.8 / 137.7 / 136.5 ns | `~` |
+| `SuppressedHostCall_{None,Basic,Full}` | 157.5 / 157.6 / 158.1 ns | 156.8 / 158.2 / 157.0 ns | `~` |
+
+The admission paths inside `pkg/internal/ownership` cost 1 to 3 ns more. That
+is the origin check in `grant.check` and the rejecting cancellation returned
+beside the outcome, and the same direction appeared in a preliminary pass of
+`aa56d6ad`. It is not visible in any end-to-end workload. `CallContext/GoContext`
+reads a value through a direct call context and was faster in both passes; the
+explicit `Value` method replaced the promoted one. One `PrivateCursorCycle`
+sample of the candidate was a 1,072 ns outlier, the other five lay between 276
+and 325 ns against 258 to 314 ns at base. The remaining significant rows are
+`FunctionCall1_Full` (+2.6%, p=0.041), `Ownership/EmptyLedger` (+0.13 ns) and
+three `IsolatedMaterialization` rows (−5.4%, −5.4%, +2.0%), all at p ≥ 0.017
+with no matching movement in their sibling modes.
+
+Review. The complete diff was self-reviewed under `REVIEW.md`. A fresh-context
+reviewer then applied the policy to candidate `aa56d6ad` against `ddda5bbd`,
+with attention to revocation during factory execution, cancellation at
+commitment and publication, the standalone fallback, reservation retention
+through rollback, retained references after settlement and the
+inactive-production boundary. It reran the baseline failures and two mutations
+(removing the `directCallContext.Value` mask and the origin check in
+`scope.publish`), stressed 12,000 racing opens under `-race` with factory
+starts equal to releases in every round, and confirmed with a re-entrant
+context that `explain` and `Value` run outside the account lock. It found no
+blocking issue and confirmed the three corrections. Its findings and their
+dispositions, all applied in `248871a6`:
+
+1. Low, hardening: a parent context that closes `Done` while `Err` returns nil
+   turned a refused publication, reservation or factory start into a nil error.
+   For `Cursor.Publish` the caller then took a locally released resource for a
+   published one. Standard contexts cannot do this. Fixed: `cancellation.explain`
+   never returns nil for a rejection.
+   `TestRejectionByASilentContextIsStillAnError` fails without the fix.
+2. The regression table listed `TestRevocationRacesPrivateCommitAndPublish`
+   under reproduction B although it passes at `ddda5bbd`. Fixed: it is recorded
+   as a control.
+3. The derived-context rows read as a containment guarantee. Fixed: the
+   contract and the table state that derivation is detected through `Value`,
+   and that an unrelated context, a nil scope or a non-forwarding wrapper is a
+   standalone operation.
+4. `BuildCollection`, `ForEach`, the conversions and SDK decoding have no
+   scoped form. Fixed in the documentation, with the scoped form left to Task
+   2.7e; `ForEach` now says which context it takes admission from.
+5. The recorded VM boundary omitted the `runtime.ToInt` operand conversions,
+   the engine's derived run context and the bare `vm.Run` case. Fixed above.
+6. Test gaps: a derived scope with free capacity, a derived scope with the
+   original producer context and a forwarding call-context wrapper were not
+   exercised for cursors and streams. Fixed: the derivation table gained
+   `wrapper` and the with-capacity cases. A fixture whose factory never starts
+   would block its test instead of failing it; kept, bounded by the test
+   timeout.
+7. `BuildCollection` classifies its context and `privateScope` classifies it
+   again. Kept: for an issued context the second step is one type assertion.
+
+The reviewer also observed that `Owner.Private` creates scopes without an
+origin. It has no production caller; its comment now says that an operation
+under a permit must use `Permit.Private`. While it worked, the reviewer briefly
+checked candidate test files out into the benchmark's base worktree and
+restored it. The benchmark binaries predate that and the pass reported here
+was run afterwards from a clean base.
+
 ## Confirmed defect to permanent regression
 
 Each case counts physical cleanup **attempts** independently of the owner's counters. Record when a handle was opened, used and closed. For an error or panic record both primary and cleanup causes. Count setup/teardown effects even if the query returned the expected bytes.
