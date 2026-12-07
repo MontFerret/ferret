@@ -954,6 +954,105 @@ checked candidate test files out into the benchmark's base worktree and
 restored it. The benchmark binaries predate that and the pass reported here
 was run afterwards from a clean base.
 
+### Task 2.7h.2 — Late factory failure keeps revocation
+
+A review of `eeb13a21` found one remaining error-propagation defect on the
+shared private acquisition path. The correction starts at `eeb13a21`; the
+branch had not advanced.
+
+Reproduction. An execution owner of capacity one runs an invocation whose
+callback starts a declared fresh factory on a worker, waits until the factory
+has started, and returns, which revokes the invocation. The factory then
+resumes and returns `nil` with a distinct error. At `eeb13a21` the operation
+returned the factory error alone:
+
+```text
+errors.Is(err, factoryErr) == true
+errors.Is(err, runtime.ErrOwnershipUnavailable) == false
+```
+
+The slot was already refunded: a new invocation opened and published through
+it. `sdk.Acquire` already reported both causes on the same sequence
+(`TestAcquireRevokedWorkerPreservesFactoryError`).
+
+Cause. The uncommitted-path defer of `runtime.openPrivate`, shared by
+`OpenScopedCursor`, `OpenScopedStream` and the `ManagedDestination` path of
+`BuildCollection`, discarded the `revoked` result of
+`Reservation.RollbackFactory` and joined only a rollback error.
+
+Correction. The SDK's folding rule moved to `ownership.Reservation.AbortFactory`
+and both `openPrivate` and `sdk.acquire` now call it. It makes the single
+`RollbackFactory` call they made before, so release attempts and the time of
+the refund are unchanged. The primary factory or commitment error stays first.
+`ErrOwnershipUnavailable` follows it when rollback observed revocation and the
+error does not already match it through `errors.Is`; the SDK previously
+compared identity and could repeat a wrapped cause. A rollback error comes
+last. A nil error, which is the state of a factory unwinding with a panic,
+gains no revocation cause, and the defer still does not recover, so the panic
+payload propagates. On a factory error the candidate is still the zero
+acquisition, so rollback only refunds: a failed factory remains responsible
+for the partial output it returns beside its error. A fresh output whose
+commitment is refused is released once under its producer authority, as before.
+
+Permanent regressions. "Before" is the outcome of the same test at `eeb13a21`
+with the candidate fixtures copied in.
+
+| Case | Permanent tests | Before | After |
+| --- | --- | --- | --- |
+| Factory fails after revocation, cursor, stream and managed destination | `TestFailedFactoryAfterRevocationReportsBothCauses/{cursor,stream,destination}/no output` | `late factory failure = late factory failure, want the factory error and ErrOwnershipUnavailable` | Both causes, the factory error first. The slot stays charged while the factory runs (a probe invocation is refused with `ErrAcquisitionLimit` before its factory), no release is invented, and a new invocation opens and publishes through the refunded slot |
+| Factory rolls back its partial output and returns it with an error after revocation | `TestFailedFactoryAfterRevocationReportsBothCauses/{cursor,stream,destination}/partial output` | Same failure | Both causes; the factory's own release is the only one |
+| Factory fails while its invocation is active (control) | `TestFailedFactoryUnderActiveInvocationKeepsItsError/{cursor,stream,destination}/{no output,partial output}` | Pass | Pass: the factory error without `ErrOwnershipUnavailable`, the slot reusable in the same invocation |
+| Folding rule | `TestReservationAbortFactory` (active, revoked, already unavailable, revoked with a failing fresh release, unwinding factory) | Does not compile (new method) | Causes in order, `ErrUnavailable` at most once, one release, slot reusable |
+
+Factory starts and physical releases are counted by the fixtures (`gatedSource`
+with `fail` and `partial`, and `gatedDestination`), independently of the
+ledger. Each late test releases its barrier and joins its worker in a `defer`,
+so a failing assertion cannot leave the worker blocked. The existing controls
+for fresh output after revocation (`TestFreshFactoryCompletingAfterRevocationIsRolledBack`,
+exactly one rollback with the reservation held through a blocked release),
+cancellation at commitment (`TestAuthorityCanceledDuringFactoryRollsBack`),
+factory error and panic payload (`TestBuildCollectionRollsBackOnErrorAndPanic`,
+`TestAccessorPanicPreservesFactoryRollback`) and the SDK late-worker tests are
+unchanged and pass.
+
+Verification on Darwin 25.6.0 (arm64, Apple M2 Max) with Go 1.27.4 and the
+pinned repository tools. The candidate is `fa95a8b7`; the commit that follows
+it adds only this evidence.
+
+| Command | Revision | Outcome | Exit | Evidence |
+| --- | --- | --- | --- | --- |
+| `go test ./pkg/runtime -run FailedFactory -count=1 -v` with the two runtime test files copied into a worktree of the base | `eeb13a21` | Fail as intended | `1` | The six `TestFailedFactoryAfterRevocationReportsBothCauses` subtests fail with the "Before" outcome; the six control subtests pass. |
+| The same command | `fa95a8b7` | Pass | `0` | Twelve subtests pass. |
+| `go test ./pkg/internal/ownership -count=1` | `fa95a8b7` | Pass | `0` | Includes `TestReservationAbortFactory`. |
+| `go test ./pkg/runtime/... ./pkg/internal/... ./pkg/sdk/... ./pkg/encoding/... ./pkg/engine/internal/session ./pkg/vm/... ./pkg/stdlib/...` | `fa95a8b7` | Pass | `0` | 40 packages `ok`. |
+| `go test -race -count=10 -json -run 'FailedFactory\|FreshFactoryCompleting\|AuthorityCanceled\|AbortFactory\|RevokeFactory\|AcquireRevoked\|AcquireCanceled\|BuildCollection\|PrivateOperation\|RevocationRaces\|PrivateScope\|AccessorPanic' ./pkg/runtime ./pkg/internal/ownership ./pkg/internal/invocation ./pkg/sdk` | `fa95a8b7` | Pass | `0` | 25 named tests and 48 subtests, 730 pass events, zero failures and zero skips, 9 s wall. |
+| `make fmt` then `git diff --check` | `fa95a8b7` | Pass | `0` | A second `make fmt` rewrote nothing. |
+| `make verify-full` in a clean worktree | `fa95a8b7` | Pass | `0` | 3 min 4 s: race-enabled package and integration suites, security tests, specification harness, static analysis, lint and CLI build (91 `ok` packages). |
+
+No benchmark campaign was run: successful acquisition, publication and
+traversal take the same path as before, and only the uncommitted defer changed.
+
+Review. The complete diff was self-reviewed under `REVIEW.md` as a localized
+runtime lifecycle fix. All three `openPrivate` callers and `sdk.acquire` were
+traced for cause order, the panic path, partial output and release count.
+`buildManaged` returns the `openPrivate` error unchanged, so a destination
+reports the same causes as a cursor or stream. A canceled but unrevoked
+invocation adds no revocation cause, because `grant.active` follows owner
+revocation only. Findings and dispositions:
+
+1. The SDK's identity comparison with `ErrOwnershipUnavailable` changes to
+   `errors.Is`. Kept: a commitment error that wraps the sentinel no longer
+   gains a second copy, and every SDK test passes unchanged.
+2. `RollbackFactory` now has `AbortFactory` as its only caller. Kept exported
+   beside `Rollback` as the low-level primitive of the internal package.
+3. The fixture's `Iterate` and `Subscribe` adapters both convert a nil
+   resource to a nil interface. Kept: they return different interface types,
+   and a typed nil would turn a failed factory into a non-nil output.
+
+The Task 2.7h.1 findings remain resolved. Reproductions A to D, the silent
+context hardening and the derived-context controls pass unchanged in the
+package and race runs above.
+
 ## Confirmed defect to permanent regression
 
 Each case counts physical cleanup **attempts** independently of the owner's counters. Record when a handle was opened, used and closed. For an error or panic record both primary and cleanup causes. Count setup/teardown effects even if the query returned the expected bytes.
