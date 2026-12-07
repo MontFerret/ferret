@@ -1,6 +1,6 @@
 /* The existing Pages renderer reads window.BENCHMARK_DATA immediately after this script. */
 (() => {
-  const cohorts = {"59d0b54ca48199487693aae6b4f42abdce37b8783c623be1d1ae9871719d2b22":"AMD EPYC 9V74 80-Core Processor · linux/amd64 · ubuntu24 · go1.26.0 · 4 CPUs, GOMAXPROCS=4 · cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1 · epoch 1 [59d0b54ca4]","legacy":"Legacy history (environment unverified)"};
+  const cohorts = {"59d0b54ca48199487693aae6b4f42abdce37b8783c623be1d1ae9871719d2b22":"AMD EPYC 9V74 80-Core Processor · linux/amd64 · ubuntu24 · go1.26.0 · 4 CPUs, GOMAXPROCS=4 · cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1 · epoch 1 [59d0b54ca4]","a39476231d1b7279ca16fd87b82b2aa82cbec61097f78935b6fff90f7b7ce947":"AMD EPYC 7763 64-Core Processor · linux/amd64 · ubuntu24 · go1.26.0 · 4 CPUs, GOMAXPROCS=4 · cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1 · epoch 1 [a39476231d]","legacy":"Legacy history (environment unverified)"};
   const ids = Object.keys(cohorts).sort();
   const requested = new URL(location.href).searchParams.get("cohort");
   const selected = ids.includes(requested) ? requested : ids.find(id => id !== "legacy") || "legacy";
