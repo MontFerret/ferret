@@ -3,8 +3,6 @@ package sdk
 import (
 	"context"
 	"errors"
-	"fmt"
-	"io"
 	"reflect"
 	"sort"
 	"strings"
@@ -261,14 +259,16 @@ func bindRuntimeSlice(state *decodeState, src runtime.Value, dst reflect.Value) 
 		return decodeTypeError(&state.path, src, dst.Type())
 	}
 
-	iterator, err := iterable.Iterate(state.ctx)
+	cursor, err := openDecodeCursor(state.ctx, iterable)
 	if err != nil {
 		return newDecodeError(state.path.String(), DecodeErrorKindSource, err, false)
 	}
 
 	defer func() {
-		retErr = joinDecodeErrors(retErr, closeIteratorAt(iterator, &state.path), &state.path)
+		retErr = joinDecodeErrors(retErr, cursor.closeAt(&state.path), &state.path)
 	}()
+
+	iterator := cursor.iterator
 
 	capacity := 0
 	if measurable, ok := src.(runtime.Measurable); ok {
@@ -295,7 +295,7 @@ func bindRuntimeSlice(state *decodeState, src runtime.Value, dst reflect.Value) 
 
 	for index := 0; ; index++ {
 		value, _, nextErr := iterator.Next(state.ctx)
-		if nextErr == io.EOF {
+		if runtime.IsIteratorEOF(nextErr) {
 			break
 		}
 
@@ -330,18 +330,20 @@ func bindRuntimeArray(state *decodeState, src runtime.Value, dst reflect.Value) 
 		return decodeTypeError(&state.path, src, dst.Type())
 	}
 
-	iterator, err := iterable.Iterate(state.ctx)
+	cursor, err := openDecodeCursor(state.ctx, iterable)
 	if err != nil {
 		return newDecodeError(state.path.String(), DecodeErrorKindSource, err, false)
 	}
 
 	defer func() {
-		retErr = joinDecodeErrors(retErr, closeIteratorAt(iterator, &state.path), &state.path)
+		retErr = joinDecodeErrors(retErr, cursor.closeAt(&state.path), &state.path)
 	}()
+
+	iterator := cursor.iterator
 
 	for index := 0; ; index++ {
 		value, _, nextErr := iterator.Next(state.ctx)
-		if nextErr == io.EOF {
+		if runtime.IsIteratorEOF(nextErr) {
 			break
 		}
 
@@ -624,19 +626,21 @@ func collectRuntimeEntries(state *decodeState, src runtime.Value) (out map[strin
 		return nil, decodeTypeError(&state.path, src, reflect.TypeOf(map[string]any{}))
 	}
 
-	iterator, err := iterable.Iterate(state.ctx)
+	cursor, err := openDecodeCursor(state.ctx, iterable)
 	if err != nil {
 		return nil, newDecodeError(state.path.String(), DecodeErrorKindSource, err, false)
 	}
 
 	defer func() {
-		retErr = joinDecodeErrors(retErr, closeIteratorAt(iterator, &state.path), &state.path)
+		retErr = joinDecodeErrors(retErr, cursor.closeAt(&state.path), &state.path)
 	}()
+
+	iterator := cursor.iterator
 
 	out = make(map[string]runtime.Value)
 	for {
 		_, keyValue, nextErr := iterator.Next(state.ctx)
-		if nextErr == io.EOF {
+		if runtime.IsIteratorEOF(nextErr) {
 			break
 		}
 
@@ -713,24 +717,6 @@ func lookupRuntimeEntry(
 	}
 
 	return entries[original], original, true
-}
-
-func closeIteratorAt(iterator runtime.Iterator, path *conversionPath) error {
-	closer, ok := iterator.(io.Closer)
-	if !ok {
-		return nil
-	}
-
-	if err := closer.Close(); err != nil {
-		return newDecodeError(
-			path.String(),
-			DecodeErrorKindSource,
-			fmt.Errorf("close iterator: %w", err),
-			false,
-		)
-	}
-
-	return nil
 }
 
 func decodeTypeError(path *conversionPath, src runtime.Value, target reflect.Type) error {

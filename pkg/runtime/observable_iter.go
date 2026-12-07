@@ -12,6 +12,7 @@ type StreamIterator struct {
 	timeout     time.Duration
 	initialized bool
 	closed      bool
+	borrowed    bool
 }
 
 // NewStreamIterator creates an iterator with DefaultStreamTimeout between stream messages.
@@ -55,12 +56,17 @@ func (s *StreamIterator) Next(ctx context.Context) (value Value, key Value, err 
 	return message.Value(), None, message.Err()
 }
 
+// Close releases the stream unless the iterator only borrows it from an
+// OpenedStream, whose handle owns the single release.
 func (s *StreamIterator) Close() error {
 	if s.closed {
 		return nil
 	}
 
 	s.closed = true
+	if s.borrowed {
+		return nil
+	}
 
 	return s.stream.Close()
 }

@@ -3,6 +3,8 @@ package sdk_test
 import (
 	"context"
 	"errors"
+	"fmt"
+	"io"
 	"math"
 	"strconv"
 	"strings"
@@ -10,6 +12,7 @@ import (
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 	"github.com/MontFerret/ferret/v2/pkg/sdk"
+	"github.com/MontFerret/ferret/v2/pkg/sdk/sdktest"
 )
 
 type strictDecodeOptions struct {
@@ -211,4 +214,98 @@ func assertErrorContains(t *testing.T, err error, substring string) {
 	if !strings.Contains(err.Error(), substring) {
 		t.Fatalf("error %q does not contain %q", err, substring)
 	}
+}
+
+// Decoding honors a producer's cursor declaration. The undeclared
+// self-iterator cases above keep the alpha close until Task 2.7e; a declared
+// loan is never released and a declared fresh cursor is settled exactly once.
+func TestDecodeHonorsCursorGrants(t *testing.T) {
+	values := []runtime.Value{runtime.NewString("a"), runtime.NewString("b")}
+
+	t.Run("borrowed self is not closed", func(t *testing.T) {
+		source := &conversionIteratorValue{values: values}
+		var output []string
+		if err := sdk.Decode(t.Context(), declaredConversionIteratorValue{source}, &output); err != nil {
+			t.Fatal(err)
+		}
+
+		if len(output) != 2 || source.closed {
+			t.Fatalf("output = %v, closed = %t", output, source.closed)
+		}
+
+		var fixed [2]string
+		source = &conversionIteratorValue{values: values}
+		if err := sdk.Decode(t.Context(), declaredConversionIteratorValue{source}, &fixed); err != nil || source.closed {
+			t.Fatalf("array decode = %v, closed = %t", err, source.closed)
+		}
+	})
+
+	t.Run("fresh cursor settles once", func(t *testing.T) {
+		closeErr := errors.New("close failed")
+		source := &freshConversionSource{values: values, closeErr: closeErr}
+		var output []string
+		err := sdk.Decode(t.Context(), source, &output)
+		if !errors.Is(err, closeErr) || len(output) != 2 {
+			t.Fatalf("decode = %v, output = %v", err, output)
+		}
+
+		assertErrorContains(t, err, "$: close iterator")
+		if source.opens != 1 || !source.cursor.closed {
+			t.Fatalf("opens = %d, closed = %t", source.opens, source.cursor.closed)
+		}
+	})
+
+	t.Run("fresh cursor reserves before opening", func(t *testing.T) {
+		scope := sdktest.NewManagedScope(t, 1)
+		source := &freshConversionSource{values: values}
+		_, err := scope.Invoke(t.Context(), func(call runtime.CallContext) (runtime.Value, error) {
+			var output []string
+			if err := sdk.Decode(call, source, &output); err != nil || len(output) != 2 {
+				t.Fatalf("decode under authority = %v, %v", output, err)
+			}
+
+			if _, err := sdk.AcquireHost(call, func() (io.ReadCloser, error) { return io.NopCloser(strings.NewReader("")), nil }); err != nil {
+				t.Fatal(err)
+			}
+
+			if err := sdk.Decode(call, source, &output); !errors.Is(err, runtime.ErrAcquisitionLimit) {
+				t.Fatalf("decode at capacity = %v", err)
+			}
+
+			return runtime.None, nil
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		if source.opens != 1 || !source.cursor.closed {
+			t.Fatalf("opens = %d, closed = %t; the rejected traversal must not run the factory", source.opens, source.cursor.closed)
+		}
+	})
+
+	t.Run("undeclared target through IterableValue keeps the alpha release", func(t *testing.T) {
+		source := &undeclaredConversionSource{values: values}
+		var output []string
+		if err := sdk.Decode(t.Context(), sdk.NewIterableValue[runtime.Iterable](source), &output); err != nil || len(output) != 2 {
+			t.Fatalf("decode = %v, %v", output, err)
+		}
+
+		if source.opens != 1 || !source.cursor.closed {
+			t.Fatalf("opens = %d, closed = %t; the decoder releases an undeclared distinct cursor once until 2.7e", source.opens, source.cursor.closed)
+		}
+	})
+
+	t.Run("wrapped exhaustion ends decoding", func(t *testing.T) {
+		source := &conversionIteratorValue{values: values, terminalErr: fmt.Errorf("done: %w", io.EOF)}
+		var output []string
+		if err := sdk.Decode(t.Context(), source, &output); err != nil || len(output) != 2 {
+			t.Fatalf("decode = %v, %v", output, err)
+		}
+
+		fault := errors.New("read failed")
+		source = &conversionIteratorValue{values: values, terminalErr: errors.Join(io.EOF, fault)}
+		if err := sdk.Decode(t.Context(), source, &output); !errors.Is(err, fault) {
+			t.Fatalf("decode = %v, want the joined fault", err)
+		}
+	})
 }

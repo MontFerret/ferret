@@ -1,6 +1,8 @@
 package ownership_test
 
 import (
+	"errors"
+	"fmt"
 	"sync/atomic"
 	"testing"
 
@@ -173,4 +175,90 @@ func TestAccessorPanicPreservesFactoryRollback(t *testing.T) {
 	check(t, r.Rollback(nil), nil)
 	check(t, reserve(t, p).Cancel(), nil)
 	check(t, o.Drain(), nil)
+}
+
+// AbortFactory keeps the factory's error first, adds the revocation its
+// rollback observed once, and appends a rollback failure. Only a fresh
+// candidate is released, and only once.
+func TestReservationAbortFactory(t *testing.T) {
+	factoryErr := errors.New("factory failed")
+	releaseErr := errors.New("release failed")
+
+	for _, tc := range []struct {
+		err          error
+		name         string
+		wantLeaves   []error
+		wantReleases int32
+		revoke       bool
+		fresh        bool
+	}{
+		{name: "active invocation keeps the factory error", err: factoryErr, wantLeaves: []error{factoryErr}},
+		{name: "revocation joins the factory error", revoke: true, err: factoryErr, wantLeaves: []error{factoryErr, ownership.ErrUnavailable}},
+		{name: "revocation already reported", revoke: true, err: fmt.Errorf("commit: %w", ownership.ErrUnavailable), wantLeaves: []error{ownership.ErrUnavailable}},
+		{name: "revocation and a failed release", revoke: true, fresh: true, err: factoryErr, wantLeaves: []error{factoryErr, ownership.ErrUnavailable, releaseErr}, wantReleases: 1},
+		{name: "unwinding factory", revoke: true, wantLeaves: nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			o := execution(t, 1)
+			p := o.Permit()
+			r := reserve(t, p)
+			check(t, r.Start(), nil)
+			if tc.revoke {
+				p.Revoke()
+			}
+
+			var releases atomic.Int32
+			var candidate ownership.Acquisition
+			if tc.fresh {
+				candidate = *runtime.NewAcquisition(func() error { releases.Add(1); return releaseErr })
+			}
+
+			err := r.AbortFactory(candidate, tc.err)
+			if got := errorLeaves(err); !equalErrors(got, tc.wantLeaves) {
+				t.Fatalf("causes = %v, want %v", got, tc.wantLeaves)
+			}
+
+			if releases.Load() != tc.wantReleases {
+				t.Fatalf("releases = %d, want %d", releases.Load(), tc.wantReleases)
+			}
+
+			// The slot is free again for a new reservation.
+			check(t, reserve(t, o.Permit()).Cancel(), nil)
+			check(t, o.Drain(), nil)
+		})
+	}
+}
+
+// errorLeaves flattens a joined and wrapped error into its sentinel causes in
+// order. A wrapped sentinel counts once, at its innermost error.
+func errorLeaves(err error) []error {
+	switch e := err.(type) {
+	case nil:
+		return nil
+	case interface{ Unwrap() []error }:
+		var leaves []error
+		for _, inner := range e.Unwrap() {
+			leaves = append(leaves, errorLeaves(inner)...)
+		}
+
+		return leaves
+	case interface{ Unwrap() error }:
+		return errorLeaves(e.Unwrap())
+	default:
+		return []error{err}
+	}
+}
+
+func equalErrors(got, want []error) bool {
+	if len(got) != len(want) {
+		return false
+	}
+
+	for i := range got {
+		if got[i] != want[i] {
+			return false
+		}
+	}
+
+	return true
 }

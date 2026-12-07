@@ -3,7 +3,6 @@ package runtime
 import (
 	"context"
 	"errors"
-	"io"
 	"math"
 	"reflect"
 	"time"
@@ -280,7 +279,7 @@ func IsNumber(input Value) Boolean {
 // For List types, it returns a copy of the List.
 // For Iterable types, it iterates through the elements and appends them to a new List.
 // For unsupported types, it returns an empty List.
-func ToList(ctx context.Context, input Value) (List, error) {
+func ToList(ctx context.Context, input Value) (_ List, err error) {
 	switch value := input.(type) {
 	case Boolean,
 		Int,
@@ -293,18 +292,24 @@ func ToList(ctx context.Context, input Value) (List, error) {
 	case List:
 		return Copy(value)
 	case Iterable:
-		iterator, err := value.Iterate(ctx)
-
-		if err != nil {
-			return nil, err
+		cursor, openErr := OpenCursor(ctx, value)
+		if openErr != nil {
+			return nil, openErr
 		}
 
+		defer func() {
+			if closeErr := cursor.Close(); closeErr != nil {
+				err = errors.Join(err, closeErr)
+			}
+		}()
+
 		arr := NewArray(10)
+		iterator := cursor.Iterator()
 
 		for {
 			val, _, err := iterator.Next(ctx)
 
-			if errors.Is(err, io.EOF) {
+			if IsIteratorEOF(err) {
 				break
 			}
 
@@ -325,7 +330,7 @@ func ToList(ctx context.Context, input Value) (List, error) {
 // It supports Map, Array, and Iterable types, converting them into a Map format.
 // For unsupported types, it returns an empty Map.
 // The function uses the string representation of keys for Arrays and Iterables, with array indices as keys for Arrays.
-func ToMap(ctx context.Context, input Value) (Map, error) {
+func ToMap(ctx context.Context, input Value) (_ Map, err error) {
 	switch value := input.(type) {
 	case Map:
 		return value, nil
@@ -338,18 +343,24 @@ func ToMap(ctx context.Context, input Value) (Map, error) {
 
 		return obj, nil
 	case Iterable:
-		iterator, err := value.Iterate(ctx)
-
-		if err != nil {
-			return nil, err
+		cursor, openErr := OpenCursor(ctx, value)
+		if openErr != nil {
+			return nil, openErr
 		}
 
+		defer func() {
+			if closeErr := cursor.Close(); closeErr != nil {
+				err = errors.Join(err, closeErr)
+			}
+		}()
+
 		obj := NewObject()
+		iterator := cursor.Iterator()
 
 		for {
 			val, key, err := iterator.Next(ctx)
 
-			if errors.Is(err, io.EOF) {
+			if IsIteratorEOF(err) {
 				break
 			}
 

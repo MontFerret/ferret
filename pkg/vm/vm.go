@@ -1026,10 +1026,10 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 			iterable, ok := input.(runtime.Iterable)
 
 			if ok {
-				iterator, err := iterable.Iterate(ctx)
+				iterator, err := openLoopIterator(ctx, iterable)
 
 				if err == nil {
-					state.writeProducedRegister(dst, data.WrapIterator(iterator))
+					state.writeProducedRegister(dst, iterator)
 
 					continue
 				}
@@ -1045,7 +1045,7 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 			iterator := reg[src1].(data.IteratorState)
 
 			if err := iterator.Next(ctx); err != nil {
-				if errors.Is(err, io.EOF) {
+				if runtime.IsIteratorEOF(err) {
 					if cancellation.done != nil && inst.isBackedge(pc) {
 						if err := cancellation.checkReady(); err != nil {
 							return nil, sourcePointContinue, err
@@ -1063,7 +1063,7 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 			iterator := reg[src1].(data.IteratorState)
 
 			if err := iterator.Next(ctx); err != nil {
-				if errors.Is(err, io.EOF) {
+				if runtime.IsIteratorEOF(err) {
 					if cancellation.done != nil && inst.isBackedge(pc) {
 						if err := cancellation.checkReady(); err != nil {
 							return nil, sourcePointContinue, err

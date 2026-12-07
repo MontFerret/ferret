@@ -28,3 +28,24 @@ type (
 func (c callContext) Adopt(resource runtime.ManagedResource) error {
 	return c.permit.Adopt(resource)
 }
+
+// OwnershipPermit exposes the issued capability to in-module operation scopes.
+// Only the concrete issued context carries it: a derived Go context embeds the
+// Context interface, which does not promote this method, and no exported type
+// can name ownership.Permit outside the module.
+func (c callContext) OwnershipPermit() ownership.Permit {
+	return c.permit
+}
+
+// Value follows the parent and additionally marks this context, and so every
+// Go context derived from it, as descending from managed authority. The marker
+// is not a capability: a derived context still cannot adopt or reserve. It
+// only keeps a fresh operation that lost the original capability from being
+// mistaken for a standalone Go call with a budget of its own.
+func (c callContext) Value(key any) any {
+	if ownership.IsManagedOriginKey(key) {
+		return true
+	}
+
+	return c.parentContext.Value(key)
+}

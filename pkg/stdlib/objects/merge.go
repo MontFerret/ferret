@@ -2,8 +2,6 @@ package objects
 
 import (
 	"context"
-	"errors"
-	"io"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
@@ -28,7 +26,7 @@ func MergeMutable(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value
 	return mergeMutableObjects(ctx, args, runtime.MergeMapsInto)
 }
 
-func mergeObjects(ctx context.Context, args []runtime.Value, mergeInto func(context.Context, runtime.Map, ...runtime.Map) error) (_ runtime.Value, err error) {
+func mergeObjects(ctx context.Context, args []runtime.Value, mergeInto func(context.Context, runtime.Map, ...runtime.Map) error) (runtime.Value, error) {
 	if err := runtime.ValidateArgs(args, 1, runtime.MaxArgs); err != nil {
 		return runtime.None, err
 	}
@@ -42,26 +40,26 @@ func mergeObjects(ctx context.Context, args []runtime.Value, mergeInto func(cont
 		return runtime.NewObject(), nil
 	}
 
-	dst, err := sources[0].New(ctx)
-	if err != nil {
-		return runtime.None, mergeArgumentError(err, 0, listForm, 0)
-	}
-
-	defer func() {
-		if err != nil {
-			if closer, ok := dst.(io.Closer); ok {
-				if closeErr := closer.Close(); closeErr != nil {
-					err = errors.Join(err, closeErr)
-				}
+	// The first source's factory transfers the destination to this operation
+	// until it is returned. BuildCollection rolls it back once if population
+	// fails or panics; every source remains borrowed.
+	populated := false
+	dst, err := runtime.BuildCollection(ctx, sources[0], func(ctx context.Context, dst runtime.Map) error {
+		populated = true
+		for index, src := range sources {
+			if err := mergeInto(ctx, dst, src); err != nil {
+				return mergeArgumentError(err, index, listForm, 0)
 			}
 		}
-	}()
 
-	for index, src := range sources {
-		err := mergeInto(ctx, dst, src)
-		if err != nil {
-			return runtime.None, mergeArgumentError(err, index, listForm, 0)
+		return nil
+	})
+	if err != nil {
+		if !populated {
+			err = mergeArgumentError(err, 0, listForm, 0)
 		}
+
+		return runtime.None, err
 	}
 
 	return dst, nil

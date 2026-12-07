@@ -25,7 +25,7 @@ func (p Permit) Adopt(resource ManagedResource) error {
 		return ErrUnavailable
 	}
 
-	return p.grant.cancel.explain(p.grant.admit(resource, nil))
+	return p.grant.admit(resource, nil)
 }
 
 // Reserve charges one slot before any factory work can start.
@@ -34,23 +34,22 @@ func (p Permit) Reserve() (Reservation, error) {
 		return Reservation{}, ErrUnavailable
 	}
 
-	g := p.grant
-	ticket, err := g.reserve()
+	ticket, by, err := p.grant.reserve()
 
-	return ticket, g.cancel.explain(err)
+	return ticket, by.explain(err)
 }
 
-func (g *grant) reserve() (Reservation, error) {
+func (g *grant) reserve() (Reservation, cancellation, error) {
 	a := g.account
 	a.mu.Lock()
 	defer a.mu.Unlock()
 
-	if err := g.check(nil); err != nil {
-		return Reservation{}, err
+	if by, err := g.check(nil); err != nil {
+		return Reservation{}, by, err
 	}
 
 	if a.charged == a.limit {
-		return Reservation{}, ErrLimit
+		return Reservation{}, cancellation{}, ErrLimit
 	}
 
 	root := g.owner.root()
@@ -62,7 +61,38 @@ func (g *grant) reserve() (Reservation, error) {
 	r.entry = r.pending.PushBack(r)
 	a.charged++
 
-	return Reservation{r}, nil
+	return Reservation{r}, cancellation{}, nil
+}
+
+// Private opens an operation-owned scope under this permit's owner. The scope
+// shares the owner's budget and publishes to it. Its operation must drain it
+// on exit. The scope stays bound to this permit: it admits and publishes only
+// until the permit is revoked, and it observes the permit's cancellation
+// whatever context its operation reserves with. A revoked permit, or one
+// issued by a nested scope, has no authority to open another scope.
+func (p Permit) Private() (Owner, error) {
+	if p.grant == nil {
+		return Owner{}, ErrUnavailable
+	}
+
+	g := p.grant
+	g.account.mu.Lock()
+	if !g.active() || g.owner.parent != nil {
+		g.account.mu.Unlock()
+
+		return Owner{}, ErrUnavailable
+	}
+
+	if g.cancel.observed() {
+		g.account.mu.Unlock()
+
+		return Owner{}, g.cancel.explain(context.Canceled)
+	}
+
+	child := Owner{&scope{account: g.account, parent: g.owner, origin: g}}
+	g.account.mu.Unlock()
+
+	return child, nil
 }
 
 // Revoke stops publication and refunds unused reservations. A running worker
@@ -87,32 +117,42 @@ func (g *grant) active() bool {
 	return g.owner != nil && g.owner.active()
 }
 
-func (g *grant) check(r *reservation) error {
+// check runs under the account lock. A cancellation outcome names the context
+// that rejected, for the caller to explain after unlocking: the authority that
+// opened a private scope is consulted before the grant's own context, so a
+// separate producer context can add restrictions but never lift them.
+func (g *grant) check(r *reservation) (cancellation, error) {
 	if !g.active() || (r != nil && (r.phase != running || r.grant != g)) {
-		return ErrUnavailable
+		return cancellation{}, ErrUnavailable
+	}
+
+	if origin := g.owner.origin; origin != nil && origin.cancel.observed() {
+		return origin.cancel, context.Canceled
 	}
 
 	if g.cancel.observed() {
-		return context.Canceled
+		return g.cancel, context.Canceled
 	}
 
-	return nil
+	return cancellation{}, nil
 }
 
 func (g *grant) admit(resource ManagedResource, r *reservation) error {
 	a := g.account
 	a.mu.Lock()
-	err := g.check(r)
+	by, err := g.check(r)
 	a.mu.Unlock()
 
 	if err != nil {
-		return err
+		return by.explain(err)
 	}
 
-	return g.commit(resolve(resource), r)
+	by, err = g.commit(resolve(resource), r)
+
+	return by.explain(err)
 }
 
-func (g *grant) commit(key *acquisitionState, r *reservation) error {
+func (g *grant) commit(key *acquisitionState, r *reservation) (cancellation, error) {
 	a := g.account
 	a.mu.Lock()
 	defer a.mu.Unlock()
@@ -122,33 +162,33 @@ func (g *grant) commit(key *acquisitionState, r *reservation) error {
 		defer key.mu.Unlock()
 	}
 
-	if err := g.check(r); err != nil {
-		return err
+	if by, err := g.check(r); err != nil {
+		return by, err
 	}
 
 	if key == nil {
-		return ErrInvalid
+		return cancellation{}, ErrInvalid
 	}
 
 	switch {
 	case key.release == nil:
-		return ErrSettled
+		return cancellation{}, ErrSettled
 	case key.owner != nil:
 		if r == nil && key.owner == g.owner.ledger {
-			return nil
+			return cancellation{}, nil
 		}
 
-		return ErrOwned
+		return cancellation{}, ErrOwned
 	case r != nil:
 		r.detach()
 		r.phase = done
 	case a.charged == a.limit:
-		return ErrLimit
+		return cancellation{}, ErrLimit
 	default:
 		a.charged++
 	}
 
 	g.owner.register(key)
 
-	return nil
+	return cancellation{}, nil
 }

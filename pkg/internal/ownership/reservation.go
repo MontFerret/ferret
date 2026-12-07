@@ -1,6 +1,9 @@
 package ownership
 
-import "container/list"
+import (
+	"container/list"
+	"errors"
+)
 
 type (
 	// Reservation is a single charge shared by all copies of the ticket.
@@ -39,11 +42,11 @@ func (r Reservation) Start() error {
 		return ErrUnavailable
 	}
 
-	g := t.grant
-	if err := g.check(nil); err != nil {
+	if by, err := t.grant.check(nil); err != nil {
 		t.refund()
 		t.account.mu.Unlock()
-		return g.cancel.explain(err)
+
+		return by.explain(err)
 	}
 
 	t.phase = running
@@ -61,7 +64,7 @@ func (r Reservation) Commit(resource ManagedResource) error {
 		return ErrUnavailable
 	}
 
-	return g.cancel.explain(g.admit(resource, r.ticket))
+	return g.admit(resource, r.ticket)
 }
 
 // CommitAcquisition spends the reservation using an already validated
@@ -72,7 +75,9 @@ func (r Reservation) CommitAcquisition(candidate Acquisition) error {
 		return ErrUnavailable
 	}
 
-	return g.cancel.explain(g.commit(candidate.state, r.ticket))
+	by, err := g.commit(candidate.state, r.ticket)
+
+	return by.explain(err)
 }
 
 // Cancel refunds an unused slot. It cannot release a running worker's charge.
@@ -126,6 +131,25 @@ func (r Reservation) RollbackFactory(candidate Acquisition) (bool, error) {
 
 		return release()
 	})
+}
+
+// AbortFactory settles an uncommitted factory through RollbackFactory and
+// returns err with the outcome folded in. ErrUnavailable follows err when the
+// rollback observed revocation and err does not already carry it, so a factory
+// failure and a revocation stay independently discoverable. A rollback error
+// comes last. A nil err stays free of the revocation cause: it marks a factory
+// that is unwinding with its own panic.
+func (r Reservation) AbortFactory(candidate Acquisition, err error) error {
+	revoked, cleanup := r.RollbackFactory(candidate)
+	if revoked && err != nil && !errors.Is(err, ErrUnavailable) {
+		err = errors.Join(err, ErrUnavailable)
+	}
+
+	if cleanup != nil {
+		err = errors.Join(err, cleanup)
+	}
+
+	return err
 }
 
 func (r Reservation) currentGrant() *grant {

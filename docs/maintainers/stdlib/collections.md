@@ -46,11 +46,14 @@ conversion, so `collections::includes("123", 123)` is true; the separate string
 `contains` remains strict. Object membership searches values. A matching key alone
 is insufficient.
 
-Fallback scans use `runtime.ForEach`, which closes only its acquired closable
-iterator exactly once on exhaustion, early match, or failure. Iterator creation
-failure acquires no cleanup obligation. Traversal/equality and close errors are
-joined, including a close failure after a match. Sources and yielded values
-remain borrowed. Delegated `Contains` owns its own internal resources.
+Fallback scans use `runtime.ForEach`, which follows the producer's cursor
+declaration: a borrowed grant is never released and a fresh grant is settled
+exactly once on exhaustion, early match, failure or panic. An undeclared
+closable iterator is still released once by the traversal until Task 2.7e.
+Iterator creation failure acquires no cleanup obligation. Traversal/equality
+and close errors are joined, including a close failure after a match. Sources
+and yielded values remain borrowed. Delegated `Contains` owns its own internal
+resources.
 
 Counting and membership propagate context without polling, following the
 [stdlib cancellation policy](README.md#context-cancellation).
@@ -72,12 +75,14 @@ relevant configuration. Only the outer list is new; element references remain
 shallow and the source is unchanged. Non-list iterables are not materialized.
 
 Factories own construction failure, as specified by
-[Factory](../architecture/runtime.md#collection-construction-and-migration). After successful
-creation, reversal owns the destination until success. Access and append errors,
-including host cancellation failures, close that incomplete destination when
-closable and join cleanup errors with the primary failure. Successful results transfer ownership
-through normal VM/result lifecycle handling. The borrowed source and element
-values are never explicitly closed.
+[Factory](../architecture/runtime.md#collection-construction-and-migration). Reversal
+builds through `runtime.BuildCollection`: after successful creation it owns the
+destination until success. Access and append errors, including host
+cancellation failures, and a panic during population close that incomplete
+destination exactly once when closable; a returned failure joins cleanup errors
+with the primary failure, while a panic propagates unchanged. Successful results
+transfer ownership through normal VM/result lifecycle handling. The borrowed
+source and element values are never explicitly closed.
 
 ## Verification and compatibility
 
