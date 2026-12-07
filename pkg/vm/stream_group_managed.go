@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 
+	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -15,17 +16,31 @@ import (
 // Task 2.7e; production dispatch still uses subscribeStreamGroup.
 func openStreamGroup(scope, ctx context.Context, descriptors []streamGroupDescriptor) (_ []runtime.OpenedStream, err error) {
 	opened := make([]runtime.OpenedStream, 0, len(descriptors))
-	completed := false
+	completed, returned := false, false
 	defer func() {
 		if completed {
 			return
 		}
 
+		var closeErr error
+
 		for idx := len(opened) - 1; idx >= 0; idx-- {
-			if closeErr := opened[idx].Close(); closeErr != nil {
-				err = errors.Join(err, closeErr)
-			}
+			closeErr = errors.Join(closeErr, opened[idx].Close())
 		}
+
+		if closeErr == nil {
+			return
+		}
+
+		if !returned {
+			// An arm is unwinding with its own panic. The rollback failures
+			// cannot be returned and go to the enclosing boundary.
+			cleanup.Unwinding(scope, closeErr)
+
+			return
+		}
+
+		err = errors.Join(err, closeErr)
 	}()
 
 	for _, descriptor := range descriptors {
@@ -34,6 +49,8 @@ func openStreamGroup(scope, ctx context.Context, descriptors []streamGroupDescri
 			Options:   descriptor.options,
 		})
 		if openErr != nil {
+			returned = true
+
 			return nil, openErr
 		}
 

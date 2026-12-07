@@ -221,3 +221,115 @@ func TestCloserSetDynamicallyNonComparableIdentity(t *testing.T) {
 		t.Fatal("safe value identity lost deduplication")
 	}
 }
+
+// sequenceCloser records the order of its single close attempt and then
+// returns an error or panics.
+type sequenceCloser struct {
+	err    error
+	panic  any
+	order  *[]int
+	id     int
+	closes int
+}
+
+func (c *sequenceCloser) Close() error {
+	c.closes++
+	*c.order = append(*c.order, c.id)
+
+	if c.panic != nil {
+		panic(c.panic)
+	}
+
+	return c.err
+}
+
+// Every closer gets one attempt whatever an earlier one did. With the
+// sequence panic, success, error, success all four run in insertion order,
+// the panic is kept as a structured cleanup error with its payload and stack,
+// the returned error follows it, and a second drain attempts nothing.
+func TestCloserSetAttemptsEveryCloserAfterAPanic(t *testing.T) {
+	payload, sentinel := errors.New("close panicked"), errors.New("close failed")
+
+	var (
+		set      CloserSet
+		order    []int
+		observed []io.Closer
+	)
+
+	closers := []*sequenceCloser{
+		{id: 1, order: &order, panic: payload},
+		{id: 2, order: &order},
+		{id: 3, order: &order, err: sentinel},
+		{id: 4, order: &order},
+	}
+	for _, closer := range closers {
+		set.Add(closer)
+	}
+
+	var err error
+
+	recovered := func() (recovered any) {
+		defer func() { recovered = recover() }()
+
+		err = set.CloseEach(func(closer io.Closer) { observed = append(observed, closer) })
+
+		return nil
+	}()
+	if recovered != nil {
+		t.Fatalf("closer panic escaped the set: %v", recovered)
+	}
+
+	if len(order) != 4 || order[0] != 1 || order[1] != 2 || order[2] != 3 || order[3] != 4 {
+		t.Fatalf("attempts = %v, want every closer once in insertion order", order)
+	}
+
+	if len(observed) != 4 || observed[0] != closers[0] || observed[3] != closers[3] {
+		t.Fatalf("observer saw %d closers, want each after its attempt", len(observed))
+	}
+
+	failures := err.(interface{ Unwrap() []error }).Unwrap()
+	if len(failures) != 2 || failures[1] != sentinel {
+		t.Fatalf("failures = %v, want the panic followed by the returned error", failures)
+	}
+
+	var cleanupPanic *runtime.CleanupPanic
+	if !errors.As(failures[0], &cleanupPanic) || cleanupPanic.Payload != payload || len(cleanupPanic.Stack) == 0 {
+		t.Fatalf("first failure = %v, want the structured cleanup panic", failures[0])
+	}
+
+	if !errors.Is(err, payload) || !errors.Is(err, sentinel) {
+		t.Fatalf("lost failure identity: %v", err)
+	}
+
+	if set.Len() != 0 {
+		t.Fatalf("set holds %d closers after the drain", set.Len())
+	}
+
+	if err := set.CloseAll(); err != nil {
+		t.Fatalf("second drain = %v, want nothing left to attempt", err)
+	}
+
+	for _, closer := range closers {
+		if closer.closes != 1 {
+			t.Fatalf("closer %d attempted %d times, want one", closer.id, closer.closes)
+		}
+	}
+}
+
+// Two closers that fail with the same error value are two occurrences.
+func TestCloserSetKeepsEveryOccurrenceOfOneError(t *testing.T) {
+	sentinel := errors.New("close failed")
+
+	var (
+		set   CloserSet
+		order []int
+	)
+
+	set.Add(&sequenceCloser{id: 1, order: &order, err: sentinel})
+	set.Add(&sequenceCloser{id: 2, order: &order, err: sentinel})
+
+	failures := set.CloseAll().(interface{ Unwrap() []error }).Unwrap()
+	if len(failures) != 2 || failures[0] != sentinel || failures[1] != sentinel {
+		t.Fatalf("failures = %v, want both occurrences", failures)
+	}
+}

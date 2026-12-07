@@ -264,12 +264,16 @@ func bindRuntimeSlice(state *decodeState, src runtime.Value, dst reflect.Value) 
 		return newDecodeError(state.path.String(), DecodeErrorKindSource, err, false)
 	}
 
-	defer func() {
-		retErr = joinDecodeErrors(retErr, cursor.closeAt(&state.path), &state.path)
-	}()
+	returned := false
+	defer func() { retErr = cursor.settle(state, returned, retErr) }()
 
-	iterator := cursor.iterator
+	retErr = fillRuntimeSlice(state, cursor.iterator, src, dst)
+	returned = true
 
+	return retErr
+}
+
+func fillRuntimeSlice(state *decodeState, iterator runtime.Iterator, src runtime.Value, dst reflect.Value) error {
 	capacity := 0
 	if measurable, ok := src.(runtime.Measurable); ok {
 		length, lengthErr := measurable.Length(state.ctx)
@@ -335,12 +339,16 @@ func bindRuntimeArray(state *decodeState, src runtime.Value, dst reflect.Value) 
 		return newDecodeError(state.path.String(), DecodeErrorKindSource, err, false)
 	}
 
-	defer func() {
-		retErr = joinDecodeErrors(retErr, cursor.closeAt(&state.path), &state.path)
-	}()
+	returned := false
+	defer func() { retErr = cursor.settle(state, returned, retErr) }()
 
-	iterator := cursor.iterator
+	retErr = fillRuntimeArray(state, cursor.iterator, dst)
+	returned = true
 
+	return retErr
+}
+
+func fillRuntimeArray(state *decodeState, iterator runtime.Iterator, dst reflect.Value) error {
 	for index := 0; ; index++ {
 		value, _, nextErr := iterator.Next(state.ctx)
 		if runtime.IsIteratorEOF(nextErr) {
@@ -631,13 +639,17 @@ func collectRuntimeEntries(state *decodeState, src runtime.Value) (out map[strin
 		return nil, newDecodeError(state.path.String(), DecodeErrorKindSource, err, false)
 	}
 
-	defer func() {
-		retErr = joinDecodeErrors(retErr, cursor.closeAt(&state.path), &state.path)
-	}()
+	returned := false
+	defer func() { retErr = cursor.settle(state, returned, retErr) }()
 
-	iterator := cursor.iterator
+	out, retErr = readRuntimeEntries(state, cursor.iterator, input)
+	returned = true
 
-	out = make(map[string]runtime.Value)
+	return out, retErr
+}
+
+func readRuntimeEntries(state *decodeState, iterator runtime.Iterator, input runtime.KeyReadable) (map[string]runtime.Value, error) {
+	out := make(map[string]runtime.Value)
 	for {
 		_, keyValue, nextErr := iterator.Next(state.ctx)
 		if runtime.IsIteratorEOF(nextErr) {

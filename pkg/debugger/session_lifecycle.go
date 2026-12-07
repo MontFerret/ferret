@@ -8,6 +8,8 @@ import (
 	"sync/atomic"
 
 	"github.com/MontFerret/ferret/v2/pkg/encoding"
+	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 	"github.com/MontFerret/ferret/v2/pkg/vm"
 )
 
@@ -20,6 +22,7 @@ type (
 		services        SessionServices
 		execution       vm.DebugExecution
 		closeErr        error
+		cleanupReporter func(error)
 		runCtx          context.Context
 		executionCtx    context.Context
 		runCancel       context.CancelCauseFunc
@@ -44,11 +47,12 @@ type (
 	}
 )
 
-func newSessionLifecycle(execution vm.DebugExecution, services SessionServices) sessionLifecycle {
+func newSessionLifecycle(execution vm.DebugExecution, services SessionServices, cleanupReporter func(error)) sessionLifecycle {
 	return sessionLifecycle{
-		execution:    execution,
-		services:     services,
-		terminalDone: make(chan struct{}),
+		execution:       execution,
+		services:        services,
+		cleanupReporter: cleanupReporter,
+		terminalDone:    make(chan struct{}),
 	}
 }
 
@@ -186,7 +190,7 @@ func (s *sessionLifecycle) terminateStop(runErr error) error {
 	}
 
 	s.executionClosed = true
-	if closeErr := s.execution.Close(); closeErr != nil {
+	if closeErr := ownership.AttemptRelease(s.execution.Close); closeErr != nil {
 		s.closeErr = errors.Join(s.closeErr, closeErr)
 		err = errors.Join(err, closeErr)
 	}
@@ -330,20 +334,45 @@ func (s *sessionLifecycle) beginClose() {
 	s.commandMu.Lock()
 }
 
+// finishClose settles the run's after-run hooks, then releases the retained
+// execution and the embedding's services. The two releases are independent
+// cleanups: each gets one attempt whatever the hooks or the other release do,
+// so the VM state, host resources and session permit always return.
+//
+// After-run hooks are work, not cleanup. A hook that panics leaves through
+// Close with its original payload once both releases ran. Their failures then
+// have no return to travel on and go to the cleanup reporter; they are not
+// also stored for a repeated Close.
 func (s *sessionLifecycle) finishClose() error {
 	s.closeOnce.Do(func() {
+		settled := false
+
+		defer func() {
+			var releaseErr error
+
+			if s.execution != nil && !s.executionClosed {
+				s.executionClosed = true
+				releaseErr = errors.Join(releaseErr, ownership.AttemptRelease(s.execution.Close))
+			}
+
+			if s.services != nil {
+				releaseErr = errors.Join(releaseErr, ownership.AttemptRelease(s.services.Close))
+			}
+
+			if !settled {
+				cleanup.Report(s.cleanupReporter, releaseErr)
+
+				return
+			}
+
+			s.closeErr = errors.Join(s.closeErr, releaseErr)
+		}()
+
 		if s.started.Load() {
 			s.closeErr = errors.Join(s.closeErr, s.runAfterHooks(context.Canceled))
 		}
 
-		if s.execution != nil && !s.executionClosed {
-			s.executionClosed = true
-			s.closeErr = errors.Join(s.closeErr, s.execution.Close())
-		}
-
-		if s.services != nil {
-			s.closeErr = errors.Join(s.closeErr, s.services.Close())
-		}
+		settled = true
 	})
 
 	return s.closeErr

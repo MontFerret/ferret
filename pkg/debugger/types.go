@@ -55,13 +55,18 @@ type (
 
 	// Config contains the dependencies for an advanced debugger session.
 	Config struct {
-		Execution   vm.DebugExecution
-		Values      vm.DebugValueAccess
-		Services    SessionServices
-		DebugPoints []bytecode.DebugPoint
-		Params      []string
-		Source      source.Source
-		Format      FormatOptions
+		Execution vm.DebugExecution
+		Values    vm.DebugValueAccess
+		Services  SessionServices
+		// CleanupErrorReporter receives a cleanup failure the session cannot
+		// return because a panic is unwinding through it. It follows the
+		// contract of vm.WithCleanupErrorReporter; nil selects the standard
+		// diagnostic logger.
+		CleanupErrorReporter func(error)
+		DebugPoints          []bytecode.DebugPoint
+		Params               []string
+		Source               source.Source
+		Format               FormatOptions
 	}
 )
 

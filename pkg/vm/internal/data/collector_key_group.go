@@ -6,6 +6,7 @@ import (
 	"hash/fnv"
 	"io"
 
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -166,7 +167,7 @@ func (c *KeyGroupCollector) Close() error {
 		}
 
 		if closer, ok := entry.Value.(io.Closer); ok {
-			if err := closer.Close(); err != nil {
+			if err := ownership.AttemptRelease(closer.Close); err != nil {
 				errs = append(errs, err)
 			}
 		}

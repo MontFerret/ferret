@@ -18,11 +18,21 @@ type (
 		closed  bool
 	}
 
+	// FaultCarrier is implemented by a VM-owned closer that can hold an
+	// execution fault it discovered while closing. Close reports the closer's
+	// own cleanup result only. The owner takes the fault separately and
+	// applies its panic policy to the original payload, so a worker's read
+	// panic is never mistaken for a failed release.
+	FaultCarrier interface {
+		TakeFault() (payload any, ok bool)
+	}
+
 	// StreamGroupIterator fans in active arms under one deadline and reports declaration indexes as keys.
 	// An exhausted arm is reported once with a None key and its declaration index as the value.
 	StreamGroupIterator struct {
 		key         runtime.Value
 		value       runtime.Value
+		fault       any
 		group       *StreamGroupValue
 		done        chan struct{}
 		events      chan streamGroupEvent
@@ -37,6 +47,7 @@ type (
 		startOnce   sync.Once
 		mu          sync.Mutex
 		closed      bool
+		faulted     bool
 	}
 )
 
@@ -152,6 +163,9 @@ func (it *StreamGroupIterator) ArmDone(index runtime.Int) error {
 	return err
 }
 
+// Close cancels the arms, releases every subscription once and joins the
+// workers. It returns the release failures only. A worker that panicked while
+// reading and was not yet observed by Next leaves its payload for TakeFault.
 func (it *StreamGroupIterator) Close() error {
 	it.mu.Lock()
 
@@ -186,10 +200,32 @@ func (it *StreamGroupIterator) Close() error {
 	}
 
 	if panicIndex, ok := it.takeWorkerPanic(); ok {
-		panic(it.group.arms[it.lowestWorkerPanic(panicIndex)].panicValue)
+		payload := it.group.arms[it.lowestWorkerPanic(panicIndex)].panicValue
+
+		it.mu.Lock()
+		it.fault = payload
+		it.faulted = true
+		it.mu.Unlock()
 	}
 
 	return err
+}
+
+// TakeFault returns, once, the read panic of the first declared worker that
+// Close found pending. It is an execution fault, not a cleanup failure.
+func (it *StreamGroupIterator) TakeFault() (any, bool) {
+	it.mu.Lock()
+	defer it.mu.Unlock()
+
+	if !it.faulted {
+		return nil, false
+	}
+
+	payload := it.fault
+	it.fault = nil
+	it.faulted = false
+
+	return payload, true
 }
 
 func (it *StreamGroupIterator) String() string {

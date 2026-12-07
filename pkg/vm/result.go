@@ -130,6 +130,11 @@ func (r *Result) adoptDeferred(deferred *mem.DeferredClosers) {
 	})
 }
 
+// Close releases the closers the result owns. Each gets one attempt, in the
+// order the run acquired them; one that returns an error or panics does not
+// stop the others, and the failures are returned joined, a panic as a
+// runtime.CleanupPanic. A stream worker's read panic found only now is
+// returned first, as a recovered runtime panic. Closing again returns nil.
 func (r *Result) Close() error {
 	if r == nil || r.closed {
 		return nil
@@ -142,5 +147,9 @@ func (r *Result) Close() error {
 		return nil
 	}
 
-	return r.set.CloseResult()
+	var fault pendingFault
+
+	err := r.set.CloseEach(fault.collect)
+
+	return joinCleanup(fault.secondary(), err)
 }

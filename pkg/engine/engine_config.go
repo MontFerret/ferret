@@ -12,6 +12,7 @@ import (
 	encodingmsgpack "github.com/MontFerret/ferret/v2/pkg/encoding/msgpack"
 	"github.com/MontFerret/ferret/v2/pkg/engine/internal/host"
 	"github.com/MontFerret/ferret/v2/pkg/engine/internal/resource"
+	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
 	"github.com/MontFerret/ferret/v2/pkg/logging"
 	"github.com/MontFerret/ferret/v2/pkg/module"
 	ferretnet "github.com/MontFerret/ferret/v2/pkg/net"
@@ -20,8 +21,9 @@ import (
 )
 
 type config struct {
-	library           runtime.Library
 	network           ferretnet.Network
+	library           runtime.Library
+	cleanupReporter   func(error)
 	resources         *resource.Manager
 	hooks             *host.Hooks
 	encoding          *encoding.Registry
@@ -29,8 +31,8 @@ type config struct {
 	programLoader     *artifact.Loader
 	fsRoot            string
 	stdlib            stdlib.Set
-	modules           []module.Module
 	logger            []logging.Option
+	modules           []module.Module
 	optimizationLevel OptimizationLevel
 	maxActiveSessions int
 	maxIdleVMsPerPlan int
@@ -61,12 +63,28 @@ func defaultConfig() config {
 }
 
 func newConfig(setters []Option) (config, error) {
-	opts, err := gooptions.ApplyTo(defaultConfig(), setters...)
+	base := defaultConfig()
+
+	// Options register what they acquire with this manager. An option or
+	// stdlib registration that panics leaves through New unchanged, after
+	// what earlier options acquired is released. No reporter is in effect
+	// before construction completes, so those failures use the fallback.
+	applied := false
+
+	defer func() {
+		if !applied {
+			cleanup.Report(nil, base.resources.Close())
+		}
+	}()
+
+	opts, err := gooptions.ApplyTo(base, setters...)
 	if err == nil {
 		if registerErr := opts.stdlib.Register(opts.library); registerErr != nil {
 			err = fmt.Errorf("stdlib: %w", registerErr)
 		}
 	}
+
+	applied = true
 
 	if err != nil {
 		if closeErr := opts.resources.Close(); closeErr != nil {

@@ -9,6 +9,7 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/bytecode"
 	ferretencoding "github.com/MontFerret/ferret/v2/pkg/encoding"
 	"github.com/MontFerret/ferret/v2/pkg/encoding/json"
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -195,7 +196,7 @@ func (c *AggregateCollector) Close() error {
 		errs := make([]error, 0, len(c.groups))
 		for _, group := range c.groups {
 			if closer, ok := group.(io.Closer); ok {
-				if closeErr := closer.Close(); closeErr != nil {
+				if closeErr := ownership.AttemptRelease(closer.Close); closeErr != nil {
 					errs = append(errs, closeErr)
 				}
 			}

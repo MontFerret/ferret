@@ -39,29 +39,39 @@ func (s *CloserSet) Add(closer io.Closer) bool {
 	return true
 }
 
-// CloseAll closes every closer in insertion order, joining any errors, then
-// resets the set.
+// CloseAll attempts every closer once, in insertion order, and resets the
+// set. Each obligation is consumed before its callback runs, and a callback
+// that returns an error or panics does not stop the remaining attempts: the
+// failures are joined in attempt order, a panic as a CleanupPanic.
 func (s *CloserSet) CloseAll() error {
-	return s.closeAll(io.Closer.Close)
+	return s.CloseEach(nil)
 }
 
-// CloseResult isolates each release after a raw result has detached from the VM.
-func (s *CloserSet) CloseResult() error {
-	return s.closeAll(func(c io.Closer) error { return ownership.AttemptRelease(c.Close) })
-}
+// CloseEach is CloseAll with an observer called after each attempt, outside
+// any recovery. The observer sees the closer whose obligation just ended, so
+// an owner can collect an outcome the closer carries separately from its
+// cleanup result.
+func (s *CloserSet) CloseEach(after func(io.Closer)) error {
+	var failures []error
 
-func (s *CloserSet) closeAll(release func(io.Closer) error) error {
-	var err error
+	// A callback may add to the set it is being drained from. Index the live
+	// slice so such an entry is still attempted.
+	for i := 0; i < len(s.closers); i++ {
+		closer := s.closers[i]
+		s.closers[i] = nil
 
-	for _, closer := range s.closers {
-		if closeErr := release(closer); closeErr != nil {
-			err = errors.Join(err, closeErr)
+		if closeErr := ownership.AttemptRelease(closer.Close); closeErr != nil {
+			failures = append(failures, closeErr)
+		}
+
+		if after != nil {
+			after(closer)
 		}
 	}
 
 	s.Reset()
 
-	return err
+	return errors.Join(failures...)
 }
 
 // ForEach iterates over closers in insertion order.

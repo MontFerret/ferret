@@ -125,3 +125,29 @@ func WithMaxVMsPerPlan(n int) Option {
 		Validators(gooptions.NonNegative[int]()).
 		Build()
 }
+
+// WithCleanupErrorReporter sets the callback that receives cleanup failures the
+// engine cannot return to a caller. That is the case while a panic propagates
+// through an execution, a session or a constructor, and for disposal that has
+// no error result, such as returning a pooled VM. The engine passes the
+// reporter to its plans, VM pools, sessions and debug sessions.
+//
+// The callback receives the structured error, including joined causes and any
+// [runtime.CleanupPanic] with its original payload, synchronously and once,
+// before the boundary finishes or the panic continues. A cleanup failure that
+// an error result, an output or a Close call returns is never also reported.
+// A completed execution without such a failure reports nothing.
+//
+// A nil reporter selects the standard Go logger, which stays available when
+// engine logging is disabled. A reporter that panics does not change the
+// outcome of its boundary: its diagnostic goes to the standard logger instead.
+// Independent executions may call the reporter concurrently, so it must be
+// safe for concurrent use. Receiving a diagnostic confers no authority over
+// the resource it describes.
+func WithCleanupErrorReporter(reporter func(error)) Option {
+	return func(opts *config) error {
+		opts.cleanupReporter = reporter
+
+		return nil
+	}
+}

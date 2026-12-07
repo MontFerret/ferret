@@ -5,6 +5,7 @@ import (
 	"errors"
 	"slices"
 
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 	"github.com/MontFerret/ferret/v2/pkg/module"
 )
 
@@ -111,7 +112,8 @@ func (e *EngineHooks) RunInit() error {
 	return nil
 }
 
-// RunClose unwinds all shutdown callbacks and joins their failures.
+// RunClose attempts every shutdown callback once and joins their failures in
+// attempt order. A callback panic is recorded as a cleanup panic.
 func (e *EngineHooks) RunClose() error {
 	if len(e.onClose) == 0 {
 		return nil
@@ -122,10 +124,10 @@ func (e *EngineHooks) RunClose() error {
 
 	// Close hooks run in reverse registration order (LIFO).
 	for i := size - 1; i >= 0; i-- {
-		if err := e.onClose[i](); err != nil {
+		// Each hook gets one isolated attempt: a hook that returns an error
+		// or panics is recorded and the remaining hooks still run.
+		if err := ownership.AttemptRelease(e.onClose[i]); err != nil {
 			errs = append(errs, err)
-			// Continue so remaining hooks can attempt resource cleanup.
-			continue
 		}
 	}
 
@@ -206,7 +208,8 @@ func (p *PlanHooks) RunAfterCompile(ctx context.Context, err error) error {
 	return errors.Join(errs...)
 }
 
-// RunClose unwinds all shutdown callbacks and joins their failures.
+// RunClose attempts every shutdown callback once and joins their failures in
+// attempt order. A callback panic is recorded as a cleanup panic.
 func (p *PlanHooks) RunClose() error {
 	if len(p.onClose) == 0 {
 		return nil
@@ -217,10 +220,10 @@ func (p *PlanHooks) RunClose() error {
 
 	// Close hooks run in reverse registration order (LIFO).
 	for i := size - 1; i >= 0; i-- {
-		if hookErr := p.onClose[i](); hookErr != nil {
+		// Each hook gets one isolated attempt: a hook that returns an error
+		// or panics is recorded and the remaining hooks still run.
+		if hookErr := ownership.AttemptRelease(p.onClose[i]); hookErr != nil {
 			errs = append(errs, hookErr)
-			// Continue so remaining hooks can attempt resource cleanup.
-			continue
 		}
 	}
 
@@ -306,7 +309,8 @@ func (s *SessionHooks) RunAfterRun(ctx context.Context, err error) error {
 	return errors.Join(errs...)
 }
 
-// RunClose unwinds all shutdown callbacks and joins their failures.
+// RunClose attempts every shutdown callback once and joins their failures in
+// attempt order. A callback panic is recorded as a cleanup panic.
 func (s *SessionHooks) RunClose() error {
 	if len(s.onClose) == 0 {
 		return nil
@@ -317,10 +321,10 @@ func (s *SessionHooks) RunClose() error {
 
 	// Close hooks run in reverse registration order (LIFO).
 	for i := size - 1; i >= 0; i-- {
-		if err := s.onClose[i](); err != nil {
+		// Each hook gets one isolated attempt: a hook that returns an error
+		// or panics is recorded and the remaining hooks still run.
+		if err := ownership.AttemptRelease(s.onClose[i]); err != nil {
 			errs = append(errs, err)
-			// Continue so remaining hooks can attempt resource cleanup.
-			continue
 		}
 	}
 

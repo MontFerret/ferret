@@ -15,6 +15,11 @@ type (
 		udfCallDescriptors     []callDescriptor
 		udfTailCallDescriptors []callDescriptor
 		paramLoadDescriptors   []paramLoadDescriptor
+		// hostReachable reports whether a run can reach code the host
+		// supplied. Host values enter a program only as parameters or through
+		// host functions; a program with neither runs on VM-owned values alone
+		// and never needs a cleanup route.
+		hostReachable bool
 	}
 
 	paramLoadDescriptor struct {
@@ -254,6 +259,7 @@ func buildExecPlan(program *bytecode.Program) (execPlan, error) {
 		udfCallDescriptors:     udfCallDesc,
 		udfTailCallDescriptors: udfTailCallDesc,
 		paramLoadDescriptors:   paramLoadDesc,
+		hostReachable:          len(program.Params) > 0 || len(program.Functions.Host) > 0,
 	}, nil
 }
 

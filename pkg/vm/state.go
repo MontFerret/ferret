@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/MontFerret/ferret/v2/pkg/bytecode"
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 	"github.com/MontFerret/ferret/v2/pkg/vm/internal/diagnostics"
 	"github.com/MontFerret/ferret/v2/pkg/vm/internal/frame"
@@ -38,6 +39,7 @@ type (
 		owned       mem.OwnedResources
 		aliases     mem.AliasTracker
 		deferred    mem.DeferredClosers
+		route       cleanupRoute
 		failure     pendingFailure
 		caught      pendingFailure
 		pc          int
@@ -72,50 +74,102 @@ func (s *execState) startRun(env *Environment) error {
 	return s.bindParams(env)
 }
 
-func (s *execState) endRun() {
-	_ = s.endRunWithError()
+// abandonRun ends a run that produced no result. It returns the run's cleanup
+// failures in the order they happened: those its private operations recorded
+// while a panic unwound through them, then those of the teardown. The run's
+// own outcome stays with the caller and is never replaced here.
+func (s *execState) abandonRun() error {
+	teardownErr := s.endRunWithError()
+
+	return joinCleanup(s.route.take(), teardownErr)
 }
 
+// endRunWithError tears the execution state down. Every frame is unwound and
+// every closer the run still owns gets one isolated attempt, in the order
+// cleanup has always used. A closer that returns an error or panics does not
+// stop the rest, and the state is reset whatever the closers do.
 func (s *execState) endRunWithError() error {
+	// Unwinding reads resource identities, which a host value answers. A
+	// fault there must not strand the closers already queued or the ones
+	// outer frames still own, so they are drained without identity lookups.
+	unwindErr := ownership.AttemptRelease(s.unwindFrames)
+	if unwindErr != nil {
+		s.drainFrames()
+	}
+
+	var fault pendingFault
+
+	closeErr := s.deferred.CloseEach(fault.collect)
+	s.resetRunStorage()
+
+	// A worker fault found here cannot become the outcome: the run already
+	// has one, or no run is active. It is reported as a recovered panic,
+	// ahead of the release failures.
+	return joinCleanup(fault.secondary(), joinCleanup(unwindErr, closeErr))
+}
+
+func (s *execState) unwindFrames() error {
 	for {
 		s.cleanupCurrentCells()
 		s.owned.DrainTo(&s.deferred)
 
-		caller, ok := s.frames.Pop()
-		if !ok {
-			break
+		if !s.popFrame() {
+			return nil
 		}
+	}
+}
 
-		s.windows.Release(s.registers)
-		s.registers = caller.CallerRegisters
-		s.cellHandles = caller.CellHandles
-		s.owned = caller.OwnedResources
-		s.aliases = caller.Aliases
+// drainFrames queues what every remaining frame owns without consulting a
+// resource identity.
+func (s *execState) drainFrames() {
+	for {
+		s.owned.DrainTo(&s.deferred)
+
+		if !s.popFrame() {
+			return
+		}
+	}
+}
+
+func (s *execState) popFrame() bool {
+	caller, ok := s.frames.Pop()
+	if !ok {
+		return false
 	}
 
-	err := s.deferred.CloseAll()
-	s.resetRunStorage()
+	s.windows.Release(s.registers)
+	s.registers = caller.CallerRegisters
+	s.cellHandles = caller.CellHandles
+	s.owned = caller.OwnedResources
+	s.aliases = caller.Aliases
 
-	return err
+	return true
 }
 
 func (s *execState) finishRun(root runtime.Value) *Result {
 	return s.finishRunInto(root, newResult(root))
 }
 
+// finishRunInto detaches a successful run into result. The steps that read a
+// resource identity run before result or the ownership state changes, so a
+// host fault there leaves every closer with the run for its teardown.
 func (s *execState) finishRunInto(root runtime.Value, result *Result) *Result {
-	result.reset(root)
-
 	s.cleanupCurrentCells()
 
 	if s.owned.Empty() && s.deferred.Empty() {
+		result.reset(root)
 		s.resetRunStorage()
+
 		return result
 	}
 
+	key, closer, rootOwned := mem.ResourceKeyOf(root)
+
+	result.reset(root)
+
 	var resultOwned mem.OwnedResources
 
-	if key, closer, ok := mem.ResourceKeyOf(root); ok && s.owned.ExtractByKey(key) {
+	if rootOwned && s.owned.ExtractByKey(key) {
 		resultOwned.TrackResolved(key, closer)
 	}
 

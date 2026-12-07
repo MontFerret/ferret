@@ -8,7 +8,9 @@ import (
 	"github.com/ziflex/go-options"
 
 	"github.com/MontFerret/ferret/v2/pkg/bytecode"
+	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
 	"github.com/MontFerret/ferret/v2/pkg/internal/operator"
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 	"github.com/MontFerret/ferret/v2/pkg/rnd"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 	"github.com/MontFerret/ferret/v2/pkg/vm/internal/data"
@@ -78,48 +80,27 @@ func (vm *VM) Run(ctx context.Context, env *Environment) (*Result, error) {
 		return nil, runtime.Error(runtime.ErrInvalidOperation, "vm is closed")
 	}
 
-	bench := vm.config.testing.Benchmark
-
-	if bench != nil && !bench.closed {
+	if bench := vm.config.testing.Benchmark; bench != nil && !bench.closed {
 		return nil, runtime.Error(runtime.ErrInvalidOperation, "benchmark result must be closed before next run")
 	}
 
-	switch vm.config.panicPolicy {
-	case PanicPropagate:
-		defer func() {
-			if r := recover(); r != nil {
-				vm.state.endRun()
-				panic(r)
-			}
-		}()
-
-		root, err := vm.runUnchecked(ctx, env)
-		if err != nil {
-			vm.state.endRun()
-			return nil, err
-		}
-
-		if bench != nil {
-			return vm.state.finishRunInto(root, bench), nil
-		}
-
-		return vm.state.finishRun(root), nil
-	default:
-		root, err := vm.runRecovered(ctx, env)
-		if err != nil {
-			vm.state.endRun()
-			return nil, err
-		}
-
-		if bench != nil {
-			return vm.state.finishRunInto(root, bench), nil
-		}
-
-		return vm.state.finishRun(root), nil
+	if vm.plan.hostReachable {
+		// Private operations the run starts record here the cleanup failures
+		// they cannot return while a panic unwinds through them.
+		ctx = vm.state.route.resolve(ctx, vm.config.cleanupErrorReporter)
 	}
+
+	if vm.config.panicPolicy == PanicPropagate {
+		return vm.runPropagating(ctx, env)
+	}
+
+	return vm.runRecovering(ctx, env)
 }
 
-// Close permanently releases the VM's execution state. Closed VMs must not be reused.
+// Close permanently releases the VM's execution state. Every closer a
+// retained run still owns gets one attempt, and the failures are returned
+// joined. A closed VM must not be reused; closing it again returns the stored
+// result without repeating any cleanup.
 func (vm *VM) Close() error {
 	if vm == nil {
 		return nil
@@ -131,7 +112,7 @@ func (vm *VM) Close() error {
 
 	vm.closed = true
 	vm.config.testing.Close()
-	vm.closeErr = errors.Join(vm.closeErr, vm.state.endRunWithError())
+	vm.closeErr = joinCleanup(vm.closeErr, vm.state.abandonRun())
 	vm.cache = nil
 	vm.program = nil
 	vm.plan = execPlan{}
@@ -142,45 +123,101 @@ func (vm *VM) Close() error {
 	return vm.closeErr
 }
 
-func (vm *VM) runRecovered(ctx context.Context, env *Environment) (result runtime.Value, err error) {
-	defer func() {
-		state := &vm.state
+// runRecovering runs under PanicRecover. No panic leaves it: a panic of the
+// run becomes its runtime error, and the cleanup failures of the teardown are
+// joined after that error instead of replacing it.
+func (vm *VM) runRecovering(ctx context.Context, env *Environment) (result *Result, err error) {
+	settled := false
 
-		if r := recover(); r != nil {
-			err = state.runtimeErrorFromPanic(r)
-			result = nil
+	defer func() {
+		if settled {
+			return
+		}
+
+		state := &vm.state
+		payload := recover()
+
+		if payload == nil {
+			// runtime.Goexit is ending the goroutine. Nothing is returned,
+			// so the teardown still runs and its failures are reported.
+			cleanup.Report(vm.config.cleanupErrorReporter, state.abandonRun())
 
 			return
 		}
 
-		if err != nil {
-			err = state.wrapRuntimeError(err)
-		}
+		// The fault is located before teardown discards the frames.
+		fault := state.runtimeErrorFromPanic(payload)
+		result, err = nil, joinCleanup(fault, state.abandonRun())
 	}()
 
-	var action sourcePointAction
-	result, action, err = vm.runCore(ctx, env, false)
-	if err == nil && action != sourcePointContinue {
-		err = runtime.Error(runtime.ErrInvalidOperation, "source point observer interrupted normal execution")
-	}
+	result, err = vm.settleRun(vm.runCore(ctx, env, false))
+	settled = true
 
 	return result, err
 }
 
-func (vm *VM) runUnchecked(ctx context.Context, env *Environment) (runtime.Value, error) {
-	result, action, err := vm.runCore(ctx, env, false)
+// runPropagating runs under PanicPropagate. A panic of the run leaves with
+// its original payload, after the teardown completed and its failures went to
+// the cleanup reporter, the only channel left while the panic unwinds.
+func (vm *VM) runPropagating(ctx context.Context, env *Environment) (*Result, error) {
+	settled := false
+
+	defer func() {
+		if settled {
+			return
+		}
+
+		// recover returns nil when runtime.Goexit is ending the goroutine;
+		// the teardown runs either way.
+		payload := recover()
+		cleanup.Report(vm.config.cleanupErrorReporter, vm.state.abandonRun())
+
+		if payload != nil {
+			panic(payload)
+		}
+	}()
+
+	result, err := vm.settleRun(vm.runCore(ctx, env, false))
+	settled = true
+
+	return result, err
+}
+
+// settleRun ends a run whose execution returned to its boundary. A failed run
+// is torn down and returns its error first, then the cleanup failures. A
+// successful run detaches into its result.
+func (vm *VM) settleRun(root runtime.Value, action sourcePointAction, err error) (*Result, error) {
+	state := &vm.state
+
 	if err == nil && action != sourcePointContinue {
 		err = runtime.Error(runtime.ErrInvalidOperation, "source point observer interrupted normal execution")
 	}
 
 	if err != nil {
-		var invariantErr *diagnostics.InvariantError
+		if vm.config.panicPolicy == PanicPropagate {
+			var invariantErr *diagnostics.InvariantError
 
-		if errors.As(err, &invariantErr) {
-			panic(err)
+			if errors.As(err, &invariantErr) {
+				panic(err)
+			}
 		}
 
-		return nil, vm.state.wrapRuntimeError(err)
+		err = state.wrapRuntimeError(err)
+
+		return nil, joinCleanup(err, state.abandonRun())
+	}
+
+	result := vm.config.testing.Benchmark
+	if result == nil {
+		result = &Result{}
+	}
+
+	state.finishRunInto(root, result)
+
+	if state.route.scope != nil {
+		// A panic that host code recovered by itself can leave cleanup
+		// failures behind on a run that still succeeds.
+		cleanup.Report(vm.config.cleanupErrorReporter, state.route.settle())
 	}
 
 	return result, nil
@@ -216,7 +253,6 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 	// The VM owns query cancellation at explicit execution safepoints. Code
 	// between safepoints is atomic unless an invoked operation honors ctx.
 	cancellation := newExecutionCancellation(ctx)
-	var hostContext runtime.CallContext
 
 	for state.pc < len(instructions) {
 		pc := state.pc
@@ -529,11 +565,7 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 			hostFn := &hostFunctions[call.ID]
 			// Until ownership activation, every production callback borrows
 			// its Go context and has no managed admission authority.
-			if hostContext == nil {
-				hostContext = runtime.NewDirectCallContext(ctx)
-			}
-
-			out, err := callCachedHostFunction(hostContext, cancellation, call, hostFn, reg, &state.scratch)
+			out, err := callCachedHostFunction(state.route.hostContext(ctx), cancellation, call, hostFn, reg, &state.scratch)
 			state.setCallResult(pc, op, dst, out, err)
 		case bytecode.OpCall, bytecode.OpProtectedCall:
 			callID := inst.InlineSlot
@@ -1455,7 +1487,24 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 			state.writeBorrowedRegister(dst, runtime.None)
 
 			if ok {
-				closeErr := closer.Close()
+				// The obligation left the ownership state above, so the
+				// release is attempted once. A panic of the release itself
+				// is a cleanup failure and fails this instruction like any
+				// returned close error.
+				closeErr := ownership.AttemptRelease(closer.Close)
+
+				var fault pendingFault
+
+				fault.collect(closer)
+
+				if fault.found {
+					// A worker's read panic found by the close is the run's
+					// own fault and keeps its payload. The release failures
+					// follow it through the cleanup route.
+					cleanup.Unwinding(ctx, closeErr)
+
+					panic(fault.payload)
+				}
 
 				if closeErr != nil {
 					state.raiseRuntimeAt(pc, closeErr, recoverDefault, bytecode.NoopOperand, nil, false)

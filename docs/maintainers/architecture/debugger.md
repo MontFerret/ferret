@@ -261,7 +261,10 @@ filesystem, network, logging, and close-hook behavior as normal sessions.
 The debugger arms raw-result cleanup when it receives a completed VM event.
 Materialization runs while the result is open. Normal completion closes the result
 before the after-run hooks. If conversion panics, unwinding closes the result and
-preserves the original panic payload.
+preserves the original panic payload. A failure of that close has no error to
+travel on and goes to the session's cleanup reporter
+(`Config.CleanupErrorReporter`, set by the engine from
+`WithCleanupErrorReporter`), or to the standard Go logger without one.
 Completion materializes detached `*encoding.Content` through the embedding layer.
 `SessionServices.Materialize(ctx, result)` receives the active execution context
 for Start or the active command context for resume completion, before command
@@ -301,7 +304,11 @@ not commit terminal state.
 `Close` requests termination, waits for an active command to leave the retained
 execution, invalidates value references, runs after-run handling when needed,
 closes retained VM state, and releases embedding-owned resources. Cleanup errors
-are aggregated without skipping later cleanup.
+are aggregated without skipping later cleanup. After-run hooks are work, not
+cleanup: one that panics leaves `Close` with its original payload, after the
+retained execution and the embedding services were still released. Their
+failures are then reported to the cleanup reporter instead of being stored,
+and a repeated `Close` returns nil without running anything again.
 
 Termination events include both the execution cause and retained-state cleanup
 failures. The debug execution caches cleanup failures for repeated and concurrent

@@ -10,6 +10,7 @@ type (
 	PanicPolicy uint8
 
 	config struct {
+		cleanupErrorReporter    func(error)
 		testing                 test.Testing[*Result]
 		shapeCacheLimit         int
 		fastObjectDictThreshold int
@@ -74,6 +75,26 @@ func WithPanicPolicy(mode PanicPolicy) Option {
 		Named("panic policy").
 		Validators(options.OneOf(PanicRecover, PanicPropagate)).
 		Build()
+}
+
+// WithCleanupErrorReporter sets the callback that receives cleanup failures
+// with no error return: those met while a panic propagates under
+// PanicPropagate, and those raised by a disposal boundary such as
+// [Pool.Release]. The callback receives the structured error, including joined
+// causes and any [runtime.CleanupPanic], synchronously and before its boundary
+// finishes or rethrows. A cleanup failure that Run or Close returns is never
+// also reported.
+//
+// A nil reporter selects the standard Go logger, which stays available when
+// application logging is disabled. A reporter that panics does not change the
+// outcome of its boundary: its diagnostic goes to the standard logger instead.
+// Independent executions may call a shared reporter concurrently.
+func WithCleanupErrorReporter(reporter func(error)) Option {
+	return func(cfg *config) error {
+		cfg.cleanupErrorReporter = reporter
+
+		return nil
+	}
 }
 
 // WithTesting configures a testing instance for the VM, which is used to support test/benchmark-only features like the benchmark result mode.

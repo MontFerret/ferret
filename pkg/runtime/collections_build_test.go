@@ -43,6 +43,7 @@ func TestBuildCollectionRollsBackOnErrorAndPanic(t *testing.T) {
 		{name: "factory error", source: &closableList{newErr: fault}, wantErr: []error{fault}, wantPayload: nil, wantCloses: 0, wantCleanup: nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			fallback := captureFallback(t)
 			tc.source.Array = runtime.NewArrayWith(runtime.Int(7))
 			var result runtime.List
 			var err error
@@ -54,6 +55,13 @@ func TestBuildCollectionRollsBackOnErrorAndPanic(t *testing.T) {
 			}()
 			if recovered != tc.wantPayload {
 				t.Fatalf("panic = %v, want %v", recovered, tc.wantPayload)
+			}
+
+			// Only a rollback failure that a panic left without a return is
+			// reported; this standalone call has no boundary but the fallback.
+			unreturned := tc.wantPayload != nil && tc.source.closeErr != nil
+			if (len(*fallback) == 1) != unreturned || (unreturned && !errors.Is((*fallback)[0], cleanup)) {
+				t.Fatalf("fallback received %v", *fallback)
 			}
 
 			for _, want := range tc.wantErr {

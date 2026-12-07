@@ -1,0 +1,517 @@
+package vm_test
+
+import (
+	"context"
+	"errors"
+	"strings"
+	"testing"
+
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+	"github.com/MontFerret/ferret/v2/pkg/vm"
+)
+
+// forEachCleanupCase runs fn for every host surface at every optimization
+// level under both panic policies.
+func forEachCleanupCase(t *testing.T, fn func(t *testing.T, run cleanupRunner, policy vm.PanicPolicy)) {
+	t.Helper()
+
+	for _, surface := range cleanupSurfaces() {
+		for levelName, level := range cleanupLevels() {
+			for policyName, policy := range cleanupPolicies() {
+				t.Run(surface.name+"/"+levelName+"/"+policyName, func(t *testing.T) {
+					fn(t, func(ctx context.Context, fault *cleanupFault) cleanupRun {
+						return runCleanupSurface(t, ctx, surface, level, policy, surface.subject(newFaultList(fault)))
+					}, policy)
+				})
+			}
+		}
+	}
+}
+
+// A private traversal inside host code panics and its release then fails. The
+// release failure has no return path of its own, so it follows the panic to
+// the VM boundary: the recovering policy returns it joined after the fault,
+// and the propagating policy reports it once and rethrows the same payload.
+// The cursor is released exactly once either way.
+func TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary(t *testing.T) {
+	forEachCleanupCase(t, func(t *testing.T, run cleanupRunner, policy vm.PanicPolicy) {
+		payload, releaseErr := errors.New("read panicked"), errors.New("release failed")
+		fault := &cleanupFault{readPanic: payload, releaseErr: releaseErr}
+		got := run(context.Background(), fault)
+
+		if fault.opens != 1 || fault.closes != 1 {
+			t.Fatalf("opens=%d closes=%d, want one open and one release attempt", fault.opens, fault.closes)
+		}
+
+		if got.log != "" {
+			t.Fatalf("fallback logger received %q with a reporter configured", got.log)
+		}
+
+		if policy == vm.PanicRecover {
+			if got.recovered != nil {
+				t.Fatalf("recovering policy propagated %v", got.recovered)
+			}
+
+			if got.err == nil || !strings.Contains(got.err.Error(), "unexpected runtime panic") {
+				t.Fatalf("run error = %v, want the recovered panic as the outcome", got.err)
+			}
+
+			if !errors.Is(got.err, releaseErr) {
+				t.Fatalf("run error = %v, want the release failure joined", got.err)
+			}
+
+			if len(got.reported) != 0 {
+				t.Fatalf("returned failure was also reported: %v", got.reported)
+			}
+
+			return
+		}
+
+		if got.recovered != payload {
+			t.Fatalf("recovered %v, want the original payload", got.recovered)
+		}
+
+		if len(got.reported) != 1 || leafIndex(got.reported[0], releaseErr) < 0 {
+			t.Fatalf("reported %v, want the release failure once", got.reported)
+		}
+	})
+}
+
+// A private traversal that returns an error and then fails its release
+// returns both, the traversal error first. Nothing is reported, because the
+// run's error result carries the failure.
+func TestRawVMReturnedCleanupFailureIsNotReported(t *testing.T) {
+	forEachCleanupCase(t, func(t *testing.T, run cleanupRunner, _ vm.PanicPolicy) {
+		readErr, releaseErr := errors.New("read failed"), errors.New("release failed")
+		fault := &cleanupFault{readErr: readErr, releaseErr: releaseErr}
+		got := run(context.Background(), fault)
+
+		if got.recovered != nil {
+			t.Fatalf("returned errors propagated a panic: %v", got.recovered)
+		}
+
+		primary, secondary := leafIndex(got.err, readErr), leafIndex(got.err, releaseErr)
+		if primary < 0 || secondary <= primary {
+			t.Fatalf("run error = %v, want the read error followed by the release error", got.err)
+		}
+
+		if len(got.reported) != 0 || got.log != "" {
+			t.Fatalf("returned failure was also reported: %v %q", got.reported, got.log)
+		}
+
+		if fault.closes != 1 {
+			t.Fatalf("closes=%d, want one release attempt", fault.closes)
+		}
+	})
+}
+
+// A release that panics after a clean traversal is a cleanup-only panic. It
+// reaches an error-returning boundary, so both panic policies return it as a
+// structured cleanup error with its payload instead of an execution panic.
+func TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies(t *testing.T) {
+	forEachCleanupCase(t, func(t *testing.T, run cleanupRunner, _ vm.PanicPolicy) {
+		payload := errors.New("release panicked")
+		fault := &cleanupFault{releasePanic: payload}
+		got := run(context.Background(), fault)
+
+		if got.recovered != nil {
+			t.Fatalf("cleanup-only panic propagated: %v", got.recovered)
+		}
+
+		var cleanupPanic *runtime.CleanupPanic
+		if !errors.As(got.err, &cleanupPanic) || cleanupPanic.Payload != payload || len(cleanupPanic.Stack) == 0 {
+			t.Fatalf("run error = %v, want the structured cleanup panic with its payload and stack", got.err)
+		}
+
+		if strings.Contains(got.err.Error(), "unexpected runtime panic") {
+			t.Fatalf("cleanup panic was presented as an execution panic: %v", got.err)
+		}
+
+		if len(got.reported) != 0 || got.log != "" || fault.closes != 1 {
+			t.Fatalf("reported=%v log=%q closes=%d", got.reported, got.log, fault.closes)
+		}
+	})
+}
+
+// Cancellation with a caller-supplied cause stays the primary outcome when
+// the canceled traversal's release fails. The release failure follows it and
+// the cause is still the caller's.
+func TestRawVMCancellationStaysAheadOfCleanupFailure(t *testing.T) {
+	forEachCleanupCase(t, func(t *testing.T, run cleanupRunner, _ vm.PanicPolicy) {
+		cause, releaseErr := errors.New("caller stopped"), errors.New("release failed")
+		ctx, cancel := context.WithCancelCause(context.Background())
+		defer cancel(nil)
+
+		fault := &cleanupFault{cancel: func() { cancel(cause) }, releaseErr: releaseErr}
+		got := run(ctx, fault)
+
+		if got.recovered != nil {
+			t.Fatalf("cancellation propagated a panic: %v", got.recovered)
+		}
+
+		if !errors.Is(got.err, context.Canceled) || !errors.Is(got.err, releaseErr) {
+			t.Fatalf("run error = %v, want cancellation and the release failure", got.err)
+		}
+
+		if canceled, release := leafIndex(got.err, context.Canceled), leafIndex(got.err, releaseErr); canceled < 0 || release <= canceled {
+			t.Fatalf("run error = %v, want cancellation ahead of the release failure", got.err)
+		}
+
+		if context.Cause(ctx) != cause {
+			t.Fatalf("cause = %v, want the caller's", context.Cause(ctx))
+		}
+
+		if len(got.reported) != 0 || got.log != "" || fault.closes != 1 {
+			t.Fatalf("reported=%v log=%q closes=%d", got.reported, got.log, fault.closes)
+		}
+	})
+}
+
+// functionSurface is the host-function surface, used where one surface is
+// enough to show a routing rule.
+func functionSurface() cleanupSurface { return cleanupSurfaces()[0] }
+
+// Without a reporter the diagnostic of a propagating panic goes to the
+// standard Go logger, and the panic keeps its payload.
+func TestRawVMCleanupFailureFallsBackToTheStandardLogger(t *testing.T) {
+	for levelName, level := range cleanupLevels() {
+		t.Run(levelName, func(t *testing.T) {
+			payload, releaseErr := errors.New("read panicked"), errors.New("release failed for fallback")
+			fault := &cleanupFault{readPanic: payload, releaseErr: releaseErr}
+			surface := functionSurface()
+			output := captureStandardLog(t)
+			instance := newCleanupVM(t, surface.query, level, vm.WithPanicPolicy(vm.PanicPropagate))
+
+			recovered, err := runGuarded(context.Background(), instance, cleanupEnv(t, surface.subject(newFaultList(fault))))
+			if recovered != payload || err != nil {
+				t.Fatalf("recovered %v, err %v; want the original payload", recovered, err)
+			}
+
+			if got := output.String(); strings.Count(got, releaseErr.Error()) != 1 || !strings.Contains(got, "cleanup failure") {
+				t.Fatalf("fallback logger received %q, want the release failure once", got)
+			}
+		})
+	}
+}
+
+// A reporter that panics cannot replace the run's outcome. The propagating
+// panic keeps its payload and the diagnostic the reporter lost goes to the
+// standard logger once.
+func TestRawVMPanickingReporterKeepsTheOutcome(t *testing.T) {
+	payload, releaseErr := errors.New("read panicked"), errors.New("release failed for panicking reporter")
+	fault := &cleanupFault{readPanic: payload, releaseErr: releaseErr}
+	surface := functionSurface()
+	output := captureStandardLog(t)
+	calls := 0
+	instance := newCleanupVM(t, surface.query, compilerFull(),
+		vm.WithPanicPolicy(vm.PanicPropagate),
+		vm.WithCleanupErrorReporter(func(error) {
+			calls++
+
+			panic("reporter panicked")
+		}),
+	)
+
+	recovered, err := runGuarded(context.Background(), instance, cleanupEnv(t, surface.subject(newFaultList(fault))))
+	if recovered != payload || err != nil {
+		t.Fatalf("recovered %v, err %v; want the original payload", recovered, err)
+	}
+
+	if got := output.String(); calls != 1 || strings.Count(got, releaseErr.Error()) != 1 {
+		t.Fatalf("reporter calls = %d, fallback = %q; want one call and the diagnostic once", calls, got)
+	}
+}
+
+// Two releases that fail with the same error are two cleanup events. Both
+// reach the reporter in one joined error, in attempt order, and are not
+// collapsed because they compare equal.
+func TestRawVMReportsEveryOccurrenceOfOneCleanupError(t *testing.T) {
+	for policyName, policy := range cleanupPolicies() {
+		t.Run(policyName, func(t *testing.T) {
+			payload, releaseErr := errors.New("read panicked"), errors.New("release failed")
+			outer := &cleanupFault{releaseErr: releaseErr}
+			inner := &cleanupFault{readPanic: payload, releaseErr: releaseErr}
+
+			// The outer traversal yields one item and reads the inner list
+			// for it; the inner read panics through both.
+			outerList := newFaultList(outer)
+			outerList.yield = true
+
+			surface := functionSurface()
+			subject := &surfaceProbe{source: outerList, inner: newFaultList(inner)}
+			got := runCleanupSurface(t, context.Background(), surface, compilerFull(), policy, subject)
+
+			if outer.closes != 1 || inner.closes != 1 {
+				t.Fatalf("outer closes=%d inner closes=%d, want one each", outer.closes, inner.closes)
+			}
+
+			carrier := got.err
+			if policy == vm.PanicPropagate {
+				if got.recovered != payload || len(got.reported) != 1 {
+					t.Fatalf("recovered %v, reported %v", got.recovered, got.reported)
+				}
+
+				carrier = got.reported[0]
+			} else if len(got.reported) != 0 {
+				t.Fatalf("returned failures were also reported: %v", got.reported)
+			}
+
+			occurrences := 0
+
+			for _, leaf := range errorLeaves(carrier) {
+				if leaf == releaseErr {
+					occurrences++
+				}
+			}
+
+			if occurrences != 2 {
+				t.Fatalf("%v carries the release error %d times, want both occurrences", carrier, occurrences)
+			}
+		})
+	}
+}
+
+// A run that has no cleanup failure reports nothing, whether it succeeds,
+// returns an error or panics, and a failure reported by one run does not
+// reach the next run of the same VM.
+func TestRawVMReportsNothingWithoutACleanupFailure(t *testing.T) {
+	for levelName, level := range cleanupLevels() {
+		for policyName, policy := range cleanupPolicies() {
+			t.Run(levelName+"/"+policyName, func(t *testing.T) {
+				var reported []error
+
+				payload, readErr, releaseErr := errors.New("read panicked"), errors.New("read failed"), errors.New("release failed")
+				surface := functionSurface()
+				output := captureStandardLog(t)
+				instance := newCleanupVM(t, surface.query, level,
+					vm.WithPanicPolicy(policy),
+					vm.WithCleanupErrorReporter(func(err error) { reported = append(reported, err) }),
+				)
+
+				run := func(fault *cleanupFault) (any, error) {
+					return runGuarded(context.Background(), instance, cleanupEnv(t, surface.subject(newFaultList(fault))))
+				}
+
+				if recovered, err := run(&cleanupFault{}); recovered != nil || err != nil {
+					t.Fatalf("clean run: recovered %v, err %v", recovered, err)
+				}
+
+				if _, err := run(&cleanupFault{readErr: readErr}); !errors.Is(err, readErr) {
+					t.Fatalf("failing run = %v, want the read error", err)
+				}
+
+				if recovered, err := run(&cleanupFault{readPanic: payload}); policy == vm.PanicPropagate && recovered != payload ||
+					policy == vm.PanicRecover && err == nil {
+					t.Fatalf("panicking run: recovered %v, err %v", recovered, err)
+				}
+
+				if len(reported) != 0 || output.Len() != 0 {
+					t.Fatalf("reported %v, logged %q without a cleanup failure", reported, output.String())
+				}
+
+				// One failing run, then a clean one on the same VM.
+				_, failed := run(&cleanupFault{readPanic: payload, releaseErr: releaseErr})
+				before := len(reported)
+
+				if policy == vm.PanicRecover && !errors.Is(failed, releaseErr) || policy == vm.PanicPropagate && before != 1 {
+					t.Fatalf("failing run: err %v, reported %v", failed, reported)
+				}
+
+				if recovered, err := run(&cleanupFault{}); recovered != nil || err != nil {
+					t.Fatalf("run after a cleanup failure: recovered %v, err %v", recovered, err)
+				}
+
+				if len(reported) != before || output.Len() != 0 {
+					t.Fatalf("a later run received an earlier failure: %v %q", reported, output.String())
+				}
+			})
+		}
+	}
+}
+
+// The VM closes a stream it is done with. A stream whose close panics is a
+// cleanup-only panic at that instruction: both panic policies return it as a
+// structured cleanup error, and the stream is closed exactly once.
+func TestRawVMStreamClosePanicIsACleanupError(t *testing.T) {
+	const query = "LET obs = @src\nRETURN WAITFOR EVENT \"test\" IN obs"
+
+	for levelName, level := range cleanupLevels() {
+		for policyName, policy := range cleanupPolicies() {
+			t.Run(levelName+"/"+policyName, func(t *testing.T) {
+				payload := errors.New("close panicked")
+				observable := &exhaustedObservable{closePanic: payload}
+				got := runCleanupSurface(t, context.Background(), cleanupSurface{query: query}, level, policy, observable)
+
+				if got.recovered != nil {
+					t.Fatalf("cleanup-only panic propagated: %v", got.recovered)
+				}
+
+				var cleanupPanic *runtime.CleanupPanic
+				if !errors.As(got.err, &cleanupPanic) || cleanupPanic.Payload != payload {
+					t.Fatalf("run error = %v, want the structured cleanup panic", got.err)
+				}
+
+				if strings.Contains(got.err.Error(), "unexpected runtime panic") {
+					t.Fatalf("cleanup panic was presented as an execution panic: %v", got.err)
+				}
+
+				if closes := observable.closes.Load(); closes != 1 || len(got.reported) != 0 || got.log != "" {
+					t.Fatalf("closes=%d reported=%v log=%q", closes, got.reported, got.log)
+				}
+			})
+		}
+	}
+}
+
+// A grouped wait whose worker panicked while reading keeps that panic as the
+// execution fault even though it surfaces while the group is being closed. A
+// close that panics as well is secondary: joined after the recovered fault,
+// or reported when the original read payload propagates.
+func TestRawVMWorkerReadPanicStaysPrimaryOverClosePanic(t *testing.T) {
+	const query = "LET source = @src\nRETURN WAITFOR EVENT ANY { \"panic\" IN source }"
+
+	for levelName, level := range cleanupLevels() {
+		for policyName, policy := range cleanupPolicies() {
+			t.Run(levelName+"/"+policyName, func(t *testing.T) {
+				observable := &panicPolicyObservable{readPanic: "read panic", closePanic: "close panic"}
+				got := runCleanupSurface(t, context.Background(), cleanupSurface{query: query}, level, policy, observable)
+
+				if closes := observable.closeCount.Load(); closes != 1 || got.log != "" {
+					t.Fatalf("closes=%d log=%q, want one close and no fallback", closes, got.log)
+				}
+
+				var cleanupPanic *runtime.CleanupPanic
+
+				if policy == vm.PanicRecover {
+					if got.recovered != nil || got.err == nil {
+						t.Fatalf("recovered %v, err %v", got.recovered, got.err)
+					}
+
+					if !strings.Contains(got.err.Error(), "unexpected runtime panic") {
+						t.Fatalf("run error = %v, want the read panic as the outcome", got.err)
+					}
+
+					// One close attempt is one cleanup event: the fault, then
+					// the close panic once.
+					leaves := errorLeaves(got.err)
+					if len(leaves) != 2 || !strings.Contains(leaves[0].Error(), "read panic") {
+						t.Fatalf("run error leaves = %v, want the read panic then one close failure", leaves)
+					}
+
+					if !errors.As(leaves[1], &cleanupPanic) || cleanupPanic.Payload != "close panic" || len(got.reported) != 0 {
+						t.Fatalf("run error = %v, reported %v; want the close panic joined", got.err, got.reported)
+					}
+
+					return
+				}
+
+				if got.recovered != "read panic" {
+					t.Fatalf("recovered %v, want the read payload", got.recovered)
+				}
+
+				if len(got.reported) != 1 || len(errorLeaves(got.reported[0])) != 1 ||
+					!errors.As(got.reported[0], &cleanupPanic) || cleanupPanic.Payload != "close panic" {
+					t.Fatalf("reported %v, want the close panic once", got.reported)
+				}
+			})
+		}
+	}
+}
+
+// Each run's result owns what that run returned. Reusing the VM, closing it
+// and closing the results in either order leaves every resource with exactly
+// one close attempt, made by its own result. A result's close failure is
+// returned once by that result and by nothing else.
+func TestRawVMResultsStayIndependentAcrossReuseAndShutdown(t *testing.T) {
+	for levelName, level := range cleanupLevels() {
+		for _, vmFirst := range []bool{true, false} {
+			name := levelName + "/results first"
+			if vmFirst {
+				name = levelName + "/vm first"
+			}
+
+			t.Run(name, func(t *testing.T) {
+				firstErr, secondErr := errors.New("first close failed"), errors.New("second close failed")
+				resources := []*ownedResource{{id: 1, closeErr: firstErr}, {id: 2, closeErr: secondErr}}
+				opened := 0
+
+				var reported []error
+
+				program := newCleanupVM(t, `RETURN OPEN()`, level,
+					vm.WithCleanupErrorReporter(func(err error) { reported = append(reported, err) }))
+				output := captureStandardLog(t)
+
+				env, err := vm.NewEnvironment([]vm.EnvironmentOption{
+					vm.WithFunction("OPEN", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
+						opened++
+
+						return resources[opened-1], nil
+					}),
+				})
+				if err != nil {
+					t.Fatal(err)
+				}
+
+				first, err := program.Run(context.Background(), env)
+				if err != nil {
+					t.Fatal(err)
+				}
+
+				second, err := program.Run(context.Background(), env)
+				if err != nil {
+					t.Fatal(err)
+				}
+
+				closeVM := func() {
+					if err := program.Close(); err != nil {
+						t.Fatalf("VM close = %v, want nil: the results own the resources", err)
+					}
+
+					if err := program.Close(); err != nil {
+						t.Fatalf("repeated VM close = %v", err)
+					}
+				}
+
+				if vmFirst {
+					closeVM()
+
+					if resources[0].closes.Load() != 0 || resources[1].closes.Load() != 0 {
+						t.Fatal("closing the VM closed a detached result's resource")
+					}
+				}
+
+				if err := second.Close(); !errors.Is(err, secondErr) || errors.Is(err, firstErr) {
+					t.Fatalf("second result close = %v, want its own failure only", err)
+				}
+
+				if resources[0].closes.Load() != 0 {
+					t.Fatal("closing one result closed the other result's resource")
+				}
+
+				if !vmFirst {
+					closeVM()
+				}
+
+				if err := first.Close(); !errors.Is(err, firstErr) || errors.Is(err, secondErr) {
+					t.Fatalf("first result close = %v, want its own failure only", err)
+				}
+
+				for _, result := range []*vm.Result{first, second} {
+					if err := result.Close(); err != nil {
+						t.Fatalf("repeated result close = %v, want nil", err)
+					}
+				}
+
+				closeVM()
+
+				if resources[0].closes.Load() != 1 || resources[1].closes.Load() != 1 {
+					t.Fatalf("closes = %d and %d, want one each", resources[0].closes.Load(), resources[1].closes.Load())
+				}
+
+				if len(reported) != 0 || output.Len() != 0 {
+					t.Fatalf("returned close failures were also reported: %v %q", reported, output.String())
+				}
+			})
+		}
+	}
+}

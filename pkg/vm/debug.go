@@ -7,6 +7,7 @@ import (
 	"sync/atomic"
 
 	"github.com/MontFerret/ferret/v2/pkg/bytecode"
+	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
 	"github.com/MontFerret/ferret/v2/pkg/internal/debugpoint"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 	"github.com/MontFerret/ferret/v2/pkg/vm/internal/mem"
@@ -371,12 +372,22 @@ func (d *debugExecution) Frames() ([]DebugFrame, error) {
 func (d *debugExecution) runLocked(ctx context.Context) (event *DebugExecutionEvent, err error) {
 	d.status = DebugExecutionRunning
 
+	state := &d.vm.state
+
+	if d.vm.plan.hostReachable {
+		// Each resumption is one boundary: it takes what its private
+		// operations recorded and leaves nothing for the next one.
+		ctx = state.route.resolve(ctx, d.vm.config.cleanupErrorReporter)
+	}
+
 	defer func() {
 		if recovered := recover(); recovered != nil {
-			d.terminalErr = d.vm.state.runtimeErrorFromPanic(recovered)
+			// The cleanup failures the panic left behind belong to this
+			// stop, not to the stored result of Close.
+			d.terminalErr = joinCleanup(state.runtimeErrorFromPanic(recovered), state.route.take())
 			d.status = DebugExecutionPaused
 			d.current = d.errorPoint()
-			event = &DebugExecutionEvent{Reason: DebugStopRuntimeError, Error: d.terminalErr, Depth: d.vm.state.frames.Len(), Point: d.current}
+			event = &DebugExecutionEvent{Reason: DebugStopRuntimeError, Error: d.terminalErr, Depth: state.frames.Len(), Point: d.current}
 			err = nil
 		}
 	}()
@@ -384,42 +395,53 @@ func (d *debugExecution) runLocked(ctx context.Context) (event *DebugExecutionEv
 	root, action, runErr := d.vm.runCore(ctx, nil, true)
 
 	if isExecutionCancellation(runErr) {
-		point, depth := d.errorPoint(), d.vm.state.frames.Len()
+		point, depth := d.errorPoint(), state.frames.Len()
 
 		return d.terminate(runErr, point, depth), nil
 	}
 
 	if runErr != nil {
-		d.terminalErr = d.vm.state.wrapRuntimeError(runErr)
+		d.terminalErr = joinCleanup(state.wrapRuntimeError(runErr), state.route.take())
 		d.status = DebugExecutionPaused
 		d.current = d.errorPoint()
 
-		return &DebugExecutionEvent{Reason: DebugStopRuntimeError, Error: d.terminalErr, Point: d.current, Depth: d.vm.state.frames.Len()}, nil
+		return &DebugExecutionEvent{Reason: DebugStopRuntimeError, Error: d.terminalErr, Point: d.current, Depth: state.frames.Len()}, nil
 	}
 
 	switch action {
 	case sourcePointPause:
+		d.settleRoute()
 		d.status = DebugExecutionPaused
 
-		return &DebugExecutionEvent{Reason: d.control.reason, Point: d.current, Depth: d.vm.state.frames.Len()}, nil
+		return &DebugExecutionEvent{Reason: d.control.reason, Point: d.current, Depth: state.frames.Len()}, nil
 	case sourcePointTerminate:
-		return d.terminate(nil, d.current, d.vm.state.frames.Len()), nil
+		return d.terminate(nil, d.current, state.frames.Len()), nil
 	}
 
-	result := d.vm.state.finishRun(root)
+	result := state.finishRun(root)
+	d.settleRoute()
 	d.status = DebugExecutionCompleted
 	d.current = nil
 
 	return &DebugExecutionEvent{Reason: DebugStopCompleted, Result: result}, nil
 }
 
+// settleRoute ends the route of a resumption that did not fail. What a panic
+// recovered by host code left on a route this execution owns has no error to
+// join and goes to the cleanup reporter.
+func (d *debugExecution) settleRoute() {
+	cleanup.Report(d.vm.config.cleanupErrorReporter, d.vm.state.route.settle())
+}
+
+// terminate tears the execution down. The failures of the teardown and those
+// its private operations recorded are joined after err in the event. Only the
+// teardown's own failures are retained for Close: a clean cancellation must
+// not make a later Close fail with the execution's termination cause.
 func (d *debugExecution) terminate(err error, point *bytecode.DebugPoint, depth int) *DebugExecutionEvent {
-	if closeErr := d.vm.state.endRunWithError(); closeErr != nil {
-		// Close retains cleanup failures, but a clean cancellation must not make
-		// subsequent Close calls fail with the execution's termination cause.
-		d.closeErr = errors.Join(d.closeErr, closeErr)
-		err = errors.Join(err, closeErr)
-	}
+	state := &d.vm.state
+	closeErr := state.endRunWithError()
+	d.closeErr = joinCleanup(d.closeErr, closeErr)
+	err = joinCleanup(err, joinCleanup(state.route.take(), closeErr))
 
 	d.status = DebugExecutionTerminated
 

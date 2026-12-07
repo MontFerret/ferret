@@ -37,6 +37,11 @@ func (d *DeferredClosers) CloseAll() error {
 	return d.set.CloseAll()
 }
 
+// CloseEach is CloseAll with an observer called after each attempt.
+func (d *DeferredClosers) CloseEach(after func(io.Closer)) error {
+	return d.set.CloseEach(after)
+}
+
 func (d *DeferredClosers) ForEach(fn func(io.Closer)) {
 	d.set.ForEach(fn)
 }

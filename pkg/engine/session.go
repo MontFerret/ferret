@@ -105,11 +105,23 @@ func (s *Session) execute(c context.Context) (runOutcome, error) {
 	out, err := s.execution.Run(ctx)
 
 	// Hooks and encoders may panic after the VM has transferred result ownership.
-	// Retain rollback until materialization closes that result normally.
+	// Retain rollback until materialization closes that result normally. Such
+	// a panic leaves unchanged; the guard releases the result and what that
+	// release and the run's private operations failed to clean up goes to
+	// the cleanup reporter, the only route left.
+	settled := false
+
 	defer func() {
-		if out != nil {
-			_ = out.Close()
+		if settled {
+			return
 		}
+
+		var closeErr error
+		if out != nil {
+			closeErr = out.Close()
+		}
+
+		s.execution.AbandonRun(closeErr)
 	}()
 
 	// Every after-run hook receives the same primary execution error.
@@ -119,13 +131,22 @@ func (s *Session) execute(c context.Context) (runOutcome, error) {
 	}
 
 	if err != nil {
-		return runOutcome{operationErr: joinOutputErrors(err, hookErr)}, nil
+		settled = true
+
+		return runOutcome{operationErr: joinOutputErrors(err, hookErr), cleanupErr: s.execution.SettleRun()}, nil
 	}
 
 	// Before-run replacement contexts remain execution-only. Encoding belongs to
 	// the original invocation lifetime, just like the resulting output handle.
 	content, encodeErr, closeErr := s.execution.MaterializeAndClose(c, out)
 	out = nil
+	settled = true
+
+	// A panic that host code recovered by itself can leave cleanup failures
+	// recorded on a run that still completes. They belong to its cleanup.
+	if pending := s.execution.SettleRun(); pending != nil {
+		closeErr = errors.Join(closeErr, pending)
+	}
 
 	return runOutcome{content: content, operationErr: joinOutputErrors(hookErr, encodeErr), cleanupErr: closeErr}, nil
 }

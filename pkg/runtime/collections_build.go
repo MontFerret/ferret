@@ -2,9 +2,9 @@ package runtime
 
 import (
 	"context"
-	"errors"
 	"io"
 
+	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
 	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 )
 
@@ -49,8 +49,10 @@ func (g DestinationGrant[T]) Managed() bool {
 // populate. The factory contract transfers a successfully constructed
 // destination to this operation, which rolls it back with exactly one release
 // attempt when population returns an error or unwinds; the primary failure is
-// preserved and a cleanup error is joined to it (on the panic path the
-// cleanup error has no channel). Sources and elements remain borrowed. A
+// preserved and a cleanup error is joined to it. While a panic unwinds, the
+// cleanup error goes to the execution boundary ctx belongs to, or to the
+// diagnostic fallback for a standalone call. Sources and elements remain
+// borrowed. A
 // managed destination under issued authority is reserved before New and
 // published to the enclosing owner before it is returned. If the invocation
 // returns or is canceled while populate runs, publication is refused and the
@@ -103,18 +105,18 @@ func buildOwned[T Collection](ctx context.Context, open func(context.Context) (T
 	// A closable destination is ours by the factory contract until it is
 	// returned. The rollback resolves its release only when it is needed, so a
 	// successful build costs nothing beyond the factory.
-	done := false
+	// done marks a destination handed to the caller. failed marks a returned
+	// population error; with neither set, a panic is unwinding.
+	done, failed := false, false
 	defer func() {
-		if done {
-			return
-		}
-
-		if cleanup := rollbackDestination(destination); cleanup != nil {
-			err = errors.Join(err, cleanup)
+		if !done {
+			cleanup.Settle(ctx, failed, &err, rollbackDestination(destination))
 		}
 	}()
 
 	if err := populate(ctx, destination); err != nil {
+		failed = true
+
 		return zero, err
 	}
 
@@ -130,22 +132,22 @@ func buildManaged[T Collection](ctx context.Context, open func(context.Context) 
 		return zero, err
 	}
 
-	done := false
+	done, failed := false, false
 	defer func() {
-		if done {
-			return
-		}
-
-		if cleanup := grant.settle(); cleanup != nil {
-			err = errors.Join(err, cleanup)
+		if !done {
+			cleanup.Settle(ctx, failed, &err, grant.settle())
 		}
 	}()
 
 	if err := populate(ctx, destination); err != nil {
+		failed = true
+
 		return zero, err
 	}
 
 	if err := grant.publish(); err != nil {
+		failed = true
+
 		return zero, err
 	}
 

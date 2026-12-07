@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"io"
 
+	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -38,12 +40,30 @@ func openDecodeCursor(ctx context.Context, iterable runtime.Iterable) (decodeCur
 	return decodeCursor{iterator: iterator, legacy: closer}, nil
 }
 
+// settle ends the traversal with its single release attempt. A traversal that
+// returned joins the release failure after primary. While a panic unwinds
+// through the decoder nothing can be returned, so the failure goes to the
+// execution boundary the decode context belongs to and the panic continues.
+func (c *decodeCursor) settle(state *decodeState, returned bool, primary error) error {
+	closeErr := c.closeAt(&state.path)
+	if !returned {
+		cleanup.Unwinding(state.ctx, closeErr)
+
+		return primary
+	}
+
+	return joinDecodeErrors(primary, closeErr, &state.path)
+}
+
 // closeAt performs the single release attempt and attributes its failure.
 func (c *decodeCursor) closeAt(path *conversionPath) error {
 	var err error
 	if c.legacy != nil {
-		err = c.legacy.Close()
+		// The obligation is consumed before the release runs, and a release
+		// that panics is a cleanup failure of this traversal.
+		legacy := c.legacy
 		c.legacy = nil
+		err = ownership.AttemptRelease(legacy.Close)
 	} else {
 		err = c.cursor.Close()
 	}
