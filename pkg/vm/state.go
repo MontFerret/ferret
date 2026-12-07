@@ -119,8 +119,9 @@ func (s *execState) unwindFrames() error {
 	}
 }
 
-// drainFrames queues what every remaining frame owns without consulting a
-// resource identity.
+// drainFrames queues what every remaining frame owns. Each closer keeps the
+// key its frame tracked it under, so no resource identity is read and no host
+// code runs here.
 func (s *execState) drainFrames() {
 	for {
 		s.owned.DrainTo(&s.deferred)
@@ -150,9 +151,11 @@ func (s *execState) finishRun(root runtime.Value) *Result {
 	return s.finishRunInto(root, newResult(root))
 }
 
-// finishRunInto detaches a successful run into result. The steps that read a
-// resource identity run before result or the ownership state changes, so a
-// host fault there leaves every closer with the run for its teardown.
+// finishRunInto detaches a successful run into result. Only its first two
+// steps read a resource identity, which a host value answers, and they run
+// before result or the ownership state changes: a host fault there leaves
+// every closer with the run for its teardown. The transfer itself moves
+// closers under the keys already recorded for them.
 func (s *execState) finishRunInto(root runtime.Value, result *Result) *Result {
 	s.cleanupCurrentCells()
 
@@ -167,23 +170,15 @@ func (s *execState) finishRunInto(root runtime.Value, result *Result) *Result {
 
 	result.reset(root)
 
-	var resultOwned mem.OwnedResources
-
 	if rootOwned && s.owned.ExtractByKey(key) {
-		resultOwned.TrackResolved(key, closer)
+		result.set.AddResolved(key, closer)
 	}
 
 	if !s.owned.Empty() {
 		s.owned.DrainTo(&s.deferred)
 	}
 
-	if !resultOwned.Empty() {
-		result.adoptOwned(&resultOwned)
-	}
-
-	if !s.deferred.Empty() {
-		result.adoptDeferred(&s.deferred)
-	}
+	s.deferred.CopyTo(&result.set)
 
 	s.resetRunStorage()
 

@@ -62,8 +62,23 @@ type (
 	// run's result its owner.
 	ownedResource struct {
 		closeErr error
-		id       uint64
-		closes   atomic.Int32
+		// identityFault, once set, makes the identity accessor panic, as a
+		// host value can after its backend is gone.
+		identityFault *atomic.Bool
+		id            uint64
+		closes        atomic.Int32
+	}
+
+	// lateFaultStream blocks its read until it is closed and panics then, so
+	// its worker's fault exists only once teardown has closed the stream.
+	lateFaultStream struct {
+		reading chan struct{}
+		closed  chan struct{}
+		closes  atomic.Int32
+	}
+
+	lateFaultObservable struct {
+		stream *lateFaultStream
 	}
 
 	// cleanupRunner runs one surface once over a list failing as fault says.
@@ -196,10 +211,44 @@ func (o *exhaustedObservable) String() string      { return "exhausted-observabl
 func (o *exhaustedObservable) Hash() uint64        { return runtime.NewString("exhausted-observable").Hash() }
 func (o *exhaustedObservable) Copy() runtime.Value { return o }
 
+func newLateFaultObservable() *lateFaultObservable {
+	return &lateFaultObservable{stream: &lateFaultStream{reading: make(chan struct{}), closed: make(chan struct{})}}
+}
+
+func (s *lateFaultStream) Read(context.Context) <-chan runtime.Message {
+	close(s.reading)
+	<-s.closed
+
+	panic("late read panic")
+}
+
+func (s *lateFaultStream) Close() error {
+	if s.closes.Add(1) == 1 {
+		close(s.closed)
+	}
+
+	return nil
+}
+
+func (o *lateFaultObservable) Subscribe(context.Context, runtime.Subscription) (runtime.Stream, error) {
+	return o.stream, nil
+}
+
+func (o *lateFaultObservable) String() string      { return "late-fault-observable" }
+func (o *lateFaultObservable) Hash() uint64        { return runtime.NewString("late-fault-observable").Hash() }
+func (o *lateFaultObservable) Copy() runtime.Value { return o }
+
 func (r *ownedResource) String() string      { return "owned-resource" }
 func (r *ownedResource) Hash() uint64        { return r.id }
 func (r *ownedResource) Copy() runtime.Value { return r }
-func (r *ownedResource) ResourceID() uint64  { return r.id }
+
+func (r *ownedResource) ResourceID() uint64 {
+	if r.identityFault != nil && r.identityFault.Load() {
+		panic("identity lookup panicked")
+	}
+
+	return r.id
+}
 
 func (r *ownedResource) Close() error {
 	r.closes.Add(1)

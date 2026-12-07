@@ -242,7 +242,9 @@ func WithMaxVMsPerPlan(n int) Option {
 // engine logging is disabled. A reporter that panics does not change the
 // outcome of its boundary: its diagnostic goes to the standard logger instead.
 // Independent executions may call the reporter concurrently, so it must be
-// safe for concurrent use.
+// safe for concurrent use. It runs inside the boundary it reports for, which
+// can be a closing session that still holds its permit: it must not block and
+// must not call back into that engine, plan or session.
 func WithCleanupErrorReporter(reporter func(error)) Option {
 	return engine.WithCleanupErrorReporter(reporter)
 }

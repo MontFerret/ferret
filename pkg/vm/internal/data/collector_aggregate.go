@@ -190,7 +190,7 @@ func (c *AggregateCollector) Close() error {
 	var err error
 	if c.hasSingleGroup {
 		if closer, ok := c.singleGroupValue.(io.Closer); ok {
-			err = closer.Close()
+			err = ownership.AttemptRelease(closer.Close)
 		}
 	} else {
 		errs := make([]error, 0, len(c.groups))

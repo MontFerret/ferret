@@ -38,15 +38,6 @@ func (s *Scope) Init(reporter func(error)) {
 	s.reporter = reporter
 }
 
-// Reporter returns the route this scope reports through.
-func (s *Scope) Reporter() func(error) {
-	if s == nil {
-		return nil
-	}
-
-	return s.reporter
-}
-
 // Defer records one cleanup failure for the owning boundary. A nil err is
 // ignored. Once the scope is sealed or full the failure has no boundary left
 // to return it, so it is reported immediately. No reporter runs under the

@@ -11,10 +11,22 @@ import (
 // It is the shared mechanical primitive underlying DeferredClosers and Result.
 // Managed acquisitions, legacy numeric IDs and comparable plain closers
 // each have distinct keys. Closers without a key are retained individually.
-type CloserSet struct {
-	seen    map[ResourceKey]struct{}
-	closers []io.Closer
-}
+//
+// A closer's identity is read once, when it enters a set. Each entry keeps
+// its key, so moving closers between sets and draining them never calls back
+// into the host value that answers the identity.
+type (
+	CloserSet struct {
+		seen    map[ResourceKey]struct{}
+		entries []closerEntry
+	}
+
+	closerEntry struct {
+		closer io.Closer
+		key    ResourceKey
+		keyed  bool
+	}
+)
 
 // Add inserts a closer into the set if it is non-nil and not already present.
 func (s *CloserSet) Add(closer io.Closer) bool {
@@ -22,19 +34,36 @@ func (s *CloserSet) Add(closer io.Closer) bool {
 		return false
 	}
 
-	if key, ok := ownership.IdentityOf(closer); ok {
+	key, keyed := ownership.IdentityOf(closer)
+
+	return s.add(closerEntry{closer: closer, key: key, keyed: keyed})
+}
+
+// AddResolved inserts a closer under the identity its owner already resolved,
+// without reading it again. Teardown uses it for the closers a frame tracked
+// by key: the host value's identity accessor is not consulted a second time.
+func (s *CloserSet) AddResolved(key ResourceKey, closer io.Closer) bool {
+	if closer == nil {
+		return false
+	}
+
+	return s.add(closerEntry{closer: closer, key: key, keyed: true})
+}
+
+func (s *CloserSet) add(entry closerEntry) bool {
+	if entry.keyed {
 		if s.seen == nil {
 			s.seen = make(map[ResourceKey]struct{})
 		}
 
-		if _, exists := s.seen[key]; exists {
+		if _, exists := s.seen[entry.key]; exists {
 			return false
 		}
 
-		s.seen[key] = struct{}{}
+		s.seen[entry.key] = struct{}{}
 	}
 
-	s.closers = append(s.closers, closer)
+	s.entries = append(s.entries, entry)
 
 	return true
 }
@@ -56,9 +85,9 @@ func (s *CloserSet) CloseEach(after func(io.Closer)) error {
 
 	// A callback may add to the set it is being drained from. Index the live
 	// slice so such an entry is still attempted.
-	for i := 0; i < len(s.closers); i++ {
-		closer := s.closers[i]
-		s.closers[i] = nil
+	for i := 0; i < len(s.entries); i++ {
+		closer := s.entries[i].closer
+		s.entries[i] = closerEntry{}
 
 		if closeErr := ownership.AttemptRelease(closer.Close); closeErr != nil {
 			failures = append(failures, closeErr)
@@ -80,8 +109,8 @@ func (s *CloserSet) ForEach(fn func(io.Closer)) {
 		return
 	}
 
-	for _, closer := range s.closers {
-		fn(closer)
+	for _, entry := range s.entries {
+		fn(entry.closer)
 	}
 }
 
@@ -91,17 +120,26 @@ func (s *CloserSet) Merge(other *CloserSet) {
 		return
 	}
 
-	for _, closer := range other.closers {
-		s.Add(closer)
+	s.Absorb(other)
+	other.Reset()
+}
+
+// Absorb adds all closers of other to s (deduplicating) under the keys other
+// holds for them. It leaves other unchanged and reads no identity.
+func (s *CloserSet) Absorb(other *CloserSet) {
+	if other == nil {
+		return
 	}
 
-	other.Reset()
+	for _, entry := range other.entries {
+		s.add(entry)
+	}
 }
 
 // Reset clears the set while retaining backing storage for reuse.
 func (s *CloserSet) Reset() {
-	clear(s.closers)
-	s.closers = s.closers[:0]
+	clear(s.entries)
+	s.entries = s.entries[:0]
 
 	if s.seen != nil {
 		clear(s.seen)
@@ -110,5 +148,5 @@ func (s *CloserSet) Reset() {
 
 // Len returns the number of closers in the set.
 func (s *CloserSet) Len() int {
-	return len(s.closers)
+	return len(s.entries)
 }

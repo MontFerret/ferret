@@ -61,7 +61,8 @@ type (
 		// CleanupErrorReporter receives a cleanup failure the session cannot
 		// return because a panic is unwinding through it. It follows the
 		// contract of vm.WithCleanupErrorReporter; nil selects the standard
-		// diagnostic logger.
+		// diagnostic logger. It runs while the session's command lock is
+		// held and must not call back into the session.
 		CleanupErrorReporter func(error)
 		DebugPoints          []bytecode.DebugPoint
 		Params               []string

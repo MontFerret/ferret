@@ -171,7 +171,21 @@ func (s *sessionLifecycle) pause() error {
 func (s *sessionLifecycle) complete(ctx context.Context, result *vm.Result) (*encoding.Content, error) {
 	output, outputErr := s.services.Materialize(ctx, result)
 	closeErr := result.Close()
+
+	// The result is closed before the after-run hooks, which are work and may
+	// panic. Such a panic leaves no return value to carry the release failure,
+	// and the caller's guard finds the result already closed, so the failure
+	// goes to the cleanup reporter here.
+	returned := false
+
+	defer func() {
+		if !returned {
+			cleanup.Report(s.cleanupReporter, closeErr)
+		}
+	}()
+
 	hookErr := s.runAfterHooks(nil)
+	returned = true
 
 	return output, errors.Join(outputErr, closeErr, hookErr)
 }

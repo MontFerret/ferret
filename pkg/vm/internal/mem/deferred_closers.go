@@ -25,6 +25,17 @@ func (d *DeferredClosers) AddCloser(closer io.Closer) {
 	d.set.Add(closer)
 }
 
+// AddResolved defers a closer under the identity its owner already resolved.
+func (d *DeferredClosers) AddResolved(key ResourceKey, closer io.Closer) {
+	d.set.AddResolved(key, closer)
+}
+
+// CopyTo adds every deferred closer to dst under its recorded key and leaves
+// d unchanged. It reads no identity.
+func (d *DeferredClosers) CopyTo(dst *CloserSet) {
+	dst.Absorb(&d.set)
+}
+
 func (d *DeferredClosers) Merge(other *DeferredClosers) {
 	if other == nil {
 		return

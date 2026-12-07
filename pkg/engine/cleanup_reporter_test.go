@@ -178,6 +178,78 @@ func TestSessionWorkPanicReportsResultCleanupFailure(t *testing.T) {
 	}
 }
 
+// A debug run that completes closes its result before the after-run hooks.
+// When a hook then panics, the result's release failure has no return value
+// left: it goes to the reporter once, the hook's payload leaves the command
+// unchanged, and a later Close neither repeats the release nor returns it.
+func TestDebugCompletionHookPanicReportsResultCleanupFailure(t *testing.T) {
+	payload, releaseErr := errors.New("after-run hook panicked"), errors.New("release failed")
+	fallback := captureCleanupFallback(t)
+
+	var (
+		reported []error
+		closes   int
+	)
+
+	engine := mustNewEngine(t,
+		WithMaxActiveSessions(1),
+		WithCleanupErrorReporter(func(err error) { reported = append(reported, err) }),
+		WithFunctionsRegistrar(func(ns runtime.Namespace) {
+			ns.Function().A0().Add("OPEN", func(runtime.CallContext) (runtime.Value, error) {
+				return &reporterResource{Value: runtime.String("open"), closeErr: releaseErr, closes: &closes}, nil
+			})
+		}),
+		WithAfterRunHook(func(context.Context, error) error {
+			panic(payload)
+		}),
+	)
+	t.Cleanup(func() { _ = engine.Close() })
+
+	plan, err := engine.CompileDebug(t.Context(), source.NewAnonymous("RETURN OPEN()"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	t.Cleanup(func() { _ = plan.Close() })
+
+	session, err := plan.NewDebugSession(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if event, err := session.Start(t.Context()); err != nil || event.Reason != debugger.ReasonEntry {
+		t.Fatalf("entry: event %v, error %v", event, err)
+	}
+
+	if recovered := recoverFromRun(func() { _, _ = session.Continue(t.Context()) }); recovered != payload {
+		t.Fatalf("recovered %v, want the hook's own payload", recovered)
+	}
+
+	if closes != 1 {
+		t.Fatalf("resource released %d times, want once", closes)
+	}
+
+	if len(reported) != 1 || !errors.Is(reported[0], releaseErr) || len(*fallback) != 0 {
+		t.Fatalf("reported %v, fallback %v; want the release failure once at the reporter", reported, *fallback)
+	}
+
+	// The hooks ran for the completed run and do not run again at Close.
+	if recovered := recoverFromRun(func() { err = session.Close() }); recovered != nil || errors.Is(err, releaseErr) {
+		t.Fatalf("close: panic %v, error %v; want no repeated delivery", recovered, err)
+	}
+
+	if closes != 1 || len(reported) != 1 {
+		t.Fatalf("after close: %d releases, reported %v", closes, reported)
+	}
+
+	next, err := plan.NewDebugSession(t.Context())
+	if err != nil {
+		t.Fatalf("the permit was not returned: %v", err)
+	}
+
+	_ = recoverFromRun(func() { _ = next.Close() })
+}
+
 // A debug session's close runs its after-run hooks, which are work. A hook
 // that panics leaves Close with its payload after the session's execution and
 // services were released anyway. Their failures go to the reporter, not to a

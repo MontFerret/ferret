@@ -157,7 +157,16 @@ Under `PanicPropagate` an execution panic leaves `Run` with its original
 payload after the drain; the cleanup failures it cannot carry go to the
 callback set with `vm.WithCleanupErrorReporter`, or to the standard Go logger
 when none is set. `Pool.Release` has no error result and reports a disposal
-failure the same way. A failure that is returned is never also reported. The
+failure the same way. A failure that is returned is never also reported.
+
+Two rules keep teardown from depending on host code other than the releases
+themselves. A resource's identity is read once, when the VM starts tracking
+it, and the closer keeps that key as it moves between frames, the deferred set
+and a result; teardown does not call the identity accessor again. A stream
+worker's read panic found by an explicit close is the run's own fault and
+follows the panic policy with its original payload. When teardown finds one
+after the run already failed, the run's error stays the outcome and the fault
+follows it as a recovered runtime panic under either policy. The
 [2.7i record](resource-ownership-qualification.md#task-27i--fault-isolated-teardown-and-secondary-diagnostics)
 lists each boundary and its channel.
 

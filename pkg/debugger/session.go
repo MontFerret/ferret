@@ -363,9 +363,10 @@ func (s *Session) convertEvent(ctx context.Context, event *vm.DebugExecutionEven
 
 	if event.Reason == vm.DebugStopCompleted {
 		// The VM has handed off this result. Guard even event conversion
-		// before materialization. Normal completion closes it before after-run
-		// hooks and returns the close error, so the guard then closes nothing.
-		// It releases the result only when materialization or a hook panics,
+		// before materialization. Completion closes the result before the
+		// after-run hooks and accounts for its close error itself, so the
+		// guard then closes nothing. It releases the result only when a panic
+		// unwinds before that point, in event conversion or materialization,
 		// and that panic leaves the reporter as the one route for its error.
 		defer func() {
 			cleanup.Report(s.lifecycle.cleanupReporter, event.Result.Close())

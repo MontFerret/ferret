@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
@@ -412,6 +413,149 @@ func TestRawVMWorkerReadPanicStaysPrimaryOverClosePanic(t *testing.T) {
 				if len(got.reported) != 1 || len(errorLeaves(got.reported[0])) != 1 ||
 					!errors.As(got.reported[0], &cleanupPanic) || cleanupPanic.Payload != "close panic" {
 					t.Fatalf("reported %v, want the close panic once", got.reported)
+				}
+			})
+		}
+	}
+}
+
+// A worker's read panic that exists only once teardown closed its stream
+// cannot become the outcome: the run already failed with its own error. Under
+// both policies that error stays first and the fault follows it as a recovered
+// runtime panic, not as a cleanup panic and not as a panic out of Run.
+func TestRawVMWorkerFaultFoundAtTeardownFollowsThePrimaryError(t *testing.T) {
+	const query = "LET source = @src\nRETURN WAITFOR EVENT ANY { \"late\" IN source }"
+
+	for levelName, level := range cleanupLevels() {
+		for policyName, policy := range cleanupPolicies() {
+			t.Run(levelName+"/"+policyName, func(t *testing.T) {
+				cause := errors.New("stopped by the caller")
+				observable := newLateFaultObservable()
+
+				ctx, cancel := context.WithCancelCause(context.Background())
+				defer cancel(nil)
+
+				// Cancel once the worker is inside its read, so the run fails
+				// first and the read panic happens during its teardown.
+				canceled := make(chan struct{})
+
+				go func() {
+					defer close(canceled)
+
+					select {
+					case <-observable.stream.reading:
+					case <-observable.stream.closed:
+					}
+
+					cancel(cause)
+				}()
+
+				got := runCleanupSurface(t, ctx, cleanupSurface{query: query}, level, policy, observable)
+
+				if closes := observable.stream.closes.Load(); closes != 1 {
+					t.Errorf("the run closed the stream %d times, want once", closes)
+				}
+
+				// Release the canceling goroutine whatever the run did.
+				_ = observable.stream.Close()
+				<-canceled
+
+				if got.recovered != nil {
+					t.Fatalf("the late fault left Run as a panic: %v", got.recovered)
+				}
+
+				if !errors.Is(got.err, context.Canceled) {
+					t.Fatalf("run error = %v, want the cancellation first", got.err)
+				}
+
+				leaves := errorLeaves(got.err)
+				if len(leaves) != 2 || !errors.Is(leaves[0], context.Canceled) ||
+					!strings.Contains(leaves[1].Error(), "unexpected runtime panic: late read panic") {
+					t.Fatalf("run error leaves = %v, want the cancellation then the recovered read panic", leaves)
+				}
+
+				var cleanupPanic *runtime.CleanupPanic
+				if errors.As(got.err, &cleanupPanic) {
+					t.Fatalf("the read panic was presented as a cleanup panic: %v", got.err)
+				}
+
+				if len(got.reported) != 0 || got.log != "" {
+					t.Fatalf("reported %v, fallback %q; want the fault returned only", got.reported, got.log)
+				}
+			})
+		}
+	}
+}
+
+// A failed run tears down resources whose identity accessor panics by then.
+// Teardown moves each closer under the key the run tracked it with, so the
+// accessor is not consulted again: the run keeps its own error, every
+// resource gets its one close attempt, and the VM stays usable.
+func TestRawVMTeardownSurvivesAFaultingIdentityAccessor(t *testing.T) {
+	const query = "LET a = OPEN_A()\nLET b = OPEN_B()\nRETURN FAIL(a, b)"
+
+	for levelName, level := range cleanupLevels() {
+		for policyName, policy := range cleanupPolicies() {
+			t.Run(levelName+"/"+policyName, func(t *testing.T) {
+				var (
+					fault    atomic.Bool
+					reported []error
+				)
+
+				runErr := errors.New("run failed")
+				healthy := &ownedResource{id: 1}
+				faulty := &ownedResource{id: 2, identityFault: &fault}
+				output := captureStandardLog(t)
+
+				instance := newCleanupVM(t, query, level, vm.WithPanicPolicy(policy),
+					vm.WithCleanupErrorReporter(func(err error) { reported = append(reported, err) }))
+
+				env, err := vm.NewEnvironment([]vm.EnvironmentOption{
+					vm.WithFunction("OPEN_A", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
+						return healthy, nil
+					}),
+					vm.WithFunction("OPEN_B", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
+						return faulty, nil
+					}),
+					vm.WithFunction("FAIL", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
+						fault.Store(true)
+
+						return runtime.None, runErr
+					}),
+				})
+				if err != nil {
+					t.Fatal(err)
+				}
+
+				recovered, gotErr := runGuarded(context.Background(), instance, env)
+				if recovered != nil {
+					t.Fatalf("teardown panicked out of Run: %v", recovered)
+				}
+
+				if !errors.Is(gotErr, runErr) {
+					t.Fatalf("run error = %v, want the function's error", gotErr)
+				}
+
+				if healthy.closes.Load() != 1 || faulty.closes.Load() != 1 {
+					t.Fatalf("closes: healthy %d, faulty %d; want one attempt each", healthy.closes.Load(), faulty.closes.Load())
+				}
+
+				if len(reported) != 0 || output.Len() != 0 {
+					t.Fatalf("reported %v, fallback %q; want nothing beyond the returned error", reported, output.String())
+				}
+
+				fault.Store(false)
+
+				if recovered, gotErr := runGuarded(context.Background(), instance, env); recovered != nil || !errors.Is(gotErr, runErr) {
+					t.Fatalf("second run: panic %v, error %v", recovered, gotErr)
+				}
+
+				if healthy.closes.Load() != 2 || faulty.closes.Load() != 2 {
+					t.Fatalf("closes after reuse: healthy %d, faulty %d; want two each", healthy.closes.Load(), faulty.closes.Load())
+				}
+
+				if err := instance.Close(); err != nil {
+					t.Fatalf("VM close = %v", err)
 				}
 			})
 		}

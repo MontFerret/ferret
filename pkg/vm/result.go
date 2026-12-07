@@ -110,26 +110,6 @@ func (r *Result) AdoptCloser(closer io.Closer) {
 	r.set.Add(closer)
 }
 
-func (r *Result) adoptOwned(owned *mem.OwnedResources) {
-	if owned == nil || owned.Empty() {
-		return
-	}
-
-	owned.ForEach(func(closer io.Closer) {
-		r.set.Add(closer)
-	})
-}
-
-func (r *Result) adoptDeferred(deferred *mem.DeferredClosers) {
-	if deferred == nil || deferred.Empty() {
-		return
-	}
-
-	deferred.ForEach(func(closer io.Closer) {
-		r.set.Add(closer)
-	})
-}
-
 // Close releases the closers the result owns. Each gets one attempt, in the
 // order the run acquired them; one that returns an error or panics does not
 // stop the others, and the failures are returned joined, a panic as a

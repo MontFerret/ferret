@@ -78,17 +78,22 @@ func WithPanicPolicy(mode PanicPolicy) Option {
 }
 
 // WithCleanupErrorReporter sets the callback that receives cleanup failures
-// with no error return: those met while a panic propagates under
-// PanicPropagate, and those raised by a disposal boundary such as
-// [Pool.Release]. The callback receives the structured error, including joined
-// causes and any [runtime.CleanupPanic], synchronously and before its boundary
-// finishes or rethrows. A cleanup failure that Run or Close returns is never
-// also reported.
+// with no error return. Those are the failures met while a panic propagates
+// under PanicPropagate or runtime.Goexit ends the goroutine, the failures of a
+// disposal boundary such as [Pool.Release], and the failures a host operation
+// left behind after recovering its own panic in a run that then succeeded. A
+// context retained past its run reports directly as well, since that run's
+// boundary is gone. The callback receives the structured error, including
+// joined causes and any [runtime.CleanupPanic], synchronously and before its
+// boundary finishes or rethrows. A cleanup failure that Run or Close returns
+// is never also reported.
 //
 // A nil reporter selects the standard Go logger, which stays available when
 // application logging is disabled. A reporter that panics does not change the
 // outcome of its boundary: its diagnostic goes to the standard logger instead.
-// Independent executions may call a shared reporter concurrently.
+// Independent executions may call a shared reporter concurrently. The
+// reporter runs inside the boundary it reports for, so it must not block and
+// must not call back into the VM, pool or session that is closing.
 func WithCleanupErrorReporter(reporter func(error)) Option {
 	return func(cfg *config) error {
 		cfg.cleanupErrorReporter = reporter
