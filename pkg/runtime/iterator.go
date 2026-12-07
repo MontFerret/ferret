@@ -26,7 +26,9 @@ type (
 // ForEach traverses input once. A producer that declares its cursor grant (see
 // CursorProviderOf) keeps a borrowed iterator and has a fresh one settled by
 // the traversal with exactly one release attempt on every exit, including
-// panics. Traversal and release errors are joined.
+// panics. Traversal and release errors are joined. ctx is both the admission
+// scope and the producer's I/O context, as in OpenCursor; a traversal that
+// needs a derived I/O context opens its cursor with OpenScopedCursor.
 func ForEach(ctx context.Context, input Iterable, predicate Predicate) (err error) {
 	provider, declared := CursorProviderOf(input)
 	if !declared {

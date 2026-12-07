@@ -778,23 +778,28 @@ budget. The correction starts at `ddda5bbd`; the branch had not advanced.
 | Active issued scope at capacity | `ErrAcquisitionLimit` before the factory |
 | Revoked issued scope | `ErrOwnershipUnavailable` before the factory |
 | Canceled issued scope | The scope's cancellation and cause before the factory, also with an uncanceled or `WithoutCancel` producer context |
-| Context derived from an issued scope (`WithValue`, `WithCancel`, `WithTimeout`, `WithDeadline`, `WithoutCancel`, nested, third-party wrapper) | `ErrOwnershipUnavailable` before the factory, at capacity, with capacity and after revocation |
+| Context derived from an issued scope and still reaching it through `Value` (`WithValue`, `WithCancel`, `WithTimeout`, `WithDeadline`, `WithoutCancel`, nested, a wrapper embedding the call context) | `ErrOwnershipUnavailable` before the factory, at capacity, with capacity and after revocation, whichever context the producer would receive |
+| Context that does not reach an issued scope through `Value` (unrelated context inside a managed callback, nil scope, wrapper that does not forward `Value`) | Standalone, as in the first row. Derivation is detected; this is not a containment boundary |
 | Original issued scope with a derived producer context (`OpenScopedCursor(call, derived, source)`) | Original account and restrictions; the producer receives the derived context |
 | Borrowed or undeclared grant | Loan under every scope above, with no charge and no release obligation |
 
-`BuildCollection` follows the same table for a `ManagedDestination` and never
-consults authority for a plain destination. The explicit codec traversal
-already separated the operation context from the visitor context; it now also
-takes cancellation and revocation from the operation context.
+`BuildCollection` follows the same table for a `ManagedDestination`, except
+that it has no scoped form, and never consults authority for a plain
+destination. The explicit codec traversal already separated the operation
+context from the visitor context; it now also takes cancellation and revocation
+from the operation context. `ForEach`, the conversions (`ToList`, `ToMap`,
+`ToInt`, `ToFloat`) and SDK decoding have no scoped form either: under a derived
+managed context they refuse a declared fresh source, and a managed callback
+passes them its call context. A scoped form for these is left to Task 2.7e.
 
 Permanent regressions. "Before" is the outcome of the same test at `ddda5bbd`.
 
 | Reproduction | Permanent tests | Before | After |
 | --- | --- | --- | --- |
 | A. Publication after invocation return | `TestPrivateOperationCannotPublishAfterInvocationReturn/{cursor,stream}` (no goroutines), `TestPrivateScopeEndsWithItsPermit` | `publish after return = <nil>` | `ErrOwnershipUnavailable`; the slot stays charged, a later invocation cannot publish it, local close releases once |
-| B. Factory completion after revocation | `TestFreshFactoryCompletingAfterRevocationIsRolledBack/{cursor,stream}`, `TestPrivateScopeEndsWithItsPermit`, `TestRevocationRacesPrivateCommitAndPublish` | output committed, no rollback | `ErrOwnershipUnavailable`, one rollback; a probe invocation is refused with `ErrAcquisitionLimit` while the factory runs and while the release callback is blocked, and reserves after it returns |
+| B. Factory completion after revocation | `TestFreshFactoryCompletingAfterRevocationIsRolledBack/{cursor,stream}`, `TestPrivateScopeEndsWithItsPermit` | output committed, no rollback | `ErrOwnershipUnavailable`, one rollback; a probe invocation is refused with `ErrAcquisitionLimit` while the factory runs and while the release callback is blocked, and reserves after it returns |
 | C. Canceled authority with an uncanceled visitor context | `TestCanceledAuthorityRejectsBeforeTheFactoryRuns/{cursor,stream}/*` (canceled and expired parent, background and `WithoutCancel` visitor), `TestAuthorityCanceledDuringFactoryRollsBack`, `TestCanceledAuthorityCannotPublish`, `TestPrivateScopeObservesPermitCancellation/*` (scope creation, reservation, factory start, commitment, direct adoption, publication), `TestPrivateScopeKeepsOperationCancellationDistinct` | factory ran once, `open = <nil>` | factory never runs; `errors.Is` matches the cancellation and its cause; a commit or publish after cancellation rolls back or stays private and releases once |
-| D. Derived context at a full managed budget | `TestDerivedManagedContextCannotOpenStandalone/{cursor,stream}/{WithValue,WithCancel,WithTimeout,WithDeadline,WithoutCancel,nested}`, `TestUnscopedOpenRejectsDerivedManagedContext` (`OpenCursor`, `OpenStream`, `ForEach`), `TestCallContextMarksManagedOriginWithoutAuthority` | standalone account, cursor opened | `ErrOwnershipUnavailable`, zero factory starts, at capacity and after revocation; the explicit scoped form reserves against the original account and passes the derived context to the producer |
+| D. Derived context at a full managed budget | `TestDerivedManagedContextCannotOpenStandalone/{cursor,stream}/{WithValue,WithCancel,WithTimeout,WithDeadline,WithoutCancel,nested,wrapper}`, `TestUnscopedOpenRejectsDerivedManagedContext` (`OpenCursor`, `OpenStream`, `ForEach`), `TestCallContextMarksManagedOriginWithoutAuthority` | standalone account, cursor opened | `ErrOwnershipUnavailable`, zero factory starts, at capacity, with capacity (derived scope with either producer context) and after revocation; the explicit scoped form reserves against the original account and passes the derived context to the producer |
 
 Further coverage: `TestBuildCollectionManagedDestinationKeepsInvocationAuthority`
 (derived contexts refused before `New`, plain destination unaffected, revocation
@@ -803,9 +808,13 @@ back once while a borrowed member and source stay with their owners),
 `TestExplicitOpenIteratorKeepsOperationAuthority` (replacement and derived
 visitor contexts reach the producer, the operation's account, cancellation and
 revocation decide), `TestBorrowedGrantsIgnoreAdmission` (loans at a full budget,
-under a derived context and after revocation), `TestStandaloneOperationsOwnThemselves`
-and `TestCanceledVisitorContextRejectsWithItsOwnCause` (controls that pass
-before and after), `TestSettledPrivateScopeDropsItsOrigin` (a settled private
+under a derived context and after revocation), `TestStandaloneOperationsOwnThemselves`,
+`TestCanceledVisitorContextRejectsWithItsOwnCause` and
+`TestRevocationRacesPrivateCommitAndPublish` (controls that pass before and
+after; the last one publishes at `ddda5bbd` and settles either way now),
+`TestRejectionByASilentContextIsStillAnError` (a parent that closes `Done`
+with a nil `Err` still yields a cancellation at scope creation, reservation,
+factory start and publication), `TestSettledPrivateScopeDropsItsOrigin` (a settled private
 scope keeps only its account and a completed reservation keeps no grant), and
 `TestProductionCallContextKeepsLegacyOwnership`, extended so a fresh traversal
 in a production callback, and under a context derived from it, stays standalone
@@ -820,13 +829,25 @@ whose callers are `materialization.Materialize` (reached through the staged
 engine entry points are unchanged: they run under contexts with no managed
 origin and hand callbacks a direct context, so fresh operations there remain
 standalone. One boundary is recorded for activation: VM-internal traversals
-(`pkg/vm/query.go`, `pkg/vm/internal/data`) pass the run context unchanged, so
-a VM run nested inside a managed callback under a context derived from that
-callback's call context now gets `ErrOwnershipUnavailable` for a declared fresh
-cursor on those internal paths instead of a standalone account. Its host
-callbacks stay standalone through the direct context. Task 2.7e replaces both
-with the execution's own capability. A callback under `sdktest.ManagedScope`
-that derives a context must likewise keep its call context for admission.
+(`pkg/vm/query.go`, `pkg/vm/internal/data`, and the `runtime.ToInt` operand
+conversions in `pkg/vm/vm.go`) pass the run context unchanged, so a VM run
+nested inside a managed callback under a context derived from that callback's
+call context now gets `ErrOwnershipUnavailable` for a declared fresh cursor on
+those internal paths instead of a standalone account. An engine session always
+derives its run context (`Execution.extendContext`), so through the engine this
+holds even when the caller passes the call context itself. A bare `vm.Run` on
+the issued call context reserves those traversals against the callback's
+account, as it did at `ddda5bbd`. Host callbacks of the nested VM stay
+standalone through the direct context. Task 2.7e replaces all three with the
+execution's own capability. A callback under `sdktest.ManagedScope` that
+derives a context must likewise keep its call context for admission.
+
+A private cursor or stream that outlives its invocation unclosed keeps its
+slot, and through its origin the invocation's parent context, until its holder
+closes it. The execution's `Drain` neither releases nor reports it, because the
+private scope remains its only owner. This is the caller-settles rule of a
+private scope and is unchanged; Task 2.7i's activation qualification should
+count such handles as leaks of the callback.
 
 ## Confirmed defect to permanent regression
 

@@ -12,6 +12,16 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
+// silentContext closes Done without ever reporting an error, which the
+// context contract forbids.
+type silentContext struct {
+	context.Context
+	done chan struct{}
+}
+
+func (c silentContext) Done() <-chan struct{} { return c.done }
+func (silentContext) Err() error              { return nil }
+
 // A private scope admits and publishes only while the permit that opened it is
 // live. Revocation refunds its unused reservations, strips a running factory
 // of commitment while keeping its charge through rollback, and leaves accepted
@@ -182,6 +192,39 @@ func TestPrivateScopeObservesPermitCancellation(t *testing.T) {
 		check(t, err, cause)
 		check(t, o.Drain(), nil)
 	})
+}
+
+// A parent that closes Done without reporting an error breaks the context
+// contract. Its rejections still surface as cancellation, so no caller takes a
+// refused admission or publication for success.
+func TestRejectionByASilentContextIsStillAnError(t *testing.T) {
+	o := execution(t, 2)
+	silent := silentContext{Context: context.Background(), done: make(chan struct{})}
+	p := o.PermitContext(silent)
+	work, err := p.Private()
+	check(t, err, nil)
+	attempts := 0
+	held := runtime.NewAcquisition(func() error { attempts++; return nil })
+	check(t, work.Permit().Adopt(held), nil)
+	ticket := reserve(t, work.Permit())
+	close(silent.done)
+
+	_, err = p.Private()
+	check(t, err, context.Canceled)
+	_, err = work.Permit().Reserve()
+	check(t, err, context.Canceled)
+	check(t, ticket.Start(), context.Canceled)
+	check(t, work.Publish(held), context.Canceled)
+	check(t, o.Settle(held), ownership.ErrOwned)
+	if attempts != 0 {
+		t.Fatalf("rejected publication released the resource %d times", attempts)
+	}
+
+	check(t, work.Drain(), nil)
+	check(t, o.Drain(), nil)
+	if attempts != 1 {
+		t.Fatalf("local settlement attempts = %d", attempts)
+	}
 }
 
 // The operation's own context adds a restriction with its own cause. When the

@@ -21,13 +21,19 @@ func (c cancellation) observed() bool {
 	}
 }
 
-// explain is called after the account and acquisition locks are released.
+// explain is called after the account and acquisition locks are released. A
+// rejection stays an error even when a parent closes Done without reporting
+// one.
 func (c cancellation) explain(outcome error) error {
 	if outcome != context.Canceled {
 		return outcome
 	}
 
 	err := c.parent.Err()
+	if err == nil {
+		err = context.Canceled
+	}
+
 	cause := context.Cause(c.parent)
 	if cause == nil || errors.Is(err, cause) {
 		return err

@@ -72,7 +72,9 @@ func (o Owner) permit(cancel cancellation) Permit {
 }
 
 // Private opens an operation-owned scope sharing the enclosing budget.
-// Its caller must drain it on exit, including after the parent closes.
+// Its caller must drain it on exit, including after the parent closes. The
+// scope answers to no invocation: an operation running under a permit opens
+// its scope with Permit.Private so that the permit keeps restricting it.
 func (o Owner) Private() (Owner, error) {
 	if o.scope == nil {
 		return Owner{}, ErrUnavailable

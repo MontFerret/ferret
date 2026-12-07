@@ -24,6 +24,12 @@ type (
 	}
 
 	presentationKey struct{}
+
+	// wrappedCall is a third-party call context that forwards to an issued
+	// one. It satisfies runtime.CallContext without holding the capability.
+	wrappedCall struct {
+		runtime.CallContext
+	}
 )
 
 // derivations are the standard ways a callback turns its call context into an
@@ -48,6 +54,13 @@ var derivations = []derivation{
 		inner, cancel := context.WithCancel(context.WithoutCancel(ctx))
 
 		return context.WithValue(inner, presentationKey{}, "value"), cancel
+	}},
+	{name: "wrapper", derive: func(ctx context.Context) (context.Context, context.CancelFunc) {
+		if call, ok := ctx.(runtime.CallContext); ok {
+			return wrappedCall{call}, func() {}
+		}
+
+		return context.WithValue(ctx, presentationKey{}, "value"), func() {}
 	}},
 }
 
@@ -365,7 +378,7 @@ func TestDerivedManagedContextCannotOpenStandalone(t *testing.T) {
 				owner := newExecution(t, 1)
 				releases := 0
 				held := runtime.NewAcquisition(func() error { releases++; return nil })
-				atCapacity, explicit, afterReturn := &gatedSource{}, &gatedSource{}, &gatedSource{}
+				atCapacity, withCapacity, explicit, afterReturn := &gatedSource{}, &gatedSource{}, &gatedSource{}, &gatedSource{}
 				var retained context.Context
 				invoke(t, t.Context(), owner, func(call runtime.CallContext) {
 					derived, cancel := d.derive(call)
@@ -406,6 +419,14 @@ func TestDerivedManagedContextCannotOpenStandalone(t *testing.T) {
 					derived, cancel := d.derive(call)
 					defer cancel()
 
+					// Free capacity does not restore the capability, whichever
+					// context the producer would have received.
+					for _, producer := range []context.Context{derived, call} {
+						if _, err := op.open(derived, producer, withCapacity); !errors.Is(err, runtime.ErrOwnershipUnavailable) {
+							t.Fatalf("derived scope with capacity = %v", err)
+						}
+					}
+
 					handle, err := op.open(call, derived, explicit)
 					if err != nil {
 						t.Fatalf("original scope with a derived I/O context = %v", err)
@@ -424,8 +445,9 @@ func TestDerivedManagedContextCannotOpenStandalone(t *testing.T) {
 					}
 				})
 
-				if err := owner.Drain(); err != nil || explicit.releases.Load() != 1 || atCapacity.starts.Load() != 0 {
-					t.Fatalf("drain = %v, releases = %d, rejected starts = %d", err, explicit.releases.Load(), atCapacity.starts.Load())
+				rejected := atCapacity.starts.Load() + withCapacity.starts.Load()
+				if err := owner.Drain(); err != nil || explicit.releases.Load() != 1 || rejected != 0 {
+					t.Fatalf("drain = %v, releases = %d, rejected starts = %d", err, explicit.releases.Load(), rejected)
 				}
 			})
 		}
