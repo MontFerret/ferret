@@ -316,7 +316,8 @@ func TestCloserSetAttemptsEveryCloserAfterAPanic(t *testing.T) {
 	}
 }
 
-// Two closers that fail with the same error value are two occurrences.
+// Two closers that fail with the same error value are two occurrences, and the
+// drain returns them as the leaves of one join, in attempt order.
 func TestCloserSetKeepsEveryOccurrenceOfOneError(t *testing.T) {
 	sentinel := errors.New("close failed")
 
@@ -330,6 +331,6 @@ func TestCloserSetKeepsEveryOccurrenceOfOneError(t *testing.T) {
 
 	failures := set.CloseAll().(interface{ Unwrap() []error }).Unwrap()
 	if len(failures) != 2 || failures[0] != sentinel || failures[1] != sentinel {
-		t.Fatalf("failures = %v, want both occurrences", failures)
+		t.Fatalf("failures = %#v, want the two occurrences as the leaves of one join", failures)
 	}
 }
