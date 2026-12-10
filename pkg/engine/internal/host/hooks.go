@@ -306,12 +306,11 @@ func (s *SessionHooks) RunAfterRun(ctx context.Context, err error) error {
 	errs := make([]error, 0, size)
 
 	outer := cleanup.ScopeOf(ctx)
-	var reporter func(error)
+	var scope *cleanup.Scope
 	if outer != nil {
-		reporter = outer.Reporter()
+		scope = cleanup.NewScope(outer.Reporter())
+		ctx = cleanup.WithScope(ctx, scope)
 	}
-	scope := cleanup.NewScope(reporter)
-	ctx = cleanup.WithScope(ctx, scope)
 	returned := false
 	defer func() {
 		if !returned {
@@ -321,14 +320,17 @@ func (s *SessionHooks) RunAfterRun(ctx context.Context, err error) error {
 
 	// After-run hooks execute in reverse registration order (LIFO).
 	for i := size - 1; i >= 0; i-- {
-		workErr := s.afterRun[i](ctx, err)
-		if hookErr := cleanup.WithFailures(workErr, scope.Take()); hookErr != nil {
+		hookErr := s.afterRun[i](ctx, err)
+		if scope != nil {
+			hookErr = cleanup.WithFailures(hookErr, scope.Take())
+		}
+		if hookErr != nil {
 			errs = append(errs, hookErr)
 		}
 	}
 
 	returned = true
-	return errors.Join(append(errs, scope.Seal())...)
+	return cleanup.WithFailures(errors.Join(errs...), scope.Seal())
 }
 
 // RunClose attempts every shutdown callback once and joins their failures in

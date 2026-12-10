@@ -133,10 +133,10 @@ func WithMaxVMsPerPlan(n int) Option {
 // reporter to its plans, VM pools, sessions and debug sessions.
 //
 // The callback receives the structured error, including joined causes and any
-// [runtime.CleanupPanic] with its original payload, synchronously and once,
-// before the boundary finishes or the panic continues. A cleanup failure that
-// an error result, an output or a Close call returns is never also reported.
-// A completed execution without such a failure reports nothing.
+// [runtime.CleanupPanic] with its original payload, synchronously and once per boundary. An ordinary
+// error return carries its own failures. If an output consumer panics, the
+// reporter receives the cleanup component before the panic continues. Later
+// Output.Close calls can still replay their stored cleanup result.
 //
 // A nil reporter selects the standard Go logger, which stays available when
 // engine logging is disabled. A reporter that panics does not change the
