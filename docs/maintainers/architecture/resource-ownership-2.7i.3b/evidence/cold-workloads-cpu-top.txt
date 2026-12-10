@@ -1,0 +1,37 @@
+File: batched-vm.test
+Type: cpu
+Time: 2026-12-10 16:34:29 EST
+Duration: 1.87s, Total samples = 1.54s (82.20%)
+Showing nodes accounting for 1.27s, 82.47% of 1.54s total
+Showing top 30 nodes out of 184
+      flat  flat%   sum%        cum   cum%
+     0.52s 33.77% 33.77%      0.52s 33.77%  runtime.kevent
+     0.09s  5.84% 39.61%      0.13s  8.44%  runtime.tryDeferToSpanScan
+     0.08s  5.19% 44.81%      0.08s  5.19%  runtime.nanotime1
+     0.06s  3.90% 48.70%      0.06s  3.90%  runtime.madvise
+     0.05s  3.25% 51.95%      0.66s 42.86%  github.com/MontFerret/ferret/v2/pkg/vm.(*VM).runCore
+     0.03s  1.95% 53.90%      0.09s  5.84%  github.com/MontFerret/ferret/v2/pkg/internal/ownership.(*grant).reserve
+     0.03s  1.95% 55.84%      0.03s  1.95%  internal/sync.(*Mutex).Unlock (inline)
+     0.03s  1.95% 57.79%      0.08s  5.19%  runtime.casgstatus
+     0.03s  1.95% 59.74%      0.03s  1.95%  runtime.chanrecv
+     0.03s  1.95% 61.69%      0.04s  2.60%  runtime.mallocgcSmallScanNoHeaderSC4
+     0.03s  1.95% 63.64%      0.03s  1.95%  sync/atomic.(*Uint64).Add (inline)
+     0.02s  1.30% 64.94%      0.02s  1.30%  internal/runtime/atomic.(*Uint64).Add (inline)
+     0.02s  1.30% 66.23%      0.02s  1.30%  internal/sync.(*Mutex).Lock (inline)
+     0.02s  1.30% 67.53%      0.02s  1.30%  runtime.acquirem (inline)
+     0.02s  1.30% 68.83%      0.02s  1.30%  runtime.alignDown (inline)
+     0.02s  1.30% 70.13%      0.10s  6.49%  runtime.mallocgcSmallScanNoHeaderSC5
+     0.02s  1.30% 71.43%      0.12s  7.79%  runtime.mallocgcSmallScanSlowPath
+     0.02s  1.30% 72.73%      0.10s  6.49%  runtime.nanotime (inline)
+     0.02s  1.30% 74.03%      0.02s  1.30%  runtime.releasem (inline)
+     0.02s  1.30% 75.32%      0.07s  4.55%  runtime.scanSpan
+     0.02s  1.30% 76.62%      0.02s  1.30%  runtime.unlock2
+     0.01s  0.65% 77.27%      0.05s  3.25%  container/list.(*List).remove (inline)
+     0.01s  0.65% 77.92%      0.02s  1.30%  github.com/MontFerret/ferret/v2/pkg/internal/cleanup.(*Scope).Seal
+     0.01s  0.65% 78.57%      0.30s 19.48%  github.com/MontFerret/ferret/v2/pkg/runtime.OpenScopedCursor
+     0.01s  0.65% 79.22%      0.04s  2.60%  github.com/MontFerret/ferret/v2/pkg/runtime.releaseOf[go.shape.interface { Next  }]
+     0.01s  0.65% 79.87%      0.05s  3.25%  github.com/MontFerret/ferret/v2/pkg/vm.(*hostAttempt).Value
+     0.01s  0.65% 80.52%      0.55s 35.71%  github.com/MontFerret/ferret/v2/pkg/vm.BenchmarkResearchWorkload.func1.2
+     0.01s  0.65% 81.17%      0.61s 39.61%  github.com/MontFerret/ferret/v2/pkg/vm.callCachedHostFunction
+     0.01s  0.65% 81.82%      0.01s  0.65%  internal/bytealg.IndexByteString
+     0.01s  0.65% 82.47%      0.01s  0.65%  internal/runtime/atomic.(*Uint32).CompareAndSwap (inline)

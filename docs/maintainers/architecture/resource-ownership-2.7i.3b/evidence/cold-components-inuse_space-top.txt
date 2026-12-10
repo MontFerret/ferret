@@ -1,0 +1,37 @@
+File: batched-components.test
+Type: inuse_space
+Time: 2026-12-10 16:34:50 EST
+Showing nodes accounting for 46360B, 96.83% of 47880B total
+Dropped 63 nodes (cum <= 239B)
+Showing top 30 nodes out of 42
+      flat  flat%   sum%        cum   cum%
+    36864B 76.99% 76.99%     36864B 76.99%  regexp.(*bitState).reset
+     6144B 12.83% 89.82%      6144B 12.83%  regexp/syntax.(*compiler).inst (inline)
+     2080B  4.34% 94.17%      2096B  4.38%  runtime.mallocgc
+      512B  1.07% 95.24%       512B  1.07%  regexp/syntax.(*parser).maybeConcat
+      416B  0.87% 96.11%       416B  0.87%  sync.(*Pool).pinSlow
+      176B  0.37% 96.47%       336B   0.7%  regexp.newBitState (inline)
+      160B  0.33% 96.81%      6896B 14.40%  regexp.compile
+        8B 0.017% 96.83%       392B  0.82%  github.com/MontFerret/ferret/v2/pkg/internal/invocation.BenchmarkResearchComponent.func1
+         0     0% 96.83%       416B  0.87%  fmt.Fprintf
+         0     0% 96.83%       304B  0.63%  fmt.newPrinter
+         0     0% 96.83%     45016B 94.02%  github.com/MontFerret/ferret/v2/pkg/internal/invocation.BenchmarkResearchComponent
+         0     0% 96.83%       376B  0.79%  main.main
+         0     0% 96.83%     37424B 78.16%  regexp.(*Regexp).MatchString (inline)
+         0     0% 96.83%     37200B 77.69%  regexp.(*Regexp).backtrack
+         0     0% 96.83%     37424B 78.16%  regexp.(*Regexp).doMatch (inline)
+         0     0% 96.83%     37424B 78.16%  regexp.(*Regexp).find
+         0     0% 96.83%      6896B 14.40%  regexp.Compile (inline)
+         0     0% 96.83%      6144B 12.83%  regexp/syntax.(*compiler).compile
+         0     0% 96.83%      6144B 12.83%  regexp/syntax.(*compiler).rune
+         0     0% 96.83%       512B  1.07%  regexp/syntax.(*parser).literal
+         0     0% 96.83%       512B  1.07%  regexp/syntax.(*parser).push
+         0     0% 96.83%      6192B 12.93%  regexp/syntax.Compile
+         0     0% 96.83%       512B  1.07%  regexp/syntax.Parse (inline)
+         0     0% 96.83%       512B  1.07%  regexp/syntax.parse
+         0     0% 96.83%       512B  1.07%  runtime.gcBgMarkWorker
+         0     0% 96.83%       376B  0.79%  runtime.main
+         0     0% 96.83%      1440B  3.01%  runtime.malg
+         0     0% 96.83%      1952B  4.08%  runtime.newobject
+         0     0% 96.83%      1568B  3.27%  runtime.newproc.func1
+         0     0% 96.83%      1568B  3.27%  runtime.newproc1

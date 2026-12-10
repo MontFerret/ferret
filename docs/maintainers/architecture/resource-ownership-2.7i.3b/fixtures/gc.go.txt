@@ -1,0 +1,73 @@
+package vm
+
+import (
+	"context"
+	"encoding/json"
+	"os"
+	"runtime"
+	"runtime/debug"
+	"strconv"
+	"testing"
+	"time"
+
+	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
+)
+
+//go:noinline
+func researchLiveGC(count int, mode string, consult bool) (int64, uint64, uint64, int) {
+	capacity := 0
+	switch mode {
+	case "fixed16":
+		capacity = 16
+	case "sparse32":
+		capacity = (count + 31) / 32
+	case "all":
+		capacity = count
+	}
+	held := make([]*hostAttempt, 0, capacity)
+	var route cleanupRoute
+	route.resolve(context.Background(), nil)
+	for i := range count {
+		a := route.nextHostAttempt()
+		if consult {
+			cleanup.ScopeOf(a)
+		}
+		a.finish()
+		if mode == "all" || mode == "fixed16" && i < 16 || mode == "sparse32" && i%32 == 0 {
+			held = append(held, a)
+		}
+	}
+	route.take()
+	var before, after runtime.MemStats
+	runtime.ReadMemStats(&before)
+	start := time.Now()
+	runtime.GC()
+	elapsed := time.Since(start).Nanoseconds()
+	runtime.ReadMemStats(&after)
+	runtime.KeepAlive(held)
+	return elapsed, after.PauseTotalNs - before.PauseTotalNs, after.HeapAlloc, len(held)
+}
+
+func TestResearchGC(t *testing.T) {
+	if os.Getenv("FERRET_RESEARCH_GC") != "1" {
+		t.Skip("opt-in forced-GC cost control")
+	}
+	count, err := strconv.Atoi(os.Getenv("RESEARCH_COUNT"))
+	if err != nil || count < 16 {
+		t.Fatal("invalid count")
+	}
+	mode := os.Getenv("RESEARCH_MODE")
+	consult := os.Getenv("RESEARCH_CONSULT") == "consulted"
+	old := debug.SetGCPercent(-1)
+	defer debug.SetGCPercent(old)
+	runtime.GC()
+	var before, after runtime.MemStats
+	runtime.ReadMemStats(&before)
+	liveNS, pauseNS, liveBytes, held := researchLiveGC(count, mode, consult)
+	start := time.Now()
+	runtime.GC()
+	releasedNS := time.Since(start).Nanoseconds()
+	runtime.ReadMemStats(&after)
+	data, _ := json.Marshal(map[string]any{"count": count, "mode": mode, "consulted": consult, "held": held, "live_gc_ns": liveNS, "live_stw_ns": pauseNS, "release_gc_ns": releasedNS, "live_delta": int64(liveBytes) - int64(before.HeapAlloc), "released_delta": int64(after.HeapAlloc) - int64(before.HeapAlloc), "automatic_gc": "disabled"})
+	t.Log("GC_RECORD", string(data))
+}

@@ -1,0 +1,296 @@
+package vm
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"os"
+	"runtime"
+	"strconv"
+	"sync"
+	"testing"
+	"time"
+	"unsafe"
+
+	"github.com/MontFerret/ferret/v2/pkg/compiler"
+	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
+	"github.com/MontFerret/ferret/v2/pkg/rnd"
+	fruntime "github.com/MontFerret/ferret/v2/pkg/runtime"
+)
+
+type (
+	researchFaultSource struct {
+		*routeSource
+		fault error
+	}
+	researchFaultCursor struct {
+		*routeCursor
+		fault error
+	}
+)
+
+func (s *researchFaultSource) CursorGrant(context.Context) (fruntime.CursorGrant, error) {
+	return fruntime.FreshCursor(func(context.Context) (fruntime.Iterator, error) {
+		s.opens++
+		return &researchFaultCursor{routeCursor: &routeCursor{source: s.routeSource}, fault: s.fault}, nil
+	}), nil
+}
+
+func (c *researchFaultCursor) Close() error { c.routeCursor.Close(); return c.fault }
+
+func BenchmarkResearchWorkload(b *testing.B) {
+	for _, mode := range []string{"ignored", "values", "deadline", "services", "borrow", "conditional", "private", "cleanup-failure", "mixed", "derived", "workers", "nested", "retry"} {
+		b.Run(mode, func(b *testing.B) {
+			query := "FOR x IN 1..128 RETURN PROBE(x)"
+			if mode == "retry" {
+				query = "FOR x IN 1..128 RETURN PROBE(x) ON ERROR RETRY 1 OR RETURN NONE"
+			}
+			program := benchmarkCompileCancellationProgram(b, mustNewCompiler(b, compiler.WithOptimizationLevel(compiler.Full)), query)
+			fault := errors.New("research failure")
+			key := routeKey{}
+			base := context.WithValue(context.Background(), key, 42)
+			service := rnd.NewSeed(42)
+			if mode == "services" {
+				base = rnd.WithContext(base, service)
+			}
+			parent, cancel := context.WithDeadline(base, time.Now().Add(time.Hour))
+			defer cancel()
+			source := &routeSource{}
+			failingSource := &researchFaultSource{routeSource: source, fault: fault}
+			var inner *VM
+			var innerEnv *Environment
+			if mode == "nested" {
+				innerProgram := benchmarkCompileCancellationProgram(b, mustNewCompiler(b, compiler.WithOptimizationLevel(compiler.Full)), "RETURN INNER()")
+				var err error
+				innerEnv, err = NewEnvironment([]EnvironmentOption{WithFunction("INNER", func(ctx fruntime.CallContext, _ ...fruntime.Value) (fruntime.Value, error) {
+					cleanup.ScopeOf(ctx)
+					return fruntime.True, nil
+				})})
+				if err != nil {
+					b.Fatal(err)
+				}
+				inner, err = NewWith(innerProgram)
+				if err != nil {
+					b.Fatal(err)
+				}
+				defer inner.Close()
+			}
+			calls, releases, attempts := 0, 0, 0
+			env, err := NewEnvironment([]EnvironmentOption{WithFunction("PROBE", func(ctx fruntime.CallContext, args ...fruntime.Value) (fruntime.Value, error) {
+				calls++
+				x := int(args[0].(fruntime.Int))
+				switch mode {
+				case "values":
+					if ctx.Value(key) != 42 {
+						b.Fatal("lost shared dependency")
+					}
+				case "services":
+					if got, ok := rnd.FromContext(ctx); !ok || got != service {
+						b.Fatal("lost session service")
+					}
+				case "deadline":
+					ctx.Deadline()
+					ctx.Done()
+					if ctx.Err() != nil {
+						b.Fatal(ctx.Err())
+					}
+				case "borrow":
+					return args[0], nil
+				case "conditional", "mixed", "private":
+					if mode == "private" || mode == "conditional" && x%16 == 0 || mode == "mixed" && x%2 == 0 {
+						cursor, err := fruntime.OpenCursor(ctx, source)
+						if err != nil {
+							return nil, err
+						}
+						if err := cursor.Close(); err != nil {
+							return nil, err
+						}
+						releases++
+					}
+				case "cleanup-failure":
+					cursor, err := fruntime.OpenCursor(ctx, failingSource)
+					if err != nil {
+						return nil, err
+					}
+					if err := cursor.Close(); !errors.Is(err, fault) {
+						b.Fatal("missing physical release failure", err)
+					} else {
+						cleanup.ScopeOf(ctx).Defer(err)
+					}
+				case "derived":
+					derived := context.WithValue(ctx, key, x)
+					if derived.Value(key) != x {
+						b.Fatal("derived value")
+					}
+					cleanup.ScopeOf(derived)
+				case "workers":
+					var wg sync.WaitGroup
+					wg.Add(2)
+					for range 2 {
+						go func() { defer wg.Done(); cleanup.ScopeOf(ctx) }()
+					}
+					wg.Wait()
+				case "nested":
+					result, err := inner.Run(ctx, innerEnv)
+					if err != nil {
+						return nil, err
+					}
+					if err := result.Close(); err != nil {
+						return nil, err
+					}
+				case "retry":
+					attempts++
+					if attempts%2 != 0 {
+						return nil, fault
+					}
+				}
+				return args[0], nil
+			})})
+			if err != nil {
+				b.Fatal(err)
+			}
+			machine, err := NewWith(program)
+			if err != nil {
+				b.Fatal(err)
+			}
+			defer machine.Close()
+			b.ReportAllocs()
+			b.ResetTimer()
+			for range b.N {
+				result, err := machine.Run(parent, env)
+				if err != nil {
+					b.Fatal(err)
+				}
+				err = result.Close()
+				if mode == "cleanup-failure" {
+					if !errors.Is(err, fault) {
+						b.Fatal("missing cleanup", err)
+					}
+				} else if err != nil {
+					b.Fatal(err)
+				}
+			}
+			b.StopTimer()
+			expected := 128 * b.N
+			if mode == "retry" {
+				expected *= 2
+			}
+			if calls != expected {
+				b.Fatalf("calls=%d want=%d", calls, expected)
+			}
+			if mode == "private" && releases != 128*b.N || mode == "conditional" && releases != 8*b.N || mode == "mixed" && releases != 64*b.N {
+				b.Fatal("release count", releases)
+			}
+			if source.opens != source.closes {
+				b.Fatal("private release mismatch", source.opens, source.closes)
+			}
+			b.ReportMetric(float64(b.Elapsed().Nanoseconds())/float64(calls), "ns/invocation")
+		})
+	}
+}
+
+func TestResearchRetention(t *testing.T) {
+	if os.Getenv("FERRET_RESEARCH_RETENTION") != "1" {
+		t.Skip("opt-in fresh-process heap experiment")
+	}
+	count, err := strconv.Atoi(os.Getenv("RESEARCH_COUNT"))
+	if err != nil || count < 2 {
+		t.Fatal("invalid count")
+	}
+	mode, consult := os.Getenv("RESEARCH_MODE"), os.Getenv("RESEARCH_CONSULT")
+	var before, peak, live, released runtime.MemStats
+	runtime.GC()
+	runtime.ReadMemStats(&before)
+	var indices []int
+	for i := range count {
+		if mode == "all" || mode == "first" && i == 0 || mode == "spill" && i == 17 || mode == "fixed16" && i < 16 || mode == "sparse32" && i%32 == 0 {
+			indices = append(indices, i)
+		}
+	}
+	held := make([]context.Context, len(indices))
+	holderBytes := uintptr(cap(held)) * unsafe.Sizeof(context.Context(nil))
+	var route cleanupRoute
+	parent := context.WithValue(context.Background(), routeKey{}, make([]byte, 4096))
+	route.resolve(parent, nil)
+	next := 0
+	var sampled runtime.MemStats
+	for i := range count {
+		a := route.nextHostAttempt()
+		if consult == "consulted" || consult == "derived" {
+			cleanup.ScopeOf(a)
+		}
+		a.finish()
+		if next < len(indices) && indices[next] == i {
+			held[next] = a
+			if consult == "derived" {
+				held[next] = context.WithValue(a, routeKey{}, 42)
+			}
+			next++
+		}
+		if i%4096 == 0 {
+			runtime.ReadMemStats(&sampled)
+			if sampled.HeapAlloc > peak.HeapAlloc {
+				peak = sampled
+			}
+		}
+	}
+	route.take()
+	if consult == "late" {
+		for _, ctx := range held {
+			cleanup.ScopeOf(ctx)
+		}
+	}
+	runtime.ReadMemStats(&sampled)
+	if sampled.HeapAlloc > peak.HeapAlloc {
+		peak = sampled
+	}
+	runtime.GC()
+	runtime.ReadMemStats(&live)
+	runtime.KeepAlive(held)
+	held = nil
+	indices = nil
+	parent = nil
+	runtime.GC()
+	runtime.ReadMemStats(&released)
+	record := map[string]any{"count": count, "mode": mode, "consult": consult, "held": next, "holder_bytes": holderBytes, "sampled_peak_delta": int64(peak.HeapAlloc) - int64(before.HeapAlloc), "retained_delta": int64(live.HeapAlloc) - int64(before.HeapAlloc), "released_delta": int64(released.HeapAlloc) - int64(before.HeapAlloc), "allocated": sampled.TotalAlloc - before.TotalAlloc, "sample_interval": 4096}
+	data, _ := json.Marshal(record)
+	t.Log("RETENTION", string(data))
+}
+
+func TestResearchInvocationContracts(t *testing.T) {
+	parent, cancel := context.WithCancelCause(context.WithValue(context.Background(), routeKey{}, 42))
+	defer cancel(nil)
+	var reports int
+	var route cleanupRoute
+	route.resolve(parent, func(error) { reports++ })
+	a := route.nextHostAttempt()
+	if a.Value(routeKey{}) != 42 || a.Done() != parent.Done() || a.Err() != nil {
+		t.Fatal("parent context changed")
+	}
+	if !errors.Is(a.Adopt(nil), fruntime.ErrOwnershipUnavailable) {
+		t.Fatal("production admission enabled")
+	}
+	first := cleanup.ScopeOf(a)
+	derived := context.WithoutCancel(context.WithValue(a, "derived", true))
+	if cleanup.ScopeOf(derived) != first {
+		t.Fatal("derived scope identity")
+	}
+	if a.finish() != nil || route.take() != nil {
+		t.Fatal("unexpected diagnostics")
+	}
+	for range 10 {
+		if cleanup.ScopeOf(a) != first {
+			t.Fatal("late scope identity")
+		}
+	}
+	first.Defer(errors.New("late"))
+	if reports != 1 {
+		t.Fatal("late deposit not reported")
+	}
+	cause := errors.New("cause")
+	cancel(cause)
+	if !errors.Is(a.Err(), context.Canceled) || context.Cause(a) != cause {
+		t.Fatal("lost cancellation cause")
+	}
+	t.Logf("host view bytes=%d", unsafe.Sizeof(hostAttempt{}))
+}

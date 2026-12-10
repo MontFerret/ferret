@@ -1,0 +1,55 @@
+package engine
+
+import (
+	"context"
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/MontFerret/ferret/v2/pkg/source"
+)
+
+func TestResearchExampleTrace(t *testing.T) {
+	for _, path := range []string{"basics/hello.fql", "basics/functions.fql", "basics/error-handling.fql", "basics/shopping-cart.fql", "basics/pattern-matching.fql", "collections/normalization.fql", "collections/customer-orders.fql", "collections/employee-directory.fql", "collections/matrix.fql", "collections/product-catalog.fql", "data/filter.fql", "data/group.fql"} {
+		t.Run(path, func(t *testing.T) {
+			query, err := os.ReadFile(filepath.Join(os.Getenv("RESEARCH_EXAMPLE_ROOT"), path))
+			if err != nil {
+				t.Fatal(err)
+			}
+			counts := map[string]int{}
+			ctx := context.WithValue(context.Background(), "ferret-research-trace", func(name string) { counts[strings.ToLower(name)]++ })
+			engine, err := New(WithParams(map[string]any{"taxPercent": 8, "page": 2, "pageSize": 3, "search": "an", "customer": map[string]any{"name": "Ada", "tier": "gold", "years": 4, "orders": 12}}))
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer engine.Close()
+			plan, err := engine.Compile(ctx, source.NewAnonymous(string(query)))
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer plan.Close()
+			session, err := plan.NewSession(ctx)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer session.Close()
+			output, err := collectSession(session, ctx)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if output == nil {
+				t.Fatal("missing output")
+			}
+			if path == "basics/functions.fql" && counts["math::clamp"] != 5 {
+				t.Fatal("expected five dynamic clamp invocations", counts)
+			}
+			if path == "basics/shopping-cart.fql" && (counts["math::sum"] != 2 || counts["math::round"] != 1) {
+				t.Fatal("shopping-cart invocation counts", counts)
+			}
+			data, _ := json.Marshal(map[string]any{"example": path, "dynamic_host_calls": counts, "output_bytes": len(output.Data)})
+			t.Log("TRACE", string(data))
+		})
+	}
+}

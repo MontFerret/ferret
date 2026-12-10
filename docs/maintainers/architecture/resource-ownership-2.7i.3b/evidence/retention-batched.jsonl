@@ -1,0 +1,864 @@
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":528568,"consult":"untouched","count":65536,"held":0,"holder_bytes":0,"mode":"none","released_delta":-592,"retained_delta":-592,"sample_interval":4096,"sampled_peak_delta":528568}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":528568,"consult":"untouched","count":65536,"held":0,"holder_bytes":0,"mode":"none","released_delta":-592,"retained_delta":-592,"sample_interval":4096,"sampled_peak_delta":528568}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":528568,"consult":"untouched","count":65536,"held":0,"holder_bytes":0,"mode":"none","released_delta":-592,"retained_delta":-592,"sample_interval":4096,"sampled_peak_delta":528568}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":2101432,"consult":"untouched","count":262144,"held":0,"holder_bytes":0,"mode":"none","released_delta":-592,"retained_delta":-592,"sample_interval":4096,"sampled_peak_delta":2101432}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":2101432,"consult":"untouched","count":262144,"held":0,"holder_bytes":0,"mode":"none","released_delta":-592,"retained_delta":-592,"sample_interval":4096,"sampled_peak_delta":2101432}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":2101432,"consult":"untouched","count":262144,"held":0,"holder_bytes":0,"mode":"none","released_delta":-592,"retained_delta":-592,"sample_interval":4096,"sampled_peak_delta":2101432}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":8392904,"consult":"untouched","count":1048576,"held":0,"holder_bytes":0,"mode":"none","released_delta":-576,"retained_delta":-576,"sample_interval":4096,"sampled_peak_delta":3701528}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":8392888,"consult":"untouched","count":1048576,"held":0,"holder_bytes":0,"mode":"none","released_delta":-576,"retained_delta":-592,"sample_interval":4096,"sampled_peak_delta":3709464}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":8392888,"consult":"untouched","count":1048576,"held":0,"holder_bytes":0,"mode":"none","released_delta":-576,"retained_delta":-592,"sample_interval":4096,"sampled_peak_delta":3709160}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":528568,"consult":"untouched","count":65536,"held":1,"holder_bytes":16,"mode":"first","released_delta":-592,"retained_delta":3688,"sample_interval":4096,"sampled_peak_delta":528568}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":528568,"consult":"untouched","count":65536,"held":1,"holder_bytes":16,"mode":"first","released_delta":-592,"retained_delta":3688,"sample_interval":4096,"sampled_peak_delta":528568}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":528568,"consult":"untouched","count":65536,"held":1,"holder_bytes":16,"mode":"first","released_delta":-592,"retained_delta":3688,"sample_interval":4096,"sampled_peak_delta":528568}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":2101432,"consult":"untouched","count":262144,"held":1,"holder_bytes":16,"mode":"first","released_delta":-592,"retained_delta":3688,"sample_interval":4096,"sampled_peak_delta":2101432}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":2101432,"consult":"untouched","count":262144,"held":1,"holder_bytes":16,"mode":"first","released_delta":-592,"retained_delta":3688,"sample_interval":4096,"sampled_peak_delta":2101432}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":2101432,"consult":"untouched","count":262144,"held":1,"holder_bytes":16,"mode":"first","released_delta":-592,"retained_delta":3688,"sample_interval":4096,"sampled_peak_delta":2101432}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":8392904,"consult":"untouched","count":1048576,"held":1,"holder_bytes":16,"mode":"first","released_delta":-576,"retained_delta":3704,"sample_interval":4096,"sampled_peak_delta":3709464}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":8392888,"consult":"untouched","count":1048576,"held":1,"holder_bytes":16,"mode":"first","released_delta":-576,"retained_delta":3688,"sample_interval":4096,"sampled_peak_delta":3709160}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":8392888,"consult":"untouched","count":1048576,"held":1,"holder_bytes":16,"mode":"first","released_delta":-576,"retained_delta":3688,"sample_interval":4096,"sampled_peak_delta":3709464}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":528568,"consult":"untouched","count":65536,"held":1,"holder_bytes":16,"mode":"spill","released_delta":-592,"retained_delta":3816,"sample_interval":4096,"sampled_peak_delta":528568}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":528568,"consult":"untouched","count":65536,"held":1,"holder_bytes":16,"mode":"spill","released_delta":-592,"retained_delta":3816,"sample_interval":4096,"sampled_peak_delta":528568}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":528568,"consult":"untouched","count":65536,"held":1,"holder_bytes":16,"mode":"spill","released_delta":-592,"retained_delta":3816,"sample_interval":4096,"sampled_peak_delta":528568}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":2101432,"consult":"untouched","count":262144,"held":1,"holder_bytes":16,"mode":"spill","released_delta":-592,"retained_delta":3816,"sample_interval":4096,"sampled_peak_delta":2101432}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":2101432,"consult":"untouched","count":262144,"held":1,"holder_bytes":16,"mode":"spill","released_delta":-592,"retained_delta":3816,"sample_interval":4096,"sampled_peak_delta":2101432}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":2101432,"consult":"untouched","count":262144,"held":1,"holder_bytes":16,"mode":"spill","released_delta":-592,"retained_delta":3816,"sample_interval":4096,"sampled_peak_delta":2101432}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":8392888,"consult":"untouched","count":1048576,"held":1,"holder_bytes":16,"mode":"spill","released_delta":-576,"retained_delta":3816,"sample_interval":4096,"sampled_peak_delta":3709416}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":8392888,"consult":"untouched","count":1048576,"held":1,"holder_bytes":16,"mode":"spill","released_delta":-576,"retained_delta":3816,"sample_interval":4096,"sampled_peak_delta":3709592}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":8392888,"consult":"untouched","count":1048576,"held":1,"holder_bytes":16,"mode":"spill","released_delta":-576,"retained_delta":3816,"sample_interval":4096,"sampled_peak_delta":3709416}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":529016,"consult":"untouched","count":65536,"held":16,"holder_bytes":256,"mode":"fixed16","released_delta":-592,"retained_delta":4072,"sample_interval":4096,"sampled_peak_delta":529016}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":529016,"consult":"untouched","count":65536,"held":16,"holder_bytes":256,"mode":"fixed16","released_delta":-592,"retained_delta":4072,"sample_interval":4096,"sampled_peak_delta":529016}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":529016,"consult":"untouched","count":65536,"held":16,"holder_bytes":256,"mode":"fixed16","released_delta":-592,"retained_delta":4072,"sample_interval":4096,"sampled_peak_delta":529016}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":2101880,"consult":"untouched","count":262144,"held":16,"holder_bytes":256,"mode":"fixed16","released_delta":-592,"retained_delta":4072,"sample_interval":4096,"sampled_peak_delta":2101880}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":2101880,"consult":"untouched","count":262144,"held":16,"holder_bytes":256,"mode":"fixed16","released_delta":-592,"retained_delta":4072,"sample_interval":4096,"sampled_peak_delta":2101880}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":2101880,"consult":"untouched","count":262144,"held":16,"holder_bytes":256,"mode":"fixed16","released_delta":-592,"retained_delta":4072,"sample_interval":4096,"sampled_peak_delta":2101880}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":8393336,"consult":"untouched","count":1048576,"held":16,"holder_bytes":256,"mode":"fixed16","released_delta":-576,"retained_delta":4088,"sample_interval":4096,"sampled_peak_delta":3709800}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":8393336,"consult":"untouched","count":1048576,"held":16,"holder_bytes":256,"mode":"fixed16","released_delta":-576,"retained_delta":4072,"sample_interval":4096,"sampled_peak_delta":3717736}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":8393336,"consult":"untouched","count":1048576,"held":16,"holder_bytes":256,"mode":"fixed16","released_delta":-576,"retained_delta":4072,"sample_interval":4096,"sampled_peak_delta":3709800}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":621304,"consult":"untouched","count":65536,"held":2048,"holder_bytes":32768,"mode":"sparse32","released_delta":-592,"retained_delta":298472,"sample_interval":4096,"sampled_peak_delta":621304}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":621304,"consult":"untouched","count":65536,"held":2048,"holder_bytes":32768,"mode":"sparse32","released_delta":-592,"retained_delta":298472,"sample_interval":4096,"sampled_peak_delta":621304}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":621304,"consult":"untouched","count":65536,"held":2048,"holder_bytes":32768,"mode":"sparse32","released_delta":-592,"retained_delta":298472,"sample_interval":4096,"sampled_peak_delta":621304}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":2491768,"consult":"untouched","count":262144,"held":8192,"holder_bytes":131072,"mode":"sparse32","released_delta":-592,"retained_delta":1183208,"sample_interval":4096,"sampled_peak_delta":2491768}
+--- PASS: TestResearchRetention (0.01s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":2491768,"consult":"untouched","count":262144,"held":8192,"holder_bytes":131072,"mode":"sparse32","released_delta":-592,"retained_delta":1183208,"sample_interval":4096,"sampled_peak_delta":2491768}
+--- PASS: TestResearchRetention (0.01s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":2491768,"consult":"untouched","count":262144,"held":8192,"holder_bytes":131072,"mode":"sparse32","released_delta":-592,"retained_delta":1183208,"sample_interval":4096,"sampled_peak_delta":2491768}
+--- PASS: TestResearchRetention (0.01s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":10077560,"consult":"untouched","count":1048576,"held":32768,"holder_bytes":524288,"mode":"sparse32","released_delta":-592,"retained_delta":4722152,"sample_interval":4096,"sampled_peak_delta":6917864}
+--- PASS: TestResearchRetention (0.03s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":10077560,"consult":"untouched","count":1048576,"held":32768,"holder_bytes":524288,"mode":"sparse32","released_delta":-592,"retained_delta":4722152,"sample_interval":4096,"sampled_peak_delta":6921832}
+--- PASS: TestResearchRetention (0.03s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":10077560,"consult":"untouched","count":1048576,"held":32768,"holder_bytes":524288,"mode":"sparse32","released_delta":-592,"retained_delta":4722152,"sample_interval":4096,"sampled_peak_delta":6917864}
+--- PASS: TestResearchRetention (0.03s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":4089208,"consult":"untouched","count":65536,"held":65536,"holder_bytes":1048576,"mode":"all","released_delta":-576,"retained_delta":1576552,"sample_interval":4096,"sampled_peak_delta":4089208}
+--- PASS: TestResearchRetention (0.01s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":4089208,"consult":"untouched","count":65536,"held":65536,"holder_bytes":1048576,"mode":"all","released_delta":-576,"retained_delta":1576552,"sample_interval":4096,"sampled_peak_delta":4089208}
+--- PASS: TestResearchRetention (0.01s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":4089208,"consult":"untouched","count":65536,"held":65536,"holder_bytes":1048576,"mode":"all","released_delta":-576,"retained_delta":1576552,"sample_interval":4096,"sampled_peak_delta":4089208}
+--- PASS: TestResearchRetention (0.01s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":16860536,"consult":"untouched","count":262144,"held":262144,"holder_bytes":4194304,"mode":"all","released_delta":-576,"retained_delta":6295144,"sample_interval":4096,"sampled_peak_delta":10243688}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":16860536,"consult":"untouched","count":262144,"held":262144,"holder_bytes":4194304,"mode":"all","released_delta":-576,"retained_delta":6295144,"sample_interval":4096,"sampled_peak_delta":10243688}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":16860536,"consult":"untouched","count":262144,"held":262144,"holder_bytes":4194304,"mode":"all","released_delta":-576,"retained_delta":6295144,"sample_interval":4096,"sampled_peak_delta":10243688}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":66848120,"consult":"untouched","count":1048576,"held":1048576,"holder_bytes":16777216,"mode":"all","released_delta":-592,"retained_delta":25169512,"sample_interval":4096,"sampled_peak_delta":33615464}
+--- PASS: TestResearchRetention (0.06s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":66848120,"consult":"untouched","count":1048576,"held":1048576,"holder_bytes":16777216,"mode":"all","released_delta":-592,"retained_delta":25169512,"sample_interval":4096,"sampled_peak_delta":33615464}
+--- PASS: TestResearchRetention (0.06s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":66848120,"consult":"untouched","count":1048576,"held":1048576,"holder_bytes":16777216,"mode":"all","released_delta":-592,"retained_delta":25169512,"sample_interval":4096,"sampled_peak_delta":33615464}
+--- PASS: TestResearchRetention (0.05s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":4722872,"consult":"consulted","count":65536,"held":0,"holder_bytes":0,"mode":"none","released_delta":-576,"retained_delta":-592,"sample_interval":4096,"sampled_peak_delta":3543288}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":4722872,"consult":"consulted","count":65536,"held":0,"holder_bytes":0,"mode":"none","released_delta":-576,"retained_delta":-592,"sample_interval":4096,"sampled_peak_delta":3543288}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":4722872,"consult":"consulted","count":65536,"held":0,"holder_bytes":0,"mode":"none","released_delta":-576,"retained_delta":-592,"sample_interval":4096,"sampled_peak_delta":3543288}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":18878648,"consult":"consulted","count":262144,"held":0,"holder_bytes":0,"mode":"none","released_delta":-576,"retained_delta":-592,"sample_interval":4096,"sampled_peak_delta":4024168}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":18878648,"consult":"consulted","count":262144,"held":0,"holder_bytes":0,"mode":"none","released_delta":-576,"retained_delta":-592,"sample_interval":4096,"sampled_peak_delta":3730472}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":18878648,"consult":"consulted","count":262144,"held":0,"holder_bytes":0,"mode":"none","released_delta":-576,"retained_delta":-592,"sample_interval":4096,"sampled_peak_delta":4024168}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":75501768,"consult":"consulted","count":1048576,"held":0,"holder_bytes":0,"mode":"none","released_delta":-576,"retained_delta":-576,"sample_interval":4096,"sampled_peak_delta":3739976}
+--- PASS: TestResearchRetention (0.06s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":75501768,"consult":"consulted","count":1048576,"held":0,"holder_bytes":0,"mode":"none","released_delta":-576,"retained_delta":-576,"sample_interval":4096,"sampled_peak_delta":3736248}
+--- PASS: TestResearchRetention (0.06s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":75501752,"consult":"consulted","count":1048576,"held":0,"holder_bytes":0,"mode":"none","released_delta":-576,"retained_delta":-576,"sample_interval":4096,"sampled_peak_delta":3744296}
+--- PASS: TestResearchRetention (0.06s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":4722872,"consult":"consulted","count":65536,"held":1,"holder_bytes":16,"mode":"first","released_delta":-576,"retained_delta":3752,"sample_interval":4096,"sampled_peak_delta":3543288}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":4722872,"consult":"consulted","count":65536,"held":1,"holder_bytes":16,"mode":"first","released_delta":-576,"retained_delta":3752,"sample_interval":4096,"sampled_peak_delta":3543288}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":4722872,"consult":"consulted","count":65536,"held":1,"holder_bytes":16,"mode":"first","released_delta":-576,"retained_delta":3752,"sample_interval":4096,"sampled_peak_delta":3543288}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":18878648,"consult":"consulted","count":262144,"held":1,"holder_bytes":16,"mode":"first","released_delta":-576,"retained_delta":3752,"sample_interval":4096,"sampled_peak_delta":3665960}
+--- PASS: TestResearchRetention (0.01s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":18878648,"consult":"consulted","count":262144,"held":1,"holder_bytes":16,"mode":"first","released_delta":-576,"retained_delta":3752,"sample_interval":4096,"sampled_peak_delta":3729320}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":18878648,"consult":"consulted","count":262144,"held":1,"holder_bytes":16,"mode":"first","released_delta":-576,"retained_delta":3752,"sample_interval":4096,"sampled_peak_delta":3664808}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":75501768,"consult":"consulted","count":1048576,"held":1,"holder_bytes":16,"mode":"first","released_delta":-576,"retained_delta":3768,"sample_interval":4096,"sampled_peak_delta":3742152}
+--- PASS: TestResearchRetention (0.06s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":75501768,"consult":"consulted","count":1048576,"held":1,"holder_bytes":16,"mode":"first","released_delta":-576,"retained_delta":3768,"sample_interval":4096,"sampled_peak_delta":3742008}
+--- PASS: TestResearchRetention (0.06s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":75501768,"consult":"consulted","count":1048576,"held":1,"holder_bytes":16,"mode":"first","released_delta":-576,"retained_delta":3768,"sample_interval":4096,"sampled_peak_delta":3743160}
+--- PASS: TestResearchRetention (0.06s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":4722872,"consult":"consulted","count":65536,"held":1,"holder_bytes":16,"mode":"spill","released_delta":-576,"retained_delta":4904,"sample_interval":4096,"sampled_peak_delta":3543288}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":4722872,"consult":"consulted","count":65536,"held":1,"holder_bytes":16,"mode":"spill","released_delta":-576,"retained_delta":4904,"sample_interval":4096,"sampled_peak_delta":3543288}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":4722872,"consult":"consulted","count":65536,"held":1,"holder_bytes":16,"mode":"spill","released_delta":-576,"retained_delta":4904,"sample_interval":4096,"sampled_peak_delta":3543288}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":18878648,"consult":"consulted","count":262144,"held":1,"holder_bytes":16,"mode":"spill","released_delta":-576,"retained_delta":4904,"sample_interval":4096,"sampled_peak_delta":4022008}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":18878664,"consult":"consulted","count":262144,"held":1,"holder_bytes":16,"mode":"spill","released_delta":-576,"retained_delta":4920,"sample_interval":4096,"sampled_peak_delta":3669416}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":18878648,"consult":"consulted","count":262144,"held":1,"holder_bytes":16,"mode":"spill","released_delta":-576,"retained_delta":4904,"sample_interval":4096,"sampled_peak_delta":4029928}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":75501768,"consult":"consulted","count":1048576,"held":1,"holder_bytes":16,"mode":"spill","released_delta":-576,"retained_delta":4920,"sample_interval":4096,"sampled_peak_delta":3735096}
+--- PASS: TestResearchRetention (0.06s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":75501768,"consult":"consulted","count":1048576,"held":1,"holder_bytes":16,"mode":"spill","released_delta":-576,"retained_delta":4920,"sample_interval":4096,"sampled_peak_delta":3739816}
+--- PASS: TestResearchRetention (0.06s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":75501752,"consult":"consulted","count":1048576,"held":1,"holder_bytes":16,"mode":"spill","released_delta":-576,"retained_delta":4920,"sample_interval":4096,"sampled_peak_delta":3739960}
+--- PASS: TestResearchRetention (0.06s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":4723320,"consult":"consulted","count":65536,"held":16,"holder_bytes":256,"mode":"fixed16","released_delta":-576,"retained_delta":5160,"sample_interval":4096,"sampled_peak_delta":3543736}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":4723320,"consult":"consulted","count":65536,"held":16,"holder_bytes":256,"mode":"fixed16","released_delta":-576,"retained_delta":5160,"sample_interval":4096,"sampled_peak_delta":3543736}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":4723320,"consult":"consulted","count":65536,"held":16,"holder_bytes":256,"mode":"fixed16","released_delta":-576,"retained_delta":5160,"sample_interval":4096,"sampled_peak_delta":3543736}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":18879096,"consult":"consulted","count":262144,"held":16,"holder_bytes":256,"mode":"fixed16","released_delta":-576,"retained_delta":5160,"sample_interval":4096,"sampled_peak_delta":3670952}
+--- PASS: TestResearchRetention (0.01s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":18879112,"consult":"consulted","count":262144,"held":16,"holder_bytes":256,"mode":"fixed16","released_delta":-576,"retained_delta":5176,"sample_interval":4096,"sampled_peak_delta":3736616}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":18879096,"consult":"consulted","count":262144,"held":16,"holder_bytes":256,"mode":"fixed16","released_delta":-576,"retained_delta":5160,"sample_interval":4096,"sampled_peak_delta":3736616}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":75502200,"consult":"consulted","count":1048576,"held":16,"holder_bytes":256,"mode":"fixed16","released_delta":-576,"retained_delta":5176,"sample_interval":4096,"sampled_peak_delta":3736616}
+--- PASS: TestResearchRetention (0.06s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":75502200,"consult":"consulted","count":1048576,"held":16,"holder_bytes":256,"mode":"fixed16","released_delta":-576,"retained_delta":5176,"sample_interval":4096,"sampled_peak_delta":3744680}
+--- PASS: TestResearchRetention (0.06s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":75502216,"consult":"consulted","count":1048576,"held":16,"holder_bytes":256,"mode":"fixed16","released_delta":-576,"retained_delta":5176,"sample_interval":4096,"sampled_peak_delta":3744680}
+--- PASS: TestResearchRetention (0.06s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":4815608,"consult":"consulted","count":65536,"held":2048,"holder_bytes":32768,"mode":"sparse32","released_delta":-592,"retained_delta":2394664,"sample_interval":4096,"sampled_peak_delta":3930936}
+--- PASS: TestResearchRetention (0.01s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":4815608,"consult":"consulted","count":65536,"held":2048,"holder_bytes":32768,"mode":"sparse32","released_delta":-592,"retained_delta":2394664,"sample_interval":4096,"sampled_peak_delta":3930936}
+--- PASS: TestResearchRetention (0.01s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":4815608,"consult":"consulted","count":65536,"held":2048,"holder_bytes":32768,"mode":"sparse32","released_delta":-592,"retained_delta":2394664,"sample_interval":4096,"sampled_peak_delta":3930936}
+--- PASS: TestResearchRetention (0.01s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":19268984,"consult":"consulted","count":262144,"held":8192,"holder_bytes":131072,"mode":"sparse32","released_delta":-592,"retained_delta":9570856,"sample_interval":4096,"sampled_peak_delta":14000232}
+--- PASS: TestResearchRetention (0.03s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":19268984,"consult":"consulted","count":262144,"held":8192,"holder_bytes":131072,"mode":"sparse32","released_delta":-592,"retained_delta":9570856,"sample_interval":4096,"sampled_peak_delta":14000232}
+--- PASS: TestResearchRetention (0.03s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":19268984,"consult":"consulted","count":262144,"held":8192,"holder_bytes":131072,"mode":"sparse32","released_delta":-592,"retained_delta":9570856,"sample_interval":4096,"sampled_peak_delta":14002536}
+--- PASS: TestResearchRetention (0.03s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":77186424,"consult":"consulted","count":1048576,"held":32768,"holder_bytes":524288,"mode":"sparse32","released_delta":-592,"retained_delta":38275624,"sample_interval":4096,"sampled_peak_delta":53538152}
+--- PASS: TestResearchRetention (0.11s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":77186424,"consult":"consulted","count":1048576,"held":32768,"holder_bytes":524288,"mode":"sparse32","released_delta":-592,"retained_delta":38275624,"sample_interval":4096,"sampled_peak_delta":54593384}
+--- PASS: TestResearchRetention (0.12s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":77186424,"consult":"consulted","count":1048576,"held":32768,"holder_bytes":524288,"mode":"sparse32","released_delta":-592,"retained_delta":38275624,"sample_interval":4096,"sampled_peak_delta":54603752}
+--- PASS: TestResearchRetention (0.12s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":8283512,"consult":"consulted","count":65536,"held":65536,"holder_bytes":1048576,"mode":"all","released_delta":-592,"retained_delta":5770856,"sample_interval":4096,"sampled_peak_delta":6327912}
+--- PASS: TestResearchRetention (0.01s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":8283512,"consult":"consulted","count":65536,"held":65536,"holder_bytes":1048576,"mode":"all","released_delta":-592,"retained_delta":5770856,"sample_interval":4096,"sampled_peak_delta":6327912}
+--- PASS: TestResearchRetention (0.01s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":8283512,"consult":"consulted","count":65536,"held":65536,"holder_bytes":1048576,"mode":"all","released_delta":-592,"retained_delta":5770856,"sample_interval":4096,"sampled_peak_delta":6327912}
+--- PASS: TestResearchRetention (0.01s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":33637752,"consult":"consulted","count":262144,"held":262144,"holder_bytes":4194304,"mode":"all","released_delta":-592,"retained_delta":23072360,"sample_interval":4096,"sampled_peak_delta":25267816}
+--- PASS: TestResearchRetention (0.04s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":33637752,"consult":"consulted","count":262144,"held":262144,"holder_bytes":4194304,"mode":"all","released_delta":-592,"retained_delta":23072360,"sample_interval":4096,"sampled_peak_delta":25267816}
+--- PASS: TestResearchRetention (0.03s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":33637752,"consult":"consulted","count":262144,"held":262144,"holder_bytes":4194304,"mode":"all","released_delta":-592,"retained_delta":23072360,"sample_interval":4096,"sampled_peak_delta":25267816}
+--- PASS: TestResearchRetention (0.03s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":133956984,"consult":"consulted","count":1048576,"held":1048576,"holder_bytes":16777216,"mode":"all","released_delta":-592,"retained_delta":92278376,"sample_interval":4096,"sampled_peak_delta":100724328}
+--- PASS: TestResearchRetention (0.15s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":133956984,"consult":"consulted","count":1048576,"held":1048576,"holder_bytes":16777216,"mode":"all","released_delta":-592,"retained_delta":92278376,"sample_interval":4096,"sampled_peak_delta":100724328}
+--- PASS: TestResearchRetention (0.15s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":133956984,"consult":"consulted","count":1048576,"held":1048576,"holder_bytes":16777216,"mode":"all","released_delta":-592,"retained_delta":92278376,"sample_interval":4096,"sampled_peak_delta":100724328}
+--- PASS: TestResearchRetention (0.15s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":528568,"consult":"late","count":65536,"held":0,"holder_bytes":0,"mode":"none","released_delta":-592,"retained_delta":-592,"sample_interval":4096,"sampled_peak_delta":528568}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":528568,"consult":"late","count":65536,"held":0,"holder_bytes":0,"mode":"none","released_delta":-592,"retained_delta":-592,"sample_interval":4096,"sampled_peak_delta":528568}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":528568,"consult":"late","count":65536,"held":0,"holder_bytes":0,"mode":"none","released_delta":-592,"retained_delta":-592,"sample_interval":4096,"sampled_peak_delta":528568}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":2101432,"consult":"late","count":262144,"held":0,"holder_bytes":0,"mode":"none","released_delta":-592,"retained_delta":-592,"sample_interval":4096,"sampled_peak_delta":2101432}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":2101432,"consult":"late","count":262144,"held":0,"holder_bytes":0,"mode":"none","released_delta":-592,"retained_delta":-592,"sample_interval":4096,"sampled_peak_delta":2101432}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":2101432,"consult":"late","count":262144,"held":0,"holder_bytes":0,"mode":"none","released_delta":-592,"retained_delta":-592,"sample_interval":4096,"sampled_peak_delta":2101432}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":8392888,"consult":"late","count":1048576,"held":0,"holder_bytes":0,"mode":"none","released_delta":-576,"retained_delta":-592,"sample_interval":4096,"sampled_peak_delta":3888872}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":8392888,"consult":"late","count":1048576,"held":0,"holder_bytes":0,"mode":"none","released_delta":-576,"retained_delta":-592,"sample_interval":4096,"sampled_peak_delta":3709464}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":8392888,"consult":"late","count":1048576,"held":0,"holder_bytes":0,"mode":"none","released_delta":-576,"retained_delta":-592,"sample_interval":4096,"sampled_peak_delta":3709160}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":528632,"consult":"late","count":65536,"held":1,"holder_bytes":16,"mode":"first","released_delta":-592,"retained_delta":3752,"sample_interval":4096,"sampled_peak_delta":528632}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":528632,"consult":"late","count":65536,"held":1,"holder_bytes":16,"mode":"first","released_delta":-592,"retained_delta":3752,"sample_interval":4096,"sampled_peak_delta":528632}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":528632,"consult":"late","count":65536,"held":1,"holder_bytes":16,"mode":"first","released_delta":-592,"retained_delta":3752,"sample_interval":4096,"sampled_peak_delta":528632}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":2101496,"consult":"late","count":262144,"held":1,"holder_bytes":16,"mode":"first","released_delta":-592,"retained_delta":3752,"sample_interval":4096,"sampled_peak_delta":2101496}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":2101496,"consult":"late","count":262144,"held":1,"holder_bytes":16,"mode":"first","released_delta":-592,"retained_delta":3752,"sample_interval":4096,"sampled_peak_delta":2101496}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":2101496,"consult":"late","count":262144,"held":1,"holder_bytes":16,"mode":"first","released_delta":-592,"retained_delta":3752,"sample_interval":4096,"sampled_peak_delta":2101496}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":8392952,"consult":"late","count":1048576,"held":1,"holder_bytes":16,"mode":"first","released_delta":-576,"retained_delta":3752,"sample_interval":4096,"sampled_peak_delta":3709464}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":8392952,"consult":"late","count":1048576,"held":1,"holder_bytes":16,"mode":"first","released_delta":-576,"retained_delta":3752,"sample_interval":4096,"sampled_peak_delta":3709464}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":8392952,"consult":"late","count":1048576,"held":1,"holder_bytes":16,"mode":"first","released_delta":-576,"retained_delta":3752,"sample_interval":4096,"sampled_peak_delta":3709160}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":528632,"consult":"late","count":65536,"held":1,"holder_bytes":16,"mode":"spill","released_delta":-592,"retained_delta":3880,"sample_interval":4096,"sampled_peak_delta":528632}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":528632,"consult":"late","count":65536,"held":1,"holder_bytes":16,"mode":"spill","released_delta":-592,"retained_delta":3880,"sample_interval":4096,"sampled_peak_delta":528632}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":528632,"consult":"late","count":65536,"held":1,"holder_bytes":16,"mode":"spill","released_delta":-592,"retained_delta":3880,"sample_interval":4096,"sampled_peak_delta":528632}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":2101496,"consult":"late","count":262144,"held":1,"holder_bytes":16,"mode":"spill","released_delta":-592,"retained_delta":3880,"sample_interval":4096,"sampled_peak_delta":2101496}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":2101496,"consult":"late","count":262144,"held":1,"holder_bytes":16,"mode":"spill","released_delta":-592,"retained_delta":3880,"sample_interval":4096,"sampled_peak_delta":2101496}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":2101496,"consult":"late","count":262144,"held":1,"holder_bytes":16,"mode":"spill","released_delta":-592,"retained_delta":3880,"sample_interval":4096,"sampled_peak_delta":2101496}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":8392952,"consult":"late","count":1048576,"held":1,"holder_bytes":16,"mode":"spill","released_delta":-576,"retained_delta":3880,"sample_interval":4096,"sampled_peak_delta":3717352}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":8392952,"consult":"late","count":1048576,"held":1,"holder_bytes":16,"mode":"spill","released_delta":-576,"retained_delta":3880,"sample_interval":4096,"sampled_peak_delta":3717352}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":8392952,"consult":"late","count":1048576,"held":1,"holder_bytes":16,"mode":"spill","released_delta":-576,"retained_delta":3880,"sample_interval":4096,"sampled_peak_delta":3709416}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":530040,"consult":"late","count":65536,"held":16,"holder_bytes":256,"mode":"fixed16","released_delta":-592,"retained_delta":5096,"sample_interval":4096,"sampled_peak_delta":530040}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":530040,"consult":"late","count":65536,"held":16,"holder_bytes":256,"mode":"fixed16","released_delta":-592,"retained_delta":5096,"sample_interval":4096,"sampled_peak_delta":530040}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":530040,"consult":"late","count":65536,"held":16,"holder_bytes":256,"mode":"fixed16","released_delta":-592,"retained_delta":5096,"sample_interval":4096,"sampled_peak_delta":530040}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":2102904,"consult":"late","count":262144,"held":16,"holder_bytes":256,"mode":"fixed16","released_delta":-592,"retained_delta":5096,"sample_interval":4096,"sampled_peak_delta":2102904}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":2102904,"consult":"late","count":262144,"held":16,"holder_bytes":256,"mode":"fixed16","released_delta":-592,"retained_delta":5096,"sample_interval":4096,"sampled_peak_delta":2102904}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":2102904,"consult":"late","count":262144,"held":16,"holder_bytes":256,"mode":"fixed16","released_delta":-592,"retained_delta":5096,"sample_interval":4096,"sampled_peak_delta":2102904}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":8394360,"consult":"late","count":1048576,"held":16,"holder_bytes":256,"mode":"fixed16","released_delta":-576,"retained_delta":5096,"sample_interval":4096,"sampled_peak_delta":3709800}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":8394360,"consult":"late","count":1048576,"held":16,"holder_bytes":256,"mode":"fixed16","released_delta":-576,"retained_delta":5096,"sample_interval":4096,"sampled_peak_delta":3709800}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":8394360,"consult":"late","count":1048576,"held":16,"holder_bytes":256,"mode":"fixed16","released_delta":-576,"retained_delta":5096,"sample_interval":4096,"sampled_peak_delta":3709800}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":752376,"consult":"late","count":65536,"held":2048,"holder_bytes":32768,"mode":"sparse32","released_delta":-592,"retained_delta":429544,"sample_interval":4096,"sampled_peak_delta":752376}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":752376,"consult":"late","count":65536,"held":2048,"holder_bytes":32768,"mode":"sparse32","released_delta":-592,"retained_delta":429544,"sample_interval":4096,"sampled_peak_delta":752376}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":752376,"consult":"late","count":65536,"held":2048,"holder_bytes":32768,"mode":"sparse32","released_delta":-592,"retained_delta":429544,"sample_interval":4096,"sampled_peak_delta":752376}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":3016056,"consult":"late","count":262144,"held":8192,"holder_bytes":131072,"mode":"sparse32","released_delta":-592,"retained_delta":1707496,"sample_interval":4096,"sampled_peak_delta":3016056}
+--- PASS: TestResearchRetention (0.01s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":3016056,"consult":"late","count":262144,"held":8192,"holder_bytes":131072,"mode":"sparse32","released_delta":-592,"retained_delta":1707496,"sample_interval":4096,"sampled_peak_delta":3016056}
+--- PASS: TestResearchRetention (0.01s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":3016056,"consult":"late","count":262144,"held":8192,"holder_bytes":131072,"mode":"sparse32","released_delta":-592,"retained_delta":1707496,"sample_interval":4096,"sampled_peak_delta":3016056}
+--- PASS: TestResearchRetention (0.01s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":12174712,"consult":"late","count":1048576,"held":32768,"holder_bytes":524288,"mode":"sparse32","released_delta":-592,"retained_delta":6819304,"sample_interval":4096,"sampled_peak_delta":9018984}
+--- PASS: TestResearchRetention (0.03s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":12174712,"consult":"late","count":1048576,"held":32768,"holder_bytes":524288,"mode":"sparse32","released_delta":-592,"retained_delta":6819304,"sample_interval":4096,"sampled_peak_delta":9015016}
+--- PASS: TestResearchRetention (0.03s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":12174712,"consult":"late","count":1048576,"held":32768,"holder_bytes":524288,"mode":"sparse32","released_delta":-592,"retained_delta":6819304,"sample_interval":4096,"sampled_peak_delta":9018984}
+--- PASS: TestResearchRetention (0.03s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":8283512,"consult":"late","count":65536,"held":65536,"holder_bytes":1048576,"mode":"all","released_delta":-592,"retained_delta":5770856,"sample_interval":4096,"sampled_peak_delta":6327912}
+--- PASS: TestResearchRetention (0.01s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":8283512,"consult":"late","count":65536,"held":65536,"holder_bytes":1048576,"mode":"all","released_delta":-592,"retained_delta":5770856,"sample_interval":4096,"sampled_peak_delta":6327912}
+--- PASS: TestResearchRetention (0.01s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":8283512,"consult":"late","count":65536,"held":65536,"holder_bytes":1048576,"mode":"all","released_delta":-592,"retained_delta":5770856,"sample_interval":4096,"sampled_peak_delta":6327912}
+--- PASS: TestResearchRetention (0.01s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":33637752,"consult":"late","count":262144,"held":262144,"holder_bytes":4194304,"mode":"all","released_delta":-592,"retained_delta":23072360,"sample_interval":4096,"sampled_peak_delta":25267816}
+--- PASS: TestResearchRetention (0.04s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":33637752,"consult":"late","count":262144,"held":262144,"holder_bytes":4194304,"mode":"all","released_delta":-592,"retained_delta":23072360,"sample_interval":4096,"sampled_peak_delta":25267816}
+--- PASS: TestResearchRetention (0.04s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":33637752,"consult":"late","count":262144,"held":262144,"holder_bytes":4194304,"mode":"all","released_delta":-592,"retained_delta":23072360,"sample_interval":4096,"sampled_peak_delta":25267816}
+--- PASS: TestResearchRetention (0.04s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":133956984,"consult":"late","count":1048576,"held":1048576,"holder_bytes":16777216,"mode":"all","released_delta":-592,"retained_delta":92278376,"sample_interval":4096,"sampled_peak_delta":92278376}
+--- PASS: TestResearchRetention (0.14s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":133956984,"consult":"late","count":1048576,"held":1048576,"holder_bytes":16777216,"mode":"all","released_delta":-592,"retained_delta":92278376,"sample_interval":4096,"sampled_peak_delta":92278376}
+--- PASS: TestResearchRetention (0.14s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":133956984,"consult":"late","count":1048576,"held":1048576,"holder_bytes":16777216,"mode":"all","released_delta":-592,"retained_delta":92278376,"sample_interval":4096,"sampled_peak_delta":92278376}
+--- PASS: TestResearchRetention (0.14s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":4722872,"consult":"derived","count":65536,"held":0,"holder_bytes":0,"mode":"none","released_delta":-576,"retained_delta":-592,"sample_interval":4096,"sampled_peak_delta":3543288}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":4722872,"consult":"derived","count":65536,"held":0,"holder_bytes":0,"mode":"none","released_delta":-576,"retained_delta":-592,"sample_interval":4096,"sampled_peak_delta":3543288}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":4722872,"consult":"derived","count":65536,"held":0,"holder_bytes":0,"mode":"none","released_delta":-576,"retained_delta":-592,"sample_interval":4096,"sampled_peak_delta":3543288}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":18878648,"consult":"derived","count":262144,"held":0,"holder_bytes":0,"mode":"none","released_delta":-576,"retained_delta":-592,"sample_interval":4096,"sampled_peak_delta":4024168}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":18878648,"consult":"derived","count":262144,"held":0,"holder_bytes":0,"mode":"none","released_delta":-576,"retained_delta":-592,"sample_interval":4096,"sampled_peak_delta":4025320}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":18878648,"consult":"derived","count":262144,"held":0,"holder_bytes":0,"mode":"none","released_delta":-576,"retained_delta":-592,"sample_interval":4096,"sampled_peak_delta":3729320}
+--- PASS: TestResearchRetention (0.01s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":75501752,"consult":"derived","count":1048576,"held":0,"holder_bytes":0,"mode":"none","released_delta":-576,"retained_delta":-576,"sample_interval":4096,"sampled_peak_delta":3739688}
+--- PASS: TestResearchRetention (0.06s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":75501752,"consult":"derived","count":1048576,"held":0,"holder_bytes":0,"mode":"none","released_delta":-576,"retained_delta":-576,"sample_interval":4096,"sampled_peak_delta":3739688}
+--- PASS: TestResearchRetention (0.06s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":75501768,"consult":"derived","count":1048576,"held":0,"holder_bytes":0,"mode":"none","released_delta":-576,"retained_delta":-576,"sample_interval":4096,"sampled_peak_delta":3730472}
+--- PASS: TestResearchRetention (0.06s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":4722920,"consult":"derived","count":65536,"held":1,"holder_bytes":16,"mode":"first","released_delta":-576,"retained_delta":3800,"sample_interval":4096,"sampled_peak_delta":3543336}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":4722920,"consult":"derived","count":65536,"held":1,"holder_bytes":16,"mode":"first","released_delta":-576,"retained_delta":3800,"sample_interval":4096,"sampled_peak_delta":3543336}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":4722920,"consult":"derived","count":65536,"held":1,"holder_bytes":16,"mode":"first","released_delta":-576,"retained_delta":3800,"sample_interval":4096,"sampled_peak_delta":3543336}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":18878696,"consult":"derived","count":262144,"held":1,"holder_bytes":16,"mode":"first","released_delta":-576,"retained_delta":3800,"sample_interval":4096,"sampled_peak_delta":3730520}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":18878696,"consult":"derived","count":262144,"held":1,"holder_bytes":16,"mode":"first","released_delta":-576,"retained_delta":3800,"sample_interval":4096,"sampled_peak_delta":3730520}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":18878712,"consult":"derived","count":262144,"held":1,"holder_bytes":16,"mode":"first","released_delta":-576,"retained_delta":3816,"sample_interval":4096,"sampled_peak_delta":3666008}
+--- PASS: TestResearchRetention (0.01s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":75501816,"consult":"derived","count":1048576,"held":1,"holder_bytes":16,"mode":"first","released_delta":-576,"retained_delta":3816,"sample_interval":4096,"sampled_peak_delta":3739752}
+--- PASS: TestResearchRetention (0.06s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":75501816,"consult":"derived","count":1048576,"held":1,"holder_bytes":16,"mode":"first","released_delta":-576,"retained_delta":3816,"sample_interval":4096,"sampled_peak_delta":3950568}
+--- PASS: TestResearchRetention (0.06s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":75501800,"consult":"derived","count":1048576,"held":1,"holder_bytes":16,"mode":"first","released_delta":-576,"retained_delta":3816,"sample_interval":4096,"sampled_peak_delta":4009304}
+--- PASS: TestResearchRetention (0.06s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":4722920,"consult":"derived","count":65536,"held":1,"holder_bytes":16,"mode":"spill","released_delta":-576,"retained_delta":4952,"sample_interval":4096,"sampled_peak_delta":3543336}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":4722920,"consult":"derived","count":65536,"held":1,"holder_bytes":16,"mode":"spill","released_delta":-576,"retained_delta":4952,"sample_interval":4096,"sampled_peak_delta":3543336}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":4722920,"consult":"derived","count":65536,"held":1,"holder_bytes":16,"mode":"spill","released_delta":-576,"retained_delta":4952,"sample_interval":4096,"sampled_peak_delta":3543336}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":18878696,"consult":"derived","count":262144,"held":1,"holder_bytes":16,"mode":"spill","released_delta":-576,"retained_delta":4952,"sample_interval":4096,"sampled_peak_delta":3735128}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":18878696,"consult":"derived","count":262144,"held":1,"holder_bytes":16,"mode":"spill","released_delta":-576,"retained_delta":4952,"sample_interval":4096,"sampled_peak_delta":3735128}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":18878696,"consult":"derived","count":262144,"held":1,"holder_bytes":16,"mode":"spill","released_delta":-576,"retained_delta":4952,"sample_interval":4096,"sampled_peak_delta":3735128}
+--- PASS: TestResearchRetention (0.02s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":75501800,"consult":"derived","count":1048576,"held":1,"holder_bytes":16,"mode":"spill","released_delta":-576,"retained_delta":4968,"sample_interval":4096,"sampled_peak_delta":3747944}
+--- PASS: TestResearchRetention (0.06s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":75501816,"consult":"derived","count":1048576,"held":1,"holder_bytes":16,"mode":"spill","released_delta":-576,"retained_delta":4968,"sample_interval":4096,"sampled_peak_delta":3726152}
+--- PASS: TestResearchRetention (0.06s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":75501816,"consult":"derived","count":1048576,"held":1,"holder_bytes":16,"mode":"spill","released_delta":-576,"retained_delta":4968,"sample_interval":4096,"sampled_peak_delta":3715560}
+--- PASS: TestResearchRetention (0.06s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":4724088,"consult":"derived","count":65536,"held":16,"holder_bytes":256,"mode":"fixed16","released_delta":-576,"retained_delta":5928,"sample_interval":4096,"sampled_peak_delta":3544504}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":4724088,"consult":"derived","count":65536,"held":16,"holder_bytes":256,"mode":"fixed16","released_delta":-576,"retained_delta":5928,"sample_interval":4096,"sampled_peak_delta":3544504}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":4724088,"consult":"derived","count":65536,"held":16,"holder_bytes":256,"mode":"fixed16","released_delta":-576,"retained_delta":5928,"sample_interval":4096,"sampled_peak_delta":3544504}
+--- PASS: TestResearchRetention (0.00s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":18879864,"consult":"derived","count":262144,"held":16,"holder_bytes":256,"mode":"fixed16","released_delta":-576,"retained_delta":5928,"sample_interval":4096,"sampled_peak_delta":3674024}
+--- PASS: TestResearchRetention (0.01s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":18879880,"consult":"derived","count":262144,"held":16,"holder_bytes":256,"mode":"fixed16","released_delta":-576,"retained_delta":5944,"sample_interval":4096,"sampled_peak_delta":3674024}
+--- PASS: TestResearchRetention (0.01s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":18879880,"consult":"derived","count":262144,"held":16,"holder_bytes":256,"mode":"fixed16","released_delta":-576,"retained_delta":5944,"sample_interval":4096,"sampled_peak_delta":3674024}
+--- PASS: TestResearchRetention (0.01s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":75502968,"consult":"derived","count":1048576,"held":16,"holder_bytes":256,"mode":"fixed16","released_delta":-576,"retained_delta":5944,"sample_interval":4096,"sampled_peak_delta":3735080}
+--- PASS: TestResearchRetention (0.06s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":75502968,"consult":"derived","count":1048576,"held":16,"holder_bytes":256,"mode":"fixed16","released_delta":-576,"retained_delta":5944,"sample_interval":4096,"sampled_peak_delta":3735080}
+--- PASS: TestResearchRetention (0.06s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":75502984,"consult":"derived","count":1048576,"held":16,"holder_bytes":256,"mode":"fixed16","released_delta":-576,"retained_delta":5944,"sample_interval":4096,"sampled_peak_delta":3744312}
+--- PASS: TestResearchRetention (0.06s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":4913912,"consult":"derived","count":65536,"held":2048,"holder_bytes":32768,"mode":"sparse32","released_delta":-592,"retained_delta":2492968,"sample_interval":4096,"sampled_peak_delta":3998328}
+--- PASS: TestResearchRetention (0.01s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":4913912,"consult":"derived","count":65536,"held":2048,"holder_bytes":32768,"mode":"sparse32","released_delta":-592,"retained_delta":2492968,"sample_interval":4096,"sampled_peak_delta":3998328}
+--- PASS: TestResearchRetention (0.01s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":4913912,"consult":"derived","count":65536,"held":2048,"holder_bytes":32768,"mode":"sparse32","released_delta":-592,"retained_delta":2492968,"sample_interval":4096,"sampled_peak_delta":3991144}
+--- PASS: TestResearchRetention (0.01s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":19662200,"consult":"derived","count":262144,"held":8192,"holder_bytes":131072,"mode":"sparse32","released_delta":-592,"retained_delta":9964072,"sample_interval":4096,"sampled_peak_delta":14456808}
+--- PASS: TestResearchRetention (0.03s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":19662200,"consult":"derived","count":262144,"held":8192,"holder_bytes":131072,"mode":"sparse32","released_delta":-592,"retained_delta":9964072,"sample_interval":4096,"sampled_peak_delta":14453352}
+--- PASS: TestResearchRetention (0.03s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":19662200,"consult":"derived","count":262144,"held":8192,"holder_bytes":131072,"mode":"sparse32","released_delta":-592,"retained_delta":9964072,"sample_interval":4096,"sampled_peak_delta":14456808}
+--- PASS: TestResearchRetention (0.03s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":78759288,"consult":"derived","count":1048576,"held":32768,"holder_bytes":524288,"mode":"sparse32","released_delta":-592,"retained_delta":39848488,"sample_interval":4096,"sampled_peak_delta":54986600}
+--- PASS: TestResearchRetention (0.12s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":78759288,"consult":"derived","count":1048576,"held":32768,"holder_bytes":524288,"mode":"sparse32","released_delta":-592,"retained_delta":39848488,"sample_interval":4096,"sampled_peak_delta":54836840}
+--- PASS: TestResearchRetention (0.12s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":78759288,"consult":"derived","count":1048576,"held":32768,"holder_bytes":524288,"mode":"sparse32","released_delta":-592,"retained_delta":39848488,"sample_interval":4096,"sampled_peak_delta":54362216}
+--- PASS: TestResearchRetention (0.12s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":11429240,"consult":"derived","count":65536,"held":65536,"holder_bytes":1048576,"mode":"all","released_delta":-592,"retained_delta":8916584,"sample_interval":4096,"sampled_peak_delta":9473640}
+--- PASS: TestResearchRetention (0.01s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":11429240,"consult":"derived","count":65536,"held":65536,"holder_bytes":1048576,"mode":"all","released_delta":-592,"retained_delta":8916584,"sample_interval":4096,"sampled_peak_delta":9473640}
+--- PASS: TestResearchRetention (0.01s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":11429240,"consult":"derived","count":65536,"held":65536,"holder_bytes":1048576,"mode":"all","released_delta":-592,"retained_delta":8916584,"sample_interval":4096,"sampled_peak_delta":9473640}
+--- PASS: TestResearchRetention (0.01s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":46220664,"consult":"derived","count":262144,"held":262144,"holder_bytes":4194304,"mode":"all","released_delta":-592,"retained_delta":35655272,"sample_interval":4096,"sampled_peak_delta":37850728}
+--- PASS: TestResearchRetention (0.06s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":46220664,"consult":"derived","count":262144,"held":262144,"holder_bytes":4194304,"mode":"all","released_delta":-592,"retained_delta":35655272,"sample_interval":4096,"sampled_peak_delta":37850728}
+--- PASS: TestResearchRetention (0.06s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":46220664,"consult":"derived","count":262144,"held":262144,"holder_bytes":4194304,"mode":"all","released_delta":-592,"retained_delta":35655272,"sample_interval":4096,"sampled_peak_delta":37850728}
+--- PASS: TestResearchRetention (0.06s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":184288632,"consult":"derived","count":1048576,"held":1048576,"holder_bytes":16777216,"mode":"all","released_delta":-592,"retained_delta":142610024,"sample_interval":4096,"sampled_peak_delta":151055976}
+--- PASS: TestResearchRetention (0.21s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":184288632,"consult":"derived","count":1048576,"held":1048576,"holder_bytes":16777216,"mode":"all","released_delta":-592,"retained_delta":142610024,"sample_interval":4096,"sampled_peak_delta":151055976}
+--- PASS: TestResearchRetention (0.21s)
+PASS
+=== RUN   TestResearchRetention
+    invocation_research_test.go:257: RETENTION {"allocated":184288632,"consult":"derived","count":1048576,"held":1048576,"holder_bytes":16777216,"mode":"all","released_delta":-592,"retained_delta":142610024,"sample_interval":4096,"sampled_peak_delta":151055976}
+--- PASS: TestResearchRetention (0.21s)
+PASS

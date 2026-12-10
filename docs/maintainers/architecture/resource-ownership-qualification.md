@@ -1840,3 +1840,22 @@ count, consulted-scope batch amplification and native retention limitations,
 or request a further bounded correction. No
 prior acceptance is inferred, and this task makes no acceptance decision on the
 maintainer's behalf. PR #1182 remains draft and unmerged.
+
+## Task 2.7i.3b — Comparative runtime and invocation-cost research
+
+The [research bundle](resource-ownership-2.7i.3b/README.md) adds source-backed
+comparisons of eight runtimes, matched four-revision native Darwin/ARM64
+measurements, component/escape/profile attribution, retained-context/GC controls,
+and isolated invocation/frame/lifecycle experiments. Production source and the
+host callback API are unchanged. The earlier section's native-ARM64 limitation
+describes the evidence available at Task 2.7i.2; the new bundle supplies native
+measurements without rewriting that historical record.
+
+Independent two-word views reduce consulted-sibling retention but increase
+ordinary allocation bytes/counts and do not uniformly improve throughput.
+A compiler-informed defer ablation distinguishes frame bookkeeping from
+open-coded-defer fallback. Shared ownership/diagnostic lifecycle machinery is
+only partially prototyped and is not a correctness-equivalent VM candidate.
+The bundle ranks further evaluation options and preserves their missing
+contracts. It does not select a production architecture, activate 2.7e, close
+the consulted-sibling finding, accept Task 2.7i performance, or authorize a merge.

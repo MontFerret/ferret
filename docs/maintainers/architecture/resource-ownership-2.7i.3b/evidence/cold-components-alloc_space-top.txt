@@ -1,0 +1,26 @@
+File: batched-components.test
+Type: alloc_space
+Time: 2026-12-10 16:34:50 EST
+Showing nodes accounting for 185060.29kB, 99.47% of 186049.02kB total
+Dropped 144 nodes (cum <= 930.25kB)
+      flat  flat%   sum%        cum   cum%
+75984.61kB 40.84% 40.84% 75984.61kB 40.84%  github.com/MontFerret/ferret/v2/pkg/internal/ownership.Owner.permit (inline)
+67757.25kB 36.42% 77.26% 67757.25kB 36.42%  github.com/MontFerret/ferret/v2/pkg/internal/cleanup.NewScope (inline)
+10045.52kB  5.40% 82.66% 10045.52kB  5.40%  github.com/MontFerret/ferret/v2/pkg/runtime.NewDirectCallContext (inline)
+ 7864.64kB  4.23% 86.89% 23593.83kB 12.68%  github.com/MontFerret/ferret/v2/pkg/internal/invocation.Invoke[go.shape.interface { Copy github.com/MontFerret/ferret/v2/pkg/runtime.Value; Hash uint64; String string }]
+ 6432.23kB  3.46% 90.34%  6432.23kB  3.46%  errors.Join (inline)
+ 6344.49kB  3.41% 93.75% 185060.49kB 99.47%  github.com/MontFerret/ferret/v2/pkg/internal/invocation.BenchmarkResearchComponent.func1
+ 4339.18kB  2.33% 96.09%  4339.18kB  2.33%  github.com/MontFerret/ferret/v2/pkg/internal/ownership.NewAcquisition (inline)
+ 3719.30kB  2.00% 98.09%  3719.30kB  2.00%  container/list.(*List).insertValue (inline)
+ 2572.89kB  1.38% 99.47%  2572.89kB  1.38%  github.com/MontFerret/ferret/v2/pkg/internal/cleanup.(*Scope).Defer
+    0.12kB 6.7e-05% 99.47% 185963.06kB   100%  testing.(*B).runN
+    0.06kB 3.4e-05% 99.47%  3719.36kB  2.00%  github.com/MontFerret/ferret/v2/pkg/internal/ownership.(*scope).register
+         0     0% 99.47%  3719.30kB  2.00%  container/list.(*List).PushBack (inline)
+         0     0% 99.47%  6432.23kB  3.46%  github.com/MontFerret/ferret/v2/pkg/internal/cleanup.(*Scope).Take
+         0     0% 99.47%  3719.41kB  2.00%  github.com/MontFerret/ferret/v2/pkg/internal/ownership.(*grant).admit
+         0     0% 99.47%  3719.36kB  2.00%  github.com/MontFerret/ferret/v2/pkg/internal/ownership.(*grant).commit
+         0     0% 99.47% 75984.72kB 40.84%  github.com/MontFerret/ferret/v2/pkg/internal/ownership.Owner.PermitContext
+         0     0% 99.47%  3719.41kB  2.00%  github.com/MontFerret/ferret/v2/pkg/internal/ownership.Permit.Adopt (inline)
+         0     0% 99.47%  4339.18kB  2.33%  github.com/MontFerret/ferret/v2/pkg/runtime.NewAcquisition (inline)
+         0     0% 99.47% 185960.42kB   100%  testing.(*B).run1.func1
+         0     0% 99.47%   949.39kB  0.51%  testing/internal/testdeps.TestDeps.MatchString

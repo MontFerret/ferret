@@ -1,0 +1,16 @@
+File: batched-components.test
+Type: alloc_space
+Time: 2026-12-10 16:34:56 EST
+Showing nodes accounting for 119579.20kB, 100% of 119612.39kB total
+Dropped 132 nodes (cum <= 598.06kB)
+      flat  flat%   sum%        cum   cum%
+51509.67kB 43.06% 43.06% 51509.67kB 43.06%  github.com/MontFerret/ferret/v2/pkg/internal/ownership.Owner.permit (inline)
+28322.81kB 23.68% 66.74% 28322.81kB 23.68%  github.com/MontFerret/ferret/v2/pkg/internal/cleanup.NewScope (inline)
+23526.34kB 19.67% 86.41% 119579.12kB   100%  github.com/MontFerret/ferret/v2/pkg/internal/invocation.BenchmarkResearchLifecycle.func1
+ 8110.12kB  6.78% 93.19%  8110.12kB  6.78%  github.com/MontFerret/ferret/v2/pkg/internal/cleanup.WithScope (inline)
+ 8110.12kB  6.78%   100% 24330.33kB 20.34%  github.com/MontFerret/ferret/v2/pkg/internal/invocation.Invoke[go.shape.interface { Copy github.com/MontFerret/ferret/v2/pkg/runtime.Value; Hash uint64; String string }]
+    0.12kB 0.0001%   100% 119597.60kB   100%  testing.(*B).runN
+         0     0%   100% 12102.66kB 10.12%  github.com/MontFerret/ferret/v2/pkg/internal/cleanup.ScopeOf (inline)
+         0     0%   100% 12102.66kB 10.12%  github.com/MontFerret/ferret/v2/pkg/internal/invocation.(*researchLifecycle).Value
+         0     0%   100% 51509.67kB 43.06%  github.com/MontFerret/ferret/v2/pkg/internal/ownership.Owner.PermitContext
+         0     0%   100% 119594.96kB   100%  testing.(*B).run1.func1

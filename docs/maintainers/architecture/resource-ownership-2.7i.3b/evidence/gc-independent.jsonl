@@ -1,0 +1,384 @@
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":65536,"held":0,"live_delta":-592,"live_gc_ns":290625,"live_stw_ns":2167,"mode":"none","release_gc_ns":238833,"released_delta":-592}
+--- PASS: TestResearchGC (0.00s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":65536,"held":0,"live_delta":-592,"live_gc_ns":259958,"live_stw_ns":1958,"mode":"none","release_gc_ns":210291,"released_delta":-592}
+--- PASS: TestResearchGC (0.00s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":65536,"held":0,"live_delta":-592,"live_gc_ns":245209,"live_stw_ns":2082,"mode":"none","release_gc_ns":285375,"released_delta":-576}
+--- PASS: TestResearchGC (0.00s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":65536,"held":0,"live_delta":-592,"live_gc_ns":259542,"live_stw_ns":6792,"mode":"none","release_gc_ns":206375,"released_delta":-592}
+--- PASS: TestResearchGC (0.00s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":65536,"held":0,"live_delta":-592,"live_gc_ns":250375,"live_stw_ns":2166,"mode":"none","release_gc_ns":202458,"released_delta":-592}
+--- PASS: TestResearchGC (0.00s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":65536,"held":0,"live_delta":-592,"live_gc_ns":246042,"live_stw_ns":2041,"mode":"none","release_gc_ns":195875,"released_delta":-592}
+--- PASS: TestResearchGC (0.00s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":1048576,"held":0,"live_delta":-592,"live_gc_ns":431667,"live_stw_ns":4209,"mode":"none","release_gc_ns":210917,"released_delta":-592}
+--- PASS: TestResearchGC (0.02s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":1048576,"held":0,"live_delta":-592,"live_gc_ns":449041,"live_stw_ns":13917,"mode":"none","release_gc_ns":201917,"released_delta":-592}
+--- PASS: TestResearchGC (0.02s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":1048576,"held":0,"live_delta":-592,"live_gc_ns":449917,"live_stw_ns":5833,"mode":"none","release_gc_ns":208500,"released_delta":-592}
+--- PASS: TestResearchGC (0.02s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":1048576,"held":0,"live_delta":-592,"live_gc_ns":438250,"live_stw_ns":4334,"mode":"none","release_gc_ns":200500,"released_delta":-592}
+--- PASS: TestResearchGC (0.02s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":1048576,"held":0,"live_delta":-592,"live_gc_ns":395584,"live_stw_ns":3875,"mode":"none","release_gc_ns":200458,"released_delta":-592}
+--- PASS: TestResearchGC (0.02s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":1048576,"held":0,"live_delta":-592,"live_gc_ns":497625,"live_stw_ns":4751,"mode":"none","release_gc_ns":231834,"released_delta":-592}
+--- PASS: TestResearchGC (0.02s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":65536,"held":16,"live_delta":-232,"live_gc_ns":233666,"live_stw_ns":1875,"mode":"fixed16","release_gc_ns":190083,"released_delta":-592}
+--- PASS: TestResearchGC (0.00s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":65536,"held":16,"live_delta":-232,"live_gc_ns":252792,"live_stw_ns":1999,"mode":"fixed16","release_gc_ns":216166,"released_delta":-592}
+--- PASS: TestResearchGC (0.00s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":65536,"held":16,"live_delta":-232,"live_gc_ns":246875,"live_stw_ns":2167,"mode":"fixed16","release_gc_ns":192375,"released_delta":-592}
+--- PASS: TestResearchGC (0.00s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":65536,"held":16,"live_delta":-232,"live_gc_ns":262959,"live_stw_ns":2250,"mode":"fixed16","release_gc_ns":217167,"released_delta":-592}
+--- PASS: TestResearchGC (0.00s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":65536,"held":16,"live_delta":-232,"live_gc_ns":270709,"live_stw_ns":2208,"mode":"fixed16","release_gc_ns":210625,"released_delta":-592}
+--- PASS: TestResearchGC (0.00s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":65536,"held":16,"live_delta":-232,"live_gc_ns":248083,"live_stw_ns":1958,"mode":"fixed16","release_gc_ns":188375,"released_delta":-592}
+--- PASS: TestResearchGC (0.00s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":1048576,"held":16,"live_delta":-232,"live_gc_ns":464000,"live_stw_ns":12917,"mode":"fixed16","release_gc_ns":211875,"released_delta":-592}
+--- PASS: TestResearchGC (0.02s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":1048576,"held":16,"live_delta":-232,"live_gc_ns":392666,"live_stw_ns":3750,"mode":"fixed16","release_gc_ns":205209,"released_delta":-592}
+--- PASS: TestResearchGC (0.02s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":1048576,"held":16,"live_delta":-232,"live_gc_ns":432625,"live_stw_ns":6041,"mode":"fixed16","release_gc_ns":215792,"released_delta":-592}
+--- PASS: TestResearchGC (0.02s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":1048576,"held":16,"live_delta":-232,"live_gc_ns":505417,"live_stw_ns":11708,"mode":"fixed16","release_gc_ns":201959,"released_delta":-592}
+--- PASS: TestResearchGC (0.02s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":1048576,"held":16,"live_delta":-232,"live_gc_ns":438875,"live_stw_ns":8750,"mode":"fixed16","release_gc_ns":194459,"released_delta":-592}
+--- PASS: TestResearchGC (0.02s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":1048576,"held":16,"live_delta":-232,"live_gc_ns":410541,"live_stw_ns":7708,"mode":"fixed16","release_gc_ns":206375,"released_delta":-592}
+--- PASS: TestResearchGC (0.02s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":65536,"held":2048,"live_delta":34328,"live_gc_ns":310750,"live_stw_ns":5667,"mode":"sparse32","release_gc_ns":204125,"released_delta":-592}
+--- PASS: TestResearchGC (0.00s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":65536,"held":2048,"live_delta":34328,"live_gc_ns":315041,"live_stw_ns":2000,"mode":"sparse32","release_gc_ns":215667,"released_delta":-592}
+--- PASS: TestResearchGC (0.00s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":65536,"held":2048,"live_delta":34328,"live_gc_ns":319750,"live_stw_ns":2125,"mode":"sparse32","release_gc_ns":234375,"released_delta":-592}
+--- PASS: TestResearchGC (0.00s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":65536,"held":2048,"live_delta":34328,"live_gc_ns":313000,"live_stw_ns":2250,"mode":"sparse32","release_gc_ns":228125,"released_delta":-592}
+--- PASS: TestResearchGC (0.00s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":65536,"held":2048,"live_delta":34328,"live_gc_ns":306625,"live_stw_ns":2500,"mode":"sparse32","release_gc_ns":205791,"released_delta":-592}
+--- PASS: TestResearchGC (0.00s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":65536,"held":2048,"live_delta":34328,"live_gc_ns":319583,"live_stw_ns":6042,"mode":"sparse32","release_gc_ns":211791,"released_delta":-592}
+--- PASS: TestResearchGC (0.00s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":1048576,"held":32768,"live_delta":523800,"live_gc_ns":1647667,"live_stw_ns":16375,"mode":"sparse32","release_gc_ns":448417,"released_delta":-592}
+--- PASS: TestResearchGC (0.02s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":1048576,"held":32768,"live_delta":523800,"live_gc_ns":1335292,"live_stw_ns":9250,"mode":"sparse32","release_gc_ns":463500,"released_delta":-592}
+--- PASS: TestResearchGC (0.02s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":1048576,"held":32768,"live_delta":523800,"live_gc_ns":1481666,"live_stw_ns":7083,"mode":"sparse32","release_gc_ns":454541,"released_delta":-592}
+--- PASS: TestResearchGC (0.02s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":1048576,"held":32768,"live_delta":523800,"live_gc_ns":1243916,"live_stw_ns":5208,"mode":"sparse32","release_gc_ns":463334,"released_delta":-592}
+--- PASS: TestResearchGC (0.02s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":1048576,"held":32768,"live_delta":523800,"live_gc_ns":1361875,"live_stw_ns":4916,"mode":"sparse32","release_gc_ns":449750,"released_delta":-592}
+--- PASS: TestResearchGC (0.02s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":1048576,"held":32768,"live_delta":523800,"live_gc_ns":1257917,"live_stw_ns":8125,"mode":"sparse32","release_gc_ns":439042,"released_delta":-592}
+--- PASS: TestResearchGC (0.02s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":65536,"held":65536,"live_delta":1048088,"live_gc_ns":1692083,"live_stw_ns":1959,"mode":"all","release_gc_ns":216833,"released_delta":-592}
+--- PASS: TestResearchGC (0.00s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":65536,"held":65536,"live_delta":1048088,"live_gc_ns":1690792,"live_stw_ns":1917,"mode":"all","release_gc_ns":225000,"released_delta":-592}
+--- PASS: TestResearchGC (0.00s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":65536,"held":65536,"live_delta":1048088,"live_gc_ns":1690959,"live_stw_ns":2624,"mode":"all","release_gc_ns":218333,"released_delta":-592}
+--- PASS: TestResearchGC (0.00s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":65536,"held":65536,"live_delta":1048088,"live_gc_ns":1638584,"live_stw_ns":2000,"mode":"all","release_gc_ns":210209,"released_delta":-592}
+--- PASS: TestResearchGC (0.00s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":65536,"held":65536,"live_delta":1048088,"live_gc_ns":1714792,"live_stw_ns":2166,"mode":"all","release_gc_ns":212834,"released_delta":-592}
+--- PASS: TestResearchGC (0.00s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":65536,"held":65536,"live_delta":1048088,"live_gc_ns":1602459,"live_stw_ns":2084,"mode":"all","release_gc_ns":218250,"released_delta":-592}
+--- PASS: TestResearchGC (0.00s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":1048576,"held":1048576,"live_delta":16776728,"live_gc_ns":24416375,"live_stw_ns":5667,"mode":"all","release_gc_ns":474208,"released_delta":-592}
+--- PASS: TestResearchGC (0.04s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":1048576,"held":1048576,"live_delta":16776728,"live_gc_ns":24822834,"live_stw_ns":4833,"mode":"all","release_gc_ns":457208,"released_delta":-592}
+--- PASS: TestResearchGC (0.04s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":1048576,"held":1048576,"live_delta":16776728,"live_gc_ns":27243209,"live_stw_ns":7708,"mode":"all","release_gc_ns":479750,"released_delta":-592}
+--- PASS: TestResearchGC (0.05s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":1048576,"held":1048576,"live_delta":16776728,"live_gc_ns":26397750,"live_stw_ns":7416,"mode":"all","release_gc_ns":459583,"released_delta":-592}
+--- PASS: TestResearchGC (0.05s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":1048576,"held":1048576,"live_delta":16776728,"live_gc_ns":24779750,"live_stw_ns":4917,"mode":"all","release_gc_ns":438417,"released_delta":-592}
+--- PASS: TestResearchGC (0.04s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":false,"count":1048576,"held":1048576,"live_delta":16776728,"live_gc_ns":26137833,"live_stw_ns":14208,"mode":"all","release_gc_ns":493834,"released_delta":-592}
+--- PASS: TestResearchGC (0.05s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":65536,"held":0,"live_delta":-592,"live_gc_ns":338041,"live_stw_ns":2334,"mode":"none","release_gc_ns":209791,"released_delta":-592}
+--- PASS: TestResearchGC (0.00s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":65536,"held":0,"live_delta":-592,"live_gc_ns":328625,"live_stw_ns":2041,"mode":"none","release_gc_ns":213042,"released_delta":-592}
+--- PASS: TestResearchGC (0.00s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":65536,"held":0,"live_delta":-592,"live_gc_ns":310917,"live_stw_ns":3000,"mode":"none","release_gc_ns":185334,"released_delta":-592}
+--- PASS: TestResearchGC (0.00s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":65536,"held":0,"live_delta":-592,"live_gc_ns":369333,"live_stw_ns":2876,"mode":"none","release_gc_ns":253083,"released_delta":-592}
+--- PASS: TestResearchGC (0.00s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":65536,"held":0,"live_delta":-592,"live_gc_ns":336083,"live_stw_ns":3042,"mode":"none","release_gc_ns":214125,"released_delta":-592}
+--- PASS: TestResearchGC (0.00s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":65536,"held":0,"live_delta":-592,"live_gc_ns":417333,"live_stw_ns":5001,"mode":"none","release_gc_ns":199125,"released_delta":-592}
+--- PASS: TestResearchGC (0.00s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":1048576,"held":0,"live_delta":-592,"live_gc_ns":3535583,"live_stw_ns":15208,"mode":"none","release_gc_ns":213791,"released_delta":-592}
+--- PASS: TestResearchGC (0.05s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":1048576,"held":0,"live_delta":-592,"live_gc_ns":3754875,"live_stw_ns":10583,"mode":"none","release_gc_ns":213792,"released_delta":-592}
+--- PASS: TestResearchGC (0.05s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":1048576,"held":0,"live_delta":-592,"live_gc_ns":3593542,"live_stw_ns":7834,"mode":"none","release_gc_ns":241375,"released_delta":-592}
+--- PASS: TestResearchGC (0.05s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":1048576,"held":0,"live_delta":-592,"live_gc_ns":3371084,"live_stw_ns":7500,"mode":"none","release_gc_ns":195750,"released_delta":-592}
+--- PASS: TestResearchGC (0.05s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":1048576,"held":0,"live_delta":-592,"live_gc_ns":3420083,"live_stw_ns":8418,"mode":"none","release_gc_ns":200458,"released_delta":-592}
+--- PASS: TestResearchGC (0.05s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":1048576,"held":0,"live_delta":-592,"live_gc_ns":3291542,"live_stw_ns":8334,"mode":"none","release_gc_ns":212625,"released_delta":-592}
+--- PASS: TestResearchGC (0.05s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":65536,"held":16,"live_delta":792,"live_gc_ns":339417,"live_stw_ns":2750,"mode":"fixed16","release_gc_ns":201208,"released_delta":-592}
+--- PASS: TestResearchGC (0.00s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":65536,"held":16,"live_delta":792,"live_gc_ns":345917,"live_stw_ns":2250,"mode":"fixed16","release_gc_ns":203167,"released_delta":-592}
+--- PASS: TestResearchGC (0.00s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":65536,"held":16,"live_delta":792,"live_gc_ns":331000,"live_stw_ns":2458,"mode":"fixed16","release_gc_ns":203375,"released_delta":-592}
+--- PASS: TestResearchGC (0.00s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":65536,"held":16,"live_delta":792,"live_gc_ns":344084,"live_stw_ns":2291,"mode":"fixed16","release_gc_ns":210792,"released_delta":-592}
+--- PASS: TestResearchGC (0.00s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":65536,"held":16,"live_delta":792,"live_gc_ns":336250,"live_stw_ns":2375,"mode":"fixed16","release_gc_ns":211708,"released_delta":-592}
+--- PASS: TestResearchGC (0.00s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":65536,"held":16,"live_delta":792,"live_gc_ns":339708,"live_stw_ns":2292,"mode":"fixed16","release_gc_ns":216208,"released_delta":-592}
+--- PASS: TestResearchGC (0.00s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":1048576,"held":16,"live_delta":792,"live_gc_ns":3632875,"live_stw_ns":14041,"mode":"fixed16","release_gc_ns":243375,"released_delta":-592}
+--- PASS: TestResearchGC (0.05s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":1048576,"held":16,"live_delta":792,"live_gc_ns":3744041,"live_stw_ns":14042,"mode":"fixed16","release_gc_ns":197083,"released_delta":-592}
+--- PASS: TestResearchGC (0.05s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":1048576,"held":16,"live_delta":792,"live_gc_ns":3340000,"live_stw_ns":9624,"mode":"fixed16","release_gc_ns":226416,"released_delta":-592}
+--- PASS: TestResearchGC (0.05s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":1048576,"held":16,"live_delta":792,"live_gc_ns":3116041,"live_stw_ns":9042,"mode":"fixed16","release_gc_ns":200084,"released_delta":-592}
+--- PASS: TestResearchGC (0.05s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":1048576,"held":16,"live_delta":792,"live_gc_ns":3169083,"live_stw_ns":7125,"mode":"fixed16","release_gc_ns":205875,"released_delta":-592}
+--- PASS: TestResearchGC (0.05s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":1048576,"held":16,"live_delta":792,"live_gc_ns":3449209,"live_stw_ns":8709,"mode":"fixed16","release_gc_ns":253917,"released_delta":-592}
+--- PASS: TestResearchGC (0.05s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":65536,"held":2048,"live_delta":165400,"live_gc_ns":415375,"live_stw_ns":2083,"mode":"sparse32","release_gc_ns":292750,"released_delta":-592}
+--- PASS: TestResearchGC (0.00s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":65536,"held":2048,"live_delta":165400,"live_gc_ns":446417,"live_stw_ns":2166,"mode":"sparse32","release_gc_ns":291791,"released_delta":-592}
+--- PASS: TestResearchGC (0.00s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":65536,"held":2048,"live_delta":165400,"live_gc_ns":411125,"live_stw_ns":2333,"mode":"sparse32","release_gc_ns":286208,"released_delta":-592}
+--- PASS: TestResearchGC (0.00s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":65536,"held":2048,"live_delta":165400,"live_gc_ns":424416,"live_stw_ns":2291,"mode":"sparse32","release_gc_ns":316333,"released_delta":-592}
+--- PASS: TestResearchGC (0.00s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":65536,"held":2048,"live_delta":165400,"live_gc_ns":407250,"live_stw_ns":1917,"mode":"sparse32","release_gc_ns":290875,"released_delta":-592}
+--- PASS: TestResearchGC (0.00s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":65536,"held":2048,"live_delta":165400,"live_gc_ns":435208,"live_stw_ns":2458,"mode":"sparse32","release_gc_ns":306542,"released_delta":-592}
+--- PASS: TestResearchGC (0.00s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":1048576,"held":32768,"live_delta":2620952,"live_gc_ns":6413000,"live_stw_ns":14166,"mode":"sparse32","release_gc_ns":2038875,"released_delta":-592}
+--- PASS: TestResearchGC (0.05s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":1048576,"held":32768,"live_delta":2620952,"live_gc_ns":6105125,"live_stw_ns":7625,"mode":"sparse32","release_gc_ns":2072708,"released_delta":-592}
+--- PASS: TestResearchGC (0.05s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":1048576,"held":32768,"live_delta":2620952,"live_gc_ns":6738416,"live_stw_ns":10416,"mode":"sparse32","release_gc_ns":2125083,"released_delta":-592}
+--- PASS: TestResearchGC (0.05s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":1048576,"held":32768,"live_delta":2620952,"live_gc_ns":6014250,"live_stw_ns":5334,"mode":"sparse32","release_gc_ns":2197542,"released_delta":-592}
+--- PASS: TestResearchGC (0.05s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":1048576,"held":32768,"live_delta":2620952,"live_gc_ns":6000000,"live_stw_ns":7916,"mode":"sparse32","release_gc_ns":2170083,"released_delta":-592}
+--- PASS: TestResearchGC (0.05s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":1048576,"held":32768,"live_delta":2620952,"live_gc_ns":6316500,"live_stw_ns":7043,"mode":"sparse32","release_gc_ns":2122833,"released_delta":-592}
+--- PASS: TestResearchGC (0.05s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":65536,"held":65536,"live_delta":5242392,"live_gc_ns":3048125,"live_stw_ns":2334,"mode":"all","release_gc_ns":309417,"released_delta":-592}
+--- PASS: TestResearchGC (0.01s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":65536,"held":65536,"live_delta":5242392,"live_gc_ns":3044292,"live_stw_ns":2792,"mode":"all","release_gc_ns":297625,"released_delta":-592}
+--- PASS: TestResearchGC (0.01s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":65536,"held":65536,"live_delta":5242392,"live_gc_ns":3106000,"live_stw_ns":2751,"mode":"all","release_gc_ns":326458,"released_delta":-592}
+--- PASS: TestResearchGC (0.01s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":65536,"held":65536,"live_delta":5242392,"live_gc_ns":3045125,"live_stw_ns":2500,"mode":"all","release_gc_ns":289041,"released_delta":-592}
+--- PASS: TestResearchGC (0.01s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":65536,"held":65536,"live_delta":5242392,"live_gc_ns":3010417,"live_stw_ns":3084,"mode":"all","release_gc_ns":297291,"released_delta":-592}
+--- PASS: TestResearchGC (0.01s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":65536,"held":65536,"live_delta":5242392,"live_gc_ns":3128833,"live_stw_ns":2542,"mode":"all","release_gc_ns":291333,"released_delta":-592}
+--- PASS: TestResearchGC (0.01s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":1048576,"held":1048576,"live_delta":83885592,"live_gc_ns":52076375,"live_stw_ns":9334,"mode":"all","release_gc_ns":2155042,"released_delta":-592}
+--- PASS: TestResearchGC (0.10s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":1048576,"held":1048576,"live_delta":83885592,"live_gc_ns":51881541,"live_stw_ns":9417,"mode":"all","release_gc_ns":2151000,"released_delta":-592}
+--- PASS: TestResearchGC (0.10s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":1048576,"held":1048576,"live_delta":83885592,"live_gc_ns":53085209,"live_stw_ns":11916,"mode":"all","release_gc_ns":2170000,"released_delta":-592}
+--- PASS: TestResearchGC (0.10s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":1048576,"held":1048576,"live_delta":83885592,"live_gc_ns":51369333,"live_stw_ns":9208,"mode":"all","release_gc_ns":2203459,"released_delta":-592}
+--- PASS: TestResearchGC (0.10s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":1048576,"held":1048576,"live_delta":83885592,"live_gc_ns":52089208,"live_stw_ns":9833,"mode":"all","release_gc_ns":2163417,"released_delta":-592}
+--- PASS: TestResearchGC (0.10s)
+PASS
+=== RUN   TestResearchGC
+    gc_research_test.go:72: GC_RECORD {"automatic_gc":"disabled","consulted":true,"count":1048576,"held":1048576,"live_delta":83885592,"live_gc_ns":53186542,"live_stw_ns":11541,"mode":"all","release_gc_ns":2263375,"released_delta":-592}
+--- PASS: TestResearchGC (0.10s)
+PASS

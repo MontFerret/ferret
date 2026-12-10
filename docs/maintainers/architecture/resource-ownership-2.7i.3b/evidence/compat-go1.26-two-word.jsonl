@@ -1,0 +1,105 @@
+{"Time":"2026-12-10T17:12:19.240493-05:00","Action":"start","Package":"github.com/MontFerret/ferret/v2/pkg/vm"}
+{"Time":"2026-12-10T17:12:19.240637-05:00","Action":"start","Package":"github.com/MontFerret/ferret/v2/pkg/internal/invocation"}
+{"Time":"2026-12-10T17:12:19.240728-05:00","Action":"start","Package":"github.com/MontFerret/ferret/v2/pkg/engine"}
+{"Time":"2026-12-10T17:12:19.542457-05:00","Action":"run","Package":"github.com/MontFerret/ferret/v2/pkg/engine","Test":"TestResearchNativeRetention"}
+{"Time":"2026-12-10T17:12:19.542522-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/engine","Test":"TestResearchNativeRetention","Output":"=== RUN   TestResearchNativeRetention\n"}
+{"Time":"2026-12-10T17:12:19.542563-05:00","Action":"run","Package":"github.com/MontFerret/ferret/v2/pkg/engine","Test":"TestResearchNativeRetention/required-parent"}
+{"Time":"2026-12-10T17:12:19.54257-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/engine","Test":"TestResearchNativeRetention/required-parent","Output":"=== RUN   TestResearchNativeRetention/required-parent\n"}
+{"Time":"2026-12-10T17:12:19.564632-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/engine","Test":"TestResearchNativeRetention/required-parent","Output":"    invocation_research_test.go:75: parent_alive_while_context_held=true reclaimed_after_release=true\n"}
+{"Time":"2026-12-10T17:12:19.564681-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/engine","Test":"TestResearchNativeRetention/required-parent","Output":"--- PASS: TestResearchNativeRetention/required-parent (0.02s)\n"}
+{"Time":"2026-12-10T17:12:19.56469-05:00","Action":"pass","Package":"github.com/MontFerret/ferret/v2/pkg/engine","Test":"TestResearchNativeRetention/required-parent","Elapsed":0.02}
+{"Time":"2026-12-10T17:12:19.564716-05:00","Action":"run","Package":"github.com/MontFerret/ferret/v2/pkg/engine","Test":"TestResearchNativeRetention/replaced-sibling-parent"}
+{"Time":"2026-12-10T17:12:19.564721-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/engine","Test":"TestResearchNativeRetention/replaced-sibling-parent","Output":"=== RUN   TestResearchNativeRetention/replaced-sibling-parent\n"}
+{"Time":"2026-12-10T17:12:19.567262-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/engine","Test":"TestResearchNativeRetention/replaced-sibling-parent","Output":"    invocation_research_test.go:75: parent_alive_while_context_held=true reclaimed_after_release=true\n"}
+{"Time":"2026-12-10T17:12:19.567282-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/engine","Test":"TestResearchNativeRetention/replaced-sibling-parent","Output":"--- PASS: TestResearchNativeRetention/replaced-sibling-parent (0.00s)\n"}
+{"Time":"2026-12-10T17:12:19.567289-05:00","Action":"pass","Package":"github.com/MontFerret/ferret/v2/pkg/engine","Test":"TestResearchNativeRetention/replaced-sibling-parent","Elapsed":0}
+{"Time":"2026-12-10T17:12:19.567293-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/engine","Test":"TestResearchNativeRetention","Output":"--- PASS: TestResearchNativeRetention (0.02s)\n"}
+{"Time":"2026-12-10T17:12:19.567303-05:00","Action":"pass","Package":"github.com/MontFerret/ferret/v2/pkg/engine","Test":"TestResearchNativeRetention","Elapsed":0.02}
+{"Time":"2026-12-10T17:12:19.567308-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/engine","Output":"PASS\n"}
+{"Time":"2026-12-10T17:12:19.568167-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/engine","Output":"ok  \tgithub.com/MontFerret/ferret/v2/pkg/engine\t0.327s\n"}
+{"Time":"2026-12-10T17:12:19.568205-05:00","Action":"pass","Package":"github.com/MontFerret/ferret/v2/pkg/engine","Elapsed":0.327}
+{"Time":"2026-12-10T17:12:19.82168-05:00","Action":"run","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptLayout"}
+{"Time":"2026-12-10T17:12:19.821761-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptLayout","Output":"=== RUN   TestHostAttemptLayout\n"}
+{"Time":"2026-12-10T17:12:19.821828-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptLayout","Output":"    host_attempt_bench_test.go:45: route=32 owned=64 attempt=16 host=64 scope=48 result=72\n"}
+{"Time":"2026-12-10T17:12:19.821842-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptLayout","Output":"--- PASS: TestHostAttemptLayout (0.00s)\n"}
+{"Time":"2026-12-10T17:12:19.821851-05:00","Action":"pass","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptLayout","Elapsed":0}
+{"Time":"2026-12-10T17:12:19.821864-05:00","Action":"run","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptRetainedAcrossPoolReuseAndRetry"}
+{"Time":"2026-12-10T17:12:19.821881-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptRetainedAcrossPoolReuseAndRetry","Output":"=== RUN   TestHostAttemptRetainedAcrossPoolReuseAndRetry\n"}
+{"Time":"2026-12-10T17:12:19.821888-05:00","Action":"run","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptRetainedAcrossPoolReuseAndRetry/none/0"}
+{"Time":"2026-12-10T17:12:19.821891-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptRetainedAcrossPoolReuseAndRetry/none/0","Output":"=== RUN   TestHostAttemptRetainedAcrossPoolReuseAndRetry/none/0\n"}
+{"Time":"2026-12-10T17:12:19.991973-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptRetainedAcrossPoolReuseAndRetry/none/0","Output":"--- PASS: TestHostAttemptRetainedAcrossPoolReuseAndRetry/none/0 (0.17s)\n"}
+{"Time":"2026-12-10T17:12:19.992053-05:00","Action":"pass","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptRetainedAcrossPoolReuseAndRetry/none/0","Elapsed":0.17}
+{"Time":"2026-12-10T17:12:19.992066-05:00","Action":"run","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptRetainedAcrossPoolReuseAndRetry/none/1"}
+{"Time":"2026-12-10T17:12:19.992071-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptRetainedAcrossPoolReuseAndRetry/none/1","Output":"=== RUN   TestHostAttemptRetainedAcrossPoolReuseAndRetry/none/1\n"}
+{"Time":"2026-12-10T17:12:19.994466-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptRetainedAcrossPoolReuseAndRetry/none/1","Output":"--- PASS: TestHostAttemptRetainedAcrossPoolReuseAndRetry/none/1 (0.00s)\n"}
+{"Time":"2026-12-10T17:12:19.994481-05:00","Action":"pass","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptRetainedAcrossPoolReuseAndRetry/none/1","Elapsed":0}
+{"Time":"2026-12-10T17:12:19.994486-05:00","Action":"run","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptRetainedAcrossPoolReuseAndRetry/basic/0"}
+{"Time":"2026-12-10T17:12:19.994489-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptRetainedAcrossPoolReuseAndRetry/basic/0","Output":"=== RUN   TestHostAttemptRetainedAcrossPoolReuseAndRetry/basic/0\n"}
+{"Time":"2026-12-10T17:12:19.996008-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptRetainedAcrossPoolReuseAndRetry/basic/0","Output":"--- PASS: TestHostAttemptRetainedAcrossPoolReuseAndRetry/basic/0 (0.00s)\n"}
+{"Time":"2026-12-10T17:12:19.996034-05:00","Action":"pass","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptRetainedAcrossPoolReuseAndRetry/basic/0","Elapsed":0}
+{"Time":"2026-12-10T17:12:19.996041-05:00","Action":"run","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptRetainedAcrossPoolReuseAndRetry/basic/1"}
+{"Time":"2026-12-10T17:12:19.996045-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptRetainedAcrossPoolReuseAndRetry/basic/1","Output":"=== RUN   TestHostAttemptRetainedAcrossPoolReuseAndRetry/basic/1\n"}
+{"Time":"2026-12-10T17:12:19.998122-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptRetainedAcrossPoolReuseAndRetry/basic/1","Output":"--- PASS: TestHostAttemptRetainedAcrossPoolReuseAndRetry/basic/1 (0.00s)\n"}
+{"Time":"2026-12-10T17:12:19.998142-05:00","Action":"pass","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptRetainedAcrossPoolReuseAndRetry/basic/1","Elapsed":0}
+{"Time":"2026-12-10T17:12:19.998209-05:00","Action":"run","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptRetainedAcrossPoolReuseAndRetry/full/0"}
+{"Time":"2026-12-10T17:12:19.99822-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptRetainedAcrossPoolReuseAndRetry/full/0","Output":"=== RUN   TestHostAttemptRetainedAcrossPoolReuseAndRetry/full/0\n"}
+{"Time":"2026-12-10T17:12:20.000045-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptRetainedAcrossPoolReuseAndRetry/full/0","Output":"--- PASS: TestHostAttemptRetainedAcrossPoolReuseAndRetry/full/0 (0.00s)\n"}
+{"Time":"2026-12-10T17:12:20.000058-05:00","Action":"pass","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptRetainedAcrossPoolReuseAndRetry/full/0","Elapsed":0}
+{"Time":"2026-12-10T17:12:20.000064-05:00","Action":"run","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptRetainedAcrossPoolReuseAndRetry/full/1"}
+{"Time":"2026-12-10T17:12:20.000068-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptRetainedAcrossPoolReuseAndRetry/full/1","Output":"=== RUN   TestHostAttemptRetainedAcrossPoolReuseAndRetry/full/1\n"}
+{"Time":"2026-12-10T17:12:20.000745-05:00","Action":"run","Package":"github.com/MontFerret/ferret/v2/pkg/internal/invocation","Test":"TestResearchSharedLifecycle"}
+{"Time":"2026-12-10T17:12:20.000754-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/internal/invocation","Test":"TestResearchSharedLifecycle","Output":"=== RUN   TestResearchSharedLifecycle\n"}
+{"Time":"2026-12-10T17:12:20.000777-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/internal/invocation","Test":"TestResearchSharedLifecycle","Output":"--- PASS: TestResearchSharedLifecycle (0.00s)\n"}
+{"Time":"2026-12-10T17:12:20.000783-05:00","Action":"pass","Package":"github.com/MontFerret/ferret/v2/pkg/internal/invocation","Test":"TestResearchSharedLifecycle","Elapsed":0}
+{"Time":"2026-12-10T17:12:20.000802-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/internal/invocation","Output":"PASS\n"}
+{"Time":"2026-12-10T17:12:20.001457-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/internal/invocation","Output":"ok  \tgithub.com/MontFerret/ferret/v2/pkg/internal/invocation\t0.761s\n"}
+{"Time":"2026-12-10T17:12:20.001536-05:00","Action":"pass","Package":"github.com/MontFerret/ferret/v2/pkg/internal/invocation","Elapsed":0.761}
+{"Time":"2026-12-10T17:12:20.002216-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptRetainedAcrossPoolReuseAndRetry/full/1","Output":"--- PASS: TestHostAttemptRetainedAcrossPoolReuseAndRetry/full/1 (0.00s)\n"}
+{"Time":"2026-12-10T17:12:20.002232-05:00","Action":"pass","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptRetainedAcrossPoolReuseAndRetry/full/1","Elapsed":0}
+{"Time":"2026-12-10T17:12:20.002241-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptRetainedAcrossPoolReuseAndRetry","Output":"--- PASS: TestHostAttemptRetainedAcrossPoolReuseAndRetry (0.18s)\n"}
+{"Time":"2026-12-10T17:12:20.002261-05:00","Action":"pass","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptRetainedAcrossPoolReuseAndRetry","Elapsed":0.18}
+{"Time":"2026-12-10T17:12:20.002268-05:00","Action":"run","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptRetainedAcrossDebuggerCommands"}
+{"Time":"2026-12-10T17:12:20.002284-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptRetainedAcrossDebuggerCommands","Output":"=== RUN   TestHostAttemptRetainedAcrossDebuggerCommands\n"}
+{"Time":"2026-12-10T17:12:20.012708-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptRetainedAcrossDebuggerCommands","Output":"--- PASS: TestHostAttemptRetainedAcrossDebuggerCommands (0.01s)\n"}
+{"Time":"2026-12-10T17:12:20.012748-05:00","Action":"pass","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptRetainedAcrossDebuggerCommands","Elapsed":0.01}
+{"Time":"2026-12-10T17:12:20.012762-05:00","Action":"run","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptRetainsOnlyContextDependencies"}
+{"Time":"2026-12-10T17:12:20.012771-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptRetainsOnlyContextDependencies","Output":"=== RUN   TestHostAttemptRetainsOnlyContextDependencies\n"}
+{"Time":"2026-12-10T17:12:20.014917-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptRetainsOnlyContextDependencies","Output":"--- PASS: TestHostAttemptRetainsOnlyContextDependencies (0.00s)\n"}
+{"Time":"2026-12-10T17:12:20.014952-05:00","Action":"pass","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptRetainsOnlyContextDependencies","Elapsed":0}
+{"Time":"2026-12-10T17:12:20.014959-05:00","Action":"run","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptScopeIdentity"}
+{"Time":"2026-12-10T17:12:20.015007-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptScopeIdentity","Output":"=== RUN   TestHostAttemptScopeIdentity\n"}
+{"Time":"2026-12-10T17:12:20.015015-05:00","Action":"run","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptScopeIdentity/first_after_settlement"}
+{"Time":"2026-12-10T17:12:20.015019-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptScopeIdentity/first_after_settlement","Output":"=== RUN   TestHostAttemptScopeIdentity/first_after_settlement\n"}
+{"Time":"2026-12-10T17:12:20.015023-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptScopeIdentity/first_after_settlement","Output":"--- PASS: TestHostAttemptScopeIdentity/first_after_settlement (0.00s)\n"}
+{"Time":"2026-12-10T17:12:20.015027-05:00","Action":"pass","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptScopeIdentity/first_after_settlement","Elapsed":0}
+{"Time":"2026-12-10T17:12:20.01503-05:00","Action":"run","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptScopeIdentity/first_before_settlement"}
+{"Time":"2026-12-10T17:12:20.015033-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptScopeIdentity/first_before_settlement","Output":"=== RUN   TestHostAttemptScopeIdentity/first_before_settlement\n"}
+{"Time":"2026-12-10T17:12:20.015036-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptScopeIdentity/first_before_settlement","Output":"--- PASS: TestHostAttemptScopeIdentity/first_before_settlement (0.00s)\n"}
+{"Time":"2026-12-10T17:12:20.015039-05:00","Action":"pass","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptScopeIdentity/first_before_settlement","Elapsed":0}
+{"Time":"2026-12-10T17:12:20.015042-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptScopeIdentity","Output":"--- PASS: TestHostAttemptScopeIdentity (0.00s)\n"}
+{"Time":"2026-12-10T17:12:20.015045-05:00","Action":"pass","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptScopeIdentity","Elapsed":0}
+{"Time":"2026-12-10T17:12:20.015051-05:00","Action":"run","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptConcurrentLookupAndSettlement"}
+{"Time":"2026-12-10T17:12:20.01507-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptConcurrentLookupAndSettlement","Output":"=== RUN   TestHostAttemptConcurrentLookupAndSettlement\n"}
+{"Time":"2026-12-10T17:12:20.015748-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptConcurrentLookupAndSettlement","Output":"--- PASS: TestHostAttemptConcurrentLookupAndSettlement (0.00s)\n"}
+{"Time":"2026-12-10T17:12:20.015759-05:00","Action":"pass","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptConcurrentLookupAndSettlement","Elapsed":0}
+{"Time":"2026-12-10T17:12:20.01577-05:00","Action":"run","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptCoordinatedScopeSettlement"}
+{"Time":"2026-12-10T17:12:20.015773-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptCoordinatedScopeSettlement","Output":"=== RUN   TestHostAttemptCoordinatedScopeSettlement\n"}
+{"Time":"2026-12-10T17:12:20.015791-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptCoordinatedScopeSettlement","Output":"--- PASS: TestHostAttemptCoordinatedScopeSettlement (0.00s)\n"}
+{"Time":"2026-12-10T17:12:20.015797-05:00","Action":"pass","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptCoordinatedScopeSettlement","Elapsed":0}
+{"Time":"2026-12-10T17:12:20.0158-05:00","Action":"run","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptSettlesBeforeGoexit"}
+{"Time":"2026-12-10T17:12:20.015803-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptSettlesBeforeGoexit","Output":"=== RUN   TestHostAttemptSettlesBeforeGoexit\n"}
+{"Time":"2026-12-10T17:12:20.015909-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptSettlesBeforeGoexit","Output":"--- PASS: TestHostAttemptSettlesBeforeGoexit (0.00s)\n"}
+{"Time":"2026-12-10T17:12:20.015917-05:00","Action":"pass","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptSettlesBeforeGoexit","Elapsed":0}
+{"Time":"2026-12-10T17:12:20.015921-05:00","Action":"run","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptRetentionEvidence"}
+{"Time":"2026-12-10T17:12:20.015924-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptRetentionEvidence","Output":"=== RUN   TestHostAttemptRetentionEvidence\n"}
+{"Time":"2026-12-10T17:12:20.015928-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptRetentionEvidence","Output":"    host_attempt_retention_test.go:16: dedicated post-GC memory experiment\n"}
+{"Time":"2026-12-10T17:12:20.015931-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptRetentionEvidence","Output":"--- SKIP: TestHostAttemptRetentionEvidence (0.00s)\n"}
+{"Time":"2026-12-10T17:12:20.015939-05:00","Action":"skip","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptRetentionEvidence","Elapsed":0}
+{"Time":"2026-12-10T17:12:20.015943-05:00","Action":"run","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestResearchInvocationContracts"}
+{"Time":"2026-12-10T17:12:20.015945-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestResearchInvocationContracts","Output":"=== RUN   TestResearchInvocationContracts\n"}
+{"Time":"2026-12-10T17:12:20.015965-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestResearchInvocationContracts","Output":"    invocation_research_test.go:295: host view bytes=16\n"}
+{"Time":"2026-12-10T17:12:20.015969-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestResearchInvocationContracts","Output":"--- PASS: TestResearchInvocationContracts (0.00s)\n"}
+{"Time":"2026-12-10T17:12:20.015972-05:00","Action":"pass","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestResearchInvocationContracts","Elapsed":0}
+{"Time":"2026-12-10T17:12:20.016002-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Output":"PASS\n"}
+{"Time":"2026-12-10T17:12:20.016967-05:00","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Output":"ok  \tgithub.com/MontFerret/ferret/v2/pkg/vm\t0.776s\n"}
+{"Time":"2026-12-10T17:12:20.016976-05:00","Action":"pass","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Elapsed":0.776}

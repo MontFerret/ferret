@@ -1,0 +1,102 @@
+=== RUN   TestResearchSharedLifecycle
+--- PASS: TestResearchSharedLifecycle (0.00s)
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent
+BenchmarkResearchComponent/GoPass
+BenchmarkResearchComponent/GoPass         	       1	        83.00 ns/op	       0 B/op	       0 allocs/op
+BenchmarkResearchComponent/CallPass
+BenchmarkResearchComponent/CallPass       	       1	       625.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkResearchComponent/Wrapper
+BenchmarkResearchComponent/Wrapper        	       1	       292.0 ns/op	      16 B/op	       1 allocs/op
+BenchmarkResearchComponent/BoxValue
+BenchmarkResearchComponent/BoxValue       	       1	       875.0 ns/op	      24 B/op	       1 allocs/op
+BenchmarkResearchComponent/BoxPointer
+BenchmarkResearchComponent/BoxPointer     	       1	       125.0 ns/op	      24 B/op	       1 allocs/op
+BenchmarkResearchComponent/Identity
+BenchmarkResearchComponent/Identity       	       1	       166.0 ns/op	       8 B/op	       1 allocs/op
+BenchmarkResearchComponent/AtomicStoreCAS
+BenchmarkResearchComponent/AtomicStoreCAS 	       1	        83.00 ns/op	       0 B/op	       0 allocs/op
+BenchmarkResearchComponent/Plain
+BenchmarkResearchComponent/Plain          	       1	       125.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkResearchComponent/Defer
+BenchmarkResearchComponent/Defer          	       1	        83.00 ns/op	       0 B/op	       0 allocs/op
+BenchmarkResearchComponent/ScopeLookup
+BenchmarkResearchComponent/ScopeLookup    	       1	       208.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkResearchComponent/ScopeNewSeal
+BenchmarkResearchComponent/ScopeNewSeal   	       1	       459.0 ns/op	      48 B/op	       1 allocs/op
+BenchmarkResearchComponent/Occurrence
+BenchmarkResearchComponent/Occurrence     	       1	      1208 ns/op	      56 B/op	       3 allocs/op
+BenchmarkResearchComponent/PermitRevoke
+BenchmarkResearchComponent/PermitRevoke   	       1	      1208 ns/op	     160 B/op	       2 allocs/op
+BenchmarkResearchComponent/InvokeRevoke
+BenchmarkResearchComponent/InvokeRevoke   	       1	      1709 ns/op	      72 B/op	       2 allocs/op
+BenchmarkResearchComponent/ResourceNewClose
+BenchmarkResearchComponent/ResourceNewClose         	       1	       459.0 ns/op	      48 B/op	       1 allocs/op
+BenchmarkResearchComponent/ResourceAdoptSettle
+BenchmarkResearchComponent/ResourceAdoptSettle      	       1	      2084 ns/op	     216 B/op	       5 allocs/op
+BenchmarkResearchComponent/PrivateReserveCancel
+BenchmarkResearchComponent/PrivateReserveCancel     	       1	      1042 ns/op	     288 B/op	       6 allocs/op
+BenchmarkResearchLifecycle
+BenchmarkResearchLifecycle/separate/untouched
+BenchmarkResearchLifecycle/separate/untouched       	       1	      4833 ns/op	     144 B/op	       4 allocs/op
+BenchmarkResearchLifecycle/shared/untouched
+BenchmarkResearchLifecycle/shared/untouched         	       1	       375.0 ns/op	      80 B/op	       2 allocs/op
+BenchmarkResearchLifecycle/separate/consulted
+BenchmarkResearchLifecycle/separate/consulted       	       1	      3500 ns/op	     144 B/op	       4 allocs/op
+BenchmarkResearchLifecycle/shared/consulted
+BenchmarkResearchLifecycle/shared/consulted         	       1	       375.0 ns/op	     128 B/op	       3 allocs/op
+PASS
+=== RUN   TestResearchSharedLifecycle
+--- PASS: TestResearchSharedLifecycle (0.00s)
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent
+BenchmarkResearchComponent/GoPass
+BenchmarkResearchComponent/GoPass         	       1	       208.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkResearchComponent/CallPass
+BenchmarkResearchComponent/CallPass       	       1	       417.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkResearchComponent/Wrapper
+BenchmarkResearchComponent/Wrapper        	       1	       417.0 ns/op	      16 B/op	       1 allocs/op
+BenchmarkResearchComponent/BoxValue
+BenchmarkResearchComponent/BoxValue       	       1	       542.0 ns/op	      24 B/op	       1 allocs/op
+BenchmarkResearchComponent/BoxPointer
+BenchmarkResearchComponent/BoxPointer     	       1	       167.0 ns/op	      24 B/op	       1 allocs/op
+BenchmarkResearchComponent/Identity
+BenchmarkResearchComponent/Identity       	       1	       125.0 ns/op	       8 B/op	       1 allocs/op
+BenchmarkResearchComponent/AtomicStoreCAS
+BenchmarkResearchComponent/AtomicStoreCAS 	       1	       208.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkResearchComponent/Plain
+BenchmarkResearchComponent/Plain          	       1	       125.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkResearchComponent/Defer
+BenchmarkResearchComponent/Defer          	       1	        84.00 ns/op	       0 B/op	       0 allocs/op
+BenchmarkResearchComponent/ScopeLookup
+BenchmarkResearchComponent/ScopeLookup    	       1	       250.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkResearchComponent/ScopeNewSeal
+BenchmarkResearchComponent/ScopeNewSeal   	       1	       375.0 ns/op	      48 B/op	       1 allocs/op
+BenchmarkResearchComponent/Occurrence
+BenchmarkResearchComponent/Occurrence     	       1	       500.0 ns/op	      56 B/op	       3 allocs/op
+BenchmarkResearchComponent/PermitRevoke
+BenchmarkResearchComponent/PermitRevoke   	       1	       792.0 ns/op	     160 B/op	       2 allocs/op
+BenchmarkResearchComponent/InvokeRevoke
+BenchmarkResearchComponent/InvokeRevoke   	       1	      1000 ns/op	      72 B/op	       2 allocs/op
+BenchmarkResearchComponent/ResourceNewClose
+BenchmarkResearchComponent/ResourceNewClose         	       1	       458.0 ns/op	      48 B/op	       1 allocs/op
+BenchmarkResearchComponent/ResourceAdoptSettle
+BenchmarkResearchComponent/ResourceAdoptSettle      	       1	      1709 ns/op	     216 B/op	       5 allocs/op
+BenchmarkResearchComponent/PrivateReserveCancel
+BenchmarkResearchComponent/PrivateReserveCancel     	       1	      1375 ns/op	     288 B/op	       6 allocs/op
+BenchmarkResearchLifecycle
+BenchmarkResearchLifecycle/separate/untouched
+BenchmarkResearchLifecycle/separate/untouched       	       1	      5666 ns/op	     144 B/op	       4 allocs/op
+BenchmarkResearchLifecycle/shared/untouched
+BenchmarkResearchLifecycle/shared/untouched         	       1	      1458 ns/op	      80 B/op	       2 allocs/op
+BenchmarkResearchLifecycle/separate/consulted
+BenchmarkResearchLifecycle/separate/consulted       	       1	      4000 ns/op	     144 B/op	       4 allocs/op
+BenchmarkResearchLifecycle/shared/consulted
+BenchmarkResearchLifecycle/shared/consulted         	       1	       417.0 ns/op	     128 B/op	       3 allocs/op
+PASS

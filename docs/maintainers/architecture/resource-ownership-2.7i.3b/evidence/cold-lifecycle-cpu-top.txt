@@ -1,0 +1,38 @@
+File: batched-components.test
+Type: cpu
+Time: 2026-12-10 16:34:50 EST
+Duration: 2.55s, Total samples = 2.29s (89.83%)
+Showing nodes accounting for 2.19s, 95.63% of 2.29s total
+Dropped 28 nodes (cum <= 0.01s)
+Showing top 30 nodes out of 58
+      flat  flat%   sum%        cum   cum%
+     1.01s 44.10% 44.10%      1.01s 44.10%  runtime.kevent
+     0.16s  6.99% 51.09%      0.35s 15.28%  runtime.mallocgcSmallScanNoHeaderSC5
+     0.15s  6.55% 57.64%      0.15s  6.55%  internal/sync.(*Mutex).Unlock (inline)
+     0.13s  5.68% 63.32%      0.15s  6.55%  runtime.tryDeferToSpanScan
+     0.11s  4.80% 68.12%      0.23s 10.04%  runtime.mallocgcSmallScanSlowPath
+     0.10s  4.37% 72.49%      0.13s  5.68%  runtime.mallocgcSmallScanNoHeaderSC3
+     0.06s  2.62% 75.11%      0.39s 17.03%  github.com/MontFerret/ferret/v2/pkg/internal/ownership.Owner.PermitContext
+     0.05s  2.18% 77.29%      0.51s 22.27%  github.com/MontFerret/ferret/v2/pkg/internal/invocation.Invoke[go.shape.interface { Copy github.com/MontFerret/ferret/v2/pkg/runtime.Value; Hash uint64; String string }]
+     0.05s  2.18% 79.48%      0.05s  2.18%  internal/sync.(*Mutex).Lock (inline)
+     0.05s  2.18% 81.66%      0.11s  4.80%  runtime.mallocgcSmallScanNoHeaderSC4
+     0.04s  1.75% 83.41%      0.19s  8.30%  github.com/MontFerret/ferret/v2/pkg/internal/ownership.Permit.Revoke
+     0.04s  1.75% 85.15%      0.04s  1.75%  runtime.releasem (inline)
+     0.03s  1.31% 86.46%      0.31s 13.54%  github.com/MontFerret/ferret/v2/pkg/internal/ownership.Owner.permit (inline)
+     0.03s  1.31% 87.77%      0.04s  1.75%  runtime.scanObject
+     0.03s  1.31% 89.08%      0.17s  7.42%  runtime.wbBufFlush1
+     0.02s  0.87% 89.96%      0.07s  3.06%  github.com/MontFerret/ferret/v2/pkg/internal/cleanup.(*Scope).Seal
+     0.02s  0.87% 90.83%      0.02s  0.87%  github.com/MontFerret/ferret/v2/pkg/internal/cleanup.(*scopedContext).Done
+     0.02s  0.87% 91.70%      0.18s  7.86%  github.com/MontFerret/ferret/v2/pkg/internal/invocation.(*researchLifecycle).finish
+     0.02s  0.87% 92.58%      1.25s 54.59%  github.com/MontFerret/ferret/v2/pkg/internal/invocation.BenchmarkResearchLifecycle.func1
+     0.02s  0.87% 93.45%      0.02s  0.87%  runtime.madvise
+     0.02s  0.87% 94.32%      0.02s  0.87%  runtime.markBits.setMarked (inline)
+     0.01s  0.44% 94.76%      0.15s  6.55%  gcWriteBarrier
+     0.01s  0.44% 95.20%      0.03s  1.31%  runtime.gcmarknewobject
+     0.01s  0.44% 95.63%      0.04s  1.75%  sync/atomic.CompareAndSwapPointer
+         0     0% 95.63%      0.13s  5.68%  github.com/MontFerret/ferret/v2/pkg/internal/cleanup.NewScope (inline)
+         0     0% 95.63%      0.07s  3.06%  github.com/MontFerret/ferret/v2/pkg/internal/cleanup.ScopeOf (inline)
+         0     0% 95.63%      0.08s  3.49%  github.com/MontFerret/ferret/v2/pkg/internal/cleanup.WithScope (inline)
+         0     0% 95.63%      0.07s  3.06%  github.com/MontFerret/ferret/v2/pkg/internal/invocation.(*researchLifecycle).Value
+         0     0% 95.63%      0.03s  1.31%  github.com/MontFerret/ferret/v2/pkg/internal/invocation.BenchmarkResearchLifecycle.func1.1
+         0     0% 95.63%      0.03s  1.31%  runtime.(*mcache).nextFree

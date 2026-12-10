@@ -1,0 +1,36 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkResearchMixedEscaping 	   84070	     14396 ns/op	       112.5 ns/invocation	    4688 B/op	     275 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkResearchMixedEscaping 	   82114	     14323 ns/op	       111.9 ns/invocation	    4688 B/op	     275 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkResearchMixedEscaping 	   83088	     14904 ns/op	       116.4 ns/invocation	    4688 B/op	     275 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkResearchMixedEscaping 	   74734	     15227 ns/op	       119.0 ns/invocation	    4688 B/op	     275 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkResearchMixedEscaping 	   78115	     16208 ns/op	       126.6 ns/invocation	    4688 B/op	     275 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkResearchMixedEscaping 	   80137	     15298 ns/op	       119.5 ns/invocation	    4688 B/op	     275 allocs/op
+PASS

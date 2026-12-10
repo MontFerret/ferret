@@ -1,0 +1,644 @@
+[
+  {
+    "corpus": "contrib",
+    "path": "modules/document/xlsx/examples/filter_active_sales.fql",
+    "revision": "cc618dbf9eadf7afb92bfeee35d382f75c923342",
+    "sha256": "03e7d18776b2d512a50f9be2f6d5ceaa718799e99ce4b2bb916ced440ded619c"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/advanced/host-function.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "98adadfe64a2f0b403044130415fb91dedf7d5a69c6b3a00eeca01dcbedac54b"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/basics/defaults.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "b3c00e53db75468bad7132ed25e294bb64e79ef5c0484b754f6d0a83224dcfe1"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/basics/error-handling.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "ba3aad45834e1e456a4727efcc6d5a2bf8804643e4916bf301c4653b118655c6"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/basics/functions.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "b0e5856172e4791b2ad296bb5682805892a6b82559122d7c57913302331f7b52"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/basics/hello.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "f06bce9ac81c791a529d080bc4c124cfd5dc415fe4c853cf6b9821e8eb32c250"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/basics/mutable-state.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "c4f5b97f093dfca1defc813dd6315dd87e61a6bfcdd7e1c66b6709335b3df6ba"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/basics/parameters.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "972f38978fa25d90c9ba7aeff5a6fee7b5c0e07d76ddc64a152a67a7bb48c2e6"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/basics/pattern-matching.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "614b8b2511d4cf93a85f2df7e6a7fb19aad81f7b94e768c4ca6ef90a73acd4b9"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/basics/recursion.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "31631df62655a9795bfaefd5f8749b100dfcbf837b1dc2068b40553745186b13"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/basics/shopping-cart.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "de8d2109bd7bd62ede23d7115e24bfd6c39cbd17a14291e43046898ab0b00e3b"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/browser/artifacts/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "4d49300091548e06c6e495318131f37fbac79e4bd3d5c6b307e27ab33514942b"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/browser/dynamic-waiting/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "3f5206c93d23f85943b41351d330a69501fc93441d68d06983dd5ad4191a646e"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/browser/form-interaction/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "8e23055b09233f71be278f73ffa0d4dc1cb05f3ee61b363c5df80311805dcf59"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/browser/frames/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "44e9f39eedb95100987417ee102749f7285ab5ff835d58864ad7008912eda275"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/browser/infinite-scroll/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "2136d9ef5210476a01731ff11d9aa0f600c9115647f4eecbbe7e85009fbbff3e"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/browser/js-rendered/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "f8e87c9580dc4ceb92cb23e44460c9ca7a6eceecc1d39a7e234c16dec7712ece"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/browser/navigation/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "e1e1b30fd2ca996d69e989843b0299e18a94d6c7acc26bec54f5d46b7941475a"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/browser/network-observation/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "1633fc72d3bc5a27db1abef9d112f50ce400b6fa9d347575b1d13b3523639853"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/browser/session-state/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "558a686ecd7dba0f287ec823820c7f672ff55f4c8dfcebf1da0c301a144237f7"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/collections/customer-orders.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "8abb9a4d753bd3fdc94235f3ab96e3263e2a0303c27844509f5590579c7a8c69"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/collections/employee-directory.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "43f82c0e5553bff3e502db03730d9166cab17053495d0268e08796b74f8c14a5"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/collections/matrix.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "19f7073ed74c3a054ab7724fc3c83f05b6e3e79df14cb0fec8366d50cffcb71f"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/collections/normalization.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "9a7a8098aa43a4349e86a12b98296e8ad59f36e33f65a1fb009f01154043720a"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/collections/product-catalog.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "828da1c9b2c89b05ebed3ecf589b8ba2ba8efa89f864cbf867648329d1984ce7"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/collections/sales-report.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "b742cb3b22198a05ee32e67d9d4d20d54beb5ef8ff8d6d8d6cd636c9d71ea677"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/collections/student-grades.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "e9ef27d2eb37f2261b58ebebe17b2f138750472b85b69da1cfcb9023eaada880"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/data/csv/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "e11b2f8b00a01ad76d390ba66f46a745e0d1a88adf549f62d24d556d95733471"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/data/filter.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "2155634528bea591116231f420389b0713711d081befe6051c8366d7a94ef0f6"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/data/group.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "673244aa079cd36a6b0752e3ce6dea36399c4d1a9b668d39f2c69076a5ddc1eb"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/database/postgres/connecting/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "024763da4a5b4858c0e0bb2495acc243ae781862b1a5419a7d73898d7145bde8"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/database/postgres/constraint-handling/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "4e1ece6f54c3d64050b61f7e4209b9e889a2693dd543274b9853dfdc9da72a3e"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/database/postgres/customer-reporting/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "1425fec77ae3717319ab71c556d7c4c43de0a251f2a33e80359c9627350efa50"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/database/postgres/generated-ids/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "ad81a6e65e4ff6468ace53be65759be847618699fe7f2a576b6d871e54e696ef"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/database/postgres/incremental-sync/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "b098ae7f56ee50b87ab5088e643034883bf26bec344d5dcd0a841729714947c5"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/database/postgres/native-types/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "6f2ae89067fc8ad87645a390117e77ac5a61f3c601d412ca9c9cf3cd9e8747f2"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/database/postgres/transactional-ledger/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "a5f1e1ed5b552c9596794920b326086e65f1dc4c39aeb87ad630c90b3ce80996"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/database/redis/batch-retrieval/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "33067aec20b7e00557b25f144b0e332f4f2422fb1a0a67d7c6d4b7fe1b4400bc"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/database/redis/event-history/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "9991e13cd98c6e97675ecdc6bf35a74b0f9ed0a3e6eea1d944fed24d76a7656e"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/database/redis/key-value/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "103f991333f59c5afb7da0226566cce5ee5990581dba8907cb423941bf8ff4d3"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/database/redis/leaderboard/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "a857681190eeab34f563a98dbebfffaf42f0008ba408c6972ded6de9865de482"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/database/redis/profiles/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "0c437ce1d2be090b66b2ef9b2463228b3c0a279a0ee03c431d68fab96f0b1a39"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/database/redis/session-expiration/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "22755716c1b732a0b7d6af7d21582eb53f9914ed26e9dd40deff8e22abd23527"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/database/sqlite/crud/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "0249ffcc5d7f9ce6d1801b07eab9e69fcbf2380a99b5de570ea597d052c7eb10"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/database/sqlite/customer-analytics/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "ea6ed60eb2651be360535f0c5f57120057d60454fcb344b65a0d5e6d342a0de5"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/database/sqlite/database-isolation/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "32d4a909618479b95162dc20ddc8133e4870740649247a54a0f56b99f8f7184c"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/database/sqlite/getting-started/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "6242f5c13ad0e560fdaa57f0098bc5008479fc376dc40ae6cb6262bff9973508"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/database/sqlite/parameterized-queries/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "71bf1a3ed089544f8796998d5bdd87f46fcc226de644a4d9c280d75faa3a769d"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/database/sqlite/transaction-recovery/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "271210110790c8467ddd7951663dc15212d168db1d0646d5c9cf97642bb606d0"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/database/sqlite/transactional-inventory/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "cc672f69527716f0844ac78326f4db0ee4635e89ba605e606b139cf4d0f610c6"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/database/sqlite/value-conversion/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "0f925a440645225517d66f5051b40a9305ce3577c7809ebca1d3e99edaae9586"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/documents/archive-inventory/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "2bd0021cd966bb95f1111d27d49c8c80fa52e99333f81b159a03bef7885660d7"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/documents/csv-analytics/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "e84bb8fbf0dcfeec21a05712b00dfd000e64aa51461738e55bbbdf0d99894cc2"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/documents/excel-analytics/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "4bb461b2d2a643731dcb64bc3162f457961fa7e18c1a6c158478bdf942bcf9dc"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/documents/json-transformation/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "101b69a14c07394788aba9d9821ef62138fca620763bd0db1419807add215d09"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/documents/pdf-extraction/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "710f3b773960ae56207752f19b62dbe053ebd9b32b7fc574fd2ec886dae6f5c4"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/documents/toml-manifest/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "29d58f3b69f55230aafe195bcc7f591a56ca23e3de76dbd0f95b23802fea15e4"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/documents/xml-processing/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "c3a5fa9bce5a961946a7fd9b6b2395d63057debf4fe5487eaa23b23467fee01d"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/documents/yaml-config/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "e5bac2c3bc905ab1d90696ac4a554eb05748182f69b68d7e6c8712ce06c4e2dd"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/files/classification.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "ba192fb7e8fa53f48bcb8a905aa8368f317b63d72e1d6edbeacbc2de1685c3c6"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/files/config-merge/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "b67635a2adbb82805022a048e3b214a947d4df5d1adbe1666521d1eea8ab69a5"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/files/config-validation/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "a5b635252b949a2e863cc6d9fa9d9febbaf71baec8a39545e5a1460b1858c0a9"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/files/duplicates.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "02421170d7d019f8764b5a7cad6d090271824c904b9177e33b8de04157184a28"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/files/inventory.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "57f01abd1b5af9795d1843428c1ff045af547e0bd69bfebfaddb01f098950820"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/files/project-analyzer/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "13999c5a8290186cfcc72f90bbcce02371470dd188c3dd214309ea0005a36b23"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/http/aggregation/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "84c24f7cfcd3bee40047cd1569604bbea03879c8784a6a6805d9e11f658c6de3"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/http/basic-requests/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "8a6d3c62991f1aacb58dd6c6b8eba3a6ec87654af018980c2a45b9d3775df804"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/http/content-negotiation/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "a502a75142db79c1a7a9e387447daeb3393001ca16c0b3e08405716c2c12be96"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/http/error-handling/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "bf8b106e2db0b778f6fd1091eed8774cd58b902240b1023bf4733519c877ed40"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/http/error-handling/timeout.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "0a5a50093a39eedc612d899263ae9b9e4f442cb4067cb1a459ba3de4fc984492"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/http/json-transformation/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "6cc4dd6c36a67cbb6d50dd40bcc654d99de6b0e178fa810ecddd35e42d7bc682"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/http/pagination/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "65ebf723ce508aae0c50ef7c0e59885c17d73c122e5b114fa43773d5c41d51bc"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/http/parameterized-queries/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "d4c2d9781b36968966205ab8dd99f5f0db0bff51784e611e31dd0568b1387ff0"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/http/request-bodies/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "7460f51fd7f793a7057f9f3ee958d95ef62569f2498d1d0744051db4b536db12"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/http/rest-client/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "09654b2678cffb84fe3c05092b8cd9b42966f7f05daf4683cf6afb0ec0a77957"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/http/retry-backoff/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "11904b11d0de6deb703ab289340e84364f33d94ee66a51403f193d698dd66b75"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/processing/anonymization/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "9c99f15bfd82a5a3a68e6a15a70362b1bfa9103b2a44f39fbb53a5ca1cee30f8"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/processing/change-detection/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "71ff7f87e41cc9f2e66871311a28bca31059aa338f3d642b1898b1908b9ce9b0"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/processing/deduplication/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "ccc8b9e74da4d767c85785f3887b6c729b21a56f7d882658960adb1222090732"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/processing/dependencies/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "e2f5122619762f3d7d3677024d639e37df41c09611a44354317a2ecd1e06670c"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/processing/etl/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "1616856a0718b9df07607c93d46960e31c93c9745dc3817ef170bb8a73e2cb4a"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/processing/log-analytics/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "7cb0c19a76522285cb29fc8c3410888e68ce21e5c19e0a7fbf546f9f32b0582b"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/processing/normalization/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "bf337ed3f2fd5fcc11d325cea2908260d002eacf0612d93d678e1f0ccb7b68a0"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/processing/reconciliation/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "c5195cbe03406a42b41b1503af5fe1e1929162a89e10f26495292c89f5600cc4"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/processing/statistics/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "72f8d8a88b23ae90ec72f8752a772d9cb2ae6eff0be4cd549bb4b2a6aacc4d74"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/processing/time-series/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "c3e7421e17bac16b597445808eab8f2e13769b41a34d626e96fbd194916e85a6"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/processing/transactions/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "1d9d58ba6ad63f177b376165abf81e5c6c9ab9f085948c501df8651616a74415"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/processing/validation/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "2b6682c8ecd3b70bb30e61985b301c1e16bc65edf44cb0911e609593bc12362d"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/scraping/article-extraction/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "a4ef62da90db7197fb02ee6acfd9e5e428ec4fd2254a26047cee5a7178bb1c64"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/scraping/css-selectors/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "e594b4e6843ce33cd82ce91ff33a33e7c938ba57d8fa2f827db0f0155eab56c8"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/scraping/html-parsing/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "829c9ea41ba38c5cd0a5a6d240e4ee18757496c845b080d15557a3a292ef96e5"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/scraping/link-extraction/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "9f6d1cb0867090dc40af497921c9c8847c6406020a98ed5908595a5f5f1ea5cd"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/scraping/product-catalog/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "aad8c3d37ad64780aea8aeeda88548e08ddf88bdd84bb45aee81795eb67d149c"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/scraping/query-expressions/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "14d8c29df02bc44722488996ba6181d23a6289df487ef070d29cc3742c3a07bf"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/scraping/robots/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "20bae27d796e4c1ad07562cc3b6e5e46ab3b0864b6c3f327656af4de5f0360b8"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/scraping/sitemap/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "1b243eacb6cf9c950b94b020f41e061905b2797dd4ab797680a8ee0821f9da8c"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/scraping/sitemap/stream.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "4f333f9c387ff1aa6583ec554335a720516dac884c03fc9e93df62f0d2ac0af1"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/scraping/table-extraction/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "fa20569302f28a4723c2b662f036b7e08e700867798b63d68434b2e2f82207d5"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/scraping/xpath/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "e0ad4dde527fdcc270e29e5e7ff6005cee4e6f35db04523c7ffa49573b455589"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/showcase/catalog-cache/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "9c46bf18b72a117a8829a6308774a5988b0f7c5cd85efa438f859054cc24414d"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/showcase/data-sync/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "18905e294dd2d6fbe66c4159e9944e95235b17fbf8259daf5e8dc8e814e6fc0b"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/showcase/dynamic-catalog/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "3c22e8f3f30f6d2bf94e76e5a8689376072c635a676e4eb7540104330e2e42f3"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/showcase/log-analyzer/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "3d9c80c6513ae3fb8d0e07ac0cb8844e3a446359f10dd51288445b38063d6178"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/showcase/multi-format-etl/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "6a173ae55cceb30708b71c591157675fdc6c194e6b4bab57634d79dbb3474081"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/showcase/news-digest/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "95bcc07b3292d6db1b8933a5299667d126dd4638ec53fb4cb3c9babb5ec5bd2f"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/showcase/order-processing/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "7ab17688ded5091fc4c875921c631c863fec87477aea5eaf80a258ce26a6501c"
+  },
+  {
+    "corpus": "examples",
+    "path": "examples/showcase/website-audit/main.fql",
+    "revision": "ad586fe6b1476aecf54a7c9cdeb1db3e0f8bfab0",
+    "sha256": "6570aebd1dd06c44f1e19f50ca8161e386dffc5191ed53c7afe13f1751c9adf5"
+  }
+]

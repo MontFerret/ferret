@@ -1,0 +1,253 @@
+package invocation
+
+import (
+	"context"
+	"errors"
+	"sync/atomic"
+	"testing"
+
+	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+)
+
+type (
+	researchBox struct {
+		context.Context
+		serial uint64
+	}
+	researchIdentity struct{ state atomic.Pointer[cleanup.Scope] }
+	// This isolated lifecycle experiment is never installed in the VM.
+	researchLifecycle struct {
+		context.Context
+		permit ownership.Permit
+		state  atomic.Pointer[cleanup.Scope]
+	}
+)
+
+var (
+	researchContextSink  context.Context
+	researchCallSink     runtime.CallContext
+	researchScopeSink    *cleanup.Scope
+	researchIdentitySink *researchIdentity
+	researchPermitSink   ownership.Permit
+	researchValueSink    runtime.Value
+	researchUintSink     uint64
+	researchClosed       cleanup.Scope
+)
+
+func (researchBox) Adopt(runtime.ManagedResource) error            { return runtime.ErrOwnershipUnavailable }
+func (c *researchLifecycle) Adopt(r runtime.ManagedResource) error { return c.permit.Adopt(r) }
+func (c *researchLifecycle) OwnershipPermit() ownership.Permit     { return c.permit }
+func (c *researchLifecycle) Value(key any) any {
+	if ownership.IsManagedOriginKey(key) {
+		return true
+	}
+	if !cleanup.IsScopeKey(key) {
+		return c.Context.Value(key)
+	}
+	state := c.state.Load()
+	for {
+		if state != nil && state != &researchClosed {
+			return state
+		}
+		private := cleanup.NewScope(nil)
+		if state == &researchClosed {
+			private.Seal()
+		}
+		if c.state.CompareAndSwap(state, private) {
+			return private
+		}
+		state = c.state.Load()
+	}
+}
+func (c *researchLifecycle) finish() error {
+	c.permit.Revoke()
+	state := c.state.Load()
+	if state == nil {
+		if c.state.CompareAndSwap(nil, &researchClosed) {
+			return nil
+		}
+		state = c.state.Load()
+	}
+	if state == &researchClosed {
+		return nil
+	}
+	return state.Seal()
+}
+
+//go:noinline
+func researchGoPass(ctx context.Context) context.Context { return ctx }
+
+//go:noinline
+func researchCallPass(ctx runtime.CallContext) runtime.CallContext { return ctx }
+
+//go:noinline
+func researchDeferred(n *uint64) { defer func() { *n++ }() }
+
+//go:noinline
+func researchPlain(n *uint64) { *n++ }
+
+//go:noinline
+func researchCallback(runtime.CallContext) (runtime.Value, error) { return runtime.True, nil }
+
+func BenchmarkResearchComponent(b *testing.B) {
+	parent, cancel := context.WithCancel(context.WithValue(context.Background(), "key", 42))
+	defer cancel()
+	call := runtime.NewDirectCallContext(parent)
+	owner, err := ownership.NewExecution(4)
+	if err != nil {
+		b.Fatal(err)
+	}
+	defer owner.Drain()
+	fault := errors.New("occurrence")
+	for _, mode := range []string{"GoPass", "CallPass", "Wrapper", "BoxValue", "BoxPointer", "Identity", "AtomicStoreCAS", "Plain", "Defer", "ScopeLookup", "ScopeNewSeal", "Occurrence", "PermitRevoke", "InvokeRevoke", "ResourceNewClose", "ResourceAdoptSettle", "PrivateReserveCancel"} {
+		b.Run(mode, func(b *testing.B) {
+			scope := cleanup.NewScope(nil)
+			scoped := cleanup.WithScope(parent, scope)
+			var counter atomic.Uint64
+			var n uint64
+			b.ReportAllocs()
+			for b.Loop() {
+				switch mode {
+				case "GoPass":
+					researchContextSink = researchGoPass(parent)
+				case "CallPass":
+					researchCallSink = researchCallPass(call)
+				case "Wrapper":
+					researchCallSink = runtime.NewDirectCallContext(parent)
+				case "BoxValue":
+					researchCallSink = researchBox{parent, 1}
+				case "BoxPointer":
+					researchCallSink = &researchBox{parent, 1}
+				case "Identity":
+					researchIdentitySink = new(researchIdentity)
+				case "AtomicStoreCAS":
+					counter.Store(1)
+					counter.CompareAndSwap(1, 2)
+				case "Plain":
+					researchPlain(&n)
+				case "Defer":
+					researchDeferred(&n)
+				case "ScopeLookup":
+					researchScopeSink = cleanup.ScopeOf(scoped)
+				case "ScopeNewSeal":
+					s := cleanup.NewScope(nil)
+					s.Seal()
+					researchScopeSink = s
+				case "Occurrence":
+					scope.Defer(fault)
+					scope.Take()
+				case "PermitRevoke":
+					p := owner.PermitContext(parent)
+					p.Revoke()
+					researchPermitSink = p
+				case "InvokeRevoke":
+					researchValueSink, err = Invoke(parent, owner, researchCallback)
+				case "ResourceNewClose":
+					err = runtime.NewAcquisition(func() error { return nil }).Close()
+				case "ResourceAdoptSettle":
+					p := owner.PermitContext(parent)
+					a := runtime.NewAcquisition(func() error { return nil })
+					err = p.Adopt(a)
+					if err == nil {
+						err = owner.Settle(a)
+					}
+					p.Revoke()
+				case "PrivateReserveCancel":
+					p := owner.PermitContext(parent)
+					private, e := p.Private()
+					if e != nil {
+						b.Fatal(e)
+					}
+					privatePermit := private.PermitContext(parent)
+					ticket, e := privatePermit.Reserve()
+					if e != nil {
+						b.Fatal(e)
+					}
+					err = ticket.Cancel()
+					privatePermit.Revoke()
+					private.Drain()
+					p.Revoke()
+				}
+				if err != nil {
+					b.Fatal(err)
+				}
+			}
+			researchUintSink = n + counter.Load()
+		})
+	}
+}
+
+func BenchmarkResearchLifecycle(b *testing.B) {
+	parent := context.Background()
+	owner, err := ownership.NewExecution(1)
+	if err != nil {
+		b.Fatal(err)
+	}
+	defer owner.Drain()
+	for _, consult := range []bool{false, true} {
+		for _, mode := range []string{"separate", "shared"} {
+			name := mode + "/untouched"
+			if consult {
+				name = mode + "/consulted"
+			}
+			b.Run(name, func(b *testing.B) {
+				b.ReportAllocs()
+				for b.Loop() {
+					if mode == "shared" {
+						ctx := &researchLifecycle{Context: parent, permit: owner.PermitContext(parent)}
+						researchCallSink = ctx
+						if consult {
+							researchScopeSink = cleanup.ScopeOf(ctx)
+						}
+						ctx.finish()
+					} else {
+						scope := cleanup.NewScope(nil)
+						scoped := cleanup.WithScope(parent, scope)
+						_, err := Invoke(scoped, owner, func(ctx runtime.CallContext) (runtime.Value, error) {
+							researchCallSink = ctx
+							if consult {
+								researchScopeSink = cleanup.ScopeOf(ctx)
+							}
+							return runtime.True, nil
+						})
+						if err != nil {
+							b.Fatal(err)
+						}
+						scope.Seal()
+					}
+				}
+			})
+		}
+	}
+}
+
+func TestResearchSharedLifecycle(t *testing.T) {
+	owner, err := ownership.NewExecution(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer owner.Drain()
+	ctx := &researchLifecycle{Context: t.Context(), permit: owner.PermitContext(t.Context())}
+	closed := 0
+	a := runtime.NewAcquisition(func() error { closed++; return nil })
+	if err := ctx.Adopt(a); err != nil {
+		t.Fatal(err)
+	}
+	scope := cleanup.ScopeOf(ctx)
+	fault := errors.New("secondary")
+	scope.Defer(fault)
+	if !errors.Is(ctx.finish(), fault) {
+		t.Fatal("missing secondary")
+	}
+	if cleanup.ScopeOf(ctx) != scope {
+		t.Fatal("scope identity changed")
+	}
+	if !errors.Is(ctx.Adopt(nil), runtime.ErrOwnershipUnavailable) {
+		t.Fatal("permit survived")
+	}
+	if err := owner.Settle(a); err != nil || closed != 1 {
+		t.Fatal(err, closed)
+	}
+}

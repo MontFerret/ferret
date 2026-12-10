@@ -1,0 +1,304 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkCancellationSafepoint/StraightLine/Background         	  410498	      2931 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCancellationSafepoint/IteratorLoop/Background         	   32276	     37085 ns/op	   12392 B/op	    1540 allocs/op
+BenchmarkCancellationSafepoint/HostCallSequence/Background     	 1000000	      1274 ns/op	      24 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkCallContextHostLoop         	  127689	      9242 ns/op	    2184 B/op	     133 allocs/op
+BenchmarkCallContextBorrowedHostLoop 	  113616	     10390 ns/op	    2168 B/op	     132 allocs/op
+BenchmarkDetachedResultCleanup       	 9016587	       133.2 ns/op	      56 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkPoolAcquireRelease/Reuse         	38579161	        31.43 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPoolAcquireRelease/Dispose       	 1614722	       744.1 ns/op	    2320 B/op	      20 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/engine
+cpu: Apple M2 Max
+BenchmarkSessionRun/no_hook         	  743060	      1551 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkSessionRun/after_success   	  783072	      1567 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkSessionRun/after_failure   	  668325	      1771 ns/op	    1584 B/op	      29 allocs/op
+BenchmarkSessionRun/before_replacement         	  772362	      1594 ns/op	    1464 B/op	      25 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/engine/internal/session
+cpu: Apple M2 Max
+BenchmarkProductionMaterialization/json/scalar         	 2145052	       558.8 ns/op	     424 B/op	       9 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkCancellationSafepoint/StraightLine/Background         	  404838	      2941 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCancellationSafepoint/IteratorLoop/Background         	   32318	     37639 ns/op	   12392 B/op	    1540 allocs/op
+BenchmarkCancellationSafepoint/HostCallSequence/Background     	 1000000	      1235 ns/op	      24 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkCallContextHostLoop         	  126399	      9360 ns/op	    2184 B/op	     133 allocs/op
+BenchmarkCallContextBorrowedHostLoop 	  116638	     10177 ns/op	    2168 B/op	     132 allocs/op
+BenchmarkDetachedResultCleanup       	 8994394	       133.4 ns/op	      56 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkPoolAcquireRelease/Reuse         	38861257	        31.35 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPoolAcquireRelease/Dispose       	 1582011	       762.3 ns/op	    2320 B/op	      20 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/engine
+cpu: Apple M2 Max
+BenchmarkSessionRun/no_hook         	  732963	      1689 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkSessionRun/after_success   	  718950	      1632 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkSessionRun/after_failure   	  650392	      1827 ns/op	    1584 B/op	      29 allocs/op
+BenchmarkSessionRun/before_replacement         	  751468	      1649 ns/op	    1464 B/op	      25 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/engine/internal/session
+cpu: Apple M2 Max
+BenchmarkProductionMaterialization/json/scalar         	 2072242	       582.8 ns/op	     424 B/op	       9 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkCancellationSafepoint/StraightLine/Background         	  404778	      3003 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCancellationSafepoint/IteratorLoop/Background         	   30454	     39210 ns/op	   12392 B/op	    1540 allocs/op
+BenchmarkCancellationSafepoint/HostCallSequence/Background     	 1000000	      1303 ns/op	      24 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkCallContextHostLoop         	  126301	      9225 ns/op	    2184 B/op	     133 allocs/op
+BenchmarkCallContextBorrowedHostLoop 	  113395	     10364 ns/op	    2168 B/op	     132 allocs/op
+BenchmarkDetachedResultCleanup       	 8985210	       133.6 ns/op	      56 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkPoolAcquireRelease/Reuse         	38299705	        31.43 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPoolAcquireRelease/Dispose       	 1585639	       750.4 ns/op	    2320 B/op	      20 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/engine
+cpu: Apple M2 Max
+BenchmarkSessionRun/no_hook         	  758710	      1578 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkSessionRun/after_success   	  721610	      1644 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkSessionRun/after_failure   	  634843	      1842 ns/op	    1584 B/op	      29 allocs/op
+BenchmarkSessionRun/before_replacement         	  732811	      1651 ns/op	    1464 B/op	      25 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/engine/internal/session
+cpu: Apple M2 Max
+BenchmarkProductionMaterialization/json/scalar         	 2084058	       569.0 ns/op	     424 B/op	       9 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkCancellationSafepoint/StraightLine/Background         	  403404	      2966 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCancellationSafepoint/IteratorLoop/Background         	   32023	     37970 ns/op	   12392 B/op	    1540 allocs/op
+BenchmarkCancellationSafepoint/HostCallSequence/Background     	 1000000	      1256 ns/op	      24 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkCallContextHostLoop         	  118623	      9390 ns/op	    2184 B/op	     133 allocs/op
+BenchmarkCallContextBorrowedHostLoop 	  113480	     10752 ns/op	    2168 B/op	     132 allocs/op
+BenchmarkDetachedResultCleanup       	 8419791	       137.9 ns/op	      56 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkPoolAcquireRelease/Reuse         	37925976	        31.57 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPoolAcquireRelease/Dispose       	 1581831	       756.2 ns/op	    2320 B/op	      20 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/engine
+cpu: Apple M2 Max
+BenchmarkSessionRun/no_hook         	  756522	      1602 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkSessionRun/after_success   	  747375	      1597 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkSessionRun/after_failure   	  646569	      1802 ns/op	    1584 B/op	      29 allocs/op
+BenchmarkSessionRun/before_replacement         	  723516	      1713 ns/op	    1464 B/op	      25 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/engine/internal/session
+cpu: Apple M2 Max
+BenchmarkProductionMaterialization/json/scalar         	 2104076	       585.3 ns/op	     424 B/op	       9 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkCancellationSafepoint/StraightLine/Background         	  407190	      2964 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCancellationSafepoint/IteratorLoop/Background         	   31306	     37238 ns/op	   12392 B/op	    1540 allocs/op
+BenchmarkCancellationSafepoint/HostCallSequence/Background     	 1000000	      1252 ns/op	      24 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkCallContextHostLoop         	  127305	      9248 ns/op	    2184 B/op	     133 allocs/op
+BenchmarkCallContextBorrowedHostLoop 	  113028	     10423 ns/op	    2168 B/op	     132 allocs/op
+BenchmarkDetachedResultCleanup       	 8803424	       139.9 ns/op	      56 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkPoolAcquireRelease/Reuse         	38167887	        31.67 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPoolAcquireRelease/Dispose       	 1526709	       774.6 ns/op	    2320 B/op	      20 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/engine
+cpu: Apple M2 Max
+BenchmarkSessionRun/no_hook         	  752816	      1591 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkSessionRun/after_success   	  731281	      1602 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkSessionRun/after_failure   	  655575	      1800 ns/op	    1584 B/op	      29 allocs/op
+BenchmarkSessionRun/before_replacement         	  743182	      1624 ns/op	    1464 B/op	      25 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/engine/internal/session
+cpu: Apple M2 Max
+BenchmarkProductionMaterialization/json/scalar         	 2123106	       568.5 ns/op	     424 B/op	       9 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkCancellationSafepoint/StraightLine/Background         	  397684	      2973 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCancellationSafepoint/IteratorLoop/Background         	   31197	     38411 ns/op	   12392 B/op	    1540 allocs/op
+BenchmarkCancellationSafepoint/HostCallSequence/Background     	 1000000	      1302 ns/op	      24 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkCallContextHostLoop         	  118830	      9408 ns/op	    2184 B/op	     133 allocs/op
+BenchmarkCallContextBorrowedHostLoop 	  112797	     10521 ns/op	    2168 B/op	     132 allocs/op
+BenchmarkDetachedResultCleanup       	 8898336	       135.7 ns/op	      56 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkPoolAcquireRelease/Reuse         	38037777	        31.61 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPoolAcquireRelease/Dispose       	 1564442	       761.5 ns/op	    2320 B/op	      20 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/engine
+cpu: Apple M2 Max
+BenchmarkSessionRun/no_hook         	  688473	      1596 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkSessionRun/after_success   	  717590	      1603 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkSessionRun/after_failure   	  674840	      1796 ns/op	    1584 B/op	      29 allocs/op
+BenchmarkSessionRun/before_replacement         	  711795	      1614 ns/op	    1464 B/op	      25 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/engine/internal/session
+cpu: Apple M2 Max
+BenchmarkProductionMaterialization/json/scalar         	 2030637	       601.9 ns/op	     424 B/op	       9 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkCancellationSafepoint/StraightLine/Background         	  413617	      2938 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCancellationSafepoint/IteratorLoop/Background         	   32228	     37320 ns/op	   12392 B/op	    1540 allocs/op
+BenchmarkCancellationSafepoint/HostCallSequence/Background     	 1000000	      1221 ns/op	      24 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkCallContextHostLoop         	  127020	      9250 ns/op	    2184 B/op	     133 allocs/op
+BenchmarkCallContextBorrowedHostLoop 	  112150	     10464 ns/op	    2168 B/op	     132 allocs/op
+BenchmarkDetachedResultCleanup       	 9017132	       134.2 ns/op	      56 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkPoolAcquireRelease/Reuse         	38375234	        31.30 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPoolAcquireRelease/Dispose       	 1600525	       746.6 ns/op	    2320 B/op	      20 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/engine
+cpu: Apple M2 Max
+BenchmarkSessionRun/no_hook         	  785817	      1589 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkSessionRun/after_success   	  729429	      1588 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkSessionRun/after_failure   	  676278	      1779 ns/op	    1584 B/op	      29 allocs/op
+BenchmarkSessionRun/before_replacement         	  726146	      1618 ns/op	    1464 B/op	      25 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/engine/internal/session
+cpu: Apple M2 Max
+BenchmarkProductionMaterialization/json/scalar         	 2125246	       564.3 ns/op	     424 B/op	       9 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkCancellationSafepoint/StraightLine/Background         	  413929	      2928 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCancellationSafepoint/IteratorLoop/Background         	   32641	     37111 ns/op	   12392 B/op	    1540 allocs/op
+BenchmarkCancellationSafepoint/HostCallSequence/Background     	 1000000	      1238 ns/op	      24 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkCallContextHostLoop         	  128947	      9361 ns/op	    2184 B/op	     133 allocs/op
+BenchmarkCallContextBorrowedHostLoop 	  111192	     10511 ns/op	    2168 B/op	     132 allocs/op
+BenchmarkDetachedResultCleanup       	 9054991	       133.4 ns/op	      56 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkPoolAcquireRelease/Reuse         	38778842	        31.06 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPoolAcquireRelease/Dispose       	 1574776	       764.3 ns/op	    2320 B/op	      20 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/engine
+cpu: Apple M2 Max
+BenchmarkSessionRun/no_hook         	  774236	      1599 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkSessionRun/after_success   	  765186	      1583 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkSessionRun/after_failure   	  677786	      1778 ns/op	    1584 B/op	      29 allocs/op
+BenchmarkSessionRun/before_replacement         	  726644	      1591 ns/op	    1464 B/op	      25 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/engine/internal/session
+cpu: Apple M2 Max
+BenchmarkProductionMaterialization/json/scalar         	 2099318	       567.7 ns/op	     424 B/op	       9 allocs/op
+PASS

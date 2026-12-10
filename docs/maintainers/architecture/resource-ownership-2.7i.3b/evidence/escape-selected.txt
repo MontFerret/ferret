@@ -1,0 +1,469 @@
+Selected baseline escape diagnostics; verbatim matching lines. Full original: escape.txt.gz
+pkg/vm/cleanup_route.go:100:6: cannot inline (*cleanupRoute).nextHostAttempt: function too complex: cost 103 exceeds budget 80
+pkg/vm/cleanup_route.go:144:6: cannot inline (*hostAttempt).finish: function too complex: cost 171 exceeds budget 80
+pkg/vm/call_host.go:110:6: cannot inline stageHostCallArgs: function too complex: cost 90 exceeds budget 80
+pkg/vm/call_host.go:13:6: cannot inline callCachedHostFunction: unhandled op DEFER
+pkg/vm/call_host.go:30:8: can inline callCachedHostFunction.func1 with cost 161 as: func() { if secondary != nil { if err != nil { err = cleanup.WithFailures(err, secondary) } else { (*cleanup.Scope).Defer((*atomic.Pointer[go.shape.struct { github.com/MontFerret/ferret/v2/pkg/vm.host *github.com/MontFerret/ferret/v2/pkg/vm.hostCallContext; github.com/MontFerret/ferret/v2/pkg/vm.scope *github.com/MontFerret/ferret/v2/pkg/internal/cleanup.Scope }]).Load(ctx.descriptor, &atomic..dict.Pointer[github.com/MontFerret/ferret/v2/pkg/vm.hostDescriptor]).host.scope, secondary) } } }
+pkg/vm/cleanup_route.go:72:6: can inline (*cleanupRoute).resolve with cost 57 as: method(*cleanupRoute) func(context.Context, func(error)) context.Context { owned := &ownedRoute{...}; (*cleanup.Scope).Init(owned.scope, reporter); owned.open.host = (*hostCallContext)(owned); owned.closed = hostDescriptor{...}; r.owned = owned; r.slots = owned.first[:]; if ok { return (*routedCallContext)(owned) }; return (*routedContext)(owned) }
+pkg/vm/cleanup_route.go:88:6: can inline (*cleanupRoute).take with cost 79 as: method(*cleanupRoute) func() error { if r.owned == nil { return nil }; scope := &r.owned.scope; *r = cleanupRoute{}; return (*cleanup.Scope).Seal(scope) }
+pkg/vm/cleanup_route.go:204:6: can inline (*hostCallContext).Deadline with cost 71 as: method(*hostCallContext) func() (time.Time, bool) { return time.Time(.autotmp_3), .autotmp_4 }
+pkg/vm/cleanup_route.go:114:6: cannot inline (*hostAttempt).Deadline: function too complex: cost 91 exceeds budget 80
+pkg/vm/cleanup_route.go:205:6: can inline (*hostCallContext).Done with cost 62 as: method(*hostCallContext) func() <-chan struct {} { return c.parent.Done() }
+pkg/vm/cleanup_route.go:115:6: can inline (*hostAttempt).Done with cost 73 as: method(*hostAttempt) func() <-chan struct {} { return (*hostCallContext).Done((*atomic.Pointer[go.shape.struct { github.com/MontFerret/ferret/v2/pkg/vm.host *github.com/MontFerret/ferret/v2/pkg/vm.hostCallContext; github.com/MontFerret/ferret/v2/pkg/vm.scope *github.com/MontFerret/ferret/v2/pkg/internal/cleanup.Scope }]).Load(a.descriptor, &atomic..dict.Pointer[github.com/MontFerret/ferret/v2/pkg/vm.hostDescriptor]).host) }
+pkg/vm/cleanup_route.go:206:6: can inline (*hostCallContext).Err with cost 62 as: method(*hostCallContext) func() error { return c.parent.Err() }
+pkg/vm/cleanup_route.go:116:6: can inline (*hostAttempt).Err with cost 73 as: method(*hostAttempt) func() error { return (*hostCallContext).Err((*atomic.Pointer[go.shape.struct { github.com/MontFerret/ferret/v2/pkg/vm.host *github.com/MontFerret/ferret/v2/pkg/vm.hostCallContext; github.com/MontFerret/ferret/v2/pkg/vm.scope *github.com/MontFerret/ferret/v2/pkg/internal/cleanup.Scope }]).Load(a.descriptor, &atomic..dict.Pointer[github.com/MontFerret/ferret/v2/pkg/vm.hostDescriptor]).host) }
+pkg/vm/cleanup_route.go:234:6: cannot inline (*ownedRoute).afterFunc: function too complex: cost 137 exceeds budget 80
+pkg/vm/cleanup_route.go:216:6: can inline (*hostCallContext).AfterFunc with cost 61 as: method(*hostCallContext) func(func()) func() bool { return (*ownedRoute).afterFunc((*ownedRoute)(c), f) }
+pkg/vm/cleanup_route.go:117:6: can inline (*hostAttempt).AfterFunc with cost 73 as: method(*hostAttempt) func(func()) func() bool { return (*hostCallContext).AfterFunc((*atomic.Pointer[go.shape.struct { github.com/MontFerret/ferret/v2/pkg/vm.host *github.com/MontFerret/ferret/v2/pkg/vm.hostCallContext; github.com/MontFerret/ferret/v2/pkg/vm.scope *github.com/MontFerret/ferret/v2/pkg/internal/cleanup.Scope }]).Load(a.descriptor, &atomic..dict.Pointer[github.com/MontFerret/ferret/v2/pkg/vm.hostDescriptor]).host, f) }
+pkg/vm/cleanup_route.go:118:6: can inline (*hostAttempt).Adopt with cost 2 as: method(*hostAttempt) func(runtime.ManagedResource) error { return runtime.ErrOwnershipUnavailable }
+pkg/vm/cleanup_route.go:224:6: cannot inline (*ownedRoute).value: function too complex: cost 81 exceeds budget 80
+pkg/vm/cleanup_route.go:208:6: can inline (*hostCallContext).Value with cost 76 as: method(*hostCallContext) func(any) any { if ownership.IsManagedOriginKey(key) { return nil }; return (*ownedRoute).value((*ownedRoute)(c), key) }
+pkg/vm/cleanup_route.go:120:6: cannot inline (*hostAttempt).Value: function too complex: cost 301 exceeds budget 80
+pkg/vm/cleanup_route.go:158:6: can inline (*routedContext).Deadline with cost 71 as: method(*routedContext) func() (time.Time, bool) { return time.Time(.autotmp_3), .autotmp_4 }
+pkg/vm/cleanup_route.go:159:6: can inline (*routedContext).Done with cost 62 as: method(*routedContext) func() <-chan struct {} { return c.parent.Done() }
+pkg/vm/cleanup_route.go:160:6: can inline (*routedContext).Err with cost 62 as: method(*routedContext) func() error { return c.parent.Err() }
+pkg/vm/cleanup_route.go:162:6: can inline (*routedContext).Value with cost 61 as: method(*routedContext) func(any) any { return (*ownedRoute).value((*ownedRoute)(c), key) }
+pkg/vm/cleanup_route.go:166:6: can inline (*routedContext).AfterFunc with cost 61 as: method(*routedContext) func(func()) func() bool { return (*ownedRoute).afterFunc((*ownedRoute)(c), f) }
+pkg/vm/cleanup_route.go:170:6: can inline (*routedCallContext).Deadline with cost 71 as: method(*routedCallContext) func() (time.Time, bool) { return time.Time(.autotmp_3), .autotmp_4 }
+pkg/vm/cleanup_route.go:171:6: can inline (*routedCallContext).Done with cost 62 as: method(*routedCallContext) func() <-chan struct {} { return c.parent.Done() }
+pkg/vm/cleanup_route.go:172:6: can inline (*routedCallContext).Err with cost 62 as: method(*routedCallContext) func() error { return c.parent.Err() }
+pkg/vm/cleanup_route.go:174:6: can inline (*routedCallContext).Value with cost 61 as: method(*routedCallContext) func(any) any { return (*ownedRoute).value((*ownedRoute)(c), key) }
+pkg/vm/cleanup_route.go:178:6: can inline (*routedCallContext).AfterFunc with cost 61 as: method(*routedCallContext) func(func()) func() bool { return (*ownedRoute).afterFunc((*ownedRoute)(c), f) }
+pkg/vm/cleanup_route.go:184:6: can inline (*routedCallContext).Adopt with cost 76 as: method(*routedCallContext) func(runtime.ManagedResource) error { if ok { return call.Adopt(resource) }; return runtime.ErrOwnershipUnavailable }
+pkg/vm/cleanup_route.go:196:6: can inline (*routedCallContext).OwnershipPermit with cost 75 as: method(*routedCallContext) func() ownership.Permit { if ok { return holder.OwnershipPermit() }; return ownership.Permit{} }
+pkg/vm/cleanup_route.go:220:6: can inline (*hostCallContext).Adopt with cost 2 as: method(*hostCallContext) func(runtime.ManagedResource) error { return runtime.ErrOwnershipUnavailable }
+pkg/vm/cleanup_route.go:108:20: inlining call to atomic.(*Pointer[go.shape.struct { github.com/MontFerret/ferret/v2/pkg/vm.host *github.com/MontFerret/ferret/v2/pkg/vm.hostCallContext; github.com/MontFerret/ferret/v2/pkg/vm.scope *github.com/MontFerret/ferret/v2/pkg/internal/cleanup.Scope }]).Store
+pkg/vm/cleanup_route.go:145:24: inlining call to atomic.(*Pointer[go.shape.struct { github.com/MontFerret/ferret/v2/pkg/vm.host *github.com/MontFerret/ferret/v2/pkg/vm.hostCallContext; github.com/MontFerret/ferret/v2/pkg/vm.scope *github.com/MontFerret/ferret/v2/pkg/internal/cleanup.Scope }]).Load
+pkg/vm/cleanup_route.go:147:33: inlining call to atomic.(*Pointer[go.shape.struct { github.com/MontFerret/ferret/v2/pkg/vm.host *github.com/MontFerret/ferret/v2/pkg/vm.hostCallContext; github.com/MontFerret/ferret/v2/pkg/vm.scope *github.com/MontFerret/ferret/v2/pkg/internal/cleanup.Scope }]).CompareAndSwap
+pkg/vm/cleanup_route.go:150:24: inlining call to atomic.(*Pointer[go.shape.struct { github.com/MontFerret/ferret/v2/pkg/vm.host *github.com/MontFerret/ferret/v2/pkg/vm.hostCallContext; github.com/MontFerret/ferret/v2/pkg/vm.scope *github.com/MontFerret/ferret/v2/pkg/internal/cleanup.Scope }]).Load
+pkg/vm/call_host.go:115:24: inlining call to mem.(*Scratch).ResizeHostArgs
+pkg/vm/call_host.go:21:30: inlining call to executionCancellation.Check
+pkg/vm/call_host.go:33:31: inlining call to cleanup.WithFailures
+pkg/vm/call_host.go:35:24: inlining call to atomic.(*Pointer[go.shape.struct { github.com/MontFerret/ferret/v2/pkg/vm.host *github.com/MontFerret/ferret/v2/pkg/vm.hostCallContext; github.com/MontFerret/ferret/v2/pkg/vm.scope *github.com/MontFerret/ferret/v2/pkg/internal/cleanup.Scope }]).Load
+pkg/vm/cleanup_route.go:74:18: inlining call to cleanup.(*Scope).Init
+pkg/vm/cleanup_route.go:114:84: inlining call to atomic.(*Pointer[go.shape.struct { github.com/MontFerret/ferret/v2/pkg/vm.host *github.com/MontFerret/ferret/v2/pkg/vm.hostCallContext; github.com/MontFerret/ferret/v2/pkg/vm.scope *github.com/MontFerret/ferret/v2/pkg/internal/cleanup.Scope }]).Load
+pkg/vm/cleanup_route.go:114:100: inlining call to (*hostCallContext).Deadline
+pkg/vm/cleanup_route.go:115:84: inlining call to atomic.(*Pointer[go.shape.struct { github.com/MontFerret/ferret/v2/pkg/vm.host *github.com/MontFerret/ferret/v2/pkg/vm.hostCallContext; github.com/MontFerret/ferret/v2/pkg/vm.scope *github.com/MontFerret/ferret/v2/pkg/internal/cleanup.Scope }]).Load
+pkg/vm/cleanup_route.go:115:96: inlining call to (*hostCallContext).Done
+pkg/vm/cleanup_route.go:116:84: inlining call to atomic.(*Pointer[go.shape.struct { github.com/MontFerret/ferret/v2/pkg/vm.host *github.com/MontFerret/ferret/v2/pkg/vm.hostCallContext; github.com/MontFerret/ferret/v2/pkg/vm.scope *github.com/MontFerret/ferret/v2/pkg/internal/cleanup.Scope }]).Load
+pkg/vm/cleanup_route.go:116:95: inlining call to (*hostCallContext).Err
+pkg/vm/cleanup_route.go:117:84: inlining call to atomic.(*Pointer[go.shape.struct { github.com/MontFerret/ferret/v2/pkg/vm.host *github.com/MontFerret/ferret/v2/pkg/vm.hostCallContext; github.com/MontFerret/ferret/v2/pkg/vm.scope *github.com/MontFerret/ferret/v2/pkg/internal/cleanup.Scope }]).Load
+pkg/vm/cleanup_route.go:117:101: inlining call to (*hostCallContext).AfterFunc
+pkg/vm/cleanup_route.go:225:23: inlining call to cleanup.IsScopeKey
+pkg/vm/cleanup_route.go:209:33: inlining call to ownership.IsManagedOriginKey
+pkg/vm/cleanup_route.go:121:24: inlining call to atomic.(*Pointer[go.shape.struct { github.com/MontFerret/ferret/v2/pkg/vm.host *github.com/MontFerret/ferret/v2/pkg/vm.hostCallContext; github.com/MontFerret/ferret/v2/pkg/vm.scope *github.com/MontFerret/ferret/v2/pkg/internal/cleanup.Scope }]).Load
+pkg/vm/cleanup_route.go:122:24: inlining call to cleanup.IsScopeKey
+pkg/vm/cleanup_route.go:123:22: inlining call to (*hostCallContext).Value
+pkg/vm/cleanup_route.go:129:50: inlining call to cleanup.(*Scope).Reporter
+pkg/vm/cleanup_route.go:129:28: inlining call to cleanup.NewScope
+pkg/vm/cleanup_route.go:134:33: inlining call to atomic.(*Pointer[go.shape.struct { github.com/MontFerret/ferret/v2/pkg/vm.host *github.com/MontFerret/ferret/v2/pkg/vm.hostCallContext; github.com/MontFerret/ferret/v2/pkg/vm.scope *github.com/MontFerret/ferret/v2/pkg/internal/cleanup.Scope }]).CompareAndSwap
+pkg/vm/cleanup_route.go:137:24: inlining call to atomic.(*Pointer[go.shape.struct { github.com/MontFerret/ferret/v2/pkg/vm.host *github.com/MontFerret/ferret/v2/pkg/vm.hostCallContext; github.com/MontFerret/ferret/v2/pkg/vm.scope *github.com/MontFerret/ferret/v2/pkg/internal/cleanup.Scope }]).Load
+pkg/vm/cleanup_route.go:123:22: inlining call to ownership.IsManagedOriginKey
+pkg/vm/cleanup_route.go:104:17: make([]hostAttempt, size) escapes to heap in (*cleanupRoute).nextHostAttempt:
+pkg/vm/cleanup_route.go:104:17:   flow: {heap} ← &{storage for make([]hostAttempt, size)}:
+pkg/vm/cleanup_route.go:104:17:     from make([]hostAttempt, size) (spill) at pkg/vm/cleanup_route.go:104:17
+pkg/vm/cleanup_route.go:104:17:     from r.slots = make([]hostAttempt, size) (assign) at pkg/vm/cleanup_route.go:104:11
+pkg/vm/cleanup_route.go:107:10: (*cleanupRoute).nextHostAttempt ignoring self-assignment in r.slots = r.slots[1:]
+pkg/vm/cleanup_route.go:100:7: parameter r leaks to {heap} for (*cleanupRoute).nextHostAttempt with derefs=1:
+pkg/vm/cleanup_route.go:100:7:   flow: atomic.val ← *r:
+pkg/vm/cleanup_route.go:100:7:     from r.owned (dot of pointer) at pkg/vm/cleanup_route.go:108:23
+pkg/vm/cleanup_route.go:100:7:     from r.owned.open (dot of pointer) at pkg/vm/cleanup_route.go:108:29
+pkg/vm/cleanup_route.go:100:7:     from &r.owned.open (address-of) at pkg/vm/cleanup_route.go:108:21
+pkg/vm/cleanup_route.go:100:7:     from atomic.x, atomic..dict, atomic.val := a.descriptor, &atomic..dict.Pointer[github.com/MontFerret/ferret/v2/pkg/vm.hostDescriptor], &r.owned.open (assign-pair) at pkg/vm/cleanup_route.go:108:20
+pkg/vm/cleanup_route.go:100:7:   flow: {heap} ← atomic.val:
+pkg/vm/cleanup_route.go:100:7:     from atomic.StorePointer(&atomic.x.v, unsafe.Pointer(atomic.val)) (call parameter) at pkg/vm/cleanup_route.go:108:20
+pkg/vm/cleanup_route.go:100:7: parameter r leaks to ~r0 for (*cleanupRoute).nextHostAttempt with derefs=1:
+pkg/vm/cleanup_route.go:100:7:   flow: a ← *r:
+pkg/vm/cleanup_route.go:100:7:     from r.slots (dot of pointer) at pkg/vm/cleanup_route.go:106:9
+pkg/vm/cleanup_route.go:100:7:     from r.slots[0] (dot of pointer) at pkg/vm/cleanup_route.go:106:15
+pkg/vm/cleanup_route.go:100:7:     from &r.slots[0] (address-of) at pkg/vm/cleanup_route.go:106:7
+pkg/vm/cleanup_route.go:100:7:     from a := &r.slots[0] (assign) at pkg/vm/cleanup_route.go:106:4
+pkg/vm/cleanup_route.go:100:7:   flow: ~r0 ← a:
+pkg/vm/cleanup_route.go:100:7:     from return a (return) at pkg/vm/cleanup_route.go:109:2
+pkg/vm/cleanup_route.go:100:7: leaking param content: r
+pkg/vm/cleanup_route.go:104:17: make([]hostAttempt, 16) escapes to heap
+pkg/vm/cleanup_route.go:144:7: parameter a leaks to {heap} for (*hostAttempt).finish with derefs=0:
+pkg/vm/cleanup_route.go:144:7:   flow: atomic.x ← a:
+pkg/vm/cleanup_route.go:144:7:     from a.descriptor (dot of pointer) at pkg/vm/cleanup_route.go:145:8
+pkg/vm/cleanup_route.go:144:7:     from a.descriptor (address-of) at pkg/vm/cleanup_route.go:145:19
+pkg/vm/cleanup_route.go:144:7:     from atomic.x, atomic..dict := a.descriptor, &atomic..dict.Pointer[github.com/MontFerret/ferret/v2/pkg/vm.hostDescriptor] (assign-pair) at pkg/vm/cleanup_route.go:145:24
+pkg/vm/cleanup_route.go:144:7:   flow: {heap} ← atomic.x:
+pkg/vm/cleanup_route.go:144:7:     from atomic.x.v (dot of pointer) at pkg/vm/cleanup_route.go:145:24
+pkg/vm/cleanup_route.go:144:7:     from &atomic.x.v (address-of) at pkg/vm/cleanup_route.go:145:24
+pkg/vm/cleanup_route.go:144:7:     from atomic.LoadPointer(&atomic.x.v) (call parameter) at pkg/vm/cleanup_route.go:145:24
+pkg/vm/cleanup_route.go:144:7: leaking param: a
+pkg/vm/call_host.go:110:46: parameter reg leaks to {heap} for stageHostCallArgs with derefs=1:
+pkg/vm/call_host.go:110:46:   flow: {heap} ← *reg:
+pkg/vm/call_host.go:110:46:     from reg[start:start + count] (slice) at pkg/vm/call_host.go:117:16
+pkg/vm/call_host.go:110:46:     from copy(args, reg[start:start + count]) (call parameter) at pkg/vm/call_host.go:117:6
+pkg/vm/call_host.go:110:46:     from copy(args, reg[start:start + count]) (copied slice) at pkg/vm/call_host.go:117:6
+pkg/vm/call_host.go:110:24: parameter scratch leaks to {heap} for stageHostCallArgs with derefs=1:
+pkg/vm/call_host.go:110:24:   flow: mem.s ← scratch:
+pkg/vm/call_host.go:110:24:     from mem.s, mem.size := scratch, count (assign-pair) at pkg/vm/call_host.go:115:24
+pkg/vm/call_host.go:110:24:   flow: {temp} ← mem.s:
+pkg/vm/call_host.go:110:24:     from mem.s.HostArgs (dot of pointer) at pkg/vm/call_host.go:115:24
+pkg/vm/call_host.go:110:24:     from &mem.s.HostArgs (address-of) at pkg/vm/call_host.go:115:24
+pkg/vm/call_host.go:110:24:     from mem.resizeNoneValues(&mem.s.HostArgs, mem.size) (call parameter) at pkg/vm/call_host.go:115:24
+pkg/vm/call_host.go:110:24:   flow: {heap} ← *{temp}:
+pkg/vm/call_host.go:110:24: parameter scratch leaks to ~r0 for stageHostCallArgs with derefs=1:
+pkg/vm/call_host.go:110:24:   flow: args ← *scratch:
+pkg/vm/call_host.go:110:24:     from scratch.HostArgs (dot of pointer) at pkg/vm/call_host.go:116:17
+pkg/vm/call_host.go:110:24:     from scratch.HostArgs[:count] (slice) at pkg/vm/call_host.go:116:26
+pkg/vm/call_host.go:110:24:     from args := scratch.HostArgs[:count] (assign) at pkg/vm/call_host.go:116:7
+pkg/vm/call_host.go:110:24:   flow: ~r0 ← args:
+pkg/vm/call_host.go:110:24:     from return args (return) at pkg/vm/call_host.go:119:2
+pkg/vm/call_host.go:110:24: leaking param content: scratch
+pkg/vm/call_host.go:110:46: leaking param content: reg
+pkg/vm/call_host.go:61:14: ... argument escapes to heap in callCachedHostFunction:
+pkg/vm/call_host.go:61:14:   flow: {heap} ← &{storage for ... argument}:
+pkg/vm/call_host.go:61:14:     from ... argument (spill) at pkg/vm/call_host.go:61:14
+pkg/vm/call_host.go:61:14:     from fnv(ctx, ... argument...) (call parameter) at pkg/vm/call_host.go:61:14
+pkg/vm/call_host.go:72:14: ... argument escapes to heap in callCachedHostFunction:
+pkg/vm/call_host.go:72:14:   flow: {heap} ← &{storage for ... argument}:
+pkg/vm/call_host.go:72:14:     from ... argument (spill) at pkg/vm/call_host.go:72:14
+pkg/vm/call_host.go:72:14:     from fnv(ctx, ... argument...) (call parameter) at pkg/vm/call_host.go:72:14
+pkg/vm/call_host.go:84:14: ... argument escapes to heap in callCachedHostFunction:
+pkg/vm/call_host.go:84:14:   flow: {heap} ← &{storage for ... argument}:
+pkg/vm/call_host.go:84:14:     from ... argument (spill) at pkg/vm/call_host.go:84:14
+pkg/vm/call_host.go:84:14:     from fnv(ctx, ... argument...) (call parameter) at pkg/vm/call_host.go:84:14
+pkg/vm/call_host.go:97:14: ... argument escapes to heap in callCachedHostFunction:
+pkg/vm/call_host.go:97:14:   flow: {heap} ← &{storage for ... argument}:
+pkg/vm/call_host.go:97:14:     from ... argument (spill) at pkg/vm/call_host.go:97:14
+pkg/vm/call_host.go:97:14:     from fnv(ctx, ... argument...) (call parameter) at pkg/vm/call_host.go:97:14
+pkg/vm/call_host.go:29:2: callCachedHostFunction capturing by value: ctx (addr=false assign=false width=8)
+pkg/vm/call_host.go:20:25: callCachedHostFunction capturing by ref: err (addr=false assign=true width=16)
+pkg/vm/call_host.go:18:2: parameter reg leaks to {heap} for callCachedHostFunction with derefs=1:
+pkg/vm/call_host.go:18:2:   flow: {heap} ← *reg:
+pkg/vm/call_host.go:18:2:     from stageHostCallArgs(scratch, reg, start, count) (call parameter) at pkg/vm/call_host.go:101:29
+pkg/vm/call_host.go:15:2: parameter cancellation leaks to {heap} for callCachedHostFunction with derefs=0:
+pkg/vm/call_host.go:15:2:   flow: c ← cancellation:
+pkg/vm/call_host.go:15:2:     from c := cancellation (assign-pair) at pkg/vm/call_host.go:21:30
+pkg/vm/call_host.go:15:2:   flow: {heap} ← c:
+pkg/vm/call_host.go:15:2:     from executionCancellation.checkReady(c) (call parameter) at pkg/vm/call_host.go:21:30
+pkg/vm/call_host.go:14:2: parameter route leaks to {heap} for callCachedHostFunction with derefs=1:
+pkg/vm/call_host.go:14:2:   flow: {temp} ← route:
+pkg/vm/call_host.go:14:2:     from (*cleanupRoute).nextHostAttempt(route) (call parameter) at pkg/vm/call_host.go:29:30
+pkg/vm/call_host.go:14:2:   flow: {heap} ← *{temp}:
+pkg/vm/call_host.go:19:2: parameter scratch leaks to {heap} for callCachedHostFunction with derefs=1:
+pkg/vm/call_host.go:19:2:   flow: {temp} ← scratch:
+pkg/vm/call_host.go:19:2:     from stageHostCallArgs(scratch, reg, start, count) (call parameter) at pkg/vm/call_host.go:101:29
+pkg/vm/call_host.go:19:2:   flow: {heap} ← *{temp}:
+pkg/vm/call_host.go:18:2: parameter reg leaks to {storage for ... argument} for callCachedHostFunction with derefs=1:
+pkg/vm/call_host.go:18:2:   flow: arg0 ← *reg:
+pkg/vm/call_host.go:18:2:     from reg[start] (dot of pointer) at pkg/vm/call_host.go:87:14
+pkg/vm/call_host.go:18:2:     from arg0 := reg[start] (assign) at pkg/vm/call_host.go:87:8
+pkg/vm/call_host.go:18:2:   flow: {storage for ... argument} ← arg0:
+pkg/vm/call_host.go:18:2:     from ... argument (slice-literal-element) at pkg/vm/call_host.go:97:14
+pkg/vm/call_host.go:18:2: parameter reg leaks to {storage for ... argument} for callCachedHostFunction with derefs=1:
+pkg/vm/call_host.go:18:2:   flow: arg0 ← *reg:
+pkg/vm/call_host.go:18:2:     from reg[start] (dot of pointer) at pkg/vm/call_host.go:75:14
+pkg/vm/call_host.go:18:2:     from arg0 := reg[start] (assign) at pkg/vm/call_host.go:75:8
+pkg/vm/call_host.go:18:2:   flow: {storage for ... argument} ← arg0:
+pkg/vm/call_host.go:18:2:     from ... argument (slice-literal-element) at pkg/vm/call_host.go:84:14
+pkg/vm/call_host.go:18:2: parameter reg leaks to {storage for ... argument} for callCachedHostFunction with derefs=1:
+pkg/vm/call_host.go:18:2:   flow: arg0 ← *reg:
+pkg/vm/call_host.go:18:2:     from reg[start] (dot of pointer) at pkg/vm/call_host.go:64:14
+pkg/vm/call_host.go:18:2:     from arg0 := reg[start] (assign) at pkg/vm/call_host.go:64:8
+pkg/vm/call_host.go:18:2:   flow: {storage for ... argument} ← arg0:
+pkg/vm/call_host.go:18:2:     from ... argument (slice-literal-element) at pkg/vm/call_host.go:72:14
+pkg/vm/call_host.go:18:2: parameter reg leaks to {storage for ... argument} for callCachedHostFunction with derefs=1:
+pkg/vm/call_host.go:18:2:   flow: arg0 ← *reg:
+pkg/vm/call_host.go:18:2:     from reg[start] (dot of pointer) at pkg/vm/call_host.go:54:14
+pkg/vm/call_host.go:18:2:     from arg0 := reg[start] (assign) at pkg/vm/call_host.go:54:8
+pkg/vm/call_host.go:18:2:   flow: {storage for ... argument} ← arg0:
+pkg/vm/call_host.go:18:2:     from ... argument (slice-literal-element) at pkg/vm/call_host.go:61:14
+pkg/vm/call_host.go:33:31: &cleanup.outcome{...} escapes to heap in callCachedHostFunction.func1:
+pkg/vm/call_host.go:33:31:   flow: ~r0 ← &{storage for &cleanup.outcome{...}}:
+pkg/vm/call_host.go:33:31:     from &cleanup.outcome{...} (spill) at pkg/vm/call_host.go:33:31
+pkg/vm/call_host.go:33:31:     from &cleanup.outcome{...} (interface-converted) at pkg/vm/call_host.go:33:31
+pkg/vm/call_host.go:33:31:     from ~r0 = &cleanup.outcome{...} (assign-pair) at pkg/vm/call_host.go:33:31
+pkg/vm/call_host.go:33:31:   flow: err ← ~r0:
+pkg/vm/call_host.go:33:31:     from err = ~r0 (assign) at pkg/vm/call_host.go:33:9
+pkg/vm/call_host.go:33:31:   flow: {storage for func literal} ← &err:
+pkg/vm/call_host.go:33:31:     from err (captured by a closure) at pkg/vm/call_host.go:32:7
+pkg/vm/call_host.go:33:31:     from err (reference) at pkg/vm/call_host.go:32:7
+pkg/vm/call_host.go:14:2: leaking param content: route
+pkg/vm/call_host.go:15:2: leaking param: cancellation
+pkg/vm/call_host.go:16:2: desc does not escape
+pkg/vm/call_host.go:17:2: cacheFn does not escape
+pkg/vm/call_host.go:18:2: leaking param content: reg
+pkg/vm/call_host.go:19:2: leaking param content: scratch
+pkg/vm/call_host.go:30:8: func literal does not escape
+pkg/vm/call_host.go:33:31: &cleanup.outcome{...} escapes to heap
+pkg/vm/call_host.go:61:14: ... argument escapes to heap
+pkg/vm/call_host.go:72:14: ... argument escapes to heap
+pkg/vm/call_host.go:84:14: ... argument escapes to heap
+pkg/vm/call_host.go:97:14: ... argument escapes to heap
+pkg/vm/cleanup_route.go:72:53: parameter reporter leaks to {heap} for (*cleanupRoute).resolve with derefs=0:
+pkg/vm/cleanup_route.go:72:53:   flow: cleanup.reporter ← reporter:
+pkg/vm/cleanup_route.go:72:53:     from cleanup.s, cleanup.reporter := owned.scope, reporter (assign-pair) at pkg/vm/cleanup_route.go:74:18
+pkg/vm/cleanup_route.go:72:53:   flow: {heap} ← cleanup.reporter:
+pkg/vm/cleanup_route.go:72:53:     from cleanup.s.reporter = cleanup.reporter (assign) at pkg/vm/cleanup_route.go:74:18
+pkg/vm/cleanup_route.go:73:11: &ownedRoute{...} escapes to heap in (*cleanupRoute).resolve:
+pkg/vm/cleanup_route.go:73:11:   flow: owned ← &{storage for &ownedRoute{...}}:
+pkg/vm/cleanup_route.go:73:11:     from &ownedRoute{...} (spill) at pkg/vm/cleanup_route.go:73:11
+pkg/vm/cleanup_route.go:73:11:     from owned := &ownedRoute{...} (assign) at pkg/vm/cleanup_route.go:73:8
+pkg/vm/cleanup_route.go:73:11:   flow: {heap} ← owned:
+pkg/vm/cleanup_route.go:73:11:     from owned.open.host = (*hostCallContext)(owned) (assign) at pkg/vm/cleanup_route.go:75:18
+pkg/vm/cleanup_route.go:72:32: parameter ctx leaks to {storage for &ownedRoute{...}} for (*cleanupRoute).resolve with derefs=0:
+pkg/vm/cleanup_route.go:72:32:   flow: {storage for &ownedRoute{...}} ← ctx:
+pkg/vm/cleanup_route.go:72:32:     from ownedRoute{...} (struct literal element) at pkg/vm/cleanup_route.go:73:22
+pkg/vm/cleanup_route.go:72:7: r does not escape
+pkg/vm/cleanup_route.go:72:32: leaking param: ctx
+pkg/vm/cleanup_route.go:72:53: leaking param: reporter
+pkg/vm/cleanup_route.go:73:11: &ownedRoute{...} escapes to heap
+pkg/vm/cleanup_route.go:88:7: parameter r leaks to {heap} for (*cleanupRoute).take with derefs=1:
+pkg/vm/cleanup_route.go:88:7:   flow: scope ← *r:
+pkg/vm/cleanup_route.go:88:7:     from r.owned (dot of pointer) at pkg/vm/cleanup_route.go:92:13
+pkg/vm/cleanup_route.go:88:7:     from r.owned.scope (dot of pointer) at pkg/vm/cleanup_route.go:92:19
+pkg/vm/cleanup_route.go:88:7:     from &r.owned.scope (address-of) at pkg/vm/cleanup_route.go:92:11
+pkg/vm/cleanup_route.go:88:7:     from scope := &r.owned.scope (assign) at pkg/vm/cleanup_route.go:92:8
+pkg/vm/cleanup_route.go:88:7:   flow: {heap} ← scope:
+pkg/vm/cleanup_route.go:88:7:     from (*cleanup.Scope).Seal(scope) (call parameter) at pkg/vm/cleanup_route.go:94:19
+pkg/vm/cleanup_route.go:88:7: leaking param content: r
+pkg/vm/cleanup_route.go:114:7: parameter a leaks to {heap} for (*hostAttempt).Deadline with derefs=0:
+pkg/vm/cleanup_route.go:114:7:   flow: atomic.x ← a:
+pkg/vm/cleanup_route.go:114:7:     from a.descriptor (dot of pointer) at pkg/vm/cleanup_route.go:114:68
+pkg/vm/cleanup_route.go:114:7:     from a.descriptor (address-of) at pkg/vm/cleanup_route.go:114:79
+pkg/vm/cleanup_route.go:114:7:     from atomic.x, atomic..dict := a.descriptor, &atomic..dict.Pointer[github.com/MontFerret/ferret/v2/pkg/vm.hostDescriptor] (assign-pair) at pkg/vm/cleanup_route.go:114:84
+pkg/vm/cleanup_route.go:114:7:   flow: {heap} ← atomic.x:
+pkg/vm/cleanup_route.go:114:7:     from atomic.x.v (dot of pointer) at pkg/vm/cleanup_route.go:114:84
+pkg/vm/cleanup_route.go:114:7:     from &atomic.x.v (address-of) at pkg/vm/cleanup_route.go:114:84
+pkg/vm/cleanup_route.go:114:7:     from atomic.LoadPointer(&atomic.x.v) (call parameter) at pkg/vm/cleanup_route.go:114:84
+pkg/vm/cleanup_route.go:114:7: leaking param: a
+pkg/vm/cleanup_route.go:115:7: parameter a leaks to {heap} for (*hostAttempt).Done with derefs=0:
+pkg/vm/cleanup_route.go:115:7:   flow: atomic.x ← a:
+pkg/vm/cleanup_route.go:115:7:     from a.descriptor (dot of pointer) at pkg/vm/cleanup_route.go:115:68
+pkg/vm/cleanup_route.go:115:7:     from a.descriptor (address-of) at pkg/vm/cleanup_route.go:115:79
+pkg/vm/cleanup_route.go:115:7:     from atomic.x, atomic..dict := a.descriptor, &atomic..dict.Pointer[github.com/MontFerret/ferret/v2/pkg/vm.hostDescriptor] (assign-pair) at pkg/vm/cleanup_route.go:115:84
+pkg/vm/cleanup_route.go:115:7:   flow: {heap} ← atomic.x:
+pkg/vm/cleanup_route.go:115:7:     from atomic.x.v (dot of pointer) at pkg/vm/cleanup_route.go:115:84
+pkg/vm/cleanup_route.go:115:7:     from &atomic.x.v (address-of) at pkg/vm/cleanup_route.go:115:84
+pkg/vm/cleanup_route.go:115:7:     from atomic.LoadPointer(&atomic.x.v) (call parameter) at pkg/vm/cleanup_route.go:115:84
+pkg/vm/cleanup_route.go:115:7: leaking param: a
+pkg/vm/cleanup_route.go:116:7: parameter a leaks to {heap} for (*hostAttempt).Err with derefs=0:
+pkg/vm/cleanup_route.go:116:7:   flow: atomic.x ← a:
+pkg/vm/cleanup_route.go:116:7:     from a.descriptor (dot of pointer) at pkg/vm/cleanup_route.go:116:68
+pkg/vm/cleanup_route.go:116:7:     from a.descriptor (address-of) at pkg/vm/cleanup_route.go:116:79
+pkg/vm/cleanup_route.go:116:7:     from atomic.x, atomic..dict := a.descriptor, &atomic..dict.Pointer[github.com/MontFerret/ferret/v2/pkg/vm.hostDescriptor] (assign-pair) at pkg/vm/cleanup_route.go:116:84
+pkg/vm/cleanup_route.go:116:7:   flow: {heap} ← atomic.x:
+pkg/vm/cleanup_route.go:116:7:     from atomic.x.v (dot of pointer) at pkg/vm/cleanup_route.go:116:84
+pkg/vm/cleanup_route.go:116:7:     from &atomic.x.v (address-of) at pkg/vm/cleanup_route.go:116:84
+pkg/vm/cleanup_route.go:116:7:     from atomic.LoadPointer(&atomic.x.v) (call parameter) at pkg/vm/cleanup_route.go:116:84
+pkg/vm/cleanup_route.go:116:7: leaking param: a
+pkg/vm/cleanup_route.go:234:32: parameter f leaks to {heap} for (*ownedRoute).afterFunc with derefs=0:
+pkg/vm/cleanup_route.go:234:32:   flow: {heap} ← f:
+pkg/vm/cleanup_route.go:234:32:     from hook.AfterFunc(f) (call parameter) at pkg/vm/cleanup_route.go:236:24
+pkg/vm/cleanup_route.go:234:7: parameter o leaks to {heap} for (*ownedRoute).afterFunc with derefs=1:
+pkg/vm/cleanup_route.go:234:7:   flow: {heap} ← *o:
+pkg/vm/cleanup_route.go:234:7:     from o.parent (dot of pointer) at pkg/vm/cleanup_route.go:239:28
+pkg/vm/cleanup_route.go:234:7:     from context.AfterFunc(o.parent, f) (call parameter) at pkg/vm/cleanup_route.go:239:26
+pkg/vm/cleanup_route.go:234:7: leaking param content: o
+pkg/vm/cleanup_route.go:234:32: leaking param: f
+pkg/vm/cleanup_route.go:117:7: parameter a leaks to {heap} for (*hostAttempt).AfterFunc with derefs=0:
+pkg/vm/cleanup_route.go:117:7:   flow: atomic.x ← a:
+pkg/vm/cleanup_route.go:117:7:     from a.descriptor (dot of pointer) at pkg/vm/cleanup_route.go:117:68
+pkg/vm/cleanup_route.go:117:7:     from a.descriptor (address-of) at pkg/vm/cleanup_route.go:117:79
+pkg/vm/cleanup_route.go:117:7:     from atomic.x, atomic..dict := a.descriptor, &atomic..dict.Pointer[github.com/MontFerret/ferret/v2/pkg/vm.hostDescriptor] (assign-pair) at pkg/vm/cleanup_route.go:117:84
+pkg/vm/cleanup_route.go:117:7:   flow: {heap} ← atomic.x:
+pkg/vm/cleanup_route.go:117:7:     from atomic.x.v (dot of pointer) at pkg/vm/cleanup_route.go:117:84
+pkg/vm/cleanup_route.go:117:7:     from &atomic.x.v (address-of) at pkg/vm/cleanup_route.go:117:84
+pkg/vm/cleanup_route.go:117:7:     from atomic.LoadPointer(&atomic.x.v) (call parameter) at pkg/vm/cleanup_route.go:117:84
+pkg/vm/cleanup_route.go:117:33: parameter f leaks to {heap} for (*hostAttempt).AfterFunc with derefs=0:
+pkg/vm/cleanup_route.go:117:33:   flow: f ← f:
+pkg/vm/cleanup_route.go:117:33:     from c, f := (~r0).host, f (assign-pair) at pkg/vm/cleanup_route.go:117:101
+pkg/vm/cleanup_route.go:117:33:   flow: {heap} ← f:
+pkg/vm/cleanup_route.go:117:33:     from (*ownedRoute).afterFunc((*ownedRoute)(c), f) (call parameter) at pkg/vm/cleanup_route.go:117:101
+pkg/vm/cleanup_route.go:117:7: leaking param: a
+pkg/vm/cleanup_route.go:117:33: leaking param: f
+pkg/vm/cleanup_route.go:224:7: parameter o leaks to {heap} for (*ownedRoute).value with derefs=1:
+pkg/vm/cleanup_route.go:224:7:   flow: {heap} ← *o:
+pkg/vm/cleanup_route.go:224:7:     from o.parent (dot of pointer) at pkg/vm/cleanup_route.go:229:10
+pkg/vm/cleanup_route.go:224:7:     from o.parent.Value(key) (call parameter) at pkg/vm/cleanup_route.go:229:23
+pkg/vm/cleanup_route.go:224:28: parameter key leaks to {heap} for (*ownedRoute).value with derefs=0:
+pkg/vm/cleanup_route.go:224:28:   flow: {heap} ← key:
+pkg/vm/cleanup_route.go:224:28:     from o.parent.Value(key) (call parameter) at pkg/vm/cleanup_route.go:229:23
+pkg/vm/cleanup_route.go:224:7: parameter o leaks to ~r0 for (*ownedRoute).value with derefs=0:
+pkg/vm/cleanup_route.go:224:7:   flow: ~r0 ← o:
+pkg/vm/cleanup_route.go:224:7:     from o.scope (dot of pointer) at pkg/vm/cleanup_route.go:226:12
+pkg/vm/cleanup_route.go:224:7:     from &o.scope (address-of) at pkg/vm/cleanup_route.go:226:10
+pkg/vm/cleanup_route.go:224:7:     from &o.scope (interface-converted) at pkg/vm/cleanup_route.go:226:10
+pkg/vm/cleanup_route.go:224:7:     from return &o.scope (return) at pkg/vm/cleanup_route.go:226:3
+pkg/vm/cleanup_route.go:224:7: leaking param content: o
+pkg/vm/cleanup_route.go:224:7: leaking param: o to result ~r0 level=0
+pkg/vm/cleanup_route.go:224:28: leaking param: key
+pkg/vm/cleanup_route.go:120:7: parameter a leaks to {heap} for (*hostAttempt).Value with derefs=0:
+pkg/vm/cleanup_route.go:120:7:   flow: atomic.x ← a:
+pkg/vm/cleanup_route.go:120:7:     from a.descriptor (dot of pointer) at pkg/vm/cleanup_route.go:121:8
+pkg/vm/cleanup_route.go:120:7:     from a.descriptor (address-of) at pkg/vm/cleanup_route.go:121:19
+pkg/vm/cleanup_route.go:120:7:     from atomic.x, atomic..dict := a.descriptor, &atomic..dict.Pointer[github.com/MontFerret/ferret/v2/pkg/vm.hostDescriptor] (assign-pair) at pkg/vm/cleanup_route.go:121:24
+pkg/vm/cleanup_route.go:120:7:   flow: {heap} ← atomic.x:
+pkg/vm/cleanup_route.go:120:7:     from atomic.x.v (dot of pointer) at pkg/vm/cleanup_route.go:121:24
+pkg/vm/cleanup_route.go:120:7:     from &atomic.x.v (address-of) at pkg/vm/cleanup_route.go:121:24
+pkg/vm/cleanup_route.go:120:7:     from atomic.LoadPointer(&atomic.x.v) (call parameter) at pkg/vm/cleanup_route.go:121:24
+pkg/vm/cleanup_route.go:120:29: parameter key leaks to {heap} for (*hostAttempt).Value with derefs=0:
+pkg/vm/cleanup_route.go:120:29:   flow: key ← key:
+pkg/vm/cleanup_route.go:120:29:     from c, key := d.host, key (assign-pair) at pkg/vm/cleanup_route.go:123:22
+pkg/vm/cleanup_route.go:120:29:   flow: {heap} ← key:
+pkg/vm/cleanup_route.go:120:29:     from (*ownedRoute).value((*ownedRoute)(c), key) (call parameter) at pkg/vm/cleanup_route.go:123:22
+pkg/vm/cleanup_route.go:129:28: &cleanup.Scope{...} escapes to heap in (*hostAttempt).Value:
+pkg/vm/cleanup_route.go:129:28:   flow: ~r0 ← &{storage for &cleanup.Scope{...}}:
+pkg/vm/cleanup_route.go:129:28:     from &cleanup.Scope{...} (spill) at pkg/vm/cleanup_route.go:129:28
+pkg/vm/cleanup_route.go:129:28:     from ~r0 = &cleanup.Scope{...} (assign-pair) at pkg/vm/cleanup_route.go:129:28
+pkg/vm/cleanup_route.go:129:28:   flow: scope ← ~r0:
+pkg/vm/cleanup_route.go:129:28:     from scope := ~r0 (assign) at pkg/vm/cleanup_route.go:129:9
+pkg/vm/cleanup_route.go:129:28:   flow: {heap} ← scope:
+pkg/vm/cleanup_route.go:129:28:     from (*cleanup.Scope).Seal(scope) (call parameter) at pkg/vm/cleanup_route.go:131:14
+pkg/vm/cleanup_route.go:133:14: &hostDescriptor{...} escapes to heap in (*hostAttempt).Value:
+pkg/vm/cleanup_route.go:133:14:   flow: private ← &{storage for &hostDescriptor{...}}:
+pkg/vm/cleanup_route.go:133:14:     from &hostDescriptor{...} (spill) at pkg/vm/cleanup_route.go:133:14
+pkg/vm/cleanup_route.go:133:14:     from private := &hostDescriptor{...} (assign) at pkg/vm/cleanup_route.go:133:11
+pkg/vm/cleanup_route.go:133:14:   flow: atomic.new ← private:
+pkg/vm/cleanup_route.go:133:14:     from atomic.x, atomic..dict, atomic.old, atomic.new := a.descriptor, &atomic..dict.Pointer[github.com/MontFerret/ferret/v2/pkg/vm.hostDescriptor], d, private (assign-pair) at pkg/vm/cleanup_route.go:134:33
+pkg/vm/cleanup_route.go:133:14:   flow: {heap} ← atomic.new:
+pkg/vm/cleanup_route.go:133:14:     from atomic.CompareAndSwapPointer(&atomic.x.v, unsafe.Pointer(atomic.old), unsafe.Pointer(atomic.new)) (call parameter) at pkg/vm/cleanup_route.go:134:33
+pkg/vm/cleanup_route.go:120:7: leaking param: a
+pkg/vm/cleanup_route.go:120:29: leaking param: key
+pkg/vm/cleanup_route.go:129:28: &cleanup.Scope{...} escapes to heap
+pkg/vm/cleanup_route.go:133:14: &hostDescriptor{...} escapes to heap
+pkg/vm/cleanup_route.go:158:7: parameter c leaks to {heap} for (*routedContext).Deadline with derefs=1:
+pkg/vm/cleanup_route.go:158:7:   flow: {heap} ← *c:
+pkg/vm/cleanup_route.go:158:7:     from c.parent (dot of pointer) at pkg/vm/cleanup_route.go:158:64
+pkg/vm/cleanup_route.go:158:7:     from c.parent.Deadline() (call parameter) at pkg/vm/cleanup_route.go:158:80
+pkg/vm/cleanup_route.go:158:7: leaking param content: c
+pkg/vm/cleanup_route.go:159:7: parameter c leaks to {heap} for (*routedContext).Done with derefs=1:
+pkg/vm/cleanup_route.go:159:7:   flow: {heap} ← *c:
+pkg/vm/cleanup_route.go:159:7:     from c.parent (dot of pointer) at pkg/vm/cleanup_route.go:159:64
+pkg/vm/cleanup_route.go:159:7:     from c.parent.Done() (call parameter) at pkg/vm/cleanup_route.go:159:76
+pkg/vm/cleanup_route.go:159:7: leaking param content: c
+pkg/vm/cleanup_route.go:160:7: parameter c leaks to {heap} for (*routedContext).Err with derefs=1:
+pkg/vm/cleanup_route.go:160:7:   flow: {heap} ← *c:
+pkg/vm/cleanup_route.go:160:7:     from c.parent (dot of pointer) at pkg/vm/cleanup_route.go:160:64
+pkg/vm/cleanup_route.go:160:7:     from c.parent.Err() (call parameter) at pkg/vm/cleanup_route.go:160:75
+pkg/vm/cleanup_route.go:160:7: leaking param content: c
+pkg/vm/cleanup_route.go:162:31: parameter key leaks to {heap} for (*routedContext).Value with derefs=0:
+pkg/vm/cleanup_route.go:162:31:   flow: {heap} ← key:
+pkg/vm/cleanup_route.go:162:31:     from (*ownedRoute).value((*ownedRoute)(c), key) (call parameter) at pkg/vm/cleanup_route.go:163:31
+pkg/vm/cleanup_route.go:162:7: parameter c leaks to {heap} for (*routedContext).Value with derefs=1:
+pkg/vm/cleanup_route.go:162:7:   flow: {temp} ← c:
+pkg/vm/cleanup_route.go:162:7:     from (*ownedRoute).value((*ownedRoute)(c), key) (call parameter) at pkg/vm/cleanup_route.go:163:31
+pkg/vm/cleanup_route.go:162:7:   flow: {heap} ← *{temp}:
+pkg/vm/cleanup_route.go:162:7: parameter c leaks to ~r0 for (*routedContext).Value with derefs=0:
+pkg/vm/cleanup_route.go:162:7:   flow: {temp} ← c:
+pkg/vm/cleanup_route.go:162:7:     from (*ownedRoute).value((*ownedRoute)(c), key) (call parameter) at pkg/vm/cleanup_route.go:163:31
+pkg/vm/cleanup_route.go:162:7:   flow: ~r0 ← {temp}:
+pkg/vm/cleanup_route.go:162:7:     from return (*ownedRoute).value((*ownedRoute)(c), key) (return) at pkg/vm/cleanup_route.go:163:2
+pkg/vm/cleanup_route.go:162:7: leaking param content: c
+pkg/vm/cleanup_route.go:162:7: leaking param: c to result ~r0 level=0
+pkg/vm/cleanup_route.go:162:31: leaking param: key
+pkg/vm/cleanup_route.go:166:7: parameter c leaks to {heap} for (*routedContext).AfterFunc with derefs=1:
+pkg/vm/cleanup_route.go:166:7:   flow: {heap} ← *c:
+pkg/vm/cleanup_route.go:166:7:     from (*ownedRoute).afterFunc((*ownedRoute)(c), f) (call parameter) at pkg/vm/cleanup_route.go:167:35
+pkg/vm/cleanup_route.go:166:35: parameter f leaks to {heap} for (*routedContext).AfterFunc with derefs=0:
+pkg/vm/cleanup_route.go:166:35:   flow: {heap} ← f:
+pkg/vm/cleanup_route.go:166:35:     from (*ownedRoute).afterFunc((*ownedRoute)(c), f) (call parameter) at pkg/vm/cleanup_route.go:167:35
+pkg/vm/cleanup_route.go:166:7: leaking param content: c
+pkg/vm/cleanup_route.go:166:35: leaking param: f
+pkg/vm/cleanup_route.go:170:7: parameter c leaks to {heap} for (*routedCallContext).Deadline with derefs=1:
+pkg/vm/cleanup_route.go:170:7:   flow: {heap} ← *c:
+pkg/vm/cleanup_route.go:170:7:     from c.parent (dot of pointer) at pkg/vm/cleanup_route.go:170:68
+pkg/vm/cleanup_route.go:170:7:     from c.parent.Deadline() (call parameter) at pkg/vm/cleanup_route.go:170:84
+pkg/vm/cleanup_route.go:170:7: leaking param content: c
+pkg/vm/cleanup_route.go:171:7: parameter c leaks to {heap} for (*routedCallContext).Done with derefs=1:
+pkg/vm/cleanup_route.go:171:7:   flow: {heap} ← *c:
+pkg/vm/cleanup_route.go:171:7:     from c.parent (dot of pointer) at pkg/vm/cleanup_route.go:171:68
+pkg/vm/cleanup_route.go:171:7:     from c.parent.Done() (call parameter) at pkg/vm/cleanup_route.go:171:80
+pkg/vm/cleanup_route.go:171:7: leaking param content: c
+pkg/vm/cleanup_route.go:172:7: parameter c leaks to {heap} for (*routedCallContext).Err with derefs=1:
+pkg/vm/cleanup_route.go:172:7:   flow: {heap} ← *c:
+pkg/vm/cleanup_route.go:172:7:     from c.parent (dot of pointer) at pkg/vm/cleanup_route.go:172:68
+pkg/vm/cleanup_route.go:172:7:     from c.parent.Err() (call parameter) at pkg/vm/cleanup_route.go:172:79
+pkg/vm/cleanup_route.go:172:7: leaking param content: c
+pkg/vm/cleanup_route.go:174:35: parameter key leaks to {heap} for (*routedCallContext).Value with derefs=0:
+pkg/vm/cleanup_route.go:174:35:   flow: {heap} ← key:
+pkg/vm/cleanup_route.go:174:35:     from (*ownedRoute).value((*ownedRoute)(c), key) (call parameter) at pkg/vm/cleanup_route.go:175:31
+pkg/vm/cleanup_route.go:174:7: parameter c leaks to {heap} for (*routedCallContext).Value with derefs=1:
+pkg/vm/cleanup_route.go:174:7:   flow: {temp} ← c:
+pkg/vm/cleanup_route.go:174:7:     from (*ownedRoute).value((*ownedRoute)(c), key) (call parameter) at pkg/vm/cleanup_route.go:175:31
+pkg/vm/cleanup_route.go:174:7:   flow: {heap} ← *{temp}:
+pkg/vm/cleanup_route.go:174:7: parameter c leaks to ~r0 for (*routedCallContext).Value with derefs=0:
+pkg/vm/cleanup_route.go:174:7:   flow: {temp} ← c:
+pkg/vm/cleanup_route.go:174:7:     from (*ownedRoute).value((*ownedRoute)(c), key) (call parameter) at pkg/vm/cleanup_route.go:175:31
+pkg/vm/cleanup_route.go:174:7:   flow: ~r0 ← {temp}:
+pkg/vm/cleanup_route.go:174:7:     from return (*ownedRoute).value((*ownedRoute)(c), key) (return) at pkg/vm/cleanup_route.go:175:2
+pkg/vm/cleanup_route.go:174:7: leaking param content: c
+pkg/vm/cleanup_route.go:174:7: leaking param: c to result ~r0 level=0
+pkg/vm/cleanup_route.go:174:35: leaking param: key
+pkg/vm/cleanup_route.go:178:7: parameter c leaks to {heap} for (*routedCallContext).AfterFunc with derefs=1:
+pkg/vm/cleanup_route.go:178:7:   flow: {heap} ← *c:
+pkg/vm/cleanup_route.go:178:7:     from (*ownedRoute).afterFunc((*ownedRoute)(c), f) (call parameter) at pkg/vm/cleanup_route.go:179:35
+pkg/vm/cleanup_route.go:178:39: parameter f leaks to {heap} for (*routedCallContext).AfterFunc with derefs=0:
+pkg/vm/cleanup_route.go:178:39:   flow: {heap} ← f:
+pkg/vm/cleanup_route.go:178:39:     from (*ownedRoute).afterFunc((*ownedRoute)(c), f) (call parameter) at pkg/vm/cleanup_route.go:179:35
+pkg/vm/cleanup_route.go:178:7: leaking param content: c
+pkg/vm/cleanup_route.go:178:39: leaking param: f
+pkg/vm/cleanup_route.go:184:35: parameter resource leaks to {heap} for (*routedCallContext).Adopt with derefs=0:
+pkg/vm/cleanup_route.go:184:35:   flow: {heap} ← resource:
+pkg/vm/cleanup_route.go:184:35:     from call.Adopt(resource) (call parameter) at pkg/vm/cleanup_route.go:186:20
+pkg/vm/cleanup_route.go:184:7: parameter c leaks to {heap} for (*routedCallContext).Adopt with derefs=1:
+pkg/vm/cleanup_route.go:184:7:   flow: .autotmp_5 ← *c:
+pkg/vm/cleanup_route.go:184:7:     from c.parent (dot of pointer) at pkg/vm/cleanup_route.go:185:18
+pkg/vm/cleanup_route.go:184:7:     from c.parent.(runtime.CallContext) (dot) at pkg/vm/cleanup_route.go:185:25
+pkg/vm/cleanup_route.go:184:7:     from .autotmp_5, .autotmp_6 := c.parent.(runtime.CallContext) (assign-pair-dot-type) at pkg/vm/cleanup_route.go:185:14
+pkg/vm/cleanup_route.go:184:7:   flow: call ← .autotmp_5:
+pkg/vm/cleanup_route.go:184:7:     from call, ok := runtime.CallContext(.autotmp_5), .autotmp_6 (assign-pair) at pkg/vm/cleanup_route.go:185:14
+pkg/vm/cleanup_route.go:184:7:   flow: {heap} ← call:
+pkg/vm/cleanup_route.go:184:7:     from call.Adopt(resource) (call parameter) at pkg/vm/cleanup_route.go:186:20
+pkg/vm/cleanup_route.go:184:7: leaking param content: c
+pkg/vm/cleanup_route.go:184:35: leaking param: resource
+pkg/vm/cleanup_route.go:196:7: parameter c leaks to {heap} for (*routedCallContext).OwnershipPermit with derefs=1:
+pkg/vm/cleanup_route.go:196:7:   flow: .autotmp_4 ← *c:
+pkg/vm/cleanup_route.go:196:7:     from c.parent (dot of pointer) at pkg/vm/cleanup_route.go:197:20
+pkg/vm/cleanup_route.go:196:7:     from c.parent.(permitHolder) (dot) at pkg/vm/cleanup_route.go:197:27
+pkg/vm/cleanup_route.go:196:7:     from .autotmp_4, .autotmp_5 := c.parent.(permitHolder) (assign-pair-dot-type) at pkg/vm/cleanup_route.go:197:16
+pkg/vm/cleanup_route.go:196:7:   flow: holder ← .autotmp_4:
+pkg/vm/cleanup_route.go:196:7:     from holder, ok := permitHolder(.autotmp_4), .autotmp_5 (assign-pair) at pkg/vm/cleanup_route.go:197:16
+pkg/vm/cleanup_route.go:196:7:   flow: {heap} ← holder:
+pkg/vm/cleanup_route.go:196:7:     from holder.OwnershipPermit() (call parameter) at pkg/vm/cleanup_route.go:198:32
+pkg/vm/cleanup_route.go:196:7: leaking param content: c
+pkg/vm/cleanup_route.go:204:7: parameter c leaks to {heap} for (*hostCallContext).Deadline with derefs=1:
+pkg/vm/cleanup_route.go:204:7:   flow: {heap} ← *c:
+pkg/vm/cleanup_route.go:204:7:     from c.parent (dot of pointer) at pkg/vm/cleanup_route.go:204:66
+pkg/vm/cleanup_route.go:204:7:     from c.parent.Deadline() (call parameter) at pkg/vm/cleanup_route.go:204:82
+pkg/vm/cleanup_route.go:204:7: leaking param content: c
+pkg/vm/cleanup_route.go:205:7: parameter c leaks to {heap} for (*hostCallContext).Done with derefs=1:
+pkg/vm/cleanup_route.go:205:7:   flow: {heap} ← *c:
+pkg/vm/cleanup_route.go:205:7:     from c.parent (dot of pointer) at pkg/vm/cleanup_route.go:205:66
+pkg/vm/cleanup_route.go:205:7:     from c.parent.Done() (call parameter) at pkg/vm/cleanup_route.go:205:78
+pkg/vm/cleanup_route.go:205:7: leaking param content: c
+pkg/vm/cleanup_route.go:206:7: parameter c leaks to {heap} for (*hostCallContext).Err with derefs=1:
+pkg/vm/cleanup_route.go:206:7:   flow: {heap} ← *c:
+pkg/vm/cleanup_route.go:206:7:     from c.parent (dot of pointer) at pkg/vm/cleanup_route.go:206:66
+pkg/vm/cleanup_route.go:206:7:     from c.parent.Err() (call parameter) at pkg/vm/cleanup_route.go:206:77
+pkg/vm/cleanup_route.go:206:7: leaking param content: c
+pkg/vm/cleanup_route.go:208:33: parameter key leaks to {heap} for (*hostCallContext).Value with derefs=0:
+pkg/vm/cleanup_route.go:208:33:   flow: {heap} ← key:
+pkg/vm/cleanup_route.go:208:33:     from (*ownedRoute).value((*ownedRoute)(c), key) (call parameter) at pkg/vm/cleanup_route.go:213:31
+pkg/vm/cleanup_route.go:208:7: parameter c leaks to {heap} for (*hostCallContext).Value with derefs=1:
+pkg/vm/cleanup_route.go:208:7:   flow: {temp} ← c:
+pkg/vm/cleanup_route.go:208:7:     from (*ownedRoute).value((*ownedRoute)(c), key) (call parameter) at pkg/vm/cleanup_route.go:213:31
+pkg/vm/cleanup_route.go:208:7:   flow: {heap} ← *{temp}:
+pkg/vm/cleanup_route.go:208:7: parameter c leaks to ~r0 for (*hostCallContext).Value with derefs=0:
+pkg/vm/cleanup_route.go:208:7:   flow: {temp} ← c:
+pkg/vm/cleanup_route.go:208:7:     from (*ownedRoute).value((*ownedRoute)(c), key) (call parameter) at pkg/vm/cleanup_route.go:213:31
+pkg/vm/cleanup_route.go:208:7:   flow: ~r0 ← {temp}:
+pkg/vm/cleanup_route.go:208:7:     from return (*ownedRoute).value((*ownedRoute)(c), key) (return) at pkg/vm/cleanup_route.go:213:2
+pkg/vm/cleanup_route.go:208:7: leaking param content: c
+pkg/vm/cleanup_route.go:208:7: leaking param: c to result ~r0 level=0
+pkg/vm/cleanup_route.go:208:33: leaking param: key
+pkg/vm/cleanup_route.go:216:7: parameter c leaks to {heap} for (*hostCallContext).AfterFunc with derefs=1:
+pkg/vm/cleanup_route.go:216:7:   flow: {heap} ← *c:
+pkg/vm/cleanup_route.go:216:7:     from (*ownedRoute).afterFunc((*ownedRoute)(c), f) (call parameter) at pkg/vm/cleanup_route.go:217:35
+pkg/vm/cleanup_route.go:216:37: parameter f leaks to {heap} for (*hostCallContext).AfterFunc with derefs=0:
+pkg/vm/cleanup_route.go:216:37:   flow: {heap} ← f:
+pkg/vm/cleanup_route.go:216:37:     from (*ownedRoute).afterFunc((*ownedRoute)(c), f) (call parameter) at pkg/vm/cleanup_route.go:217:35
+pkg/vm/cleanup_route.go:216:7: leaking param content: c
+pkg/vm/cleanup_route.go:216:37: leaking param: f
+pkg/vm/cleanup_route.go:62:13: parameter ~p1 leaks to {heap} for afterFuncHook.AfterFunc with derefs=0:
+pkg/vm/cleanup_route.go:62:13:   flow: {heap} ← ~p1:
+pkg/vm/cleanup_route.go:62:13:     from ~p0.AfterFunc(~p1) (call parameter) at <autogenerated>:1
