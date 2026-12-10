@@ -4,8 +4,6 @@ import (
 	"errors"
 	"fmt"
 
-	gooptions "github.com/ziflex/go-options"
-
 	"github.com/MontFerret/ferret/v2/pkg/bytecode/artifact"
 	"github.com/MontFerret/ferret/v2/pkg/encoding"
 	encodingjson "github.com/MontFerret/ferret/v2/pkg/encoding/json"
@@ -63,21 +61,28 @@ func defaultConfig() config {
 }
 
 func newConfig(setters []Option) (config, error) {
-	base := defaultConfig()
+	opts := defaultConfig()
 
 	// Options register what they acquire with this manager. An option or
 	// stdlib registration that panics leaves through New unchanged, after
-	// what earlier options acquired is released. No reporter is in effect
-	// before construction completes, so those failures use the fallback.
+	// what earlier options acquired is released. Rollback uses the reporter installed so far.
 	applied := false
 
 	defer func() {
 		if !applied {
-			cleanup.Report(nil, base.resources.Close())
+			cleanup.Report(opts.cleanupReporter, opts.resources.Close())
 		}
 	}()
 
-	opts, err := gooptions.ApplyTo(base, setters...)
+	var failures []error
+	for _, apply := range setters {
+		if apply != nil {
+			if failure := apply(&opts); failure != nil {
+				failures = append(failures, failure)
+			}
+		}
+	}
+	err := errors.Join(failures...)
 	if err == nil {
 		if registerErr := opts.stdlib.Register(opts.library); registerErr != nil {
 			err = fmt.Errorf("stdlib: %w", registerErr)

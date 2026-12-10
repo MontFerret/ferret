@@ -163,9 +163,10 @@ func buildManaged[T Collection](ctx context.Context, open func(context.Context) 
 // broken the New contract. An ordinary closer is released directly.
 func rollbackDestination[T Collection](destination T) error {
 	if managed, ok := any(destination).(ManagedResource); ok {
-		handle := ownership.ResolveAcquisition(managed)
-
-		return handle.Close()
+		return ownership.AttemptRelease(func() error {
+			handle := ownership.ResolveAcquisition(managed)
+			return handle.Close()
+		})
 	}
 
 	if closer, ok := any(destination).(io.Closer); ok && !ownership.IsNilCloser(closer) {

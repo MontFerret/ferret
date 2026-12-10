@@ -278,13 +278,11 @@ func TestStreamGroupIteratorCloseCarriesPendingReadPanic(t *testing.T) {
 		t.Fatalf("a read panic is not a cleanup failure, got %v", closeErr)
 	}
 
-	var carrier FaultCarrier = iterator
-
-	if payload, ok := carrier.TakeFault(); !ok || payload != "read panic" {
+	if payload, ok := iterator.TakeFault(); !ok || payload != "read panic" {
 		t.Fatalf("expected pending read panic, got %v (%t)", payload, ok)
 	}
 
-	if payload, ok := carrier.TakeFault(); ok {
+	if payload, ok := iterator.TakeFault(); ok {
 		t.Fatalf("fault delivered twice: %v", payload)
 	}
 

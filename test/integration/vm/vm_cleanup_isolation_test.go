@@ -150,7 +150,7 @@ func TestRawVMCancellationStaysAheadOfCleanupFailure(t *testing.T) {
 			t.Fatalf("cancellation propagated a panic: %v", got.recovered)
 		}
 
-		if !errors.Is(got.err, context.Canceled) || !errors.Is(got.err, releaseErr) {
+		if !errors.Is(got.err, context.Canceled) || !errors.Is(got.err, cause) || !errors.Is(got.err, releaseErr) {
 			t.Fatalf("run error = %v, want cancellation and the release failure", got.err)
 		}
 
@@ -469,9 +469,9 @@ func TestRawVMWorkerFaultFoundAtTeardownFollowsThePrimaryError(t *testing.T) {
 				}
 
 				leaves := errorLeaves(got.err)
-				if len(leaves) != 2 || !errors.Is(leaves[0], context.Canceled) ||
-					!strings.Contains(leaves[1].Error(), "unexpected runtime panic: late read panic") {
-					t.Fatalf("run error leaves = %v, want the cancellation then the recovered read panic", leaves)
+				if len(leaves) != 3 || !errors.Is(leaves[0], context.Canceled) || leaves[1] != cause ||
+					!strings.Contains(leaves[2].Error(), "unexpected runtime panic: late read panic") {
+					t.Fatalf("run error leaves = %v, want cancellation, caller cause, then recovered read panic", leaves)
 				}
 
 				var cleanupPanic *runtime.CleanupPanic
@@ -657,5 +657,90 @@ func TestRawVMResultsStayIndependentAcrossReuseAndShutdown(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+// One panic unwinds through one hundred fresh cursors. The boundary must make
+// its routing decision after every callback has had its attempt.
+func TestRawVMDeepPrivateUnwind(t *testing.T) {
+	for name, policy := range cleanupPolicies() {
+		for mode, level := range cleanupLevels() {
+			t.Run(name+"/"+mode, func(t *testing.T) {
+				payload, sentinel := errors.New("read panic"), errors.New("release")
+				var reports []error
+				instance := newCleanupVM(t, "RETURN NEST()", level, vm.WithPanicPolicy(policy), vm.WithCleanupErrorReporter(func(err error) { reports = append(reports, err) }))
+				fault := &cleanupFault{releaseErr: sentinel}
+				source := newFaultList(fault)
+				source.yield = true
+				var visit func(context.Context, runtime.Value, runtime.Value) (runtime.Boolean, error)
+				visit = func(ctx context.Context, _, _ runtime.Value) (runtime.Boolean, error) {
+					if fault.opens == 100 {
+						panic(payload)
+					}
+					return runtime.True, runtime.ForEach(ctx, source, visit)
+				}
+				env, err := vm.NewEnvironment([]vm.EnvironmentOption{vm.WithFunction("NEST", func(ctx runtime.CallContext, _ ...runtime.Value) (runtime.Value, error) {
+					return runtime.None, runtime.ForEach(ctx, source, visit)
+				})})
+				if err != nil {
+					t.Fatal(err)
+				}
+				got, outcome := runGuarded(t.Context(), instance, env)
+				if policy == vm.PanicPropagate {
+					if got != payload || len(reports) != 1 {
+						t.Fatalf("panic %v, reports %d", got, len(reports))
+					}
+					outcome = reports[0]
+				} else if got != nil || len(reports) != 0 || outcome == nil || !strings.Contains(outcome.Error(), "unexpected runtime panic") {
+					t.Fatalf("panic %v, reports %d, outcome %v", got, len(reports), outcome)
+				}
+				count := 0
+				for _, e := range errorLeaves(outcome) {
+					if e == sentinel {
+						count++
+					}
+				}
+				if count != 100 || fault.closes != 100 {
+					t.Fatalf("occurrences %d, physical closes %d", count, fault.closes)
+				}
+			})
+		}
+	}
+}
+
+func TestProtectedRetryConsumesPrivateCleanupAtAttempt(t *testing.T) {
+	for mode, level := range cleanupLevels() {
+		t.Run(mode, func(t *testing.T) {
+			var reports []error
+			instance := newCleanupVM(t, "RETURN STEP() ON ERROR RETRY 1 OR RETURN NONE", level, vm.WithCleanupErrorReporter(func(err error) { reports = append(reports, err) }))
+			payload := errors.New("read panic")
+			fault := &cleanupFault{readPanic: payload, releaseErr: errors.New("release")}
+			calls := 0
+			env, err := vm.NewEnvironment([]vm.EnvironmentOption{vm.WithFunction("STEP", func(ctx runtime.CallContext, _ ...runtime.Value) (v runtime.Value, err error) {
+				calls++
+				if calls == 1 {
+					defer func() {
+						if r := recover(); r == payload {
+							v, err = runtime.None, payload
+						} else if r != nil {
+							panic(r)
+						}
+					}()
+					return runtime.None, (&surfaceProbe{source: newFaultList(fault)}).traverse(ctx)
+				}
+				return runtime.Int(42), nil
+			})})
+			if err != nil {
+				t.Fatal(err)
+			}
+			result, err := instance.Run(t.Context(), env)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer result.Close()
+			if result.Root() != runtime.Int(42) || calls != 2 || fault.closes != 1 || len(reports) != 0 {
+				t.Fatalf("result=%v calls=%d closes=%d reports=%v", result.Root(), calls, fault.closes, reports)
+			}
+		})
 	}
 }

@@ -6,16 +6,12 @@ import (
 	"sync"
 )
 
-// maxPending bounds the failures one scope holds for its boundary. Further
-// deposits are reported at once instead of being queued or dropped.
-const maxPending = 64
-
 type (
 	// Scope collects the cleanup failures of one execution boundary that
 	// could not be returned because a panic was unwinding. The boundary takes
 	// them when it completes: it joins them to the error it returns, or
-	// reports them before a panic propagates. A scope is bounded, belongs to
-	// one boundary and is sealed when that boundary ends, so nothing it held
+	// reports them before a panic propagates. A scope holds only actual failures of
+	// one active boundary and is sealed when that boundary ends, so nothing it held
 	// can reach a later execution.
 	Scope struct {
 		reporter func(error)
@@ -27,7 +23,7 @@ type (
 	scopeKey struct{}
 )
 
-// NewScope creates an open scope whose overflow and late deposits are
+// NewScope creates an open scope whose late deposits are
 // reported through reporter (nil selects the fallback).
 func NewScope(reporter func(error)) *Scope {
 	return &Scope{reporter: reporter}
@@ -38,8 +34,11 @@ func (s *Scope) Init(reporter func(error)) {
 	s.reporter = reporter
 }
 
+// Reporter returns the immutable delivery policy for a child boundary.
+func (s *Scope) Reporter() func(error) { return s.reporter }
+
 // Defer records one cleanup failure for the owning boundary. A nil err is
-// ignored. Once the scope is sealed or full the failure has no boundary left
+// ignored. Once the scope is sealed the failure has no boundary left
 // to return it, so it is reported immediately. No reporter runs under the
 // scope lock.
 func (s *Scope) Defer(err error) {
@@ -55,7 +54,7 @@ func (s *Scope) Defer(err error) {
 
 	s.mu.Lock()
 
-	if s.sealed || len(s.pending) >= maxPending {
+	if s.sealed {
 		s.mu.Unlock()
 		Report(s.reporter, err)
 
@@ -66,45 +65,14 @@ func (s *Scope) Defer(err error) {
 	s.mu.Unlock()
 }
 
-// Len returns a mark for TakeSince: the number of failures currently held.
-func (s *Scope) Len() int {
-	if s == nil {
-		return 0
-	}
-
+// Take removes failures already incurred by this boundary before it handles a
+// returned fault. A protected retry starts with no pending failures.
+func (s *Scope) Take() error {
 	s.mu.Lock()
-	defer s.mu.Unlock()
-
-	return len(s.pending)
-}
-
-// TakeSince removes and joins, in deposit order, the failures recorded at or
-// after mark. Earlier entries stay for the enclosing boundary that owns them.
-// Each occurrence is returned once, also when several share an error value.
-func (s *Scope) TakeSince(mark int) error {
-	if s == nil {
-		return nil
-	}
-
-	s.mu.Lock()
-
-	if mark < 0 {
-		mark = 0
-	}
-
-	if mark >= len(s.pending) {
-		s.mu.Unlock()
-
-		return nil
-	}
-
-	taken := make([]error, len(s.pending)-mark)
-	copy(taken, s.pending[mark:])
-	clear(s.pending[mark:])
-	s.pending = s.pending[:mark]
+	pending := s.pending
+	s.pending = nil
 	s.mu.Unlock()
-
-	return errors.Join(taken...)
+	return errors.Join(pending...)
 }
 
 // Seal ends the owning boundary. It returns what was still pending and makes
@@ -178,8 +146,20 @@ func Settle(ctx context.Context, returned bool, err *error, closeErr error) {
 	switch {
 	case closeErr == nil:
 	case returned:
-		*err = errors.Join(*err, closeErr)
+		*err = WithFailures(*err, closeErr)
 	default:
 		Unwinding(ctx, closeErr)
+	}
+}
+
+// Finish settles work that may have called private operations. Callers set
+// returned immediately before returning their ordinary result.
+func Finish(scope *Scope, reporter func(error), returned bool, err *error) {
+	if secondary := scope.Seal(); secondary != nil {
+		if returned {
+			*err = WithFailures(*err, secondary)
+		} else {
+			Report(reporter, secondary)
+		}
 	}
 }

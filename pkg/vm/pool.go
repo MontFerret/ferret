@@ -11,15 +11,16 @@ import (
 // Pool represents a pool of reusable virtual machines for executing bytecode programs with configurable options.
 // It allows for efficient management of resources by reusing VM instances, reducing the overhead of creating new VMs for each execution.
 type Pool struct {
-	program  *bytecode.Program
-	inUse    map[*VM]struct{}
-	opts     []Option
-	idle     []*VM
-	total    int
-	max      int
-	maxTotal int
-	mu       sync.Mutex
-	closed   bool
+	closeDone chan struct{}
+	program   *bytecode.Program
+	inUse     map[*VM]struct{}
+	opts      []Option
+	idle      []*VM
+	total     int
+	max       int
+	maxTotal  int
+	mu        sync.Mutex
+	closed    bool
 }
 
 func NewPool(program *bytecode.Program, max int, opts ...Option) *Pool {
@@ -164,15 +165,17 @@ func (p *Pool) Release(vm *VM) {
 // Close disposes of every idle VM and rejects further acquisitions. Each idle
 // VM gets one isolated attempt and the failures are returned joined. Instances
 // still in use are disposed of when they are released. Closing again returns
-// nil.
+// nil after idle disposal completes. Cleanup callbacks must not wait on Close.
 func (p *Pool) Close() error {
 	p.mu.Lock()
 	if p.closed {
+		done := p.closeDone
 		p.mu.Unlock()
-
+		if done != nil {
+			<-done
+		}
 		return nil
 	}
-
 	p.closed = true
 	idle := p.idle
 	p.idle = nil
@@ -180,6 +183,8 @@ func (p *Pool) Close() error {
 	p.opts = nil
 
 	if len(idle) > 0 {
+		p.closeDone = make(chan struct{})
+		defer close(p.closeDone)
 		if p.total >= len(idle) {
 			p.total -= len(idle)
 		} else {

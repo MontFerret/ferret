@@ -16,6 +16,7 @@ import (
 	enginesession "github.com/MontFerret/ferret/v2/pkg/engine/internal/session"
 	"github.com/MontFerret/ferret/v2/pkg/fs"
 	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 	"github.com/MontFerret/ferret/v2/pkg/logging"
 	ferretnet "github.com/MontFerret/ferret/v2/pkg/net"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
@@ -168,6 +169,7 @@ func (e *Engine) Run(ctx context.Context, src source.Source, opts ...SessionOpti
 		return nil, err
 	}
 
+	outcome.reporter = e.host.CleanupReporter
 	return newOutput(ctx, outcome), nil
 }
 
@@ -197,7 +199,13 @@ func (e *Engine) run(ctx context.Context, src source.Source, opts ...SessionOpti
 	// panic of the run unwinds through here nothing is returned, so they go
 	// to the cleanup reporter and the panic continues unchanged.
 	returned := false
-	settle := func(closeErr error) {
+	var session *Session
+	defer func() {
+		var sessionErr error
+		if session != nil {
+			sessionErr = ownership.AttemptRelease(session.Close)
+		}
+		closeErr := joinOutputErrors(sessionErr, ownership.AttemptRelease(plan.Close))
 		switch {
 		case !returned:
 			cleanup.Report(e.host.CleanupReporter, closeErr)
@@ -206,18 +214,14 @@ func (e *Engine) run(ctx context.Context, src source.Source, opts ...SessionOpti
 		default:
 			outcome.cleanupErr = errors.Join(outcome.cleanupErr, closeErr)
 		}
-	}
+	}()
 
-	defer func() { settle(plan.Close()) }()
-
-	session, err := plan.NewSession(ctx, opts...)
+	session, err = plan.NewSession(ctx, opts...)
 	if err != nil {
 		returned = true
 
 		return outcome, err
 	}
-
-	defer func() { settle(session.Close()) }()
 
 	outcome, err = session.execute(ctx)
 	returned = true

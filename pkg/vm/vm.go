@@ -84,12 +84,6 @@ func (vm *VM) Run(ctx context.Context, env *Environment) (*Result, error) {
 		return nil, runtime.Error(runtime.ErrInvalidOperation, "benchmark result must be closed before next run")
 	}
 
-	if vm.plan.hostReachable {
-		// Private operations the run starts record here the cleanup failures
-		// they cannot return while a panic unwinds through them.
-		ctx = vm.state.route.resolve(ctx, vm.config.cleanupErrorReporter)
-	}
-
 	if vm.config.panicPolicy == PanicPropagate {
 		return vm.runPropagating(ctx, env)
 	}
@@ -111,7 +105,10 @@ func (vm *VM) Close() error {
 	}
 
 	vm.closed = true
-	vm.config.testing.Close()
+	if benchmark := vm.config.testing.Benchmark; benchmark != nil {
+		vm.config.testing.SetBenchmark(nil)
+		vm.closeErr = joinCleanup(vm.closeErr, ownership.AttemptRelease(benchmark.Close))
+	}
 	vm.closeErr = joinCleanup(vm.closeErr, vm.state.abandonRun())
 	vm.cache = nil
 	vm.program = nil
@@ -147,8 +144,14 @@ func (vm *VM) runRecovering(ctx context.Context, env *Environment) (result *Resu
 
 		// The fault is located before teardown discards the frames.
 		fault := state.runtimeErrorFromPanic(payload)
-		result, err = nil, joinCleanup(fault, state.abandonRun())
+		result, err = nil, cleanup.WithFailures(fault, state.abandonRun())
 	}()
+
+	if vm.plan.hostReachable {
+		// Private operations the run starts record here the cleanup failures
+		// they cannot return while a panic unwinds through them.
+		ctx = vm.state.route.resolve(ctx, vm.config.cleanupErrorReporter)
+	}
 
 	result, err = vm.settleRun(vm.runCore(ctx, env, false))
 	settled = true
@@ -177,6 +180,12 @@ func (vm *VM) runPropagating(ctx context.Context, env *Environment) (*Result, er
 		}
 	}()
 
+	if vm.plan.hostReachable {
+		// Private operations the run starts record here the cleanup failures
+		// they cannot return while a panic unwinds through them.
+		ctx = vm.state.route.resolve(ctx, vm.config.cleanupErrorReporter)
+	}
+
 	result, err := vm.settleRun(vm.runCore(ctx, env, false))
 	settled = true
 
@@ -204,7 +213,7 @@ func (vm *VM) settleRun(root runtime.Value, action sourcePointAction, err error)
 
 		err = state.wrapRuntimeError(err)
 
-		return nil, joinCleanup(err, state.abandonRun())
+		return nil, cleanup.WithFailures(err, state.abandonRun())
 	}
 
 	result := vm.config.testing.Benchmark
@@ -214,7 +223,7 @@ func (vm *VM) settleRun(root runtime.Value, action sourcePointAction, err error)
 
 	state.finishRunInto(root, result)
 
-	if state.route.scope != nil {
+	if state.route.owned != nil {
 		// A panic that host code recovered by itself can leave cleanup
 		// failures behind on a run that still succeeds.
 		cleanup.Report(vm.config.cleanupErrorReporter, state.route.settle())
@@ -565,7 +574,7 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 			hostFn := &hostFunctions[call.ID]
 			// Until ownership activation, every production callback borrows
 			// its Go context and has no managed admission authority.
-			out, err := callCachedHostFunction(state.route.hostContext(ctx), cancellation, call, hostFn, reg, &state.scratch)
+			out, err := callHostAttempt(ctx, state.route.nextHostAttempt(), cancellation, call, hostFn, reg, &state.scratch)
 			state.setCallResult(pc, op, dst, out, err)
 		case bytecode.OpCall, bytecode.OpProtectedCall:
 			callID := inst.InlineSlot
@@ -1543,8 +1552,11 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 
 		// Sticky checkpoint: opcode branches only raise failures; resolution happens here.
 		if state.hasFail {
+			if route := state.route.owned; route != nil {
+				state.failure.err = cleanup.WithFailures(state.failure.err, route.scope.Take())
+			}
 			if isExecutionCancellation(state.failure.err) {
-				return nil, sourcePointContinue, state.failure.err
+				return nil, sourcePointContinue, withCancellationCause(ctx, state.failure.err)
 			}
 
 			if state.resolveFailure() == errReturn {

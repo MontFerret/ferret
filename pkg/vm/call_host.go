@@ -1,9 +1,31 @@
 package vm
 
 import (
+	"context"
+
+	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 	"github.com/MontFerret/ferret/v2/pkg/vm/internal/mem"
 )
+
+// callHostAttempt settles private-operation failures at this invocation before
+// FQL applies its protected-call or retry policy. If work unwinds, the run
+// that applies the panic policy receives the failures instead.
+func callHostAttempt(parent context.Context, attempt *hostAttempt, cancellation executionCancellation, desc *callDescriptor, fn *mem.CachedHostFunction, reg []runtime.Value, scratch *mem.Scratch) (value runtime.Value, err error) {
+	returned := false
+	defer func() {
+		if secondary := attempt.finish(); secondary != nil {
+			if returned {
+				err = cleanup.WithFailures(err, secondary)
+			} else {
+				cleanup.Unwinding(parent, secondary)
+			}
+		}
+	}()
+	value, err = callCachedHostFunction(attempt, cancellation, desc, fn, reg, scratch)
+	returned = true
+	return
+}
 
 func callCachedHostFunction(
 	ctx runtime.CallContext,

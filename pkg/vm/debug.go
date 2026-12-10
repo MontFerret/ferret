@@ -374,23 +374,23 @@ func (d *debugExecution) runLocked(ctx context.Context) (event *DebugExecutionEv
 
 	state := &d.vm.state
 
-	if d.vm.plan.hostReachable {
-		// Each resumption is one boundary: it takes what its private
-		// operations recorded and leaves nothing for the next one.
-		ctx = state.route.resolve(ctx, d.vm.config.cleanupErrorReporter)
-	}
-
 	defer func() {
 		if recovered := recover(); recovered != nil {
 			// The cleanup failures the panic left behind belong to this
 			// stop, not to the stored result of Close.
-			d.terminalErr = joinCleanup(state.runtimeErrorFromPanic(recovered), state.route.take())
+			d.terminalErr = cleanup.WithFailures(state.runtimeErrorFromPanic(recovered), state.route.take())
 			d.status = DebugExecutionPaused
 			d.current = d.errorPoint()
 			event = &DebugExecutionEvent{Reason: DebugStopRuntimeError, Error: d.terminalErr, Depth: state.frames.Len(), Point: d.current}
 			err = nil
 		}
 	}()
+
+	if d.vm.plan.hostReachable {
+		// Each resumption is one boundary: it takes what its private
+		// operations recorded and leaves nothing for the next one.
+		ctx = state.route.resolve(ctx, d.vm.config.cleanupErrorReporter)
+	}
 
 	root, action, runErr := d.vm.runCore(ctx, nil, true)
 
@@ -401,7 +401,7 @@ func (d *debugExecution) runLocked(ctx context.Context) (event *DebugExecutionEv
 	}
 
 	if runErr != nil {
-		d.terminalErr = joinCleanup(state.wrapRuntimeError(runErr), state.route.take())
+		d.terminalErr = cleanup.WithFailures(state.wrapRuntimeError(runErr), state.route.take())
 		d.status = DebugExecutionPaused
 		d.current = d.errorPoint()
 
@@ -441,7 +441,7 @@ func (d *debugExecution) terminate(err error, point *bytecode.DebugPoint, depth 
 	state := &d.vm.state
 	closeErr := state.endRunWithError()
 	d.closeErr = joinCleanup(d.closeErr, closeErr)
-	err = joinCleanup(err, joinCleanup(state.route.take(), closeErr))
+	err = cleanup.WithFailures(err, joinCleanup(state.route.take(), closeErr))
 
 	d.status = DebugExecutionTerminated
 

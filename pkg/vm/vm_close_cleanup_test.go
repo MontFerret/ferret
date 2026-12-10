@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
+	vmtest "github.com/MontFerret/ferret/v2/pkg/vm/test"
 )
 
 // Closing a VM releases what it still holds whatever an earlier release did.
@@ -68,5 +69,27 @@ func TestVMCloseAttemptsEveryCloserAfterAPanic(t *testing.T) {
 	// Close returns its failures, so none of them is also reported.
 	if len(reported) != 0 || len(*fallback) != 0 {
 		t.Fatalf("returned close failures were also reported: %v %v", reported, *fallback)
+	}
+}
+
+func TestVMCloseRetainsReusableBenchmarkResultFailure(t *testing.T) {
+	instance, err := NewWith(newPoolTestProgram(), WithTesting(vmtest.WithBenchmarkMode()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := instance.Run(t.Context(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fault := errors.New("benchmark result close")
+	var attempts int
+	result.AdoptCloser(runtime.NewAcquisition(func() error { attempts++; return fault }))
+	for range 2 {
+		if err := instance.Close(); !errors.Is(err, fault) {
+			t.Fatalf("VM.Close = %v", err)
+		}
+	}
+	if attempts != 1 || result.Close() != nil {
+		t.Fatalf("benchmark result retried, attempts %d", attempts)
 	}
 }

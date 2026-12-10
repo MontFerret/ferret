@@ -2,11 +2,11 @@ package sdk
 
 import (
 	"context"
-	"errors"
 	"reflect"
 	"sort"
 	"strings"
 
+	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -793,13 +793,13 @@ func joinDecodeErrors(primary, secondary error, path *conversionPath) error {
 	}
 
 	if primary == nil {
-		return secondary
+		return cleanup.WithFailures(nil, secondary)
 	}
 
 	return newDecodeErrorWithoutPath(
 		path.String(),
 		DecodeErrorKindSource,
-		errors.Join(primary, secondary),
+		cleanup.WithFailures(primary, secondary),
 		false,
 	)
 }

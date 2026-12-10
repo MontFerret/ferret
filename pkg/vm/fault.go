@@ -22,7 +22,7 @@ type pendingFault struct {
 // collect takes the fault a closer carries, if any. The first one found is
 // the fault; any other is kept as a recovered secondary.
 func (f *pendingFault) collect(closer io.Closer) {
-	carrier, ok := closer.(data.FaultCarrier)
+	carrier, ok := closer.(*data.StreamGroupIterator)
 	if !ok {
 		return
 	}

@@ -8,6 +8,7 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/encoding"
 	j "github.com/MontFerret/ferret/v2/pkg/encoding/json"
 	m "github.com/MontFerret/ferret/v2/pkg/encoding/msgpack"
+	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
 	"github.com/MontFerret/ferret/v2/pkg/internal/encodingownership"
 	"github.com/MontFerret/ferret/v2/pkg/internal/invocation"
 	"github.com/MontFerret/ferret/v2/pkg/internal/materialization"
@@ -359,5 +360,39 @@ func TestDetachedCodecHookVisitorContexts(t *testing.T) {
 		if err := foreign.Close(); err != nil {
 			t.Fatal(err)
 		}
+	}
+}
+
+type failingMaterializerCursor struct {
+	failure error
+	countedCursor
+}
+
+func (c *failingMaterializerCursor) Close() error {
+	c.closes++
+	return c.failure
+}
+
+func TestStagedMaterializerRoutesPrivateUnwind(t *testing.T) {
+	work, release := errors.New("conversion"), errors.New("cursor release")
+	cursor := &failingMaterializerCursor{failure: release}
+	source := &grantIterable{Value: runtime.String("borrowed"), grant: func(context.Context) (runtime.CursorGrant, error) {
+		return runtime.FreshCursor(func(context.Context) (runtime.Iterator, error) { return cursor, nil }), nil
+	}}
+	result := detachValue(t, source)
+	defer result.Close()
+	outer := cleanup.NewScope(func(err error) { t.Fatalf("unexpected reporter call %v", err) })
+	var payload any
+	func() {
+		defer func() { payload = recover() }()
+		_, _ = materialization.Materialize(cleanup.WithScope(t.Context(), outer), result, func(call runtime.CallContext, root runtime.Value) (int, error) {
+			return 0, runtime.ForEach(call, root.(runtime.Iterable), func(context.Context, runtime.Value, runtime.Value) (runtime.Boolean, error) { panic(work) })
+		})
+	}()
+	if payload != work || cursor.closes != 1 || !errors.Is(outer.Seal(), release) {
+		t.Fatalf("payload %v, closes %d", payload, cursor.closes)
+	}
+	if err := result.Close(); err != nil || cursor.closes != 1 {
+		t.Fatalf("close %v, cursor closes %d", err, cursor.closes)
 	}
 }

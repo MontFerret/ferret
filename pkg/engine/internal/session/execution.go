@@ -74,21 +74,35 @@ func NewExecution(ctx context.Context, config Config, h *host.Host, hooks *host.
 	return execution, err
 }
 
-// Run invokes the VM with session services. The caller must settle run hooks
-// before passing a successful result to MaterializeAndClose, and must end the
-// run with SettleRun or AbandonRun.
-//
-// Each run gets its own cleanup scope: private operations of the VM and of
-// materialization record there the cleanup failures they cannot return while
-// a panic unwinds through them. A context retained from an earlier run keeps
-// that run's sealed scope and cannot reach this one.
-func (e *Execution) Run(ctx context.Context) (*vm.Result, error) {
-	run := &runScope{}
-	run.scope.Init(e.cleanupReporter)
-	e.run = run
+// CleanupReporter returns the policy detached output can retain.
+func (e *Execution) CleanupReporter() func(error) { return e.cleanupReporter }
 
+// BeginRun arms the diagnostic scope before any application hook can run.
+func (e *Execution) BeginRun() {
+	e.run = &runScope{}
+	e.run.scope.Init(e.cleanupReporter)
+}
+
+// Run invokes the VM with session services.
+func (e *Execution) Run(ctx context.Context) (*vm.Result, error) {
+	if e.run == nil {
+		e.BeginRun()
+	}
+	run := e.run
 	return e.vm.Run(run.bind(&run.exec, e.extendContext(ctx)), e.environment)
 }
+
+// HookContext preserves the caller or the replacement context while routing
+// private-operation failures to this session run.
+func (e *Execution) HookContext(ctx context.Context) context.Context {
+	if ctx == nil || !e.hooks.HasRunHooks() || cleanup.ScopeOf(ctx) == &e.run.scope {
+		return ctx
+	}
+	return cleanup.WithScope(ctx, &e.run.scope)
+}
+
+// BeforeRunFailures settles private work recovered by an admission hook.
+func (e *Execution) BeforeRunFailures() error { return e.run.scope.Take() }
 
 // MaterializeAndClose encodes and releases a successful VM result. Separate
 // errors let the native Session preserve hook, encoding, and cleanup ordering.
@@ -122,8 +136,8 @@ func (e *Execution) SettleRun() error {
 // AbandonRun ends a run that a panic is unwinding. Nothing can be returned
 // through the panic, so the recorded failures and closeErr, the result of the
 // guard that released the VM result, go to the cleanup reporter.
-func (e *Execution) AbandonRun(closeErr error) {
-	cleanup.Report(e.cleanupReporter, errors.Join(e.SettleRun(), closeErr))
+func (e *Execution) AbandonRun(vmFailures, closeErr error) {
+	cleanup.Report(e.cleanupReporter, errors.Join(vmFailures, e.SettleRun(), closeErr))
 }
 
 // Close runs close hooks, closes owned host resources, and returns the

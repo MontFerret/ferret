@@ -9,7 +9,9 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/encoding"
 	"github.com/MontFerret/ferret/v2/pkg/engine/internal/host"
 	enginesession "github.com/MontFerret/ferret/v2/pkg/engine/internal/session"
+	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
+	"github.com/MontFerret/ferret/v2/pkg/vm"
 )
 
 // Session represents the execution of a compiled Ferret program.
@@ -33,6 +35,7 @@ type (
 	// runOutcome contains only detached representation and observed errors.
 	// It never owns the caller's session or the materialized VM result.
 	runOutcome struct {
+		reporter     func(error)
 		content      *encoding.Content
 		operationErr error
 		cleanupErr   error
@@ -49,6 +52,7 @@ func (s *Session) Run(c context.Context) (encoding.Output, error) {
 		return nil, err
 	}
 
+	outcome.reporter = s.execution.CleanupReporter()
 	return newOutput(c, outcome), nil
 }
 
@@ -78,10 +82,27 @@ func (s *Session) execute(c context.Context) (runOutcome, error) {
 		return runOutcome{}, runtime.Error(runtime.ErrInvalidOperation, "session is closed")
 	}
 
-	// Before-run hooks can replace the context used for the rest of execution.
-	ctx, err := s.hooks.RunBeforeRun(c)
+	s.execution.BeginRun()
+	var out *vm.Result
+	var vmErr error
+	var hookErr error
+	settled := false
+	defer func() {
+		if settled {
+			return
+		}
+		var closeErr error
+		if out != nil {
+			closeErr = out.Close()
+		}
+		s.execution.AbandonRun(joinOutputErrors(cleanup.ReturnedFailures(vmErr), cleanup.ReturnedFailures(hookErr)), closeErr)
+	}()
+
+	ctx, err := s.hooks.RunBeforeRun(s.execution.HookContext(c))
+	err = cleanup.WithFailures(err, s.execution.BeforeRunFailures())
 	if err != nil {
-		return runOutcome{}, errors.Join(fmt.Errorf("before run hooks: %w", err), c.Err())
+		settled = true
+		return runOutcome{}, errors.Join(fmt.Errorf("before run hooks: %w", err), c.Err(), s.execution.SettleRun())
 	}
 
 	err = c.Err()
@@ -93,39 +114,21 @@ func (s *Session) execute(c context.Context) (runOutcome, error) {
 	}
 
 	if err != nil {
-		hookErr := s.hooks.RunAfterRun(ctx, err)
+		hookErr := s.hooks.RunAfterRun(s.execution.HookContext(ctx), err)
 		if hookErr != nil {
 			hookErr = fmt.Errorf("after run hooks: %w", hookErr)
 		}
 
-		return runOutcome{}, errors.Join(err, hookErr)
+		settled = true
+		return runOutcome{}, errors.Join(err, hookErr, s.execution.SettleRun())
 	}
 
 	// VM entry is the admission boundary. From here failures belong to output.
-	out, err := s.execution.Run(ctx)
-
-	// Hooks and encoders may panic after the VM has transferred result ownership.
-	// Retain rollback until materialization closes that result normally. Such
-	// a panic leaves unchanged; the guard releases the result and what that
-	// release and the run's private operations failed to clean up goes to
-	// the cleanup reporter, the only route left.
-	settled := false
-
-	defer func() {
-		if settled {
-			return
-		}
-
-		var closeErr error
-		if out != nil {
-			closeErr = out.Close()
-		}
-
-		s.execution.AbandonRun(closeErr)
-	}()
+	out, vmErr = s.execution.Run(ctx)
+	err = vmErr
 
 	// Every after-run hook receives the same primary execution error.
-	hookErr := s.hooks.RunAfterRun(ctx, err)
+	hookErr = s.hooks.RunAfterRun(s.execution.HookContext(ctx), err)
 	if hookErr != nil {
 		hookErr = fmt.Errorf("after run hooks: %w", hookErr)
 	}
@@ -145,7 +148,7 @@ func (s *Session) execute(c context.Context) (runOutcome, error) {
 	// A panic that host code recovered by itself can leave cleanup failures
 	// recorded on a run that still completes. They belong to its cleanup.
 	if pending := s.execution.SettleRun(); pending != nil {
-		closeErr = errors.Join(closeErr, pending)
+		closeErr = errors.Join(pending, closeErr)
 	}
 
 	return runOutcome{content: content, operationErr: joinOutputErrors(hookErr, encodeErr), cleanupErr: closeErr}, nil

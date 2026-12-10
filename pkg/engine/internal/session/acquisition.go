@@ -155,7 +155,6 @@ func (a *acquisition) newDebugSession(config Config, h *host.Host, hooks *host.S
 			Logger:            a.logger,
 			FileSystem:        a.filesystem,
 			Network:           h.Network,
-			CleanupReporter:   a.reporter,
 		}, a.limiter, a.resources),
 		Source:               program.Source,
 		DebugPoints:          program.Metadata.DebugPoints,

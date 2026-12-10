@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
-	"fmt"
+
 	"log"
 	"strings"
 	"testing"
@@ -114,11 +114,7 @@ func TestScopeTakesEachOccurrenceOnceInOrder(t *testing.T) {
 	scope.Defer(other)
 	scope.Defer(sentinel)
 
-	if got := scope.Len(); got != 3 {
-		t.Fatalf("held %d failures, want 3", got)
-	}
-
-	taken := scope.TakeSince(0)
+	taken := scope.Seal()
 
 	joined, ok := taken.(interface{ Unwrap() []error })
 	if !ok {
@@ -129,29 +125,12 @@ func TestScopeTakesEachOccurrenceOnceInOrder(t *testing.T) {
 		t.Fatalf("taken %v, want sentinel, other, sentinel", got)
 	}
 
-	if again := scope.TakeSince(0); again != nil {
+	if again := scope.Seal(); again != nil {
 		t.Fatalf("second take returned %v", again)
 	}
 
 	if len(*fallback) != 0 {
 		t.Fatalf("pending failures were also reported: %v", *fallback)
-	}
-}
-
-func TestScopeMarkLeavesEarlierEntriesToTheirBoundary(t *testing.T) {
-	outer, inner := errors.New("outer"), errors.New("inner")
-	scope := cleanup.NewScope(nil)
-
-	scope.Defer(outer)
-	mark := scope.Len()
-	scope.Defer(inner)
-
-	if got := scope.TakeSince(mark); !errors.Is(got, inner) || errors.Is(got, outer) {
-		t.Fatalf("nested boundary took %v, want only its own failure", got)
-	}
-
-	if got := scope.TakeSince(0); !errors.Is(got, outer) || errors.Is(got, inner) {
-		t.Fatalf("outer boundary took %v, want only its own failure", got)
 	}
 }
 
@@ -174,33 +153,12 @@ func TestSealedScopeReportsLateDeposits(t *testing.T) {
 		t.Fatalf("late deposit reported as %v", reported)
 	}
 
-	if got := scope.TakeSince(0); got != nil {
+	if got := scope.Seal(); got != nil {
 		t.Fatalf("sealed scope still held %v", got)
 	}
 
 	if len(*fallback) != 0 {
 		t.Fatalf("fallback used beside the scope reporter: %v", *fallback)
-	}
-}
-
-func TestScopeIsBoundedWithoutLosingFailures(t *testing.T) {
-	var reported []error
-
-	scope := cleanup.NewScope(func(err error) { reported = append(reported, err) })
-
-	const total = 200
-
-	for i := range total {
-		scope.Defer(fmt.Errorf("failure %d", i))
-	}
-
-	held := scope.Len()
-	if held >= total || held == 0 {
-		t.Fatalf("scope held %d of %d failures; it must be bounded", held, total)
-	}
-
-	if held+len(reported) != total {
-		t.Fatalf("held %d + reported %d, want %d in total", held, len(reported), total)
 	}
 }
 
@@ -214,7 +172,7 @@ func TestUnwindingUsesTheNearestScopeOrTheFallback(t *testing.T) {
 	cleanup.Unwinding(context.Background(), standalone)
 	cleanup.Unwinding(ctx, nil)
 
-	if got := scope.TakeSince(0); got == nil || !errors.Is(got, routed) || errors.Is(got, standalone) {
+	if got := scope.Seal(); got == nil || !errors.Is(got, routed) || errors.Is(got, standalone) {
 		t.Fatalf("scope received %v", got)
 	}
 
@@ -224,5 +182,27 @@ func TestUnwindingUsesTheNearestScopeOrTheFallback(t *testing.T) {
 
 	if cleanup.ScopeOf(context.Background()) != nil || cleanup.ScopeOf(ctx) != scope {
 		t.Fatal("ScopeOf did not resolve the carried scope")
+	}
+}
+
+func TestBoundarySettlesEveryOccurrenceBeforeDelivery(t *testing.T) {
+	var reports []error
+	scope := cleanup.NewScope(func(err error) { reports = append(reports, err) })
+	fault := errors.New("release")
+	for range 100 {
+		scope.Defer(fault)
+	}
+	result := scope.Seal()
+	if len(reports) != 0 {
+		t.Fatalf("reported %d occurrences before the boundary selected its return channel", len(reports))
+	}
+	joined := result.(interface{ Unwrap() []error }).Unwrap()
+	if len(joined) != 100 {
+		t.Fatalf("returned %d occurrences, want 100", len(joined))
+	}
+	for _, err := range joined {
+		if err != fault {
+			t.Fatalf("lost occurrence identity: %v", err)
+		}
 	}
 }

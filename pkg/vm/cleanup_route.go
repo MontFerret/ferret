@@ -2,6 +2,7 @@ package vm
 
 import (
 	"context"
+	"sync/atomic"
 	"time"
 
 	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
@@ -15,14 +16,11 @@ type (
 	// because a panic is unwinding through it. The run's boundary takes those
 	// failures when it applies its panic policy.
 	//
-	// A run reuses the scope its context already carries, as an engine session
-	// provides. Otherwise it owns one, held by ownedRoute. A program that
-	// cannot reach host code never resolves a route.
+	// A run owns its scope even when nested runs share a parent context.
 	cleanupRoute struct {
-		scope *cleanup.Scope
 		owned *ownedRoute
-		host  runtime.CallContext
-		mark  int
+		outer *cleanup.Scope
+		slots []hostAttempt
 	}
 
 	// ownedRoute is the single allocation of a run that owns its route. The
@@ -30,6 +28,7 @@ type (
 	// further contexts.
 	ownedRoute struct {
 		parent context.Context
+		first  [1]hostAttempt
 		scope  cleanup.Scope
 	}
 
@@ -49,6 +48,13 @@ type (
 	// the managed-origin marker and its Adopt is unavailable.
 	hostCallContext ownedRoute
 
+	// A host can retain its context. A distinct view keeps a late operation
+	// from depositing into a later call. Most calls never look up the scope.
+	hostAttempt struct {
+		*hostCallContext
+		pending atomic.Pointer[cleanup.Scope]
+	}
+
 	afterFuncHook interface {
 		AfterFunc(func()) func() bool
 	}
@@ -59,21 +65,13 @@ type (
 )
 
 // resolve binds the route for one run and returns the context its operations
-// use. It performs the run's only context lookup and, when the run must own
-// its route, its only allocation.
+// use. Each nested run gets its own scope.
 func (r *cleanupRoute) resolve(ctx context.Context, reporter func(error)) context.Context {
-	if scope := cleanup.ScopeOf(ctx); scope != nil {
-		r.scope = scope
-		r.mark = scope.Len()
-
-		return ctx
-	}
-
+	r.outer = cleanup.ScopeOf(ctx)
 	owned := &ownedRoute{parent: ctx}
 	owned.scope.Init(reporter)
-
 	r.owned = owned
-	r.scope = &owned.scope
+	r.slots = owned.first[:]
 
 	if _, ok := ctx.(runtime.CallContext); ok {
 		return (*routedCallContext)(owned)
@@ -82,59 +80,69 @@ func (r *cleanupRoute) resolve(ctx context.Context, reporter func(error)) contex
 	return (*routedContext)(owned)
 }
 
-// hostContext returns the call context of the run's host functions.
-func (r *cleanupRoute) hostContext(ctx context.Context) runtime.CallContext {
-	if r.host != nil {
-		return r.host
-	}
-
-	if r.owned != nil {
-		r.host = (*hostCallContext)(r.owned)
-	} else {
-		r.host = runtime.NewDirectCallContext(ctx)
-	}
-
-	return r.host
-}
-
-// take ends the run's use of the route and returns the failures recorded
-// during it. An owned scope is sealed, so a context retained past the run
-// reports directly instead of reaching a later run. A reused scope keeps the
-// entries that precede this run for the boundary that owns them.
+// Each run owns its deposits. Detach the route before returning to embedder code.
 func (r *cleanupRoute) take() error {
-	if r.scope == nil {
+	if r.owned == nil {
 		return nil
 	}
-
-	var err error
-	if r.owned != nil {
-		err = r.owned.scope.Seal()
-	} else {
-		err = r.scope.TakeSince(r.mark)
-	}
-
+	scope := &r.owned.scope
 	*r = cleanupRoute{}
+	return scope.Seal()
+}
 
+// A successful nested run transfers remaining diagnostics to the enclosing
+// output boundary. A raw run delivers them to its reporter.
+func (r *cleanupRoute) settle() error {
+	outer := r.outer
+	err := r.take()
+	if err != nil && outer != nil {
+		outer.Defer(err)
+		return nil
+	}
 	return err
 }
 
-// settle ends the route of a run that succeeded and returns the failures the
-// run itself must report. A run that owns its route has no later boundary, so
-// whatever a recovered panic left there is returned for the reporter. A
-// reused scope keeps its entries: its owner settles them with the result.
-func (r *cleanupRoute) settle() error {
-	if r.scope == nil {
+// Views are issued once. Batching amortizes allocation on scalar host loops;
+// a retained view keeps only its batch and the immutable run context.
+func (r *cleanupRoute) nextHostAttempt() *hostAttempt {
+	if len(r.slots) == 0 {
+		r.slots = make([]hostAttempt, 32)
+	}
+	a := &r.slots[0]
+	r.slots = r.slots[1:]
+	a.hostCallContext = (*hostCallContext)(r.owned)
+	return a
+}
+
+var finishedHostAttempt cleanup.Scope
+
+func (a *hostAttempt) Value(key any) any {
+	if !cleanup.IsScopeKey(key) {
+		return a.hostCallContext.Value(key)
+	}
+	scope := a.pending.Load()
+	if scope == nil {
+		scope = cleanup.NewScope(a.hostCallContext.scope.Reporter())
+		if !a.pending.CompareAndSwap(nil, scope) {
+			scope = a.pending.Load()
+		}
+	}
+	if scope == &finishedHostAttempt {
+		// No live invocation can consume a diagnostic from this view.
+		scope = cleanup.NewScope(a.hostCallContext.scope.Reporter())
+		scope.Seal()
+	}
+	return scope
+}
+
+// finish races safely with first lookup by a late worker. A scope already
+// handed out is sealed, so even that worker cannot reach a future call.
+func (a *hostAttempt) finish() error {
+	scope := a.pending.Swap(&finishedHostAttempt)
+	if scope == nil {
 		return nil
 	}
-
-	var err error
-	if r.owned != nil {
-		err = r.owned.scope.Seal()
-	}
-
-	*r = cleanupRoute{}
-
-	return err
+	return scope.Seal()
 }
 
 func (c *routedContext) Deadline() (time.Time, bool) { return c.parent.Deadline() }

@@ -163,7 +163,7 @@ func TestCleanupRouteHostContextIsAStandaloneBoundary(t *testing.T) {
 		var route cleanupRoute
 
 		routed := route.resolve(call, nil)
-		host := route.hostContext(routed)
+		host := (*hostCallContext)(route.owned)
 
 		if ownership.DerivesFromManaged(host) {
 			t.Fatal("host context exposes the managed origin")
@@ -194,10 +194,8 @@ func TestCleanupRouteHostContextIsAStandaloneBoundary(t *testing.T) {
 	}
 }
 
-// A run reuses the scope its context already carries and takes only what was
-// recorded during the run. Earlier entries stay for the boundary that owns
-// them, and the context itself is passed on unchanged.
-func TestCleanupRouteReusesAnEnclosingScope(t *testing.T) {
+// Nested executions have independent deposits even under a shared parent.
+func TestCleanupRouteIsolatesAnEnclosingScope(t *testing.T) {
 	earlier, during := errors.New("earlier"), errors.New("during")
 	scope := cleanup.NewScope(nil)
 	parent := cleanup.WithScope(t.Context(), scope)
@@ -206,11 +204,11 @@ func TestCleanupRouteReusesAnEnclosingScope(t *testing.T) {
 	var route cleanupRoute
 
 	routed := route.resolve(parent, nil)
-	if routed != parent {
-		t.Fatal("route wrapped a context that already carries a scope")
+	if cleanup.ScopeOf(routed) == scope {
+		t.Fatal("nested run reused the enclosing scope")
 	}
 
-	cleanup.Unwinding(route.hostContext(routed), during)
+	cleanup.Unwinding((*hostCallContext)(route.owned), during)
 
 	if taken := route.take(); taken == nil || !errors.Is(taken, during) || errors.Is(taken, earlier) {
 		t.Fatalf("run took %v, want only its own failure", taken)
@@ -231,15 +229,15 @@ func TestCleanupRouteOwnedScopeIsSealedAtTheBoundary(t *testing.T) {
 		reported []error
 	)
 
-	routed := route.resolve(t.Context(), func(err error) { reported = append(reported, err) })
-	host := route.hostContext(routed)
-	cleanup.Unwinding(routed, during)
+	route.resolve(t.Context(), func(err error) { reported = append(reported, err) })
+	host := (*hostCallContext)(route.owned)
+	cleanup.Unwinding(host, during)
 
 	if taken := route.take(); !errors.Is(taken, during) || len(reported) != 0 {
 		t.Fatalf("run took %v and reported %v", taken, reported)
 	}
 
-	if route.scope != nil || route.owned != nil || route.host != nil {
+	if route.outer != nil || route.owned != nil {
 		t.Fatal("route kept state after its boundary")
 	}
 
@@ -272,7 +270,7 @@ func TestCleanupRouteViewsForwardTheirContext(t *testing.T) {
 	var route cleanupRoute
 
 	routed := route.resolve(parent, nil)
-	views := map[string]context.Context{"internal": routed, "host": route.hostContext(routed)}
+	views := map[string]context.Context{"internal": routed, "host": (*hostCallContext)(route.owned)}
 
 	fired := make(chan string, len(views))
 

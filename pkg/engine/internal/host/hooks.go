@@ -5,6 +5,7 @@ import (
 	"errors"
 	"slices"
 
+	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
 	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 	"github.com/MontFerret/ferret/v2/pkg/module"
 )
@@ -269,13 +270,20 @@ func (s *SessionHooks) OnClose(hook module.SessionCloseHook) {
 	s.onClose = append(s.onClose, hook)
 }
 
+// HasRunHooks reports whether an application callback needs the run context.
+func (s *SessionHooks) HasRunHooks() bool { return len(s.beforeRun)+len(s.afterRun) > 0 }
+
 // RunBeforeRun chains callback contexts in registration order, stopping at the first error.
 func (s *SessionHooks) RunBeforeRun(ctx context.Context) (context.Context, error) {
 	if len(s.beforeRun) == 0 {
 		return ctx, nil
 	}
 
+	scope := cleanup.ScopeOf(ctx)
 	for _, hook := range s.beforeRun {
+		if scope != nil && ctx != nil && cleanup.ScopeOf(ctx) != scope {
+			ctx = cleanup.WithScope(ctx, scope)
+		}
 		var err error
 
 		// Each hook receives the context returned by the previous hook.
@@ -297,16 +305,30 @@ func (s *SessionHooks) RunAfterRun(ctx context.Context, err error) error {
 	size := len(s.afterRun)
 	errs := make([]error, 0, size)
 
+	outer := cleanup.ScopeOf(ctx)
+	var reporter func(error)
+	if outer != nil {
+		reporter = outer.Reporter()
+	}
+	scope := cleanup.NewScope(reporter)
+	ctx = cleanup.WithScope(ctx, scope)
+	returned := false
+	defer func() {
+		if !returned {
+			outer.Defer(errors.Join(cleanup.ReturnedFailures(errors.Join(errs...)), scope.Seal()))
+		}
+	}()
+
 	// After-run hooks execute in reverse registration order (LIFO).
 	for i := size - 1; i >= 0; i-- {
-		if hookErr := s.afterRun[i](ctx, err); hookErr != nil {
+		workErr := s.afterRun[i](ctx, err)
+		if hookErr := cleanup.WithFailures(workErr, scope.Take()); hookErr != nil {
 			errs = append(errs, hookErr)
-			// Continue so remaining hooks can run their post-run handling.
-			continue
 		}
 	}
 
-	return errors.Join(errs...)
+	returned = true
+	return errors.Join(append(errs, scope.Seal())...)
 }
 
 // RunClose attempts every shutdown callback once and joins their failures in
