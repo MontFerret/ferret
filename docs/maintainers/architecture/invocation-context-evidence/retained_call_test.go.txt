@@ -1,0 +1,49 @@
+package vm_test
+
+import (
+	"context"
+	"errors"
+	"testing"
+
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+	"github.com/MontFerret/ferret/v2/pkg/vm"
+)
+
+// Both traversals start inside B. Only the context supplied to ForEach
+// determines which cleanup occurrence is already late.
+func TestResearchRetainedContextDuringNextCall(t *testing.T) {
+	for mode, level := range cleanupLevels() {
+		t.Run(mode, func(t *testing.T) {
+			fault := &cleanupFault{readPanic: errors.New("read"), releaseErr: errors.New("close")}
+			var held context.Context
+			var reports []error
+			instance := newCleanupVM(t, "RETURN USE(SAVE())", level,
+				vm.WithCleanupErrorReporter(func(e error) { reports = append(reports, e) }))
+			env := cleanupTestEnvironment(t,
+				vm.WithFunction("SAVE", func(ctx runtime.CallContext, _ ...runtime.Value) (runtime.Value, error) {
+					held = context.WithValue(ctx, struct{}{}, 1)
+					return runtime.None, nil
+				}),
+				vm.WithFunction("USE", func(current runtime.CallContext, _ ...runtime.Value) (runtime.Value, error) {
+					recoverPrivateTraversal(t, held, fault)
+					if len(reports) != 1 || !errors.Is(reports[0], fault.releaseErr) {
+						t.Fatalf("after traversal through A, reports=%v", reports)
+					}
+					recoverPrivateTraversal(t, current, fault)
+					if len(reports) != 1 {
+						t.Fatalf("after traversal through B, reports=%v", reports)
+					}
+					return runtime.Int(42), nil
+				}))
+			result, err := instance.Run(t.Context(), env)
+			if err != nil || result == nil || result.Root() != runtime.Int(42) {
+				t.Fatalf("result=%v error=%v", result, err)
+			}
+			leaves := errorLeaves(result.Close())
+			if fault.opens != 2 || fault.closes != 2 || len(reports) != 1 ||
+				len(errorLeaves(reports[0])) != 1 || len(leaves) != 1 || leaves[0] != fault.releaseErr {
+				t.Fatalf("opens=%d closes=%d reports=%v result cleanup=%v", fault.opens, fault.closes, reports, leaves)
+			}
+		})
+	}
+}
