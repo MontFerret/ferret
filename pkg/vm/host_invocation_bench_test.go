@@ -124,7 +124,7 @@ func BenchmarkHostInvocation(b *testing.B) {
 				b.Fatal(err)
 			}
 			defer vm.Close()
-			var ctx context.Context = context.Background()
+			ctx := context.Background()
 			if c.parent == "cancelable" || c.parent == "canceled" {
 				var cancel context.CancelFunc
 				ctx, cancel = context.WithCancel(ctx)
