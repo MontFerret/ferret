@@ -1,0 +1,18 @@
+=== RUN   TestHostAttemptRetentionEvidence
+=== RUN   TestHostAttemptRetentionEvidence/none/1048576
+    host_attempt_retention_test.go:42: sampled_peak_delta=3559600
+    host_attempt_retention_test.go:45: holder_count=0 holder_capacity_bytes=0
+    host_attempt_retention_test.go:50: allocated=75503536 live_delta=5424 released_delta=5408
+=== RUN   TestHostAttemptRetentionEvidence/fixed16/1048576
+    host_attempt_retention_test.go:42: sampled_peak_delta=3533952
+    host_attempt_retention_test.go:45: holder_count=16 holder_capacity_bytes=128
+    host_attempt_retention_test.go:50: allocated=75503904 live_delta=6920 released_delta=5648
+=== RUN   TestHostAttemptRetentionEvidence/sparse32/1048576
+    host_attempt_retention_test.go:42: sampled_peak_delta=5587304
+    host_attempt_retention_test.go:45: holder_count=32768 holder_capacity_bytes=303104
+    host_attempt_retention_test.go:50: allocated=76799592 live_delta=2662368 released_delta=-104
+--- PASS: TestHostAttemptRetentionEvidence (0.25s)
+    --- PASS: TestHostAttemptRetentionEvidence/none/1048576 (0.08s)
+    --- PASS: TestHostAttemptRetentionEvidence/fixed16/1048576 (0.07s)
+    --- PASS: TestHostAttemptRetentionEvidence/sparse32/1048576 (0.10s)
+PASS

@@ -1,0 +1,93 @@
+=== RUN   TestHostAttemptRetentionEvidence
+=== RUN   TestHostAttemptRetentionEvidence/none/65536
+    host_attempt_retention_test.go:38: holder_count=0 holder_capacity_bytes=0
+    host_attempt_retention_test.go:43: allocated=524400 live_delta=-1424 released_delta=-568
+=== RUN   TestHostAttemptRetentionEvidence/one/65536
+    host_attempt_retention_test.go:38: holder_count=1 holder_capacity_bytes=32
+    host_attempt_retention_test.go:43: allocated=524400 live_delta=-1344 released_delta=-616
+=== RUN   TestHostAttemptRetentionEvidence/fixed16/65536
+    host_attempt_retention_test.go:38: holder_count=16 holder_capacity_bytes=128
+    host_attempt_retention_test.go:43: allocated=524592 live_delta=-1056 released_delta=-360
+=== RUN   TestHostAttemptRetentionEvidence/sparse32/65536
+    host_attempt_retention_test.go:38: holder_count=2048 holder_capacity_bytes=18424
+    host_attempt_retention_test.go:43: allocated=572592 live_delta=279216 released_delta=-456
+=== RUN   TestHostAttemptRetentionEvidence/all/65536
+    host_attempt_retention_test.go:38: holder_count=65536 holder_capacity_bytes=606208
+    host_attempt_retention_test.go:43: allocated=3300528 live_delta=1129264 released_delta=-344
+=== RUN   TestHostAttemptRetentionEvidence/none/262144
+    host_attempt_retention_test.go:38: holder_count=0 holder_capacity_bytes=0
+    host_attempt_retention_test.go:43: allocated=2097264 live_delta=-1344 released_delta=-392
+=== RUN   TestHostAttemptRetentionEvidence/one/262144
+    host_attempt_retention_test.go:38: holder_count=1 holder_capacity_bytes=32
+    host_attempt_retention_test.go:43: allocated=2097296 live_delta=-1328 released_delta=-600
+=== RUN   TestHostAttemptRetentionEvidence/fixed16/262144
+    host_attempt_retention_test.go:38: holder_count=16 holder_capacity_bytes=128
+    host_attempt_retention_test.go:43: allocated=2097456 live_delta=-1088 released_delta=-616
+=== RUN   TestHostAttemptRetentionEvidence/sparse32/262144
+    host_attempt_retention_test.go:38: holder_count=8192 holder_capacity_bytes=65536
+    host_attempt_retention_test.go:43: allocated=2317488 live_delta=1112640 released_delta=-456
+=== RUN   TestHostAttemptRetentionEvidence/all/262144
+    host_attempt_retention_test.go:38: holder_count=262144 holder_capacity_bytes=2367488
+    host_attempt_retention_test.go:43: allocated=13565216 live_delta=4463408 released_delta=-440
+=== RUN   TestHostAttemptRetentionEvidence/none/1048576
+    host_attempt_retention_test.go:38: holder_count=0 holder_capacity_bytes=0
+    host_attempt_retention_test.go:43: allocated=8388720 live_delta=-1456 released_delta=-616
+=== RUN   TestHostAttemptRetentionEvidence/one/1048576
+    host_attempt_retention_test.go:38: holder_count=1 holder_capacity_bytes=32
+    host_attempt_retention_test.go:43: allocated=8388720 live_delta=-1344 released_delta=-616
+=== RUN   TestHostAttemptRetentionEvidence/fixed16/1048576
+    host_attempt_retention_test.go:38: holder_count=16 holder_capacity_bytes=128
+    host_attempt_retention_test.go:43: allocated=8388912 live_delta=-976 released_delta=-504
+=== RUN   TestHostAttemptRetentionEvidence/sparse32/1048576
+    host_attempt_retention_test.go:38: holder_count=32768 holder_capacity_bytes=303104
+    host_attempt_retention_test.go:43: allocated=9690512 live_delta=4496160 released_delta=-344
+=== RUN   TestHostAttemptRetentionEvidence/all/1048576
+    host_attempt_retention_test.go:38: holder_count=1048576 holder_capacity_bytes=9084928
+    host_attempt_retention_test.go:43: allocated=53337376 live_delta=17472304 released_delta=-456
+--- PASS: TestHostAttemptRetentionEvidence (1.52s)
+    --- PASS: TestHostAttemptRetentionEvidence/none/65536 (0.02s)
+    --- PASS: TestHostAttemptRetentionEvidence/one/65536 (0.07s)
+    --- PASS: TestHostAttemptRetentionEvidence/fixed16/65536 (0.04s)
+    --- PASS: TestHostAttemptRetentionEvidence/sparse32/65536 (0.02s)
+    --- PASS: TestHostAttemptRetentionEvidence/all/65536 (0.04s)
+    --- PASS: TestHostAttemptRetentionEvidence/none/262144 (0.05s)
+    --- PASS: TestHostAttemptRetentionEvidence/one/262144 (0.11s)
+    --- PASS: TestHostAttemptRetentionEvidence/fixed16/262144 (0.07s)
+    --- PASS: TestHostAttemptRetentionEvidence/sparse32/262144 (0.08s)
+    --- PASS: TestHostAttemptRetentionEvidence/all/262144 (0.19s)
+    --- PASS: TestHostAttemptRetentionEvidence/none/1048576 (0.16s)
+    --- PASS: TestHostAttemptRetentionEvidence/one/1048576 (0.17s)
+    --- PASS: TestHostAttemptRetentionEvidence/fixed16/1048576 (0.10s)
+    --- PASS: TestHostAttemptRetentionEvidence/sparse32/1048576 (0.09s)
+    --- PASS: TestHostAttemptRetentionEvidence/all/1048576 (0.31s)
+=== RUN   TestHostLifecycleRetentionEvidence
+=== RUN   TestHostLifecycleRetentionEvidence/pool/1000
+    host_lifecycle_retention_test.go:114: allocated=218864 live_delta=-56 released_delta=-2104
+=== RUN   TestHostLifecycleRetentionEvidence/pool/10000
+    host_lifecycle_retention_test.go:114: allocated=2162912 live_delta=-1432 released_delta=-3480
+=== RUN   TestHostLifecycleRetentionEvidence/pool/100000
+    host_lifecycle_retention_test.go:114: allocated=21602864 live_delta=-1496 released_delta=-3544
+=== RUN   TestHostLifecycleRetentionEvidence/debugger/1000
+    host_lifecycle_retention_test.go:114: allocated=176816 live_delta=-2304 released_delta=-4352
+=== RUN   TestHostLifecycleRetentionEvidence/debugger/10000
+    host_lifecycle_retention_test.go:114: allocated=1761072 live_delta=-2648 released_delta=-4696
+=== RUN   TestHostLifecycleRetentionEvidence/debugger/100000
+    host_lifecycle_retention_test.go:114: allocated=17601056 live_delta=-2696 released_delta=-4744
+=== RUN   TestHostLifecycleRetentionEvidence/failures/1000
+    host_lifecycle_retention_test.go:114: allocated=394976 live_delta=-360 released_delta=-3432
+=== RUN   TestHostLifecycleRetentionEvidence/failures/10000
+    host_lifecycle_retention_test.go:114: allocated=3923024 live_delta=-312 released_delta=-3384
+=== RUN   TestHostLifecycleRetentionEvidence/failures/100000
+    host_lifecycle_retention_test.go:114: allocated=39203088 live_delta=-136 released_delta=-3208
+--- PASS: TestHostLifecycleRetentionEvidence (1.13s)
+    --- PASS: TestHostLifecycleRetentionEvidence/pool/1000 (0.18s)
+    --- PASS: TestHostLifecycleRetentionEvidence/pool/10000 (0.06s)
+    --- PASS: TestHostLifecycleRetentionEvidence/pool/100000 (0.17s)
+    --- PASS: TestHostLifecycleRetentionEvidence/debugger/1000 (0.04s)
+    --- PASS: TestHostLifecycleRetentionEvidence/debugger/10000 (0.08s)
+    --- PASS: TestHostLifecycleRetentionEvidence/debugger/100000 (0.16s)
+    --- PASS: TestHostLifecycleRetentionEvidence/failures/1000 (0.02s)
+    --- PASS: TestHostLifecycleRetentionEvidence/failures/10000 (0.07s)
+    --- PASS: TestHostLifecycleRetentionEvidence/failures/100000 (0.36s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/vm	2.676s

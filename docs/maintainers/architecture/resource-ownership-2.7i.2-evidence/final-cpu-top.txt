@@ -1,0 +1,29 @@
+File: final-vm.test
+Build ID: 5a53bce1cf6be64817fe8b27ece2cc2dd56f40e8
+Type: cpu
+Time: 2026-12-10 19:12:42 UTC
+Duration: 6.45s, Total samples = 6450ms (  100%)
+Showing nodes accounting for 5040ms, 78.14% of 6450ms total
+Dropped 123 nodes (cum <= 32.25ms)
+Showing top 20 nodes out of 79
+      flat  flat%   sum%        cum   cum%
+    2130ms 33.02% 33.02%     5960ms 92.40%  github.com/MontFerret/ferret/v2/pkg/vm.(*VM).runCore
+     610ms  9.46% 42.48%      820ms 12.71%  runtime.tryDeferToSpanScan
+     210ms  3.26% 45.74%      710ms 11.01%  runtime.mallocgcSmallScanNoHeaderSC2
+     200ms  3.10% 48.84%     2270ms 35.19%  github.com/MontFerret/ferret/v2/pkg/vm.callCachedHostFunction
+     190ms  2.95% 51.78%      450ms  6.98%  github.com/MontFerret/ferret/v2/pkg/vm.(*execState).writeProducedRegister
+     160ms  2.48% 54.26%      390ms  6.05%  github.com/MontFerret/ferret/v2/pkg/vm.(*hostAttempt).finish
+     150ms  2.33% 56.59%      660ms 10.23%  github.com/MontFerret/ferret/v2/pkg/vm.(*cleanupRoute).nextHostAttempt
+     140ms  2.17% 58.76%      140ms  2.17%  runtime.empty
+     140ms  2.17% 60.93%      140ms  2.17%  runtime.heapArenaOf (inline)
+     130ms  2.02% 62.95%      720ms 11.16%  runtime.wbBufFlush1
+     120ms  1.86% 64.81%      120ms  1.86%  github.com/MontFerret/ferret/v2/pkg/vm/internal/mem.CanTrackValue (inline)
+     110ms  1.71% 66.51%      250ms  3.88%  runtime.chanrecv
+     110ms  1.71% 68.22%      350ms  5.43%  runtime.mallocgcSmallScanSlowPath
+     110ms  1.71% 69.92%      230ms  3.57%  sync/atomic.CompareAndSwapPointer
+     100ms  1.55% 71.47%      360ms  5.58%  github.com/MontFerret/ferret/v2/pkg/vm.executionCancellation.checkReady
+     100ms  1.55% 73.02%      370ms  5.74%  github.com/MontFerret/ferret/v2/pkg/vm/internal/data.(*iteratorState).Next
+      90ms  1.40% 74.42%       90ms  1.40%  runtime.memclrNoHeapPointers
+      80ms  1.24% 75.66%      120ms  1.86%  github.com/MontFerret/ferret/v2/pkg/runtime.(*RangeIterator).Next
+      80ms  1.24% 76.90%       90ms  1.40%  internal/runtime/gc/scan.scanSpanPackedAVX512
+      80ms  1.24% 78.14%      190ms  2.95%  sync/atomic.StorePointer

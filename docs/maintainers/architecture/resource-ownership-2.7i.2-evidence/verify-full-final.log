@@ -1,0 +1,135 @@
+make test
+make[1]: Entering directory '/workspace/ferret-verify'
+CGO_ENABLED=1 go test -race ./pkg/... ./uapi/... ./scripts/... && \
+CGO_ENABLED=1 go -C ./tools/apiref env GOMOD GOVERSION && \
+CGO_ENABLED=1 GOMAXPROCS=1 go -C ./tools/apiref test -race ./... && \
+CGO_ENABLED=1 go -C ./tools/apipublish test -race ./... && \
+CGO_ENABLED=1 go -C ./tools/benchmonitor test -race ./... && \
+CGO_ENABLED=1 go test -race ./compat/... .
+ok  	github.com/MontFerret/ferret/v2/pkg/asm	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/bytecode	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/bytecode/artifact	(cached)
+?   	github.com/MontFerret/ferret/v2/pkg/bytecode/format	[no test files]
+ok  	github.com/MontFerret/ferret/v2/pkg/bytecode/format/json	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/bytecode/format/msgpack	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/bytecode/internal/persist	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/compiler	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/compiler/internal	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/compiler/internal/core	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/compiler/internal/optimization	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/debugger	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/diagnostics	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/encoding	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/encoding/internal/codecutil	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/encoding/json	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/encoding/msgpack	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/engine	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/engine/internal/bootstrap	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/engine/internal/host	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/engine/internal/resource	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/engine/internal/session	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/formatter	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/formatter/internal	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/fs	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/cleanup	(cached)
+?   	github.com/MontFerret/ferret/v2/pkg/internal/debugmap	[no test files]
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/debugpoint	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/encodingownership	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/invocation	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/materialization	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/operator	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/ownership	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/sourceoffset	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/valueset	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/logging	(cached)
+?   	github.com/MontFerret/ferret/v2/pkg/module	[no test files]
+ok  	github.com/MontFerret/ferret/v2/pkg/net	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/net/http	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/parser	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/parser/diagnostics	(cached)
+?   	github.com/MontFerret/ferret/v2/pkg/parser/fql	[no test files]
+?   	github.com/MontFerret/ferret/v2/pkg/parser/internal/lexinput	[no test files]
+?   	github.com/MontFerret/ferret/v2/pkg/parser/tools	[no test files]
+ok  	github.com/MontFerret/ferret/v2/pkg/rnd	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/runtime	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/sdk	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/sdk/sdktest	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/source	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/arrays	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/collections	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/crypto	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/datetime	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/encoding	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/io	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/io/fs	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/io/net	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/io/net/http	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/math	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/objects	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/path	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/random	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/strings	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/testing	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/types	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/utils	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/vm	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/vm/internal/data	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/vm/internal/diagnostics	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/vm/internal/frame	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/vm/internal/mem	(cached)
+ok  	github.com/MontFerret/ferret/v2/pkg/vm/test	(cached)
+ok  	github.com/MontFerret/ferret/v2/uapi	(cached)
+ok  	github.com/MontFerret/ferret/v2/scripts	(cached)
+ok  	github.com/MontFerret/ferret/v2/scripts/verify-test	(cached)
+/workspace/ferret-verify/tools/apiref/go.mod
+go1.26.0
+ok  	github.com/MontFerret/ferret/v2/tools/apiref	(cached)
+ok  	github.com/MontFerret/ferret/v2/tools/apiref/internal/analyzer	(cached)
+ok  	github.com/MontFerret/ferret/v2/tools/apipublish	(cached)
+ok  	github.com/MontFerret/ferret/v2/tools/apipublish/internal/publisher	(cached)
+ok  	github.com/MontFerret/ferret/v2/tools/benchmonitor	(cached)
+ok  	github.com/MontFerret/ferret/v2/compat	(cached)
+ok  	github.com/MontFerret/ferret/v2/compat/compiler	(cached)
+?   	github.com/MontFerret/ferret/v2/compat/runtime	[no test files]
+ok  	github.com/MontFerret/ferret/v2/compat/runtime/core	(cached)
+ok  	github.com/MontFerret/ferret/v2/compat/runtime/values	(cached)
+ok  	github.com/MontFerret/ferret/v2/compat/runtime/values/types	(cached)
+ok  	github.com/MontFerret/ferret/v2	(cached)
+CGO_ENABLED=1 go test -race ./test/integration/...
+ok  	github.com/MontFerret/ferret/v2/test/integration/compiler	(cached)
+ok  	github.com/MontFerret/ferret/v2/test/integration/formatter	(cached)
+ok  	github.com/MontFerret/ferret/v2/test/integration/optimization	(cached)
+ok  	github.com/MontFerret/ferret/v2/test/integration/vm	(cached)
+go test ./test/security/...
+ok  	github.com/MontFerret/ferret/v2/test/security	(cached)
+make[1]: Leaving directory '/workspace/ferret-verify'
+go test ./test/spec/...
+ok  	github.com/MontFerret/ferret/v2/test/spec	(cached)
+ok  	github.com/MontFerret/ferret/v2/test/spec/assert	(cached)
+ok  	github.com/MontFerret/ferret/v2/test/spec/compile	(cached)
+?   	github.com/MontFerret/ferret/v2/test/spec/compile/inspect	[no test files]
+ok  	github.com/MontFerret/ferret/v2/test/spec/exec	(cached)
+ok  	github.com/MontFerret/ferret/v2/test/spec/format	(cached)
+?   	github.com/MontFerret/ferret/v2/test/spec/mock	[no test files]
+ok  	github.com/MontFerret/ferret/v2/test/spec/native	(cached)
+?   	github.com/MontFerret/ferret/v2/test/spec/objects	[no test files]
+?   	github.com/MontFerret/ferret/v2/test/spec/optimize	[no test files]
+make lint
+make[1]: Entering directory '/workspace/ferret-verify'
+staticcheck -tests=false -checks=all,-U1000,-ST1000,-ST1001,-ST1020,-ST1022,-S1002 $(go list . ./pkg/... ./uapi/... | grep -v /fql) && \
+(cd ./tools/apiref && staticcheck -tests=false -checks=all,-U1000,-ST1000,-ST1001,-ST1020,-ST1022,-S1002 $(go list ./...)) && \
+(cd ./tools/apipublish && staticcheck -tests=false -checks=all,-U1000,-ST1000,-ST1001,-ST1020,-ST1022,-S1002 $(go list ./...)) && \
+(cd ./tools/benchmonitor && staticcheck -tests=false -checks=all,-U1000,-ST1000,-ST1001,-ST1020,-ST1022,-S1002 $(go list ./...)) && \
+revive -config revive.toml -formatter stylish -exclude ./pkg/parser/fql/... -exclude ./vendor/... -exclude ./*_test.go ./...
+make[1]: Leaving directory '/workspace/ferret-verify'
+make compile
+make[1]: Entering directory '/workspace/ferret-verify'
+go build -v -o ./bin/ferret \
+./test/cli.go
+command-line-arguments
+make[1]: Leaving directory '/workspace/ferret-verify'
+
+real	0m10.376s
+user	0m15.758s
+sys	0m6.176s

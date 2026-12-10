@@ -75,6 +75,19 @@ type MemberFunction = func(receiver Value, ctx CallContext, args ...Value) (Valu
 
 **Invocation lifetime.** A callback may pass its context to any Go API expecting `context.Context`. Deadline, Done, Err, Value and cancellation cause follow the parent. Standard derived contexts can be used for I/O. Keep the original call capability for adoption. Deriving a context cannot extend its authority. A derived context still reports that it descends from managed authority, so a fresh operation taking its authority from one is refused instead of being treated as a standalone Go call. Each dispatch grants authority only until the callback returns or unwinds. Revocation precedes recovery, retry, result publication or reuse of invocation storage. A retained context can never regain authority in a later call. A private operation opened under the call ends with it: after the return it can neither commit a running factory's output nor publish, and no later call revives it. Execution resources already accepted by an earlier attempt survive a protected retry.
 
+Production diagnostic views use one non-reusable atomic descriptor pointer per
+host invocation. Untouched views share immutable run descriptors; scope lookup
+installs private state lazily. Settlement seals an issued scope in place, so
+repeated cleanup-scope lookup preserves identity before and after callback
+completion. First lookup after completion installs a sealed scope with the
+originating reporter. Scope lookup and settlement synchronize without granting
+admission. Spill storage grows in fixed, bounded batches from dynamic demand,
+independently of static call-site count. Retaining a view retains its backing
+batch and originating context dependencies; it does not link later batches or
+executions. The [2.7i.2 evidence](resource-ownership-2.7i.2-evidence/README.md)
+distinguishes this bookkeeping from parent/reporter and native session retention.
+
+
 A callback may delegate to workers that it joins before returning. Serialize admission, reservation, observed cancellation, revocation and settlement at their commit points. If cancellation is already observable at admission, reject with the context error and preserve its cause. If commitment wins, the execution owns cleanup even if cancellation occurs before the caller next runs. Revocation rejects retained contexts independently of parent cancellation. Resolve host-supplied accessors before locking and validate lifecycle state at commit. No factory, closer, logger, reporter or host accessor runs under an ownership or budget lock. Ferret tracks capabilities and reservations. The callback author joins goroutines. Scalar machinery must avoid per-value synchronization or walking a graph.
 
 Runtime and SDK share the reservation/commit implementation behind the Ferret-issued capability. SDK factory helpers must use a reserved commit, even if the free count has since reached zero. Ordinary Adopt cannot spend someone else's reservation.

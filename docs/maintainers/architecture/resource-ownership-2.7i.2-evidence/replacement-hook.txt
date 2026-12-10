@@ -1,0 +1,6 @@
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/engine
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkHostInvocationReplacementContext 	  439866	      2835 ns/op	    1760 B/op	      30 allocs/op
+PASS

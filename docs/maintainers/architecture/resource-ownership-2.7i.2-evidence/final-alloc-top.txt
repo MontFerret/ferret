@@ -1,0 +1,23 @@
+File: final-vm.test
+Build ID: 5a53bce1cf6be64817fe8b27ece2cc2dd56f40e8
+Type: alloc_space
+Time: 2026-12-10 19:12:49 UTC
+Showing nodes accounting for 932.05MB, 97.70% of 954.03MB total
+Dropped 93 nodes (cum <= 4.77MB)
+Showing top 15 nodes out of 46
+      flat  flat%   sum%        cum   cum%
+  569.01MB 59.64% 59.64%   854.04MB 89.52%  github.com/MontFerret/ferret/v2/pkg/vm.callCachedHostFunction
+  285.03MB 29.88% 89.52%   285.03MB 29.88%  github.com/MontFerret/ferret/v2/pkg/vm.(*cleanupRoute).nextHostAttempt
+      31MB  3.25% 92.77%       31MB  3.25%  github.com/MontFerret/ferret/v2/pkg/vm.(*cleanupRoute).resolve
+      13MB  1.36% 94.13%       13MB  1.36%  github.com/antlr4-go/antlr/v4.NewATNConfig (inline)
+      13MB  1.36% 95.49%       13MB  1.36%  github.com/MontFerret/ferret/v2/pkg/vm/internal/data.NewIterator
+      12MB  1.26% 96.75%       12MB  1.26%  github.com/MontFerret/ferret/v2/pkg/runtime.NewRangeIterator
+       8MB  0.84% 97.59%        8MB  0.84%  github.com/MontFerret/ferret/v2/pkg/vm.ensureHostFunctionsBound
+       1MB  0.11% 97.70%     9.06MB  0.95%  github.com/antlr4-go/antlr/v4.(*ATNConfigSet).Add
+         0     0% 97.70%    17.07MB  1.79%  github.com/MontFerret/ferret/v2/pkg/compiler.(*Compiler).Compile
+         0     0% 97.70%    16.56MB  1.74%  github.com/MontFerret/ferret/v2/pkg/compiler.runFrontend
+         0     0% 97.70%    15.54MB  1.63%  github.com/MontFerret/ferret/v2/pkg/parser.(*Parser).Program (inline)
+         0     0% 97.70%    16.04MB  1.68%  github.com/MontFerret/ferret/v2/pkg/parser/fql.(*FqlParser).Body
+         0     0% 97.70%    15.54MB  1.63%  github.com/MontFerret/ferret/v2/pkg/parser/fql.(*FqlParser).BodyStatement
+         0     0% 97.70%    16.06MB  1.68%  github.com/MontFerret/ferret/v2/pkg/parser/fql.(*FqlParser).ForExpression
+         0     0% 97.70%     8.02MB  0.84%  github.com/MontFerret/ferret/v2/pkg/parser/fql.(*FqlParser).ForExpressionReturn

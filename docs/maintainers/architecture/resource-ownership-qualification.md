@@ -1477,3 +1477,366 @@ No historical debugger or direct Go leaf can substitute for a missing ordinary o
 - **Budget.** With a known limit L, exercise 0 live, L−1, L and an additional fresh request. Zero factory starts on limit rejection. No new charge for a loan or duplicate. Include a blocked cleanup, operation-local cursor, previously producer-owned direct transfer rejected at capacity without an implicit close, new result-scoped materializer acquisition, and successive/overlapping results. Check live managed charges and peak physical opens using independent counters on every transition. Two independent executions may each spend L. Count failed physical releases as attempts and report remaining physical handles separately.
 - **Memory and costs.** At fixed peak concurrency, increase total acquisitions and early releases by orders of magnitude. Sample ledger entries, reservation/order storage and retained heap after warm-up and GC, including held stale aliases and after result close. Require storage proportional to outstanding/high-water capacity, no per-settlement growth and no retained VM or result through an alias. Record ns/op, B/op, allocs/op, peak and post-failure live handles. Keep empty ownership paths allocation-free wherever the baseline is allocation-free. Avoid synchronization per ordinary scalar value. Also measure fixed/variadic host calls, recursive UDFs, grouping, discard/alias-heavy results, codec paths and private iteration.
 - **Comparison basis.** Repeat the [four audit benchmarks](resource-ownership-review.md#11-compatibility-resource-consumption-and-performance) using the same workload, toolchain, architecture, benchmem settings and at least five samples per revision. Full medians on the audit's M2 Max/Go 1.27.4 were 98.92 ns/op, 0 B/op and 0 allocs/op for scalar binding mutation, 125.0/24/1 for the zero-argument host call, 43,186/34,520/654 for custom projection, and 540,683/234,993/29,365 for discarded results (ns/op, B/op, allocs/op). Re-establish a paired local baseline on different hardware. Investigate repeatable deltas under the [benchmark policy](../engineering/testing.md#significant-changes-and-benchmarks). Qualify normal workloads and controlled exhaustion before proposing a finite default. A docs-only revision supplies no production performance delta.
+
+## Task 2.7i.2 — Invocation isolation cost and retention
+
+This corrective task continues draft PR #1182 from reviewed head
+`642641305debc094b97e37fae2fa196cbd347262`. A fresh fetch found no intervening
+branch commits. The comparison retains original `7ddea06439c4110e5ae54be0cfb09849d267fc7b`,
+reviewed 2.7i `df49fce16dcdfd45afd7f8bfcbf4e55b0fc83a50`, and 2.7i.1 implementation
+`31d7996ae8f03312506b550b12409ceafe6a6ad5` as distinct historical revisions.
+The existing qualification above is unchanged. New measurements use Linux/amd64,
+AMD EPYC 9V74 and Go 1.27.4, rather than the historical M2 Max/Darwin environment.
+The [evidence directory](resource-ownership-2.7i.2-evidence/README.md) contains
+replay instructions, raw timing samples, statistical summaries and retention logs.
+
+### Findings and selected representation
+
+| Finding | Disposition |
+| --- | --- |
+| F1: linear invocation allocation traffic | Each view is now one atomic descriptor pointer (8 bytes on 64-bit targets), replacing a context pointer plus atomic scope pointer (16 bytes). Lifetime identity still requires non-reusable storage; cumulative allocation remains linear. Actual diagnostics remain lazy. |
+| F2: sparse allocation and batch retention | Removed static-call-site sizing. The embedded first view is followed by fixed batches of 16 views, allocated only when exhausted. No historical batch list is retained. This bounds untouched spill amplification to 128 bytes per retained batch on amd64. Scope-consulting neighbors can still amplify retention; this residual decision remains open below. |
+| F3: late lookup allocation and identity | `TestHostAttemptScopeIdentity` failed against the reviewed implementation for both early and first-late lookup. Issued scopes now remain attached and are sealed in place; first-late lookup atomically installs a sealed scope. Subsequent late lookups allocate nothing and preserve identity. |
+
+An untouched view points to its run's immutable open descriptor. First scope
+lookup creates an independent scope and private descriptor, installed by CAS.
+Untouched settlement CASes the open descriptor to the run's immutable finished
+descriptor. A losing lookup reloads the winner; a losing settlement seals the
+installed private scope. An already-consulted invocation keeps its descriptor
+and seals its scope under the existing scope lock. Deposits before sealing are
+drained into the invocation outcome; deposits after sealing use the original
+reporter. No reporter runs under that lock. Neither late lookup nor retained
+scope access can reopen an invocation or reach a later diagnostic boundary.
+
+Private scope and descriptor allocations remain separate deliberately: retaining
+only a scope need not retain its descriptor, run or parent. Concurrent losing
+lookups can allocate temporary discarded private state; the ordinary untouched
+path allocates none. Diagnostic occurrence storage still grows with actual
+undelivered failures, including repeated occurrences of the same error instance.
+
+Host dispatch now installs its settlement defer inside the existing dispatcher,
+after the unchanged cancellation and bound-function checks. All callback arms
+return directly into named results. An ordinary failed return receives its own
+cleanup; success, recovered private panic, propagated panic and Goexit preserve
+their existing run-owned diagnostic channel. This removes one dispatch wrapper
+and avoids issuing a view when cancellation or binding already prevents a call.
+Arity dispatch and its argument handling remain single implementations.
+
+No public API, FQL semantics, cancellation safepoint, acquisition authority,
+producer registration, resource budget, reporter fallback, or result delivery
+policy changes. Production `Adopt` remains unavailable. Tasks 2.7e and 2.7k
+remain outside this work.
+
+### Allocation attribution and rejected alternatives
+
+On amd64 the reviewed route is 40 bytes, owned route 80, view 16, scope 48 and
+result 72. The candidate route is 32 bytes, owned route 104 (112-byte allocation
+class), view 8, descriptor 16, scope 48 and result 72. The reviewed 64-call
+sequence adds exactly 80 bytes of run state plus a 1,008-byte first spill rounded
+to 1,024: the reported additional 1,104 B/op. The candidate instead allocates
+112 bytes of run state plus four 128-byte spills: 624 additional bytes, a 43.5%
+reduction. Its 648 B/op total includes the unchanged 24 B/op baseline.
+For 128 static sites but two dynamic calls, the reviewed first spill reserves
+64 views: 1,024 payload bytes plus the pointer-bearing allocation header crosses
+into the 1,152-byte class, totaling 1,232 B/op with the route. The selected policy
+uses 112 + 128 = 240 B/op, independent of static sites (80.5% less). These are
+bookkeeping-only measurements; allocator headers and rounding explain why payload
+size alone is insufficient.
+
+The scalar loop's incremental allocation drops from 2,112 to 1,120 B/op (47.0%);
+the borrowing loop drops from 2,128 to 1,136 B/op (46.6%). The different original
+increments reflect the cancellable versus Background parent fixtures. The larger
+shared descriptor state adds 32 allocated bytes per routed run, including runs
+that dynamically execute no callbacks. Straight-line programs that cannot reach
+host code still allocate no route.
+
+The initial allocation profile attributed 44.4% of total sampled host-loop
+allocation volume to view spills and 1.7% to route creation; compilation setup
+also appears in that profile. This corroborates the historical attribution's
+applicability without treating its percentages as constants. Escape diagnostics
+confirm heap-backed exposed views. The dispatcher cannot inline, and deferred
+settlement prevents wrapper inlining; removing only a settlement atomic would
+not address allocation or dispatch costs.
+
+Compared independently before the combined dispatcher change:
+
+- Compact views with the old static sizing reduce bytes but preserve sparse
+  overreservation and showed a timing regression in the short exploratory series.
+- Fixed batches of eight reduce sparse waste further but increase the 64-call
+  sequence to ten allocations and the loops to 149.
+- Geometric batches of 4/8/16/32 reserve 92 spill slots for the 64-call sequence,
+  producing 872 B/op; they miss the allocation-volume goal at that boundary.
+- Fixed batches of 16 retain the 648 B/op sequence and 3,304 B/op loops with six
+  and 141 allocations respectively. This is the selected bounded compromise.
+- Additional inline capacity would enlarge every routed run, including dynamic
+  zero-call paths. It was rejected on layout/retention grounds rather than
+  claimed as a measured timing result.
+- Reusing exposed contexts, removing synchronization, classifying callbacks, and
+  disabling routing with a nil reporter were excluded by contract.
+
+The exploratory comparisons are not substitutes for the six-round primary
+campaign. In particular, fewer allocated bytes do not establish lower latency.
+
+### Retention and permanent controls
+
+A retained view reaches its bounded backing batch and originating owned route.
+That route contains the embedded first view, shared descriptors, run scope and
+parent context. Other views in that same batch can retain their private scopes;
+sealed scopes clear pending occurrences. There is no link to subsequent batches
+or executions. Run storage releases its current batch and route at settlement.
+The parent and reporter remain live because their observable behavior is required.
+Caller-provided values and reporter closures can legitimately retain arbitrary
+application objects; this is distinct from a bookkeeping leak.
+
+The opt-in allocation/live-heap experiments separately measure no retention, one
+view, fixed 16 views, one per 32 dynamic invocations and complete retention at
+65,536, 262,144 and 1,048,576 invocations. Holder-slice capacity is reported
+separately; totals include its allocation and growth. Releasing references is
+measured by a further GC. Separate lifecycle experiments cover repeated pooled
+execution, debugger commands and delivered failures. None asserts an absolute
+machine-specific heap limit in CI.
+
+Permanent controls include `TestHostAttemptScopeIdentity`,
+`TestHostAttemptConcurrentLookupAndSettlement`,
+`TestHostAttemptCoordinatedScopeSettlement`,
+`TestHostAttemptRetainedAcrossPoolReuseAndRetry`,
+`TestHostAttemptRetainedAcrossDebuggerCommands`,
+`TestHostAttemptRetainsOnlyContextDependencies`, and
+`TestHostAttemptSettlesBeforeGoexit`. The coordinated test fixes the ordering of
+active concurrent lookups and pre-seal deposits; the stress race also explores
+first lookup versus settlement. Every diagnostic occurrence is counted without
+deduplicating shared error instances. Existing cancellation-by-arity tests now
+also assert that canceled dispatch issued no view.
+
+The weak-reference test verifies closed raw VM and result reclamation while a
+retained context keeps its parent/reporter payloads live, followed by payload
+reclamation after release. This does not prove arbitrary caller closures release
+objects. It also does not remove the preexisting native session limitation:
+`runScope` coallocates execution and materialization contexts, so retaining a host
+context can retain the sibling materialization parent, including the original
+caller after a replacement hook. Clearing it would break retained codec-context
+semantics; splitting allocations requires a separately qualified production
+allocation trade-off. That bounded-per-run limitation remains explicit.
+
+### Measured live memory
+
+At 1,048,576 dynamic calls, the initial paired retention runs measured:
+
+| Retained references | Reviewed allocated bytes / post-GC live delta | Candidate allocated bytes / post-GC live delta |
+| --- | ---: | ---: |
+| None | 16,777,744 / -896 | 8,388,720 / -1,456 |
+| One | 16,777,408 / -1,264 | 8,388,720 / -1,344 |
+| Fixed 16 | 16,777,712 / -768 | 8,388,912 / -976 |
+| One per 32 calls | 18,078,864 / 17,078,432 | 9,690,512 / 4,496,160 |
+| Every call | 61,725,952 / 25,860,880 | 53,337,376 / 17,472,304 |
+
+All released-reference deltas returned within two KiB of the run's baseline.
+The no-retention and fixed-reference series show no growth trend in post-GC
+bookkeeping across 65,536/262,144/1,048,576 calls; cumulative allocation still
+grows linearly. Negative deltas are baseline noise and reclamation of fixture
+setup, not negative retention. Complete-retention totals include a 9,084,928-byte
+holder capacity and its transient growth. The marginal view traffic is eight
+versus sixteen bytes per dynamic invocation.
+
+A separate retained overlay samples heap every 4,096 calls and adds a true
+one-per-physical-batch scenario. It reports approximately 3.4–3.5 MB sampled
+pre-GC peaks without retained contexts on both implementations: halving cumulative
+traffic does not halve the GC heap target. With every invocation retained, sampled
+peaks are 36.7 MB reviewed and 27.3 MB candidate; post-GC deltas are 25.9 MB and
+17.5 MB. These are sampled peaks, not guaranteed maxima.
+
+Retaining one reference per physical batch keeps 32,769 reviewed references
+versus 65,537 candidate references at this invocation count. Post-GC totals are
+17,079,736 and 8,994,328 bytes, including holder capacities of 303,104 and 606,208
+bytes. Untouched backing amplification per retained spill is 512 bytes reviewed
+versus 128 candidate; the inline first view and fixed route are separate costs.
+Releasing these holders again returns near baseline. The overlay and its raw logs
+are retained so these observations can be reproduced independently of CI.
+
+At 100,000 executions/commands with a fixed retained set, candidate pooled,
+debugger and delivered-failure experiments allocate approximately 21.6, 17.6 and
+39.2 MB cumulatively while post-GC deltas stay near baseline. Their 1,000 and
+10,000 points likewise show no accumulation. The fixed run-state increase is
+visible against reviewed totals of 18.4, 14.4 and 34.4 MB; scope-consulting failure
+paths additionally allocate a private descriptor. These are limits of the selected
+trade-off, not leaks. Weak-reference tests independently validate reclamation
+rather than relying on small differences between noisy heap totals.
+
+### Consulted scopes: residual batch-retention decision
+
+A late qualification probe consulted every invocation's scope before settlement.
+With **the same 32,768 retained invocation indices** (one per 32 calls) among
+1,048,576 calls, the selected 16-view batches retain 38,050,520 post-GC bytes,
+including the 303,104-byte holder capacity. An otherwise identical unbatched
+single-word-view overlay retains 2,662,368 bytes with the same holder. Retaining
+one view pins its entire allocation, including private descriptors and sealed
+scopes belonging to unretained neighbors. Pending occurrence storage has been
+drained; this is empty scope/descriptor bookkeeping, not undelivered diagnostics.
+Fixed live-reference counts remain bounded, and releasing holders reclaims it.
+
+For context, the reviewed implementation's true-one-per-batch consulted probe
+retains about 17.1 MB versus the candidate's 76.1 MB, but those runs retain
+different context counts and the reviewed implementation discards scope identity.
+They are **not** a correctness-equivalent retention comparison. The same-index
+candidate/unbatched comparison above isolates backing-allocation amplification.
+
+The unbatched overlay changes only the allocation batch size to one. Six
+alternating, one-second sequence samples measure 4,075 versus 4,744 ns/op
+(+16.40%, `p=0.026`), 648 versus 640 B/op, and six versus 65 allocations/op for
+selected/unbatched. It preserves independent reclamation but materially worsens
+ordinary dispatch latency and allocation count. Its sources and measurements are
+retained as evidence; it is not shipped. No synchronization is weakened.
+
+Independent review identifies this as a **material unresolved finding** against
+the task's §6.4 requirement to avoid unnecessary private-state retention across
+unrelated invocations. Subtracting the equal holder capacities gives about 1,152
+versus 72 bytes per live retained context: exactly 16-fold amplification.
+Boundedness does not establish compliance with that requirement.
+
+Under the bounded-review rule in task §13, this is a concrete remaining maintainer decision: accept bounded co-batch sealed
+scope retention to preserve ordinary-call performance, or prefer independent
+view allocations despite the measured cost. F2 is mitigated for untouched and
+sparse execution, **not universally closed for scope-heavy retention**. The task
+does not silently choose acceptance or start an unrestricted redesign.
+
+### Matched performance campaign
+
+The candidate production implementation is `2188a25d`; regression coverage is
+committed at `8a33a96f`, with a declaration-only lint correction at `afaf3053`. Primary binaries were built before timing from that
+production implementation with equivalent fixtures. Six rounds exercised all
+six original/reviewed/candidate orders, using CPU affinity 2, `-test.cpu=1`,
+`-test.benchtime=1s`, `-test.count=1` and `-test.benchmem`. No builds, verification
+or profiling overlapped this campaign. Each of the 13 workload names has exactly
+six samples per revision. Values below are median **ns/op / B/op / allocs/op**.
+
+| Workload | Original | Reviewed 2.7i.1 | Candidate |
+| --- | ---: | ---: | ---: |
+| `CancellationSafepoint/StraightLine/Background` | 4775.5 / 0 / 0 | 4236.5 / 0 / 0 | 4357 / 0 / 0 |
+| `CancellationSafepoint/IteratorLoop/Background` | 57385 / 12392 / 1540 | 72034 / 12392 / 1540 | 67375.5 / 12392 / 1540 |
+| `CancellationSafepoint/HostCallSequence/Background` | 1886 / 24 / 1 | 3956 / 1128 / 3 | 3964.5 / 648 / 6 |
+| `CallContextHostLoop` | 17155.5 / 2184 / 133 | 23861 / 4296 / 137 | 20303 / 3304 / 141 |
+| `CallContextBorrowedHostLoop` | 15494 / 2168 / 132 | 24683 / 4296 / 137 | 22972.5 / 3304 / 141 |
+| `DetachedResultCleanup` | 174.15 / 56 / 2 | 200.55 / 56 / 2 | 187.05 / 56 / 2 |
+| `PoolAcquireRelease/Reuse` | 40.255 / 0 / 0 | 39.805 / 0 / 0 | 39.135 / 0 / 0 |
+| `PoolAcquireRelease/Dispose` | 1201.5 / 2320 / 20 | 1198 / 2384 / 20 | 1175.5 / 2384 / 20 |
+| `SessionRun/no_hook` | 2536 / 1464 / 25 | 2797 / 1656 / 27 | 2906.5 / 1688 / 27 |
+| `SessionRun/after_success` | 2607.5 / 1464 / 25 | 3069 / 1752 / 30 | 3121.5 / 1784 / 30 |
+| `SessionRun/after_failure` | 2984 / 1584 / 29 | 3491.5 / 1872 / 34 | 3591.5 / 1904 / 34 |
+| `SessionRun/before_replacement` | 2630 / 1464 / 25 | 3165.5 / 1776 / 31 | 3123 / 1808 / 31 |
+| `ProductionMaterialization/json/scalar` | 892 / 424 / 9 | 977.9 / 520 / 10 | 1011.85 / 552 / 10 |
+
+Against the reviewed head, the scalar loop improves 14.91% (`p=0.009`, n=6).
+The 64-call sequence has **no demonstrated latency improvement** (`p=0.699`),
+and the borrowing loop's median reduction is not statistically established
+(`p=0.180`). The sequence's 95% intervals are ±16% on both sides. No other
+primary workload establishes an incremental latency regression at the reported
+significance threshold; this is not an equivalence guarantee. A separate six-round,
+order-balanced three-second sequence comparison gives 4,102 versus 3,957 ns/op
+(`p=0.310`, intervals ±7%/±6%). Longer samples likewise do not establish the
+required material sequence improvement. The complete
+benchstat output retains uncertainty for every workload.
+
+Normalized sequence costs are 29.47 / 61.81 / 61.95 ns per invocation for
+original/reviewed/candidate, including amortized execution overhead. Additional
+bookkeeping is 17.25 versus 9.75 bytes per invocation at this fixed length; the
+marginal untouched view itself is eight bytes. Scalar-loop whole-workload costs
+are 134.03 / 186.41 / 158.62 ns per invocation, and borrowing-loop costs are
+121.05 / 192.84 / 179.47 ns. These are not isolated callback dispatch timings.
+
+The selected batch policy increases sequence allocations from three to six and
+loop allocations from 137 to 141. Shared descriptors add 32 B/op (6.15% for scalar materialization) to each routed
+session/materialization control. Those fixed costs require explicit acceptance,
+especially for dynamic zero/one-call programs. A final host-loop profile assigns
+29.9% of sampled allocation volume to view spills and 3.25% to route creation;
+59.6% is attributed directly to dispatch's existing argument allocation. CPU
+samples still include allocator/GC write-barrier work, cancellation checks,
+view initialization and settlement. The settlement method accounts for 2.48%
+flat / 6.05% cumulative samples, with CAS also sampled separately. This does not
+support weakening synchronization as a useful or permissible shortcut.
+
+
+Additional compiled invocation benchmarks passed all 67 selected workload leaves
+per reviewed/candidate side (storage, late lookup and compiled programs), with
+200 ms samples recorded as exploratory allocation controls, not statistical
+latency claims. They cover dynamic zero calls, sparse one/two-call programs,
+counts through 1,024 and a 65,536-call loop, scope/private operations, recovery,
+retry, cancellation, context access, retention and production results. The
+native replacement-hook host benchmark separately returns and checks `42` through
+the replacement context. First-late resolution is excluded from the late-lookup
+loop; reviewed lookup allocates 48 B/op each time and candidate lookup allocates
+zero after resolution.
+
+### Verification and independent review
+
+Verification used Go 1.27.4 for focused/affected tests, race selections and the
+benchmark campaign. Formatting and the clean full gate use CI's Go 1.26.0 with
+staticcheck v0.7.0, revive v1.15.0 and repository-pinned auxiliary tools.
+
+| Command / selection | Outcome |
+| --- | --- |
+| Reviewed `go test -json -count=1 -run '^TestHostAttemptScopeIdentity$' ./pkg/vm` | Expected failure: both early and first-late lookup report changed settled scope identity. |
+| `make fmt`, `git diff --check`, and clean-worktree `git diff --exit-code` | Pass; no generated or unrelated rewrites remain. |
+| `make verify-full` in clean worktree at `afaf30539d8a123baad038b98378a28f35af8471` | Pass, exit 0, 10.376 s for the rerun after lint correction. 92 package `ok` entries, including Go cache hits. The preceding full attempt executed tests successfully before its lint failure; the declaration-only correction invalidated the VM test/lint checks, which the rerun passed. Includes race suites, tool modules, security/specification tests, pinned static analysis and CLI compilation. |
+| Final `go test -json -count=1 ./pkg/... ./test/integration/vm . ./uapi ./compat/...` | 16,084 named passes in 75 tested packages; 20 skips (18 existing plus two opt-in memory experiments), no failures. Seven package entries have no named tests and are not treated as passing test coverage. |
+| Original 2.7i focused race selector, extended with `TestHostAttempt`, `-count=5` | 2,515 named passes in 19 packages, five opt-in memory skips, no failures or empty package selections. |
+| 2.7i.1 focused race selector, extended likewise, `-count=3` | 1,356 named passes in 11 packages, three opt-in memory skips, no failures or empty package selections. |
+| `CGO_ENABLED=1 go test -race -count=20 -json -run '^TestHostAttempt' ./pkg/vm` | 320 named passes, 20 opt-in memory skips, no failures or empty selections. |
+| `GOOS=linux GOARCH=arm64 go test -c ./pkg/vm` | Compile pass; DWARF reports an 8-byte view and 104-byte owned route. No arm64 execution or timing. |
+| `GOOS=linux GOARCH=386 go test -run '^$' -exec=true ./pkg/vm` | Compile-only pass. An attempted executable run failed with `exec format error`; this environment cannot run Linux/386 binaries. |
+| `FERRET_RETENTION_EVIDENCE=1 go test -v -count=1 -run '^TestHost(AttemptRetentionEvidence|LifecycleRetentionEvidence)$' ./pkg/vm` | All 24 measurement leaves pass; raw totals and post-GC observations retained separately. |
+
+All 54 original named regressions and all 17 distinct named follow-up regressions
+extracted from the 2.7i.1 qualification appear in the affected-run pass events.
+The retained coverage manifest also lists their executed subtests rather than
+using a parent pass as evidence of every mode. The two historical race command
+files preserve the exact selectors and packages.
+
+Setup failures were investigated rather than counted as test outcomes: the
+initial sandbox could not reach the Cloud proxy; an approved retry fetched the
+repository and dependencies. The preinstalled `go` command was a board game,
+so official toolchains were installed under the workspace. An initial escape
+analysis command used a read-only cache; rerunning with a writable task cache
+resolved it. Formatting initially encountered unavailable nested-module imports,
+then an intermediate benchmark compile error; the imports and fixture were
+corrected before the final gate. Raw logs preserve these unsuccessful attempts. The first clean full gate at
+`8a33a96f` passed tests and then found a redundant benchmark type declaration in
+revive; `afaf3053` corrects it without changing benchmark behavior.
+
+Fresh independent review used the original base's `REVIEW.md` (identical at the
+reviewed head), both the complete PR diff and incremental candidate diff, and
+untracked regression files before their commit. It found no concrete production
+correctness defect in descriptor transitions, named-return settlement or
+ownership/context propagation. It found and prompted corrections to the borrowed
+fixture, stale holder-slice references, deterministic consulted-before-settlement
+coverage, and raw VM/result/context dependency reclamation coverage. The reviewer
+also identified the native sibling-context retention limitation documented above.
+A source/evidence recheck at `8a33a96f` found no new material production issue;
+the subsequent `afaf3053` change only removes a redundant benchmark declaration
+type to satisfy lint. The final clean gate covers that correction.
+A final consulted-scope probe and independent recheck then identified the
+material F2 sibling-private-state finding quantified above. It remains open;
+unconditional task acceptance is not recommended. The reviewer performed read-only inspection; executed test evidence is reported
+separately. No tests or benchmarks are attributed to the reviewer.
+
+### Remaining acceptance requirements
+
+F3 is corrected and F1/F2 ordinary allocation/retention costs are reduced;
+consulted-scope batch amplification remains an explicit F2 limitation. The 8-byte view
+target is achieved; incremental loop allocation falls approximately in half,
+and the sequence's extra bytes fall 43.5%. The required material 64-call latency
+improvement has **not** been demonstrated. The sequence remains about 110% slower
+than the pre-2.7i original in this campaign. More allocations per execution and
+32 additional bytes of fixed routed-run state are explicit residual costs.
+Native arm64 performance remains unmeasured; cross-compilation is not native
+performance qualification. The native sibling-parent retention limitation is
+preexisting and requires a separate allocation/retention decision if unacceptable.
+
+Recommendation: retain the code as a **draft proposal**, and require an
+architecture decision or further correction before accepting **Task 2.7i.2 or
+Task 2.7i performance**. Not all mandatory retention requirements are established
+by this candidate. Maintainers must
+explicitly accept the remaining sequence latency, fixed-run overhead, allocation
+count, consulted-scope batch amplification and native retention limitations,
+or request a further bounded correction. No
+prior acceptance is inferred, and this task makes no acceptance decision on the
+maintainer's behalf. PR #1182 remains draft and unmerged.
