@@ -1,0 +1,43 @@
+package vm
+
+import (
+	"context"
+	"os"
+	goruntime "runtime"
+	"testing"
+	"weak"
+
+	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
+)
+
+func TestResearchEmbeddedAttemptReachability(t *testing.T) {
+	var first, otherBatch weak.Pointer[cleanup.Scope]
+	func() {
+		var route cleanupRoute
+		route.resolve(context.Background(), nil)
+		a := route.nextHostAttempt()
+		first = weak.Make(cleanup.ScopeOf(a))
+		a.finish()
+		held := route.nextHostAttempt()
+		held.finish()
+		for len(route.slots) != 0 {
+			route.nextHostAttempt().finish()
+		}
+		b := route.nextHostAttempt()
+		otherBatch = weak.Make(cleanup.ScopeOf(b))
+		b.finish()
+		route.take()
+
+		goruntime.GC()
+		live := first.Value() != nil
+		t.Logf("holding one spill view: first scope live=%t", live)
+		if live != (os.Getenv("FERRET_SPLIT_FIRST") != "1") || otherBatch.Value() != nil {
+			t.Fatal("unexpected reachability of the first or unrelated spill scope")
+		}
+		goruntime.KeepAlive(held)
+	}()
+	goruntime.GC()
+	if first.Value() != nil || otherBatch.Value() != nil {
+		t.Fatal("a scope survived release of the last view")
+	}
+}

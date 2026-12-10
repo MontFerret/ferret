@@ -1,0 +1,95 @@
+package engine
+
+import (
+	"context"
+	"os"
+	goruntime "runtime"
+	"testing"
+	"weak"
+
+	encodingjson "github.com/MontFerret/ferret/v2/pkg/encoding/json"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+	"github.com/MontFerret/ferret/v2/pkg/source"
+)
+
+type researchParentKey struct{}
+type researchPayload [4096]byte
+
+// Return only the selected context and weak observations. The codec in the
+// session registry must not capture either payload or the replacement hook.
+func runResearchSession(t *testing.T, keep string) (context.Context, weak.Pointer[researchPayload], weak.Pointer[researchPayload]) {
+	t.Helper()
+	caller, replacement := new(researchPayload), new(researchPayload)
+	callerRef, replacementRef := weak.Make(caller), weak.Make(replacement)
+	callerCtx := context.WithValue(context.Background(), researchParentKey{}, caller)
+	execCtx := context.WithValue(context.Background(), researchParentKey{}, replacement)
+	var held context.Context
+	var hostCalls, codecCalls int
+	codec := afterFuncProbeCodec{Codec: encodingjson.Default, observe: func(ctx context.Context) {
+		codecCalls++
+		if ctx.Value(researchParentKey{}) != callerRef.Value() {
+			t.Fatal("codec did not receive the caller's payload")
+		}
+		if keep == "codec" {
+			held = ctx
+		}
+	}}
+	eng := mustNewEngine(t, WithEncodingCodec(codec.ContentType(), codec),
+		WithBeforeRunHook(func(context.Context) (context.Context, error) { return execCtx, nil }),
+		WithFunctionsRegistrar(func(ns runtime.Namespace) {
+			ns.Function().A0().Add("HOLD", func(ctx runtime.CallContext) (runtime.Value, error) {
+				hostCalls++
+				if ctx.Value(researchParentKey{}) != replacementRef.Value() {
+					t.Fatal("host did not receive the replacement payload")
+				}
+				if keep == "host" {
+					held = ctx
+				}
+				return runtime.Int(42), nil
+			})
+		}))
+	out, err := eng.Run(callerCtx, source.NewAnonymous("RETURN HOLD()"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	content, err := out.Collect(callerCtx)
+	if err != nil || content == nil || string(content.Data) != "42" || hostCalls != 1 || codecCalls == 0 {
+		t.Fatalf("output=%v err=%v host=%d codec=%d", content, err, hostCalls, codecCalls)
+	}
+	if err := eng.Close(); err != nil {
+		t.Fatal(err)
+	}
+	return held, callerRef, replacementRef
+}
+
+func TestResearchNativeSiblingReachability(t *testing.T) {
+	for _, keep := range []string{"none", "host", "codec"} {
+		t.Run(keep, func(t *testing.T) {
+			held, caller, replacement := runResearchSession(t, keep)
+			goruntime.GC()
+			callerLive, replacementLive := caller.Value() != nil, replacement.Value() != nil
+			t.Logf("caller live=%t replacement live=%t", callerLive, replacementLive)
+			split := os.Getenv("FERRET_SPLIT_NATIVE") == "1"
+			wantCaller := keep == "codec" || (keep == "host" && !split)
+			wantReplacement := keep == "host" || (keep == "codec" && !split)
+			if callerLive != wantCaller || replacementLive != wantReplacement {
+				t.Fatalf("want caller live=%t replacement live=%t", wantCaller, wantReplacement)
+			}
+			if keep != "none" {
+				want := caller
+				if keep == "host" {
+					want = replacement
+				}
+				if held.Value(researchParentKey{}) != want.Value() {
+					t.Fatal("retained context no longer serves its own payload")
+				}
+			}
+			goruntime.KeepAlive(held)
+			held = nil
+			goruntime.GC()
+			if caller.Value() != nil || replacement.Value() != nil {
+				t.Fatal("payload survived release of last context")
+			}
+		})
+	}
+}
