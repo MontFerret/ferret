@@ -8,9 +8,113 @@ import (
 	"time"
 
 	"github.com/MontFerret/ferret/v2/pkg/debugger"
+	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
+	"github.com/MontFerret/ferret/v2/pkg/internal/invocation"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 	"github.com/MontFerret/ferret/v2/pkg/source"
 )
+
+type runHookAfterFuncContext struct {
+	context.Context
+	registrations int
+}
+
+func (c *runHookAfterFuncContext) AfterFunc(fn func()) func() bool {
+	c.registrations++
+	return context.AfterFunc(c.Context, fn)
+}
+
+func TestRunHookReplacementPreservesCapabilitiesAndDiagnosticOwner(t *testing.T) {
+	for _, debug := range []bool{false, true} {
+		t.Run(map[bool]string{false: "ordinary", true: "debug"}[debug], func(t *testing.T) {
+			type key struct{}
+			caller := context.WithValue(t.Context(), key{}, "caller")
+			deadline := time.Now().Add(time.Hour)
+			base, stopDeadline := context.WithDeadline(context.WithValue(t.Context(), key{}, "replacement"), deadline)
+			defer stopDeadline()
+			cancellable, cancel := context.WithCancelCause(base)
+			defer cancel(nil)
+			parent := &runHookAfterFuncContext{Context: cancellable}
+			foreign := cleanup.NewScope(func(error) { t.Error("diagnostic routed to unrelated owner") })
+			replacement := invocation.WithCleanupScope(runtime.NewDirectCallContext(parent), foreign)
+			cause, read, release := errors.New("replacement canceled"), errors.New("read panic"), errors.New("cursor release")
+			probe := &reporterSource{Array: runtime.NewArray(0), readPanic: read, releaseErr: release}
+			var reports []error
+			var afterCalls int
+
+			checkReplacement := func(ctx context.Context) {
+				t.Helper()
+				gotDeadline, ok := ctx.Deadline()
+				call, hasCall := ctx.(runtime.CallContext)
+				if ctx.Value(key{}) != "replacement" || !ok || !gotDeadline.Equal(deadline) ||
+					ctx.Done() != cancellable.Done() || !hasCall || !errors.Is(call.Adopt(nil), runtime.ErrOwnershipUnavailable) {
+					t.Fatalf("replacement behavior lost through %T", ctx)
+				}
+			}
+
+			engine := mustNewEngine(t,
+				WithCleanupErrorReporter(func(err error) { reports = append(reports, err) }),
+				WithBeforeRunHook(func(ctx context.Context) (context.Context, error) {
+					if ctx.Value(key{}) != "caller" || ctx.Done() != caller.Done() {
+						t.Fatal("caller context behavior lost")
+					}
+					return replacement, nil
+				}),
+				WithBeforeRunHook(func(ctx context.Context) (context.Context, error) {
+					checkReplacement(ctx)
+					hook, ok := ctx.(interface{ AfterFunc(func()) func() bool })
+					if !ok {
+						t.Fatal("missing optional AfterFunc")
+					}
+					stop := hook.AfterFunc(func() { t.Error("stopped callback ran") })
+					if !stop() || stop() {
+						t.Fatal("expected exactly one successful stop")
+					}
+					fired := make(chan struct{})
+					hook.AfterFunc(func() { close(fired) })
+					cancel(cause)
+					<-fired
+					if context.Cause(ctx) != cause || parent.registrations != 2 {
+						t.Fatalf("cause=%v registrations=%d", context.Cause(ctx), parent.registrations)
+					}
+					return ctx, nil
+				}),
+				WithAfterRunHook(func(ctx context.Context, err error) error {
+					afterCalls++
+					checkReplacement(ctx)
+					if context.Cause(ctx) != cause || !errors.Is(err, context.Canceled) {
+						t.Fatalf("cause=%v admission err=%v", context.Cause(ctx), err)
+					}
+					return runtime.ForEach(context.WithoutCancel(ctx), probe, func(context.Context, runtime.Value, runtime.Value) (runtime.Boolean, error) {
+						return true, nil
+					})
+				}))
+			defer engine.Close()
+			src := source.NewAnonymous("RETURN 42")
+			var run func()
+			if debug {
+				plan, err := engine.CompileDebug(t.Context(), src)
+				if err != nil {
+					t.Fatal(err)
+				}
+				defer plan.Close()
+				session, err := plan.NewDebugSession(t.Context())
+				if err != nil {
+					t.Fatal(err)
+				}
+				defer session.Close()
+				run = func() { _, _ = session.Start(caller) }
+			} else {
+				run = func() { _, _ = engine.Run(caller, src) }
+			}
+			got := recoverFromRun(run)
+			if got != read || afterCalls != 1 || probe.closes != 1 || foreign.Seal() != nil ||
+				len(reports) != 1 || !errors.Is(reports[0], release) {
+				t.Fatalf("panic=%v hooks=%d closes=%d reports=%v", got, afterCalls, probe.closes, reports)
+			}
+		})
+	}
+}
 
 func TestRunHooksSettleAbortedAdmission(t *testing.T) {
 	for _, debug := range []bool{false, true} {

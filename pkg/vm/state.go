@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/MontFerret/ferret/v2/pkg/bytecode"
+	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
 	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 	"github.com/MontFerret/ferret/v2/pkg/vm/internal/diagnostics"
@@ -26,26 +27,29 @@ type (
 	}
 
 	execState struct {
-		program     *bytecode.Program
-		env         *Environment
-		startedAt   time.Time
-		scratch     mem.Scratch
-		frames      frame.CallStack
-		windows     mem.WindowPool
-		catchByPC   []int
-		registers   mem.RegisterFile
-		cells       mem.CellStore
-		cellHandles []mem.CellHandle
-		owned       mem.OwnedResources
-		aliases     mem.AliasTracker
-		deferred    mem.DeferredClosers
-		route       cleanupRoute
-		failure     pendingFailure
-		caught      pendingFailure
-		pc          int
-		lastPC      int
-		hasFail     bool
-		hasCaught   bool
+		program   *bytecode.Program
+		env       *Environment
+		startedAt time.Time
+		// pendingCleanup belongs to the execution even across debugger stops.
+		// A successful command can leave it after host code recovers a panic.
+		pendingCleanup error
+		scratch        mem.Scratch
+		frames         frame.CallStack
+		windows        mem.WindowPool
+		catchByPC      []int
+		registers      mem.RegisterFile
+		cells          mem.CellStore
+		cellHandles    []mem.CellHandle
+		owned          mem.OwnedResources
+		aliases        mem.AliasTracker
+		deferred       mem.DeferredClosers
+		route          cleanupRoute
+		failure        pendingFailure
+		caught         pendingFailure
+		pc             int
+		lastPC         int
+		hasFail        bool
+		hasCaught      bool
 	}
 )
 
@@ -75,13 +79,33 @@ func (s *execState) startRun(env *Environment) error {
 }
 
 // abandonRun ends a run that produced no result. It returns the run's cleanup
-// failures in the order they happened: those its private operations recorded
-// while a panic unwound through them, then those of the teardown. The run's
-// own outcome stays with the caller and is never replaced here.
+// previously recorded and unwinding cleanup failures before teardown errors.
 func (s *execState) abandonRun() error {
+	pending := s.takePendingCleanup()
 	teardownErr := s.endRunWithError()
 
-	return joinCleanup(s.route.take(), teardownErr)
+	return joinCleanup(joinCleanup(pending, s.route.take()), teardownErr)
+}
+
+func (s *execState) takePendingCleanup() error {
+	pending := s.pendingCleanup
+	s.pendingCleanup = nil
+
+	return pending
+}
+
+// wrapTerminalError preserves diagnostic classification and includes earlier
+// cleanup before the failing operation's own cleanup. Leave the pending
+// failures with the run until diagnostic construction succeeds.
+func (s *execState) wrapTerminalError(err error) error {
+	if route := s.route.owned; route != nil {
+		s.pendingCleanup = joinCleanup(s.pendingCleanup, route.scope.Take())
+	}
+
+	err = s.wrapRuntimeError(cleanup.WithPriorFailures(err, s.pendingCleanup))
+	s.pendingCleanup = nil
+
+	return err
 }
 
 // endRunWithError tears the execution state down. Every frame is unwound and
@@ -161,6 +185,7 @@ func (s *execState) finishRunInto(root runtime.Value, result *Result) *Result {
 
 	if s.owned.Empty() && s.deferred.Empty() {
 		result.reset(root)
+		result.pendingCleanup = joinCleanup(s.takePendingCleanup(), s.route.take())
 		s.resetRunStorage()
 
 		return result
@@ -179,6 +204,7 @@ func (s *execState) finishRunInto(root runtime.Value, result *Result) *Result {
 	}
 
 	s.deferred.CopyTo(&result.set)
+	result.pendingCleanup = joinCleanup(s.takePendingCleanup(), s.route.take())
 
 	s.resetRunStorage()
 
@@ -196,6 +222,7 @@ func (s *execState) resetRunStorage() {
 	s.scratch.Reset()
 
 	s.env = nil
+	s.pendingCleanup = nil
 	s.startedAt = time.Time{}
 	s.pc = 0
 	s.lastPC = -1

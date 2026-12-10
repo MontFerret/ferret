@@ -16,9 +16,8 @@ type (
 		udfTailCallDescriptors []callDescriptor
 		paramLoadDescriptors   []paramLoadDescriptor
 		// hostReachable reports whether a run can reach code the host
-		// supplied. Host values enter a program only as parameters or through
-		// host functions; a program with neither runs on VM-owned values alone
-		// and never needs a cleanup route.
+		// supplied. Parameters, host functions, and in-memory constants can
+		// carry host values. Programs with only native literals need no route.
 		hostReachable bool
 	}
 
@@ -259,8 +258,25 @@ func buildExecPlan(program *bytecode.Program) (execPlan, error) {
 		udfCallDescriptors:     udfCallDesc,
 		udfTailCallDescriptors: udfTailCallDesc,
 		paramLoadDescriptors:   paramLoadDesc,
-		hostReachable:          len(program.Params) > 0 || len(program.Functions.Host) > 0,
+		hostReachable:          len(program.Params) > 0 || len(program.Functions.Host) > 0 || hasHostConstants(constants),
 	}, nil
+}
+
+// hasHostConstants admits arbitrary in-memory values without invoking their
+// methods. The concrete native literal types cannot call into host code.
+func hasHostConstants(constants []runtime.Value) bool {
+	for _, value := range constants {
+		if value == nil || value == runtime.None {
+			continue
+		}
+		switch value.(type) {
+		case runtime.Boolean, runtime.Int, runtime.Float, runtime.Duration,
+			runtime.String, runtime.Binary, runtime.DateTime:
+		default:
+			return true
+		}
+	}
+	return false
 }
 
 func aggregateSelectorSlotAt(slots []int, pc int) (int, error) {

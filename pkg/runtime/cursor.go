@@ -66,9 +66,8 @@ type (
 		standalone  bool
 	}
 
-	// permitHolder is implemented by Ferret-issued call contexts, and by a
-	// VM's diagnostic view of its run context, which forwards the permit of
-	// the context beneath it and answers the zero permit when there is none.
+	// permitHolder is implemented by Ferret-issued call contexts and their
+	// diagnostic views. A view without an issued parent answers a zero permit.
 	permitHolder interface {
 		OwnershipPermit() ownership.Permit
 	}

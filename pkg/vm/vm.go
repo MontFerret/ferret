@@ -71,6 +71,8 @@ func NewWith(program *bytecode.Program, opts ...Option) (*VM, error) {
 // safepoint. Context-aware external operations receive ctx and remain
 // responsible for observing cancellation while they retain control. A nil
 // context is invalid; callers must supply an explicit execution lifetime.
+// On success, closing the result returns any pending cleanup failures left
+// by work that recovered a private panic.
 func (vm *VM) Run(ctx context.Context, env *Environment) (*Result, error) {
 	if err := validateOperationContext(ctx); err != nil {
 		return nil, err
@@ -211,7 +213,7 @@ func (vm *VM) settleRun(root runtime.Value, action sourcePointAction, err error)
 			}
 		}
 
-		err = state.wrapRuntimeError(err)
+		err = state.wrapTerminalError(err)
 
 		return nil, cleanup.WithFailures(err, state.abandonRun())
 	}
@@ -222,12 +224,6 @@ func (vm *VM) settleRun(root runtime.Value, action sourcePointAction, err error)
 	}
 
 	state.finishRunInto(root, result)
-
-	if state.route.owned != nil {
-		// A panic that host code recovered by itself can leave cleanup
-		// failures behind on a run that still succeeds.
-		cleanup.Report(vm.config.cleanupErrorReporter, state.route.settle())
-	}
 
 	return result, nil
 }
@@ -574,7 +570,7 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 			hostFn := &hostFunctions[call.ID]
 			// Until ownership activation, every production callback borrows
 			// its Go context and has no managed admission authority.
-			out, err := callHostAttempt(ctx, state.route.nextHostAttempt(), cancellation, call, hostFn, reg, &state.scratch)
+			out, err := callHostAttempt(state.route.nextHostAttempt(len(hostCallDescriptors)), cancellation, call, hostFn, reg, &state.scratch)
 			state.setCallResult(pc, op, dst, out, err)
 		case bytecode.OpCall, bytecode.OpProtectedCall:
 			callID := inst.InlineSlot
@@ -1086,7 +1082,7 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 			iterator := reg[src1].(data.IteratorState)
 
 			if err := iterator.Next(ctx); err != nil {
-				if runtime.IsIteratorEOF(err) {
+				if !cleanup.HasFailures(err) && runtime.IsIteratorEOF(err) {
 					if cancellation.done != nil && inst.isBackedge(pc) {
 						if err := cancellation.checkReady(); err != nil {
 							return nil, sourcePointContinue, err
@@ -1104,7 +1100,8 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 			iterator := reg[src1].(data.IteratorState)
 
 			if err := iterator.Next(ctx); err != nil {
-				if runtime.IsIteratorEOF(err) {
+				hasCleanupFailure := cleanup.HasFailures(err)
+				if !hasCleanupFailure && runtime.IsIteratorEOF(err) {
 					if cancellation.done != nil && inst.isBackedge(pc) {
 						if err := cancellation.checkReady(); err != nil {
 							return nil, sourcePointContinue, err
@@ -1117,7 +1114,7 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 					continue
 				}
 
-				if errors.Is(err, runtime.ErrTimeout) {
+				if !hasCleanupFailure && errors.Is(err, runtime.ErrTimeout) {
 					if cancellation.done != nil && inst.isBackedge(pc) {
 						if err := cancellation.checkReady(); err != nil {
 							return nil, sourcePointContinue, err
@@ -1516,7 +1513,7 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 				}
 
 				if closeErr != nil {
-					state.raiseRuntimeAt(pc, closeErr, recoverDefault, bytecode.NoopOperand, nil, false)
+					state.raiseRuntimeAt(pc, cleanup.WithFailures(nil, closeErr), recoverDefault, bytecode.NoopOperand, nil, false)
 				}
 			}
 		case bytecode.OpSleep:
@@ -1552,9 +1549,6 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 
 		// Sticky checkpoint: opcode branches only raise failures; resolution happens here.
 		if state.hasFail {
-			if route := state.route.owned; route != nil {
-				state.failure.err = cleanup.WithFailures(state.failure.err, route.scope.Take())
-			}
 			if isExecutionCancellation(state.failure.err) {
 				return nil, sourcePointContinue, withCancellationCause(ctx, state.failure.err)
 			}

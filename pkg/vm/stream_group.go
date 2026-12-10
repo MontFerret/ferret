@@ -111,7 +111,7 @@ func subscribeStreamGroup(
 		panic(setupPanic.panicValue)
 	}
 
-	return nil, errors.Join(setupErr, closeErr)
+	return nil, cleanup.WithFailures(setupErr, closeErr)
 }
 
 func subscribeStreamGroupDescriptor(

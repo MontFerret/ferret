@@ -40,7 +40,7 @@ func openStreamGroup(scope, ctx context.Context, descriptors []streamGroupDescri
 			return
 		}
 
-		err = errors.Join(err, closeErr)
+		err = cleanup.WithFailures(err, closeErr)
 	}()
 
 	for _, descriptor := range descriptors {

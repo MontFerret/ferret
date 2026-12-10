@@ -9,6 +9,7 @@ import (
 
 	"github.com/MontFerret/ferret/v2/pkg/encoding"
 	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
+	"github.com/MontFerret/ferret/v2/pkg/internal/invocation"
 	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 	"github.com/MontFerret/ferret/v2/pkg/vm"
 )
@@ -72,7 +73,7 @@ func (s *sessionLifecycle) prepareStart(ctx context.Context) (err error) {
 	scope := cleanup.NewScope(s.cleanupReporter)
 	returned := false
 	defer func() { cleanup.Finish(scope, s.cleanupReporter, returned, &err) }()
-	runCtx, err := s.services.BeforeRun(cleanup.WithScope(ctx, scope))
+	runCtx, err := s.services.BeforeRun(invocation.WithCleanupScope(ctx, scope))
 	if err != nil {
 		returned = true
 		return errors.Join(fmt.Errorf("before run hooks: %w", err), ctx.Err())
@@ -90,7 +91,7 @@ func (s *sessionLifecycle) prepareStart(ctx context.Context) (err error) {
 
 		// Settle this attempt without consuming a later successful Start's hooks
 		// or making Close repeat them. Execution has not been entered yet.
-		if hookErr := s.services.AfterRun(cleanup.WithScope(runCtx, scope), err); hookErr != nil {
+		if hookErr := s.services.AfterRun(invocation.WithCleanupScope(runCtx, scope), err); hookErr != nil {
 			err = errors.Join(err, fmt.Errorf("after run hooks: %w", hookErr))
 		}
 
@@ -106,7 +107,7 @@ func (s *sessionLifecycle) prepareStart(ctx context.Context) (err error) {
 
 	s.started.Store(true)
 	s.runCtx = runCtx
-	s.executionCtx = executionCtx
+	s.executionCtx = debugCancellationContext{executionCtx}
 	s.setRunCancel(runCancel)
 	returned = true
 
@@ -209,12 +210,13 @@ func (s *sessionLifecycle) terminateStop(runErr error) error {
 	}
 
 	s.executionClosed = true
-	if closeErr := ownership.AttemptRelease(s.execution.Close); closeErr != nil {
-		s.closeErr = errors.Join(s.closeErr, closeErr)
-		err = errors.Join(err, closeErr)
-	}
+	closeErr := ownership.AttemptRelease(s.execution.Close)
+	runErr = s.settleRunError(cleanup.WithFailures(err, closeErr))
+	// Cache the lifecycle outcome only after it can be returned. If a hook
+	// panics, settleRunError already reports these cleanup failures.
+	s.closeErr = errors.Join(s.closeErr, closeErr)
 
-	return s.settleRunError(err)
+	return runErr
 }
 
 func (s *sessionLifecycle) settleRunError(runErr error) error {
@@ -245,7 +247,7 @@ func (s *sessionLifecycle) runAfterHooks(runErr error, scope *cleanup.Scope) err
 		ctx = s.executionCtx
 	}
 
-	if hookErr := s.services.AfterRun(cleanup.WithScope(ctx, scope), runErr); hookErr != nil {
+	if hookErr := s.services.AfterRun(invocation.WithCleanupScope(ctx, scope), runErr); hookErr != nil {
 		return fmt.Errorf("after run hooks: %w", hookErr)
 	}
 

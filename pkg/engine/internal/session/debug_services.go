@@ -9,6 +9,7 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/engine/internal/host"
 	"github.com/MontFerret/ferret/v2/pkg/engine/internal/resource"
 	"github.com/MontFerret/ferret/v2/pkg/fs"
+	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
 	"github.com/MontFerret/ferret/v2/pkg/logging"
 	ferretnet "github.com/MontFerret/ferret/v2/pkg/net"
 	"github.com/MontFerret/ferret/v2/pkg/rnd"
@@ -75,12 +76,13 @@ func (s *DebugServices) AfterRun(ctx context.Context, runErr error) error {
 
 // ExtendContext injects the session host services in their established order,
 // preserving the command context.
-func (s *DebugServices) ExtendContext(ctx context.Context) context.Context {
+func (s *DebugServices) ExtendContext(parent context.Context) context.Context {
+	ctx := parent
 	ctx = rnd.WithContext(ctx, s.random)
 	ctx = s.logger.WithContext(ctx)
 	ctx = encoding.WithReadOnlyRegistry(ctx, s.encoding)
 	ctx = fs.WithFileSystem(ctx, s.filesystem)
-	return ferretnet.WithNetwork(ctx, s.network)
+	return cleanup.PreserveAfterFunc(ferretnet.WithNetwork(ctx, s.network), parent)
 }
 
 // Materialize encodes output while leaving result cleanup to the debugger.

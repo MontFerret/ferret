@@ -80,10 +80,9 @@ func WithPanicPolicy(mode PanicPolicy) Option {
 // WithCleanupErrorReporter sets the callback that receives cleanup failures
 // with no error return. Those are the failures met while a panic propagates
 // under PanicPropagate or runtime.Goexit ends the goroutine, the failures of a
-// disposal boundary such as [Pool.Release], and residual failures of private VM
-// operations after host code handled its own panic. A
-// context retained past its run reports directly as well, since that run's
-// boundary is gone. The callback receives the structured error, including
+// disposal boundary such as [Pool.Release], and late deposits from a context
+// retained past its run. A successful run's pending cleanup is returned by
+// [Result.Close]. The callback receives the structured error, including
 // joined causes and any [runtime.CleanupPanic], synchronously and before its
 // boundary finishes or rethrows. A cleanup failure that Run or Close returns
 // is never also reported.

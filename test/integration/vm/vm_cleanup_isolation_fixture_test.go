@@ -54,8 +54,14 @@ type (
 	// exhaustedObservable hands out a stream that is already exhausted, so a
 	// wait on it completes and the VM closes the stream itself.
 	exhaustedObservable struct {
+		closeErr   error
 		closePanic any
 		closes     atomic.Int32
+	}
+
+	exhaustedStream struct {
+		runtime.Stream
+		closeErr error
 	}
 
 	// ownedResource is a closable value a run can return, which makes the
@@ -204,7 +210,15 @@ func (o *exhaustedObservable) Subscribe(context.Context, runtime.Subscription) (
 	messages := make(chan runtime.Message)
 	close(messages)
 
-	return &panicPolicyStream{messages: messages, closePanic: o.closePanic, closeCount: &o.closes}, nil
+	stream := &panicPolicyStream{messages: messages, closePanic: o.closePanic, closeCount: &o.closes}
+	return exhaustedStream{Stream: stream, closeErr: o.closeErr}, nil
+}
+
+func (s exhaustedStream) Close() error {
+	if err := s.Stream.Close(); err != nil {
+		return err
+	}
+	return s.closeErr
 }
 
 func (o *exhaustedObservable) String() string      { return "exhausted-observable" }

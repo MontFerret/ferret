@@ -11,16 +11,13 @@ import (
 )
 
 type (
-	// cleanupRoute is the diagnostic route of one run: where a private
-	// operation started by the run records a cleanup failure it cannot return
-	// because a panic is unwinding through it. The run's boundary takes those
-	// failures when it applies its panic policy.
-	//
-	// A run owns its scope even when nested runs share a parent context.
+	// cleanupRoute records failures for one run or debugger command. Work
+	// that recovers a private panic and work still unwinding can leave
+	// failures here. Each run owns its scope even with a shared parent.
 	cleanupRoute struct {
-		owned *ownedRoute
-		outer *cleanup.Scope
-		slots []hostAttempt
+		owned   *ownedRoute
+		slots   []hostAttempt
+		spilled bool
 	}
 
 	// ownedRoute is the single allocation of a run that owns its route. The
@@ -67,7 +64,6 @@ type (
 // resolve binds the route for one run and returns the context its operations
 // use. Each nested run gets its own scope.
 func (r *cleanupRoute) resolve(ctx context.Context, reporter func(error)) context.Context {
-	r.outer = cleanup.ScopeOf(ctx)
 	owned := &ownedRoute{parent: ctx}
 	owned.scope.Init(reporter)
 	r.owned = owned
@@ -90,23 +86,20 @@ func (r *cleanupRoute) take() error {
 	return scope.Seal()
 }
 
-// A successful nested run transfers remaining diagnostics to the enclosing
-// output boundary. A raw run delivers them to its reporter.
-func (r *cleanupRoute) settle() error {
-	outer := r.outer
-	err := r.take()
-	if err != nil && outer != nil {
-		outer.Defer(err)
-		return nil
-	}
-	return err
-}
-
 // Views are issued once. Batching amortizes allocation on scalar host loops;
 // a retained view keeps only its batch and the immutable run context.
-func (r *cleanupRoute) nextHostAttempt() *hostAttempt {
+func (r *cleanupRoute) nextHostAttempt(callSites int) *hostAttempt {
 	if len(r.slots) == 0 {
-		r.slots = make([]hostAttempt, 32)
+		size := 32
+
+		if !r.spilled {
+			// Cover a short sequence of distinct sites in one spill. Loops
+			// and subsequent spills keep the ordinary bounded batch size.
+			size = min(64, max(size, callSites-1))
+			r.spilled = true
+		}
+
+		r.slots = make([]hostAttempt, size)
 	}
 	a := &r.slots[0]
 	r.slots = r.slots[1:]

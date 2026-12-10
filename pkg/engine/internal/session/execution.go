@@ -11,6 +11,7 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/engine/internal/resource"
 	"github.com/MontFerret/ferret/v2/pkg/fs"
 	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
+	"github.com/MontFerret/ferret/v2/pkg/internal/invocation"
 	"github.com/MontFerret/ferret/v2/pkg/logging"
 	ferretnet "github.com/MontFerret/ferret/v2/pkg/net"
 	"github.com/MontFerret/ferret/v2/pkg/rnd"
@@ -95,10 +96,10 @@ func (e *Execution) Run(ctx context.Context) (*vm.Result, error) {
 // HookContext preserves the caller or the replacement context while routing
 // private-operation failures to this session run.
 func (e *Execution) HookContext(ctx context.Context) context.Context {
-	if ctx == nil || !e.hooks.HasRunHooks() || cleanup.ScopeOf(ctx) == &e.run.scope {
+	if !e.hooks.HasRunHooks() {
 		return ctx
 	}
-	return cleanup.WithScope(ctx, &e.run.scope)
+	return invocation.WithCleanupScope(ctx, &e.run.scope)
 }
 
 // BeforeRunFailures settles private work recovered by an admission hook.
@@ -176,13 +177,14 @@ func (e *Execution) Close() error {
 	return e.closeErr
 }
 
-func (e *Execution) extendContext(ctx context.Context) context.Context {
+func (e *Execution) extendContext(parent context.Context) context.Context {
+	ctx := parent
 	ctx = rnd.WithContext(ctx, e.random)
 	ctx = e.logger.WithContext(ctx)
 	ctx = encoding.WithReadOnlyRegistry(ctx, e.encoding)
 	ctx = fs.WithFileSystem(ctx, e.filesystem)
 
-	return ferretnet.WithNetwork(ctx, e.network)
+	return cleanup.PreserveAfterFunc(ferretnet.WithNetwork(ctx, e.network), parent)
 }
 
 // bind returns parent extended with the run's scope. It uses view, a slot of
@@ -196,7 +198,7 @@ func (r *runScope) bind(view *scopedContext, parent context.Context) context.Con
 	view.Context = parent
 	view.scope = &r.scope
 
-	return view
+	return cleanup.PreserveAfterFunc(view, parent)
 }
 
 // Value answers the scope lookup and forwards every other key.

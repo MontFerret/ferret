@@ -6,6 +6,7 @@ import (
 	"slices"
 
 	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
+	"github.com/MontFerret/ferret/v2/pkg/internal/invocation"
 	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 	"github.com/MontFerret/ferret/v2/pkg/module"
 )
@@ -281,13 +282,9 @@ func (s *SessionHooks) RunBeforeRun(ctx context.Context) (context.Context, error
 
 	scope := cleanup.ScopeOf(ctx)
 	for _, hook := range s.beforeRun {
-		if scope != nil && ctx != nil && cleanup.ScopeOf(ctx) != scope {
-			ctx = cleanup.WithScope(ctx, scope)
-		}
 		var err error
 
-		// Each hook receives the context returned by the previous hook.
-		ctx, err = hook(ctx)
+		ctx, err = hook(invocation.WithCleanupScope(ctx, scope))
 		if err != nil {
 			return ctx, err
 		}
@@ -309,7 +306,7 @@ func (s *SessionHooks) RunAfterRun(ctx context.Context, err error) error {
 	var scope *cleanup.Scope
 	if outer != nil {
 		scope = cleanup.NewScope(outer.Reporter())
-		ctx = cleanup.WithScope(ctx, scope)
+		ctx = invocation.WithCleanupScope(ctx, scope)
 	}
 	returned := false
 	defer func() {

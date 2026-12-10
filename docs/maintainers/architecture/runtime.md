@@ -159,6 +159,15 @@ callback set with `vm.WithCleanupErrorReporter`, or to the standard Go logger
 when none is set. `Pool.Release` has no error result and reports a disposal
 failure the same way. A failure that is returned is never also reported.
 
+A host callback that recovers its own panic can still return a usable value.
+Pending cleanup from that callback follows the execution. A successful raw
+run transfers it to the result, and the first `Result.Close()` returns it with
+any release failures. Native and Universal output expose it on `Collect`,
+`Consume`, and `Close` through ordinary result cleanup. If a later operation
+fails, the execution error stays first. If a later panic propagates, the
+reporter receives the cleanup and the original panic payload propagates.
+Cleanup-only cancellation, EOF, and timeout remain release failures.
+
 Two rules keep teardown from depending on host code other than the releases
 themselves. A resource's identity is read once, when the VM starts tracking
 it, and the closer keeps that key as it moves between frames, the deferred set

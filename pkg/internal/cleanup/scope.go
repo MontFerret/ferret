@@ -21,6 +21,25 @@ type (
 	}
 
 	scopeKey struct{}
+
+	scopedContext struct {
+		context.Context
+		scope *Scope
+	}
+
+	scopedContextWithAfterFunc struct {
+		scopedContext
+		afterFuncHook
+	}
+
+	afterFuncHook interface {
+		AfterFunc(func()) func() bool
+	}
+
+	contextWithAfterFunc struct {
+		context.Context
+		afterFuncHook
+	}
 )
 
 // NewScope creates an open scope whose late deposits are
@@ -65,8 +84,8 @@ func (s *Scope) Defer(err error) {
 	s.mu.Unlock()
 }
 
-// Take removes failures already incurred by this boundary before it handles a
-// returned fault. A protected retry starts with no pending failures.
+// Take drains failures already incurred by this boundary while leaving it
+// open for additional work.
 func (s *Scope) Take() error {
 	s.mu.Lock()
 	pending := s.pending
@@ -94,7 +113,34 @@ func (s *Scope) Seal() error {
 
 // WithScope returns a context whose operations deposit into scope.
 func WithScope(ctx context.Context, scope *Scope) context.Context {
-	return context.WithValue(ctx, scopeKey{}, scope)
+	if ctx == nil {
+		panic("nil parent context")
+	}
+
+	base := scopedContext{Context: ctx, scope: scope}
+	if hook, ok := ctx.(afterFuncHook); ok {
+		return &scopedContextWithAfterFunc{base, hook}
+	}
+
+	return &base
+}
+
+func (c *scopedContext) Value(key any) any {
+	if IsScopeKey(key) {
+		return c.scope
+	}
+
+	return c.Context.Value(key)
+}
+
+// PreserveAfterFunc restores the parent's optional hook after value-only
+// decoration. Both contexts must have the same cancellation lifetime.
+func PreserveAfterFunc(ctx, parent context.Context) context.Context {
+	if hook, ok := parent.(afterFuncHook); ok {
+		return &contextWithAfterFunc{ctx, hook}
+	}
+
+	return ctx
 }
 
 // IsScopeKey reports whether a context Value lookup asks for the scope. A

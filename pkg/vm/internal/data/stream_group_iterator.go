@@ -8,6 +8,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -354,5 +355,5 @@ func (it *StreamGroupIterator) completeArm(index int) (int, error) {
 		cancel()
 	}
 
-	return remaining, it.group.closeArm(index)
+	return remaining, cleanup.WithFailures(nil, it.group.closeArm(index))
 }

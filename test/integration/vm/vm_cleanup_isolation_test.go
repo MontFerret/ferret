@@ -710,37 +710,39 @@ func TestRawVMDeepPrivateUnwind(t *testing.T) {
 
 func TestProtectedRetryConsumesPrivateCleanupAtAttempt(t *testing.T) {
 	for mode, level := range cleanupLevels() {
-		t.Run(mode, func(t *testing.T) {
-			var reports []error
-			instance := newCleanupVM(t, "RETURN STEP() ON ERROR RETRY 1 OR RETURN NONE", level, vm.WithCleanupErrorReporter(func(err error) { reports = append(reports, err) }))
-			payload := errors.New("read panic")
-			fault := &cleanupFault{readPanic: payload, releaseErr: errors.New("release")}
-			calls := 0
-			env, err := vm.NewEnvironment([]vm.EnvironmentOption{vm.WithFunction("STEP", func(ctx runtime.CallContext, _ ...runtime.Value) (v runtime.Value, err error) {
-				calls++
-				if calls == 1 {
-					defer func() {
-						if r := recover(); r == payload {
-							v, err = runtime.None, payload
-						} else if r != nil {
-							panic(r)
-						}
-					}()
-					return runtime.None, (&surfaceProbe{source: newFaultList(fault)}).traverse(ctx)
+		for name, release := range map[string]error{"regular cleanup": errors.New("release"), "cleanup-only cancellation": context.Canceled} {
+			t.Run(mode+"/"+name, func(t *testing.T) {
+				var reports []error
+				instance := newCleanupVM(t, "RETURN STEP() ON ERROR RETRY 1 OR RETURN NONE", level, vm.WithCleanupErrorReporter(func(err error) { reports = append(reports, err) }))
+				payload := errors.New("read panic")
+				fault := &cleanupFault{readPanic: payload, releaseErr: release}
+				calls := 0
+				env, err := vm.NewEnvironment([]vm.EnvironmentOption{vm.WithFunction("STEP", func(ctx runtime.CallContext, _ ...runtime.Value) (v runtime.Value, err error) {
+					calls++
+					if calls == 1 {
+						defer func() {
+							if r := recover(); r == payload {
+								v, err = runtime.None, payload
+							} else if r != nil {
+								panic(r)
+							}
+						}()
+						return runtime.None, (&surfaceProbe{source: newFaultList(fault)}).traverse(ctx)
+					}
+					return runtime.Int(42), nil
+				})})
+				if err != nil {
+					t.Fatal(err)
 				}
-				return runtime.Int(42), nil
-			})})
-			if err != nil {
-				t.Fatal(err)
-			}
-			result, err := instance.Run(t.Context(), env)
-			if err != nil {
-				t.Fatal(err)
-			}
-			defer result.Close()
-			if result.Root() != runtime.Int(42) || calls != 2 || fault.closes != 1 || len(reports) != 0 {
-				t.Fatalf("result=%v calls=%d closes=%d reports=%v", result.Root(), calls, fault.closes, reports)
-			}
-		})
+				result, err := instance.Run(t.Context(), env)
+				if err != nil {
+					t.Fatal(err)
+				}
+				defer result.Close()
+				if result.Root() != runtime.Int(42) || calls != 2 || fault.closes != 1 || len(reports) != 0 {
+					t.Fatalf("result=%v calls=%d closes=%d reports=%v", result.Root(), calls, fault.closes, reports)
+				}
+			})
+		}
 	}
 }

@@ -33,8 +33,8 @@ func SameAuthority(a, b context.Context) bool {
 	return permit != (ownership.Permit{}) && permit == issuedPermit(b)
 }
 
-// permitHolder is satisfied by the issued context types above and by a VM's
-// diagnostic view of its run context, which forwards the permit beneath it.
+// permitHolder is satisfied by issued contexts and diagnostic views that
+// forward an existing permit.
 type permitHolder interface {
 	OwnershipPermit() ownership.Permit
 }

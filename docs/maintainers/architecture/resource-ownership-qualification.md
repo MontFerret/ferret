@@ -1250,6 +1250,41 @@ An exploratory `make lint` in the development checkout also found 216 generated
 parser findings under an ignored `bin/website-output-docs/core-snapshot`.
 The qualification uses a clean checkout with the tracked source.
 
+### Task 2.7i.1 follow-up on PR #1182
+
+The reviewed head was `df49fce16dcdfd45afd7f8bfcbf4e55b0fc83a50`. The
+follow-up retains all prior teardown corrections and uses the original
+2.7i starting revision `7ddea06439c4110e5ae54be0cfb09849d267fc7b` for
+performance comparison. Ownership activation remains in Task 2.7e.
+
+The VM separates work outcomes from cleanup provenance. A failed host attempt
+returns its own cleanup with its error. An otherwise successful callback
+keeps its value and transfers recorded cleanup to the command's diagnostic
+route. An unrelated recovered instruction cannot take that route's failures.
+A pause seals the route and carries the occurrences into the next debugger
+command. A detached raw result returns them at its first close. Failed runs
+join them with the work error, and propagating panics report them before
+rethrowing. Pending storage is empty on clean runs and never grants release
+authority. Hook, service, and codec scope decoration preserves optional
+cancellation registration with the effective lifetime.
+
+| Finding | Permanent regression coverage |
+| --- | --- |
+| F1 | `TestSuccessfulHostCleanupSurvivesUnrelatedRetry` observes ordinary and protected scalar results, an actual later retry, exact callback counts, and identical cleanup failures preserved as two occurrences. `TestSuccessfulHostCallDefersCleanupToDetachedResult` observes successful production ownership of fresh results. `TestProtectedRetryConsumesPrivateCleanupAtAttempt` retains the failed callback control, with an added cleanup-only cancellation case. |
+| F2 | `TestSuccessfulHostBackedOperationDefersCleanupToResult` isolates result settlement from callback success. `TestSuccessfulHostCallDefersCleanupToDetachedResult` observes overlapping results and reverse close order after VM shutdown. `TestReusableResultClearsSuccessfulHostCleanup` checks benchmark-result reuse. `TestSuccessfulHostCleanupSurvivesLaterFailure` uses both raw panic policies and returned faults. `TestSuccessfulHostCleanupUsesNativeAndUniversalOutput` checks all three output methods and available partial content with a separate encoding failure. `TestSuccessfulHostCleanupSurvivesDebuggerPause` checks rejected resumes, completion, paused close, runtime faults, cancellation, and one-permit readmission. |
+| F3 | `TestRunAfterFuncSurvivesExecutionAndMaterialization` registers and stops callbacks through caller and replacement hooks, host execution, and codecs, checking the observed cancellation causes in ordinary and debug sessions. `TestRunHookReplacementPreservesCapabilitiesAndDiagnosticOwner` checks routing against a foreign scope. `TestCleanupContextPreservesManagedAuthority` checks live, revoked, derived, and explicit standalone contexts. The existing direct registrar control still checks identity. |
+| Adjacent teardown corrections | `TestGroupedWaitReleaseErrorsStayFailures`, `TestRawVMHostConstantRoutesCleanup`, and `TestExplicitCloseFailureSurvivesAfterRunPanic` cover cleanup-only EOF or timeout, parameter-free host-backed constants, and the independent close failure after a work panic. |
+
+On the reviewed revision the VM tests reached their assertions in all three
+optimization modes. An ordinary callback returned a cleanup error in place
+of its value. The resource-producing protected callback ran twice and
+discarded the resource. The successful VM operation outside function dispatch
+returned its value but called the reporter and returned nil from result close
+under both panic policies. The ordinary and debugger context tests lost
+observable AfterFunc registration at caller and replacement hooks and during
+encoding. These baseline probes use the candidate test fixtures with the
+reviewed production source.
+
 ## Confirmed defect to permanent regression
 
 Each case counts physical cleanup **attempts** independently of the owner's counters. Record when a handle was opened, used and closed. For an error or panic record both primary and cleanup causes. Count setup/teardown effects even if the query returned the expected bytes.

@@ -237,7 +237,7 @@ func TestCleanupRouteOwnedScopeIsSealedAtTheBoundary(t *testing.T) {
 		t.Fatalf("run took %v and reported %v", taken, reported)
 	}
 
-	if route.outer != nil || route.owned != nil {
+	if route.owned != nil || route.slots != nil {
 		t.Fatal("route kept state after its boundary")
 	}
 
