@@ -310,6 +310,14 @@ retained execution and the embedding services were still released. Their
 failures are then reported to the cleanup reporter instead of being stored,
 and a repeated `Close` returns nil without running anything again.
 
+Cleanup recorded by an otherwise successful operation stays with the retained
+execution across pauses and rejected commands. Completion transfers it to the
+result. A runtime error stop or termination carries the outstanding execution
+diagnostics, while closing a paused session settles them through lifecycle
+cleanup. After-run panic reporting delivers pending diagnostics that have no
+return channel. Teardown errors already retained for `Close` stay on that
+channel.
+
 Termination events include both the execution cause and retained-state cleanup
 failures. The debug execution caches cleanup failures for repeated and concurrent
 `Close` calls. Cancellation itself is not cached as a cleanup failure, so a clean

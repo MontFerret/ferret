@@ -1285,6 +1285,152 @@ observable AfterFunc registration at caller and replacement hooks and during
 encoding. These baseline probes use the candidate test fixtures with the
 reviewed production source.
 
+The fresh independent review used the complete PR diff from
+`7ddea06439c4110e5ae54be0cfb09849d267fc7b` and its review policy. It carried
+forward the earlier teardown and compatibility dispositions above and found
+two additional issues. A cancellation cause could sit behind a later failed
+attempt's cleanup and prevent insertion of the earlier cleanup in order.
+`TestSuccessfulHostCleanupFollowsCancellationCauseInAttemptOrder` requires
+primary cancellation and its cause before both releases in attempt order.
+A debugger termination followed by an after-run panic could report teardown
+that `Close` already retained. `TestDebugTerminationHookPanicKeepsOneChannelPerCleanup`
+uses two physical attempts with the same sentinel to verify that only the
+pending occurrence reaches the reporter and only the teardown occurrence
+is replayed by `Close`. `TestOvertakenStopReportsCleanupOnceWhenAfterRunPanics`
+covers a stop overtaken by `Close`, where the panic report settles the occurrence
+that has no remaining return channel. The revised review found no remaining
+material correctness issues.
+
+#### Verification
+
+The implementation and independent recheck are at
+`31d7996ae8f03312506b550b12409ceafe6a6ad5`. Local tests used Go 1.27.4
+on Darwin/arm64. The reviewed revision used copies of the same test fixtures
+with its own production code. There were 15 failing VM leaves in the three
+matrix controls and two failing context leaves for the ordinary and debugger
+scenarios. In a temporary copy of the implementation with the two review
+fixes selectively reverted, the three cancellation-order leaves and the
+debugger hook panic control failed at the intended assertions.
+
+```sh
+go test -json -count=1 \
+  -run '^TestSuccessfulHost(CallDefersCleanupToDetachedResult|BackedOperationDefersCleanupToResult|CleanupSurvivesUnrelatedRetry)$' \
+  ./test/integration/vm
+go test -json -count=1 -run '^TestRunAfterFuncSurvivesExecutionAndMaterialization$' \
+  ./pkg/engine
+go test -json -count=1 \
+  -run '^(TestDebugTerminationHookPanicKeepsOneChannelPerCleanup|TestSuccessfulHostCleanupFollowsCancellationCauseInAttemptOrder)$' \
+  ./pkg/engine ./test/integration/vm
+```
+
+The commands below ran on the committed implementation. The broad pass covered
+75 tested packages with 16,068 named passes, 18 pre-existing skips, and seven
+packages with no tests. The focused race command had 1,308 named passes, with
+coverage in all 11 selected packages and no skipped tests. The independent
+reviewer also replayed the cancellation, normal termination, and overtaken-stop
+regressions. `make fmt` and `git diff --check 7ddea064` passed.
+
+```sh
+go test -json -count=1 ./pkg/... ./test/integration/vm . ./uapi ./compat/...
+selection='^(TestSuccessfulHost|TestReusableResult|TestRawVM|TestProtectedRetry|TestCancellationBypasses|TestGroupedWaitRelease|TestCleanupContextPreserves|TestRetainedHostAttempts|TestOverlappingCleanupRoutes|TestRunAfterFunc|TestRunHookReplacement|TestHookContextsAndPrimaryErrors|TestExplicitCloseFailure|TestOvertakenStop|TestSessionCloseHookPanic|TestSessionConcurrentCloseAfterHookPanic|TestDebugTermination|TestDebugSessionCloseWorkPanic|TestSealedScope|TestFreshCursorStandalone|TestBuildCollection|TestStagedMaterializer|TestDetachedTerminalCleanup|TestRuntimeForwardsCleanupReporter|TestOutputConsumerPanic|TestPoolConcurrentClose|TestStreamGroupIteratorCloseSeparates)'
+go test -race -count=3 -json -run "$selection" \
+  ./pkg/internal/cleanup ./pkg/internal/invocation ./pkg/runtime ./pkg/vm \
+  ./pkg/vm/internal/data ./pkg/engine/internal/host ./pkg/engine/internal/session \
+  ./pkg/engine ./pkg/debugger ./uapi ./test/integration/vm
+go test -count=1 \
+  -run '^(TestDebugTerminationHookPanicKeepsOneChannelPerCleanup|TestOvertakenStopReportsCleanupOnceWhenAfterRunPanics|TestSuccessfulHostCleanupFollowsCancellationCauseInAttemptOrder)$' \
+  ./pkg/engine ./pkg/debugger ./test/integration/vm
+make fmt
+git diff --check 7ddea064
+```
+
+A clean detached worktree of the implementation passed `make verify-full`
+with no tracked changes. This ran the race-enabled root, integration, and
+nested-module tests, security and spec suites, staticcheck, revive, and CLI
+compilation.
+
+#### Paired performance qualification
+
+Benchmarks compare the original `7ddea064`, reviewed `df49fce1`, and corrected
+`31d7996a` on the same Apple M2 Max with Go 1.27.4, Darwin/arm64. The comparison
+uses the same borrowing-only callback and replacement-hook fixtures on all
+three revisions and copies the pool benchmark to the original revision. The six
+matched rounds cover all six revision orders. Each invocation uses one CPU and
+one sample. Benchstat compares the resulting medians.
+
+```sh
+go test -c -o vm.test ./pkg/vm
+go test -c -o engine.test ./pkg/engine
+go test -c -o materialization.test ./pkg/engine/internal/session
+./vm.test -test.run='^$' -test.benchmem -test.benchtime=200ms -test.cpu=1 -test.count=1 \
+  -test.bench='^BenchmarkCancellationSafepoint$/^(StraightLine|HostCallSequence|IteratorLoop)$/^Background$'
+./vm.test -test.run='^$' -test.benchmem -test.benchtime=200ms -test.cpu=1 -test.count=1 \
+  -test.bench='^Benchmark(CallContext(HostLoop|BorrowedHostLoop)|DetachedResultCleanup)$'
+./vm.test -test.run='^$' -test.benchmem -test.benchtime=200ms -test.cpu=1 -test.count=1 \
+  -test.bench='^BenchmarkPoolAcquireRelease$/^(Reuse|Dispose)$'
+./engine.test -test.run='^$' -test.benchmem -test.benchtime=200ms -test.cpu=1 -test.count=1 \
+  -test.bench='^BenchmarkSessionRun$'
+./materialization.test -test.run='^$' -test.benchmem -test.benchtime=200ms -test.cpu=1 -test.count=1 \
+  -test.bench='^BenchmarkProductionMaterialization$/^json$/^scalar$'
+benchstat baseline-paired.txt reviewed-paired.txt final-paired.txt
+```
+
+Profiling both host loops with `-test.cpuprofile`, `-test.memprofile`, and
+`-test.benchtime=1s` attributes about 46% of allocation volume in the
+correctness-only comparison to the batched attempt views. Route creation
+accounts for about 2%. Ordinary scalar and borrowing-only callbacks allocate
+no per-attempt failure scope when they never consult it. Each still settles
+its one-use view with an atomic pointer swap, which measured about 1% of CPU
+samples. The run seals its scope once. Pending failure records and optional
+AfterFunc forwarding are inactive in these workloads.
+
+The first spill now covers up to 64 distinct call sites and later spills
+retain the 32-view batch size. A five-round comparison against the same
+correctness changes with the original batch sizing saved one allocation
+on the 64-call sequence with unchanged bytes per operation. Benchstat found
+no timing difference in that comparison (`p=0.690`). The measured loop
+allocation counts were unchanged. The views are still one-use, and a late
+deposit can only reach its originating reporter.
+
+Median ns/op, B/op, and allocations/op per operation.
+
+| Workload | 7ddea064 | df49fce1 | 31d7996a |
+| --- | ---: | ---: | ---: |
+| `CancellationSafepoint/StraightLine/Background` | 3347 / 0 / 0 | 3152.5 / 0 / 0 | 2857.5 / 0 / 0 |
+| `CancellationSafepoint/IteratorLoop/Background` | 87978 / 12392 / 1540 | 52665.5 / 12392 / 1540 | 68087.5 / 12392 / 1540 |
+| `CancellationSafepoint/HostCallSequence/Background` | 1796 / 24 / 1 | 4256 / 1128 / 4 | 4243 / 1128 / 3 |
+| `CallContextHostLoop` | 16769.5 / 2184 / 133 | 19871 / 4296 / 137 | 18844.5 / 4296 / 137 |
+| `CallContextBorrowedHostLoop` | 22694 / 2168 / 132 | 20405.5 / 4296 / 137 | 14043 / 4296 / 137 |
+| `DetachedResultCleanup` | 334.25 / 56 / 2 | 241.6 / 56 / 2 | 157.4 / 56 / 2 |
+| `PoolAcquireRelease/Reuse` | 33.195 / 0 / 0 | 36.015 / 0 / 0 | 35.715 / 0 / 0 |
+| `PoolAcquireRelease/Dispose` | 2591.5 / 2320 / 20 | 1849.85 / 2384 / 20 | 1051 / 2384 / 20 |
+| `SessionRun/no_hook` | 3415.5 / 1464 / 25 | 3098 / 1640 / 27 | 1967 / 1656 / 27 |
+| `SessionRun/after_success` | 3792.5 / 1464 / 25 | 3833 / 1784 / 30 | 2158.5 / 1752 / 30 |
+| `SessionRun/after_failure` | 4638 / 1584 / 29 | 4393 / 1904 / 34 | 2722.5 / 1872 / 34 |
+| `SessionRun/before_replacement` | 4398.5 / 1464 / 25 | 3867.5 / 1832 / 31 | 2223 / 1776 / 31 |
+| `ProductionMaterialization/json/scalar` | 743.75 / 424 / 9 | 742.3 / 504 / 10 | 810.5 / 520 / 10 |
+
+The 64-call sequence is 136% slower than the original in this series
+(`p=0.002`) and adds 1,104 B/op. The reviewed-to-corrected timing comparison
+did not detect a difference (`p=0.589`). Both host loops reproducibly allocate
+about twice the bytes of the original. Their timing varied widely across
+rounds and a separate five-round exploratory series, so the medians do not
+establish a consistent timing delta. Straight-line execution and idle pool
+reuse remained allocation-free. The result's pending error field adds
+16 B/op to scalar materialization and to ordinary sessions without hooks.
+The larger first spill can reserve more slots in branches with many static
+call sites and few actual invocations.
+
+The remaining cost needs explicit maintainer acceptance. The recommendation
+is to retain the isolated attempt views for the staged correctness fix,
+acknowledge the measured overhead before merging, and qualify the same
+host and allocation controls again at the atomic 2.7e cutover and during
+2.7k contention and budget qualification. The alternative is to hold the
+PR for a smaller representation or less costly settlement handshake that
+still isolates retained contexts. No timing or allocation regression is
+accepted by this record. The production budget default and ecosystem
+publication remain deferred to their owning tasks.
+
 ## Confirmed defect to permanent regression
 
 Each case counts physical cleanup **attempts** independently of the owner's counters. Record when a handle was opened, used and closed. For an error or panic record both primary and cleanup causes. Count setup/teardown effects even if the query returned the expected bytes.
