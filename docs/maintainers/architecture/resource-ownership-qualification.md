@@ -1053,6 +1053,203 @@ The Task 2.7h.1 findings remain resolved. Reproductions A to D, the silent
 context hardening and the derived-context controls pass unchanged in the
 package and race runs above.
 
+## Task 2.7i — Fault-isolated teardown and secondary diagnostics
+
+[PR #1180](https://github.com/MontFerret/ferret/pull/1180) merged the accepted 2.7h.2 head `a46056ca` as `7ddea06439c4110e5ae54be0cfb09849d267fc7b`. Both commits have tree `1660b72d`. The initial 2.7i review fixes ended at `9f613d65`. The diagnostic fixes and regressions are at `5e8c4264`. The final compatibility correction is at `1c420c96`.
+
+### Lifecycle inventory
+
+| Owner | Physical attempts and dependency order | Outcome and repeat contract |
+| --- | --- | --- |
+| Execution frames and deferred closer set | Unwind innermost frames first. Move closers by their recorded keys and consume them in legacy set order. Every release has its own panic guard. | Failed runs retain the primary fault, cancellation and caller cause. A propagating panic keeps its payload. Reset ends the run's diagnostic lifetime. VM close replays the stored outcome. |
+| Raw result and explicit bytecode close | A detached result owns its ordered set independently of VM reuse and pool disposal. It invalidates itself before calling out. An instruction consumes its obligation before releasing it. | First result close returns its failures, including structured cleanup panics. Subsequent or reentrant closes return nil. Ordinary use is serialized by its caller. |
+| Grouped streams and collectors | Partially constructed groups settle the arms the legacy path acquired. All independent arm and collector releases get an attempt. Only the VM's concrete grouped-stream iterator carries a delayed worker fault. | Setup errors stay first. A read panic follows the work-panic policy. Discovering it during a failed run preserves the existing primary fault. |
+| Cursor and stream traversal, collection factories, SDK and codec cursors | Arm the private guard immediately after acquisition. Population failure rolls back the fresh destination. Managed accessors and release on that rollback are protected. | Return read/population and release failures in order. During unwind, submit the physical release failure to the enclosing boundary. Failed factories own unpublished partial output. A revoked commitment retains its charge through authorized rollback. |
+| Named service manager | Replacement removes the old registration before retirement. Close seals the manager and attempts owned callbacks in reverse registration order. | Failed retirement remains consumed. Borrowed services receive zero closes. Owner serializes registration. |
+| Engine and bootstrap | Run eligible close hooks in reverse registration order while their services are live, then close owned services. Roll back the acquisitions made before construction failed. | Engine close replays its stored result. Option rollback uses the reporter already applied. An error return carries its own cleanup failures. |
+| Plan and VM pool | Plan closes admission and wakes waiters before hooks and pool shutdown. Pool detaches idle instances under lock and disposes outside it. A borrowed VM released after shutdown or eviction frees its capacity independently. | Plan replays its close result. The first pool close returns idle failures. Concurrent closes wait for idle disposal and then return nil. Void release reports its own disposal once. |
+| Native session | On close, seal admission, run close hooks, close owned services, release or retire the borrowed VM, then return its permit. Acquisition rollback releases only acquired resources. | Repeated/concurrent session closes replay the completed lifecycle outcome. The next admitted session can execute with a usable VM. |
+| Retained debugger | Interrupt admitted commands and invalidate stop references before final cleanup. Settle after-run work, close the retained execution, run service close hooks, close owned services and return the permit. | Dedicated VM and permit have separate owners. Preserve terminal execution errors on events. Debugger close replays its lifecycle component. An aborted start can be retried. |
+| Native and debug terminal output | Guard the raw result before event conversion, hooks or encoding. Native runs after-hooks before encoding. Debug completion materializes and closes the result before its after-hooks. | Partial bytes and detached content retain their established lifetimes. Materialization is single-use. If a hook or consumer panics, its unreturnable cleanup goes to the reporter. Output close keeps its existing replay behavior. |
+| Engine convenience run | Close the temporary session, then the temporary plan. The two attempts are independent. | Return their errors through the existing admission or output channel, or send one diagnostic for this boundary during panic propagation. |
+
+Production uses the legacy VM cleanup authority. The canonical ledger retains reverse acceptance order. The typed materializer can be qualified with a detached test owner and an issued capability. Switching production producer registration and execution-to-result handoff together belongs to 2.7e. No budget default is selected here.
+
+### Reporter and error delivery
+
+Raw VM and native engine construction accept `WithCleanupErrorReporter(func(error)) Option`. The root option forwards to the native engine, and Universal accepts the native option through `uapi.New`. Plans supply it to pools and dedicated debug VMs. Sessions, debugger commands, constructors and detached outputs retain the policy needed for their own lifetime. A void pool release reads the policy before VM close clears configuration.
+
+Each cleanup panic carries its payload and stack in `runtime.CleanupPanic`. An error payload remains reachable through `errors.Is` and `errors.As`. A returning boundary joins work first and cleanup occurrences in physical attempt order. Errors from separate callbacks can be identical. A propagating boundary reports its otherwise unreturnable component synchronously, then propagates the original payload. A nil reporter uses Go's standard logger independently of engine logging. A panicking reporter sends the original diagnostic to that same fallback. Shared reporters must tolerate concurrent calls and avoid blocking on the owner being closed.
+
+Nested VM runs have separate scopes. Host attempts receive distinct contexts that create a diagnostic scope on first lookup and seal it on return. The protected-call and retry policies see the attempt's cleanup before deciding the FQL outcome. Late deposits cannot enter another invocation. Pending storage belongs to the live boundary and holds its actual error occurrences until settlement. There is no count-based spill to the logger. Scoped before-run hooks preserve caller values and cancellation while allowing context replacement. The adapter still passes the original context into native compilation. Direct-call contexts keep the managed-origin marker hidden and reject adoption.
+
+### Regression and issue mapping
+
+| Issue | Permanent observations |
+| --- | --- |
+| [#1137](https://github.com/MontFerret/ferret/issues/1137) | `TestCloserSetAttemptsEveryCloserAfterAPanic`, `TestVMCloseAttemptsEveryCloserAfterAPanic`, `TestFaultMethodCollision` and `TestRawVMTeardownSurvivesAFaultingIdentityAccessor` cover legacy order, physical attempts and replay. The canonical execution drain awaits 2.7e. |
+| [#1141](https://github.com/MontFerret/ferret/issues/1141) | `TestSessionCloseHookPanicDoesNotStrandCapacity` and `TestSessionCanceledDuringSetupWithPanickingCloseHookReleasesCapacity` cover ordinary and debug sessions with one permit. Their replacement sessions execute a query. `TestPoolConcurrentCloseWaitsForDisposal` observes a blocked physical release. |
+| [#1140](https://github.com/MontFerret/ferret/issues/1140) | `TestPrivateTraversalPanicRoutesReleaseFailureToItsBoundary`, `TestRawVMDeepPrivateUnwind` and `TestProtectedRetryConsumesPrivateCleanupAtAttempt` observe release, multiplicity, both panic policies and retry isolation. Undeclared producer activation remains open. |
+| [#1143](https://github.com/MontFerret/ferret/issues/1143) | `TestBuildCollectionPanicRoutesRollbackFailure` and `TestRollbackDestinationPreservesPopulationPanic` cover failed population, failing release and an inaccessible canonical acquisition. |
+| [#1144](https://github.com/MontFerret/ferret/issues/1144) | `TestDetachedTerminalCleanup`, `TestDebugCompletionHookPanicReportsResultCleanupFailure`, `TestStagedMaterializerRoutesPrivateUnwind` and `TestOutputConsumerPanic` cover production result guards and the isolated typed materializer. |
+| [#1081](https://github.com/MontFerret/ferret/issues/1081) | `TestBoundarySettlesEveryOccurrenceBeforeDelivery`, `TestOverlappingCleanupRoutesSettleTheirOwnFailures`, `TestRetainedHostAttemptsCannotReachNextAttempt` and the paired benchmarks below cover routing, storage lifetime and common-path cost. End-to-end consumption and budget qualification continue in later tasks. |
+
+### Before and after
+
+The physical observations below were run individually with
+`go test <package> -run '^<test>$' -count=1 -timeout 90s -json`.
+The baseline was a checkout of `7ddea064` with the test fixtures and the minimum
+declarations to compile them. Its reporter options ignored their arguments,
+its closer adapter called the original drain, and its grouped-iterator fault
+accessor returned no fault. Those shims supply no release or reporting behavior.
+The qualification compares named test outcomes. A baseline failure can be an
+ordering or error-tree assertion even when both physical releases occurred.
+
+| Package | Starting outcome | Exact top-level test names |
+| --- | --- | --- |
+| `./pkg/vm/internal/mem` | Fail | `TestCloserSetAttemptsEveryCloserAfterAPanic`, `TestCloserSetKeepsEveryOccurrenceOfOneError` |
+| `./pkg/vm/internal/data` | Fail | `TestStreamGroupIteratorCloseCarriesPendingReadPanic`, `TestStreamGroupIteratorCloseSeparatesReleasePanicFromReadPanic`, `TestStreamGroupValueCloseAttemptsEveryArmAfterAPanic` |
+| `./pkg/vm` | Fail | `TestSubscribeStreamGroupClosePanicJoinsAfterSetupError`, `TestSubscribeStreamGroupSetupPanicClosesEveryPartialStream`, `TestPoolCloseAttemptsEveryIdleVMAfterAPanic`, `TestPoolReleaseReportsDisposalFailureAndFreesCapacity`, `TestPoolReleaseDisposalFailureFallsBack`, `TestPoolReleaseAfterCloseReportsDisposalFailure`, `TestPoolAcquireReleasesCapacityWhenConstructionPanics`, `TestVMCloseAttemptsEveryCloserAfterAPanic`, `TestTailCallEliminationFrameOwnedResourcesOnFailure` |
+| `./pkg/runtime` | Fail | `TestPrivateTraversalPanicRoutesReleaseFailureToItsBoundary`, `TestStandalonePrivateTraversalPanicReportsReleaseFailure`, `TestUndeclaredTraversalPanicRoutesReleasePanic`, `TestBuildCollectionPanicRoutesRollbackFailure`, `TestBuildCollectionRollsBackOnErrorAndPanic` |
+| `./pkg/runtime` | Pass | `TestPrivateTraversalReturnedReleaseFailureIsNotReported` |
+| `./pkg/sdk` | Fail | `TestDecodePanicRoutesReleaseFailure`, `TestDecodeReturnsReleaseFailureWithoutReportingIt` |
+| `./pkg/encoding` | Fail | `TestCodecCursorCleanupPanic` |
+| `./pkg/engine/internal/host` | Fail | `TestCloseHooksAttemptEveryCallbackAfterAPanic` |
+| `./pkg/engine/internal/host` | Pass | `TestWorkHooksPropagatePanics` |
+| `./pkg/engine/internal/resource` | Fail | `TestCloseAttemptsEveryCleanupAfterAPanic`, `TestReplacementSurvivesRetirementPanic` |
+| `./pkg/engine/internal/bootstrap` | Fail | `TestBuildConstructionPanicRollsBackAndReports` |
+| `./pkg/engine/internal/session` | Fail | `TestAcquisitionRollbackPreservesErrorsAndPanicRelease` |
+| `./pkg/engine` | Fail | `TestSessionCloseHookPanicDoesNotStrandCapacity`, `TestSessionCanceledDuringSetupWithPanickingCloseHookReleasesCapacity`, `TestPlanAndEngineCloseHookPanicStillReleasesEverything`, `TestSessionConcurrentCloseAfterHookPanicRunsCleanupOnce`, `TestSessionWorkPanicReportsResultCleanupFailure`, `TestDebugSessionCloseWorkPanicStillReleasesCapacity`, `TestDebugCompletionHookPanicReportsResultCleanupFailure`, `TestSessionReturnsPrivateCleanupFailureAfterARecoveredPanic`, `TestNewConstructionPanicRollsBackResources` |
+| `.` | Fail | `TestDetachedTerminalCleanup` |
+| `./uapi` | Fail | `TestRuntimeForwardsCleanupErrorReporter` |
+| `./test/integration/vm` | Fail | `TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary`, `TestRawVMCleanupFailureFallsBackToTheStandardLogger`, `TestRawVMPanickingReporterKeepsTheOutcome`, `TestRawVMReportsEveryOccurrenceOfOneCleanupError`, `TestRawVMReportsNothingWithoutACleanupFailure`, `TestRawVMStreamClosePanicIsACleanupError`, `TestRawVMWorkerReadPanicStaysPrimaryOverClosePanic`, `TestRawVMTeardownSurvivesAFaultingIdentityAccessor`, `TestRawVMWorkerFaultFoundAtTeardownFollowsThePrimaryError`, `TestStreamGroupRollbackClosePanicJoinsAfterSetupError` |
+| `./test/integration/vm` | Pass | `TestRawVMReturnedCleanupFailureIsNotReported`, `TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies`, `TestRawVMCancellationStaysAheadOfCleanupFailure`, `TestRawVMResultsStayIndependentAcrossReuseAndShutdown` |
+
+The baseline had 48 failures and six passing controls. All 54 passed on the
+candidate. No selector was empty and no subtest was skipped. The FQL matrix
+covers None, Basic and Full, both panic policies where applicable, and the
+debugger's effective None mode. The one-permit ordinary and debug tests
+observe hook order, service lifetime and physical closure before opening
+another session and successfully executing a query.
+
+The following additional regressions used the same anchored test-name
+selection and `go test -overlay=<test overlay> -count=1 -timeout 60s`.
+The intermediate revision identifies which regressions were introduced or
+still present in the first implementation. A dash denotes an unavailable
+internal type or a revision outside the replay.
+
+| Test | `7ddea064` | `9f613d65` | Corrected |
+| --- | --- | --- | --- |
+| `TestAfterHookCleanupSurvivesFollowingHookPanic` | Fail | — | Pass |
+| `TestBeforeRunPrivateFailureUsesAdmissionError` | Fail | — | Pass |
+| `TestBoundarySettlesEveryOccurrenceBeforeDelivery` | — | Fail | Pass |
+| `TestCancellationCause` | Fail | Fail | Pass |
+| `TestDebugAdmissionSettlement` | Fail | Fail | Pass |
+| `TestEngineRunAggregatesItsDisposals` | Fail | Fail | Pass |
+| `TestFaultMethodCollision` | Pass | Fail | Pass |
+| `TestOptionPanicUsesAppliedReporter` | Fail | Fail | Pass |
+| `TestOutputConsumerPanic` | Fail | Fail | Pass |
+| `TestOverlappingCleanupRoutesSettleTheirOwnFailures` | — | Fail | Pass |
+| `TestPoolConcurrentCloseWaitsForDisposal` | Fail | Fail | Pass |
+| `TestProtectedRetryConsumesPrivateCleanupAtAttempt` | Pass | Fail | Pass |
+| `TestRawVMDeepPrivateUnwind` | Fail | Fail | Pass |
+| `TestRetainedHostAttemptsCannotReachNextAttempt` | — | — | Pass |
+| `TestReturnedPrivateCleanupThenHookPanic` | Fail | Fail | Pass |
+| `TestRollbackDestinationPreservesPopulationPanic` | Fail | Fail | Pass |
+| `TestStagedMaterializerRoutesPrivateUnwind` | Fail | Pass | Pass |
+| `TestVMCloseRetainsReusableBenchmarkResultFailure` | Fail | — | Pass |
+
+New-internal-only tests also cover route forwarding, teardown identity,
+scope sealing and reentrancy. The baseline has no corresponding types.
+Historical audit fixtures remain available alongside the permanent tests.
+
+### Common-path benchmarks
+
+Medians of five paired samples per revision on Darwin/arm64, Apple M2 Max,
+Go 1.27.4. Each package was compiled with `go test -c`, then each executable
+ran with `-test.run=^$ -test.benchmem -test.benchtime=200ms -test.cpu=1
+-test.count=1` and the indicated benchmark selection. Base and candidate
+alternated which ran first in each round. Only the identical pool benchmark
+was added to the baseline. The comparison is `7ddea064` to `5e8c4264`.
+The subsequent direct hook-registrar fix does not affect these selections.
+
+| Benchmark | Base ns/op / B/op / allocs/op | Candidate ns/op / B/op / allocs/op | Time delta |
+| --- | --- | --- | --- |
+| `CancellationSafepoint/StraightLine/Background` | 2955 / 0 / 0 | 2520 / 0 / 0 | -14.7% |
+| `CancellationSafepoint/HostCallSequence/Background` | 1212 / 24 / 1 | 2852 / 1128 / 4 | +135.3% |
+| `CallContextHostLoop` | 9511 / 2184 / 133 | 12193 / 4296 / 137 | +28.2% |
+| `PoolAcquireRelease/Reuse` | 31.33 / 0 / 0 | 33.75 / 0 / 0 | +7.7% |
+| `PoolAcquireRelease/Dispose` | 1199 / 2320 / 20 | 1221 / 2384 / 20 | +1.8% |
+| `DetachedResultCleanup` | 130.5 / 56 / 2 | 141.7 / 56 / 2 | +8.6% |
+| `PlanNewSession` | 407.9 / 464 / 8 | 433.3 / 496 / 8 | +6.2% |
+| `PlanNewDebugSession` | 2566 / 4392 / 39 | 2659 / 4504 / 40 | +3.6% |
+| `SessionRun/no_hook` | 1572 / 1464 / 25 | 1717 / 1640 / 27 | +9.2% |
+| `ProductionMaterialization/json/scalar` | 561.4 / 424 / 9 | 613.1 / 504 / 10 | +9.2% |
+| `PrivateCursorCycle` | 390 / 568 / 12 | 391.6 / 568 / 12 | +0.4% |
+
+Straight-line execution and idle pool reuse retain zero allocations. The
+host-call sequence is the largest regression. Each invocation needs a distinct
+view because a host can retain its context and start private work later.
+The first implementation of that isolation cost 4,184 B and 66 allocations
+per sequence. Lazy scope creation and allocating immutable views in batches
+reduced this to 1,128 B and four allocations. The additional time and memory
+in host-heavy runs remain a cost of this implementation. Detached result
+closure and the private cursor cycle retained their allocation counts.
+
+### Review and verification
+
+The author and independent reviewer used `REVIEW.md` from `7ddea064`.
+They traced close order, returned and propagated faults, diagnostic
+multiplicity, real VM readmission, debugger reference lifetimes and detached
+result use. Review of `8d0ec64d` found a second host identity lookup during
+teardown and a lost debug result-close failure across an after-hook.
+Both were corrected at `9f613d65`.
+
+Independent probes against the revised work found seven failures. They
+covered a host closer accidentally satisfying the VM's worker-fault method,
+a returned private failure lost to a later hook panic, debug start marked
+successful before admission cleanup settled, a lost cancellation cause,
+separate reports for the temporary session and plan, constructor rollback
+ignoring an already applied reporter, and loss of cleanup when an output
+consumer panicked. All seven probes passed after correction. The author
+also protected managed rollback accessor lookup and moved route discovery
+inside each VM entry point's panic guard.
+
+The follow-up review reproduced one more failure when an earlier after-hook
+returned private cleanup and the next hook panicked. The hook chain now
+preserves the earlier occurrence for the enclosing boundary. The independent
+reproduction passed five times under `-race` at `5e8c4264`, preserving both
+the payload and one report. The complete package run then exposed a context
+identity change for direct registrar users. At `1c420c96` only an enclosing
+diagnostic route receives a child scope. The original identity assertion and
+routed-session regressions both pass.
+
+| Command or selection | Outcome |
+| --- | --- |
+| `go test ./pkg/... ./test/integration/vm . ./uapi ./compat/... -count=1 -json` | 75 tested packages passed. Seven packages have no test files. 15,961 named test/subtest passes and 18 existing skips. Four exercise 32-bit integer overflow and 14 are disabled FQL cases in `TestForWhileDistinct`, `TestForWhileNested` and `TestArrayComparisonOperator`. |
+| Five repetitions of the race selection below | 132 distinct top-level tests in 19 packages, 2,405 named passes, zero failures, skips or empty package selections. |
+| `go test -race ./pkg/engine/internal/host ./pkg/engine ./pkg/debugger ./uapi -count=1` | All four packages passed after the registrar compatibility correction. |
+| `make fmt` and `git diff --check` | Passed. Reapplying the repository formatter produced no diff. |
+| `make verify-full` in a clean detached worktree at `1c420c96` | Passed with Go 1.27.4, staticcheck 0.8.2 and revive 1.17.1. Ran race-enabled units and integration, security tests, specification suites, lint and CLI compilation. |
+| `GOTOOLCHAIN=go1.26.9 make lint` in that worktree with the CI-pinned tools on PATH | Passed with staticcheck 0.7.0 and revive 1.15.0. |
+
+The race command uses shell brace expansion.
+
+```sh
+selection='^Test(CloserSet|StreamGroup.*(Close|Panic)|SubscribeStreamGroup|Pool(Close|Concurrent|Release|Acquire)|VMClose|TeardownIdentity|CleanupRoute|OverlappingCleanup|RetainedHostAttempts|HostUnreachable|RunScope|PrivateTraversal|StandalonePrivate|UndeclaredTraversal|BuildCollection|Decode(Panic|Returns)|CodecCursorCleanup|CloseHooks|WorkHooks|CloseAttempts|ReplacementSurvives|BuildConstructionPanic|AcquisitionRollback|Session(CloseHook|Canceled|Concurrent|WorkPanic|Returns)|PlanAndEngineCloseHook|DebugCompletion|DebugSessionCloseWork|DetachedTerminal|RuntimeForwardsCleanup|RawVM|ProtectedRetry|FailedFactory|AcquireRevoked|FreshFactoryCompleting|AccessorPanic|PrivateOperation|Scope|Report|BoundarySettles|OutputConsumerPanic|ReturnedPrivateCleanup|OptionPanicUses|EngineRunAggregates|CancellationCause|FaultMethodCollision|DebugAdmissionSettlement|RollbackDestinationPreserves|StagedMaterializerRoutes|AfterHookCleanup|BeforeRunPrivate|RuntimeCloseDoesNotWait|ResultAdmission|MaterializerAdmission|HookContextsAndPrimaryErrors)'
+go test -race -count=5 -json -run "$selection" \
+  ./pkg/internal/{cleanup,ownership,invocation,materialization} \
+  ./pkg/{runtime,sdk,encoding,vm} ./pkg/vm/internal/{data,mem} \
+  ./pkg/engine ./pkg/engine/internal/{bootstrap,host,resource,session} \
+  ./pkg/debugger ./test/integration/vm ./uapi .
+```
+
+Exploratory selectors included empty package selections in the SDK, VM and
+debugger. The counts above use named test events from the final selections.
+An exploratory `make lint` in the development checkout also found 216 generated
+parser findings under an ignored `bin/website-output-docs/core-snapshot`.
+The qualification uses a clean checkout with the tracked source.
+
 ## Confirmed defect to permanent regression
 
 Each case counts physical cleanup **attempts** independently of the owner's counters. Record when a handle was opened, used and closed. For an error or panic record both primary and cleanup causes. Count setup/teardown effects even if the query returned the expected bytes.
