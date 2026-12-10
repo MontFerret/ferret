@@ -570,7 +570,7 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 			hostFn := &hostFunctions[call.ID]
 			// Until ownership activation, every production callback borrows
 			// its Go context and has no managed admission authority.
-			out, err := callHostAttempt(state.route.nextHostAttempt(len(hostCallDescriptors)), cancellation, call, hostFn, reg, &state.scratch)
+			out, err := callCachedHostFunction(&state.route, cancellation, call, hostFn, reg, &state.scratch)
 			state.setCallResult(pc, op, dst, out, err)
 		case bytecode.OpCall, bytecode.OpProtectedCall:
 			callID := inst.InlineSlot

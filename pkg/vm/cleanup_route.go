@@ -15,9 +15,8 @@ type (
 	// that recovers a private panic and work still unwinding can leave
 	// failures here. Each run owns its scope even with a shared parent.
 	cleanupRoute struct {
-		owned   *ownedRoute
-		slots   []hostAttempt
-		spilled bool
+		owned *ownedRoute
+		slots []hostAttempt
 	}
 
 	// ownedRoute is the single allocation of a run that owns its route. The
@@ -25,6 +24,8 @@ type (
 	// further contexts.
 	ownedRoute struct {
 		parent context.Context
+		open   hostDescriptor
+		closed hostDescriptor
 		first  [1]hostAttempt
 		scope  cleanup.Scope
 	}
@@ -48,8 +49,13 @@ type (
 	// A host can retain its context. A distinct view keeps a late operation
 	// from depositing into a later call. Most calls never look up the scope.
 	hostAttempt struct {
-		*hostCallContext
-		pending atomic.Pointer[cleanup.Scope]
+		descriptor atomic.Pointer[hostDescriptor]
+	}
+
+	// Descriptors are immutable after publication. A private scope alone is mutable.
+	hostDescriptor struct {
+		host  *hostCallContext
+		scope *cleanup.Scope
 	}
 
 	afterFuncHook interface {
@@ -66,6 +72,8 @@ type (
 func (r *cleanupRoute) resolve(ctx context.Context, reporter func(error)) context.Context {
 	owned := &ownedRoute{parent: ctx}
 	owned.scope.Init(reporter)
+	owned.open.host = (*hostCallContext)(owned)
+	owned.closed = hostDescriptor{host: (*hostCallContext)(owned), scope: &finishedHostAttempt}
 	r.owned = owned
 	r.slots = owned.first[:]
 
@@ -87,55 +95,64 @@ func (r *cleanupRoute) take() error {
 }
 
 // Views are issued once. Batching amortizes allocation on scalar host loops;
-// a retained view keeps only its batch and the immutable run context.
-func (r *cleanupRoute) nextHostAttempt(callSites int) *hostAttempt {
+// a retained view keeps only its bounded batch and originating run context.
+// Static call-site counts do not predict demand in branches or loops.
+func (r *cleanupRoute) nextHostAttempt() *hostAttempt {
 	if len(r.slots) == 0 {
-		size := 32
-
-		if !r.spilled {
-			// Cover a short sequence of distinct sites in one spill. Loops
-			// and subsequent spills keep the ordinary bounded batch size.
-			size = min(64, max(size, callSites-1))
-			r.spilled = true
-		}
+		size := 16
 
 		r.slots = make([]hostAttempt, size)
 	}
 	a := &r.slots[0]
 	r.slots = r.slots[1:]
-	a.hostCallContext = (*hostCallContext)(r.owned)
+	a.descriptor.Store(&r.owned.open)
 	return a
 }
 
 var finishedHostAttempt cleanup.Scope
 
+func (a *hostAttempt) Deadline() (time.Time, bool)       { return a.descriptor.Load().host.Deadline() }
+func (a *hostAttempt) Done() <-chan struct{}             { return a.descriptor.Load().host.Done() }
+func (a *hostAttempt) Err() error                        { return a.descriptor.Load().host.Err() }
+func (a *hostAttempt) AfterFunc(f func()) func() bool    { return a.descriptor.Load().host.AfterFunc(f) }
+func (*hostAttempt) Adopt(runtime.ManagedResource) error { return runtime.ErrOwnershipUnavailable }
+
 func (a *hostAttempt) Value(key any) any {
+	d := a.descriptor.Load()
 	if !cleanup.IsScopeKey(key) {
-		return a.hostCallContext.Value(key)
+		return d.host.Value(key)
 	}
-	scope := a.pending.Load()
-	if scope == nil {
-		scope = cleanup.NewScope(a.hostCallContext.scope.Reporter())
-		if !a.pending.CompareAndSwap(nil, scope) {
-			scope = a.pending.Load()
+	for {
+		if d.scope != nil && d.scope != &finishedHostAttempt {
+			return d.scope
 		}
+		scope := cleanup.NewScope(d.host.scope.Reporter())
+		if d.scope == &finishedHostAttempt {
+			scope.Seal()
+		}
+		private := &hostDescriptor{host: d.host, scope: scope}
+		if a.descriptor.CompareAndSwap(d, private) {
+			return scope
+		}
+		d = a.descriptor.Load()
 	}
-	if scope == &finishedHostAttempt {
-		// No live invocation can consume a diagnostic from this view.
-		scope = cleanup.NewScope(a.hostCallContext.scope.Reporter())
-		scope.Seal()
-	}
-	return scope
 }
 
-// finish races safely with first lookup by a late worker. A scope already
-// handed out is sealed, so even that worker cannot reach a future call.
+// The CAS linearizes untouched settlement against first lookup. If lookup
+// wins, Seal serializes deposition and drains its occurrences. Keep that
+// private descriptor attached so every lookup observes the same scope.
 func (a *hostAttempt) finish() error {
-	scope := a.pending.Swap(&finishedHostAttempt)
-	if scope == nil {
+	d := a.descriptor.Load()
+	if d.scope == nil {
+		if a.descriptor.CompareAndSwap(d, &(*ownedRoute)(d.host).closed) {
+			return nil
+		}
+		d = a.descriptor.Load()
+	}
+	if d.scope == &finishedHostAttempt {
 		return nil
 	}
-	return scope.Seal()
+	return d.scope.Seal()
 }
 
 func (c *routedContext) Deadline() (time.Time, bool) { return c.parent.Deadline() }
