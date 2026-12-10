@@ -1,0 +1,37 @@
+File: original-vm.test
+Type: alloc_objects
+Time: 2026-12-10 16:29:34 EST
+Showing nodes accounting for 3711771, 97.66% of 3800884 total
+Dropped 665 nodes (cum <= 19004)
+Showing top 30 nodes out of 60
+      flat  flat%   sum%        cum   cum%
+   3241728 85.29% 85.29%    3241728 85.29%  github.com/MontFerret/ferret/v2/pkg/vm.callCachedHostFunction
+    112365  2.96% 88.25%     112365  2.96%  github.com/antlr4-go/antlr/v4.NewATNConfig (inline)
+     52623  1.38% 89.63%      52623  1.38%  github.com/antlr4-go/antlr/v4.NewBaseSingletonPredictionContext
+     40206  1.06% 90.69%      40206  1.06%  github.com/antlr4-go/antlr/v4.(*JStore[go.shape.*uint8,go.shape.interface { Equals2(*github.com/antlr4-go/antlr/v4.PredictionContext, *github.com/antlr4-go/antlr/v4.PredictionContext) bool; Hash1(*github.com/antlr4-go/antlr/v4.PredictionContext) int }]).Put
+     38318  1.01% 91.70%      38318  1.01%  github.com/antlr4-go/antlr/v4.NewArrayPredictionContext
+     30547   0.8% 92.50%      30547   0.8%  github.com/antlr4-go/antlr/v4.(*JMap[go.shape.*uint8,go.shape.*uint8,go.shape.*uint8]).Put
+     29438  0.77% 93.27%     156581  4.12%  github.com/antlr4-go/antlr/v4.mergeArrays
+     28907  0.76% 94.03%      48178  1.27%  github.com/antlr4-go/antlr/v4.convertToArray
+     25327  0.67% 94.70%      25327  0.67%  github.com/MontFerret/ferret/v2/pkg/runtime.NewDirectCallContext
+     25326  0.67% 95.37%      25326  0.67%  github.com/MontFerret/ferret/v2/pkg/runtime.NewRange (inline)
+     25326  0.67% 96.03%      25326  0.67%  github.com/MontFerret/ferret/v2/pkg/runtime.NewRangeIterator (inline)
+     25326  0.67% 96.70%      25330  0.67%  github.com/MontFerret/ferret/v2/pkg/vm.ensureHostFunctionsBound
+     25326  0.67% 97.37%      25326  0.67%  github.com/MontFerret/ferret/v2/pkg/vm/internal/data.NewIterator (inline)
+     10223  0.27% 97.63%     137044  3.61%  github.com/antlr4-go/antlr/v4.mergeSingletons
+       776  0.02% 97.66%     226402  5.96%  github.com/antlr4-go/antlr/v4.(*ATNConfigSet).Add
+         5 0.00013% 97.66%    3368384 88.62%  github.com/MontFerret/ferret/v2/pkg/vm.(*VM).runCore
+         2 5.3e-05% 97.66%    3615587 95.12%  testing.(*B).runN
+         1 2.6e-05% 97.66%      25327  0.67%  github.com/MontFerret/ferret/v2/pkg/vm/internal/data.WrapIterator (inline)
+         1 2.6e-05% 97.66%     248219  6.53%  github.com/antlr4-go/antlr/v4.(*ParserATNSimulator).AdaptivePredict
+         0     0% 97.66%     253794  6.68%  github.com/MontFerret/ferret/v2/pkg/compiler.(*Compiler).Compile
+         0     0% 97.66%     256258  6.74%  github.com/MontFerret/ferret/v2/pkg/compiler.runFrontend
+         0     0% 97.66%     244989  6.45%  github.com/MontFerret/ferret/v2/pkg/parser.(*Parser).Program (inline)
+         0     0% 97.66%     245632  6.46%  github.com/MontFerret/ferret/v2/pkg/parser/fql.(*FqlParser).Body
+         0     0% 97.66%     243975  6.42%  github.com/MontFerret/ferret/v2/pkg/parser/fql.(*FqlParser).BodyStatement
+         0     0% 97.66%     242625  6.38%  github.com/MontFerret/ferret/v2/pkg/parser/fql.(*FqlParser).ForExpression
+         0     0% 97.66%     138636  3.65%  github.com/MontFerret/ferret/v2/pkg/parser/fql.(*FqlParser).ForExpressionReturn
+         0     0% 97.66%      97675  2.57%  github.com/MontFerret/ferret/v2/pkg/parser/fql.(*FqlParser).ForExpressionSource
+         0     0% 97.66%      26226  0.69%  github.com/MontFerret/ferret/v2/pkg/parser/fql.(*FqlParser).FunctionCallExpression
+         0     0% 97.66%     247573  6.51%  github.com/MontFerret/ferret/v2/pkg/parser/fql.(*FqlParser).Program
+         0     0% 97.66%     139551  3.67%  github.com/MontFerret/ferret/v2/pkg/parser/fql.(*FqlParser).ReturnExpression

@@ -1,0 +1,48 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkCancellationSafepoint/HostCallSequence/Background         	 1246903	      2827 ns/op	     648 B/op	       6 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkCancellationSafepoint/HostCallSequence/Background         	 1248176	      2876 ns/op	     648 B/op	       6 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkCancellationSafepoint/HostCallSequence/Background         	 1262696	      2811 ns/op	     648 B/op	       6 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkCancellationSafepoint/HostCallSequence/Background         	 1239585	      2858 ns/op	     648 B/op	       6 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkCancellationSafepoint/HostCallSequence/Background         	 1279190	      2814 ns/op	     648 B/op	       6 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkCancellationSafepoint/HostCallSequence/Background         	 1278726	      2826 ns/op	     648 B/op	       6 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkCancellationSafepoint/HostCallSequence/Background         	 1272134	      2832 ns/op	     648 B/op	       6 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkCancellationSafepoint/HostCallSequence/Background         	 1227288	      2854 ns/op	     648 B/op	       6 allocs/op
+PASS

@@ -1,0 +1,37 @@
+File: batched-vm.test
+Type: alloc_objects
+Time: 2026-12-10 16:34:37 EST
+Showing nodes accounting for 1525301, 95.87% of 1590999 total
+Dropped 659 nodes (cum <= 7954)
+Showing top 30 nodes out of 102
+      flat  flat%   sum%        cum   cum%
+    198915 12.50% 12.50%     800910 50.34%  github.com/MontFerret/ferret/v2/pkg/vm.BenchmarkResearchWorkload.func1.2
+    135716  8.53% 21.03%     135716  8.53%  github.com/antlr4-go/antlr/v4.NewATNConfig
+    108672  6.83% 27.86%     942774 59.26%  github.com/MontFerret/ferret/v2/pkg/vm.callCachedHostFunction
+     84736  5.33% 33.19%      84736  5.33%  container/list.(*List).insertValue (inline)
+     84736  5.33% 38.52%     127104  7.99%  github.com/MontFerret/ferret/v2/pkg/internal/ownership.(*grant).reserve
+     84736  5.33% 43.84%      84736  5.33%  github.com/MontFerret/ferret/v2/pkg/internal/ownership.NewExecution (inline)
+     79104  4.97% 48.81%      79104  4.97%  github.com/MontFerret/ferret/v2/pkg/internal/cleanup.NewScope (inline)
+     79104  4.97% 53.79%     158208  9.94%  github.com/MontFerret/ferret/v2/pkg/vm.(*hostAttempt).Value
+     59428  3.74% 57.52%      59428  3.74%  github.com/antlr4-go/antlr/v4.NewBaseSingletonPredictionContext
+     45735  2.87% 60.39%      45735  2.87%  github.com/antlr4-go/antlr/v4.(*JMap[go.shape.*uint8,go.shape.*uint8,go.shape.*uint8]).Put
+     43720  2.75% 63.14%      43720  2.75%  github.com/antlr4-go/antlr/v4.(*JStore[go.shape.*uint8,go.shape.interface { Equals2(*github.com/antlr4-go/antlr/v4.PredictionContext, *github.com/antlr4-go/antlr/v4.PredictionContext) bool; Hash1(*github.com/antlr4-go/antlr/v4.PredictionContext) int }]).Put
+     42372  2.66% 65.81%      84740  5.33%  github.com/MontFerret/ferret/v2/pkg/runtime.releaseOf[go.shape.interface { Next  }]
+     42368  2.66% 68.47%      84736  5.33%  github.com/MontFerret/ferret/v2/pkg/internal/ownership.(*scope).register
+     42368  2.66% 71.13%      42368  2.66%  github.com/MontFerret/ferret/v2/pkg/internal/ownership.NewAcquisition (inline)
+     42368  2.66% 73.80%      42368  2.66%  github.com/MontFerret/ferret/v2/pkg/internal/ownership.Owner.permit (inline)
+     42368  2.66% 76.46%     521221 32.76%  github.com/MontFerret/ferret/v2/pkg/runtime.openPrivate[go.shape.interface { Next  }]
+     41775  2.63% 79.08%      41775  2.63%  github.com/antlr4-go/antlr/v4.NewArrayPredictionContext
+     31915  2.01% 81.09%      53193  3.34%  github.com/antlr4-go/antlr/v4.convertToArray
+     31500  1.98% 83.07%     173906 10.93%  github.com/antlr4-go/antlr/v4.mergeArrays
+     29568  1.86% 84.93%      29568  1.86%  github.com/MontFerret/ferret/v2/pkg/vm.(*routeSource).CursorGrant
+     29568  1.86% 86.79%      29568  1.86%  github.com/MontFerret/ferret/v2/pkg/vm.(*routeSource).CursorGrant.func1
+     25800  1.62% 88.41%      25800  1.62%  errors.Join (inline)
+     25600  1.61% 90.02%      25600  1.61%  github.com/MontFerret/ferret/v2/pkg/vm.(*researchFaultSource).CursorGrant.func1
+     20780  1.31% 91.32%      20784  1.31%  github.com/antlr4-go/antlr/v4.(*JStore[go.shape.*uint8,go.shape.interface { Equals2(*github.com/antlr4-go/antlr/v4.ATNConfig, *github.com/antlr4-go/antlr/v4.ATNConfig) bool; Hash1(*github.com/antlr4-go/antlr/v4.ATNConfig) int }]).Put
+     13600  0.85% 92.18%      13600  0.85%  github.com/MontFerret/ferret/v2/pkg/internal/cleanup.(*Scope).Defer
+     13447  0.85% 93.02%      13447  0.85%  github.com/antlr4-go/antlr/v4.NewJStore[go.shape.*uint8,go.shape.interface { Equals2 bool; Hash1 int }] (inline)
+     13115  0.82% 93.85%      13115  0.82%  github.com/antlr4-go/antlr/v4.NewJMap[go.shape.*uint8,go.shape.*uint8,go.shape.*uint8] (inline)
+     12800   0.8% 94.65%      12800   0.8%  github.com/MontFerret/ferret/v2/pkg/vm.(*researchFaultSource).CursorGrant
+     11253  0.71% 95.36%     150251  9.44%  github.com/antlr4-go/antlr/v4.mergeSingletons
+      8134  0.51% 95.87%       8134  0.51%  github.com/antlr4-go/antlr/v4.NewVisitRecord

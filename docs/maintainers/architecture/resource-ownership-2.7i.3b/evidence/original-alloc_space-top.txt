@@ -1,0 +1,37 @@
+File: original-vm.test
+Type: alloc_space
+Time: 2026-12-10 16:29:34 EST
+Showing nodes accounting for 82157.77kB, 95.88% of 85689.52kB total
+Dropped 642 nodes (cum <= 428.45kB)
+Showing top 30 nodes out of 83
+      flat  flat%   sum%        cum   cum%
+   50652kB 59.11% 59.11%    50652kB 59.11%  github.com/MontFerret/ferret/v2/pkg/vm.callCachedHostFunction
+10534.22kB 12.29% 71.40% 10534.22kB 12.29%  github.com/antlr4-go/antlr/v4.NewATNConfig (inline)
+ 4111.17kB  4.80% 76.20%  4111.17kB  4.80%  github.com/antlr4-go/antlr/v4.NewBaseSingletonPredictionContext
+ 3553.80kB  4.15% 80.35%  3553.80kB  4.15%  github.com/antlr4-go/antlr/v4.(*JStore[go.shape.*uint8,go.shape.interface { Equals2(*github.com/antlr4-go/antlr/v4.PredictionContext, *github.com/antlr4-go/antlr/v4.PredictionContext) bool; Hash1(*github.com/antlr4-go/antlr/v4.PredictionContext) int }]).Put
+ 2993.59kB  3.49% 83.84%  2993.59kB  3.49%  github.com/antlr4-go/antlr/v4.NewArrayPredictionContext
+ 2618.45kB  3.06% 86.90%  2618.45kB  3.06%  github.com/antlr4-go/antlr/v4.(*JMap[go.shape.*uint8,go.shape.*uint8,go.shape.*uint8]).Put
+ 1836.11kB  2.14% 89.04%  1836.33kB  2.14%  github.com/antlr4-go/antlr/v4.(*JStore[go.shape.*uint8,go.shape.interface { Equals2(*github.com/antlr4-go/antlr/v4.ATNConfig, *github.com/antlr4-go/antlr/v4.ATNConfig) bool; Hash1(*github.com/antlr4-go/antlr/v4.ATNConfig) int }]).Put
+ 1187.16kB  1.39% 90.43%  1187.16kB  1.39%  github.com/MontFerret/ferret/v2/pkg/vm/internal/data.NewIterator (inline)
+  870.53kB  1.02% 91.44%  9860.88kB 11.51%  github.com/antlr4-go/antlr/v4.mergeArrays
+  791.44kB  0.92% 92.37%   791.44kB  0.92%  github.com/MontFerret/ferret/v2/pkg/runtime.NewRangeIterator (inline)
+  619.69kB  0.72% 93.09%   619.69kB  0.72%  github.com/antlr4-go/antlr/v4.NewATNConfig5 (inline)
+  593.58kB  0.69% 93.78%   593.64kB  0.69%  github.com/MontFerret/ferret/v2/pkg/vm.ensureHostFunctionsBound
+  574.69kB  0.67% 94.45%   574.69kB  0.67%  github.com/antlr4-go/antlr/v4.NewJStore[go.shape.*uint8,go.shape.interface { Equals2 bool; Hash1 int }] (inline)
+  466.76kB  0.54% 95.00%   466.76kB  0.54%  github.com/antlr4-go/antlr/v4.(*VisitRecord).Put (inline)
+  301.12kB  0.35% 95.35%  1806.66kB  2.11%  github.com/antlr4-go/antlr/v4.convertToArray
+  209.42kB  0.24% 95.59% 14252.90kB 16.63%  github.com/antlr4-go/antlr/v4.(*ATNConfigSet).Add
+  159.73kB  0.19% 95.78%  8250.15kB  9.63%  github.com/antlr4-go/antlr/v4.mergeSingletons
+   72.25kB 0.084% 95.86%   589.43kB  0.69%  github.com/MontFerret/ferret/v2/pkg/parser/fql.fqlparserParserInit
+   11.38kB 0.013% 95.88%   657.66kB  0.77%  github.com/antlr4-go/antlr/v4.getCachedBasePredictionContext
+    0.23kB 0.00027% 95.88% 54016.97kB 63.04%  github.com/MontFerret/ferret/v2/pkg/vm.(*VM).runCore
+    0.12kB 0.00015% 95.88%   839.71kB  0.98%  github.com/MontFerret/ferret/v2/pkg/parser.New
+    0.12kB 0.00015% 95.88% 72828.73kB 84.99%  testing.(*B).runN
+    0.06kB 7.3e-05% 95.88%   591.34kB  0.69%  github.com/MontFerret/ferret/v2/pkg/parser/fql.NewFqlParser
+    0.05kB 5.5e-05% 95.88%  1187.20kB  1.39%  github.com/MontFerret/ferret/v2/pkg/vm/internal/data.WrapIterator (inline)
+    0.05kB 5.5e-05% 95.88%  1093.95kB  1.28%  github.com/antlr4-go/antlr/v4.(*LL1Analyzer).look1
+    0.05kB 5.5e-05% 95.88% 18626.01kB 21.74%  github.com/antlr4-go/antlr/v4.(*ParserATNSimulator).AdaptivePredict
+         0     0% 95.88% 19303.12kB 22.53%  github.com/MontFerret/ferret/v2/pkg/compiler.(*Compiler).Compile
+         0     0% 95.88% 19485.81kB 22.74%  github.com/MontFerret/ferret/v2/pkg/compiler.runFrontend
+         0     0% 95.88% 18573.32kB 21.68%  github.com/MontFerret/ferret/v2/pkg/parser.(*Parser).Program (inline)
+         0     0% 95.88% 18586.37kB 21.69%  github.com/MontFerret/ferret/v2/pkg/parser/fql.(*FqlParser).Body

@@ -1,0 +1,14 @@
+{
+  "arch": "arm64",
+  "cpus": 12,
+  "go": "go1.27.4",
+  "os": "darwin",
+  "primary_GOMAXPROCS": 1,
+  "revisions": {
+    "batched": "8a328d479cdc6884420767fca009d9ba7d6b99c0",
+    "original": "7ddea06439c4110e5ae54be0cfb09849d267fc7b",
+    "reviewed": "df49fce16dcdfd45afd7f8bfcbf4e55b0fc83a50",
+    "task1": "642641305debc094b97e37fae2fa196cbd347262"
+  },
+  "time": "2026-12-10T21:06:16.718292Z"
+}

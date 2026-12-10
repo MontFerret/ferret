@@ -1,0 +1,38 @@
+File: frame-merged-vm.test
+Type: cpu
+Time: 2026-12-10 16:34:15 EST
+Duration: 4.10s, Total samples = 3.69s (89.93%)
+Showing nodes accounting for 3.21s, 86.99% of 3.69s total
+Dropped 69 nodes (cum <= 0.02s)
+Showing top 30 nodes out of 105
+      flat  flat%   sum%        cum   cum%
+     0.69s 18.70% 18.70%      2.82s 76.42%  github.com/MontFerret/ferret/v2/pkg/vm.(*VM).runCore
+     0.50s 13.55% 32.25%      0.50s 13.55%  runtime.kevent
+     0.27s  7.32% 39.57%      0.83s 22.49%  runtime.mallocgcSmallScanNoHeaderSC2
+     0.20s  5.42% 44.99%      0.30s  8.13%  runtime.tryDeferToSpanScan
+     0.18s  4.88% 49.86%      0.18s  4.88%  runtime.madvise
+     0.13s  3.52% 53.39%      0.13s  3.52%  runtime.empty
+     0.11s  2.98% 56.37%      1.23s 33.33%  github.com/MontFerret/ferret/v2/pkg/vm.callCachedHostFunction
+     0.10s  2.71% 59.08%      0.10s  2.71%  github.com/MontFerret/ferret/v2/pkg/vm/internal/mem.CanTrackValue (inline)
+     0.08s  2.17% 61.25%      0.09s  2.44%  github.com/MontFerret/ferret/v2/pkg/runtime.(*RangeIterator).Next
+     0.08s  2.17% 63.41%      0.08s  2.17%  runtime.acquirem (inline)
+     0.08s  2.17% 65.58%      0.40s 10.84%  runtime.mallocgcSmallScanSlowPath
+     0.07s  1.90% 67.48%      0.11s  2.98%  runtime.scanObjectsSmall
+     0.07s  1.90% 69.38%      0.41s 11.11%  runtime.wbBufFlush1
+     0.06s  1.63% 71.00%      0.07s  1.90%  sync/atomic.CompareAndSwapPointer
+     0.05s  1.36% 72.36%      0.46s 12.47%  gcWriteBarrier
+     0.05s  1.36% 73.71%      0.08s  2.17%  runtime.findObject
+     0.05s  1.36% 75.07%      0.08s  2.17%  runtime.heapArenaOf (inline)
+     0.04s  1.08% 76.15%      0.17s  4.61%  github.com/MontFerret/ferret/v2/pkg/vm.(*execState).setCallResult
+     0.04s  1.08% 77.24%      0.13s  3.52%  github.com/MontFerret/ferret/v2/pkg/vm.(*execState).writeProducedRegister
+     0.04s  1.08% 78.32%      0.17s  4.61%  runtime.chanrecv
+     0.04s  1.08% 79.40%      0.04s  1.08%  runtime.markBits.setMarked (inline)
+     0.04s  1.08% 80.49%      0.06s  1.63%  runtime.scanObject
+     0.03s  0.81% 81.30%      0.12s  3.25%  github.com/MontFerret/ferret/v2/pkg/vm.callCachedHostFunction.func1
+     0.03s  0.81% 82.11%      0.20s  5.42%  github.com/MontFerret/ferret/v2/pkg/vm.executionCancellation.checkReady
+     0.03s  0.81% 82.93%      0.54s 14.63%  github.com/MontFerret/ferret/v2/pkg/vm/internal/data.(*iteratorState).Next
+     0.03s  0.81% 83.74%      0.03s  0.81%  runtime.arenaIndex (inline)
+     0.03s  0.81% 84.55%      0.08s  2.17%  runtime.gcmarknewobject
+     0.03s  0.81% 85.37%      0.03s  0.81%  runtime.getGCMask (inline)
+     0.03s  0.81% 86.18%      0.03s  0.81%  runtime.releasem (inline)
+     0.03s  0.81% 86.99%      0.03s  0.81%  runtime.spanOf (inline)

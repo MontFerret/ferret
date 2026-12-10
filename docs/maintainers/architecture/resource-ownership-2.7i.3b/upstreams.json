@@ -1,0 +1,10 @@
+[
+  {"repository":"golang/go","revision":"7b2881024c95a11ddb86663a616340aa3a88b67f","paths":["src/context/context.go","src/context/context_test.go","src/runtime/iface.go","src/runtime/panic.go","src/cmd/compile/internal/escape/escape.go","src/cmd/compile/internal/ssagen/ssa.go"]},
+  {"repository":"wazero/wazero","revision":"403749ff39e0dfbbee107d16f784595c16dfcae2","paths":["RATIONALE.md","api/wasm.go","internal/engine/wazevo/call_engine.go","internal/engine/interpreter/interpreter.go","internal/wasm/store.go"]},
+  {"repository":"dop251/goja","revision":"bc3d2a2b584b4068cf34422558283aa0a406140d","paths":["README.md","func.go","runtime.go","vm.go","builtin_promise.go","runtime_test.go"]},
+  {"repository":"google/starlark-go","revision":"d911e04ae5514dc526e6f45db140f55134d9de14","paths":["starlark/eval.go","starlark/value.go","starlark/interp.go"]},
+  {"repository":"lua/lua","revision":"bd1578bdc53afd234e4ad8dd59bc0e99ea3ddc1f","paths":["ldo.c","lstate.h","lfunc.c","lapi.c","lauxlib.c"]},
+  {"repository":"bytecodealliance/wasmtime","revision":"16f15f7b4c0212291db84dae34be5bbbc1dc6ed9","paths":["crates/wasmtime/src/runtime/func.rs","crates/wasmtime/src/runtime/store.rs","crates/wasmtime/src/runtime/func/typed.rs","crates/wasmtime/src/runtime/component/resources.rs"]},
+  {"repository":"python/cpython","revision":"5ca3102a792a4799ff02a55031a46be53b38b7e7","paths":["Objects/methodobject.c","Objects/call.c","Python/context.c","Python/ceval.c","Python/frame.c","Include/internal/pycore_frame.h","Include/internal/pycore_interpframe_structs.h","InternalDocs/frames.md","Objects/frameobject.c"]},
+  {"repository":"v8/v8","revision":"45424ec5d801f3bb78610412fd141e62ca067ac0","paths":["include/v8-function-callback.h","src/api/api-arguments-inl.h","src/handles/handles.cc","src/handles/handles-inl.h","src/handles/global-handles.cc","src/execution/isolate.cc"]}
+]

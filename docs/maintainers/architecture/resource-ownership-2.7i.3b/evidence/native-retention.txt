@@ -1,0 +1,25 @@
+=== RUN   TestResearchNativeRetention
+=== RUN   TestResearchNativeRetention/required-parent
+    invocation_research_test.go:75: parent_alive_while_context_held=true reclaimed_after_release=true
+=== RUN   TestResearchNativeRetention/replaced-sibling-parent
+    invocation_research_test.go:75: parent_alive_while_context_held=true reclaimed_after_release=true
+--- PASS: TestResearchNativeRetention (0.04s)
+    --- PASS: TestResearchNativeRetention/required-parent (0.04s)
+    --- PASS: TestResearchNativeRetention/replaced-sibling-parent (0.00s)
+=== RUN   TestResearchNativeRetention
+=== RUN   TestResearchNativeRetention/required-parent
+    invocation_research_test.go:75: parent_alive_while_context_held=true reclaimed_after_release=true
+=== RUN   TestResearchNativeRetention/replaced-sibling-parent
+    invocation_research_test.go:75: parent_alive_while_context_held=true reclaimed_after_release=true
+--- PASS: TestResearchNativeRetention (0.01s)
+    --- PASS: TestResearchNativeRetention/required-parent (0.00s)
+    --- PASS: TestResearchNativeRetention/replaced-sibling-parent (0.00s)
+=== RUN   TestResearchNativeRetention
+=== RUN   TestResearchNativeRetention/required-parent
+    invocation_research_test.go:75: parent_alive_while_context_held=true reclaimed_after_release=true
+=== RUN   TestResearchNativeRetention/replaced-sibling-parent
+    invocation_research_test.go:75: parent_alive_while_context_held=true reclaimed_after_release=true
+--- PASS: TestResearchNativeRetention (0.01s)
+    --- PASS: TestResearchNativeRetention/required-parent (0.00s)
+    --- PASS: TestResearchNativeRetention/replaced-sibling-parent (0.00s)
+PASS

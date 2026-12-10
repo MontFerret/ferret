@@ -1,0 +1,16 @@
+File: batched-components.test
+Type: alloc_objects
+Time: 2026-12-10 16:34:56 EST
+Showing nodes accounting for 3148000, 100% of 3148326 total
+Dropped 132 nodes (cum <= 15741)
+      flat  flat%   sum%        cum   cum%
+   1098873 34.90% 34.90%    1098873 34.90%  github.com/MontFerret/ferret/v2/pkg/internal/ownership.Owner.permit (inline)
+    752843 23.91% 58.82%    3147999   100%  github.com/MontFerret/ferret/v2/pkg/internal/invocation.BenchmarkResearchLifecycle.func1
+    604220 19.19% 78.01%     604220 19.19%  github.com/MontFerret/ferret/v2/pkg/internal/cleanup.NewScope (inline)
+    346031 10.99% 89.00%     346031 10.99%  github.com/MontFerret/ferret/v2/pkg/internal/cleanup.WithScope (inline)
+    346031 10.99%   100%     692062 21.98%  github.com/MontFerret/ferret/v2/pkg/internal/invocation.Invoke[go.shape.interface { Copy github.com/MontFerret/ferret/v2/pkg/runtime.Value; Hash uint64; String string }]
+         2 6.4e-05%   100%    3148182   100%  testing.(*B).runN
+         0     0%   100%     258190  8.20%  github.com/MontFerret/ferret/v2/pkg/internal/cleanup.ScopeOf (inline)
+         0     0%   100%     258190  8.20%  github.com/MontFerret/ferret/v2/pkg/internal/invocation.(*researchLifecycle).Value
+         0     0%   100%    1098873 34.90%  github.com/MontFerret/ferret/v2/pkg/internal/ownership.Owner.PermitContext
+         0     0%   100%    3148166   100%  testing.(*B).run1.func1

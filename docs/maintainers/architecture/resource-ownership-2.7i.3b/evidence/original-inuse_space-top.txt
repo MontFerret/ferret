@@ -1,0 +1,37 @@
+File: original-vm.test
+Type: inuse_space
+Time: 2026-12-10 16:29:34 EST
+Showing nodes accounting for 1745.20kB, 95.57% of 1826.16kB total
+Dropped 193 nodes (cum <= 9.13kB)
+Showing top 30 nodes out of 133
+      flat  flat%   sum%        cum   cum%
+  379.69kB 20.79% 20.79%   379.69kB 20.79%  github.com/antlr4-go/antlr/v4.NewATNConfig (inline)
+  191.80kB 10.50% 31.29%   191.80kB 10.50%  github.com/antlr4-go/antlr/v4.NewBaseSingletonPredictionContext
+     133kB  7.28% 38.58%      133kB  7.28%  github.com/antlr4-go/antlr/v4.NewEpsilonTransition (inline)
+  113.28kB  6.20% 44.78%   113.28kB  6.20%  github.com/antlr4-go/antlr/v4.NewBasicState (inline)
+  110.42kB  6.05% 50.83%   110.59kB  6.06%  github.com/antlr4-go/antlr/v4.(*JStore[go.shape.*uint8,go.shape.interface { Equals2(*github.com/antlr4-go/antlr/v4.ATNConfig, *github.com/antlr4-go/antlr/v4.ATNConfig) bool; Hash1(*github.com/antlr4-go/antlr/v4.ATNConfig) int }]).Put
+  103.07kB  5.64% 56.47%   103.07kB  5.64%  github.com/antlr4-go/antlr/v4.(*JMap[go.shape.*uint8,go.shape.*uint8,go.shape.interface { Equals2(*github.com/antlr4-go/antlr/v4.PredictionContext, *github.com/antlr4-go/antlr/v4.PredictionContext) bool; Hash1(*github.com/antlr4-go/antlr/v4.PredictionContext) int }]).Put
+   72.25kB  3.96% 60.43%   492.27kB 26.96%  github.com/MontFerret/ferret/v2/pkg/parser/fql.fqlparserParserInit
+   67.54kB  3.70% 64.13%   419.87kB 22.99%  github.com/antlr4-go/antlr/v4.(*ATNConfigSet).Add
+   63.36kB  3.47% 67.60%    63.36kB  3.47%  github.com/antlr4-go/antlr/v4.NewArrayPredictionContext
+   55.16kB  3.02% 70.62%    55.16kB  3.02%  github.com/antlr4-go/antlr/v4.(*BaseATNState).AddTransition
+   45.33kB  2.48% 73.10%   267.72kB 14.66%  github.com/antlr4-go/antlr/v4.(*ATNDeserializer).readStates
+      40kB  2.19% 75.29%       40kB  2.19%  github.com/MontFerret/ferret/v2/pkg/compiler/internal.(*exprCallCompiler).compileFunctionCallExpression
+   39.14kB  2.14% 77.43%    39.14kB  2.14%  github.com/antlr4-go/antlr/v4.NewRuleTransition (inline)
+   37.84kB  2.07% 79.50%   206.66kB 11.32%  github.com/MontFerret/ferret/v2/pkg/parser/fql.fqllexerLexerInit
+   34.66kB  1.90% 81.40%      207kB 11.34%  github.com/antlr4-go/antlr/v4.mergeArrays
+   28.12kB  1.54% 82.94%    28.12kB  1.54%  github.com/antlr4-go/antlr/v4.NewRuleStartState (inline)
+   27.94kB  1.53% 84.47%    55.88kB  3.06%  github.com/antlr4-go/antlr/v4.NewAtomTransition
+   25.69kB  1.41% 85.88%    25.73kB  1.41%  github.com/antlr4-go/antlr/v4.NewLexerATNConfig4
+   24.75kB  1.36% 87.23%    28.15kB  1.54%  github.com/antlr4-go/antlr/v4.(*LexerATNSimulator).addDFAEdge
+   23.62kB  1.29% 88.53%   113.15kB  6.20%  github.com/antlr4-go/antlr/v4.(*ParserATNSimulator).addDFAEdge
+   23.44kB  1.28% 89.81%    23.44kB  1.28%  github.com/antlr4-go/antlr/v4.NewRuleStopState (inline)
+   21.94kB  1.20% 91.01%    21.94kB  1.20%  github.com/antlr4-go/antlr/v4.NewBlockEndState (inline)
+   20.41kB  1.12% 92.13%    20.41kB  1.12%  github.com/antlr4-go/antlr/v4.NewIntervalSet (inline)
+   17.16kB  0.94% 93.07%    17.16kB  0.94%  github.com/antlr4-go/antlr/v4.NewBasicBlockStartState (inline)
+   15.25kB  0.84% 93.90%    15.53kB  0.85%  github.com/antlr4-go/antlr/v4.NewDFA
+   14.42kB  0.79% 94.69%    14.42kB  0.79%  github.com/antlr4-go/antlr/v4.(*IntervalSet).addInterval
+   10.24kB  0.56% 95.25%    10.24kB  0.56%  github.com/antlr4-go/antlr/v4.NewAND
+    5.56kB   0.3% 95.56%   219.64kB 12.03%  github.com/antlr4-go/antlr/v4.mergeSingletons
+    0.08kB 0.0043% 95.56%   290.67kB 15.92%  github.com/antlr4-go/antlr/v4.(*ATNDeserializer).readEdges
+    0.05kB 0.0026% 95.57%   661.68kB 36.23%  github.com/antlr4-go/antlr/v4.(*ParserATNSimulator).AdaptivePredict

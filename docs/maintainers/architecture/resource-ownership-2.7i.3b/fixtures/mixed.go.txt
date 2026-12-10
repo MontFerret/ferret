@@ -1,0 +1,63 @@
+package vm
+
+import (
+	"context"
+	"testing"
+
+	"github.com/MontFerret/ferret/v2/pkg/compiler"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+)
+
+type researchEscapingResource struct {
+	runtime.Value
+	closed *int
+	id     uint64
+}
+
+func (r *researchEscapingResource) ResourceID() uint64 { return r.id }
+func (r *researchEscapingResource) Close() error       { *r.closed++; return nil }
+
+func BenchmarkResearchMixedEscaping(b *testing.B) {
+	program := benchmarkCompileCancellationProgram(b, mustNewCompiler(b, compiler.WithOptimizationLevel(compiler.Full)), "FOR x IN 1..128 RETURN MIXED_RESOURCE(x)")
+	calls, opened, closed := 0, 0, 0
+	var serial uint64
+	env, err := NewEnvironment([]EnvironmentOption{WithFunction("MIXED_RESOURCE", func(_ runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
+		calls++
+		if args[0].(runtime.Int)%16 != 0 {
+			return args[0], nil
+		}
+		serial++
+		opened++
+		return &researchEscapingResource{Value: args[0], closed: &closed, id: serial}, nil
+	})})
+	if err != nil {
+		b.Fatal(err)
+	}
+	machine, err := NewWith(program)
+	if err != nil {
+		b.Fatal(err)
+	}
+	defer machine.Close()
+	b.ReportAllocs()
+	b.ResetTimer()
+	for i := range b.N {
+		result, err := machine.Run(context.Background(), env)
+		if err != nil {
+			b.Fatal(err)
+		}
+		if opened != 8*(i+1) || closed != 8*i {
+			b.Fatal("resource lifetime before result close", opened, closed)
+		}
+		if err := result.Close(); err != nil {
+			b.Fatal(err)
+		}
+		if closed != opened {
+			b.Fatal("missing or repeated release", opened, closed)
+		}
+	}
+	b.StopTimer()
+	if calls != 128*b.N {
+		b.Fatal("callback count", calls)
+	}
+	b.ReportMetric(float64(b.Elapsed().Nanoseconds())/float64(calls), "ns/invocation")
+}

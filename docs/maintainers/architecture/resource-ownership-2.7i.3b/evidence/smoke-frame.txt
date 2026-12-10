@@ -1,0 +1,70 @@
+=== RUN   TestResearchInvocationContracts
+    invocation_research_test.go:295: host view bytes=16
+--- PASS: TestResearchInvocationContracts (0.00s)
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkResearchWorkload
+BenchmarkResearchWorkload/ignored
+BenchmarkResearchWorkload/ignored         	       1	    131375 ns/op	      1026 ns/invocation	    4520 B/op	     266 allocs/op
+BenchmarkResearchWorkload/values
+BenchmarkResearchWorkload/values          	       1	     19916 ns/op	       155.6 ns/invocation	    4520 B/op	     266 allocs/op
+BenchmarkResearchWorkload/deadline
+BenchmarkResearchWorkload/deadline        	       1	     18916 ns/op	       147.8 ns/invocation	    4520 B/op	     266 allocs/op
+BenchmarkResearchWorkload/services
+BenchmarkResearchWorkload/services        	       1	     19750 ns/op	       154.3 ns/invocation	    4520 B/op	     266 allocs/op
+BenchmarkResearchWorkload/borrow
+BenchmarkResearchWorkload/borrow          	       1	     18958 ns/op	       148.1 ns/invocation	    4520 B/op	     266 allocs/op
+BenchmarkResearchWorkload/conditional
+BenchmarkResearchWorkload/conditional     	       1	     46084 ns/op	       360.0 ns/invocation	    8488 B/op	     370 allocs/op
+BenchmarkResearchWorkload/private
+BenchmarkResearchWorkload/private         	       1	     55000 ns/op	       429.7 ns/invocation	   68056 B/op	    1931 allocs/op
+BenchmarkResearchWorkload/cleanup-failure
+BenchmarkResearchWorkload/cleanup-failure 	       1	     63666 ns/op	       497.4 ns/invocation	   91280 B/op	    2582 allocs/op
+BenchmarkResearchWorkload/mixed
+BenchmarkResearchWorkload/mixed           	       1	     37250 ns/op	       291.0 ns/invocation	   36312 B/op	    1099 allocs/op
+BenchmarkResearchWorkload/derived
+BenchmarkResearchWorkload/derived         	       1	     22583 ns/op	       176.4 ns/invocation	   16808 B/op	     522 allocs/op
+BenchmarkResearchWorkload/workers
+BenchmarkResearchWorkload/workers         	       1	     95416 ns/op	       745.4 ns/invocation	   21976 B/op	     781 allocs/op
+BenchmarkResearchWorkload/nested
+BenchmarkResearchWorkload/nested          	       1	     60333 ns/op	       471.4 ns/invocation	   35312 B/op	    1037 allocs/op
+BenchmarkResearchWorkload/retry
+BenchmarkResearchWorkload/retry           	       1	    113875 ns/op	       444.8 ns/invocation	    8616 B/op	     522 allocs/op
+PASS
+=== RUN   TestResearchInvocationContracts
+    invocation_research_test.go:295: host view bytes=16
+--- PASS: TestResearchInvocationContracts (0.00s)
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkResearchWorkload
+BenchmarkResearchWorkload/ignored
+BenchmarkResearchWorkload/ignored         	       1	     64833 ns/op	       506.5 ns/invocation	    4520 B/op	     266 allocs/op
+BenchmarkResearchWorkload/values
+BenchmarkResearchWorkload/values          	       1	     64541 ns/op	       504.2 ns/invocation	    4520 B/op	     266 allocs/op
+BenchmarkResearchWorkload/deadline
+BenchmarkResearchWorkload/deadline        	       1	     65458 ns/op	       511.4 ns/invocation	    4568 B/op	     267 allocs/op
+BenchmarkResearchWorkload/services
+BenchmarkResearchWorkload/services        	       1	     68917 ns/op	       538.4 ns/invocation	    4520 B/op	     266 allocs/op
+BenchmarkResearchWorkload/borrow
+BenchmarkResearchWorkload/borrow          	       1	     26459 ns/op	       206.7 ns/invocation	    4520 B/op	     266 allocs/op
+BenchmarkResearchWorkload/conditional
+BenchmarkResearchWorkload/conditional     	       1	     42000 ns/op	       328.1 ns/invocation	    8488 B/op	     370 allocs/op
+BenchmarkResearchWorkload/private
+BenchmarkResearchWorkload/private         	       1	     67750 ns/op	       529.3 ns/invocation	   68008 B/op	    1930 allocs/op
+BenchmarkResearchWorkload/cleanup-failure
+BenchmarkResearchWorkload/cleanup-failure 	       1	     70875 ns/op	       553.7 ns/invocation	   91328 B/op	    2583 allocs/op
+BenchmarkResearchWorkload/mixed
+BenchmarkResearchWorkload/mixed           	       1	    129750 ns/op	      1014 ns/invocation	   36344 B/op	    1099 allocs/op
+BenchmarkResearchWorkload/derived
+BenchmarkResearchWorkload/derived         	       1	     30125 ns/op	       235.4 ns/invocation	   16808 B/op	     522 allocs/op
+BenchmarkResearchWorkload/workers
+BenchmarkResearchWorkload/workers         	       1	    243083 ns/op	      1899 ns/invocation	   21976 B/op	     781 allocs/op
+BenchmarkResearchWorkload/nested
+BenchmarkResearchWorkload/nested          	       1	     50958 ns/op	       398.1 ns/invocation	   35312 B/op	    1037 allocs/op
+BenchmarkResearchWorkload/retry
+BenchmarkResearchWorkload/retry           	       1	     56875 ns/op	       222.2 ns/invocation	    8664 B/op	     523 allocs/op
+PASS

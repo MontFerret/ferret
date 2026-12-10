@@ -1,0 +1,19 @@
+Thu Dec 10 21:11:58 UTC 2026
+Apple M2 Max
+12
+103079215104
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
+  449  15.9 /System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer
+32130  11.8 /Applications/ChatGPT.app/Contents/Frameworks/Codex Framework.framework/Versions/158.0.8127.108/Helpers/Codex (Aperitif Renderer).app/Contents/MacOS/Codex (Aperitif Renderer)
+32102   8.4 /Applications/ChatGPT.app/Contents/Frameworks/Codex Framework.framework/Versions/158.0.8127.108/Helpers/Codex (Aperitif).app/Contents/MacOS/Codex (Aperitif)
+32149   8.0 /Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex
+  929   2.5 /Applications/iTerm.app/Contents/MacOS/iTerm2
+32292   2.4 /bin/zsh
+  621   1.8 /System/Library/DriverExtensions/com.apple.DriverKit-AppleBCMWLAN.dext/com.apple.DriverKit-AppleBCMWLAN
+32083   0.6 /Applications/ChatGPT.app/Contents/MacOS/ChatGPT
+22458   0.6 /usr/sbin/bluetoothd
+  998   0.6 /usr/libexec/trustd
+  554   0.6 /usr/sbin/mDNSResponder
+  480   0.6 /usr/libexec/airportd

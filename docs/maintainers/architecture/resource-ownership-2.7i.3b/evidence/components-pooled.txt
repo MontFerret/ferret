@@ -1,0 +1,1008 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/GoPass         	578771271	         2.072 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/CallPass         	506697644	         2.364 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/Wrapper         	74121355	        19.91 ns/op	      16 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/BoxValue         	66454995	        19.65 ns/op	      24 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/BoxPointer         	87420012	        14.41 ns/op	      24 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/Identity         	100000000	        10.76 ns/op	       8 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/AtomicStoreCAS         	263738509	         4.534 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/Plain         	582721929	         2.069 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/Defer         	506728938	         2.366 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/ScopeLookup         	406010191	         2.953 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/ScopeNewSeal         	54110113	        22.10 ns/op	      48 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/Occurrence         	23762905	        51.39 ns/op	      56 B/op	       3 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/PermitRevoke         	41370988	        30.22 ns/op	      48 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/InvokeRevoke         	23571643	        52.98 ns/op	      72 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/ResourceNewClose         	41898891	        29.05 ns/op	      48 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/ResourceAdoptSettle         	 7723678	       155.1 ns/op	     152 B/op	       4 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/PrivateReserveCancel         	 6936360	       175.6 ns/op	     240 B/op	       5 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchLifecycle/separate/untouched         	12544651	        97.45 ns/op	     144 B/op	       4 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchLifecycle/separate/consulted         	11677382	       102.6 ns/op	     144 B/op	       4 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchLifecycle/shared/untouched         	26916792	        45.50 ns/op	      80 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchLifecycle/shared/consulted         	18740421	        65.46 ns/op	     128 B/op	       3 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchLifecycle/shared/consulted         	18703726	        65.52 ns/op	     128 B/op	       3 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchLifecycle/shared/untouched         	27194670	        49.03 ns/op	      80 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchLifecycle/separate/consulted         	11241288	       108.0 ns/op	     144 B/op	       4 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchLifecycle/separate/untouched         	10578460	       109.3 ns/op	     144 B/op	       4 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/PrivateReserveCancel         	 6663759	       180.3 ns/op	     240 B/op	       5 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/ResourceAdoptSettle         	 7824266	       158.1 ns/op	     152 B/op	       4 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/ResourceNewClose         	42066762	        29.77 ns/op	      48 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/InvokeRevoke         	22614094	        55.89 ns/op	      72 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/PermitRevoke         	39123895	        30.93 ns/op	      48 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/Occurrence         	24018253	        54.20 ns/op	      56 B/op	       3 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/ScopeNewSeal         	54744837	        22.96 ns/op	      48 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/ScopeLookup         	403420725	         2.964 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/Defer         	504393476	         2.520 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/Plain         	574875541	         2.087 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/AtomicStoreCAS         	260251350	         4.661 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/Identity         	100000000	        11.04 ns/op	       8 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/BoxPointer         	83980196	        15.36 ns/op	      24 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/BoxValue         	64180989	        20.05 ns/op	      24 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/Wrapper         	77422476	        20.19 ns/op	      16 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/CallPass         	500422491	         2.408 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/GoPass         	577593115	         2.105 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/Identity         	100000000	        10.83 ns/op	       8 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/AtomicStoreCAS         	257947930	         4.642 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/Plain         	570191234	         2.103 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/Defer         	497342068	         2.403 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/ScopeLookup         	397630671	         3.008 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/ScopeNewSeal         	54637965	        22.61 ns/op	      48 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/Occurrence         	23057338	        52.74 ns/op	      56 B/op	       3 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/PermitRevoke         	39865509	        30.56 ns/op	      48 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/InvokeRevoke         	23122723	        53.70 ns/op	      72 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/ResourceNewClose         	40530613	        29.86 ns/op	      48 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/ResourceAdoptSettle         	 6259556	       169.4 ns/op	     152 B/op	       4 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/PrivateReserveCancel         	 6737815	       177.9 ns/op	     240 B/op	       5 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchLifecycle/separate/untouched         	12392773	        97.59 ns/op	     144 B/op	       4 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchLifecycle/separate/consulted         	11630061	       104.9 ns/op	     144 B/op	       4 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchLifecycle/shared/untouched         	26225470	        47.01 ns/op	      80 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchLifecycle/shared/consulted         	18509472	        66.54 ns/op	     128 B/op	       3 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/GoPass         	569389389	         2.102 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/CallPass         	499803897	         2.406 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/Wrapper         	72090655	        20.41 ns/op	      16 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/BoxValue         	65863197	        20.02 ns/op	      24 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/BoxPointer         	85327520	        14.81 ns/op	      24 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/BoxPointer         	87488794	        15.28 ns/op	      24 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/BoxValue         	63169809	        20.85 ns/op	      24 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/Wrapper         	68785812	        20.69 ns/op	      16 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/CallPass         	494144557	         2.425 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/GoPass         	570729315	         2.219 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchLifecycle/shared/consulted         	17772148	        68.93 ns/op	     128 B/op	       3 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchLifecycle/shared/untouched         	25664857	        47.99 ns/op	      80 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchLifecycle/separate/consulted         	11476645	       106.7 ns/op	     144 B/op	       4 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchLifecycle/separate/untouched         	12218652	        99.86 ns/op	     144 B/op	       4 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/PrivateReserveCancel         	 6533102	       182.1 ns/op	     240 B/op	       5 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/ResourceAdoptSettle         	 7589722	       161.3 ns/op	     152 B/op	       4 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/ResourceNewClose         	40230262	        33.02 ns/op	      48 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/InvokeRevoke         	20847704	        56.80 ns/op	      72 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/PermitRevoke         	37666359	        31.78 ns/op	      48 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/Occurrence         	21520626	        54.68 ns/op	      56 B/op	       3 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/ScopeNewSeal         	52300969	        22.98 ns/op	      48 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/ScopeLookup         	394330729	         3.043 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/Defer         	491162736	         2.426 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/Plain         	566930248	         2.119 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/AtomicStoreCAS         	253409746	         4.737 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/Identity         	100000000	        11.07 ns/op	       8 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/ScopeNewSeal         	54274696	        22.85 ns/op	      48 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/Occurrence         	21197496	        57.15 ns/op	      56 B/op	       3 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/PermitRevoke         	39284100	        31.80 ns/op	      48 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/InvokeRevoke         	19556421	        57.14 ns/op	      72 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/ResourceNewClose         	40569894	        29.85 ns/op	      48 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/ResourceAdoptSettle         	 7529180	       161.4 ns/op	     152 B/op	       4 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/PrivateReserveCancel         	 6486968	       183.0 ns/op	     240 B/op	       5 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchLifecycle/separate/untouched         	11695844	       104.4 ns/op	     144 B/op	       4 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchLifecycle/separate/consulted         	11279078	       116.7 ns/op	     144 B/op	       4 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchLifecycle/shared/untouched         	25973041	        47.65 ns/op	      80 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchLifecycle/shared/consulted         	18191062	        67.35 ns/op	     128 B/op	       3 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/GoPass         	536821580	         2.232 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/CallPass         	492825284	         2.424 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/Wrapper         	76760491	        21.12 ns/op	      16 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/BoxValue         	64733647	        19.88 ns/op	      24 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/BoxPointer         	84144344	        14.98 ns/op	      24 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/Identity         	100000000	        10.93 ns/op	       8 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/AtomicStoreCAS         	254595852	         4.690 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/Plain         	567886828	         2.106 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/Defer         	498378278	         2.413 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/ScopeLookup         	384002560	         3.044 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/ScopeLookup         	395111427	         3.015 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/Defer         	500173410	         2.414 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/Plain         	570224649	         2.105 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/AtomicStoreCAS         	254888481	         4.713 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/Identity         	100000000	        10.83 ns/op	       8 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/BoxPointer         	86853724	        14.66 ns/op	      24 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/BoxValue         	65735115	        20.17 ns/op	      24 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/Wrapper         	73994712	        22.15 ns/op	      16 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/CallPass         	499687174	         2.399 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/GoPass         	568762496	         2.106 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchLifecycle/shared/consulted         	18551859	        66.29 ns/op	     128 B/op	       3 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchLifecycle/shared/untouched         	26476428	        47.50 ns/op	      80 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchLifecycle/separate/consulted         	11644789	       107.5 ns/op	     144 B/op	       4 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchLifecycle/separate/untouched         	12005601	       104.6 ns/op	     144 B/op	       4 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/PrivateReserveCancel         	 6745995	       189.7 ns/op	     240 B/op	       5 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/ResourceAdoptSettle         	 7568816	       159.1 ns/op	     152 B/op	       4 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/ResourceNewClose         	40862655	        30.35 ns/op	      48 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/InvokeRevoke         	20237907	        59.12 ns/op	      72 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/PermitRevoke         	39344583	        31.10 ns/op	      48 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/Occurrence         	23068050	        52.22 ns/op	      56 B/op	       3 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/ScopeNewSeal         	54384668	        22.58 ns/op	      48 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/ResourceAdoptSettle         	 6974920	       161.0 ns/op	     152 B/op	       4 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/PrivateReserveCancel         	 6552357	       180.7 ns/op	     240 B/op	       5 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchLifecycle/separate/untouched         	12208909	       102.0 ns/op	     144 B/op	       4 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchLifecycle/separate/consulted         	10887352	       109.2 ns/op	     144 B/op	       4 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchLifecycle/shared/untouched         	24932344	        47.89 ns/op	      80 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchLifecycle/shared/consulted         	17946820	        67.85 ns/op	     128 B/op	       3 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/GoPass         	568417872	         2.114 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/CallPass         	497512352	         2.448 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/Wrapper         	70248356	        21.17 ns/op	      16 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/BoxValue         	62609106	        21.26 ns/op	      24 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/BoxPointer         	84535075	        15.03 ns/op	      24 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/Identity         	100000000	        11.21 ns/op	       8 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/AtomicStoreCAS         	248882211	         4.813 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/Plain         	565688625	         2.114 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/Defer         	496363962	         2.426 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/ScopeLookup         	392579216	         3.192 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/ScopeNewSeal         	51086019	        22.91 ns/op	      48 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/Occurrence         	22298719	        53.04 ns/op	      56 B/op	       3 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/PermitRevoke         	39371370	        31.53 ns/op	      48 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/InvokeRevoke         	21653385	        55.53 ns/op	      72 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/ResourceNewClose         	40452961	        29.61 ns/op	      48 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/ResourceNewClose         	40885394	        30.45 ns/op	      48 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/InvokeRevoke         	22702513	        54.43 ns/op	      72 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/PermitRevoke         	38390222	        31.96 ns/op	      48 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/Occurrence         	23193018	        53.55 ns/op	      56 B/op	       3 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/ScopeNewSeal         	52561938	        22.67 ns/op	      48 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/ScopeLookup         	398579450	         3.023 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/Defer         	492200079	         2.424 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/Plain         	570606739	         2.111 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/AtomicStoreCAS         	256171440	         4.669 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/Identity         	100000000	        10.95 ns/op	       8 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/BoxPointer         	84455000	        14.67 ns/op	      24 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/BoxValue         	65202772	        21.20 ns/op	      24 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/Wrapper         	66884815	        20.46 ns/op	      16 B/op	       1 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/CallPass         	500662944	         2.407 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/GoPass         	565381900	         2.110 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchLifecycle/shared/consulted         	18524784	        66.45 ns/op	     128 B/op	       3 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchLifecycle/shared/untouched         	26466696	        47.91 ns/op	      80 B/op	       2 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchLifecycle/separate/consulted         	11464922	       105.6 ns/op	     144 B/op	       4 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchLifecycle/separate/untouched         	12439894	        98.35 ns/op	     144 B/op	       4 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/PrivateReserveCancel         	 6736226	       177.7 ns/op	     240 B/op	       5 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkResearchComponent/ResourceAdoptSettle         	 7722826	       156.5 ns/op	     152 B/op	       4 allocs/op
+PASS

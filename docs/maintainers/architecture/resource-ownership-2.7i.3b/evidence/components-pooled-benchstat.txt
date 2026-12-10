@@ -1,0 +1,80 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+                                       │ /Users/timofeivoronov/.codex/worktrees/ferret-27i3b/ferret/docs/maintainers/architecture/resource-ownership-2.7i.3b/evidence/components-pooled.txt │
+                                       │                                                                       sec/op                                                                       │
+ResearchComponent/GoPass                                                                                                                                                        2.108n ± 5%
+ResearchComponent/CallPass                                                                                                                                                      2.408n ± 2%
+ResearchComponent/Wrapper                                                                                                                                                       20.58n ± 3%
+ResearchComponent/BoxValue                                                                                                                                                      20.11n ± 5%
+ResearchComponent/BoxPointer                                                                                                                                                    14.90n ± 3%
+ResearchComponent/Identity                                                                                                                                                      10.94n ± 2%
+ResearchComponent/AtomicStoreCAS                                                                                                                                                4.679n ± 3%
+ResearchComponent/Plain                                                                                                                                                         2.106n ± 2%
+ResearchComponent/Defer                                                                                                                                                         2.419n ± 2%
+ResearchComponent/ScopeLookup                                                                                                                                                   3.019n ± 2%
+ResearchComponent/ScopeNewSeal                                                                                                                                                  22.76n ± 3%
+ResearchComponent/Occurrence                                                                                                                                                    53.30n ± 4%
+ResearchComponent/PermitRevoke                                                                                                                                                  31.31n ± 3%
+ResearchComponent/InvokeRevoke                                                                                                                                                  55.71n ± 5%
+ResearchComponent/ResourceNewClose                                                                                                                                              29.86n ± 3%
+ResearchComponent/ResourceAdoptSettle                                                                                                                                           160.0n ± 3%
+ResearchComponent/PrivateReserveCancel                                                                                                                                          180.5n ± 3%
+ResearchLifecycle/separate/untouched                                                                                                                                            100.9n ± 4%
+ResearchLifecycle/separate/consulted                                                                                                                                            107.1n ± 4%
+ResearchLifecycle/shared/untouched                                                                                                                                              47.77n ± 5%
+ResearchLifecycle/shared/consulted                                                                                                                                              66.50n ± 2%
+geomean                                                                                                                                                                         19.71n
+
+                                       │ /Users/timofeivoronov/.codex/worktrees/ferret-27i3b/ferret/docs/maintainers/architecture/resource-ownership-2.7i.3b/evidence/components-pooled.txt │
+                                       │                                                                        B/op                                                                        │
+ResearchComponent/GoPass                                                                                                                                                       0.000 ± 0%
+ResearchComponent/CallPass                                                                                                                                                     0.000 ± 0%
+ResearchComponent/Wrapper                                                                                                                                                      16.00 ± 0%
+ResearchComponent/BoxValue                                                                                                                                                     24.00 ± 0%
+ResearchComponent/BoxPointer                                                                                                                                                   24.00 ± 0%
+ResearchComponent/Identity                                                                                                                                                     8.000 ± 0%
+ResearchComponent/AtomicStoreCAS                                                                                                                                               0.000 ± 0%
+ResearchComponent/Plain                                                                                                                                                        0.000 ± 0%
+ResearchComponent/Defer                                                                                                                                                        0.000 ± 0%
+ResearchComponent/ScopeLookup                                                                                                                                                  0.000 ± 0%
+ResearchComponent/ScopeNewSeal                                                                                                                                                 48.00 ± 0%
+ResearchComponent/Occurrence                                                                                                                                                   56.00 ± 0%
+ResearchComponent/PermitRevoke                                                                                                                                                 48.00 ± 0%
+ResearchComponent/InvokeRevoke                                                                                                                                                 72.00 ± 0%
+ResearchComponent/ResourceNewClose                                                                                                                                             48.00 ± 0%
+ResearchComponent/ResourceAdoptSettle                                                                                                                                          152.0 ± 0%
+ResearchComponent/PrivateReserveCancel                                                                                                                                         240.0 ± 0%
+ResearchLifecycle/separate/untouched                                                                                                                                           144.0 ± 0%
+ResearchLifecycle/separate/consulted                                                                                                                                           144.0 ± 0%
+ResearchLifecycle/shared/untouched                                                                                                                                             80.00 ± 0%
+ResearchLifecycle/shared/consulted                                                                                                                                             128.0 ± 0%
+geomean                                                                                                                                                                                   ¹
+¹ summaries must be >0 to compute geomean
+
+                                       │ /Users/timofeivoronov/.codex/worktrees/ferret-27i3b/ferret/docs/maintainers/architecture/resource-ownership-2.7i.3b/evidence/components-pooled.txt │
+                                       │                                                                     allocs/op                                                                      │
+ResearchComponent/GoPass                                                                                                                                                       0.000 ± 0%
+ResearchComponent/CallPass                                                                                                                                                     0.000 ± 0%
+ResearchComponent/Wrapper                                                                                                                                                      1.000 ± 0%
+ResearchComponent/BoxValue                                                                                                                                                     1.000 ± 0%
+ResearchComponent/BoxPointer                                                                                                                                                   1.000 ± 0%
+ResearchComponent/Identity                                                                                                                                                     1.000 ± 0%
+ResearchComponent/AtomicStoreCAS                                                                                                                                               0.000 ± 0%
+ResearchComponent/Plain                                                                                                                                                        0.000 ± 0%
+ResearchComponent/Defer                                                                                                                                                        0.000 ± 0%
+ResearchComponent/ScopeLookup                                                                                                                                                  0.000 ± 0%
+ResearchComponent/ScopeNewSeal                                                                                                                                                 1.000 ± 0%
+ResearchComponent/Occurrence                                                                                                                                                   3.000 ± 0%
+ResearchComponent/PermitRevoke                                                                                                                                                 1.000 ± 0%
+ResearchComponent/InvokeRevoke                                                                                                                                                 2.000 ± 0%
+ResearchComponent/ResourceNewClose                                                                                                                                             1.000 ± 0%
+ResearchComponent/ResourceAdoptSettle                                                                                                                                          4.000 ± 0%
+ResearchComponent/PrivateReserveCancel                                                                                                                                         5.000 ± 0%
+ResearchLifecycle/separate/untouched                                                                                                                                           4.000 ± 0%
+ResearchLifecycle/separate/consulted                                                                                                                                           4.000 ± 0%
+ResearchLifecycle/shared/untouched                                                                                                                                             2.000 ± 0%
+ResearchLifecycle/shared/consulted                                                                                                                                             3.000 ± 0%
+geomean                                                                                                                                                                                   ¹
+¹ summaries must be >0 to compute geomean

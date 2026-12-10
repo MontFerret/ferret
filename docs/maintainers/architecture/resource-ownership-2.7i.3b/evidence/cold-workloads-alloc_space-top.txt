@@ -1,0 +1,37 @@
+File: batched-vm.test
+Type: alloc_space
+Time: 2026-12-10 16:34:37 EST
+Showing nodes accounting for 67.39MB, 94.65% of 71.20MB total
+Dropped 653 nodes (cum <= 0.36MB)
+Showing top 30 nodes out of 108
+      flat  flat%   sum%        cum   cum%
+   12.43MB 17.45% 17.45%    12.43MB 17.45%  github.com/antlr4-go/antlr/v4.NewATNConfig
+    5.06MB  7.10% 24.56%    26.37MB 37.04%  github.com/MontFerret/ferret/v2/pkg/vm.BenchmarkResearchWorkload.func1.2
+    4.53MB  6.37% 30.92%     4.53MB  6.37%  github.com/antlr4-go/antlr/v4.NewBaseSingletonPredictionContext
+    3.88MB  5.45% 36.37%     3.88MB  5.45%  container/list.(*List).insertValue (inline)
+    3.88MB  5.45% 41.82%     5.82MB  8.17%  github.com/MontFerret/ferret/v2/pkg/internal/ownership.(*grant).reserve
+    3.83MB  5.38% 47.20%     3.83MB  5.38%  github.com/antlr4-go/antlr/v4.(*JMap[go.shape.*uint8,go.shape.*uint8,go.shape.*uint8]).Put
+    3.78MB  5.31% 52.51%     3.78MB  5.31%  github.com/antlr4-go/antlr/v4.(*JStore[go.shape.*uint8,go.shape.interface { Equals2(*github.com/antlr4-go/antlr/v4.PredictionContext, *github.com/antlr4-go/antlr/v4.PredictionContext) bool; Hash1(*github.com/antlr4-go/antlr/v4.PredictionContext) int }]).Put
+    3.62MB  5.09% 57.59%     3.62MB  5.09%  github.com/MontFerret/ferret/v2/pkg/internal/cleanup.NewScope (inline)
+    3.19MB  4.48% 62.07%     3.19MB  4.48%  github.com/antlr4-go/antlr/v4.NewArrayPredictionContext
+    2.91MB  4.09% 66.16%     2.91MB  4.09%  github.com/MontFerret/ferret/v2/pkg/internal/ownership.NewExecution (inline)
+    2.59MB  3.63% 69.79%     4.53MB  6.36%  github.com/MontFerret/ferret/v2/pkg/internal/ownership.(*scope).register
+    2.15MB  3.02% 72.80%     2.15MB  3.02%  github.com/antlr4-go/antlr/v4.(*JStore[go.shape.*uint8,go.shape.interface { Equals2(*github.com/antlr4-go/antlr/v4.ATNConfig, *github.com/antlr4-go/antlr/v4.ATNConfig) bool; Hash1(*github.com/antlr4-go/antlr/v4.ATNConfig) int }]).Put
+    1.94MB  2.72% 75.53%     1.94MB  2.72%  github.com/MontFerret/ferret/v2/pkg/internal/ownership.NewAcquisition (inline)
+    1.94MB  2.72% 78.25%     1.94MB  2.72%  github.com/MontFerret/ferret/v2/pkg/internal/ownership.Owner.permit (inline)
+    1.66MB  2.33% 80.58%    29.77MB 41.81%  github.com/MontFerret/ferret/v2/pkg/vm.callCachedHostFunction
+    1.21MB  1.70% 82.28%     4.83MB  6.78%  github.com/MontFerret/ferret/v2/pkg/vm.(*hostAttempt).Value
+    0.97MB  1.36% 83.64%     2.91MB  4.09%  github.com/MontFerret/ferret/v2/pkg/runtime.releaseOf[go.shape.interface { Next  }]
+    0.97MB  1.36% 85.00%    19.69MB 27.65%  github.com/MontFerret/ferret/v2/pkg/runtime.openPrivate[go.shape.interface { Next  }]
+    0.90MB  1.27% 86.27%    10.90MB 15.31%  github.com/antlr4-go/antlr/v4.mergeArrays
+    0.83MB  1.16% 87.44%     0.83MB  1.16%  github.com/MontFerret/ferret/v2/pkg/vm.(*cleanupRoute).nextHostAttempt
+    0.71MB     1% 88.43%     0.71MB     1%  errors.Join (inline)
+    0.69MB  0.97% 89.40%     0.69MB  0.97%  github.com/antlr4-go/antlr/v4.NewATNConfig5
+    0.62MB  0.87% 90.27%     0.62MB  0.87%  github.com/MontFerret/ferret/v2/pkg/internal/cleanup.(*Scope).Defer
+    0.62MB  0.86% 91.14%     0.62MB  0.86%  github.com/antlr4-go/antlr/v4.NewJStore[go.shape.*uint8,go.shape.interface { Equals2 bool; Hash1 int }] (inline)
+    0.60MB  0.84% 91.98%     0.60MB  0.84%  github.com/antlr4-go/antlr/v4.NewJMap[go.shape.*uint8,go.shape.*uint8,go.shape.*uint8] (inline)
+    0.46MB  0.64% 92.62%     0.46MB  0.64%  github.com/antlr4-go/antlr/v4.(*VisitRecord).Put
+    0.45MB  0.63% 93.25%     0.45MB  0.63%  github.com/MontFerret/ferret/v2/pkg/vm.(*routeSource).CursorGrant
+    0.39MB  0.55% 93.80%     0.39MB  0.55%  github.com/MontFerret/ferret/v2/pkg/vm.(*researchFaultSource).CursorGrant.func1
+    0.32MB  0.46% 94.26%     1.95MB  2.74%  github.com/antlr4-go/antlr/v4.convertToArray
+    0.28MB  0.39% 94.65%    16.28MB 22.87%  github.com/antlr4-go/antlr/v4.(*ATNConfigSet).Add

@@ -1,0 +1,38 @@
+File: frame-vm.test
+Type: cpu
+Time: 2026-12-10 16:30:55 EST
+Duration: 4.82s, Total samples = 3.76s (77.93%)
+Showing nodes accounting for 3.16s, 84.04% of 3.76s total
+Dropped 83 nodes (cum <= 0.02s)
+Showing top 30 nodes out of 102
+      flat  flat%   sum%        cum   cum%
+     0.49s 13.03% 13.03%      0.49s 13.03%  runtime.madvise
+     0.41s 10.90% 23.94%      0.41s 10.90%  runtime.kevent
+     0.34s  9.04% 32.98%      2.64s 70.21%  github.com/MontFerret/ferret/v2/pkg/vm.(*VM).runCore
+     0.34s  9.04% 42.02%      0.44s 11.70%  runtime.tryDeferToSpanScan
+     0.20s  5.32% 47.34%      0.62s 16.49%  runtime.mallocgcSmallScanNoHeaderSC2
+     0.18s  4.79% 52.13%      0.26s  6.91%  runtime.findObject
+     0.12s  3.19% 55.32%      1.59s 42.29%  github.com/MontFerret/ferret/v2/pkg/vm.callCachedHostFunction
+     0.12s  3.19% 58.51%      0.72s 19.15%  runtime.wbBufFlush1
+     0.10s  2.66% 61.17%      0.38s 10.11%  runtime.(*_panic).nextDefer
+     0.09s  2.39% 63.56%      0.09s  2.39%  runtime.empty
+     0.08s  2.13% 65.69%      0.79s 21.01%  gcWriteBarrier
+     0.08s  2.13% 67.82%      0.08s  2.13%  runtime.spanOf (inline)
+     0.07s  1.86% 69.68%      0.07s  1.86%  runtime.deferprocStack
+     0.05s  1.33% 71.01%      0.06s  1.60%  runtime.heapArenaOf (inline)
+     0.04s  1.06% 72.07%      0.08s  2.13%  github.com/MontFerret/ferret/v2/pkg/runtime.(*RangeIterator).Next
+     0.04s  1.06% 73.14%      0.09s  2.39%  github.com/MontFerret/ferret/v2/pkg/vm.(*execState).setCallResult
+     0.04s  1.06% 74.20%      0.07s  1.86%  github.com/MontFerret/ferret/v2/pkg/vm.(*execState).writeBorrowedRegister
+     0.04s  1.06% 75.27%      0.04s  1.06%  github.com/MontFerret/ferret/v2/pkg/vm.callCachedHostFunction.func1
+     0.04s  1.06% 76.33%      0.04s  1.06%  runtime.convT64
+     0.04s  1.06% 77.39%      0.30s  7.98%  runtime.mallocgcSmallScanSlowPath
+     0.03s   0.8% 78.19%      0.05s  1.33%  github.com/MontFerret/ferret/v2/pkg/vm.(*execState).writeProducedRegister
+     0.03s   0.8% 78.99%      0.03s   0.8%  runtime.(*_panic).nextFrame
+     0.03s   0.8% 79.79%      0.03s   0.8%  runtime.alignDown (inline)
+     0.03s   0.8% 80.59%      0.03s   0.8%  runtime.execute
+     0.03s   0.8% 81.38%      0.03s   0.8%  sync/atomic.(*Pointer[go.shape.struct { github.com/MontFerret/ferret/v2/pkg/internal/cleanup.reporter func(error); github.com/MontFerret/ferret/v2/pkg/internal/cleanup.pending []error; github.com/MontFerret/ferret/v2/pkg/internal/cleanup.mu sync.Mutex; github.com/MontFerret/ferret/v2/pkg/internal/cleanup.sealed bool }]).Load (inline)
+     0.02s  0.53% 81.91%      0.02s  0.53%  github.com/MontFerret/ferret/v2/pkg/vm.BenchmarkCallContextHostLoop.func1
+     0.02s  0.53% 82.45%      0.08s  2.13%  github.com/MontFerret/ferret/v2/pkg/vm.executionCancellation.Check (inline)
+     0.02s  0.53% 82.98%      0.24s  6.38%  github.com/MontFerret/ferret/v2/pkg/vm/internal/data.(*iteratorState).Next
+     0.02s  0.53% 83.51%      0.02s  0.53%  github.com/MontFerret/ferret/v2/pkg/vm/internal/mem.CanTrackValue (inline)
+     0.02s  0.53% 84.04%      0.02s  0.53%  runtime.(*mspan).base (inline)

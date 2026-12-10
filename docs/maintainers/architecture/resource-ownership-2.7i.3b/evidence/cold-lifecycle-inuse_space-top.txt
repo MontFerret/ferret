@@ -1,0 +1,37 @@
+File: batched-components.test
+Type: inuse_space
+Time: 2026-12-10 16:34:56 EST
+Showing nodes accounting for 6.88kB, 98.10% of 7.01kB total
+Dropped 20 nodes (cum <= 0.03kB)
+Showing top 30 nodes out of 77
+      flat  flat%   sum%        cum   cum%
+    2.05kB 29.21% 29.21%     2.05kB 29.21%  regexp.onePassCopy
+    2.05kB 29.21% 58.42%     2.05kB 29.21%  runtime.mallocgc
+    1.38kB 19.62% 78.04%     1.38kB 19.62%  regexp/syntax.(*compiler).inst (inline)
+    0.19kB  2.68% 80.71%     3.84kB 54.85%  regexp.compile
+    0.17kB  2.45% 83.17%     0.17kB  2.45%  fmt.init.func1
+    0.16kB  2.23% 85.40%     0.16kB  2.23%  internal/sync.newIndirectNode[go.shape.interface {},go.shape.interface {}] (inline)
+    0.13kB  1.90% 87.29%     0.13kB  1.90%  sync.(*Pool).pinSlow
+    0.12kB  1.78% 89.07%     0.12kB  1.78%  regexp/syntax.(*parser).maybeConcat
+    0.11kB  1.56% 90.64%     0.11kB  1.56%  fmt.(*fmt).writePadding
+    0.11kB  1.56% 92.20%     0.11kB  1.56%  testing.(*B).run1
+    0.10kB  1.45% 93.65%     0.10kB  1.45%  os.newFile
+    0.05kB  0.67% 94.31%     0.05kB  0.67%  github.com/MontFerret/ferret/v2/pkg/internal/cleanup.NewScope (inline)
+    0.05kB  0.67% 94.98%     0.05kB  0.67%  github.com/MontFerret/ferret/v2/pkg/internal/cleanup.WithScope (inline)
+    0.05kB  0.67% 95.65%     0.05kB  0.67%  github.com/MontFerret/ferret/v2/pkg/internal/invocation.BenchmarkResearchLifecycle.func1.1
+    0.05kB  0.67% 96.32%     0.09kB  1.34%  github.com/MontFerret/ferret/v2/pkg/internal/invocation.Invoke[go.shape.interface { Copy github.com/MontFerret/ferret/v2/pkg/runtime.Value; Hash uint64; String string }]
+    0.05kB  0.67% 96.99%     0.05kB  0.67%  github.com/MontFerret/ferret/v2/pkg/internal/ownership.Owner.permit (inline)
+    0.05kB  0.67% 97.66%     0.05kB  0.67%  regexp/syntax.(*compiler).init (inline)
+    0.03kB  0.45% 98.10%     0.27kB  3.79%  github.com/MontFerret/ferret/v2/pkg/internal/invocation.BenchmarkResearchLifecycle.func1
+         0     0% 98.10%     0.11kB  1.56%  fmt.(*fmt).fmtS
+         0     0% 98.10%     0.11kB  1.56%  fmt.(*fmt).padString
+         0     0% 98.10%     0.11kB  1.56%  fmt.(*pp).doPrintf
+         0     0% 98.10%     0.11kB  1.56%  fmt.(*pp).fmtString
+         0     0% 98.10%     0.11kB  1.56%  fmt.(*pp).printArg
+         0     0% 98.10%     0.41kB  5.91%  fmt.Fprintf
+         0     0% 98.10%     0.30kB  4.35%  fmt.newPrinter
+         0     0% 98.10%     0.05kB  0.67%  github.com/MontFerret/ferret/v2/pkg/internal/cleanup.ScopeOf (inline)
+         0     0% 98.10%     0.05kB  0.67%  github.com/MontFerret/ferret/v2/pkg/internal/invocation.(*researchLifecycle).Value
+         0     0% 98.10%     0.56kB  8.03%  github.com/MontFerret/ferret/v2/pkg/internal/invocation.BenchmarkResearchLifecycle
+         0     0% 98.10%     0.05kB  0.67%  github.com/MontFerret/ferret/v2/pkg/internal/ownership.Owner.PermitContext
+         0     0% 98.10%     0.16kB  2.23%  internal/sync.(*HashTrieMap[go.shape.interface {},go.shape.interface {}]).Delete

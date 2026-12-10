@@ -1,0 +1,38 @@
+File: batched-vm.test
+Type: cpu
+Time: 2026-12-10 16:30:09 EST
+Duration: 3.89s, Total samples = 3.52s (90.49%)
+Showing nodes accounting for 3.03s, 86.08% of 3.52s total
+Dropped 94 nodes (cum <= 0.02s)
+Showing top 30 nodes out of 105
+      flat  flat%   sum%        cum   cum%
+     0.62s 17.61% 17.61%      2.66s 75.57%  github.com/MontFerret/ferret/v2/pkg/vm.(*VM).runCore
+     0.45s 12.78% 30.40%      0.45s 12.78%  runtime.madvise
+     0.32s  9.09% 39.49%      0.40s 11.36%  runtime.tryDeferToSpanScan
+     0.28s  7.95% 47.44%      0.28s  7.95%  runtime.kevent
+     0.17s  4.83% 52.27%      0.17s  4.83%  runtime.empty
+     0.11s  3.12% 55.40%      0.39s 11.08%  runtime.mallocgcSmallScanNoHeaderSC2
+     0.11s  3.12% 58.52%      0.55s 15.62%  runtime.wbBufFlush1
+     0.09s  2.56% 61.08%      0.28s  7.95%  github.com/MontFerret/ferret/v2/pkg/vm.(*execState).writeProducedRegister
+     0.08s  2.27% 63.35%      0.23s  6.53%  github.com/MontFerret/ferret/v2/pkg/vm/internal/data.(*iteratorState).Next
+     0.08s  2.27% 65.62%      0.08s  2.27%  github.com/MontFerret/ferret/v2/pkg/vm/internal/mem.CanTrackValue (inline)
+     0.07s  1.99% 67.61%      1.13s 32.10%  github.com/MontFerret/ferret/v2/pkg/vm.callCachedHostFunction
+     0.06s  1.70% 69.32%      0.08s  2.27%  github.com/MontFerret/ferret/v2/pkg/runtime.(*RangeIterator).Next
+     0.05s  1.42% 70.74%      0.05s  1.42%  runtime.heapArenaOf (inline)
+     0.04s  1.14% 71.88%      0.33s  9.38%  github.com/MontFerret/ferret/v2/pkg/vm.(*cleanupRoute).nextHostAttempt
+     0.04s  1.14% 73.01%      0.31s  8.81%  github.com/MontFerret/ferret/v2/pkg/vm.(*execState).setCallResult
+     0.04s  1.14% 74.15%      0.11s  3.12%  github.com/MontFerret/ferret/v2/pkg/vm.(*execState).writeBorrowedRegister
+     0.04s  1.14% 75.28%      0.08s  2.27%  runtime.findObject
+     0.04s  1.14% 76.42%      0.17s  4.83%  runtime.mallocgcSmallScanSlowPath
+     0.04s  1.14% 77.56%      0.04s  1.14%  runtime.spanOf (inline)
+     0.04s  1.14% 78.69%      0.15s  4.26%  sync/atomic.CompareAndSwapPointer
+     0.03s  0.85% 79.55%      0.18s  5.11%  github.com/MontFerret/ferret/v2/pkg/vm.(*hostAttempt).finish
+     0.03s  0.85% 80.40%      0.03s  0.85%  github.com/MontFerret/ferret/v2/pkg/vm.BenchmarkCallContextHostLoop.func1
+     0.03s  0.85% 81.25%      0.24s  6.82%  github.com/MontFerret/ferret/v2/pkg/vm.executionCancellation.checkReady
+     0.03s  0.85% 82.10%      0.03s  0.85%  runtime.acquirem (inline)
+     0.03s  0.85% 82.95%      0.03s  0.85%  runtime.alignDown (inline)
+     0.03s  0.85% 83.81%      0.03s  0.85%  runtime.pcvalue
+     0.02s  0.57% 84.38%      0.02s  0.57%  github.com/MontFerret/ferret/v2/pkg/vm.(*execInstruction).isBackedge
+     0.02s  0.57% 84.94%      0.20s  5.68%  github.com/MontFerret/ferret/v2/pkg/vm.callCachedHostFunction.func1
+     0.02s  0.57% 85.51%      0.04s  1.14%  github.com/MontFerret/ferret/v2/pkg/vm/internal/mem.ResourceKeyOf
+     0.02s  0.57% 86.08%      0.02s  0.57%  internal/runtime/atomic.(*Uint64).Add (inline)

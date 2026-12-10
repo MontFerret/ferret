@@ -1,0 +1,97 @@
+package engine
+
+import (
+	"context"
+	"os"
+	"runtime"
+	"testing"
+	"weak"
+
+	fruntime "github.com/MontFerret/ferret/v2/pkg/runtime"
+	"github.com/MontFerret/ferret/v2/pkg/source"
+)
+
+type (
+	researchPayload   struct{ data [4096]byte }
+	researchNativeKey struct{}
+)
+
+//go:noinline
+func researchRetainedNative(t *testing.T, replace bool) (fruntime.CallContext, weak.Pointer[researchPayload]) {
+	payload := new(researchPayload)
+	parent := context.WithValue(context.Background(), researchNativeKey{}, payload)
+	weakPayload := weak.Make(payload)
+	var held fruntime.CallContext
+	options := []Option{WithFunctionsRegistrar(func(ns fruntime.Namespace) {
+		ns.Function().A0().Add("HOLD_RESEARCH", func(ctx fruntime.CallContext) (fruntime.Value, error) { held = ctx; return fruntime.True, nil })
+	})}
+	if replace {
+		options = append(options, WithBeforeRunHook(func(context.Context) (context.Context, error) { return context.Background(), nil }))
+	}
+	engine, err := New(options...)
+	if err != nil {
+		t.Fatal(err)
+	}
+	plan, err := engine.Compile(parent, source.NewAnonymous("RETURN HOLD_RESEARCH()"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	session, err := plan.NewSession(parent)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := collectSession(session, parent); err != nil {
+		t.Fatal(err)
+	}
+	if err := session.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := plan.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := engine.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if replace && held.Value(researchNativeKey{}) != nil {
+		t.Fatal("replacement unexpectedly exposes original parent")
+	}
+	return held, weakPayload
+}
+
+func TestResearchNativeRetention(t *testing.T) {
+	if os.Getenv("FERRET_RESEARCH_RETENTION") != "1" {
+		t.Skip("opt-in native retention experiment")
+	}
+	for _, replace := range []bool{false, true} {
+		name := "required-parent"
+		if replace {
+			name = "replaced-sibling-parent"
+		}
+		t.Run(name, func(t *testing.T) {
+			payload, alive := researchHeldNativePhase(t, replace)
+			runtime.GC()
+			runtime.GC()
+			released := !researchNativeAlive(payload)
+			t.Logf("parent_alive_while_context_held=%v reclaimed_after_release=%v", alive, released)
+			if !alive || !released {
+				t.Fatal("unexpected native parent reachability")
+			}
+		})
+	}
+}
+
+// Separate stack frames prevent observation itself from extending the strong
+// pointer's lifetime across the reclamation GC.
+//
+//go:noinline
+func researchNativeAlive(payload weak.Pointer[researchPayload]) bool { return payload.Value() != nil }
+
+//go:noinline
+func researchHeldNativePhase(t *testing.T, replace bool) (weak.Pointer[researchPayload], bool) {
+	held, payload := researchRetainedNative(t, replace)
+	runtime.GC()
+	runtime.GC()
+	alive := researchNativeAlive(payload)
+	runtime.KeepAlive(held)
+	return payload, alive
+}

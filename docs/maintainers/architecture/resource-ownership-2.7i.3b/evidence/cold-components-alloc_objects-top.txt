@@ -1,0 +1,25 @@
+File: batched-components.test
+Type: alloc_objects
+Time: 2026-12-10 16:34:50 EST
+Showing nodes accounting for 5589088, 99.94% of 5592469 total
+Dropped 145 nodes (cum <= 27962)
+      flat  flat%   sum%        cum   cum%
+   1621005 28.99% 28.99%    1621005 28.99%  github.com/MontFerret/ferret/v2/pkg/internal/ownership.Owner.permit (inline)
+   1445488 25.85% 54.83%    1445488 25.85%  github.com/MontFerret/ferret/v2/pkg/internal/cleanup.NewScope (inline)
+    812095 14.52% 69.35%    5589095 99.94%  github.com/MontFerret/ferret/v2/pkg/internal/invocation.BenchmarkResearchComponent.func1
+    642910 11.50% 80.85%     642910 11.50%  github.com/MontFerret/ferret/v2/pkg/runtime.NewDirectCallContext (inline)
+    335557  6.00% 86.85%     671113 12.00%  github.com/MontFerret/ferret/v2/pkg/internal/invocation.Invoke[go.shape.interface { Copy github.com/MontFerret/ferret/v2/pkg/runtime.Value; Hash uint64; String string }]
+    329330  5.89% 92.74%     329330  5.89%  errors.Join (inline)
+    164665  2.94% 95.68%     164665  2.94%  github.com/MontFerret/ferret/v2/pkg/internal/cleanup.(*Scope).Defer
+    158690  2.84% 98.52%     158690  2.84%  github.com/MontFerret/ferret/v2/pkg/internal/ownership.NewAcquisition (inline)
+     79345  1.42% 99.94%      79345  1.42%  container/list.(*List).insertValue (inline)
+         2 3.6e-05% 99.94%    5592153   100%  testing.(*B).runN
+         1 1.8e-05% 99.94%      79346  1.42%  github.com/MontFerret/ferret/v2/pkg/internal/ownership.(*scope).register
+         0     0% 99.94%      79345  1.42%  container/list.(*List).PushBack (inline)
+         0     0% 99.94%     329330  5.89%  github.com/MontFerret/ferret/v2/pkg/internal/cleanup.(*Scope).Take
+         0     0% 99.94%      79347  1.42%  github.com/MontFerret/ferret/v2/pkg/internal/ownership.(*grant).admit
+         0     0% 99.94%      79346  1.42%  github.com/MontFerret/ferret/v2/pkg/internal/ownership.(*grant).commit
+         0     0% 99.94%    1621006 28.99%  github.com/MontFerret/ferret/v2/pkg/internal/ownership.Owner.PermitContext
+         0     0% 99.94%      79347  1.42%  github.com/MontFerret/ferret/v2/pkg/internal/ownership.Permit.Adopt (inline)
+         0     0% 99.94%     158690  2.84%  github.com/MontFerret/ferret/v2/pkg/runtime.NewAcquisition (inline)
+         0     0% 99.94%    5592137   100%  testing.(*B).run1.func1

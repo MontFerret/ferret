@@ -1,0 +1,208 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkCancellationSafepoint/HostCallSequence/Background         	  402615	      3529 ns/op	     640 B/op	      65 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkCallContextHostLoop         	   81460	     13480 ns/op	    3296 B/op	     260 allocs/op
+BenchmarkCallContextBorrowedHostLoop 	   87045	     13563 ns/op	    3296 B/op	     260 allocs/op
+BenchmarkResearchWorkload/ignored    	   85506	     13545 ns/op	       105.8 ns/invocation	    3376 B/op	     261 allocs/op
+BenchmarkResearchWorkload/values     	   76900	     14731 ns/op	       115.1 ns/invocation	    3376 B/op	     261 allocs/op
+BenchmarkResearchWorkload/deadline   	   84589	     14141 ns/op	       110.5 ns/invocation	    3376 B/op	     261 allocs/op
+BenchmarkResearchWorkload/services   	   76908	     14756 ns/op	       115.3 ns/invocation	    3376 B/op	     261 allocs/op
+BenchmarkResearchWorkload/borrow     	   87861	     13612 ns/op	       106.3 ns/invocation	    3376 B/op	     261 allocs/op
+BenchmarkResearchWorkload/conditional         	   65678	     18142 ns/op	       141.7 ns/invocation	    7344 B/op	     365 allocs/op
+BenchmarkResearchWorkload/private             	   15939	     75553 ns/op	       590.3 ns/invocation	   66864 B/op	    1925 allocs/op
+BenchmarkResearchWorkload/cleanup-failure     	   12350	     96801 ns/op	       756.3 ns/invocation	   92088 B/op	    2703 allocs/op
+BenchmarkResearchWorkload/mixed               	   25896	     45532 ns/op	       355.7 ns/invocation	   35120 B/op	    1093 allocs/op
+BenchmarkResearchWorkload/derived             	   48334	     25100 ns/op	       196.1 ns/invocation	   17712 B/op	     645 allocs/op
+BenchmarkResearchWorkload/workers             	   15723	     75967 ns/op	       593.5 ns/invocation	   21808 B/op	     901 allocs/op
+BenchmarkResearchWorkload/nested              	   22004	     54704 ns/op	       427.4 ns/invocation	   39216 B/op	     901 allocs/op
+BenchmarkResearchWorkload/retry               	   33038	     33278 ns/op	       130.0 ns/invocation	    6448 B/op	     517 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkCancellationSafepoint/HostCallSequence/Background         	  334351	      3592 ns/op	     640 B/op	      65 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkCallContextHostLoop         	   83220	     13775 ns/op	    3296 B/op	     260 allocs/op
+BenchmarkCallContextBorrowedHostLoop 	   85862	     13919 ns/op	    3296 B/op	     260 allocs/op
+BenchmarkResearchWorkload/ignored    	   84729	     13875 ns/op	       108.4 ns/invocation	    3376 B/op	     261 allocs/op
+BenchmarkResearchWorkload/values     	   76491	     14909 ns/op	       116.5 ns/invocation	    3376 B/op	     261 allocs/op
+BenchmarkResearchWorkload/deadline   	   79808	     15430 ns/op	       120.6 ns/invocation	    3376 B/op	     261 allocs/op
+BenchmarkResearchWorkload/services   	   74396	     14997 ns/op	       117.2 ns/invocation	    3376 B/op	     261 allocs/op
+BenchmarkResearchWorkload/borrow     	   85947	     13874 ns/op	       108.4 ns/invocation	    3376 B/op	     261 allocs/op
+BenchmarkResearchWorkload/conditional         	   64891	     18562 ns/op	       145.0 ns/invocation	    7344 B/op	     365 allocs/op
+BenchmarkResearchWorkload/private             	   15496	     77941 ns/op	       608.9 ns/invocation	   66864 B/op	    1925 allocs/op
+BenchmarkResearchWorkload/cleanup-failure     	   10000	    107557 ns/op	       840.3 ns/invocation	   92088 B/op	    2703 allocs/op
+BenchmarkResearchWorkload/mixed               	   25779	     46147 ns/op	       360.5 ns/invocation	   35120 B/op	    1093 allocs/op
+BenchmarkResearchWorkload/derived             	   47365	     25187 ns/op	       196.8 ns/invocation	   17712 B/op	     645 allocs/op
+BenchmarkResearchWorkload/workers             	   15466	     77613 ns/op	       606.4 ns/invocation	   21808 B/op	     901 allocs/op
+BenchmarkResearchWorkload/nested              	   21576	     54841 ns/op	       428.4 ns/invocation	   39216 B/op	     901 allocs/op
+BenchmarkResearchWorkload/retry               	   37240	     32809 ns/op	       128.2 ns/invocation	    6448 B/op	     517 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkCancellationSafepoint/HostCallSequence/Background         	  332880	      3583 ns/op	     640 B/op	      65 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkCallContextHostLoop         	   86076	     13587 ns/op	    3296 B/op	     260 allocs/op
+BenchmarkCallContextBorrowedHostLoop 	   84408	     13905 ns/op	    3296 B/op	     260 allocs/op
+BenchmarkResearchWorkload/ignored    	   82423	     13868 ns/op	       108.3 ns/invocation	    3376 B/op	     261 allocs/op
+BenchmarkResearchWorkload/values     	   77288	     15986 ns/op	       124.9 ns/invocation	    3376 B/op	     261 allocs/op
+BenchmarkResearchWorkload/deadline   	   77302	     15002 ns/op	       117.2 ns/invocation	    3376 B/op	     261 allocs/op
+BenchmarkResearchWorkload/services   	   79800	     15557 ns/op	       121.5 ns/invocation	    3376 B/op	     261 allocs/op
+BenchmarkResearchWorkload/borrow     	   88453	     13637 ns/op	       106.5 ns/invocation	    3376 B/op	     261 allocs/op
+BenchmarkResearchWorkload/conditional         	   63806	     18459 ns/op	       144.2 ns/invocation	    7344 B/op	     365 allocs/op
+BenchmarkResearchWorkload/private             	   15744	     80915 ns/op	       632.1 ns/invocation	   66864 B/op	    1925 allocs/op
+BenchmarkResearchWorkload/cleanup-failure     	   12014	    108257 ns/op	       845.8 ns/invocation	   92088 B/op	    2703 allocs/op
+BenchmarkResearchWorkload/mixed               	   24084	     49654 ns/op	       387.9 ns/invocation	   35120 B/op	    1093 allocs/op
+BenchmarkResearchWorkload/derived             	   44476	     26600 ns/op	       207.8 ns/invocation	   17712 B/op	     645 allocs/op
+BenchmarkResearchWorkload/workers             	   14980	     79363 ns/op	       620.0 ns/invocation	   21808 B/op	     901 allocs/op
+BenchmarkResearchWorkload/nested              	   20956	     64099 ns/op	       500.8 ns/invocation	   39216 B/op	     901 allocs/op
+BenchmarkResearchWorkload/retry               	   32539	     36791 ns/op	       143.7 ns/invocation	    6448 B/op	     517 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkCancellationSafepoint/HostCallSequence/Background         	  348734	      3471 ns/op	     640 B/op	      65 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkCallContextHostLoop         	   85134	     13673 ns/op	    3296 B/op	     260 allocs/op
+BenchmarkCallContextBorrowedHostLoop 	   85825	     13640 ns/op	    3296 B/op	     260 allocs/op
+BenchmarkResearchWorkload/ignored    	   86916	     13752 ns/op	       107.4 ns/invocation	    3376 B/op	     261 allocs/op
+BenchmarkResearchWorkload/values     	   80499	     14641 ns/op	       114.4 ns/invocation	    3376 B/op	     261 allocs/op
+BenchmarkResearchWorkload/deadline   	   81295	     14426 ns/op	       112.7 ns/invocation	    3376 B/op	     261 allocs/op
+BenchmarkResearchWorkload/services   	   81302	     14477 ns/op	       113.1 ns/invocation	    3376 B/op	     261 allocs/op
+BenchmarkResearchWorkload/borrow     	   86140	     14519 ns/op	       113.4 ns/invocation	    3376 B/op	     261 allocs/op
+BenchmarkResearchWorkload/conditional         	   63025	     18352 ns/op	       143.4 ns/invocation	    7344 B/op	     365 allocs/op
+BenchmarkResearchWorkload/private             	   15804	     75139 ns/op	       587.0 ns/invocation	   66864 B/op	    1925 allocs/op
+BenchmarkResearchWorkload/cleanup-failure     	   12361	    104013 ns/op	       812.6 ns/invocation	   92088 B/op	    2703 allocs/op
+BenchmarkResearchWorkload/mixed               	   25476	     45654 ns/op	       356.7 ns/invocation	   35120 B/op	    1093 allocs/op
+BenchmarkResearchWorkload/derived             	   46749	     24983 ns/op	       195.2 ns/invocation	   17712 B/op	     645 allocs/op
+BenchmarkResearchWorkload/workers             	   15504	     76241 ns/op	       595.6 ns/invocation	   21808 B/op	     901 allocs/op
+BenchmarkResearchWorkload/nested              	   21889	     54666 ns/op	       427.1 ns/invocation	   39216 B/op	     901 allocs/op
+BenchmarkResearchWorkload/retry               	   36994	     31672 ns/op	       123.7 ns/invocation	    6448 B/op	     517 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkCancellationSafepoint/HostCallSequence/Background         	  306272	      3683 ns/op	     640 B/op	      65 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkCallContextHostLoop         	   82266	     14638 ns/op	    3296 B/op	     260 allocs/op
+BenchmarkCallContextBorrowedHostLoop 	   85591	     13778 ns/op	    3296 B/op	     260 allocs/op
+BenchmarkResearchWorkload/ignored    	   86460	     13580 ns/op	       106.1 ns/invocation	    3376 B/op	     261 allocs/op
+BenchmarkResearchWorkload/values     	   81157	     15181 ns/op	       118.6 ns/invocation	    3376 B/op	     261 allocs/op
+BenchmarkResearchWorkload/deadline   	   77725	     14479 ns/op	       113.1 ns/invocation	    3376 B/op	     261 allocs/op
+BenchmarkResearchWorkload/services   	   82633	     14805 ns/op	       115.7 ns/invocation	    3376 B/op	     261 allocs/op
+BenchmarkResearchWorkload/borrow     	   87766	     13509 ns/op	       105.5 ns/invocation	    3376 B/op	     261 allocs/op
+BenchmarkResearchWorkload/conditional         	   65943	     18036 ns/op	       140.9 ns/invocation	    7344 B/op	     365 allocs/op
+BenchmarkResearchWorkload/private             	   15877	     78816 ns/op	       615.8 ns/invocation	   66864 B/op	    1925 allocs/op
+BenchmarkResearchWorkload/cleanup-failure     	   12394	     97102 ns/op	       758.6 ns/invocation	   92088 B/op	    2703 allocs/op
+BenchmarkResearchWorkload/mixed               	   26214	     45755 ns/op	       357.5 ns/invocation	   35120 B/op	    1093 allocs/op
+BenchmarkResearchWorkload/derived             	   47932	     25420 ns/op	       198.6 ns/invocation	   17712 B/op	     645 allocs/op
+BenchmarkResearchWorkload/workers             	   15529	     77148 ns/op	       602.7 ns/invocation	   21808 B/op	     901 allocs/op
+BenchmarkResearchWorkload/nested              	   21802	     55115 ns/op	       430.6 ns/invocation	   39216 B/op	     901 allocs/op
+BenchmarkResearchWorkload/retry               	   37987	     30050 ns/op	       117.4 ns/invocation	    6448 B/op	     517 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkCancellationSafepoint/HostCallSequence/Background         	  323482	      3835 ns/op	     640 B/op	      65 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkCallContextHostLoop         	   78483	     14549 ns/op	    3296 B/op	     260 allocs/op
+BenchmarkCallContextBorrowedHostLoop 	   83452	     14479 ns/op	    3296 B/op	     260 allocs/op
+BenchmarkResearchWorkload/ignored    	   83648	     14053 ns/op	       109.8 ns/invocation	    3376 B/op	     261 allocs/op
+BenchmarkResearchWorkload/values     	   77022	     15386 ns/op	       120.2 ns/invocation	    3376 B/op	     261 allocs/op
+BenchmarkResearchWorkload/deadline   	   80149	     15355 ns/op	       120.0 ns/invocation	    3376 B/op	     261 allocs/op
+BenchmarkResearchWorkload/services   	   79149	     14780 ns/op	       115.5 ns/invocation	    3376 B/op	     261 allocs/op
+BenchmarkResearchWorkload/borrow     	   84025	     13828 ns/op	       108.0 ns/invocation	    3376 B/op	     261 allocs/op
+BenchmarkResearchWorkload/conditional         	   65613	     18445 ns/op	       144.1 ns/invocation	    7344 B/op	     365 allocs/op
+BenchmarkResearchWorkload/private             	   15472	     76800 ns/op	       600.0 ns/invocation	   66864 B/op	    1925 allocs/op
+BenchmarkResearchWorkload/cleanup-failure     	   12066	     99268 ns/op	       775.5 ns/invocation	   92088 B/op	    2703 allocs/op
+BenchmarkResearchWorkload/mixed               	   21855	     50800 ns/op	       396.9 ns/invocation	   35120 B/op	    1093 allocs/op
+BenchmarkResearchWorkload/derived             	   44707	     25965 ns/op	       202.8 ns/invocation	   17712 B/op	     645 allocs/op
+BenchmarkResearchWorkload/workers             	   15145	     78142 ns/op	       610.5 ns/invocation	   21808 B/op	     901 allocs/op
+BenchmarkResearchWorkload/nested              	   20983	     57205 ns/op	       446.9 ns/invocation	   39216 B/op	     901 allocs/op
+BenchmarkResearchWorkload/retry               	   28564	     39013 ns/op	       152.4 ns/invocation	    6448 B/op	     517 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkCancellationSafepoint/HostCallSequence/Background         	  332550	      3612 ns/op	     640 B/op	      65 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkCallContextHostLoop         	   87368	     13624 ns/op	    3296 B/op	     260 allocs/op
+BenchmarkCallContextBorrowedHostLoop 	   86793	     16906 ns/op	    3296 B/op	     260 allocs/op
+BenchmarkResearchWorkload/ignored    	   73849	     14718 ns/op	       115.0 ns/invocation	    3376 B/op	     261 allocs/op
+BenchmarkResearchWorkload/values     	   73071	     16057 ns/op	       125.4 ns/invocation	    3376 B/op	     261 allocs/op
+BenchmarkResearchWorkload/deadline   	   74128	     15922 ns/op	       124.4 ns/invocation	    3376 B/op	     261 allocs/op
+BenchmarkResearchWorkload/services   	   74178	     15769 ns/op	       123.2 ns/invocation	    3376 B/op	     261 allocs/op
+BenchmarkResearchWorkload/borrow     	   85389	     14121 ns/op	       110.3 ns/invocation	    3376 B/op	     261 allocs/op
+BenchmarkResearchWorkload/conditional         	   62718	     20040 ns/op	       156.6 ns/invocation	    7344 B/op	     365 allocs/op
+BenchmarkResearchWorkload/private             	   14829	     80570 ns/op	       629.4 ns/invocation	   66864 B/op	    1925 allocs/op
+BenchmarkResearchWorkload/cleanup-failure     	   10000	    100080 ns/op	       781.9 ns/invocation	   92088 B/op	    2703 allocs/op
+BenchmarkResearchWorkload/mixed               	   25039	     47251 ns/op	       369.1 ns/invocation	   35120 B/op	    1093 allocs/op
+BenchmarkResearchWorkload/derived             	   45183	     26215 ns/op	       204.8 ns/invocation	   17712 B/op	     645 allocs/op
+BenchmarkResearchWorkload/workers             	   15240	     86281 ns/op	       674.1 ns/invocation	   21808 B/op	     901 allocs/op
+BenchmarkResearchWorkload/nested              	   20556	     59230 ns/op	       462.7 ns/invocation	   39216 B/op	     901 allocs/op
+BenchmarkResearchWorkload/retry               	   32264	     37894 ns/op	       148.0 ns/invocation	    6448 B/op	     517 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkCancellationSafepoint/HostCallSequence/Background         	  397726	      3471 ns/op	     640 B/op	      65 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkCallContextHostLoop         	   89313	     13251 ns/op	    3296 B/op	     260 allocs/op
+BenchmarkCallContextBorrowedHostLoop 	   88020	     13455 ns/op	    3296 B/op	     260 allocs/op
+BenchmarkResearchWorkload/ignored    	   86527	     13506 ns/op	       105.5 ns/invocation	    3376 B/op	     261 allocs/op
+BenchmarkResearchWorkload/values     	   77065	     14679 ns/op	       114.7 ns/invocation	    3376 B/op	     261 allocs/op
+BenchmarkResearchWorkload/deadline   	   85604	     14086 ns/op	       110.0 ns/invocation	    3376 B/op	     261 allocs/op
+BenchmarkResearchWorkload/services   	   82588	     14585 ns/op	       113.9 ns/invocation	    3376 B/op	     261 allocs/op
+BenchmarkResearchWorkload/borrow     	   89088	     13389 ns/op	       104.6 ns/invocation	    3376 B/op	     261 allocs/op
+BenchmarkResearchWorkload/conditional         	   66374	     18041 ns/op	       140.9 ns/invocation	    7344 B/op	     365 allocs/op
+BenchmarkResearchWorkload/private             	   15836	     75509 ns/op	       589.9 ns/invocation	   66864 B/op	    1925 allocs/op
+BenchmarkResearchWorkload/cleanup-failure     	   12432	     96794 ns/op	       756.2 ns/invocation	   92088 B/op	    2703 allocs/op
+BenchmarkResearchWorkload/mixed               	   26232	     45692 ns/op	       357.0 ns/invocation	   35120 B/op	    1093 allocs/op
+BenchmarkResearchWorkload/derived             	   47772	     25121 ns/op	       196.3 ns/invocation	   17712 B/op	     645 allocs/op
+BenchmarkResearchWorkload/workers             	   15651	     77036 ns/op	       601.8 ns/invocation	   21808 B/op	     901 allocs/op
+BenchmarkResearchWorkload/nested              	   21358	     54544 ns/op	       426.1 ns/invocation	   39216 B/op	     901 allocs/op
+BenchmarkResearchWorkload/retry               	   37251	     31749 ns/op	       124.0 ns/invocation	    6448 B/op	     517 allocs/op
+PASS
