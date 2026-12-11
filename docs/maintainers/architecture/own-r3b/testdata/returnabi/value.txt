@@ -1,0 +1,49 @@
+package vm
+
+import (
+	"context"
+
+	author "github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-r3b/testdata/author"
+	valueabi "github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-r3b/testdata/returnabi/author"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+)
+
+const r3ABIName = "value"
+
+type r3ABIReturn = runtime.Value
+
+func r3ABIValue(v runtime.Value) r3ABIReturn {
+	return v
+}
+
+func r3ABIRequest(op author.Operation) r3ABIReturn {
+	return valueabi.Request(op)
+}
+
+func (e *r3Execution) resolveABI(ctx context.Context, out r3ABIReturn, err error) (runtime.Value, error) {
+	if err != nil {
+		return nil, err
+	}
+
+	op, request := valueabi.RequestOperation(out)
+	if !request {
+		return out, nil
+	}
+
+	if op == nil {
+		return nil, runtime.ErrInvalidOperation
+	}
+
+	return e.managed(ctx, author.Outcome{Run: func(ctx context.Context, scope author.Scope) (runtime.Value, error) {
+		v, err := op(ctx, scope)
+		if err != nil {
+			return nil, err
+		}
+
+		if _, nested := valueabi.RequestOperation(v); nested {
+			return nil, runtime.ErrInvalidOperation
+		}
+
+		return v, nil
+	}}, nil)
+}

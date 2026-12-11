@@ -1,0 +1,367 @@
+package vm
+
+import (
+	"context"
+	"errors"
+	"io"
+	"slices"
+	"testing"
+
+	author "github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-r3b/testdata/author"
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+)
+
+func r3ABIBind(capacity int, binding r3Binding[r3ABIReturn]) *r3Execution {
+	return &r3Execution{mode: "operation", capacity: capacity, abiCallbacks: []r3Binding[r3ABIReturn]{binding}}
+}
+
+func TestR3ABIOrdinary(t *testing.T) {
+	for _, workload := range []string{"scalar", "borrow"} {
+		for _, variadic := range []bool{false, true} {
+			for _, n := range []int{8, 128} {
+				cohort := r3ABICohort{n: n, workload: workload, variadic: variadic}
+				vm, env, e, f := r3ABIQuery(t, cohort)
+				ctx := t.Context()
+				var want runtime.Value = runtime.Int(7)
+				if workload == "borrow" {
+					want = f.loan
+				}
+
+				allocs := testing.AllocsPerRun(50, func() {
+					e.begin(ctx)
+					if e.owner != (ownership.Owner{}) || e.permit != (ownership.Permit{}) {
+						t.Fatal("ordinary run acquired an owner at entry")
+					}
+
+					result, err := vm.Run(ctx, env)
+					r3Require(t, err)
+					if result.Root() != want || f.loan.closed || result.r3.owner != (ownership.Owner{}) {
+						t.Fatal("ordinary result changed or created a managed account")
+					}
+
+					r3Require(t, result.Close())
+				})
+				if allocs != 2 || f.opened != 0 || f.closed != 0 {
+					t.Fatal(r3ABIName, cohort, allocs, f)
+				}
+
+				t.Log(r3ABIName, cohort, allocs, "allocations/query, no managed owner or opens")
+			}
+		}
+	}
+}
+
+func TestR3ABIConditional(t *testing.T) {
+	ctx := t.Context()
+	f := &r3Fixture{loan: &r3View{Int: 42}}
+	vm := r3VM(t, "LET loan = VISIT(@loan)\nLET opened = VISIT(1)\nRETURN [loan, opened]")
+	cached := r3ABIRequest(author.Fresh(r3bFactory(f)).Run)
+	var e *r3Execution
+	e = r3ABIBind(1, r3Bind(false, func(ctx context.Context, v runtime.Value) (r3ABIReturn, error) {
+		if _, issued := ctx.(runtime.CallContext); issued || e.owner != (ownership.Owner{}) {
+			t.Fatal("ordinary callback had a managed owner or CallContext")
+		}
+
+		if v == runtime.Int(1) {
+			return cached, nil
+		}
+
+		return r3ABIValue(v), nil
+	}))
+	vm.research = e
+	e.begin(ctx)
+	result, err := vm.Run(ctx, f.env(t, false))
+	r3Require(t, err)
+	list := result.Root().(runtime.List)
+	loan, err := list.At(ctx, 0)
+	r3Require(t, err)
+	opened, err := list.At(ctx, 1)
+	r3Require(t, err)
+	if loan != f.loan || opened.(*r3View).closed || f.opened != 1 || f.closed != 0 {
+		t.Fatal(loan, opened, f)
+	}
+
+	r3Require(t, result.Close())
+	if f.closed != 1 || !opened.(*r3View).closed || f.loan.closed {
+		t.Fatal(opened, f)
+	}
+}
+
+func TestR3ABICallbackError(t *testing.T) {
+	primary := errors.New("callback error")
+	t.Run("resolver", func(t *testing.T) {
+		starts := 0
+		e := r3Execution{mode: "operation", capacity: 1}
+		e.begin(t.Context())
+		out := r3ABIRequest(func(context.Context, author.Scope) (runtime.Value, error) {
+			starts++
+			return runtime.True, nil
+		})
+		v, err := e.resolveABI(t.Context(), out, primary)
+		if err != primary || v != nil || starts != 0 || e.owner != (ownership.Owner{}) {
+			t.Fatal(v, err, starts)
+		}
+
+		v, err = e.resolveABI(t.Context(), r3ABIValue(nil), nil)
+		if v != nil || err != nil {
+			t.Fatal(v, err)
+		}
+	})
+
+	t.Run("protected-FQL", func(t *testing.T) {
+		starts := 0
+		f := new(r3Fixture)
+		vm := r3VM(t, "LET failed = VISIT(1)?\nRETURN failed")
+		e := r3ABIBind(1, r3Bind(false, func(context.Context, runtime.Value) (r3ABIReturn, error) {
+			return r3ABIRequest(func(context.Context, author.Scope) (runtime.Value, error) {
+				starts++
+				return runtime.True, nil
+			}), primary
+		}))
+		vm.research = e
+		e.begin(t.Context())
+		result, err := vm.Run(t.Context(), f.env(t, false))
+		r3Require(t, err)
+		defer result.Close()
+		if result.Root() != runtime.None || starts != 0 || result.r3.owner != (ownership.Owner{}) {
+			t.Fatal(result.Root(), starts)
+		}
+	})
+}
+
+func TestR3ABIDependentAndReuse(t *testing.T) {
+	ctx := t.Context()
+	vm := r3VM(t, "RETURN VISIT(7)")
+	env := new(r3Fixture).env(t, false)
+	var events []string
+	product := func(name string) author.Factory {
+		return func(context.Context) (author.Product, error) {
+			events = append(events, "open "+name)
+			v := &r3View{Int: 7}
+			return author.Product{Value: v, Grant: runtime.NewAcquisition(func() error {
+				events = append(events, "close "+name)
+				if v.closed {
+					return errors.New("duplicate physical close")
+				}
+
+				v.closed = true
+				return nil
+			})}, nil
+		}
+	}
+
+	var issued []author.Scope
+	pair := author.Transaction(product("db"), func(v runtime.Value) author.Factory {
+		if v.(*r3View).closed {
+			t.Fatal("dependent factory received closed database")
+		}
+
+		return product("tx")
+	}).Run
+	request := r3ABIRequest(func(ctx context.Context, scope author.Scope) (runtime.Value, error) {
+		for _, old := range issued {
+			r3bDenied(t, old)
+		}
+
+		issued = append(issued, scope)
+		return pair(ctx, scope)
+	})
+	e := r3ABIBind(1, r3Bind(false, func(context.Context, runtime.Value) (r3ABIReturn, error) {
+		return request, nil
+	}))
+	vm.research = e
+	e.begin(ctx)
+	result, err := vm.Run(ctx, env)
+	if result != nil || !errors.Is(err, runtime.ErrAcquisitionLimit) || !slices.Equal(events, []string{"open db", "close db"}) {
+		t.Fatal(result, err, events)
+	}
+
+	events = events[:0]
+	e.capacity = 2
+	var results [2]*Result
+	for i := range results {
+		e.begin(ctx)
+		results[i], err = vm.Run(ctx, env)
+		r3Require(t, err)
+	}
+
+	first, second := results[0].Root().(*r3View), results[1].Root().(*r3View)
+	if first == second || first.closed || second.closed || len(issued) != 3 {
+		t.Fatal(first, second, len(issued))
+	}
+
+	r3Require(t, results[1].Close())
+	if first.closed || !second.closed {
+		t.Fatal("results shared custody")
+	}
+
+	r3Require(t, results[0].Close())
+	want := []string{"open db", "open tx", "open db", "open tx", "close tx", "close db", "close tx", "close db"}
+	if !first.closed || !slices.Equal(events, want) {
+		t.Fatal(events)
+	}
+}
+
+func TestR3ABIDirectCursor(t *testing.T) {
+	ctx := t.Context()
+	source := runtime.NewArrayWith(runtime.True, runtime.False)
+	for _, closeErr := range []error{nil, io.ErrClosedPipe} {
+		opens, closes := 0, 0
+		fn := func(context.Context, runtime.Value) (r3ABIReturn, error) {
+			cursor := author.CountCursor(func(ctx context.Context) (author.Product, error) {
+				opens++
+				it, err := source.Iterate(ctx)
+				if err != nil {
+					return author.Product{}, err
+				}
+
+				return author.Product{Value: &r3bIterator{Iterator: it}, Grant: runtime.NewAcquisition(func() error {
+					closes++
+					return closeErr
+				})}, nil
+			})
+			return r3ABIRequest(cursor.Run), nil
+		}
+		out, err := fn(ctx, source)
+		r3Require(t, err)
+		if opens != 0 || closes != 0 {
+			t.Fatal("direct callback ran the request")
+		}
+
+		// The direct host explicitly owns the same resolution and disposal.
+		e := r3Execution{mode: "operation", capacity: 1}
+		e.begin(ctx)
+		v, err := e.resolveABI(ctx, out, nil)
+		if !errors.Is(err, closeErr) || (closeErr == nil && v != runtime.Int(2)) || opens != 1 || closes != 1 {
+			t.Fatal(v, err, opens, closes)
+		}
+
+		r3Require(t, e.end(newResult(runtime.True), nil))
+		if closes != 1 {
+			t.Fatal("private cursor closed again at enclosing disposal")
+		}
+	}
+}
+
+func TestR3ABICancellation(t *testing.T) {
+	for _, phase := range []string{"before-callback", "before-request", "in-factory"} {
+		t.Run(phase, func(t *testing.T) {
+			ctx, cancel := context.WithCancelCause(t.Context())
+			defer cancel(nil)
+			cause := errors.New("ABI witness cancellation")
+			f := new(r3Fixture)
+			starts := 0
+			op := author.Fresh(func(ctx context.Context) (author.Product, error) {
+				if phase == "in-factory" {
+					cancel(cause)
+				}
+
+				return r3bFactory(f)(ctx)
+			})
+			vm := r3VM(t, "RETURN VISIT(7)")
+			e := r3ABIBind(1, r3Bind(false, func(context.Context, runtime.Value) (r3ABIReturn, error) {
+				starts++
+				if phase == "before-request" {
+					cancel(cause)
+				}
+
+				return r3ABIRequest(op.Run), nil
+			}))
+			vm.research = e
+			if phase == "before-callback" {
+				cancel(cause)
+			}
+
+			e.begin(ctx)
+			result, err := vm.Run(ctx, f.env(t, false))
+			wantOpens, wantStarts := 0, 1
+			switch phase {
+			case "before-callback":
+				wantStarts = 0
+			case "in-factory":
+				wantOpens = 1
+			}
+
+			// VM entry cancellation returns ctx.Err before dispatch. Once the
+			// operation boundary is reached, the runner also retains the cause.
+			wantCause := phase != "before-callback"
+			if result != nil || !errors.Is(err, context.Canceled) || errors.Is(err, cause) != wantCause ||
+				starts != wantStarts || f.opened != wantOpens || f.closed != wantOpens {
+				t.Fatal(result, err, starts, f)
+			}
+		})
+	}
+}
+
+func TestR3ABIPanic(t *testing.T) {
+	for _, phase := range []string{"callback", "operation"} {
+		for _, mode := range []string{"recover", "propagate"} {
+			t.Run(phase+"/"+mode, func(t *testing.T) {
+				ctx := t.Context()
+				vm := r3VM(t, "RETURN VISIT(7)")
+				published := errors.New("published close")
+				private := errors.New("private close")
+				primary := errors.New("panic payload")
+				var reports []error
+				closed := 0
+				if mode == "propagate" {
+					vm.config.panicPolicy = PanicPropagate
+				}
+
+				e := r3ABIBind(2, r3Bind(false, func(context.Context, runtime.Value) (r3ABIReturn, error) {
+					if phase == "callback" {
+						panic(primary)
+					}
+
+					return r3ABIRequest(func(_ context.Context, scope author.Scope) (runtime.Value, error) {
+						for _, fault := range []error{published, private} {
+							p, err := scope.Open(func(context.Context) (author.Product, error) {
+								return author.Product{Value: runtime.True, Grant: runtime.NewAcquisition(func() error {
+									closed++
+									return fault
+								})}, nil
+							})
+							r3Require(t, err)
+							if fault == published {
+								r3Require(t, scope.Publish(p.Grant))
+							}
+						}
+
+						panic(primary)
+					}), nil
+				}))
+				e.report = func(err error) { reports = append(reports, err) }
+				vm.research = e
+				e.begin(ctx)
+				env := new(r3Fixture).env(t, false)
+				var result *Result
+				var err error
+				caught := r3Recover(func() { result, err = vm.Run(ctx, env) })
+				if result != nil || (mode == "propagate" && caught != primary) ||
+					(mode == "recover" && (caught != nil || err == nil)) {
+					t.Fatal(result, err, caught)
+				}
+
+				if phase == "callback" {
+					if closed != 0 || len(reports) != 0 {
+						t.Fatal(closed, reports)
+					}
+					return
+				}
+
+				if closed != 2 || len(reports) == 0 || !errors.Is(reports[0], private) {
+					t.Fatal(closed, reports)
+				}
+
+				if mode == "propagate" {
+					if len(reports) != 2 || !errors.Is(reports[1], published) {
+						t.Fatal(reports)
+					}
+				} else if len(reports) != 1 || !errors.Is(err, published) {
+					t.Fatal(err, reports)
+				}
+			})
+		}
+	}
+}

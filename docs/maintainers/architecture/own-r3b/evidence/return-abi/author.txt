@@ -1,0 +1,10 @@
+=== RUN   TestAuthorRegistrations
+=== RUN   TestAuthorRegistrations/value
+=== RUN   TestAuthorRegistrations/outcome
+--- PASS: TestAuthorRegistrations (0.00s)
+    --- PASS: TestAuthorRegistrations/value (0.00s)
+    --- PASS: TestAuthorRegistrations/outcome (0.00s)
+=== RUN   TestCurrentSDKRequestNormalization
+--- PASS: TestCurrentSDKRequestNormalization (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-r3b/testdata/returnabi/author	0.241s

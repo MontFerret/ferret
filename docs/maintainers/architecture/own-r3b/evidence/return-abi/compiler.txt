@@ -1,0 +1,22 @@
+outcome · Go 1.27.4 · Darwin/arm64
+pkg/vm/r3abi_resolver.go:22:6: cannot inline (*r3Execution).resolveABI: function too complex: cost 96 exceeds budget 80
+pkg/vm/r3abi_cost_test.go:152:28: func literal escapes to heap in BenchmarkR3ABIComponent.func3:
+Resolver instructions around the error check and ordinary check (objdump excerpt)
+r3abi_resolver.go:23 0x100645e24 b5000306 CBNZ R6, 24(PC)
+r3abi_resolver.go:27 0x100645e28 b4000205 CBZ R5, 16(PC)
+
+value · Go 1.27.4 · Darwin/arm64
+pkg/vm/r3abi_resolver.go:23:6: cannot inline (*r3Execution).resolveABI: function too complex: cost 142 exceeds budget 80
+pkg/vm/r3abi_resolver.go:28:42: inlining call to author.RequestOperation
+pkg/vm/r3abi_resolver.go:43:44: inlining call to author.RequestOperation
+pkg/vm/r3abi_cost_test.go:152:28: inlining call to author.Request
+pkg/vm/r3abi_resolver.go:37:44: func literal escapes to heap in (*r3Execution).resolveABI:
+pkg/vm/r3abi_cost_test.go:152:28: &author.request{...} escapes to heap in BenchmarkR3ABIComponent.func3:
+pkg/vm/r3abi_cost_test.go:152:28: func literal escapes to heap in BenchmarkR3ABIComponent.func3:
+Resolver instructions around the error check and ordinary check (objdump excerpt)
+r3abi_resolver.go:23 0x1006605b4 eb3063ff CMP R16, RSP
+r3abi_resolver.go:24 0x1006605e0 b5000805 CBNZ R5, 64(PC)
+resolve.go:11 0x1006605e4 b0005705 ADRP 11407360(PC), R5
+resolve.go:11 0x1006605e8 912800a5 ADD $2560, R5, R5
+resolve.go:11 0x1006605ec eb05007f CMP R5, R3
+resolve.go:11 0x1006605f0 54000061 BNE 3(PC)

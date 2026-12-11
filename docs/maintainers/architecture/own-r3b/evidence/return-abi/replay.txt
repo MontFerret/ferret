@@ -1,0 +1,192 @@
+round 1 mode outcome
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3ABIQuery/8/scalar/varfalse/every0         	  187092	       643.6 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/8/scalar/vartrue/every0          	  158366	       853.0 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/8/borrow/varfalse/every0         	  201777	       778.4 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/8/conditional/varfalse/every0    	  188784	       619.7 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/8/conditional/varfalse/every8    	   85942	      1365 ns/op	     880 B/op	      22 allocs/op
+BenchmarkR3ABIQuery/8/single/varfalse/every1         	   21955	      5406 ns/op	    4688 B/op	     127 allocs/op
+BenchmarkR3ABIQuery/8/dependent/varfalse/every1      	   14376	      8358 ns/op	    7056 B/op	     199 allocs/op
+BenchmarkR3ABIQuery/128/scalar/varfalse/every0       	   35082	      3906 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/128/scalar/vartrue/every0        	   18174	      6431 ns/op	     106 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/128/borrow/varfalse/every0       	   18722	      6237 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/128/conditional/varfalse/every0  	   33793	      3781 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/128/conditional/varfalse/every8  	    7986	     15030 ns/op	    9041 B/op	     247 allocs/op
+BenchmarkR3ABIQuery/128/single/varfalse/every1       	    1428	     79224 ns/op	   69977 B/op	    1927 allocs/op
+BenchmarkR3ABIQuery/128/dependent/varfalse/every1    	    1052	    124739 ns/op	  107868 B/op	    3079 allocs/op
+BenchmarkR3ABIComponent/return-cached                	55564120	         1.910 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3ABIComponent/construct-captured           	 6090236	        19.27 ns/op	      24 B/op	       1 allocs/op
+BenchmarkR3ABIComponent/resolve-ordinary             	40199872	         2.955 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3ABIComponent/resolve-scope                	 1000000	       154.2 ns/op	     184 B/op	       5 allocs/op
+PASS
+round 1 mode value
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3ABIQuery/8/scalar/varfalse/every0         	  210148	       610.9 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/8/scalar/vartrue/every0          	  130228	       945.7 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/8/borrow/varfalse/every0         	  193405	       763.2 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/8/conditional/varfalse/every0    	  196809	       627.6 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/8/conditional/varfalse/every8    	   79576	      1393 ns/op	     896 B/op	      23 allocs/op
+BenchmarkR3ABIQuery/8/single/varfalse/every1         	   22094	      5502 ns/op	    4816 B/op	     135 allocs/op
+BenchmarkR3ABIQuery/8/dependent/varfalse/every1      	   14166	      8461 ns/op	    7184 B/op	     207 allocs/op
+BenchmarkR3ABIQuery/128/scalar/varfalse/every0       	   28461	      4078 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/128/scalar/vartrue/every0        	   18771	      6299 ns/op	     106 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/128/borrow/varfalse/every0       	   21188	      5643 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/128/conditional/varfalse/every0  	   25116	      4043 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/128/conditional/varfalse/every8  	   10000	     14943 ns/op	    9297 B/op	     263 allocs/op
+BenchmarkR3ABIQuery/128/single/varfalse/every1       	    1444	     81583 ns/op	   72025 B/op	    2055 allocs/op
+BenchmarkR3ABIQuery/128/dependent/varfalse/every1    	     910	    127600 ns/op	  109918 B/op	    3207 allocs/op
+BenchmarkR3ABIComponent/return-cached                	61734999	         1.906 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3ABIComponent/construct-captured           	 3842858	        30.60 ns/op	      32 B/op	       2 allocs/op
+BenchmarkR3ABIComponent/resolve-ordinary             	36251497	         3.289 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3ABIComponent/resolve-scope                	 1000000	       172.7 ns/op	     200 B/op	       6 allocs/op
+PASS
+round 2 mode value
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3ABIQuery/8/scalar/varfalse/every0         	  274604	       603.9 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/8/scalar/vartrue/every0          	  145764	       898.6 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/8/borrow/varfalse/every0         	  207054	       769.6 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/8/conditional/varfalse/every0    	  183168	       602.9 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/8/conditional/varfalse/every8    	   83697	      1403 ns/op	     896 B/op	      23 allocs/op
+BenchmarkR3ABIQuery/8/single/varfalse/every1         	   21924	      5536 ns/op	    4816 B/op	     135 allocs/op
+BenchmarkR3ABIQuery/8/dependent/varfalse/every1      	   14138	      8397 ns/op	    7184 B/op	     207 allocs/op
+BenchmarkR3ABIQuery/128/scalar/varfalse/every0       	   29023	      4015 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/128/scalar/vartrue/every0        	   17916	      6522 ns/op	     107 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/128/borrow/varfalse/every0       	   21486	      5569 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/128/conditional/varfalse/every0  	   34224	      3803 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/128/conditional/varfalse/every8  	   10000	     15279 ns/op	    9297 B/op	     263 allocs/op
+BenchmarkR3ABIQuery/128/single/varfalse/every1       	    1384	     80234 ns/op	   72025 B/op	    2055 allocs/op
+BenchmarkR3ABIQuery/128/dependent/varfalse/every1    	     934	    127655 ns/op	  109918 B/op	    3207 allocs/op
+BenchmarkR3ABIComponent/return-cached                	59392473	         1.887 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3ABIComponent/construct-captured           	 3863499	        31.08 ns/op	      32 B/op	       2 allocs/op
+BenchmarkR3ABIComponent/resolve-ordinary             	37095232	         3.310 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3ABIComponent/resolve-scope                	 1000000	       190.7 ns/op	     200 B/op	       6 allocs/op
+PASS
+round 2 mode outcome
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3ABIQuery/8/scalar/varfalse/every0         	  163838	       614.0 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/8/scalar/vartrue/every0          	  198321	       875.8 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/8/borrow/varfalse/every0         	  199882	       778.6 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/8/conditional/varfalse/every0    	  195846	       616.2 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/8/conditional/varfalse/every8    	   88563	      1392 ns/op	     880 B/op	      22 allocs/op
+BenchmarkR3ABIQuery/8/single/varfalse/every1         	   21967	      5435 ns/op	    4688 B/op	     127 allocs/op
+BenchmarkR3ABIQuery/8/dependent/varfalse/every1      	   14342	      8371 ns/op	    7056 B/op	     199 allocs/op
+BenchmarkR3ABIQuery/128/scalar/varfalse/every0       	   31971	      4082 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/128/scalar/vartrue/every0        	   17197	      6737 ns/op	     107 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/128/borrow/varfalse/every0       	   20095	      5786 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/128/conditional/varfalse/every0  	   34093	      3700 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/128/conditional/varfalse/every8  	   10000	     14952 ns/op	    9041 B/op	     247 allocs/op
+BenchmarkR3ABIQuery/128/single/varfalse/every1       	    1520	     77692 ns/op	   69976 B/op	    1927 allocs/op
+BenchmarkR3ABIQuery/128/dependent/varfalse/every1    	    1074	    124379 ns/op	  107868 B/op	    3079 allocs/op
+BenchmarkR3ABIComponent/return-cached                	58579447	         1.887 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3ABIComponent/construct-captured           	 6160506	        19.48 ns/op	      24 B/op	       1 allocs/op
+BenchmarkR3ABIComponent/resolve-ordinary             	41941543	         2.937 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3ABIComponent/resolve-scope                	 1000000	       156.7 ns/op	     184 B/op	       5 allocs/op
+PASS
+round 3 mode outcome
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3ABIQuery/8/scalar/varfalse/every0         	  202969	       603.4 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/8/scalar/vartrue/every0          	  129817	       898.7 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/8/borrow/varfalse/every0         	  150170	       759.6 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/8/conditional/varfalse/every0    	  169334	       620.8 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/8/conditional/varfalse/every8    	   79724	      1375 ns/op	     880 B/op	      22 allocs/op
+BenchmarkR3ABIQuery/8/single/varfalse/every1         	   22341	      5417 ns/op	    4688 B/op	     127 allocs/op
+BenchmarkR3ABIQuery/8/dependent/varfalse/every1      	   13467	      8703 ns/op	    7056 B/op	     199 allocs/op
+BenchmarkR3ABIQuery/128/scalar/varfalse/every0       	   34712	      3750 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/128/scalar/vartrue/every0        	   18638	      6344 ns/op	     106 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/128/borrow/varfalse/every0       	   16720	      6451 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/128/conditional/varfalse/every0  	   29539	      4268 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/128/conditional/varfalse/every8  	   10000	     15075 ns/op	    9041 B/op	     247 allocs/op
+BenchmarkR3ABIQuery/128/single/varfalse/every1       	    1802	     77712 ns/op	   69975 B/op	    1927 allocs/op
+BenchmarkR3ABIQuery/128/dependent/varfalse/every1    	     918	    125807 ns/op	  107870 B/op	    3079 allocs/op
+BenchmarkR3ABIComponent/return-cached                	64701640	         1.899 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3ABIComponent/construct-captured           	 5943106	        19.70 ns/op	      24 B/op	       1 allocs/op
+BenchmarkR3ABIComponent/resolve-ordinary             	42205845	         2.919 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3ABIComponent/resolve-scope                	 1000000	       158.2 ns/op	     184 B/op	       5 allocs/op
+PASS
+round 3 mode value
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3ABIQuery/8/scalar/varfalse/every0         	  259711	       618.6 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/8/scalar/vartrue/every0          	  144698	       902.3 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/8/borrow/varfalse/every0         	  151084	       753.7 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/8/conditional/varfalse/every0    	  194500	       616.8 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/8/conditional/varfalse/every8    	   80106	      1409 ns/op	     896 B/op	      23 allocs/op
+BenchmarkR3ABIQuery/8/single/varfalse/every1         	   21284	      5533 ns/op	    4816 B/op	     135 allocs/op
+BenchmarkR3ABIQuery/8/dependent/varfalse/every1      	   14126	      8575 ns/op	    7184 B/op	     207 allocs/op
+BenchmarkR3ABIQuery/128/scalar/varfalse/every0       	   30733	      4191 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/128/scalar/vartrue/every0        	   17827	      6547 ns/op	     107 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/128/borrow/varfalse/every0       	   21272	      5850 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/128/conditional/varfalse/every0  	   34150	      3862 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/128/conditional/varfalse/every8  	   10000	     15081 ns/op	    9297 B/op	     263 allocs/op
+BenchmarkR3ABIQuery/128/single/varfalse/every1       	    1473	     79215 ns/op	   72025 B/op	    2055 allocs/op
+BenchmarkR3ABIQuery/128/dependent/varfalse/every1    	    1042	    124719 ns/op	  109916 B/op	    3207 allocs/op
+BenchmarkR3ABIComponent/return-cached                	59087830	         1.929 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3ABIComponent/construct-captured           	 3823116	        31.25 ns/op	      32 B/op	       2 allocs/op
+BenchmarkR3ABIComponent/resolve-ordinary             	36392584	         3.308 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3ABIComponent/resolve-scope                	 1000000	       175.9 ns/op	     200 B/op	       6 allocs/op
+PASS
+round 4 mode value
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3ABIQuery/8/scalar/varfalse/every0         	  267878	       602.3 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/8/scalar/vartrue/every0          	  165163	       911.7 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/8/borrow/varfalse/every0         	  198996	       779.5 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/8/conditional/varfalse/every0    	  191670	       623.5 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/8/conditional/varfalse/every8    	   85076	      1402 ns/op	     896 B/op	      23 allocs/op
+BenchmarkR3ABIQuery/8/single/varfalse/every1         	   21624	      5610 ns/op	    4816 B/op	     135 allocs/op
+BenchmarkR3ABIQuery/8/dependent/varfalse/every1      	   14047	      8535 ns/op	    7184 B/op	     207 allocs/op
+BenchmarkR3ABIQuery/128/scalar/varfalse/every0       	   29455	      4121 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/128/scalar/vartrue/every0        	   18501	      6380 ns/op	     106 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/128/borrow/varfalse/every0       	   21424	      5614 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/128/conditional/varfalse/every0  	   33931	      3628 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/128/conditional/varfalse/every8  	   10000	     15015 ns/op	    9297 B/op	     263 allocs/op
+BenchmarkR3ABIQuery/128/single/varfalse/every1       	    1417	     80192 ns/op	   72025 B/op	    2055 allocs/op
+BenchmarkR3ABIQuery/128/dependent/varfalse/every1    	     903	    128599 ns/op	  109918 B/op	    3207 allocs/op
+BenchmarkR3ABIComponent/return-cached                	65260236	         1.904 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3ABIComponent/construct-captured           	 3878745	        31.33 ns/op	      32 B/op	       2 allocs/op
+BenchmarkR3ABIComponent/resolve-ordinary             	36514862	         3.316 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3ABIComponent/resolve-scope                	 1000000	       175.6 ns/op	     200 B/op	       6 allocs/op
+PASS
+round 4 mode outcome
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3ABIQuery/8/scalar/varfalse/every0         	  198198	       608.0 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/8/scalar/vartrue/every0          	  125701	       913.0 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/8/borrow/varfalse/every0         	  203983	       774.9 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/8/conditional/varfalse/every0    	  194716	       625.0 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/8/conditional/varfalse/every8    	   83125	      1378 ns/op	     880 B/op	      22 allocs/op
+BenchmarkR3ABIQuery/8/single/varfalse/every1         	   22082	      5438 ns/op	    4688 B/op	     127 allocs/op
+BenchmarkR3ABIQuery/8/dependent/varfalse/every1      	   14320	      8346 ns/op	    7056 B/op	     199 allocs/op
+BenchmarkR3ABIQuery/128/scalar/varfalse/every0       	   31231	      3558 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/128/scalar/vartrue/every0        	   18417	      6355 ns/op	     106 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/128/borrow/varfalse/every0       	   21274	      5620 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/128/conditional/varfalse/every0  	   25052	      4012 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3ABIQuery/128/conditional/varfalse/every8  	    8055	     14913 ns/op	    9041 B/op	     247 allocs/op
+BenchmarkR3ABIQuery/128/single/varfalse/every1       	    1574	     79114 ns/op	   69976 B/op	    1927 allocs/op
+BenchmarkR3ABIQuery/128/dependent/varfalse/every1    	     944	    127735 ns/op	  107870 B/op	    3079 allocs/op
+BenchmarkR3ABIComponent/return-cached                	59900175	         1.929 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3ABIComponent/construct-captured           	 5963361	        19.90 ns/op	      24 B/op	       1 allocs/op
+BenchmarkR3ABIComponent/resolve-ordinary             	38010276	         2.972 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3ABIComponent/resolve-scope                	 1000000	       167.4 ns/op	     184 B/op	       5 allocs/op
+PASS
