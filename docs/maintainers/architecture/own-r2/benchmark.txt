@@ -1,0 +1,56 @@
+goos: darwin
+goarch: arm64
+pkg: example.org/ferret/own-r2-probes
+cpu: Apple M2 Max
+BenchmarkStarlark/scalar         	 3236694	       101.2 ns/op	      48 B/op	       2 allocs/op
+BenchmarkStarlark/scalar         	 3800581	        96.07 ns/op	      48 B/op	       2 allocs/op
+BenchmarkStarlark/scalar         	 3769560	        96.34 ns/op	      48 B/op	       2 allocs/op
+BenchmarkStarlark/scalar         	 3751678	        96.13 ns/op	      48 B/op	       2 allocs/op
+BenchmarkStarlark/scalar         	 3794037	        95.77 ns/op	      48 B/op	       2 allocs/op
+BenchmarkStarlark/context        	 3345724	       106.5 ns/op	      48 B/op	       2 allocs/op
+BenchmarkStarlark/context        	 3367111	       106.5 ns/op	      48 B/op	       2 allocs/op
+BenchmarkStarlark/context        	 3365978	       106.8 ns/op	      48 B/op	       2 allocs/op
+BenchmarkStarlark/context        	 3412364	       106.2 ns/op	      48 B/op	       2 allocs/op
+BenchmarkStarlark/context        	 3346538	       107.6 ns/op	      48 B/op	       2 allocs/op
+BenchmarkStarlark/borrowed       	 3830236	        95.55 ns/op	      48 B/op	       2 allocs/op
+BenchmarkStarlark/borrowed       	 3796761	        95.54 ns/op	      48 B/op	       2 allocs/op
+BenchmarkStarlark/borrowed       	 3806306	        95.53 ns/op	      48 B/op	       2 allocs/op
+BenchmarkStarlark/borrowed       	 3807050	        97.71 ns/op	      48 B/op	       2 allocs/op
+BenchmarkStarlark/borrowed       	 3732918	        96.00 ns/op	      48 B/op	       2 allocs/op
+BenchmarkStarlark/wrap-existing  	 3742200	        96.08 ns/op	      48 B/op	       2 allocs/op
+BenchmarkStarlark/wrap-existing  	 3706492	        96.98 ns/op	      48 B/op	       2 allocs/op
+BenchmarkStarlark/wrap-existing  	 3783831	        96.43 ns/op	      48 B/op	       2 allocs/op
+BenchmarkStarlark/wrap-existing  	 3771871	        96.35 ns/op	      48 B/op	       2 allocs/op
+BenchmarkStarlark/wrap-existing  	 3730813	        96.42 ns/op	      48 B/op	       2 allocs/op
+BenchmarkStarlark/new-handle     	 3373735	       107.1 ns/op	      80 B/op	       3 allocs/op
+BenchmarkStarlark/new-handle     	 3361960	       107.2 ns/op	      80 B/op	       3 allocs/op
+BenchmarkStarlark/new-handle     	 3369842	       106.9 ns/op	      80 B/op	       3 allocs/op
+BenchmarkStarlark/new-handle     	 3360864	       109.8 ns/op	      80 B/op	       3 allocs/op
+BenchmarkStarlark/new-handle     	 3365696	       107.1 ns/op	      80 B/op	       3 allocs/op
+BenchmarkGoja/scalar             	 1369070	       260.2 ns/op	     192 B/op	       2 allocs/op
+BenchmarkGoja/scalar             	 1441880	       250.0 ns/op	     192 B/op	       2 allocs/op
+BenchmarkGoja/scalar             	 1436392	       250.7 ns/op	     192 B/op	       2 allocs/op
+BenchmarkGoja/scalar             	 1441767	       249.7 ns/op	     192 B/op	       2 allocs/op
+BenchmarkGoja/scalar             	 1441982	       251.0 ns/op	     192 B/op	       2 allocs/op
+BenchmarkGoja/context            	 1425432	       253.9 ns/op	     192 B/op	       2 allocs/op
+BenchmarkGoja/context            	 1422093	       253.6 ns/op	     192 B/op	       2 allocs/op
+BenchmarkGoja/context            	 1423706	       253.9 ns/op	     192 B/op	       2 allocs/op
+BenchmarkGoja/context            	 1431652	       251.9 ns/op	     192 B/op	       2 allocs/op
+BenchmarkGoja/context            	 1427755	       252.8 ns/op	     192 B/op	       2 allocs/op
+BenchmarkGoja/borrowed           	 1496497	       240.9 ns/op	     192 B/op	       2 allocs/op
+BenchmarkGoja/borrowed           	 1473394	       243.1 ns/op	     192 B/op	       2 allocs/op
+BenchmarkGoja/borrowed           	 1487328	       242.4 ns/op	     192 B/op	       2 allocs/op
+BenchmarkGoja/borrowed           	 1494571	       241.1 ns/op	     192 B/op	       2 allocs/op
+BenchmarkGoja/borrowed           	 1495356	       242.1 ns/op	     192 B/op	       2 allocs/op
+BenchmarkGoja/wrap-existing      	  930472	       431.9 ns/op	     520 B/op	       7 allocs/op
+BenchmarkGoja/wrap-existing      	  950839	       436.3 ns/op	     520 B/op	       7 allocs/op
+BenchmarkGoja/wrap-existing      	  934598	       440.0 ns/op	     520 B/op	       7 allocs/op
+BenchmarkGoja/wrap-existing      	  936128	       439.3 ns/op	     520 B/op	       7 allocs/op
+BenchmarkGoja/wrap-existing      	  935894	       436.6 ns/op	     520 B/op	       7 allocs/op
+BenchmarkGoja/new-handle         	  854185	       446.1 ns/op	     552 B/op	       8 allocs/op
+BenchmarkGoja/new-handle         	  866086	       447.9 ns/op	     552 B/op	       8 allocs/op
+BenchmarkGoja/new-handle         	  861363	       450.0 ns/op	     552 B/op	       8 allocs/op
+BenchmarkGoja/new-handle         	  841842	       452.2 ns/op	     552 B/op	       8 allocs/op
+BenchmarkGoja/new-handle         	  841702	       446.9 ns/op	     552 B/op	       8 allocs/op
+PASS
+ok  	example.org/ferret/own-r2-probes	18.671s
