@@ -1,0 +1,52 @@
+package dom
+
+import (
+	"context"
+	"errors"
+	"strings"
+
+	"github.com/mafredri/cdp"
+	js "github.com/mafredri/cdp/protocol/runtime"
+)
+
+// Only the CDP transport is scripted. Unexpected protocol calls fail the test.
+type r3cTransport struct {
+	cdp.Runtime
+	calls []string
+}
+
+func (tr *r3cTransport) CallFunctionOn(_ context.Context, args *js.CallFunctionOnArgs) (*js.CallFunctionOnReply, error) {
+	if len(args.Arguments) == 0 || args.Arguments[0].ObjectID == nil || args.ReturnByValue == nil {
+		return nil, errors.New("missing receiver or return policy")
+	}
+
+	id := *args.Arguments[0].ObjectID
+	switch {
+	case id == "root" && !*args.ReturnByValue && strings.Contains(args.FunctionDeclaration, "Array.from(el.children)"):
+		tr.calls = append(tr.calls, "children")
+		items := js.RemoteObjectID("list")
+		sub := "array"
+
+		return &js.CallFunctionOnReply{Result: js.RemoteObject{Type: "object", ObjectID: &items, Subtype: &sub}}, nil
+	case id == "child" && *args.ReturnByValue && strings.Contains(args.FunctionDeclaration, "innerHTML"):
+		tr.calls = append(tr.calls, "html")
+
+		return &js.CallFunctionOnReply{Result: js.RemoteObject{Type: "string", Value: []byte("\"inside\"")}}, nil
+	default:
+		return nil, errors.New("unexpected CDP call")
+	}
+}
+
+func (tr *r3cTransport) GetProperties(_ context.Context, args *js.GetPropertiesArgs) (*js.GetPropertiesReply, error) {
+	if args.ObjectID != "list" || args.OwnProperties == nil || !*args.OwnProperties {
+		return nil, errors.New("unexpected properties request")
+	}
+
+	tr.calls = append(tr.calls, "properties")
+	node := js.RemoteObjectID("child")
+	sub := "node"
+	class := "HTMLDivElement"
+	ref := js.RemoteObject{Type: "object", ObjectID: &node, Subtype: &sub, ClassName: &class}
+
+	return &js.GetPropertiesReply{Result: []js.PropertyDescriptor{{Name: "0", Value: &ref, Enumerable: true}}}, nil
+}

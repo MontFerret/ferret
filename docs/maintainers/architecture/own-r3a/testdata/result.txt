@@ -1,0 +1,82 @@
+package vm
+
+import (
+	"context"
+	"errors"
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+)
+
+// Like the enclosing raw Result, access is serialized by its caller.
+type r3Detached struct {
+	owner    ownership.Owner
+	capacity int
+}
+
+func (d *r3Detached) operation(ctx context.Context) (ownership.Permit, error) {
+	if d.capacity <= 0 {
+		return ownership.Permit{}, runtime.ErrOwnershipUnavailable
+	}
+	if d.owner == (ownership.Owner{}) {
+		// No managed operation ran before handoff. Preserve its original positive
+		// capacity and materialize the result account on first use.
+		execution, err := ownership.NewExecution(d.capacity)
+		if err != nil {
+			return ownership.Permit{}, err
+		}
+		d.owner, err = execution.Handoff()
+		if err != nil {
+			return ownership.Permit{}, err
+		}
+	}
+	return d.owner.PermitContext(ctx), nil
+}
+
+func (e *r3Execution) attach(result *Result) (*Result, error) {
+	original := e.owner
+	detached, err := e.detach()
+	if err != nil {
+		return nil, errors.Join(err, original.Drain(), result.Close())
+	}
+	result.r3 = r3Detached{detached, e.capacity}
+	return result, nil
+}
+func (e *r3Execution) abort(primary error) error {
+	owner := e.owner
+	e.ctx = nil
+	e.services = nil
+	e.permit = ownership.Permit{}
+	e.owner = ownership.Owner{}
+	if err := owner.Drain(); err != nil {
+		return errors.Join(primary, err)
+	}
+	return primary
+}
+
+// Called directly by defer in VM.Run; seal before the result or panic escapes.
+func (e *r3Execution) finishRun(result **Result, err *error) {
+	if p := recover(); p != nil {
+		_ = e.abort(nil)
+		panic(p)
+	}
+	if *err != nil {
+		*err = e.abort(*err)
+		return
+	}
+	*result, *err = e.attach(*result)
+}
+func (r *Result) Close() (err error) {
+	if r == nil || r.closed {
+		return nil
+	}
+	detached := r.r3
+	r.r3 = r3Detached{}
+	if detached.owner != (ownership.Owner{}) {
+		defer func() {
+			if cleanup := detached.owner.Drain(); cleanup != nil {
+				err = errors.Join(err, cleanup)
+			}
+		}()
+	}
+	return r.r3LegacyClose()
+}

@@ -1,0 +1,18 @@
+package ownership
+
+// PublishPrivate moves a grant accepted by this operation from its private
+// ledger to its parent. Check both the run and I/O cancellation channels in
+// the same critical section as acceptance. Explain causes outside the lock.
+func (p Permit) PublishPrivate(a *Acquisition) error {
+	g := p.grant
+	if g == nil {
+		return ErrUnavailable
+	}
+	g.account.mu.Lock()
+	by, err := g.check(nil)
+	if err == nil {
+		by, err = g.owner.publish(a)
+	}
+	g.account.mu.Unlock()
+	return by.explain(err)
+}

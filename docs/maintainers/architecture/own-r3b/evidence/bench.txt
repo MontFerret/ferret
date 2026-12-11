@@ -1,0 +1,435 @@
+round 1 mode command
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3Dispatch/command/8/scalar/every0/varfalse         	  227265	       524.1 ns/op	         8.000 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/command/8/borrow/every0/varfalse         	  231579	       715.7 ns/op	         8.000 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/command/8/scalar/every0/vartrue          	  139701	       849.2 ns/op	         8.000 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/command/8/conditional/every0/varfalse    	  231718	       529.3 ns/op	         8.000 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/command/8/conditional/every8/varfalse    	  105690	      1151 ns/op	         8.000 calls/op	     632 B/op	      16 allocs/op
+BenchmarkR3Dispatch/command/8/conditional/every1/varfalse    	   32929	      3551 ns/op	         8.000 calls/op	    2368 B/op	      72 allocs/op
+BenchmarkR3Dispatch/command/128/scalar/every0/varfalse       	   35468	      3828 ns/op	       128.0 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/command/128/borrow/every0/varfalse       	   21849	      5949 ns/op	       128.0 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/command/128/scalar/every0/vartrue        	   18820	      6231 ns/op	       128.0 calls/op	     106 B/op	       2 allocs/op
+BenchmarkR3Dispatch/command/128/conditional/every0/varfalse  	   35224	      3628 ns/op	       128.0 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/command/128/conditional/every8/varfalse  	   10718	     11184 ns/op	       128.0 calls/op	    4353 B/op	     136 allocs/op
+BenchmarkR3Dispatch/command/128/conditional/every1/varfalse  	    2125	     49256 ns/op	       128.0 calls/op	   32134 B/op	    1032 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3Setup/command         	 6847132	        35.01 ns/op	      80 B/op	       1 allocs/op
+BenchmarkR3bPair/command         	  251658	       941.6 ns/op	    1128 B/op	      31 allocs/op
+PASS
+round 1 mode service
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3Dispatch/service/8/scalar/every0/varfalse         	  160197	       727.9 ns/op	         8.000 calls/op	     336 B/op	       9 allocs/op
+BenchmarkR3Dispatch/service/8/borrow/every0/varfalse         	  155725	       917.3 ns/op	         8.000 calls/op	     336 B/op	       9 allocs/op
+BenchmarkR3Dispatch/service/8/scalar/every0/vartrue          	  122796	      1196 ns/op	         8.000 calls/op	     360 B/op	      10 allocs/op
+BenchmarkR3Dispatch/service/8/conditional/every0/varfalse    	  203833	       731.4 ns/op	         8.000 calls/op	     336 B/op	       9 allocs/op
+BenchmarkR3Dispatch/service/8/conditional/every8/varfalse    	  113253	      1161 ns/op	         8.000 calls/op	     696 B/op	      19 allocs/op
+BenchmarkR3Dispatch/service/8/conditional/every1/varfalse    	   33406	      3570 ns/op	         8.000 calls/op	    2432 B/op	      75 allocs/op
+BenchmarkR3Dispatch/service/128/scalar/every0/varfalse       	   31764	      4824 ns/op	       128.0 calls/op	     336 B/op	       9 allocs/op
+BenchmarkR3Dispatch/service/128/borrow/every0/varfalse       	   20029	      6688 ns/op	       128.0 calls/op	     336 B/op	       9 allocs/op
+BenchmarkR3Dispatch/service/128/scalar/every0/vartrue        	   15458	      7408 ns/op	       128.0 calls/op	     363 B/op	      10 allocs/op
+BenchmarkR3Dispatch/service/128/conditional/every0/varfalse  	   26805	      4619 ns/op	       128.0 calls/op	     336 B/op	       9 allocs/op
+BenchmarkR3Dispatch/service/128/conditional/every8/varfalse  	   10000	     11199 ns/op	       128.0 calls/op	    4417 B/op	     139 allocs/op
+BenchmarkR3Dispatch/service/128/conditional/every1/varfalse  	    2541	     48641 ns/op	       128.0 calls/op	   32197 B/op	    1035 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3Setup/service         	 1417720	       170.2 ns/op	     312 B/op	       8 allocs/op
+BenchmarkR3bPair/service         	  257702	       937.3 ns/op	    1128 B/op	      31 allocs/op
+PASS
+round 1 mode operation
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3Dispatch/operation/8/scalar/every0/varfalse         	  220812	       532.7 ns/op	         8.000 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/operation/8/borrow/every0/varfalse         	  226580	       713.8 ns/op	         8.000 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/operation/8/scalar/every0/vartrue          	  155251	       895.2 ns/op	         8.000 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/operation/8/conditional/every0/varfalse    	  209312	       521.4 ns/op	         8.000 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/operation/8/conditional/every8/varfalse    	   86517	      1384 ns/op	         8.000 calls/op	     880 B/op	      22 allocs/op
+BenchmarkR3Dispatch/operation/8/conditional/every1/varfalse    	   20919	      5793 ns/op	         8.000 calls/op	    4688 B/op	     127 allocs/op
+BenchmarkR3Dispatch/operation/128/scalar/every0/varfalse       	   35341	      3511 ns/op	       128.0 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/operation/128/borrow/every0/varfalse       	   21510	      5569 ns/op	       128.0 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/operation/128/scalar/every0/vartrue        	   15759	      6366 ns/op	       128.0 calls/op	     107 B/op	       2 allocs/op
+BenchmarkR3Dispatch/operation/128/conditional/every0/varfalse  	   27602	      3847 ns/op	       128.0 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/operation/128/conditional/every8/varfalse  	   10000	     15740 ns/op	       128.0 calls/op	    9041 B/op	     247 allocs/op
+BenchmarkR3Dispatch/operation/128/conditional/every1/varfalse  	    1334	     83304 ns/op	       128.0 calls/op	   69978 B/op	    1927 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3Setup/operation         	 7100678	        33.86 ns/op	      80 B/op	       1 allocs/op
+BenchmarkR3bPair/operation         	  267709	       917.2 ns/op	    1096 B/op	      30 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3Descriptor/cached         	  782416	       403.8 ns/op	     528 B/op	      14 allocs/op
+BenchmarkR3Descriptor/captured       	  587736	       430.6 ns/op	     576 B/op	      16 allocs/op
+BenchmarkR3bOperation/cached         	  432974	       608.8 ns/op	     776 B/op	      20 allocs/op
+BenchmarkR3bOperation/capture        	  404811	       619.2 ns/op	     824 B/op	      21 allocs/op
+BenchmarkR3bOperation/issue-revoke   	 1000000	       223.2 ns/op	     304 B/op	       8 allocs/op
+BenchmarkR3bScope/value              	60267435	         3.979 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3bScope/scoped             	 1931368	       123.5 ns/op	     184 B/op	       5 allocs/op
+PASS
+round 2 mode service
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3Dispatch/service/8/scalar/every0/varfalse         	  158733	       758.8 ns/op	         8.000 calls/op	     336 B/op	       9 allocs/op
+BenchmarkR3Dispatch/service/8/borrow/every0/varfalse         	  124662	       913.8 ns/op	         8.000 calls/op	     336 B/op	       9 allocs/op
+BenchmarkR3Dispatch/service/8/scalar/every0/vartrue          	  119623	      1200 ns/op	         8.000 calls/op	     360 B/op	      10 allocs/op
+BenchmarkR3Dispatch/service/8/conditional/every0/varfalse    	  202432	       733.1 ns/op	         8.000 calls/op	     336 B/op	       9 allocs/op
+BenchmarkR3Dispatch/service/8/conditional/every8/varfalse    	  117511	      1158 ns/op	         8.000 calls/op	     696 B/op	      19 allocs/op
+BenchmarkR3Dispatch/service/8/conditional/every1/varfalse    	   33042	      3530 ns/op	         8.000 calls/op	    2432 B/op	      75 allocs/op
+BenchmarkR3Dispatch/service/128/scalar/every0/varfalse       	   24960	      5013 ns/op	       128.0 calls/op	     336 B/op	       9 allocs/op
+BenchmarkR3Dispatch/service/128/borrow/every0/varfalse       	   19820	      6216 ns/op	       128.0 calls/op	     336 B/op	       9 allocs/op
+BenchmarkR3Dispatch/service/128/scalar/every0/vartrue        	   13257	      7877 ns/op	       128.0 calls/op	     364 B/op	      10 allocs/op
+BenchmarkR3Dispatch/service/128/conditional/every0/varfalse  	   27163	      4772 ns/op	       128.0 calls/op	     336 B/op	       9 allocs/op
+BenchmarkR3Dispatch/service/128/conditional/every8/varfalse  	   10788	     11200 ns/op	       128.0 calls/op	    4417 B/op	     139 allocs/op
+BenchmarkR3Dispatch/service/128/conditional/every1/varfalse  	    2412	     48368 ns/op	       128.0 calls/op	   32197 B/op	    1035 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3Setup/service         	 1404630	       170.8 ns/op	     312 B/op	       8 allocs/op
+BenchmarkR3bPair/service         	  256754	       930.1 ns/op	    1128 B/op	      31 allocs/op
+PASS
+round 2 mode operation
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3Dispatch/operation/8/scalar/every0/varfalse         	  221475	       533.7 ns/op	         8.000 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/operation/8/borrow/every0/varfalse         	  222423	       706.4 ns/op	         8.000 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/operation/8/scalar/every0/vartrue          	  161654	       873.3 ns/op	         8.000 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/operation/8/conditional/every0/varfalse    	  193909	       535.3 ns/op	         8.000 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/operation/8/conditional/every8/varfalse    	   89532	      1355 ns/op	         8.000 calls/op	     880 B/op	      22 allocs/op
+BenchmarkR3Dispatch/operation/8/conditional/every1/varfalse    	   21013	      5721 ns/op	         8.000 calls/op	    4688 B/op	     127 allocs/op
+BenchmarkR3Dispatch/operation/128/scalar/every0/varfalse       	   35487	      3670 ns/op	       128.0 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/operation/128/borrow/every0/varfalse       	   17601	      6211 ns/op	       128.0 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/operation/128/scalar/every0/vartrue        	   17463	      6608 ns/op	       128.0 calls/op	     107 B/op	       2 allocs/op
+BenchmarkR3Dispatch/operation/128/conditional/every0/varfalse  	   29187	      4006 ns/op	       128.0 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/operation/128/conditional/every8/varfalse  	    7966	     15843 ns/op	       128.0 calls/op	    9041 B/op	     247 allocs/op
+BenchmarkR3Dispatch/operation/128/conditional/every1/varfalse  	    1328	     84329 ns/op	       128.0 calls/op	   69978 B/op	    1927 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3Setup/operation         	 7113174	        34.21 ns/op	      80 B/op	       1 allocs/op
+BenchmarkR3bPair/operation         	  272085	       929.9 ns/op	    1096 B/op	      30 allocs/op
+PASS
+round 2 mode command
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3Dispatch/command/8/scalar/every0/varfalse         	  218598	       518.6 ns/op	         8.000 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/command/8/borrow/every0/varfalse         	  242282	       728.6 ns/op	         8.000 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/command/8/scalar/every0/vartrue          	  187946	       875.2 ns/op	         8.000 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/command/8/conditional/every0/varfalse    	  334681	       508.3 ns/op	         8.000 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/command/8/conditional/every8/varfalse    	  111964	      1153 ns/op	         8.000 calls/op	     632 B/op	      16 allocs/op
+BenchmarkR3Dispatch/command/8/conditional/every1/varfalse    	   33972	      3630 ns/op	         8.000 calls/op	    2368 B/op	      72 allocs/op
+BenchmarkR3Dispatch/command/128/scalar/every0/varfalse       	   26895	      3810 ns/op	       128.0 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/command/128/borrow/every0/varfalse       	   21333	      6402 ns/op	       128.0 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/command/128/scalar/every0/vartrue        	   16460	      6206 ns/op	       128.0 calls/op	     107 B/op	       2 allocs/op
+BenchmarkR3Dispatch/command/128/conditional/every0/varfalse  	   30165	      3637 ns/op	       128.0 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/command/128/conditional/every8/varfalse  	    9708	     11915 ns/op	       128.0 calls/op	    4353 B/op	     136 allocs/op
+BenchmarkR3Dispatch/command/128/conditional/every1/varfalse  	    2378	     50871 ns/op	       128.0 calls/op	   32133 B/op	    1032 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3Setup/command         	 6929547	        37.39 ns/op	      80 B/op	       1 allocs/op
+BenchmarkR3bPair/command         	  247213	      1338 ns/op	    1128 B/op	      31 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3Descriptor/cached         	  727070	       460.6 ns/op	     528 B/op	      14 allocs/op
+BenchmarkR3Descriptor/captured       	  582435	       454.4 ns/op	     576 B/op	      16 allocs/op
+BenchmarkR3bOperation/cached         	  415490	       638.9 ns/op	     776 B/op	      20 allocs/op
+BenchmarkR3bOperation/capture        	  406270	       643.3 ns/op	     824 B/op	      21 allocs/op
+BenchmarkR3bOperation/issue-revoke   	 1000000	       228.2 ns/op	     304 B/op	       8 allocs/op
+BenchmarkR3bScope/value              	59781423	         3.979 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3bScope/scoped             	 1874504	       127.2 ns/op	     184 B/op	       5 allocs/op
+PASS
+round 3 mode operation
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3Dispatch/operation/8/scalar/every0/varfalse         	  182766	       564.0 ns/op	         8.000 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/operation/8/borrow/every0/varfalse         	  232414	       736.0 ns/op	         8.000 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/operation/8/scalar/every0/vartrue          	  145963	       875.4 ns/op	         8.000 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/operation/8/conditional/every0/varfalse    	  193462	       589.4 ns/op	         8.000 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/operation/8/conditional/every8/varfalse    	   77895	      1430 ns/op	         8.000 calls/op	     880 B/op	      22 allocs/op
+BenchmarkR3Dispatch/operation/8/conditional/every1/varfalse    	   18285	      6573 ns/op	         8.000 calls/op	    4688 B/op	     127 allocs/op
+BenchmarkR3Dispatch/operation/128/scalar/every0/varfalse       	   33150	      3929 ns/op	       128.0 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/operation/128/borrow/every0/varfalse       	   17125	      6447 ns/op	       128.0 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/operation/128/scalar/every0/vartrue        	   15854	      6362 ns/op	       128.0 calls/op	     107 B/op	       2 allocs/op
+BenchmarkR3Dispatch/operation/128/conditional/every0/varfalse  	   33694	      3994 ns/op	       128.0 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/operation/128/conditional/every8/varfalse  	    8799	     16038 ns/op	       128.0 calls/op	    9041 B/op	     247 allocs/op
+BenchmarkR3Dispatch/operation/128/conditional/every1/varfalse  	    1310	     88473 ns/op	       128.0 calls/op	   69978 B/op	    1927 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3Setup/operation         	 6889803	        34.77 ns/op	      80 B/op	       1 allocs/op
+BenchmarkR3bPair/operation         	  265335	       953.2 ns/op	    1096 B/op	      30 allocs/op
+PASS
+round 3 mode command
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3Dispatch/command/8/scalar/every0/varfalse         	  333302	       535.7 ns/op	         8.000 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/command/8/borrow/every0/varfalse         	  238641	       704.0 ns/op	         8.000 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/command/8/scalar/every0/vartrue          	  137510	       841.3 ns/op	         8.000 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/command/8/conditional/every0/varfalse    	  218280	       538.8 ns/op	         8.000 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/command/8/conditional/every8/varfalse    	   97076	      1161 ns/op	         8.000 calls/op	     632 B/op	      16 allocs/op
+BenchmarkR3Dispatch/command/8/conditional/every1/varfalse    	   32731	      3595 ns/op	         8.000 calls/op	    2368 B/op	      72 allocs/op
+BenchmarkR3Dispatch/command/128/scalar/every0/varfalse       	   31054	      3855 ns/op	       128.0 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/command/128/borrow/every0/varfalse       	   21490	      5574 ns/op	       128.0 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/command/128/scalar/every0/vartrue        	   18750	      6274 ns/op	       128.0 calls/op	     106 B/op	       2 allocs/op
+BenchmarkR3Dispatch/command/128/conditional/every0/varfalse  	   34496	      3763 ns/op	       128.0 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/command/128/conditional/every8/varfalse  	   10574	     11719 ns/op	       128.0 calls/op	    4353 B/op	     136 allocs/op
+BenchmarkR3Dispatch/command/128/conditional/every1/varfalse  	    2300	     49385 ns/op	       128.0 calls/op	   32133 B/op	    1032 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3Setup/command         	 6648375	        36.65 ns/op	      80 B/op	       1 allocs/op
+BenchmarkR3bPair/command         	  252810	       974.2 ns/op	    1128 B/op	      31 allocs/op
+PASS
+round 3 mode service
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3Dispatch/service/8/scalar/every0/varfalse         	  183088	       745.6 ns/op	         8.000 calls/op	     336 B/op	       9 allocs/op
+BenchmarkR3Dispatch/service/8/borrow/every0/varfalse         	  129678	       934.5 ns/op	         8.000 calls/op	     336 B/op	       9 allocs/op
+BenchmarkR3Dispatch/service/8/scalar/every0/vartrue          	  109088	      1231 ns/op	         8.000 calls/op	     360 B/op	      10 allocs/op
+BenchmarkR3Dispatch/service/8/conditional/every0/varfalse    	  140864	       812.9 ns/op	         8.000 calls/op	     336 B/op	       9 allocs/op
+BenchmarkR3Dispatch/service/8/conditional/every8/varfalse    	   96385	      1210 ns/op	         8.000 calls/op	     696 B/op	      19 allocs/op
+BenchmarkR3Dispatch/service/8/conditional/every1/varfalse    	   33586	      3704 ns/op	         8.000 calls/op	    2432 B/op	      75 allocs/op
+BenchmarkR3Dispatch/service/128/scalar/every0/varfalse       	   23719	      5038 ns/op	       128.0 calls/op	     336 B/op	       9 allocs/op
+BenchmarkR3Dispatch/service/128/borrow/every0/varfalse       	   17107	      6972 ns/op	       128.0 calls/op	     336 B/op	       9 allocs/op
+BenchmarkR3Dispatch/service/128/scalar/every0/vartrue        	   16196	      7494 ns/op	       128.0 calls/op	     363 B/op	      10 allocs/op
+BenchmarkR3Dispatch/service/128/conditional/every0/varfalse  	   12758	      9684 ns/op	       128.0 calls/op	     337 B/op	       9 allocs/op
+BenchmarkR3Dispatch/service/128/conditional/every8/varfalse  	   10000	     11362 ns/op	       128.0 calls/op	    4417 B/op	     139 allocs/op
+BenchmarkR3Dispatch/service/128/conditional/every1/varfalse  	    2980	     49670 ns/op	       128.0 calls/op	   32196 B/op	    1035 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3Setup/service         	 1385977	       175.3 ns/op	     312 B/op	       8 allocs/op
+BenchmarkR3bPair/service         	  249075	       994.0 ns/op	    1128 B/op	      31 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3Descriptor/cached         	  701932	       435.5 ns/op	     528 B/op	      14 allocs/op
+BenchmarkR3Descriptor/captured       	  579574	       464.4 ns/op	     576 B/op	      16 allocs/op
+BenchmarkR3bOperation/cached         	  414985	       649.8 ns/op	     776 B/op	      20 allocs/op
+BenchmarkR3bOperation/capture        	  395565	       661.9 ns/op	     824 B/op	      21 allocs/op
+BenchmarkR3bOperation/issue-revoke   	 1000000	       225.6 ns/op	     304 B/op	       8 allocs/op
+BenchmarkR3bScope/value              	62330910	         3.980 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3bScope/scoped             	 1881316	       126.9 ns/op	     184 B/op	       5 allocs/op
+PASS
+round 4 mode command
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3Dispatch/command/8/scalar/every0/varfalse         	  219360	       540.3 ns/op	         8.000 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/command/8/borrow/every0/varfalse         	  232550	       764.2 ns/op	         8.000 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/command/8/scalar/every0/vartrue          	  160388	       889.7 ns/op	         8.000 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/command/8/conditional/every0/varfalse    	  173798	       583.4 ns/op	         8.000 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/command/8/conditional/every8/varfalse    	  116899	      1283 ns/op	         8.000 calls/op	     632 B/op	      16 allocs/op
+BenchmarkR3Dispatch/command/8/conditional/every1/varfalse    	   30607	      3926 ns/op	         8.000 calls/op	    2368 B/op	      72 allocs/op
+BenchmarkR3Dispatch/command/128/scalar/every0/varfalse       	   31078	      3507 ns/op	       128.0 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/command/128/borrow/every0/varfalse       	   21441	      5619 ns/op	       128.0 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/command/128/scalar/every0/vartrue        	   18376	      6353 ns/op	       128.0 calls/op	     106 B/op	       2 allocs/op
+BenchmarkR3Dispatch/command/128/conditional/every0/varfalse  	   30436	      3867 ns/op	       128.0 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/command/128/conditional/every8/varfalse  	   10155	     11702 ns/op	       128.0 calls/op	    4353 B/op	     136 allocs/op
+BenchmarkR3Dispatch/command/128/conditional/every1/varfalse  	    2220	     50484 ns/op	       128.0 calls/op	   32134 B/op	    1032 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3Setup/command         	 6698234	        35.78 ns/op	      80 B/op	       1 allocs/op
+BenchmarkR3bPair/command         	  245156	       970.0 ns/op	    1128 B/op	      31 allocs/op
+PASS
+round 4 mode service
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3Dispatch/service/8/scalar/every0/varfalse         	  153128	       749.3 ns/op	         8.000 calls/op	     336 B/op	       9 allocs/op
+BenchmarkR3Dispatch/service/8/borrow/every0/varfalse         	  144004	       933.2 ns/op	         8.000 calls/op	     336 B/op	       9 allocs/op
+BenchmarkR3Dispatch/service/8/scalar/every0/vartrue          	  109783	      1277 ns/op	         8.000 calls/op	     360 B/op	      10 allocs/op
+BenchmarkR3Dispatch/service/8/conditional/every0/varfalse    	  184726	       825.3 ns/op	         8.000 calls/op	     336 B/op	       9 allocs/op
+BenchmarkR3Dispatch/service/8/conditional/every8/varfalse    	   41836	      3032 ns/op	         8.000 calls/op	     696 B/op	      19 allocs/op
+BenchmarkR3Dispatch/service/8/conditional/every1/varfalse    	   27332	      4007 ns/op	         8.000 calls/op	    2432 B/op	      75 allocs/op
+BenchmarkR3Dispatch/service/128/scalar/every0/varfalse       	   24957	      5259 ns/op	       128.0 calls/op	     336 B/op	       9 allocs/op
+BenchmarkR3Dispatch/service/128/borrow/every0/varfalse       	   19167	      6361 ns/op	       128.0 calls/op	     336 B/op	       9 allocs/op
+BenchmarkR3Dispatch/service/128/scalar/every0/vartrue        	   13153	      7999 ns/op	       128.0 calls/op	     364 B/op	      10 allocs/op
+BenchmarkR3Dispatch/service/128/conditional/every0/varfalse  	   23844	      5412 ns/op	       128.0 calls/op	     336 B/op	       9 allocs/op
+BenchmarkR3Dispatch/service/128/conditional/every8/varfalse  	   10370	     11416 ns/op	       128.0 calls/op	    4417 B/op	     139 allocs/op
+BenchmarkR3Dispatch/service/128/conditional/every1/varfalse  	    1982	     55440 ns/op	       128.0 calls/op	   32198 B/op	    1035 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3Setup/service         	 1318483	       180.1 ns/op	     312 B/op	       8 allocs/op
+BenchmarkR3bPair/service         	  256549	      1042 ns/op	    1128 B/op	      31 allocs/op
+PASS
+round 4 mode operation
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3Dispatch/operation/8/scalar/every0/varfalse         	  305193	       573.9 ns/op	         8.000 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/operation/8/borrow/every0/varfalse         	  230242	       734.7 ns/op	         8.000 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/operation/8/scalar/every0/vartrue          	  132523	       872.3 ns/op	         8.000 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/operation/8/conditional/every0/varfalse    	  214225	       577.7 ns/op	         8.000 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/operation/8/conditional/every8/varfalse    	   82846	      1408 ns/op	         8.000 calls/op	     880 B/op	      22 allocs/op
+BenchmarkR3Dispatch/operation/8/conditional/every1/varfalse    	   20308	      5945 ns/op	         8.000 calls/op	    4688 B/op	     127 allocs/op
+BenchmarkR3Dispatch/operation/128/scalar/every0/varfalse       	   34365	      3776 ns/op	       128.0 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/operation/128/borrow/every0/varfalse       	   17612	      6215 ns/op	       128.0 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/operation/128/scalar/every0/vartrue        	   20421	      5871 ns/op	       128.0 calls/op	     106 B/op	       2 allocs/op
+BenchmarkR3Dispatch/operation/128/conditional/every0/varfalse  	   34244	      3745 ns/op	       128.0 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/operation/128/conditional/every8/varfalse  	   10000	     16092 ns/op	       128.0 calls/op	    9041 B/op	     247 allocs/op
+BenchmarkR3Dispatch/operation/128/conditional/every1/varfalse  	    1410	     85745 ns/op	       128.0 calls/op	   69977 B/op	    1927 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3Setup/operation         	 7073768	        33.90 ns/op	      80 B/op	       1 allocs/op
+BenchmarkR3bPair/operation         	  264889	       946.1 ns/op	    1096 B/op	      30 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3Descriptor/cached         	  759112	       414.4 ns/op	     528 B/op	      14 allocs/op
+BenchmarkR3Descriptor/captured       	  597565	       439.2 ns/op	     576 B/op	      16 allocs/op
+BenchmarkR3bOperation/cached         	  439610	       612.7 ns/op	     776 B/op	      20 allocs/op
+BenchmarkR3bOperation/capture        	  420050	       643.9 ns/op	     824 B/op	      21 allocs/op
+BenchmarkR3bOperation/issue-revoke   	 1000000	       224.6 ns/op	     304 B/op	       8 allocs/op
+BenchmarkR3bScope/value              	60499758	         3.974 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3bScope/scoped             	 1844856	       130.5 ns/op	     184 B/op	       5 allocs/op
+PASS
+round 5 mode service
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3Dispatch/service/8/scalar/every0/varfalse         	  160246	       750.0 ns/op	         8.000 calls/op	     336 B/op	       9 allocs/op
+BenchmarkR3Dispatch/service/8/borrow/every0/varfalse         	  138825	       956.4 ns/op	         8.000 calls/op	     336 B/op	       9 allocs/op
+BenchmarkR3Dispatch/service/8/scalar/every0/vartrue          	  119296	      1198 ns/op	         8.000 calls/op	     360 B/op	      10 allocs/op
+BenchmarkR3Dispatch/service/8/conditional/every0/varfalse    	  193011	       753.3 ns/op	         8.000 calls/op	     336 B/op	       9 allocs/op
+BenchmarkR3Dispatch/service/8/conditional/every8/varfalse    	  101191	      1217 ns/op	         8.000 calls/op	     696 B/op	      19 allocs/op
+BenchmarkR3Dispatch/service/8/conditional/every1/varfalse    	   31129	      3794 ns/op	         8.000 calls/op	    2432 B/op	      75 allocs/op
+BenchmarkR3Dispatch/service/128/scalar/every0/varfalse       	   26490	      4955 ns/op	       128.0 calls/op	     336 B/op	       9 allocs/op
+BenchmarkR3Dispatch/service/128/borrow/every0/varfalse       	   18728	      6418 ns/op	       128.0 calls/op	     336 B/op	       9 allocs/op
+BenchmarkR3Dispatch/service/128/scalar/every0/vartrue        	   15999	      7523 ns/op	       128.0 calls/op	     363 B/op	      10 allocs/op
+BenchmarkR3Dispatch/service/128/conditional/every0/varfalse  	   30820	      4680 ns/op	       128.0 calls/op	     336 B/op	       9 allocs/op
+BenchmarkR3Dispatch/service/128/conditional/every8/varfalse  	   10576	     11752 ns/op	       128.0 calls/op	    4417 B/op	     139 allocs/op
+BenchmarkR3Dispatch/service/128/conditional/every1/varfalse  	    2049	     54718 ns/op	       128.0 calls/op	   32198 B/op	    1035 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3Setup/service         	 1379240	       174.9 ns/op	     312 B/op	       8 allocs/op
+BenchmarkR3bPair/service         	  246756	       950.4 ns/op	    1128 B/op	      31 allocs/op
+PASS
+round 5 mode operation
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3Dispatch/operation/8/scalar/every0/varfalse         	  226624	       529.3 ns/op	         8.000 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/operation/8/borrow/every0/varfalse         	  220996	       728.8 ns/op	         8.000 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/operation/8/scalar/every0/vartrue          	  192656	       866.8 ns/op	         8.000 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/operation/8/conditional/every0/varfalse    	  308343	       563.1 ns/op	         8.000 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/operation/8/conditional/every8/varfalse    	   91527	      1361 ns/op	         8.000 calls/op	     880 B/op	      22 allocs/op
+BenchmarkR3Dispatch/operation/8/conditional/every1/varfalse    	   20994	      5669 ns/op	         8.000 calls/op	    4688 B/op	     127 allocs/op
+BenchmarkR3Dispatch/operation/128/scalar/every0/varfalse       	   27548	      3744 ns/op	       128.0 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/operation/128/borrow/every0/varfalse       	   21777	      5550 ns/op	       128.0 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/operation/128/scalar/every0/vartrue        	   18150	      6434 ns/op	       128.0 calls/op	     106 B/op	       2 allocs/op
+BenchmarkR3Dispatch/operation/128/conditional/every0/varfalse  	   34508	      3743 ns/op	       128.0 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/operation/128/conditional/every8/varfalse  	   10000	     15463 ns/op	       128.0 calls/op	    9041 B/op	     247 allocs/op
+BenchmarkR3Dispatch/operation/128/conditional/every1/varfalse  	    1518	     86005 ns/op	       128.0 calls/op	   69976 B/op	    1927 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3Setup/operation         	 6757072	        35.17 ns/op	      80 B/op	       1 allocs/op
+BenchmarkR3bPair/operation         	  260490	       955.1 ns/op	    1096 B/op	      30 allocs/op
+PASS
+round 5 mode command
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3Dispatch/command/8/scalar/every0/varfalse         	  334122	       524.5 ns/op	         8.000 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/command/8/borrow/every0/varfalse         	  193600	       702.5 ns/op	         8.000 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/command/8/scalar/every0/vartrue          	  143662	       818.2 ns/op	         8.000 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/command/8/conditional/every0/varfalse    	  223407	       551.7 ns/op	         8.000 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/command/8/conditional/every8/varfalse    	  101569	      1167 ns/op	         8.000 calls/op	     632 B/op	      16 allocs/op
+BenchmarkR3Dispatch/command/8/conditional/every1/varfalse    	   33285	      3619 ns/op	         8.000 calls/op	    2368 B/op	      72 allocs/op
+BenchmarkR3Dispatch/command/128/scalar/every0/varfalse       	   34900	      3664 ns/op	       128.0 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/command/128/borrow/every0/varfalse       	   21501	      5902 ns/op	       128.0 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/command/128/scalar/every0/vartrue        	    7761	     14068 ns/op	       128.0 calls/op	     111 B/op	       2 allocs/op
+BenchmarkR3Dispatch/command/128/conditional/every0/varfalse  	   30919	      3904 ns/op	       128.0 calls/op	     104 B/op	       2 allocs/op
+BenchmarkR3Dispatch/command/128/conditional/every8/varfalse  	   10000	     11437 ns/op	       128.0 calls/op	    4353 B/op	     136 allocs/op
+BenchmarkR3Dispatch/command/128/conditional/every1/varfalse  	    3267	     48537 ns/op	       128.0 calls/op	   32132 B/op	    1032 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3Setup/command         	 7099620	        35.38 ns/op	      80 B/op	       1 allocs/op
+BenchmarkR3bPair/command         	  244123	       962.7 ns/op	    1128 B/op	      31 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3Descriptor/cached         	  729030	       419.5 ns/op	     528 B/op	      14 allocs/op
+BenchmarkR3Descriptor/captured       	  590036	       438.5 ns/op	     576 B/op	      16 allocs/op
+BenchmarkR3bOperation/cached         	  412275	       616.6 ns/op	     776 B/op	      20 allocs/op
+BenchmarkR3bOperation/capture        	  402259	       656.0 ns/op	     824 B/op	      21 allocs/op
+BenchmarkR3bOperation/issue-revoke   	 1000000	       229.3 ns/op	     304 B/op	       8 allocs/op
+BenchmarkR3bScope/value              	60137820	         3.963 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3bScope/scoped             	 1790857	       133.2 ns/op	     184 B/op	       5 allocs/op
+PASS

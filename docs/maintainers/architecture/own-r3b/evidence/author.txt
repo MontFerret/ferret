@@ -1,0 +1,4 @@
+=== RUN   TestRegistration
+--- PASS: TestRegistration (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-r3b/testdata/author	0.182s

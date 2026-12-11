@@ -1,0 +1,589 @@
+package vm
+
+import (
+	"bytes"
+	"context"
+	"errors"
+
+	"io"
+	"slices"
+	"testing"
+
+	host "github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-r3b/testdata/author"
+	a "github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-r3c/testdata/author"
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+	"github.com/MontFerret/ferret/v2/pkg/stdlib/arrays"
+)
+
+func TestR3cNative(t *testing.T) {
+	for _, c := range []struct {
+		q string
+		v runtime.Value
+	}{
+		{"RETURN @src.x", runtime.NewObjectWith(map[string]runtime.Value{"x": runtime.Int(7)})},
+		{"RETURN @src[0]", runtime.NewArrayWith(runtime.Int(7))},
+	} {
+		vm, env := r3cPrepare(t, c.q, c.v, 1, nil)
+
+		r := r3cRun(t, vm, env)
+		if r.Root() != runtime.Int(7) || r.r3.owner != (ownership.Owner{}) {
+			t.Fatal(c.q)
+		}
+
+		r3Require(t, r.Close())
+	}
+}
+
+func TestR3cFQL(t *testing.T) {
+	for _, q := range []string{"RETURN @src.child", "RETURN @src.children[1]", "RETURN @src.child.node", "RETURN @src.parentElement", "RETURN @src.children[0]", "RETURN (FOR item IN @src RETURN item)", "RETURN (QUERY \"div\" IN @src USING css)"} {
+		t.Run(q, func(t *testing.T) {
+			d := new(r3cDomain)
+			p := r3cSrc(d)
+			vm, env := r3cPrepare(t, q, p, 2, nil)
+			r := r3cRun(t, vm, env)
+			want := 1
+			switch q {
+			case "RETURN @src.parentElement", "RETURN @src.children[0]":
+				want = 0
+				if r.Root() != p.loan || r.r3.owner != (ownership.Owner{}) {
+					t.Fatal("lost lender")
+				}
+			case "RETURN @src.child.node":
+				if r.Root() != runtime.Int(1) {
+					t.Fatal(r.Root())
+				}
+			case "RETURN (FOR item IN @src RETURN item)":
+				want = 2
+				rows := r.Root().(runtime.List)
+				for i := range 2 {
+					v, err := rows.At(t.Context(), runtime.Int(i))
+					r3Require(t, err)
+
+					if v.(*r3cView).Int != runtime.Int(i+1) {
+						t.Fatal("unstable row")
+					}
+				}
+			case "RETURN (QUERY \"div\" IN @src USING css)":
+				outer := r.Root().(runtime.List)
+				loan, err := outer.At(t.Context(), 0)
+				r3Require(t, err)
+				inner, err := outer.At(t.Context(), 1)
+				r3Require(t, err)
+				x, err := inner.(runtime.List).At(t.Context(), 0)
+				r3Require(t, err)
+				y, err := inner.(runtime.List).At(t.Context(), 1)
+				r3Require(t, err)
+
+				if x != y || loan != p.loan || x.(*r3cView).released {
+					t.Fatal("mixed aliases")
+				}
+			default:
+				if r.Root().(*r3cView).released {
+					t.Fatal("early close")
+				}
+			}
+
+			if d.opens != want || d.leases != want {
+				t.Fatal(d)
+			}
+
+			for _, g := range d.grants {
+				copy := *g
+				if !errors.Is(copy.Close(), runtime.ErrAcquisitionOwned) {
+					t.Fatal("copied grant stole ownership")
+				}
+			}
+
+			r3Require(t, r.Close())
+			r3Require(t, r.Close())
+
+			if p.loan.(*r3cLoan).closes != 0 || d.leases != 0 || len(d.releases) != want || want == 2 && !slices.Equal(d.releases, []int{2, 1}) {
+				t.Fatal(d)
+			}
+
+			t.Logf("opens=%d releases=%v lender closes=0", d.opens, d.releases)
+		})
+	}
+}
+
+func TestR3cNested(t *testing.T) {
+	ctx := t.Context()
+	for _, mode := range []string{"getter", "at", "already-running", "borrow", "hidden"} {
+		t.Run(mode, func(t *testing.T) {
+			d := new(r3cDomain)
+			p := r3cSrc(d)
+			var old host.Scope
+			var vm *VM
+			fn := func(c context.Context, v runtime.Value) (host.Outcome, error) {
+				if _, ok := c.(runtime.CallContext); ok || vm.research.owner != (ownership.Owner{}) {
+					t.Fatal("ordinary authority")
+				}
+
+				switch mode {
+				case "getter":
+					return a.Native(a.Read(c, v.(runtime.KeyReadable), runtime.String("child")))
+				case "at":
+					return a.At(c, v.(runtime.List), 1)
+				case "already-running":
+					return host.Outcome{Run: func(c context.Context, s host.Scope) (runtime.Value, error) {
+						old = s
+
+						st, err := a.Read(c, p, runtime.String("child"))
+						if err != nil {
+							return nil, err
+						}
+
+						got, err := st.Within(c, s)
+						if err != nil {
+							return nil, err
+						}
+
+						if _, err = st.Within(c, s); !errors.Is(err, runtime.ErrAcquisitionLimit) {
+							t.Fatal(err)
+						}
+
+						return got, nil
+					}}, nil
+				case "borrow":
+					return a.Native(a.Read(c, a.Local{Int: 7}, runtime.String("x")))
+				default:
+					return host.Outcome{Value: v}, nil
+				}
+			}
+
+			var input runtime.Value = p
+			if mode == "hidden" {
+				st, err := a.Read(ctx, p, runtime.String("child"))
+				r3Require(t, err)
+				input = &r3cBox{Int: 7, hidden: st}
+			}
+
+			var env *Environment
+			vm, env = r3cPrepare(t, "RETURN VISIT(@src)", input, 1, fn)
+			r := r3cRun(t, vm, env)
+
+			want := 1
+			if mode == "borrow" || mode == "hidden" {
+				want = 0
+				if r.r3.owner != (ownership.Owner{}) {
+					t.Fatal("spent on ordinary branch")
+				}
+			}
+
+			if mode == "hidden" && r.Root() != input {
+				t.Fatal("relay")
+			}
+
+			if old != nil {
+				r3bDenied(t, old)
+			}
+
+			if d.opens != want || d.leases != want {
+				t.Fatal(d)
+			}
+
+			r3Require(t, r.Close())
+
+			if len(d.releases) != want {
+				t.Fatal(d)
+			}
+		})
+	}
+}
+
+func TestR3cDirectAndAdmission(t *testing.T) {
+	ctx := t.Context()
+	d := new(r3cDomain)
+	p := r3cSrc(d)
+
+	_, err := arrays.At(runtime.NewDirectCallContext(ctx), p, runtime.Int(1))
+	if !errors.Is(err, runtime.ErrOwnershipUnavailable) {
+		t.Fatal("stock AT must reach guarded At", err)
+	}
+
+	step, err := a.Read(ctx, p, runtime.String("child"))
+	r3Require(t, err)
+
+	if _, err = r3cResolve(ctx, nil, step, nil); !errors.Is(err, runtime.ErrOwnershipUnavailable) {
+		t.Fatal(err)
+	}
+
+	e := &r3Execution{mode: "operation", capacity: 1}
+	e.begin(ctx)
+	canceled, cancel := context.WithCancelCause(ctx)
+	fault := errors.New("stop")
+	cancel(fault)
+
+	if _, err = r3cResolve(canceled, e, step, nil); !errors.Is(err, fault) {
+		t.Fatal(err)
+	}
+
+	if d.opens != 0 {
+		t.Fatal("factory entered")
+	}
+
+	v, err := r3cResolve(ctx, e, step, nil)
+	r3Require(t, err)
+
+	if _, err = r3cResolve(ctx, e, step, nil); !errors.Is(err, runtime.ErrAcquisitionLimit) || d.opens != 1 {
+		t.Fatal(err, d)
+	}
+
+	r, err := e.attach(newResult(v))
+	r3Require(t, err)
+
+	if _, err = r3cResolve(ctx, e, step, nil); !errors.Is(err, runtime.ErrOwnershipUnavailable) {
+		t.Fatal(err)
+	}
+
+	r3Require(t, r.Close())
+
+	if !slices.Equal(d.releases, []int{1}) {
+		t.Fatal(d)
+	}
+}
+
+func TestR3cPartialAndPublication(t *testing.T) {
+	ctx := t.Context()
+	for _, mode := range []string{"limit", "failure", "panic", "stored"} {
+		t.Run(mode, func(t *testing.T) {
+			d := new(r3cDomain)
+
+			e := &r3Execution{mode: "operation", capacity: 2}
+			if mode == "limit" {
+				e.capacity = 1
+			}
+
+			e.begin(ctx)
+			fault := errors.New("provider")
+			var visible runtime.Value
+			next := func(ctx context.Context) (host.Product, error) {
+				p, err := d.open(ctx)
+				if err != nil {
+					return p, err
+				}
+
+				if mode == "stored" {
+					return p, nil
+				}
+
+				// Before successful factory return, the provider owns this prefix.
+				defer func() { r3Require(t, p.Grant.Close()) }()
+
+				if mode == "panic" {
+					panic(fault)
+				}
+
+				return host.Product{}, fault
+			}
+
+			var err error
+			payload := r3Recover(func() {
+				_, err = e.resolveABI(ctx, a.Pair(d.open, next, func(v runtime.Value) error {
+					visible = v
+
+					for _, g := range d.grants {
+						if !errors.Is(g.Close(), runtime.ErrAcquisitionOwned) {
+							t.Fatal("missing publication")
+						}
+					}
+
+					return fault
+				}), nil)
+			})
+
+			if mode == "limit" {
+				if !errors.Is(err, runtime.ErrAcquisitionLimit) || d.opens != 1 || !slices.Equal(d.releases, []int{1}) {
+					t.Fatal(d, err)
+				}
+			} else if mode == "panic" {
+				if payload != fault {
+					t.Fatal(payload)
+				}
+			} else if !errors.Is(err, fault) {
+				t.Fatal(err)
+			}
+
+			if mode == "stored" {
+				if visible == nil || d.leases != 2 || len(d.releases) != 0 {
+					t.Fatal("setter saw private value", d)
+				}
+			} else if visible != nil || d.leases != 0 {
+				t.Fatal(d)
+			}
+
+			r3Require(t, e.abort(nil))
+
+			if mode != "limit" && !slices.Equal(d.releases, []int{2, 1}) {
+				t.Fatal(d)
+			}
+
+			t.Logf("factory entries=%d release order=%v", d.opens, d.releases)
+		})
+	}
+}
+
+func TestR3cResults(t *testing.T) {
+	for _, first := range []int{0, 1} {
+		ctx := t.Context()
+		d := new(r3cDomain)
+		vm, env := r3cPrepare(t, "RETURN @src.child", r3cSrc(d), 1, nil)
+
+		results := []*Result{r3cRun(t, vm, env), r3cRun(t, vm, env)}
+		if d.grants[0] == d.grants[1] {
+			t.Fatal("common grant")
+		}
+
+		live := results[1-first].Root().(*r3cView)
+		r3Require(t, results[first].Close())
+
+		if _, err := live.Get(ctx, runtime.String("nodeName")); err != nil || d.physical != 0 {
+			t.Fatal("sibling lost", err)
+		}
+
+		d.generation++
+
+		if _, err := live.Get(ctx, runtime.String("nodeName")); !errors.Is(err, r3cDetached) {
+			t.Fatal(err)
+		}
+
+		r3Require(t, results[1-first].Close())
+
+		if d.physical != 1 || d.leases != 0 || !slices.Equal(d.releases, []int{first + 1, 2 - first}) {
+			t.Fatal(d)
+		}
+	}
+}
+
+func TestR3cDetachedCodec(t *testing.T) {
+	ctx := t.Context()
+	for _, occupied := range []bool{false, true} {
+		d := new(r3cDomain)
+		p := r3cSrc(d)
+
+		q := "RETURN @src"
+		if occupied {
+			q = "LET keep = @src.child\nRETURN @src"
+		}
+
+		vm, env := r3cPrepare(t, q, p, 1, nil)
+		r := r3cRun(t, vm, env)
+		fault := errors.New("encoder failed after write")
+		var buf bytes.Buffer
+		_, err := r3bConvert(ctx, r, func(root runtime.Value) host.Outcome {
+			codec := r3cCodec{fault: fault}
+			if err := codec.Encode(ctx, &buf, root); !errors.Is(err, runtime.ErrOwnershipUnavailable) {
+				t.Fatal(err)
+			}
+
+			out, err := a.Native(codec.EncodeStep(ctx, &buf, root))
+			r3Require(t, err)
+
+			return out
+		}, nil)
+
+		if occupied {
+			if !errors.Is(err, runtime.ErrAcquisitionLimit) || buf.Len() != 0 {
+				t.Fatal(err, buf.String())
+			}
+		} else if !errors.Is(err, fault) || buf.String() != "1" {
+			t.Fatal(err, buf.String())
+		}
+
+		if d.opens != 1 || d.leases != 1 {
+			t.Fatal(d)
+		}
+
+		if _, err = r3bConvert(ctx, r, nil, nil); err == nil {
+			t.Fatal("materialized twice")
+		}
+
+		r3Require(t, r.Close())
+
+		if len(d.releases) != 1 {
+			t.Fatal(d)
+		}
+	}
+}
+
+func TestR3cNonValueStream(t *testing.T) {
+	ctx := t.Context()
+	e := &r3Execution{mode: "operation", capacity: 1}
+	e.begin(ctx)
+	stream := new(r3cStream)
+	started := 0
+	st := a.Later(func(ctx context.Context, s host.Scope) (runtime.Stream, error) {
+		val, g, err := a.Open(s, func(context.Context) (runtime.Stream, *runtime.Acquisition, error) {
+			started++
+
+			return stream, runtime.NewAcquisition(stream.Close), nil
+		})
+
+		if err != nil {
+			return nil, err
+		}
+
+		return val, s.Publish(g)
+	})
+
+	v, err := r3cResolve(ctx, e, st, nil)
+	r3Require(t, err)
+
+	if v != stream || stream.closed != 0 {
+		t.Fatal(v)
+	}
+
+	if v, err = r3cResolve(ctx, e, st, nil); !errors.Is(err, runtime.ErrAcquisitionLimit) || v != nil || started != 1 {
+		t.Fatal(err, v)
+	}
+
+	r3Require(t, e.abort(nil))
+
+	if stream.closed != 1 {
+		t.Fatal(stream)
+	}
+
+	if _, err = r3cResolve(ctx, e, st, io.EOF); err != io.EOF {
+		t.Fatal(err)
+	}
+}
+
+// Negative control: passing only Go context to an existing helper silently
+// chooses the standalone owner even inside a full returned operation.
+func TestR3cStandaloneControl(t *testing.T) {
+	ctx := t.Context()
+	d := new(r3cDomain)
+	e := &r3Execution{mode: "operation", capacity: 1}
+	e.begin(ctx)
+	f := new(r3cCursorFactory)
+	_, err := e.resolveABI(ctx, host.Outcome{Run: func(ctx context.Context, s host.Scope) (runtime.Value, error) {
+		p, err := s.Open(d.open)
+		if err != nil {
+			return nil, err
+		}
+
+		cursor, err := runtime.OpenCursor(ctx, f)
+		if err != nil {
+			return nil, err
+		}
+
+		if d.leases != 1 || f.starts != 1 || f.closes != 0 {
+			t.Fatal("expected independent account")
+		}
+
+		if err = cursor.Close(); err != nil {
+			return nil, err
+		}
+
+		create := func(c context.Context) (runtime.Iterator, *runtime.Acquisition, error) {
+			cur, err := f.make(c)
+			if err != nil {
+				return nil, nil, err
+			}
+
+			return cur, runtime.NewAcquisition(cur.(*r3cCursor).Close), nil
+		}
+
+		if _, _, err = a.Open(s, create); !errors.Is(err, runtime.ErrAcquisitionLimit) || f.starts != 1 {
+			t.Fatal(err, f)
+		}
+
+		if err = s.Settle(p.Grant); err != nil {
+			return nil, err
+		}
+
+		cur, g, err := a.Open(s, create)
+		if err != nil {
+			return nil, err
+		}
+
+		if _, _, err = cur.Next(ctx); !runtime.IsIteratorEOF(err) {
+			t.Fatal(err)
+		}
+
+		return runtime.None, s.Settle(g)
+	}}, nil)
+	r3Require(t, err)
+	r3Require(t, e.abort(nil))
+
+	if f.starts != 2 || f.closes != 2 || d.leases != 0 {
+		t.Fatal(d, f)
+	}
+
+	t.Log("limit=1: OpenCursor(plain) entered while full, typed Open refused until settlement")
+}
+
+func TestR3cRowBudget(t *testing.T) {
+	d := new(r3cDomain)
+	vm, env := r3cPrepare(t, "RETURN (FOR x IN @src RETURN x)", r3cSrc(d), 1, nil)
+	vm.research.begin(t.Context())
+
+	r, err := vm.Run(t.Context(), env)
+	if !errors.Is(err, runtime.ErrAcquisitionLimit) || r != nil || d.opens != 1 || !slices.Equal(d.releases, []int{1}) {
+		t.Fatal(err, r, d)
+	}
+}
+
+func TestR3cLookup(t *testing.T) {
+	ctx := t.Context()
+	d := new(r3cDomain)
+	e := &r3Execution{mode: "operation", capacity: 1}
+	e.begin(ctx)
+	lookup := a.Later(func(c context.Context, s host.Scope) (a.Lookup, error) {
+		v, err := host.Fresh(d.open).Run(c, s)
+
+		return a.Lookup{Value: v, Found: err == nil}, err
+	})
+
+	for _, found := range []bool{false, true} {
+		got, err := r3cResolve(ctx, e, a.Now(a.Lookup{Value: runtime.None, Found: found}), nil)
+		if err != nil || got.Found != found || got.Value != runtime.None || e.owner != (ownership.Owner{}) {
+			t.Fatal(got, err)
+		}
+	}
+
+	hit, err := r3cResolve(ctx, e, lookup, nil)
+	r3Require(t, err)
+
+	if !hit.Found || hit.Value.(*r3cView).released {
+		t.Fatal(hit)
+	}
+
+	rejected, err := r3cResolve(ctx, e, lookup, nil)
+	if !errors.Is(err, runtime.ErrAcquisitionLimit) || rejected.Found || rejected.Value != nil || d.opens != 1 {
+		t.Fatal(rejected, err)
+	}
+
+	r3Require(t, e.abort(nil))
+
+	if len(d.releases) != 1 {
+		t.Fatal(d)
+	}
+}
+
+func r3cSrc(d *r3cDomain) *r3cSource {
+	return &r3cSource{runtime.NewArrayWith(runtime.None, runtime.None), d, &r3cLoan{Int: 77}}
+}
+
+func r3cPrepare(t *testing.T, q string, src runtime.Value, n int, fn func(context.Context, runtime.Value) (host.Outcome, error)) (*VM, *Environment) {
+	t.Helper()
+	vm := r3VM(t, q)
+	env, err := NewEnvironment([]EnvironmentOption{WithParam("src", src), WithFunctionsRegistrar(func(def runtime.FunctionDefs) {
+		def.A1().Add("VISIT", func(runtime.CallContext, runtime.Value) (runtime.Value, error) { panic("unexpected stock callback") })
+	})})
+	r3Require(t, err)
+	vm.research = r3ABIBind(n, r3Bind(false, fn))
+
+	return vm, env
+}
+
+func r3cRun(t *testing.T, vm *VM, env *Environment) *Result {
+	t.Helper()
+	vm.research.begin(t.Context())
+	r, err := vm.Run(t.Context(), env)
+	r3Require(t, err)
+	t.Cleanup(func() { r3Require(t, r.Close()) })
+
+	return r
+}

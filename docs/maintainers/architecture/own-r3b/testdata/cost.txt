@@ -1,0 +1,180 @@
+package vm
+
+import (
+	"context"
+	"errors"
+	goruntime "runtime"
+	"testing"
+
+	author "github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-r3b/testdata/author"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+)
+
+func BenchmarkR3bPair(b *testing.B) {
+	ctx := context.Background()
+	for _, mode := range r3Modes() {
+		b.Run(mode, func(b *testing.B) {
+			f := new(r3Fixture)
+			open := r3bFactory(f)
+			begin := func(db runtime.Value) author.Factory {
+				if db.(*r3View).closed {
+					panic("closed database")
+				}
+				return open
+			}
+			e := r3Execution{mode: mode, capacity: 2}
+			for b.Loop() {
+				e.begin(ctx)
+				v, err := r3bPair(ctx, &e, open, begin)
+				if err != nil || v.(*r3View).closed {
+					b.Fatal(v, err)
+				}
+				if err = e.end(newResult(v), nil); err != nil {
+					b.Fatal(err)
+				}
+			}
+			if f.opened != 2*b.N || f.closed != f.opened {
+				b.Fatal(f)
+			}
+		})
+	}
+}
+func BenchmarkR3bOperation(b *testing.B) {
+	ctx := context.Background()
+	for _, shape := range []string{"cached", "capture", "issue-revoke"} {
+		b.Run(shape, func(b *testing.B) {
+			f := new(r3Fixture)
+			factory := r3bFactory(f)
+			open := author.Fresh(factory)
+			capture := func(arg runtime.Value) author.Outcome {
+				return author.Outcome{Run: func(ctx context.Context, scope author.Scope) (runtime.Value, error) {
+					_, err := open.Run(ctx, scope)
+					return arg, err
+				}}
+			}
+			cached := capture(runtime.Int(7))
+			callback := r3Binding[author.Outcome]{one: func(_ context.Context, arg runtime.Value) (author.Outcome, error) {
+				if shape == "cached" {
+					return cached, nil
+				}
+				if shape == "issue-revoke" {
+					return author.Outcome{Run: func(context.Context, author.Scope) (runtime.Value, error) { return runtime.Int(7), nil }}, nil
+				}
+				return capture(arg), nil
+			}}
+			e := r3Execution{mode: "operation", capacity: 1}
+			for b.Loop() {
+				e.begin(ctx)
+				out, err := callback.one(ctx, runtime.Int(7))
+				v, err := e.managed(ctx, out, err)
+				if err != nil || v != runtime.Int(7) {
+					b.Fatal(v, err)
+				}
+				if err = e.end(newResult(v), nil); err != nil {
+					b.Fatal(err)
+				}
+			}
+			want := b.N
+			if shape == "issue-revoke" {
+				want = 0
+			}
+			if f.opened != want || f.closed != want {
+				b.Fatal(f)
+			}
+		})
+	}
+}
+
+// Same already allocated execution and same scalar payload, without a factory,
+// raw-result handoff or VM registration inside either measurement.
+func BenchmarkR3bScope(b *testing.B) {
+	ctx := context.Background()
+	for _, kind := range []string{"value", "scoped"} {
+		b.Run(kind, func(b *testing.B) {
+			e := r3Execution{mode: "operation", capacity: 1}
+			e.begin(ctx)
+			e.allocate()
+			out := author.Outcome{Value: runtime.Int(7)}
+			if kind == "scoped" {
+				out = author.Outcome{Run: func(context.Context, author.Scope) (runtime.Value, error) { return runtime.Int(7), nil }}
+			}
+			for b.Loop() {
+				v, err := e.managed(ctx, out, nil)
+				if err != nil || v != runtime.Int(7) {
+					b.Fatal(v, err)
+				}
+			}
+			if err := e.end(newResult(runtime.True), nil); err != nil {
+				b.Fatal(err)
+			}
+		})
+	}
+}
+
+func TestR3bHeap(t *testing.T) {
+	// Fixed-size holders are allocated before the baseline. Each parent pins a
+	// distinct 4 KiB application value, making accidental context retention visible.
+	const runs = 256
+	for _, mode := range r3Modes() {
+		t.Run(mode, func(t *testing.T) {
+			kept := make([]any, runs)
+			results := make([]*Result, runs)
+			f := new(r3Fixture)
+			base := r3Heap(true)
+			peak := base
+			for i := range runs {
+				ctx := context.WithValue(context.Background(), r3Key{}, new([4096]byte))
+				e := r3Execution{mode: mode, capacity: 1}
+				e.begin(ctx)
+				var v runtime.Value
+				var err error
+				switch mode {
+				case "service":
+					s := r3Service{e.permit, f.factory}
+					kept[i] = s
+					v, err = s.Open(ctx)
+				case "command":
+					request := &r3Command{open: f.factory}
+					kept[i] = request
+					v, err = e.complete(ctx, r3Outcome{request: request}, nil)
+				case "operation":
+					v, err = e.managed(ctx, author.Outcome{Run: func(ctx context.Context, s author.Scope) (runtime.Value, error) {
+						kept[i] = s
+						return author.Fresh(r3bFactory(f)).Run(ctx, s)
+					}}, nil)
+				}
+				r3Require(t, err)
+				results[i], err = e.attach(newResult(v))
+				r3Require(t, err)
+				if i%8 == 7 {
+					peak = max(peak, r3Heap(false))
+				}
+			}
+			live := r3Heap(true)
+			if f.opened != runs || f.closed != 0 {
+				t.Fatal(f)
+			}
+			for i, r := range results {
+				r3Require(t, r.Close())
+				results[i] = nil
+			}
+			closed := r3Heap(true)
+			for _, ref := range kept {
+				switch h := ref.(type) {
+				case author.Scope:
+					r3bDenied(t, h)
+				case r3Service:
+					_, err := h.Open(t.Context())
+					if !errors.Is(err, runtime.ErrOwnershipUnavailable) {
+						t.Fatal(err)
+					}
+				}
+			}
+			goruntime.KeepAlive(kept)
+			if f.closed != runs {
+				t.Fatal(f)
+			}
+			t.Logf("runs=%d opens=%d sampled_peak_B=%d live_after_GC_B=%d closed_after_GC_B=%d", runs, f.opened, peak-base, live-base, closed-base)
+		})
+	}
+}

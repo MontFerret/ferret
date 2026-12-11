@@ -1,0 +1,262 @@
+package vm
+
+import (
+	"context"
+	"database/sql"
+	"database/sql/driver"
+	"errors"
+	"fmt"
+	"io"
+	"slices"
+	"testing"
+
+	author "github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-r3b/testdata/author"
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+)
+
+func r3bFactory(f *r3Fixture) author.Factory {
+	return func(ctx context.Context) (author.Product, error) {
+		p, err := f.factory(ctx)
+		return author.Product{Value: p.value, Grant: p.grant}, err
+	}
+}
+func r3bBind(f *r3Fixture, many bool) []r3Binding[author.Outcome] {
+	cached := author.Fresh(r3bFactory(f))
+	return []r3Binding[author.Outcome]{r3Bind(many, func(ctx context.Context, v runtime.Value) (author.Outcome, error) {
+		if out := f.ordinary(ctx, v); out != nil {
+			return author.Outcome{Value: out}, nil
+		}
+		return cached, nil
+	})}
+}
+
+// Bridge the R3a factory result to its stock service/command implementation.
+// Retain the canonical grant so the domain driver can publish after both opens.
+func r3bCapture(factory author.Factory, product *author.Product) r3Factory {
+	return func(ctx context.Context) (r3Product, error) {
+		p, err := factory(ctx)
+		*product = p
+		return r3Product{p.Value, p.Grant}, err
+	}
+}
+
+type r3bDB struct{ bound ownership.Permit }
+
+func (s r3bDB) OpenAndBegin(ctx context.Context, open author.Factory, begin func(runtime.Value) author.Factory) (_ runtime.Value, err error) {
+	private, err := s.bound.Private()
+	if err != nil {
+		return nil, err
+	}
+	defer func() {
+		if fault := private.Drain(); fault != nil {
+			err = errors.Join(err, fault)
+		}
+	}()
+	permit := private.PermitContext(ctx)
+	var db, tx author.Product
+	v, err := (r3Service{permit, r3bCapture(open, &db)}).Open(ctx)
+	if err != nil {
+		return nil, err
+	}
+	v, err = (r3Service{permit, r3bCapture(begin(v), &tx)}).Open(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if err = private.Publish(db.Grant); err != nil {
+		return nil, err
+	}
+	return v, private.Publish(tx.Grant)
+}
+
+func r3bRunPair(ctx context.Context, permit ownership.Permit, pair author.CommandPair) (_ runtime.Value, err error) {
+	private, err := permit.Private()
+	if err != nil {
+		return nil, err
+	}
+	defer func() {
+		if fault := private.Drain(); fault != nil {
+			err = errors.Join(err, fault)
+		}
+	}()
+	executor := r3Execution{permit: private.PermitContext(ctx)}
+	var db, tx author.Product
+	v, err := executor.perform(ctx, &r3Command{open: r3bCapture(pair.First, &db)})
+	if err != nil {
+		return nil, err
+	}
+	v, err = executor.perform(ctx, &r3Command{open: r3bCapture(pair.Second(v), &tx)})
+	if err != nil {
+		return nil, err
+	}
+	if err = private.Publish(db.Grant); err != nil {
+		return nil, err
+	}
+	return v, private.Publish(tx.Grant)
+}
+
+func r3bPair(ctx context.Context, e *r3Execution, open author.Factory, begin func(runtime.Value) author.Factory) (runtime.Value, error) {
+	switch e.mode {
+	case "operation":
+		return e.managed(ctx, author.Transaction(open, begin), nil)
+	case "service":
+		return author.ServiceTransaction(ctx, r3bDB{e.permit}, open, begin)
+	case "command":
+		if e.owner == (ownership.Owner{}) {
+			e.allocate()
+		}
+		return r3bRunPair(ctx, e.permit, author.CommandTransaction(open, begin))
+	default:
+		panic(e.mode)
+	}
+}
+
+// Use database/sql's actual pool, PingContext, BeginTx and Tx.Rollback. Only
+// the driver backend is replaced so every physical entry and failure is visible.
+type (
+	r3bSQL struct {
+		events []string
+		fail   string
+	}
+	r3bConn   struct{ sql *r3bSQL }
+	r3bTx     struct{ sql *r3bSQL }
+	r3bHandle struct {
+		runtime.Int
+		db *sql.DB
+		tx *sql.Tx
+	}
+)
+
+func (p *r3bSQL) event(s string) error {
+	p.events = append(p.events, s)
+	if p.fail == s {
+		return fmt.Errorf("injected %s", s)
+	}
+	return nil
+}
+func (p *r3bSQL) Connect(context.Context) (driver.Conn, error) { return r3bConn{p}, nil }
+func (p *r3bSQL) Driver() driver.Driver                        { return p }
+func (p *r3bSQL) Open(string) (driver.Conn, error)             { return r3bConn{p}, nil }
+func (c r3bConn) Prepare(string) (driver.Stmt, error)          { return nil, errors.New("unused") }
+func (c r3bConn) Close() error                                 { return c.sql.event("connection close") }
+func (c r3bConn) Ping(context.Context) error                   { return c.sql.event("ping") }
+func (c r3bConn) Begin() (driver.Tx, error) {
+	if err := c.sql.event("begin"); err != nil {
+		return nil, err
+	}
+	return r3bTx{c.sql}, nil
+}
+func (t r3bTx) Commit() error   { return t.sql.event("commit") }
+func (t r3bTx) Rollback() error { return t.sql.event("rollback") }
+func (p *r3bSQL) database(ctx context.Context) (author.Product, error) {
+	if err := p.event("open factory"); err != nil {
+		return author.Product{}, err
+	}
+	db := sql.OpenDB(p)
+	if err := db.PingContext(ctx); err != nil {
+		return author.Product{}, errors.Join(err, db.Close())
+	}
+	return author.Product{Value: &r3bHandle{db: db}, Grant: runtime.NewAcquisition(db.Close)}, nil
+}
+func (p *r3bSQL) transaction(parent runtime.Value) author.Factory {
+	return func(ctx context.Context) (author.Product, error) {
+		if err := p.event("tx factory"); err != nil {
+			return author.Product{}, err
+		}
+		db := parent.(*r3bHandle).db
+		tx, err := db.BeginTx(ctx, nil)
+		if err != nil {
+			return author.Product{}, err
+		}
+		return author.Product{Value: &r3bHandle{db: db, tx: tx}, Grant: runtime.NewAcquisition(func() error {
+			err := tx.Rollback()
+			if errors.Is(err, sql.ErrTxDone) {
+				return nil
+			}
+			return err
+		})}, nil
+	}
+}
+
+func TestR3bSQL(t *testing.T) {
+	for _, mode := range r3Modes() {
+		for _, tc := range []struct {
+			name, fail string
+			cap        int
+			events     []string
+		}{
+			{"one", "", 1, []string{"open factory", "ping", "connection close"}},
+			{"two", "", 2, []string{"open factory", "ping", "tx factory", "begin", "rollback", "connection close"}},
+			{"explicit-commit", "", 2, []string{"open factory", "ping", "tx factory", "begin", "commit", "connection close"}},
+			{"failed-ping", "ping", 2, []string{"open factory", "ping", "connection close"}},
+			{"failed-begin", "begin", 2, []string{"open factory", "ping", "tx factory", "begin", "connection close"}},
+		} {
+			t.Run(mode+"/"+tc.name, func(t *testing.T) {
+				ctx := t.Context()
+				p := &r3bSQL{fail: tc.fail}
+				e := r3Execution{mode: mode, capacity: tc.cap}
+				e.begin(ctx)
+				v, err := r3bPair(ctx, &e, p.database, p.transaction)
+				if tc.name == "one" && !errors.Is(err, runtime.ErrAcquisitionLimit) {
+					t.Fatal(err)
+				}
+				if tc.name == "two" || tc.name == "explicit-commit" {
+					r3Require(t, err)
+					if len(p.events) != 4 {
+						t.Fatal("early cleanup", p.events)
+					}
+					if tc.name == "explicit-commit" {
+						r3Require(t, v.(*r3bHandle).tx.Commit())
+					}
+				} else if err == nil || !slices.Equal(p.events, tc.events) {
+					t.Fatal("partial rollback at operation exit", err, p.events)
+				}
+				r3Require(t, e.end(newResult(runtime.True), nil))
+				if !slices.Equal(p.events, tc.events) {
+					t.Fatal(p.events)
+				}
+			})
+		}
+	}
+}
+
+func TestR3bOneCommandBoundary(t *testing.T) {
+	// An original command can open the database, but After only receives its
+	// accepted value. A second factory needs a new charged runtime execution.
+	ctx := t.Context()
+	p := new(r3bSQL)
+	e := r3Execution{mode: "command", capacity: 1}
+	e.begin(ctx)
+	var db author.Product
+	var next *r3Command
+	out := r3Outcome{request: &r3Command{open: r3bCapture(p.database, &db), after: func(v runtime.Value) (runtime.Value, error) {
+		next = &r3Command{open: r3bCapture(p.transaction(v), new(author.Product))}
+		return v, nil
+	}}}
+	_, err := e.complete(ctx, out, nil)
+	r3Require(t, err)
+	if next == nil || len(p.events) != 2 {
+		t.Fatal(p.events)
+	}
+	_, err = e.perform(ctx, next)
+	if !errors.Is(err, runtime.ErrAcquisitionLimit) || len(p.events) != 2 {
+		t.Fatal(p.events, err)
+	}
+	r3Require(t, e.end(newResult(runtime.True), nil))
+}
+
+type r3bIterator struct {
+	runtime.Int
+	runtime.Iterator
+}
+type r3bList struct {
+	runtime.List
+	fail bool
+}
+
+func (l *r3bList) Append(ctx context.Context, v runtime.Value) error {
+	if l.fail {
+		return io.ErrShortWrite
+	}
+	return l.List.Append(ctx, v)
+}

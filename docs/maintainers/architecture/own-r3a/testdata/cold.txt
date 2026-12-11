@@ -1,0 +1,40 @@
+package vm
+
+import (
+	"context"
+	"github.com/MontFerret/ferret/v2/pkg/compiler"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+	"testing"
+)
+
+func BenchmarkR3ColdBinding(b *testing.B) {
+	for _, mode := range r3Modes() {
+		b.Run(mode, func(b *testing.B) {
+			program := benchmarkCompileCancellationProgram(b, mustNewCompiler(b, compiler.WithOptimizationLevel(compiler.None)), "RETURN VISIT(7)")
+			ctx := context.WithValue(context.Background(), r3Key{}, runtime.Int(7))
+			f := &r3Fixture{loan: &r3View{}}
+			for b.Loop() {
+				env := f.env(b, false)
+				vm, err := New(program)
+				if err != nil {
+					b.Fatal(err)
+				}
+				driver := r3Setup(vm, f, mode, false, env)
+				driver.begin(ctx)
+				r, err := vm.Run(ctx, env)
+				if err != nil || r.Root() != runtime.Int(7) {
+					b.Fatal(r, err)
+				}
+				if err = driver.end(r, nil); err != nil {
+					b.Fatal(err)
+				}
+				if err = vm.Close(); err != nil {
+					b.Fatal(err)
+				}
+			}
+			if f.calls != b.N || f.opened != 0 {
+				b.Fatal(f)
+			}
+		})
+	}
+}

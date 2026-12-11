@@ -1,0 +1,186 @@
+package vm
+
+import (
+	"context"
+	"fmt"
+	"strings"
+	"testing"
+
+	author "github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-r3b/testdata/author"
+	"github.com/MontFerret/ferret/v2/pkg/compiler"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+	"github.com/MontFerret/ferret/v2/pkg/source"
+)
+
+type r3ABICohort struct {
+	n        int
+	workload string
+	variadic bool
+	every    int
+}
+
+var r3ABISink r3ABIReturn
+
+func r3ABIQuery(b testing.TB, w r3ABICohort) (*VM, *Environment, *r3Execution, *r3Fixture) {
+	b.Helper()
+	workload := w.workload
+	if w.every > 0 {
+		workload = "conditional"
+	}
+
+	f := &r3Fixture{workload: workload, every: w.every, loan: &r3View{Int: 7}}
+	env := f.env(b, w.variadic)
+	arg := "7"
+	if w.workload == "borrow" {
+		arg = "@loan"
+	}
+	if w.variadic {
+		arg += ", 7, 7, 7, 7"
+	}
+
+	var q strings.Builder
+	for i := range w.n {
+		fmt.Fprintf(&q, "LET v%d = VISIT(%s)\n", i, arg)
+	}
+	fmt.Fprintf(&q, "RETURN v%d", w.n-1)
+	program, err := mustNewCompiler(b, compiler.WithOptimizationLevel(compiler.None)).Compile(b.Context(), source.NewAnonymous(q.String()))
+	r3Require(b, err)
+	vm, err := New(program)
+	r3Require(b, err)
+	b.Cleanup(func() { r3Require(b, vm.Close()) })
+
+	factory := r3bFactory(f)
+	open := author.Fresh(factory)
+	if w.workload == "dependent" {
+		open = author.Transaction(factory, func(db runtime.Value) author.Factory {
+			if db.(*r3View).closed {
+				panic("closed database")
+			}
+
+			return factory
+		})
+	}
+
+	cached := r3ABIRequest(open.Run)
+	e := r3ABIBind(w.n*2, r3Bind(w.variadic, func(ctx context.Context, arg runtime.Value) (r3ABIReturn, error) {
+		if v := f.ordinary(ctx, arg); v != nil {
+			return r3ABIValue(v), nil
+		}
+
+		return cached, nil
+	}))
+	vm.research = e
+	return vm, env, e, f
+}
+
+func BenchmarkR3ABIQuery(b *testing.B) {
+	for _, n := range []int{8, 128} {
+		for _, shape := range []struct {
+			name     string
+			variadic bool
+			every    int
+		}{
+			{"scalar", false, 0},
+			{"scalar", true, 0},
+			{"borrow", false, 0},
+			{"conditional", false, 0},
+			{"conditional", false, 8},
+			{"single", false, 1},
+			{"dependent", false, 1},
+		} {
+			name := fmt.Sprintf("%d/%s/var%t/every%d", n, shape.name, shape.variadic, shape.every)
+			b.Run(name, func(b *testing.B) {
+				w := r3ABICohort{n: n, workload: shape.name, variadic: shape.variadic, every: shape.every}
+				vm, env, e, f := r3ABIQuery(b, w)
+				ctx := context.Background()
+				b.ReportAllocs()
+				for b.Loop() {
+					e.begin(ctx)
+					result, err := vm.Run(ctx, env)
+					if err != nil {
+						b.Fatal(e.end(result, err))
+					}
+
+					root := result.Root()
+					switch v := root.(type) {
+					case runtime.Int:
+						if v != 7 || w.workload == "borrow" || w.every > 0 {
+							b.Fatal(v)
+						}
+					case *r3View:
+						if v.closed || v.Int != 7 || (w.workload == "borrow" && v != f.loan) {
+							b.Fatal(v)
+						}
+					default:
+						b.Fatalf("root %T", root)
+					}
+					r3Require(b, e.end(result, nil))
+				}
+
+				opens := 0
+				if w.every > 0 {
+					opens = b.N * n / w.every
+				}
+				if w.workload == "dependent" {
+					opens *= 2
+				}
+
+				if f.calls != b.N*n || f.opened != opens || f.closed != opens || f.loan.closed {
+					b.Fatalf("calls/opens/closes/loan: %+v", f)
+				}
+			})
+		}
+	}
+}
+
+func BenchmarkR3ABIComponent(b *testing.B) {
+	ctx := context.Background()
+	var value runtime.Value = &r3View{Int: 7}
+	cached := r3ABIRequest(func(context.Context, author.Scope) (runtime.Value, error) { return value, nil })
+
+	b.Run("return-cached", func(b *testing.B) {
+		b.ReportAllocs()
+		for b.Loop() {
+			r3ABISink = cached
+		}
+		r3ABISink = r3ABIReturnZero()
+	})
+
+	b.Run("construct-captured", func(b *testing.B) {
+		b.ReportAllocs()
+		for b.Loop() {
+			r3ABISink = r3ABICapture(value)
+		}
+		r3ABISink = r3ABIReturnZero()
+	})
+
+	for _, shape := range []string{"resolve-ordinary", "resolve-scope"} {
+		b.Run(shape, func(b *testing.B) {
+			e := r3Execution{mode: "operation", capacity: 1}
+			e.begin(ctx)
+			e.allocate()
+			out := r3ABIValue(value)
+			if shape == "resolve-scope" {
+				out = cached
+			}
+
+			b.ReportAllocs()
+			for b.Loop() {
+				v, err := e.resolveABI(ctx, out, nil)
+				if v != value || err != nil {
+					b.Fatal(v, err)
+				}
+			}
+			r3Require(b, e.end(newResult(runtime.True), nil))
+		})
+	}
+}
+
+func r3ABICapture(v runtime.Value) r3ABIReturn {
+	return r3ABIRequest(func(context.Context, author.Scope) (runtime.Value, error) { return v, nil })
+}
+
+func r3ABIReturnZero() r3ABIReturn {
+	var zero r3ABIReturn
+	return zero
+}

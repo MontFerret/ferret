@@ -1,0 +1,32 @@
+"github.com/MontFerret/ferret/v2/pkg/bytecode"
+=>
+"github.com/MontFerret/ferret/v2/pkg/bytecode"
+ producer "github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-r3c/testdata/author"
+---
+return indexed.At(ctx, idx)
+=>
+if _, native := src.(*runtime.Array); !native {
+ if p, ok := src.(producer.IndexProducer); ok {
+  step, err := p.AtStep(ctx, idx)
+  return r3cResolve(ctx, vm.research, step, err)
+ }
+}
+return indexed.At(ctx, idx)
+---
+out, err := keyed.Get(ctx, arg)
+=>
+if _, native := src.(*runtime.Object); !native {
+ if p, ok := src.(producer.KeyProducer); ok {
+  step, err := p.GetStep(ctx, arg)
+  return r3cResolve(ctx, vm.research, step, err)
+ }
+}
+out, err := keyed.Get(ctx, arg)
+---
+iterator, err := openLoopIterator(ctx, iterable)
+=>
+iterator, err := r3cLoop(ctx, vm.research, iterable)
+---
+out, err := applyQuery(ctx, src, descriptor)
+=>
+out, err := r3cQuery(ctx, vm.research, src, descriptor)

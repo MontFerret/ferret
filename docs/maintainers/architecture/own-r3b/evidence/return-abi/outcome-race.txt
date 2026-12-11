@@ -1,0 +1,127 @@
+=== RUN   TestR3ABIOrdinary
+    r3abi_contract_test.go:49: outcome {8 scalar false 0} 2 allocations/query, no managed owner or opens
+    r3abi_contract_test.go:49: outcome {128 scalar false 0} 2 allocations/query, no managed owner or opens
+    r3abi_contract_test.go:49: outcome {8 scalar true 0} 2 allocations/query, no managed owner or opens
+    r3abi_contract_test.go:49: outcome {128 scalar true 0} 2 allocations/query, no managed owner or opens
+    r3abi_contract_test.go:49: outcome {8 borrow false 0} 2 allocations/query, no managed owner or opens
+    r3abi_contract_test.go:49: outcome {128 borrow false 0} 2 allocations/query, no managed owner or opens
+    r3abi_contract_test.go:49: outcome {8 borrow true 0} 2 allocations/query, no managed owner or opens
+    r3abi_contract_test.go:49: outcome {128 borrow true 0} 2 allocations/query, no managed owner or opens
+--- PASS: TestR3ABIOrdinary (2.24s)
+=== RUN   TestR3ABIConditional
+--- PASS: TestR3ABIConditional (0.04s)
+=== RUN   TestR3ABICallbackError
+=== RUN   TestR3ABICallbackError/resolver
+=== RUN   TestR3ABICallbackError/protected-FQL
+--- PASS: TestR3ABICallbackError (0.04s)
+    --- PASS: TestR3ABICallbackError/resolver (0.00s)
+    --- PASS: TestR3ABICallbackError/protected-FQL (0.04s)
+=== RUN   TestR3ABIDependentAndReuse
+--- PASS: TestR3ABIDependentAndReuse (0.00s)
+=== RUN   TestR3ABIDirectCursor
+--- PASS: TestR3ABIDirectCursor (0.00s)
+=== RUN   TestR3ABICancellation
+=== RUN   TestR3ABICancellation/before-callback
+=== RUN   TestR3ABICancellation/before-request
+=== RUN   TestR3ABICancellation/in-factory
+--- PASS: TestR3ABICancellation (0.01s)
+    --- PASS: TestR3ABICancellation/before-callback (0.00s)
+    --- PASS: TestR3ABICancellation/before-request (0.00s)
+    --- PASS: TestR3ABICancellation/in-factory (0.00s)
+=== RUN   TestR3ABIPanic
+=== RUN   TestR3ABIPanic/callback/recover
+=== RUN   TestR3ABIPanic/callback/propagate
+=== RUN   TestR3ABIPanic/operation/recover
+=== RUN   TestR3ABIPanic/operation/propagate
+--- PASS: TestR3ABIPanic (0.01s)
+    --- PASS: TestR3ABIPanic/callback/recover (0.00s)
+    --- PASS: TestR3ABIPanic/callback/propagate (0.00s)
+    --- PASS: TestR3ABIPanic/operation/recover (0.00s)
+    --- PASS: TestR3ABIPanic/operation/propagate (0.00s)
+=== RUN   TestR3ABIOutcomeSeparation
+--- PASS: TestR3ABIOutcomeSeparation (0.00s)
+=== RUN   TestR3ABIOrdinary
+    r3abi_contract_test.go:49: outcome {8 scalar false 0} 2 allocations/query, no managed owner or opens
+    r3abi_contract_test.go:49: outcome {128 scalar false 0} 2 allocations/query, no managed owner or opens
+    r3abi_contract_test.go:49: outcome {8 scalar true 0} 2 allocations/query, no managed owner or opens
+    r3abi_contract_test.go:49: outcome {128 scalar true 0} 2 allocations/query, no managed owner or opens
+    r3abi_contract_test.go:49: outcome {8 borrow false 0} 2 allocations/query, no managed owner or opens
+    r3abi_contract_test.go:49: outcome {128 borrow false 0} 2 allocations/query, no managed owner or opens
+    r3abi_contract_test.go:49: outcome {8 borrow true 0} 2 allocations/query, no managed owner or opens
+    r3abi_contract_test.go:49: outcome {128 borrow true 0} 2 allocations/query, no managed owner or opens
+--- PASS: TestR3ABIOrdinary (2.06s)
+=== RUN   TestR3ABIConditional
+--- PASS: TestR3ABIConditional (0.01s)
+=== RUN   TestR3ABICallbackError
+=== RUN   TestR3ABICallbackError/resolver
+=== RUN   TestR3ABICallbackError/protected-FQL
+--- PASS: TestR3ABICallbackError (0.01s)
+    --- PASS: TestR3ABICallbackError/resolver (0.00s)
+    --- PASS: TestR3ABICallbackError/protected-FQL (0.01s)
+=== RUN   TestR3ABIDependentAndReuse
+--- PASS: TestR3ABIDependentAndReuse (0.00s)
+=== RUN   TestR3ABIDirectCursor
+--- PASS: TestR3ABIDirectCursor (0.00s)
+=== RUN   TestR3ABICancellation
+=== RUN   TestR3ABICancellation/before-callback
+=== RUN   TestR3ABICancellation/before-request
+=== RUN   TestR3ABICancellation/in-factory
+--- PASS: TestR3ABICancellation (0.01s)
+    --- PASS: TestR3ABICancellation/before-callback (0.00s)
+    --- PASS: TestR3ABICancellation/before-request (0.00s)
+    --- PASS: TestR3ABICancellation/in-factory (0.00s)
+=== RUN   TestR3ABIPanic
+=== RUN   TestR3ABIPanic/callback/recover
+=== RUN   TestR3ABIPanic/callback/propagate
+=== RUN   TestR3ABIPanic/operation/recover
+=== RUN   TestR3ABIPanic/operation/propagate
+--- PASS: TestR3ABIPanic (0.01s)
+    --- PASS: TestR3ABIPanic/callback/recover (0.00s)
+    --- PASS: TestR3ABIPanic/callback/propagate (0.00s)
+    --- PASS: TestR3ABIPanic/operation/recover (0.00s)
+    --- PASS: TestR3ABIPanic/operation/propagate (0.00s)
+=== RUN   TestR3ABIOutcomeSeparation
+--- PASS: TestR3ABIOutcomeSeparation (0.00s)
+=== RUN   TestR3ABIOrdinary
+    r3abi_contract_test.go:49: outcome {8 scalar false 0} 2 allocations/query, no managed owner or opens
+    r3abi_contract_test.go:49: outcome {128 scalar false 0} 2 allocations/query, no managed owner or opens
+    r3abi_contract_test.go:49: outcome {8 scalar true 0} 2 allocations/query, no managed owner or opens
+    r3abi_contract_test.go:49: outcome {128 scalar true 0} 2 allocations/query, no managed owner or opens
+    r3abi_contract_test.go:49: outcome {8 borrow false 0} 2 allocations/query, no managed owner or opens
+    r3abi_contract_test.go:49: outcome {128 borrow false 0} 2 allocations/query, no managed owner or opens
+    r3abi_contract_test.go:49: outcome {8 borrow true 0} 2 allocations/query, no managed owner or opens
+    r3abi_contract_test.go:49: outcome {128 borrow true 0} 2 allocations/query, no managed owner or opens
+--- PASS: TestR3ABIOrdinary (2.05s)
+=== RUN   TestR3ABIConditional
+--- PASS: TestR3ABIConditional (0.02s)
+=== RUN   TestR3ABICallbackError
+=== RUN   TestR3ABICallbackError/resolver
+=== RUN   TestR3ABICallbackError/protected-FQL
+--- PASS: TestR3ABICallbackError (0.01s)
+    --- PASS: TestR3ABICallbackError/resolver (0.00s)
+    --- PASS: TestR3ABICallbackError/protected-FQL (0.01s)
+=== RUN   TestR3ABIDependentAndReuse
+--- PASS: TestR3ABIDependentAndReuse (0.00s)
+=== RUN   TestR3ABIDirectCursor
+--- PASS: TestR3ABIDirectCursor (0.00s)
+=== RUN   TestR3ABICancellation
+=== RUN   TestR3ABICancellation/before-callback
+=== RUN   TestR3ABICancellation/before-request
+=== RUN   TestR3ABICancellation/in-factory
+--- PASS: TestR3ABICancellation (0.01s)
+    --- PASS: TestR3ABICancellation/before-callback (0.00s)
+    --- PASS: TestR3ABICancellation/before-request (0.00s)
+    --- PASS: TestR3ABICancellation/in-factory (0.00s)
+=== RUN   TestR3ABIPanic
+=== RUN   TestR3ABIPanic/callback/recover
+=== RUN   TestR3ABIPanic/callback/propagate
+=== RUN   TestR3ABIPanic/operation/recover
+=== RUN   TestR3ABIPanic/operation/propagate
+--- PASS: TestR3ABIPanic (0.01s)
+    --- PASS: TestR3ABIPanic/callback/recover (0.00s)
+    --- PASS: TestR3ABIPanic/callback/propagate (0.00s)
+    --- PASS: TestR3ABIPanic/operation/recover (0.00s)
+    --- PASS: TestR3ABIPanic/operation/propagate (0.00s)
+=== RUN   TestR3ABIOutcomeSeparation
+--- PASS: TestR3ABIOutcomeSeparation (0.00s)
+PASS

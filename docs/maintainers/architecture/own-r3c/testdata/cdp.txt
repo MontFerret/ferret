@@ -1,0 +1,50 @@
+package eval
+
+import (
+	"context"
+	"errors"
+	"testing"
+
+	"github.com/mafredri/cdp/protocol/page"
+	js "github.com/mafredri/cdp/protocol/runtime"
+
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+)
+
+func TestR3cResolverPrefix(t *testing.T) {
+	// Exercise real ToList/GetProperties recursion with two scripted node IDs.
+	ctx := t.Context()
+	calls := 0
+	fault := errors.New("second node resolution failed")
+	r := NewResolver(&fakeCDPRuntime{props: map[js.RemoteObjectID]*js.GetPropertiesReply{
+		"root":   {Result: []js.PropertyDescriptor{remoteProp("0", remoteNode("a"), true), remoteProp("1", remotePlainObject("nested"), true)}},
+		"nested": {Result: []js.PropertyDescriptor{remoteProp("x", remoteNode("b"), true)}},
+	}}, page.FrameID("frame"))
+	r.SetLoader(ValueLoaderFn(func(_ context.Context, frame page.FrameID, _ RemoteObjectType, _ RemoteClassName, id js.RemoteObjectID) (runtime.Value, error) {
+		calls++
+
+		if frame != "frame" {
+			t.Fatal(frame)
+		}
+
+		if calls == 1 && id == "a" {
+			return runtime.String("borrowed view"), nil
+		}
+
+		if calls == 2 && id == "b" {
+			return nil, fault
+		}
+
+		t.Fatal(id)
+
+		return nil, nil
+	}))
+
+	list, err := r.ToList(ctx, remoteArray("root"))
+	if !errors.Is(err, fault) || calls != 2 {
+		t.Fatal(err, calls)
+	}
+
+	assertListLength(t, ctx, list, 0)
+	t.Log("real resolver, simulated protocol and loader: two loads, empty list on partial failure")
+}

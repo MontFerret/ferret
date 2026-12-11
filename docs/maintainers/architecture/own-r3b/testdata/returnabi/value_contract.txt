@@ -1,0 +1,178 @@
+package vm
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"reflect"
+	"testing"
+
+	author "github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-r3b/testdata/author"
+	valueabi "github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-r3b/testdata/returnabi/author"
+	jsoncodec "github.com/MontFerret/ferret/v2/pkg/encoding/json"
+	msgpackcodec "github.com/MontFerret/ferret/v2/pkg/encoding/msgpack"
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+)
+
+type r3ABILookalike struct{ runtime.Value }
+
+func TestR3ABIValueRecognition(t *testing.T) {
+	ctx := t.Context()
+	e := r3Execution{mode: "operation", capacity: 1}
+	e.begin(ctx)
+	primary := errors.New("callback failed")
+	req := valueabi.Request(func(context.Context, author.Scope) (runtime.Value, error) {
+		t.Fatal("request must stay inert")
+		return nil, nil
+	})
+	typedNil := reflect.Zero(reflect.TypeOf(req)).Interface().(runtime.Value)
+	for _, malformed := range []runtime.Value{valueabi.Request(nil), typedNil, req.Copy()} {
+		v, err := e.resolveABI(ctx, malformed, nil)
+		if v != nil || !errors.Is(err, runtime.ErrInvalidOperation) {
+			t.Fatal(v, err)
+		}
+
+		v, err = e.resolveABI(ctx, malformed, primary)
+		if err != primary || v != nil {
+			t.Fatal(v, err)
+		}
+	}
+
+	loan := &r3View{Int: 7}
+	ordinaryNil := (*r3View)(nil)
+	for _, want := range []runtime.Value{&r3ABILookalike{req}, loan, ordinaryNil, runtime.None} {
+		v, err := e.resolveABI(ctx, want, nil)
+		if err != nil || v != want {
+			t.Fatal(v, err)
+		}
+	}
+
+	if e.owner != (ownership.Owner{}) {
+		t.Fatal("created owner without a valid request")
+	}
+}
+
+func TestR3ABIValueNestedOperation(t *testing.T) {
+	ctx := t.Context()
+	innerStarts, entries, closes := 0, 0, 0
+	inner := valueabi.Request(func(context.Context, author.Scope) (runtime.Value, error) {
+		innerStarts++
+		return runtime.True, nil
+	})
+	releaseErr := errors.New("private release fault")
+	e := r3Execution{mode: "operation", capacity: 1, report: func(err error) { t.Error("unexpected secondary report", err) }}
+	e.begin(ctx)
+	outer := valueabi.Request(func(_ context.Context, scope author.Scope) (runtime.Value, error) {
+		_, err := scope.Open(func(context.Context) (author.Product, error) {
+			entries++
+			return author.Product{Value: runtime.True, Grant: runtime.NewAcquisition(func() error {
+				closes++
+				return releaseErr
+			})}, nil
+		})
+		return inner, err
+	})
+	v, err := e.resolveABI(ctx, outer, nil)
+	if v != nil || !errors.Is(err, runtime.ErrInvalidOperation) || !errors.Is(err, releaseErr) ||
+		innerStarts != 0 || entries != 1 || closes != 1 {
+		t.Fatal(v, err, innerStarts, entries, closes)
+	}
+
+	r3Require(t, e.end(newResult(runtime.True), nil))
+}
+
+func TestR3ABIValueEscapedRequest(t *testing.T) {
+	ctx := t.Context()
+	f := new(r3Fixture)
+	fresh := author.Fresh(r3bFactory(f))
+	starts := 0
+	req := valueabi.Request(func(ctx context.Context, scope author.Scope) (runtime.Value, error) {
+		starts++
+		return fresh.Run(ctx, scope)
+	})
+	env := f.env(t, false)
+	// Return a raw container from an ordinary callback. Native completion sees
+	// only the array. FQL copies references when it builds the result.
+	producer := r3VM(t, "LET data = VISIT(1)\nRETURN (FOR item IN data RETURN item)")
+	e := r3ABIBind(1, r3Bind(false, func(context.Context, runtime.Value) (runtime.Value, error) {
+		return runtime.NewArrayWith(req), nil
+	}))
+	producer.research = e
+	e.begin(ctx)
+	result, err := producer.Run(ctx, env)
+	r3Require(t, err)
+	list := result.Root().(runtime.List)
+	element, err := list.At(ctx, 0)
+	r3Require(t, err)
+	if element != req || result.r3.owner != (ownership.Owner{}) {
+		t.Fatal(element, result.r3.owner)
+	}
+
+	// Copying a container is shallow. A defensive Copy on the descriptor
+	// cannot revoke references that a containing list or map keeps.
+	copied := list.Copy().(runtime.List)
+	element, err = copied.At(ctx, 0)
+	r3Require(t, err)
+	if element != req || req.Copy() == req || req.Hash() != req.Hash() || list.Hash() != copied.Hash() {
+		t.Fatal("unexpected copy or hash behavior")
+	}
+
+	if _, err = runtime.EqualValues(ctx, req, req); !errors.Is(err, runtime.ErrInvalidOperation) {
+		t.Fatal(err)
+	}
+	if _, err = runtime.CompareValues(ctx, copied, list); !errors.Is(err, runtime.ErrInvalidOperation) {
+		t.Fatal(err)
+	}
+
+	obj := runtime.NewObject()
+	r3Require(t, obj.Set(ctx, runtime.String("nested"), copied))
+	for _, codec := range []struct {
+		name   string
+		encode func(context.Context, *bytes.Buffer, runtime.Value) error
+	}{
+		{"json", func(ctx context.Context, buf *bytes.Buffer, v runtime.Value) error {
+			return jsoncodec.Default.Encode(ctx, buf, v)
+		}},
+		{"msgpack", func(ctx context.Context, buf *bytes.Buffer, v runtime.Value) error {
+			return msgpackcodec.Default.Encode(ctx, buf, v)
+		}},
+	} {
+		t.Run(codec.name, func(t *testing.T) {
+			for _, v := range []runtime.Value{req, copied, obj} {
+				if err := codec.encode(ctx, new(bytes.Buffer), v); !errors.Is(err, runtime.ErrInvalidOperation) {
+					t.Fatal(err)
+				}
+			}
+		})
+	}
+	r3Require(t, result.Close())
+	if starts != 0 || f.opened != 0 || f.closed != 0 {
+		t.Fatal("data path executed the request", starts, f)
+	}
+
+	// A different execution imports the array as data and calls an ordinary
+	// Go identity. It returns a never-run descriptor with no producer intent.
+	forwarder := r3VM(t, "RETURN VISIT(@loan[0])")
+	env, err = NewEnvironment([]EnvironmentOption{
+		WithParam("loan", copied),
+		WithFunctionsRegistrar(func(def runtime.FunctionDefs) {
+			def.A1().Add("VISIT", func(_ runtime.CallContext, v runtime.Value) (runtime.Value, error) { return v, nil })
+		}),
+	})
+	r3Require(t, err)
+	e = r3ABIBind(1, r3Bind(false, func(_ context.Context, v runtime.Value) (runtime.Value, error) { return v, nil }))
+	forwarder.research = e
+	e.begin(ctx)
+	result, err = forwarder.Run(ctx, env)
+	r3Require(t, err)
+	if starts != 1 || f.opened != 1 || f.closed != 0 || result.Root() == req {
+		t.Fatal("counterexample did not exercise delayed execution", starts, f, result.Root())
+	}
+
+	r3Require(t, result.Close())
+	if f.closed != 1 {
+		t.Fatal(f)
+	}
+	t.Log("counterexample: traversal, copy, comparison and encoding started zero operations. Native identity forwarding started one")
+}

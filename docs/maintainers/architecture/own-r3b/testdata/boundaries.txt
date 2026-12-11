@@ -1,0 +1,460 @@
+package vm
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"slices"
+	"testing"
+
+	author "github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-r3b/testdata/author"
+	"github.com/MontFerret/ferret/v2/pkg/internal/invocation"
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+	"github.com/MontFerret/ferret/v2/pkg/vm/internal/mem"
+)
+
+func r3bDenied(t *testing.T, s author.Scope) {
+	t.Helper()
+	called := false
+	_, err := s.Open(func(context.Context) (author.Product, error) { called = true; return author.Product{}, nil })
+	if !errors.Is(err, runtime.ErrOwnershipUnavailable) || called {
+		t.Fatal("retained scope admitted", err)
+	}
+	if err = s.Publish(nil); !errors.Is(err, runtime.ErrOwnershipUnavailable) {
+		t.Fatal("retained publication", err)
+	}
+}
+
+func TestR3bProtectedBuilder(t *testing.T) {
+	for _, kind := range []string{"population", "store-error", "recovered-panic"} {
+		t.Run(kind, func(t *testing.T) {
+			ctx := t.Context()
+			vm := r3VM(t, "LET ignored = VISIT(1)?\nRETURN VISIT(2)")
+			env := (&r3Fixture{}).env(t, false)
+			e := &r3Execution{mode: "operation", capacity: 2}
+			vm.research = e
+			fault := errors.New("after opaque write")
+			var dst runtime.List
+			var old author.Scope
+			src := runtime.NewArrayWith(runtime.Int(10), runtime.Int(20))
+			privateClosed, destClosed := 0, 0
+			e.operations = []r3Binding[author.Outcome]{{one: func(ctx context.Context, arg runtime.Value) (author.Outcome, error) {
+				if arg == runtime.Int(2) {
+					r3bDenied(t, old)
+					if privateClosed != 1 {
+						t.Fatal("sibling outlived operation")
+					}
+					if kind == "population" {
+						if dst != nil || destClosed != 1 {
+							t.Fatal("failed destination escaped")
+						}
+						return author.Outcome{Value: runtime.True}, nil
+					}
+					if dst == nil || destClosed != 0 {
+						t.Fatal("published destination unavailable")
+					}
+					v, err := dst.At(ctx, 0)
+					if v != runtime.Int(20) {
+						t.Fatal(v)
+					}
+					return author.Outcome{Value: v}, err
+				}
+				op := author.ReverseInto(src, func(context.Context) (author.Product, error) {
+					return author.Product{Value: &r3bList{runtime.NewArray(0), kind == "population"}, Grant: runtime.NewAcquisition(func() error { destClosed++; return nil })}, nil
+				}, func(v runtime.List) (err error) {
+					dst = v
+					if kind == "recovered-panic" {
+						defer func() {
+							if p := recover(); p != nil {
+								err = p.(error)
+							}
+						}()
+						panic(fault)
+					}
+					return fault
+				})
+				return author.Outcome{Run: func(ctx context.Context, s author.Scope) (runtime.Value, error) {
+					old = s
+					_, err := s.Open(func(context.Context) (author.Product, error) {
+						return author.Product{Value: runtime.True, Grant: runtime.NewAcquisition(func() error { r3bDenied(t, old); privateClosed++; return nil })}, nil
+					})
+					if err != nil {
+						return nil, err
+					}
+					return op.Run(ctx, s)
+				}}, nil
+			}}}
+			e.begin(ctx)
+			r, err := vm.Run(ctx, env)
+			r3Require(t, err)
+			if kind != "population" && r.Root() != runtime.Int(20) {
+				t.Fatal(r.Root())
+			}
+			r3Require(t, r.Close())
+			if destClosed != 1 || privateClosed != 1 {
+				t.Fatal(destClosed, privateClosed)
+			}
+		})
+	}
+}
+
+func TestR3bDetached(t *testing.T) {
+	for _, reverse := range []bool{false, true} {
+		ctx := t.Context()
+		vm := r3VM(t, "RETURN VISIT(7)")
+		f := &r3Fixture{}
+		env := f.env(t, false)
+		e := r3Setup(vm, f, "operation", false, env).(*r3Execution)
+		e.capacity = 1
+		var results [2]*Result
+		var values [2]*r3View
+		var old author.Scope
+		for i := range results {
+			e.begin(ctx)
+			r, err := vm.Run(ctx, env)
+			r3Require(t, err)
+			if r.r3.owner != (ownership.Owner{}) {
+				t.Fatal("scalar created an owner")
+			}
+			results[i] = r
+		}
+		fault := errors.New("encoder")
+		for i, r := range results {
+			var err error
+			payload := r3Recover(func() {
+				_, err = r3bConvert(ctx, r, func(root runtime.Value) author.Outcome {
+					if root != runtime.Int(7) {
+						t.Fatal(root)
+					}
+					return author.Outcome{Run: func(ctx context.Context, s author.Scope) (runtime.Value, error) {
+						if old != nil {
+							r3bDenied(t, old)
+						}
+						old = s
+						v, err := author.Fresh(r3bFactory(f)).Run(ctx, s)
+						r3Require(t, err)
+						values[i] = v.(*r3View)
+						if _, err = s.Open(r3bFactory(f)); !errors.Is(err, runtime.ErrAcquisitionLimit) {
+							t.Fatal(err)
+						}
+						if i == 1 {
+							panic(fault)
+						}
+						return nil, fault
+					}}
+				}, nil)
+			})
+			if i == 0 && !errors.Is(err, fault) || i == 1 && payload != fault {
+				t.Fatal(i, err, payload)
+			}
+			r3bDenied(t, old)
+			if _, err = r3bConvert(ctx, r, func(runtime.Value) author.Outcome { t.Fatal("reentered materializer"); return author.Outcome{} }, nil); err == nil {
+				t.Fatal("second conversion")
+			}
+		}
+		first := 0
+		if reverse {
+			first = 1
+		}
+		r3Require(t, results[first].Close())
+		if !values[first].closed || values[1-first].closed {
+			t.Fatal("coupled result disposal")
+		}
+		r3Require(t, results[1-first].Close())
+		if f.opened != 2 || f.closed != 2 {
+			t.Fatal(f)
+		}
+	}
+}
+
+func TestR3bRevokedWorker(t *testing.T) {
+	ctx := t.Context()
+	e := r3Execution{mode: "operation", capacity: 1}
+	e.begin(ctx)
+	started, resume, rolling, finish := make(chan struct{}), make(chan struct{}), make(chan struct{}), make(chan struct{})
+	done := make(chan error, 1)
+	fault := errors.New("late rollback")
+	var saved author.Scope
+	_, err := e.managed(ctx, author.Outcome{Run: func(_ context.Context, s author.Scope) (runtime.Value, error) {
+		saved = s
+		go func() {
+			_, err := s.Open(func(context.Context) (author.Product, error) {
+				close(started)
+				<-resume
+				return author.Product{Value: runtime.True, Grant: runtime.NewAcquisition(func() error { close(rolling); <-finish; return fault })}, nil
+			})
+			done <- err
+		}()
+		<-started
+		return runtime.True, nil
+	}}, nil)
+	r3Require(t, err)
+	r3bDenied(t, saved)
+	f := &r3Fixture{}
+	blocked := func() {
+		_, err := e.managed(ctx, author.Fresh(r3bFactory(f)), nil)
+		if !errors.Is(err, runtime.ErrAcquisitionLimit) || f.opened != 0 {
+			t.Fatal(err, f)
+		}
+	}
+	blocked()
+	close(resume)
+	<-rolling
+	blocked()
+	close(finish)
+	if err = <-done; !errors.Is(err, fault) || !errors.Is(err, runtime.ErrOwnershipUnavailable) {
+		t.Fatal(err)
+	}
+	_, err = e.managed(ctx, author.Fresh(r3bFactory(f)), nil)
+	r3Require(t, err)
+	r3Require(t, e.end(newResult(runtime.True), nil))
+	if f.closed != 1 {
+		t.Fatal(f)
+	}
+}
+
+func TestR3bExecutionAndResumeCancellation(t *testing.T) {
+	for _, which := range []string{"run", "resume"} {
+		for _, when := range []string{"before", "factory", "publish"} {
+			t.Run(which+"/"+when, func(t *testing.T) {
+				run, stopRun := context.WithCancelCause(t.Context())
+				defer stopRun(nil)
+				resume, stopResume := context.WithCancelCause(t.Context())
+				defer stopResume(nil)
+				cancel := stopRun
+				if which == "resume" {
+					cancel = stopResume
+				}
+				fault := errors.New("distinct cause")
+				f := &r3Fixture{}
+				e := r3Execution{mode: "operation", capacity: 1}
+				e.begin(run)
+				if when == "before" {
+					cancel(fault)
+				}
+				_, err := e.managed(resume, author.Outcome{Run: func(ctx context.Context, s author.Scope) (runtime.Value, error) {
+					p, err := s.Open(func(ctx context.Context) (author.Product, error) {
+						if when == "factory" {
+							cancel(fault)
+						}
+						return r3bFactory(f)(ctx)
+					})
+					if err != nil {
+						return nil, err
+					}
+					if when == "publish" {
+						cancel(fault)
+					}
+					return nil, s.Publish(p.Grant)
+				}}, nil)
+				if !errors.Is(err, context.Canceled) || !errors.Is(err, fault) || f.opened != f.closed || when == "before" && f.opened != 0 || when != "before" && f.opened != 1 {
+					t.Fatal(err, f)
+				}
+				r3Require(t, e.end(newResult(runtime.True), nil))
+			})
+		}
+	}
+}
+
+func TestR3bCleanup(t *testing.T) {
+	for _, kind := range []string{"success", "error", "panic"} {
+		t.Run(kind, func(t *testing.T) {
+			ctx := t.Context()
+			cleanup := errors.New("release")
+			primary := errors.New("body")
+			var saved author.Scope
+			var reports []error
+			var releases []int
+			e := r3Execution{mode: "operation", capacity: 2, report: func(err error) { r3bDenied(t, saved); reports = append(reports, err) }}
+			e.begin(ctx)
+			var err error
+			var v runtime.Value
+			payload := r3Recover(func() {
+				v, err = e.managed(ctx, author.Outcome{Run: func(ctx context.Context, s author.Scope) (runtime.Value, error) {
+					saved = s
+					for i := range 2 {
+						_, err := s.Open(func(context.Context) (author.Product, error) {
+							return author.Product{Value: runtime.True, Grant: runtime.NewAcquisition(func() error {
+								releases = append(releases, i)
+								if i == 1 {
+									panic(cleanup)
+								}
+								return nil
+							})}, nil
+						})
+						r3Require(t, err)
+					}
+					switch kind {
+					case "error":
+						return nil, primary
+					case "panic":
+						panic(primary)
+					}
+					return runtime.True, nil
+				}}, nil)
+			})
+			if !slices.Equal(releases, []int{1, 0}) {
+				t.Fatal(releases)
+			}
+			if kind == "error" {
+				if len(reports) != 0 || !errors.Is(err, primary) || !errors.Is(err, cleanup) {
+					t.Fatal(err, reports)
+				}
+			} else {
+				if len(reports) != 1 || !errors.Is(reports[0], cleanup) {
+					t.Fatal(reports)
+				}
+				if kind == "success" && (v != runtime.True || err != nil) || kind == "panic" && payload != primary {
+					t.Fatal(v, err, payload)
+				}
+			}
+			r3bDenied(t, saved)
+			r3Require(t, e.end(newResult(runtime.True), nil))
+		})
+	}
+}
+
+func TestR3bScratchAndRecovery(t *testing.T) {
+	ctx := t.Context()
+	var scratch mem.Scratch
+	var events []string
+	fault := errors.New("operation")
+	makeOp := func(args ...runtime.Value) author.Outcome {
+		defer func() {
+			if recover() != nil {
+				t.Fatal("callback caught later operation panic")
+			}
+			events = append(events, "callback defer")
+		}()
+		first := args[0]
+		return author.Outcome{Run: func(context.Context, author.Scope) (runtime.Value, error) {
+			defer func() { events = append(events, "operation defer") }()
+			if first != runtime.Int(1) || args[0] != runtime.Int(2) {
+				t.Fatal("scratch alias control", first, args[0])
+			}
+			panic(fault)
+		}}
+	}
+	reg := []runtime.Value{runtime.Int(1)}
+	out := makeOp(stageHostCallArgs(&scratch, reg, 0, 1)...)
+	reg[0] = runtime.Int(2)
+	stageHostCallArgs(&scratch, reg, 0, 1)
+	e := r3Execution{mode: "operation", capacity: 1}
+	e.begin(ctx)
+	p := r3Recover(func() { _, _ = e.managed(ctx, out, nil) })
+	if p != fault || !slices.Equal(events, []string{"callback defer", "operation defer"}) {
+		t.Fatal(p, events)
+	}
+	r3Require(t, e.end(newResult(runtime.True), nil))
+}
+
+func TestR3bNestedAndJoined(t *testing.T) {
+	ctx := t.Context()
+	outer, err := ownership.NewExecution(1)
+	r3Require(t, err)
+	defer outer.Drain()
+	_, err = invocation.Invoke(ctx, outer, func(issued runtime.CallContext) (int, error) {
+		nested := r3VM(t, "RETURN VISIT(1)")
+		f := &r3Fixture{}
+		env := f.env(t, false)
+		e := &r3Execution{mode: "operation", capacity: 1}
+		nested.research = e
+		var old author.Scope
+		e.operations = []r3Binding[author.Outcome]{{one: func(c context.Context, _ runtime.Value) (author.Outcome, error) {
+			if ownership.DerivesFromManaged(c) || c.Value(r3Key{}) != "nested" {
+				t.Fatal("ordinary context")
+			}
+			if _, ok := c.(runtime.CallContext); ok {
+				t.Fatal("ordinary context exposed Adopt")
+			}
+			if old != nil {
+				r3bDenied(t, old)
+			}
+			return author.Outcome{Run: func(ctx context.Context, s author.Scope) (runtime.Value, error) {
+				old = s
+				done := make(chan error, 1)
+				go func() { _, err := author.Fresh(r3bFactory(f)).Run(ctx, s); done <- err }()
+				return runtime.True, <-done
+			}}, nil
+		}}}
+		for range 2 {
+			parent := context.WithValue(issued, r3Key{}, "nested")
+			e.begin(parent)
+			r, err := nested.Run(parent, env)
+			r3Require(t, err)
+			r3bDenied(t, old)
+			r3Require(t, r.Close())
+		}
+		if f.opened != 2 || f.closed != 2 {
+			t.Fatal(f)
+		}
+		ticket, err := invocation.Reserve(issued)
+		r3Require(t, err)
+		return 0, ticket.Cancel()
+	})
+	r3Require(t, err)
+}
+
+func TestR3bLegacyLoan(t *testing.T) {
+	f := new(r3Fixture)
+	loan := f.open()
+	vm := r3VM(t, "RETURN VISIT(@loan)")
+	env, err := NewEnvironment([]EnvironmentOption{WithParam("loan", loan), WithFunctionsRegistrar(func(def runtime.FunctionDefs) {
+		def.A1().Add("VISIT", func(_ runtime.CallContext, v runtime.Value) (runtime.Value, error) { return v, nil })
+	})})
+	r3Require(t, err)
+	e := &r3Execution{mode: "operation", capacity: 1, operations: []r3Binding[author.Outcome]{{one: func(_ context.Context, v runtime.Value) (author.Outcome, error) { return author.Outcome{Value: v}, nil }}}}
+	vm.research = e
+	e.begin(t.Context())
+	r, err := vm.Run(t.Context(), env)
+	r3Require(t, err)
+	if r.Root() != loan || e.owner != (ownership.Owner{}) || loan.closed {
+		t.Fatal("incorrect borrow")
+	}
+	r3Require(t, r.Close())
+	if f.closed != 1 {
+		t.Fatal("legacy discovery control", f.closed)
+	}
+	t.Log("legacy closes of original closable loan = 1")
+}
+
+func TestR3bPrivateTraversal(t *testing.T) {
+	for _, badClose := range []bool{false, true} {
+		t.Run(fmt.Sprint(badClose), func(t *testing.T) {
+			ctx := t.Context()
+			source := runtime.NewArrayWith(runtime.True, runtime.False)
+			closed := 0
+			open := func(ctx context.Context) (author.Product, error) {
+				it, err := source.Iterate(ctx)
+				if err != nil {
+					return author.Product{}, err
+				}
+				return author.Product{Value: &r3bIterator{Iterator: it}, Grant: runtime.NewAcquisition(func() error {
+					closed++
+					if badClose {
+						return io.ErrClosedPipe
+					}
+					return nil
+				})}, nil
+			}
+			e := r3Execution{mode: "operation", capacity: 1}
+			e.begin(ctx)
+			for range 2 {
+				v, err := e.managed(ctx, author.CountCursor(open), nil)
+				if badClose {
+					if !errors.Is(err, io.ErrClosedPipe) {
+						t.Fatal(err)
+					}
+				} else if v != runtime.Int(2) || err != nil {
+					t.Fatal(v, err)
+				}
+			}
+			if closed != 2 {
+				t.Fatal(closed)
+			}
+			r3Require(t, e.end(newResult(runtime.True), nil))
+		})
+	}
+}

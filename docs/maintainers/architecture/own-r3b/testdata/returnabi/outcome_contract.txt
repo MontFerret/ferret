@@ -1,0 +1,39 @@
+package vm
+
+import (
+	"context"
+	"errors"
+	"testing"
+
+	author "github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-r3b/testdata/author"
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+)
+
+func TestR3ABIOutcomeSeparation(t *testing.T) {
+	ctx := t.Context()
+	out := author.Outcome{Run: func(context.Context, author.Scope) (runtime.Value, error) {
+		t.Fatal("malformed outcome ran")
+		return nil, nil
+	}}
+	if _, ok := any(out).(runtime.Value); ok {
+		t.Fatal("outcome can enter the data path")
+	}
+	if _, ok := any(out.Run).(runtime.Value); ok {
+		t.Fatal("operation can enter the data path")
+	}
+
+	out.Value = runtime.True
+	primary := errors.New("callback error")
+	e := r3Execution{mode: "operation", capacity: 1}
+	e.begin(ctx)
+	v, err := e.resolveABI(ctx, out, primary)
+	if v != nil || err != primary {
+		t.Fatal(v, err)
+	}
+
+	v, err = e.resolveABI(ctx, out, nil)
+	if v != nil || !errors.Is(err, runtime.ErrInvalidOperation) || e.owner != (ownership.Owner{}) {
+		t.Fatal(v, err)
+	}
+}

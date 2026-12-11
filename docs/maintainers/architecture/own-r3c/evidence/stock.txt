@@ -1,0 +1,154 @@
+=== RUN   TestBuildCollectionRollsBackOnErrorAndPanic
+=== RUN   TestBuildCollectionRollsBackOnErrorAndPanic/success
+=== RUN   TestBuildCollectionRollsBackOnErrorAndPanic/population_error
+=== RUN   TestBuildCollectionRollsBackOnErrorAndPanic/population_error_and_release_error
+=== RUN   TestBuildCollectionRollsBackOnErrorAndPanic/population_panic
+=== RUN   TestBuildCollectionRollsBackOnErrorAndPanic/population_panic_and_release_error
+=== RUN   TestBuildCollectionRollsBackOnErrorAndPanic/population_error_and_release_panic
+=== RUN   TestBuildCollectionRollsBackOnErrorAndPanic/factory_error
+--- PASS: TestBuildCollectionRollsBackOnErrorAndPanic (0.00s)
+    --- PASS: TestBuildCollectionRollsBackOnErrorAndPanic/success (0.00s)
+    --- PASS: TestBuildCollectionRollsBackOnErrorAndPanic/population_error (0.00s)
+    --- PASS: TestBuildCollectionRollsBackOnErrorAndPanic/population_error_and_release_error (0.00s)
+    --- PASS: TestBuildCollectionRollsBackOnErrorAndPanic/population_panic (0.00s)
+    --- PASS: TestBuildCollectionRollsBackOnErrorAndPanic/population_panic_and_release_error (0.00s)
+    --- PASS: TestBuildCollectionRollsBackOnErrorAndPanic/population_error_and_release_panic (0.00s)
+    --- PASS: TestBuildCollectionRollsBackOnErrorAndPanic/factory_error (0.00s)
+=== RUN   TestBuildCollectionLeavesInMemoryDestinationsAlone
+--- PASS: TestBuildCollectionLeavesInMemoryDestinationsAlone (0.00s)
+=== RUN   TestBuildCollectionManagedDestination
+--- PASS: TestBuildCollectionManagedDestination (0.00s)
+=== RUN   TestBuildCollectionManagedDestinationKeepsInvocationAuthority
+=== RUN   TestBuildCollectionManagedDestinationKeepsInvocationAuthority/derived_context/WithValue
+=== RUN   TestBuildCollectionManagedDestinationKeepsInvocationAuthority/derived_context/WithCancel
+=== RUN   TestBuildCollectionManagedDestinationKeepsInvocationAuthority/derived_context/WithTimeout
+=== RUN   TestBuildCollectionManagedDestinationKeepsInvocationAuthority/derived_context/WithDeadline
+=== RUN   TestBuildCollectionManagedDestinationKeepsInvocationAuthority/derived_context/WithoutCancel
+=== RUN   TestBuildCollectionManagedDestinationKeepsInvocationAuthority/derived_context/nested
+=== RUN   TestBuildCollectionManagedDestinationKeepsInvocationAuthority/derived_context/wrapper
+=== RUN   TestBuildCollectionManagedDestinationKeepsInvocationAuthority/revoked_during_population
+=== RUN   TestBuildCollectionManagedDestinationKeepsInvocationAuthority/canceled_during_population
+--- PASS: TestBuildCollectionManagedDestinationKeepsInvocationAuthority (0.00s)
+    --- PASS: TestBuildCollectionManagedDestinationKeepsInvocationAuthority/derived_context/WithValue (0.00s)
+    --- PASS: TestBuildCollectionManagedDestinationKeepsInvocationAuthority/derived_context/WithCancel (0.00s)
+    --- PASS: TestBuildCollectionManagedDestinationKeepsInvocationAuthority/derived_context/WithTimeout (0.00s)
+    --- PASS: TestBuildCollectionManagedDestinationKeepsInvocationAuthority/derived_context/WithDeadline (0.00s)
+    --- PASS: TestBuildCollectionManagedDestinationKeepsInvocationAuthority/derived_context/WithoutCancel (0.00s)
+    --- PASS: TestBuildCollectionManagedDestinationKeepsInvocationAuthority/derived_context/nested (0.00s)
+    --- PASS: TestBuildCollectionManagedDestinationKeepsInvocationAuthority/derived_context/wrapper (0.00s)
+    --- PASS: TestBuildCollectionManagedDestinationKeepsInvocationAuthority/revoked_during_population (0.00s)
+    --- PASS: TestBuildCollectionManagedDestinationKeepsInvocationAuthority/canceled_during_population (0.00s)
+=== RUN   TestBorrowedCursorGrantsAreLoans
+=== RUN   TestBorrowedCursorGrantsAreLoans/ForEach/self
+=== RUN   TestBorrowedCursorGrantsAreLoans/ForEach/distinct
+=== RUN   TestBorrowedCursorGrantsAreLoans/ToList/self
+=== RUN   TestBorrowedCursorGrantsAreLoans/ToList/distinct
+=== RUN   TestBorrowedCursorGrantsAreLoans/ToMap/self
+=== RUN   TestBorrowedCursorGrantsAreLoans/ToMap/distinct
+=== RUN   TestBorrowedCursorGrantsAreLoans/ToInt/self
+=== RUN   TestBorrowedCursorGrantsAreLoans/ToInt/distinct
+=== RUN   TestBorrowedCursorGrantsAreLoans/ToFloat/self
+=== RUN   TestBorrowedCursorGrantsAreLoans/ToFloat/distinct
+=== RUN   TestBorrowedCursorGrantsAreLoans/OpenCursor/self
+=== RUN   TestBorrowedCursorGrantsAreLoans/OpenCursor/distinct
+--- PASS: TestBorrowedCursorGrantsAreLoans (0.00s)
+    --- PASS: TestBorrowedCursorGrantsAreLoans/ForEach/self (0.00s)
+    --- PASS: TestBorrowedCursorGrantsAreLoans/ForEach/distinct (0.00s)
+    --- PASS: TestBorrowedCursorGrantsAreLoans/ToList/self (0.00s)
+    --- PASS: TestBorrowedCursorGrantsAreLoans/ToList/distinct (0.00s)
+    --- PASS: TestBorrowedCursorGrantsAreLoans/ToMap/self (0.00s)
+    --- PASS: TestBorrowedCursorGrantsAreLoans/ToMap/distinct (0.00s)
+    --- PASS: TestBorrowedCursorGrantsAreLoans/ToInt/self (0.00s)
+    --- PASS: TestBorrowedCursorGrantsAreLoans/ToInt/distinct (0.00s)
+    --- PASS: TestBorrowedCursorGrantsAreLoans/ToFloat/self (0.00s)
+    --- PASS: TestBorrowedCursorGrantsAreLoans/ToFloat/distinct (0.00s)
+    --- PASS: TestBorrowedCursorGrantsAreLoans/OpenCursor/self (0.00s)
+    --- PASS: TestBorrowedCursorGrantsAreLoans/OpenCursor/distinct (0.00s)
+=== RUN   TestForEachBorrowedPathAllocations
+--- PASS: TestForEachBorrowedPathAllocations (0.00s)
+=== RUN   TestBorrowedGrantsIgnoreAdmission
+--- PASS: TestBorrowedGrantsIgnoreAdmission (0.00s)
+=== RUN   TestManagedDefaultQueryModifiers
+--- PASS: TestManagedDefaultQueryModifiers (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/runtime	0.284s
+=== RUN   TestAcquireRevokedWorkerRetainsChargeDuringRollback
+--- PASS: TestAcquireRevokedWorkerRetainsChargeDuringRollback (0.00s)
+=== RUN   TestDecodeHonorsCursorGrants
+=== RUN   TestDecodeHonorsCursorGrants/borrowed_self_is_not_closed
+=== RUN   TestDecodeHonorsCursorGrants/fresh_cursor_settles_once
+=== RUN   TestDecodeHonorsCursorGrants/fresh_cursor_reserves_before_opening
+=== RUN   TestDecodeHonorsCursorGrants/undeclared_target_through_IterableValue_keeps_the_alpha_release
+=== RUN   TestDecodeHonorsCursorGrants/wrapped_exhaustion_ends_decoding
+--- PASS: TestDecodeHonorsCursorGrants (0.00s)
+    --- PASS: TestDecodeHonorsCursorGrants/borrowed_self_is_not_closed (0.00s)
+    --- PASS: TestDecodeHonorsCursorGrants/fresh_cursor_settles_once (0.00s)
+    --- PASS: TestDecodeHonorsCursorGrants/fresh_cursor_reserves_before_opening (0.00s)
+    --- PASS: TestDecodeHonorsCursorGrants/undeclared_target_through_IterableValue_keeps_the_alpha_release (0.00s)
+    --- PASS: TestDecodeHonorsCursorGrants/wrapped_exhaustion_ends_decoding (0.00s)
+=== RUN   TestSDKWrappersDeclareCursorGrants
+=== RUN   TestSDKWrappersDeclareCursorGrants/IteratorValue_lends_its_target
+=== RUN   TestSDKWrappersDeclareCursorGrants/IterableValue_forwards_a_fresh_grant
+=== RUN   TestSDKWrappersDeclareCursorGrants/IterableValue_forwards_a_borrowed_grant
+=== RUN   TestSDKWrappersDeclareCursorGrants/IterableValue_keeps_an_undeclared_target_undeclared
+=== RUN   TestSDKWrappersDeclareCursorGrants/IterableValue_does_not_change_a_self-returning_target
+--- PASS: TestSDKWrappersDeclareCursorGrants (0.00s)
+    --- PASS: TestSDKWrappersDeclareCursorGrants/IteratorValue_lends_its_target (0.00s)
+    --- PASS: TestSDKWrappersDeclareCursorGrants/IterableValue_forwards_a_fresh_grant (0.00s)
+    --- PASS: TestSDKWrappersDeclareCursorGrants/IterableValue_forwards_a_borrowed_grant (0.00s)
+    --- PASS: TestSDKWrappersDeclareCursorGrants/IterableValue_keeps_an_undeclared_target_undeclared (0.00s)
+    --- PASS: TestSDKWrappersDeclareCursorGrants/IterableValue_does_not_change_a_self-returning_target (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/sdk	0.977s
+=== RUN   TestMaterializerAdmission
+=== RUN   TestMaterializerAdmission/success
+=== RUN   TestMaterializerAdmission/error
+=== RUN   TestMaterializerAdmission/panic
+--- PASS: TestMaterializerAdmission (0.00s)
+    --- PASS: TestMaterializerAdmission/success (0.00s)
+    --- PASS: TestMaterializerAdmission/error (0.00s)
+    --- PASS: TestMaterializerAdmission/panic (0.00s)
+=== RUN   TestOverlappingDetachedResults
+--- PASS: TestOverlappingDetachedResults (0.00s)
+=== RUN   TestLateMaterializerFactoryRollsBack
+--- PASS: TestLateMaterializerFactoryRollsBack (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/materialization	0.461s
+=== RUN   TestForLoopHonorsBorrowedCursorDeclarations
+=== RUN   TestForLoopHonorsBorrowedCursorDeclarations/none
+=== RUN   TestForLoopHonorsBorrowedCursorDeclarations/none/declared_parameter
+=== RUN   TestForLoopHonorsBorrowedCursorDeclarations/none/declared_produced
+=== RUN   TestForLoopHonorsBorrowedCursorDeclarations/none/undeclared_parameter
+=== RUN   TestForLoopHonorsBorrowedCursorDeclarations/none/undeclared_produced
+=== RUN   TestForLoopHonorsBorrowedCursorDeclarations/basic
+=== RUN   TestForLoopHonorsBorrowedCursorDeclarations/basic/declared_parameter
+=== RUN   TestForLoopHonorsBorrowedCursorDeclarations/basic/declared_produced
+=== RUN   TestForLoopHonorsBorrowedCursorDeclarations/basic/undeclared_parameter
+=== RUN   TestForLoopHonorsBorrowedCursorDeclarations/basic/undeclared_produced
+=== RUN   TestForLoopHonorsBorrowedCursorDeclarations/full
+=== RUN   TestForLoopHonorsBorrowedCursorDeclarations/full/declared_parameter
+=== RUN   TestForLoopHonorsBorrowedCursorDeclarations/full/declared_produced
+=== RUN   TestForLoopHonorsBorrowedCursorDeclarations/full/undeclared_parameter
+=== RUN   TestForLoopHonorsBorrowedCursorDeclarations/full/undeclared_produced
+--- PASS: TestForLoopHonorsBorrowedCursorDeclarations (0.04s)
+    --- PASS: TestForLoopHonorsBorrowedCursorDeclarations/none (0.04s)
+        --- PASS: TestForLoopHonorsBorrowedCursorDeclarations/none/declared_parameter (0.03s)
+        --- PASS: TestForLoopHonorsBorrowedCursorDeclarations/none/declared_produced (0.01s)
+        --- PASS: TestForLoopHonorsBorrowedCursorDeclarations/none/undeclared_parameter (0.00s)
+        --- PASS: TestForLoopHonorsBorrowedCursorDeclarations/none/undeclared_produced (0.00s)
+    --- PASS: TestForLoopHonorsBorrowedCursorDeclarations/basic (0.00s)
+        --- PASS: TestForLoopHonorsBorrowedCursorDeclarations/basic/declared_parameter (0.00s)
+        --- PASS: TestForLoopHonorsBorrowedCursorDeclarations/basic/declared_produced (0.00s)
+        --- PASS: TestForLoopHonorsBorrowedCursorDeclarations/basic/undeclared_parameter (0.00s)
+        --- PASS: TestForLoopHonorsBorrowedCursorDeclarations/basic/undeclared_produced (0.00s)
+    --- PASS: TestForLoopHonorsBorrowedCursorDeclarations/full (0.00s)
+        --- PASS: TestForLoopHonorsBorrowedCursorDeclarations/full/declared_parameter (0.00s)
+        --- PASS: TestForLoopHonorsBorrowedCursorDeclarations/full/declared_produced (0.00s)
+        --- PASS: TestForLoopHonorsBorrowedCursorDeclarations/full/undeclared_parameter (0.00s)
+        --- PASS: TestForLoopHonorsBorrowedCursorDeclarations/full/undeclared_produced (0.00s)
+=== RUN   TestApplyQuery_ListSourceFlattensResults
+--- PASS: TestApplyQuery_ListSourceFlattensResults (0.00s)
+=== RUN   TestResultMaterializeIsOneShot
+--- PASS: TestResultMaterializeIsOneShot (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/vm	0.761s

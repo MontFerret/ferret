@@ -1,0 +1,15 @@
+package vm
+
+import "context"
+
+type r3Stock struct{}
+
+func (r3Stock) begin(context.Context) {}
+func (r3Stock) end(result *Result, err error) error {
+	if err != nil {
+		return err
+	}
+	return result.Close()
+}
+func r3Modes() []string                                            { return []string{"MODE"} }
+func r3Setup(*VM, *r3Fixture, string, bool, *Environment) r3Driver { return r3Stock{} }

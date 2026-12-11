@@ -1,0 +1,40 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3ColdBinding/historical         	   25047	      4467 ns/op	    5400 B/op	      64 allocs/op
+BenchmarkR3ColdBinding/historical         	   26449	      4372 ns/op	    5400 B/op	      64 allocs/op
+BenchmarkR3ColdBinding/historical         	   27566	      4314 ns/op	    5400 B/op	      64 allocs/op
+BenchmarkR3ColdBinding/historical         	   24966	      4707 ns/op	    5400 B/op	      64 allocs/op
+BenchmarkR3ColdBinding/historical         	   28791	      4216 ns/op	    5400 B/op	      64 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3ColdBinding/integration         	   27348	      4348 ns/op	    5416 B/op	      65 allocs/op
+BenchmarkR3ColdBinding/integration         	   28095	      4424 ns/op	    5416 B/op	      65 allocs/op
+BenchmarkR3ColdBinding/integration         	   26892	      4416 ns/op	    5416 B/op	      65 allocs/op
+BenchmarkR3ColdBinding/integration         	   26391	      4097 ns/op	    5416 B/op	      65 allocs/op
+BenchmarkR3ColdBinding/integration         	   31339	      4205 ns/op	    5416 B/op	      65 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3ColdBinding/exact         	   17859	      6744 ns/op	    8042 B/op	     107 allocs/op
+BenchmarkR3ColdBinding/exact         	   17718	      6757 ns/op	    8042 B/op	     107 allocs/op
+BenchmarkR3ColdBinding/exact         	   17475	      6739 ns/op	    8042 B/op	     107 allocs/op
+BenchmarkR3ColdBinding/exact         	   17612	      6640 ns/op	    8042 B/op	     107 allocs/op
+BenchmarkR3ColdBinding/exact         	   17871	      6554 ns/op	    8042 B/op	     107 allocs/op
+BenchmarkR3ColdBinding/service       	   23917	      4928 ns/op	    5784 B/op	      73 allocs/op
+BenchmarkR3ColdBinding/service       	   24574	      4750 ns/op	    5784 B/op	      73 allocs/op
+BenchmarkR3ColdBinding/service       	   22959	      5067 ns/op	    5784 B/op	      73 allocs/op
+BenchmarkR3ColdBinding/service       	   25921	      4652 ns/op	    5784 B/op	      73 allocs/op
+BenchmarkR3ColdBinding/service       	   21230	      5269 ns/op	    5784 B/op	      73 allocs/op
+BenchmarkR3ColdBinding/command       	   24894	      4747 ns/op	    5600 B/op	      69 allocs/op
+BenchmarkR3ColdBinding/command       	   26126	      4998 ns/op	    5600 B/op	      69 allocs/op
+BenchmarkR3ColdBinding/command       	   26691	      4739 ns/op	    5600 B/op	      69 allocs/op
+BenchmarkR3ColdBinding/command       	   24084	      4773 ns/op	    5600 B/op	      69 allocs/op
+BenchmarkR3ColdBinding/command       	   25663	      4725 ns/op	    5600 B/op	      69 allocs/op
+PASS

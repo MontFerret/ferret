@@ -1,0 +1,89 @@
+package vm
+
+import (
+	"context"
+	"fmt"
+	"strings"
+	"testing"
+
+	"github.com/MontFerret/ferret/v2/pkg/compiler"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+)
+
+func BenchmarkR3cOrdinary(b *testing.B) {
+	for _, n := range []int{8, 128} {
+		for _, w := range []struct{ name, expr string }{{"object", "@obj.x"}, {"fast", "o.x"}, {"index", "@arr[0]"}, {"host", "VISIT(7)"}, {"iteration", ""}} {
+			b.Run(fmt.Sprintf("%s/%d", w.name, n), func(b *testing.B) {
+				ctx := context.Background()
+
+				obj := runtime.NewObject()
+				if err := obj.Set(ctx, runtime.String("x"), runtime.Int(7)); err != nil {
+					b.Fatal(err)
+				}
+
+				arr := runtime.NewArray(n)
+				for range n {
+					if err := arr.Append(ctx, runtime.Int(7)); err != nil {
+						b.Fatal(err)
+					}
+				}
+
+				env, err := NewEnvironment([]EnvironmentOption{WithParam("obj", obj), WithParam("arr", arr), WithFunctionsRegistrar(func(d runtime.FunctionDefs) {
+					d.A1().Add("VISIT", func(_ runtime.CallContext, v runtime.Value) (runtime.Value, error) { return v, nil })
+				})})
+
+				if err != nil {
+					b.Fatal(err)
+				}
+
+				var q strings.Builder
+
+				if w.name == "iteration" {
+					q.WriteString("RETURN (FOR x IN @arr RETURN x)")
+				} else {
+					if w.name == "fast" {
+						q.WriteString("LET o = { x: 7 }\n")
+					}
+
+					for i := range n {
+						fmt.Fprintf(&q, "LET v%d = %s\n", i, w.expr)
+					}
+
+					fmt.Fprintf(&q, "RETURN v%d", n-1)
+				}
+
+				program := benchmarkCompileCancellationProgram(b, mustNewCompiler(b, compiler.WithOptimizationLevel(compiler.None)), q.String())
+
+				vm, err := New(program)
+				if err != nil {
+					b.Fatal(err)
+				}
+
+				defer vm.Close()
+				SETUP
+				b.ReportAllocs()
+				for b.Loop() {
+					driver.begin(ctx)
+
+					r, err := vm.Run(ctx, env)
+					if err != nil {
+						b.Fatal(err)
+					}
+
+					if w.name == "iteration" {
+						size, err := r.Root().(runtime.List).Length(ctx)
+						if err != nil || size != runtime.Int(n) {
+							b.Fatal(size, err)
+						}
+					} else if r.Root() != runtime.Int(7) {
+						b.Fatal(r.Root())
+					}
+
+					if err = driver.end(r, nil); err != nil {
+						b.Fatal(err)
+					}
+				}
+			})
+		}
+	}
+}

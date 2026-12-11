@@ -1,0 +1,20 @@
+package vm
+
+import (
+	"context"
+
+	a "github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-r3c/testdata/author"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+)
+
+type r3cRows struct {
+	e    *r3Execution
+	rows a.RowProducer
+}
+
+func (it *r3cRows) Next(ctx context.Context) (runtime.Value, runtime.Value, error) {
+	step, err := it.rows.NextStep(ctx)
+	row, err := r3cResolve(ctx, it.e, step, err)
+
+	return row.Value, row.Key, err
+}

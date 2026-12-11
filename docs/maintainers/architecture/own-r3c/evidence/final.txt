@@ -1,0 +1,336 @@
+round 1 mode stock
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3cOrdinary/object/8         	  320074	       563.5 ns/op	     192 B/op	       9 allocs/op
+BenchmarkR3cOrdinary/fast/8           	  710011	       354.9 ns/op	     144 B/op	       3 allocs/op
+BenchmarkR3cOrdinary/index/8          	  671421	       388.2 ns/op	      64 B/op	       1 allocs/op
+BenchmarkR3cOrdinary/host/8           	  650514	       429.4 ns/op	      88 B/op	       2 allocs/op
+BenchmarkR3cOrdinary/iteration/8      	  237166	       773.3 ns/op	     440 B/op	       6 allocs/op
+BenchmarkR3cOrdinary/object/128       	   28396	      6616 ns/op	    2112 B/op	     129 allocs/op
+BenchmarkR3cOrdinary/fast/128         	  108698	      2053 ns/op	     144 B/op	       3 allocs/op
+BenchmarkR3cOrdinary/index/128        	   69422	      2675 ns/op	      64 B/op	       1 allocs/op
+BenchmarkR3cOrdinary/host/128         	   64764	      3113 ns/op	      88 B/op	       2 allocs/op
+BenchmarkR3cOrdinary/iteration/128    	   25875	      7158 ns/op	    4408 B/op	       9 allocs/op
+PASS
+round 1 mode outcome
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3cOrdinary/object/8         	  361251	       610.3 ns/op	     208 B/op	       9 allocs/op
+BenchmarkR3cOrdinary/fast/8           	  381685	       408.6 ns/op	     160 B/op	       3 allocs/op
+BenchmarkR3cOrdinary/index/8          	  616411	       441.5 ns/op	      80 B/op	       1 allocs/op
+BenchmarkR3cOrdinary/host/8           	  553824	       497.2 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3cOrdinary/iteration/8      	  245678	       826.5 ns/op	     456 B/op	       6 allocs/op
+BenchmarkR3cOrdinary/object/128       	   28929	      6608 ns/op	    2128 B/op	     129 allocs/op
+BenchmarkR3cOrdinary/fast/128         	  109518	      2193 ns/op	     160 B/op	       3 allocs/op
+BenchmarkR3cOrdinary/index/128        	   61884	      3138 ns/op	      80 B/op	       1 allocs/op
+BenchmarkR3cOrdinary/host/128         	   56432	      3565 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3cOrdinary/iteration/128    	   24592	      7292 ns/op	    4424 B/op	       9 allocs/op
+PASS
+round 1 mode candidate
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3cOrdinary/object/8         	  319743	       625.5 ns/op	     208 B/op	       9 allocs/op
+BenchmarkR3cOrdinary/fast/8           	  568569	       416.9 ns/op	     160 B/op	       3 allocs/op
+BenchmarkR3cOrdinary/index/8          	  612070	       447.0 ns/op	      80 B/op	       1 allocs/op
+BenchmarkR3cOrdinary/host/8           	  559113	       489.6 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3cOrdinary/iteration/8      	  196900	       845.8 ns/op	     456 B/op	       6 allocs/op
+BenchmarkR3cOrdinary/object/128       	   25759	      6964 ns/op	    2128 B/op	     129 allocs/op
+BenchmarkR3cOrdinary/fast/128         	   81022	      2268 ns/op	     160 B/op	       3 allocs/op
+BenchmarkR3cOrdinary/index/128        	   68545	      2876 ns/op	      80 B/op	       1 allocs/op
+BenchmarkR3cOrdinary/host/128         	   56744	      3255 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3cOrdinary/iteration/128    	   24598	      7286 ns/op	    4424 B/op	       9 allocs/op
+BenchmarkR3cComponent/ordinary        	49570280	         3.689 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3cComponent/optional        	26562058	         6.738 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3cComponent/immediate       	20873599	         8.825 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3cComponent/captured        	 4042676	        44.05 ns/op	      32 B/op	       2 allocs/op
+BenchmarkR3cComponent/bind-view       	 6909622	        26.53 ns/op	      32 B/op	       1 allocs/op
+BenchmarkR3cComponent/scope           	 1000000	       173.1 ns/op	     184 B/op	       5 allocs/op
+BenchmarkR3cComponent/nested          	 1000000	       180.9 ns/op	     184 B/op	       5 allocs/op
+BenchmarkR3cComponent/lease           	  339544	       554.7 ns/op	     528 B/op	      14 allocs/op
+PASS
+round 2 mode outcome
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3cOrdinary/object/8         	  459886	       612.3 ns/op	     208 B/op	       9 allocs/op
+BenchmarkR3cOrdinary/fast/8           	  440080	       413.1 ns/op	     160 B/op	       3 allocs/op
+BenchmarkR3cOrdinary/index/8          	  620341	       441.0 ns/op	      80 B/op	       1 allocs/op
+BenchmarkR3cOrdinary/host/8           	  550900	       515.3 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3cOrdinary/iteration/8      	  237439	       833.6 ns/op	     456 B/op	       6 allocs/op
+BenchmarkR3cOrdinary/object/128       	   27368	      6931 ns/op	    2128 B/op	     129 allocs/op
+BenchmarkR3cOrdinary/fast/128         	  105819	      2170 ns/op	     160 B/op	       3 allocs/op
+BenchmarkR3cOrdinary/index/128        	   62098	      2923 ns/op	      80 B/op	       1 allocs/op
+BenchmarkR3cOrdinary/host/128         	   48602	      3665 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3cOrdinary/iteration/128    	   25032	      7356 ns/op	    4424 B/op	       9 allocs/op
+PASS
+round 2 mode candidate
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3cOrdinary/object/8         	  274299	       616.8 ns/op	     208 B/op	       9 allocs/op
+BenchmarkR3cOrdinary/fast/8           	  433090	       414.0 ns/op	     160 B/op	       3 allocs/op
+BenchmarkR3cOrdinary/index/8          	  615112	       446.9 ns/op	      80 B/op	       1 allocs/op
+BenchmarkR3cOrdinary/host/8           	  531750	       493.1 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3cOrdinary/iteration/8      	  204585	       843.1 ns/op	     456 B/op	       6 allocs/op
+BenchmarkR3cOrdinary/object/128       	   27966	      6688 ns/op	    2128 B/op	     129 allocs/op
+BenchmarkR3cOrdinary/fast/128         	  106032	      2154 ns/op	     160 B/op	       3 allocs/op
+BenchmarkR3cOrdinary/index/128        	   56272	      2855 ns/op	      80 B/op	       1 allocs/op
+BenchmarkR3cOrdinary/host/128         	   56019	      3664 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3cOrdinary/iteration/128    	   24811	      7327 ns/op	    4424 B/op	       9 allocs/op
+BenchmarkR3cComponent/ordinary        	48629472	         3.694 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3cComponent/optional        	26542800	         6.793 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3cComponent/immediate       	20080321	         8.783 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3cComponent/captured        	 4001733	        44.37 ns/op	      32 B/op	       2 allocs/op
+BenchmarkR3cComponent/bind-view       	 6725409	        29.55 ns/op	      32 B/op	       1 allocs/op
+BenchmarkR3cComponent/scope           	 1000000	       180.6 ns/op	     184 B/op	       5 allocs/op
+BenchmarkR3cComponent/nested          	 1000000	       183.1 ns/op	     184 B/op	       5 allocs/op
+BenchmarkR3cComponent/lease           	  340074	       571.7 ns/op	     528 B/op	      14 allocs/op
+PASS
+round 2 mode stock
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3cOrdinary/object/8         	  496945	       559.6 ns/op	     192 B/op	       9 allocs/op
+BenchmarkR3cOrdinary/fast/8           	  466910	       355.8 ns/op	     144 B/op	       3 allocs/op
+BenchmarkR3cOrdinary/index/8          	  693819	       385.3 ns/op	      64 B/op	       1 allocs/op
+BenchmarkR3cOrdinary/host/8           	  651484	       423.9 ns/op	      88 B/op	       2 allocs/op
+BenchmarkR3cOrdinary/iteration/8      	  245324	       777.2 ns/op	     440 B/op	       6 allocs/op
+BenchmarkR3cOrdinary/object/128       	   26662	      6746 ns/op	    2112 B/op	     129 allocs/op
+BenchmarkR3cOrdinary/fast/128         	   84330	      2144 ns/op	     144 B/op	       3 allocs/op
+BenchmarkR3cOrdinary/index/128        	   69626	      2681 ns/op	      64 B/op	       1 allocs/op
+BenchmarkR3cOrdinary/host/128         	   64208	      3001 ns/op	      88 B/op	       2 allocs/op
+BenchmarkR3cOrdinary/iteration/128    	   25534	      7118 ns/op	    4408 B/op	       9 allocs/op
+PASS
+round 3 mode candidate
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3cOrdinary/object/8         	  289962	       618.0 ns/op	     208 B/op	       9 allocs/op
+BenchmarkR3cOrdinary/fast/8           	  535966	       409.2 ns/op	     160 B/op	       3 allocs/op
+BenchmarkR3cOrdinary/index/8          	  616711	       439.3 ns/op	      80 B/op	       1 allocs/op
+BenchmarkR3cOrdinary/host/8           	  557455	       495.8 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3cOrdinary/iteration/8      	  221413	       821.2 ns/op	     456 B/op	       6 allocs/op
+BenchmarkR3cOrdinary/object/128       	   27220	      6827 ns/op	    2128 B/op	     129 allocs/op
+BenchmarkR3cOrdinary/fast/128         	   85952	      2151 ns/op	     160 B/op	       3 allocs/op
+BenchmarkR3cOrdinary/index/128        	   68643	      2842 ns/op	      80 B/op	       1 allocs/op
+BenchmarkR3cOrdinary/host/128         	   45880	      3539 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3cOrdinary/iteration/128    	   24421	      7302 ns/op	    4424 B/op	       9 allocs/op
+BenchmarkR3cComponent/ordinary        	48677709	         3.690 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3cComponent/optional        	26533342	         6.702 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3cComponent/immediate       	20806443	         8.839 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3cComponent/captured        	 4137938	        43.00 ns/op	      32 B/op	       2 allocs/op
+BenchmarkR3cComponent/bind-view       	 7114788	        25.48 ns/op	      32 B/op	       1 allocs/op
+BenchmarkR3cComponent/scope           	 1000000	       175.2 ns/op	     184 B/op	       5 allocs/op
+BenchmarkR3cComponent/nested          	 1000000	       175.2 ns/op	     184 B/op	       5 allocs/op
+BenchmarkR3cComponent/lease           	  345962	       560.2 ns/op	     528 B/op	      14 allocs/op
+PASS
+round 3 mode stock
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3cOrdinary/object/8         	  500103	       557.4 ns/op	     192 B/op	       9 allocs/op
+BenchmarkR3cOrdinary/fast/8           	  512626	       349.6 ns/op	     144 B/op	       3 allocs/op
+BenchmarkR3cOrdinary/index/8          	  686770	       379.2 ns/op	      64 B/op	       1 allocs/op
+BenchmarkR3cOrdinary/host/8           	  653356	       428.2 ns/op	      88 B/op	       2 allocs/op
+BenchmarkR3cOrdinary/iteration/8      	  249285	       767.2 ns/op	     440 B/op	       6 allocs/op
+BenchmarkR3cOrdinary/object/128       	   26709	      6574 ns/op	    2112 B/op	     129 allocs/op
+BenchmarkR3cOrdinary/fast/128         	  108508	      2024 ns/op	     144 B/op	       3 allocs/op
+BenchmarkR3cOrdinary/index/128        	   69664	      2856 ns/op	      64 B/op	       1 allocs/op
+BenchmarkR3cOrdinary/host/128         	   64260	      3111 ns/op	      88 B/op	       2 allocs/op
+BenchmarkR3cOrdinary/iteration/128    	   25360	      7242 ns/op	    4408 B/op	       9 allocs/op
+PASS
+round 3 mode outcome
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3cOrdinary/object/8         	  338109	       603.8 ns/op	     208 B/op	       9 allocs/op
+BenchmarkR3cOrdinary/fast/8           	  541528	       410.4 ns/op	     160 B/op	       3 allocs/op
+BenchmarkR3cOrdinary/index/8          	  619851	       441.8 ns/op	      80 B/op	       1 allocs/op
+BenchmarkR3cOrdinary/host/8           	  564115	       496.0 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3cOrdinary/iteration/8      	  215830	       820.5 ns/op	     456 B/op	       6 allocs/op
+BenchmarkR3cOrdinary/object/128       	   26292	      6898 ns/op	    2128 B/op	     129 allocs/op
+BenchmarkR3cOrdinary/fast/128         	   82873	      2149 ns/op	     160 B/op	       3 allocs/op
+BenchmarkR3cOrdinary/index/128        	   68020	      2808 ns/op	      80 B/op	       1 allocs/op
+BenchmarkR3cOrdinary/host/128         	   56674	      3300 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3cOrdinary/iteration/128    	   24832	      7262 ns/op	    4424 B/op	       9 allocs/op
+PASS
+round 4 mode stock
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3cOrdinary/object/8         	  345146	       555.6 ns/op	     192 B/op	       9 allocs/op
+BenchmarkR3cOrdinary/fast/8           	  605016	       356.4 ns/op	     144 B/op	       3 allocs/op
+BenchmarkR3cOrdinary/index/8          	  691486	       384.2 ns/op	      64 B/op	       1 allocs/op
+BenchmarkR3cOrdinary/host/8           	  609394	       415.4 ns/op	      88 B/op	       2 allocs/op
+BenchmarkR3cOrdinary/iteration/8      	  234120	       782.3 ns/op	     440 B/op	       6 allocs/op
+BenchmarkR3cOrdinary/object/128       	   26410	      6841 ns/op	    2112 B/op	     129 allocs/op
+BenchmarkR3cOrdinary/fast/128         	   88772	      2064 ns/op	     144 B/op	       3 allocs/op
+BenchmarkR3cOrdinary/index/128        	   60800	      2842 ns/op	      64 B/op	       1 allocs/op
+BenchmarkR3cOrdinary/host/128         	   64519	      3279 ns/op	      88 B/op	       2 allocs/op
+BenchmarkR3cOrdinary/iteration/128    	   24444	      7202 ns/op	    4408 B/op	       9 allocs/op
+PASS
+round 4 mode candidate
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3cOrdinary/object/8         	  384064	       617.8 ns/op	     208 B/op	       9 allocs/op
+BenchmarkR3cOrdinary/fast/8           	  429722	       416.6 ns/op	     160 B/op	       3 allocs/op
+BenchmarkR3cOrdinary/index/8          	  342990	       451.3 ns/op	      80 B/op	       1 allocs/op
+BenchmarkR3cOrdinary/host/8           	  463548	       508.0 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3cOrdinary/iteration/8      	  229750	       830.3 ns/op	     456 B/op	       6 allocs/op
+BenchmarkR3cOrdinary/object/128       	   27151	      6694 ns/op	    2128 B/op	     129 allocs/op
+BenchmarkR3cOrdinary/fast/128         	  105327	      2205 ns/op	     160 B/op	       3 allocs/op
+BenchmarkR3cOrdinary/index/128        	   51711	      2965 ns/op	      80 B/op	       1 allocs/op
+BenchmarkR3cOrdinary/host/128         	   56708	      3550 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3cOrdinary/iteration/128    	   24042	      7404 ns/op	    4424 B/op	       9 allocs/op
+BenchmarkR3cComponent/ordinary        	48470160	         3.692 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3cComponent/optional        	26510872	         6.696 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3cComponent/immediate       	20839464	         8.765 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3cComponent/captured        	 3979900	        43.78 ns/op	      32 B/op	       2 allocs/op
+BenchmarkR3cComponent/bind-view       	 6924052	        27.02 ns/op	      32 B/op	       1 allocs/op
+BenchmarkR3cComponent/scope           	 1000000	       173.0 ns/op	     184 B/op	       5 allocs/op
+BenchmarkR3cComponent/nested          	 1000000	       177.3 ns/op	     184 B/op	       5 allocs/op
+BenchmarkR3cComponent/lease           	  337668	       575.1 ns/op	     528 B/op	      14 allocs/op
+PASS
+round 4 mode outcome
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3cOrdinary/object/8         	  442124	       618.8 ns/op	     208 B/op	       9 allocs/op
+BenchmarkR3cOrdinary/fast/8           	  429812	       416.6 ns/op	     160 B/op	       3 allocs/op
+BenchmarkR3cOrdinary/index/8          	  425493	       438.8 ns/op	      80 B/op	       1 allocs/op
+BenchmarkR3cOrdinary/host/8           	  352866	       488.7 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3cOrdinary/iteration/8      	  256407	       837.9 ns/op	     456 B/op	       6 allocs/op
+BenchmarkR3cOrdinary/object/128       	   26584	      6596 ns/op	    2128 B/op	     129 allocs/op
+BenchmarkR3cOrdinary/fast/128         	   73568	      2319 ns/op	     160 B/op	       3 allocs/op
+BenchmarkR3cOrdinary/index/128        	   59830	      3065 ns/op	      80 B/op	       1 allocs/op
+BenchmarkR3cOrdinary/host/128         	   53208	      3618 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3cOrdinary/iteration/128    	   24142	      7476 ns/op	    4424 B/op	       9 allocs/op
+PASS
+round 5 mode outcome
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3cOrdinary/object/8         	  450595	       624.5 ns/op	     208 B/op	       9 allocs/op
+BenchmarkR3cOrdinary/fast/8           	  424536	       422.8 ns/op	     160 B/op	       3 allocs/op
+BenchmarkR3cOrdinary/index/8          	  399033	       461.2 ns/op	      80 B/op	       1 allocs/op
+BenchmarkR3cOrdinary/host/8           	  552980	       509.8 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3cOrdinary/iteration/8      	  273968	       838.4 ns/op	     456 B/op	       6 allocs/op
+BenchmarkR3cOrdinary/object/128       	   26072	      6758 ns/op	    2128 B/op	     129 allocs/op
+BenchmarkR3cOrdinary/fast/128         	  105262	      2201 ns/op	     160 B/op	       3 allocs/op
+BenchmarkR3cOrdinary/index/128        	   66439	      2913 ns/op	      80 B/op	       1 allocs/op
+BenchmarkR3cOrdinary/host/128         	   48292	      3830 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3cOrdinary/iteration/128    	   24838	      7378 ns/op	    4424 B/op	       9 allocs/op
+PASS
+round 5 mode stock
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3cOrdinary/object/8         	  491881	       564.2 ns/op	     192 B/op	       9 allocs/op
+BenchmarkR3cOrdinary/fast/8           	  479419	       356.0 ns/op	     144 B/op	       3 allocs/op
+BenchmarkR3cOrdinary/index/8          	  687350	       386.2 ns/op	      64 B/op	       1 allocs/op
+BenchmarkR3cOrdinary/host/8           	  649515	       428.8 ns/op	      88 B/op	       2 allocs/op
+BenchmarkR3cOrdinary/iteration/8      	  209364	       768.5 ns/op	     440 B/op	       6 allocs/op
+BenchmarkR3cOrdinary/object/128       	   27150	      6693 ns/op	    2112 B/op	     129 allocs/op
+BenchmarkR3cOrdinary/fast/128         	   85245	      2161 ns/op	     144 B/op	       3 allocs/op
+BenchmarkR3cOrdinary/index/128        	   58783	      2665 ns/op	      64 B/op	       1 allocs/op
+BenchmarkR3cOrdinary/host/128         	   54441	      3496 ns/op	      88 B/op	       2 allocs/op
+BenchmarkR3cOrdinary/iteration/128    	   25051	      7245 ns/op	    4408 B/op	       9 allocs/op
+PASS
+round 5 mode candidate
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3cOrdinary/object/8         	  273882	       626.9 ns/op	     208 B/op	       9 allocs/op
+BenchmarkR3cOrdinary/fast/8           	  430570	       419.6 ns/op	     160 B/op	       3 allocs/op
+BenchmarkR3cOrdinary/index/8          	  405534	       439.7 ns/op	      80 B/op	       1 allocs/op
+BenchmarkR3cOrdinary/host/8           	  353094	       503.6 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3cOrdinary/iteration/8      	  233353	       844.9 ns/op	     456 B/op	       6 allocs/op
+BenchmarkR3cOrdinary/object/128       	   26347	      6778 ns/op	    2128 B/op	     129 allocs/op
+BenchmarkR3cOrdinary/fast/128         	  107776	      2113 ns/op	     160 B/op	       3 allocs/op
+BenchmarkR3cOrdinary/index/128        	   69018	      3027 ns/op	      80 B/op	       1 allocs/op
+BenchmarkR3cOrdinary/host/128         	   43298	      3582 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3cOrdinary/iteration/128    	   24903	      7250 ns/op	    4424 B/op	       9 allocs/op
+BenchmarkR3cComponent/ordinary        	48780487	         3.661 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3cComponent/optional        	27684142	         6.652 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3cComponent/immediate       	20791620	         8.891 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3cComponent/captured        	 3814700	        44.84 ns/op	      32 B/op	       2 allocs/op
+BenchmarkR3cComponent/bind-view       	 6905966	        25.75 ns/op	      32 B/op	       1 allocs/op
+BenchmarkR3cComponent/scope           	 1000000	       174.3 ns/op	     184 B/op	       5 allocs/op
+BenchmarkR3cComponent/nested          	 1000000	       183.3 ns/op	     184 B/op	       5 allocs/op
+BenchmarkR3cComponent/lease           	  343305	       556.7 ns/op	     528 B/op	      14 allocs/op
+PASS
+round 6 mode candidate
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3cOrdinary/object/8         	  275592	       613.5 ns/op	     208 B/op	       9 allocs/op
+BenchmarkR3cOrdinary/fast/8           	  436460	       413.0 ns/op	     160 B/op	       3 allocs/op
+BenchmarkR3cOrdinary/index/8          	  619692	       443.2 ns/op	      80 B/op	       1 allocs/op
+BenchmarkR3cOrdinary/host/8           	  563445	       496.7 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3cOrdinary/iteration/8      	  206553	       841.4 ns/op	     456 B/op	       6 allocs/op
+BenchmarkR3cOrdinary/object/128       	   25432	      6882 ns/op	    2128 B/op	     129 allocs/op
+BenchmarkR3cOrdinary/fast/128         	   82240	      2238 ns/op	     160 B/op	       3 allocs/op
+BenchmarkR3cOrdinary/index/128        	   66658	      2878 ns/op	      80 B/op	       1 allocs/op
+BenchmarkR3cOrdinary/host/128         	   56397	      3533 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3cOrdinary/iteration/128    	   24777	      7368 ns/op	    4424 B/op	       9 allocs/op
+BenchmarkR3cComponent/ordinary        	48595022	         3.688 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3cComponent/optional        	26951485	         6.704 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3cComponent/immediate       	20275977	         8.955 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR3cComponent/captured        	 4138738	        44.47 ns/op	      32 B/op	       2 allocs/op
+BenchmarkR3cComponent/bind-view       	 7046664	        26.16 ns/op	      32 B/op	       1 allocs/op
+BenchmarkR3cComponent/scope           	 1000000	       177.9 ns/op	     184 B/op	       5 allocs/op
+BenchmarkR3cComponent/nested          	 1000000	       181.2 ns/op	     184 B/op	       5 allocs/op
+BenchmarkR3cComponent/lease           	  357589	       567.5 ns/op	     528 B/op	      14 allocs/op
+PASS
+round 6 mode outcome
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3cOrdinary/object/8         	  271059	       621.3 ns/op	     208 B/op	       9 allocs/op
+BenchmarkR3cOrdinary/fast/8           	  437155	       412.6 ns/op	     160 B/op	       3 allocs/op
+BenchmarkR3cOrdinary/index/8          	  409276	       447.8 ns/op	      80 B/op	       1 allocs/op
+BenchmarkR3cOrdinary/host/8           	  577778	       500.0 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3cOrdinary/iteration/8      	  247264	       818.5 ns/op	     456 B/op	       6 allocs/op
+BenchmarkR3cOrdinary/object/128       	   26418	      6894 ns/op	    2128 B/op	     129 allocs/op
+BenchmarkR3cOrdinary/fast/128         	  106029	      2108 ns/op	     160 B/op	       3 allocs/op
+BenchmarkR3cOrdinary/index/128        	   60282	      3060 ns/op	      80 B/op	       1 allocs/op
+BenchmarkR3cOrdinary/host/128         	   56532	      3423 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3cOrdinary/iteration/128    	   24958	      7201 ns/op	    4424 B/op	       9 allocs/op
+PASS
+round 6 mode stock
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3cOrdinary/object/8         	  322654	       555.3 ns/op	     192 B/op	       9 allocs/op
+BenchmarkR3cOrdinary/fast/8           	  676776	       353.0 ns/op	     144 B/op	       3 allocs/op
+BenchmarkR3cOrdinary/index/8          	  693864	       383.0 ns/op	      64 B/op	       1 allocs/op
+BenchmarkR3cOrdinary/host/8           	  652054	       428.4 ns/op	      88 B/op	       2 allocs/op
+BenchmarkR3cOrdinary/iteration/8      	  227024	       774.7 ns/op	     440 B/op	       6 allocs/op
+BenchmarkR3cOrdinary/object/128       	   26415	      6875 ns/op	    2112 B/op	     129 allocs/op
+BenchmarkR3cOrdinary/fast/128         	   93328	      2127 ns/op	     144 B/op	       3 allocs/op
+BenchmarkR3cOrdinary/index/128        	   70029	      2738 ns/op	      64 B/op	       1 allocs/op
+BenchmarkR3cOrdinary/host/128         	   64399	      3094 ns/op	      88 B/op	       2 allocs/op
+BenchmarkR3cOrdinary/iteration/128    	   25558	      7148 ns/op	    4408 B/op	       9 allocs/op
+PASS

@@ -1,0 +1,685 @@
+=== RUN   TestR3ABIOrdinary
+    r3abi_contract_test.go:49: outcome {8 scalar false 0} 2 allocations/query, no managed owner or opens
+    r3abi_contract_test.go:49: outcome {128 scalar false 0} 2 allocations/query, no managed owner or opens
+    r3abi_contract_test.go:49: outcome {8 scalar true 0} 2 allocations/query, no managed owner or opens
+    r3abi_contract_test.go:49: outcome {128 scalar true 0} 2 allocations/query, no managed owner or opens
+    r3abi_contract_test.go:49: outcome {8 borrow false 0} 2 allocations/query, no managed owner or opens
+    r3abi_contract_test.go:49: outcome {128 borrow false 0} 2 allocations/query, no managed owner or opens
+    r3abi_contract_test.go:49: outcome {8 borrow true 0} 2 allocations/query, no managed owner or opens
+    r3abi_contract_test.go:49: outcome {128 borrow true 0} 2 allocations/query, no managed owner or opens
+--- PASS: TestR3ABIOrdinary (2.27s)
+=== RUN   TestR3ABIConditional
+--- PASS: TestR3ABIConditional (0.04s)
+=== RUN   TestR3ABICallbackError
+=== RUN   TestR3ABICallbackError/resolver
+=== RUN   TestR3ABICallbackError/protected-FQL
+--- PASS: TestR3ABICallbackError (0.04s)
+    --- PASS: TestR3ABICallbackError/resolver (0.00s)
+    --- PASS: TestR3ABICallbackError/protected-FQL (0.04s)
+=== RUN   TestR3ABIDependentAndReuse
+--- PASS: TestR3ABIDependentAndReuse (0.00s)
+=== RUN   TestR3ABIDirectCursor
+--- PASS: TestR3ABIDirectCursor (0.00s)
+=== RUN   TestR3ABICancellation
+=== RUN   TestR3ABICancellation/before-callback
+=== RUN   TestR3ABICancellation/before-request
+=== RUN   TestR3ABICancellation/in-factory
+--- PASS: TestR3ABICancellation (0.01s)
+    --- PASS: TestR3ABICancellation/before-callback (0.00s)
+    --- PASS: TestR3ABICancellation/before-request (0.00s)
+    --- PASS: TestR3ABICancellation/in-factory (0.00s)
+=== RUN   TestR3ABIPanic
+=== RUN   TestR3ABIPanic/callback/recover
+=== RUN   TestR3ABIPanic/callback/propagate
+=== RUN   TestR3ABIPanic/operation/recover
+=== RUN   TestR3ABIPanic/operation/propagate
+--- PASS: TestR3ABIPanic (0.01s)
+    --- PASS: TestR3ABIPanic/callback/recover (0.00s)
+    --- PASS: TestR3ABIPanic/callback/propagate (0.00s)
+    --- PASS: TestR3ABIPanic/operation/recover (0.00s)
+    --- PASS: TestR3ABIPanic/operation/propagate (0.00s)
+=== RUN   TestR3ABIOutcomeSeparation
+--- PASS: TestR3ABIOutcomeSeparation (0.00s)
+=== RUN   TestR3bProtectedBuilder
+=== RUN   TestR3bProtectedBuilder/population
+=== RUN   TestR3bProtectedBuilder/store-error
+=== RUN   TestR3bProtectedBuilder/recovered-panic
+--- PASS: TestR3bProtectedBuilder (0.04s)
+    --- PASS: TestR3bProtectedBuilder/population (0.01s)
+    --- PASS: TestR3bProtectedBuilder/store-error (0.02s)
+    --- PASS: TestR3bProtectedBuilder/recovered-panic (0.01s)
+=== RUN   TestR3bDetached
+--- PASS: TestR3bDetached (0.01s)
+=== RUN   TestR3bRevokedWorker
+--- PASS: TestR3bRevokedWorker (0.00s)
+=== RUN   TestR3bExecutionAndResumeCancellation
+=== RUN   TestR3bExecutionAndResumeCancellation/run/before
+=== RUN   TestR3bExecutionAndResumeCancellation/run/factory
+=== RUN   TestR3bExecutionAndResumeCancellation/run/publish
+=== RUN   TestR3bExecutionAndResumeCancellation/resume/before
+=== RUN   TestR3bExecutionAndResumeCancellation/resume/factory
+=== RUN   TestR3bExecutionAndResumeCancellation/resume/publish
+--- PASS: TestR3bExecutionAndResumeCancellation (0.00s)
+    --- PASS: TestR3bExecutionAndResumeCancellation/run/before (0.00s)
+    --- PASS: TestR3bExecutionAndResumeCancellation/run/factory (0.00s)
+    --- PASS: TestR3bExecutionAndResumeCancellation/run/publish (0.00s)
+    --- PASS: TestR3bExecutionAndResumeCancellation/resume/before (0.00s)
+    --- PASS: TestR3bExecutionAndResumeCancellation/resume/factory (0.00s)
+    --- PASS: TestR3bExecutionAndResumeCancellation/resume/publish (0.00s)
+=== RUN   TestR3bCleanup
+=== RUN   TestR3bCleanup/success
+=== RUN   TestR3bCleanup/error
+=== RUN   TestR3bCleanup/panic
+--- PASS: TestR3bCleanup (0.00s)
+    --- PASS: TestR3bCleanup/success (0.00s)
+    --- PASS: TestR3bCleanup/error (0.00s)
+    --- PASS: TestR3bCleanup/panic (0.00s)
+=== RUN   TestR3bScratchAndRecovery
+--- PASS: TestR3bScratchAndRecovery (0.00s)
+=== RUN   TestR3bNestedAndJoined
+--- PASS: TestR3bNestedAndJoined (0.00s)
+=== RUN   TestR3bLegacyLoan
+    r3b_boundaries_test.go:420: legacy closes of original closable loan = 1
+--- PASS: TestR3bLegacyLoan (0.00s)
+=== RUN   TestR3bPrivateTraversal
+=== RUN   TestR3bPrivateTraversal/false
+=== RUN   TestR3bPrivateTraversal/true
+--- PASS: TestR3bPrivateTraversal (0.00s)
+    --- PASS: TestR3bPrivateTraversal/false (0.00s)
+    --- PASS: TestR3bPrivateTraversal/true (0.00s)
+=== RUN   TestR3bComparativeCursor
+=== RUN   TestR3bComparativeCursor/service
+=== RUN   TestR3bComparativeCursor/command
+=== RUN   TestR3bComparativeCursor/operation
+--- PASS: TestR3bComparativeCursor (0.00s)
+    --- PASS: TestR3bComparativeCursor/service (0.00s)
+    --- PASS: TestR3bComparativeCursor/command (0.00s)
+    --- PASS: TestR3bComparativeCursor/operation (0.00s)
+=== RUN   TestR3bComparativeBuilder
+=== RUN   TestR3bComparativeBuilder/service/store
+=== RUN   TestR3bComparativeBuilder/service/populate
+=== RUN   TestR3bComparativeBuilder/command/store
+=== RUN   TestR3bComparativeBuilder/command/populate
+=== RUN   TestR3bComparativeBuilder/operation/store
+=== RUN   TestR3bComparativeBuilder/operation/populate
+--- PASS: TestR3bComparativeBuilder (0.00s)
+    --- PASS: TestR3bComparativeBuilder/service/store (0.00s)
+    --- PASS: TestR3bComparativeBuilder/service/populate (0.00s)
+    --- PASS: TestR3bComparativeBuilder/command/store (0.00s)
+    --- PASS: TestR3bComparativeBuilder/command/populate (0.00s)
+    --- PASS: TestR3bComparativeBuilder/operation/store (0.00s)
+    --- PASS: TestR3bComparativeBuilder/operation/populate (0.00s)
+=== RUN   TestR3bDebugOperation
+--- PASS: TestR3bDebugOperation (0.00s)
+=== RUN   TestR3bPropagatingVMPanic
+--- PASS: TestR3bPropagatingVMPanic (0.00s)
+=== RUN   TestR3bRegisteredSQL
+--- PASS: TestR3bRegisteredSQL (0.05s)
+=== RUN   TestR3bHeap
+=== RUN   TestR3bHeap/service
+    r3b_cost_test.go:177: runs=256 opens=256 sampled_peak_B=1224896 live_after_GC_B=1148464 closed_after_GC_B=1062448
+=== RUN   TestR3bHeap/command
+    r3b_cost_test.go:177: runs=256 opens=256 sampled_peak_B=1224896 live_after_GC_B=99968 closed_after_GC_B=7808
+=== RUN   TestR3bHeap/operation
+    r3b_cost_test.go:177: runs=256 opens=256 sampled_peak_B=1296576 live_after_GC_B=94128 closed_after_GC_B=1968
+--- PASS: TestR3bHeap (0.03s)
+    --- PASS: TestR3bHeap/service (0.01s)
+    --- PASS: TestR3bHeap/command (0.01s)
+    --- PASS: TestR3bHeap/operation (0.01s)
+=== RUN   TestR3bSQL
+=== RUN   TestR3bSQL/service/one
+=== RUN   TestR3bSQL/service/two
+=== RUN   TestR3bSQL/service/explicit-commit
+=== RUN   TestR3bSQL/service/failed-ping
+=== RUN   TestR3bSQL/service/failed-begin
+=== RUN   TestR3bSQL/command/one
+=== RUN   TestR3bSQL/command/two
+=== RUN   TestR3bSQL/command/explicit-commit
+=== RUN   TestR3bSQL/command/failed-ping
+=== RUN   TestR3bSQL/command/failed-begin
+=== RUN   TestR3bSQL/operation/one
+=== RUN   TestR3bSQL/operation/two
+=== RUN   TestR3bSQL/operation/explicit-commit
+=== RUN   TestR3bSQL/operation/failed-ping
+=== RUN   TestR3bSQL/operation/failed-begin
+--- PASS: TestR3bSQL (0.00s)
+    --- PASS: TestR3bSQL/service/one (0.00s)
+    --- PASS: TestR3bSQL/service/two (0.00s)
+    --- PASS: TestR3bSQL/service/explicit-commit (0.00s)
+    --- PASS: TestR3bSQL/service/failed-ping (0.00s)
+    --- PASS: TestR3bSQL/service/failed-begin (0.00s)
+    --- PASS: TestR3bSQL/command/one (0.00s)
+    --- PASS: TestR3bSQL/command/two (0.00s)
+    --- PASS: TestR3bSQL/command/explicit-commit (0.00s)
+    --- PASS: TestR3bSQL/command/failed-ping (0.00s)
+    --- PASS: TestR3bSQL/command/failed-begin (0.00s)
+    --- PASS: TestR3bSQL/operation/one (0.00s)
+    --- PASS: TestR3bSQL/operation/two (0.00s)
+    --- PASS: TestR3bSQL/operation/explicit-commit (0.00s)
+    --- PASS: TestR3bSQL/operation/failed-ping (0.00s)
+    --- PASS: TestR3bSQL/operation/failed-begin (0.00s)
+=== RUN   TestR3bOneCommandBoundary
+--- PASS: TestR3bOneCommandBoundary (0.00s)
+=== RUN   TestR3cNative
+--- PASS: TestR3cNative (0.10s)
+=== RUN   TestR3cFQL
+=== RUN   TestR3cFQL/RETURN_@src.child
+    r3c_probes_test.go:105: opens=1 releases=[1] lender closes=0
+=== RUN   TestR3cFQL/RETURN_@src.children[1]
+    r3c_probes_test.go:105: opens=1 releases=[1] lender closes=0
+=== RUN   TestR3cFQL/RETURN_@src.child.node
+    r3c_probes_test.go:105: opens=1 releases=[1] lender closes=0
+=== RUN   TestR3cFQL/RETURN_@src.parentElement
+    r3c_probes_test.go:105: opens=0 releases=[] lender closes=0
+=== RUN   TestR3cFQL/RETURN_@src.children[0]
+    r3c_probes_test.go:105: opens=0 releases=[] lender closes=0
+=== RUN   TestR3cFQL/RETURN_(FOR_item_IN_@src_RETURN_item)
+    r3c_probes_test.go:105: opens=2 releases=[2 1] lender closes=0
+=== RUN   TestR3cFQL/RETURN_(QUERY_"div"_IN_@src_USING_css)
+    r3c_probes_test.go:105: opens=1 releases=[1] lender closes=0
+--- PASS: TestR3cFQL (0.38s)
+    --- PASS: TestR3cFQL/RETURN_@src.child (0.00s)
+    --- PASS: TestR3cFQL/RETURN_@src.children[1] (0.07s)
+    --- PASS: TestR3cFQL/RETURN_@src.child.node (0.10s)
+    --- PASS: TestR3cFQL/RETURN_@src.parentElement (0.00s)
+    --- PASS: TestR3cFQL/RETURN_@src.children[0] (0.00s)
+    --- PASS: TestR3cFQL/RETURN_(FOR_item_IN_@src_RETURN_item) (0.06s)
+    --- PASS: TestR3cFQL/RETURN_(QUERY_"div"_IN_@src_USING_css) (0.15s)
+=== RUN   TestR3cNested
+=== RUN   TestR3cNested/getter
+=== RUN   TestR3cNested/at
+=== RUN   TestR3cNested/already-running
+=== RUN   TestR3cNested/borrow
+=== RUN   TestR3cNested/hidden
+--- PASS: TestR3cNested (0.02s)
+    --- PASS: TestR3cNested/getter (0.00s)
+    --- PASS: TestR3cNested/at (0.00s)
+    --- PASS: TestR3cNested/already-running (0.00s)
+    --- PASS: TestR3cNested/borrow (0.00s)
+    --- PASS: TestR3cNested/hidden (0.00s)
+=== RUN   TestR3cDirectAndAdmission
+--- PASS: TestR3cDirectAndAdmission (0.00s)
+=== RUN   TestR3cPartialAndPublication
+=== RUN   TestR3cPartialAndPublication/limit
+    r3c_probes_test.go:322: factory entries=1 release order=[1]
+=== RUN   TestR3cPartialAndPublication/failure
+    r3c_probes_test.go:322: factory entries=2 release order=[2 1]
+=== RUN   TestR3cPartialAndPublication/panic
+    r3c_probes_test.go:322: factory entries=2 release order=[2 1]
+=== RUN   TestR3cPartialAndPublication/stored
+    r3c_probes_test.go:322: factory entries=2 release order=[2 1]
+--- PASS: TestR3cPartialAndPublication (0.00s)
+    --- PASS: TestR3cPartialAndPublication/limit (0.00s)
+    --- PASS: TestR3cPartialAndPublication/failure (0.00s)
+    --- PASS: TestR3cPartialAndPublication/panic (0.00s)
+    --- PASS: TestR3cPartialAndPublication/stored (0.00s)
+=== RUN   TestR3cResults
+--- PASS: TestR3cResults (0.00s)
+=== RUN   TestR3cDetachedCodec
+--- PASS: TestR3cDetachedCodec (0.01s)
+=== RUN   TestR3cNonValueStream
+--- PASS: TestR3cNonValueStream (0.00s)
+=== RUN   TestR3cStandaloneControl
+    r3c_probes_test.go:514: limit=1: OpenCursor(plain) entered while full, typed Open refused until settlement
+--- PASS: TestR3cStandaloneControl (0.00s)
+=== RUN   TestR3cRowBudget
+--- PASS: TestR3cRowBudget (0.00s)
+=== RUN   TestR3cLookup
+--- PASS: TestR3cLookup (0.00s)
+=== RUN   TestR3ABIOrdinary
+    r3abi_contract_test.go:49: outcome {8 scalar false 0} 2 allocations/query, no managed owner or opens
+    r3abi_contract_test.go:49: outcome {128 scalar false 0} 2 allocations/query, no managed owner or opens
+    r3abi_contract_test.go:49: outcome {8 scalar true 0} 2 allocations/query, no managed owner or opens
+    r3abi_contract_test.go:49: outcome {128 scalar true 0} 2 allocations/query, no managed owner or opens
+    r3abi_contract_test.go:49: outcome {8 borrow false 0} 2 allocations/query, no managed owner or opens
+    r3abi_contract_test.go:49: outcome {128 borrow false 0} 2 allocations/query, no managed owner or opens
+    r3abi_contract_test.go:49: outcome {8 borrow true 0} 2 allocations/query, no managed owner or opens
+    r3abi_contract_test.go:49: outcome {128 borrow true 0} 2 allocations/query, no managed owner or opens
+--- PASS: TestR3ABIOrdinary (2.15s)
+=== RUN   TestR3ABIConditional
+--- PASS: TestR3ABIConditional (0.01s)
+=== RUN   TestR3ABICallbackError
+=== RUN   TestR3ABICallbackError/resolver
+=== RUN   TestR3ABICallbackError/protected-FQL
+--- PASS: TestR3ABICallbackError (0.01s)
+    --- PASS: TestR3ABICallbackError/resolver (0.00s)
+    --- PASS: TestR3ABICallbackError/protected-FQL (0.01s)
+=== RUN   TestR3ABIDependentAndReuse
+--- PASS: TestR3ABIDependentAndReuse (0.00s)
+=== RUN   TestR3ABIDirectCursor
+--- PASS: TestR3ABIDirectCursor (0.00s)
+=== RUN   TestR3ABICancellation
+=== RUN   TestR3ABICancellation/before-callback
+=== RUN   TestR3ABICancellation/before-request
+=== RUN   TestR3ABICancellation/in-factory
+--- PASS: TestR3ABICancellation (0.01s)
+    --- PASS: TestR3ABICancellation/before-callback (0.00s)
+    --- PASS: TestR3ABICancellation/before-request (0.00s)
+    --- PASS: TestR3ABICancellation/in-factory (0.00s)
+=== RUN   TestR3ABIPanic
+=== RUN   TestR3ABIPanic/callback/recover
+=== RUN   TestR3ABIPanic/callback/propagate
+=== RUN   TestR3ABIPanic/operation/recover
+=== RUN   TestR3ABIPanic/operation/propagate
+--- PASS: TestR3ABIPanic (0.01s)
+    --- PASS: TestR3ABIPanic/callback/recover (0.00s)
+    --- PASS: TestR3ABIPanic/callback/propagate (0.00s)
+    --- PASS: TestR3ABIPanic/operation/recover (0.00s)
+    --- PASS: TestR3ABIPanic/operation/propagate (0.00s)
+=== RUN   TestR3ABIOutcomeSeparation
+--- PASS: TestR3ABIOutcomeSeparation (0.00s)
+=== RUN   TestR3bProtectedBuilder
+=== RUN   TestR3bProtectedBuilder/population
+=== RUN   TestR3bProtectedBuilder/store-error
+=== RUN   TestR3bProtectedBuilder/recovered-panic
+--- PASS: TestR3bProtectedBuilder (0.05s)
+    --- PASS: TestR3bProtectedBuilder/population (0.02s)
+    --- PASS: TestR3bProtectedBuilder/store-error (0.01s)
+    --- PASS: TestR3bProtectedBuilder/recovered-panic (0.01s)
+=== RUN   TestR3bDetached
+--- PASS: TestR3bDetached (0.01s)
+=== RUN   TestR3bRevokedWorker
+--- PASS: TestR3bRevokedWorker (0.00s)
+=== RUN   TestR3bExecutionAndResumeCancellation
+=== RUN   TestR3bExecutionAndResumeCancellation/run/before
+=== RUN   TestR3bExecutionAndResumeCancellation/run/factory
+=== RUN   TestR3bExecutionAndResumeCancellation/run/publish
+=== RUN   TestR3bExecutionAndResumeCancellation/resume/before
+=== RUN   TestR3bExecutionAndResumeCancellation/resume/factory
+=== RUN   TestR3bExecutionAndResumeCancellation/resume/publish
+--- PASS: TestR3bExecutionAndResumeCancellation (0.00s)
+    --- PASS: TestR3bExecutionAndResumeCancellation/run/before (0.00s)
+    --- PASS: TestR3bExecutionAndResumeCancellation/run/factory (0.00s)
+    --- PASS: TestR3bExecutionAndResumeCancellation/run/publish (0.00s)
+    --- PASS: TestR3bExecutionAndResumeCancellation/resume/before (0.00s)
+    --- PASS: TestR3bExecutionAndResumeCancellation/resume/factory (0.00s)
+    --- PASS: TestR3bExecutionAndResumeCancellation/resume/publish (0.00s)
+=== RUN   TestR3bCleanup
+=== RUN   TestR3bCleanup/success
+=== RUN   TestR3bCleanup/error
+=== RUN   TestR3bCleanup/panic
+--- PASS: TestR3bCleanup (0.00s)
+    --- PASS: TestR3bCleanup/success (0.00s)
+    --- PASS: TestR3bCleanup/error (0.00s)
+    --- PASS: TestR3bCleanup/panic (0.00s)
+=== RUN   TestR3bScratchAndRecovery
+--- PASS: TestR3bScratchAndRecovery (0.00s)
+=== RUN   TestR3bNestedAndJoined
+--- PASS: TestR3bNestedAndJoined (0.00s)
+=== RUN   TestR3bLegacyLoan
+    r3b_boundaries_test.go:420: legacy closes of original closable loan = 1
+--- PASS: TestR3bLegacyLoan (0.00s)
+=== RUN   TestR3bPrivateTraversal
+=== RUN   TestR3bPrivateTraversal/false
+=== RUN   TestR3bPrivateTraversal/true
+--- PASS: TestR3bPrivateTraversal (0.00s)
+    --- PASS: TestR3bPrivateTraversal/false (0.00s)
+    --- PASS: TestR3bPrivateTraversal/true (0.00s)
+=== RUN   TestR3bComparativeCursor
+=== RUN   TestR3bComparativeCursor/service
+=== RUN   TestR3bComparativeCursor/command
+=== RUN   TestR3bComparativeCursor/operation
+--- PASS: TestR3bComparativeCursor (0.00s)
+    --- PASS: TestR3bComparativeCursor/service (0.00s)
+    --- PASS: TestR3bComparativeCursor/command (0.00s)
+    --- PASS: TestR3bComparativeCursor/operation (0.00s)
+=== RUN   TestR3bComparativeBuilder
+=== RUN   TestR3bComparativeBuilder/service/store
+=== RUN   TestR3bComparativeBuilder/service/populate
+=== RUN   TestR3bComparativeBuilder/command/store
+=== RUN   TestR3bComparativeBuilder/command/populate
+=== RUN   TestR3bComparativeBuilder/operation/store
+=== RUN   TestR3bComparativeBuilder/operation/populate
+--- PASS: TestR3bComparativeBuilder (0.00s)
+    --- PASS: TestR3bComparativeBuilder/service/store (0.00s)
+    --- PASS: TestR3bComparativeBuilder/service/populate (0.00s)
+    --- PASS: TestR3bComparativeBuilder/command/store (0.00s)
+    --- PASS: TestR3bComparativeBuilder/command/populate (0.00s)
+    --- PASS: TestR3bComparativeBuilder/operation/store (0.00s)
+    --- PASS: TestR3bComparativeBuilder/operation/populate (0.00s)
+=== RUN   TestR3bDebugOperation
+--- PASS: TestR3bDebugOperation (0.00s)
+=== RUN   TestR3bPropagatingVMPanic
+--- PASS: TestR3bPropagatingVMPanic (0.00s)
+=== RUN   TestR3bRegisteredSQL
+--- PASS: TestR3bRegisteredSQL (0.01s)
+=== RUN   TestR3bHeap
+=== RUN   TestR3bHeap/service
+    r3b_cost_test.go:177: runs=256 opens=256 sampled_peak_B=1224896 live_after_GC_B=1148672 closed_after_GC_B=1062656
+=== RUN   TestR3bHeap/command
+    r3b_cost_test.go:177: runs=256 opens=256 sampled_peak_B=1224896 live_after_GC_B=62928 closed_after_GC_B=-29232
+=== RUN   TestR3bHeap/operation
+    r3b_cost_test.go:177: runs=256 opens=256 sampled_peak_B=1296576 live_after_GC_B=56848 closed_after_GC_B=-35312
+--- PASS: TestR3bHeap (0.04s)
+    --- PASS: TestR3bHeap/service (0.02s)
+    --- PASS: TestR3bHeap/command (0.01s)
+    --- PASS: TestR3bHeap/operation (0.01s)
+=== RUN   TestR3bSQL
+=== RUN   TestR3bSQL/service/one
+=== RUN   TestR3bSQL/service/two
+=== RUN   TestR3bSQL/service/explicit-commit
+=== RUN   TestR3bSQL/service/failed-ping
+=== RUN   TestR3bSQL/service/failed-begin
+=== RUN   TestR3bSQL/command/one
+=== RUN   TestR3bSQL/command/two
+=== RUN   TestR3bSQL/command/explicit-commit
+=== RUN   TestR3bSQL/command/failed-ping
+=== RUN   TestR3bSQL/command/failed-begin
+=== RUN   TestR3bSQL/operation/one
+=== RUN   TestR3bSQL/operation/two
+=== RUN   TestR3bSQL/operation/explicit-commit
+=== RUN   TestR3bSQL/operation/failed-ping
+=== RUN   TestR3bSQL/operation/failed-begin
+--- PASS: TestR3bSQL (0.00s)
+    --- PASS: TestR3bSQL/service/one (0.00s)
+    --- PASS: TestR3bSQL/service/two (0.00s)
+    --- PASS: TestR3bSQL/service/explicit-commit (0.00s)
+    --- PASS: TestR3bSQL/service/failed-ping (0.00s)
+    --- PASS: TestR3bSQL/service/failed-begin (0.00s)
+    --- PASS: TestR3bSQL/command/one (0.00s)
+    --- PASS: TestR3bSQL/command/two (0.00s)
+    --- PASS: TestR3bSQL/command/explicit-commit (0.00s)
+    --- PASS: TestR3bSQL/command/failed-ping (0.00s)
+    --- PASS: TestR3bSQL/command/failed-begin (0.00s)
+    --- PASS: TestR3bSQL/operation/one (0.00s)
+    --- PASS: TestR3bSQL/operation/two (0.00s)
+    --- PASS: TestR3bSQL/operation/explicit-commit (0.00s)
+    --- PASS: TestR3bSQL/operation/failed-ping (0.00s)
+    --- PASS: TestR3bSQL/operation/failed-begin (0.00s)
+=== RUN   TestR3bOneCommandBoundary
+--- PASS: TestR3bOneCommandBoundary (0.00s)
+=== RUN   TestR3cNative
+--- PASS: TestR3cNative (0.00s)
+=== RUN   TestR3cFQL
+=== RUN   TestR3cFQL/RETURN_@src.child
+    r3c_probes_test.go:105: opens=1 releases=[1] lender closes=0
+=== RUN   TestR3cFQL/RETURN_@src.children[1]
+    r3c_probes_test.go:105: opens=1 releases=[1] lender closes=0
+=== RUN   TestR3cFQL/RETURN_@src.child.node
+    r3c_probes_test.go:105: opens=1 releases=[1] lender closes=0
+=== RUN   TestR3cFQL/RETURN_@src.parentElement
+    r3c_probes_test.go:105: opens=0 releases=[] lender closes=0
+=== RUN   TestR3cFQL/RETURN_@src.children[0]
+    r3c_probes_test.go:105: opens=0 releases=[] lender closes=0
+=== RUN   TestR3cFQL/RETURN_(FOR_item_IN_@src_RETURN_item)
+    r3c_probes_test.go:105: opens=2 releases=[2 1] lender closes=0
+=== RUN   TestR3cFQL/RETURN_(QUERY_"div"_IN_@src_USING_css)
+    r3c_probes_test.go:105: opens=1 releases=[1] lender closes=0
+--- PASS: TestR3cFQL (0.01s)
+    --- PASS: TestR3cFQL/RETURN_@src.child (0.00s)
+    --- PASS: TestR3cFQL/RETURN_@src.children[1] (0.00s)
+    --- PASS: TestR3cFQL/RETURN_@src.child.node (0.00s)
+    --- PASS: TestR3cFQL/RETURN_@src.parentElement (0.00s)
+    --- PASS: TestR3cFQL/RETURN_@src.children[0] (0.00s)
+    --- PASS: TestR3cFQL/RETURN_(FOR_item_IN_@src_RETURN_item) (0.00s)
+    --- PASS: TestR3cFQL/RETURN_(QUERY_"div"_IN_@src_USING_css) (0.00s)
+=== RUN   TestR3cNested
+=== RUN   TestR3cNested/getter
+=== RUN   TestR3cNested/at
+=== RUN   TestR3cNested/already-running
+=== RUN   TestR3cNested/borrow
+=== RUN   TestR3cNested/hidden
+--- PASS: TestR3cNested (0.02s)
+    --- PASS: TestR3cNested/getter (0.00s)
+    --- PASS: TestR3cNested/at (0.00s)
+    --- PASS: TestR3cNested/already-running (0.00s)
+    --- PASS: TestR3cNested/borrow (0.00s)
+    --- PASS: TestR3cNested/hidden (0.00s)
+=== RUN   TestR3cDirectAndAdmission
+--- PASS: TestR3cDirectAndAdmission (0.00s)
+=== RUN   TestR3cPartialAndPublication
+=== RUN   TestR3cPartialAndPublication/limit
+    r3c_probes_test.go:322: factory entries=1 release order=[1]
+=== RUN   TestR3cPartialAndPublication/failure
+    r3c_probes_test.go:322: factory entries=2 release order=[2 1]
+=== RUN   TestR3cPartialAndPublication/panic
+    r3c_probes_test.go:322: factory entries=2 release order=[2 1]
+=== RUN   TestR3cPartialAndPublication/stored
+    r3c_probes_test.go:322: factory entries=2 release order=[2 1]
+--- PASS: TestR3cPartialAndPublication (0.00s)
+    --- PASS: TestR3cPartialAndPublication/limit (0.00s)
+    --- PASS: TestR3cPartialAndPublication/failure (0.00s)
+    --- PASS: TestR3cPartialAndPublication/panic (0.00s)
+    --- PASS: TestR3cPartialAndPublication/stored (0.00s)
+=== RUN   TestR3cResults
+--- PASS: TestR3cResults (0.00s)
+=== RUN   TestR3cDetachedCodec
+--- PASS: TestR3cDetachedCodec (0.01s)
+=== RUN   TestR3cNonValueStream
+--- PASS: TestR3cNonValueStream (0.00s)
+=== RUN   TestR3cStandaloneControl
+    r3c_probes_test.go:514: limit=1: OpenCursor(plain) entered while full, typed Open refused until settlement
+--- PASS: TestR3cStandaloneControl (0.00s)
+=== RUN   TestR3cRowBudget
+--- PASS: TestR3cRowBudget (0.00s)
+=== RUN   TestR3cLookup
+--- PASS: TestR3cLookup (0.00s)
+=== RUN   TestR3ABIOrdinary
+    r3abi_contract_test.go:49: outcome {8 scalar false 0} 2 allocations/query, no managed owner or opens
+    r3abi_contract_test.go:49: outcome {128 scalar false 0} 2 allocations/query, no managed owner or opens
+    r3abi_contract_test.go:49: outcome {8 scalar true 0} 2 allocations/query, no managed owner or opens
+    r3abi_contract_test.go:49: outcome {128 scalar true 0} 2 allocations/query, no managed owner or opens
+    r3abi_contract_test.go:49: outcome {8 borrow false 0} 2 allocations/query, no managed owner or opens
+    r3abi_contract_test.go:49: outcome {128 borrow false 0} 2 allocations/query, no managed owner or opens
+    r3abi_contract_test.go:49: outcome {8 borrow true 0} 2 allocations/query, no managed owner or opens
+    r3abi_contract_test.go:49: outcome {128 borrow true 0} 2 allocations/query, no managed owner or opens
+--- PASS: TestR3ABIOrdinary (2.11s)
+=== RUN   TestR3ABIConditional
+--- PASS: TestR3ABIConditional (0.02s)
+=== RUN   TestR3ABICallbackError
+=== RUN   TestR3ABICallbackError/resolver
+=== RUN   TestR3ABICallbackError/protected-FQL
+--- PASS: TestR3ABICallbackError (0.01s)
+    --- PASS: TestR3ABICallbackError/resolver (0.00s)
+    --- PASS: TestR3ABICallbackError/protected-FQL (0.01s)
+=== RUN   TestR3ABIDependentAndReuse
+--- PASS: TestR3ABIDependentAndReuse (0.00s)
+=== RUN   TestR3ABIDirectCursor
+--- PASS: TestR3ABIDirectCursor (0.00s)
+=== RUN   TestR3ABICancellation
+=== RUN   TestR3ABICancellation/before-callback
+=== RUN   TestR3ABICancellation/before-request
+=== RUN   TestR3ABICancellation/in-factory
+--- PASS: TestR3ABICancellation (0.01s)
+    --- PASS: TestR3ABICancellation/before-callback (0.00s)
+    --- PASS: TestR3ABICancellation/before-request (0.00s)
+    --- PASS: TestR3ABICancellation/in-factory (0.00s)
+=== RUN   TestR3ABIPanic
+=== RUN   TestR3ABIPanic/callback/recover
+=== RUN   TestR3ABIPanic/callback/propagate
+=== RUN   TestR3ABIPanic/operation/recover
+=== RUN   TestR3ABIPanic/operation/propagate
+--- PASS: TestR3ABIPanic (0.02s)
+    --- PASS: TestR3ABIPanic/callback/recover (0.00s)
+    --- PASS: TestR3ABIPanic/callback/propagate (0.00s)
+    --- PASS: TestR3ABIPanic/operation/recover (0.00s)
+    --- PASS: TestR3ABIPanic/operation/propagate (0.00s)
+=== RUN   TestR3ABIOutcomeSeparation
+--- PASS: TestR3ABIOutcomeSeparation (0.00s)
+=== RUN   TestR3bProtectedBuilder
+=== RUN   TestR3bProtectedBuilder/population
+=== RUN   TestR3bProtectedBuilder/store-error
+=== RUN   TestR3bProtectedBuilder/recovered-panic
+--- PASS: TestR3bProtectedBuilder (0.04s)
+    --- PASS: TestR3bProtectedBuilder/population (0.01s)
+    --- PASS: TestR3bProtectedBuilder/store-error (0.02s)
+    --- PASS: TestR3bProtectedBuilder/recovered-panic (0.01s)
+=== RUN   TestR3bDetached
+--- PASS: TestR3bDetached (0.01s)
+=== RUN   TestR3bRevokedWorker
+--- PASS: TestR3bRevokedWorker (0.00s)
+=== RUN   TestR3bExecutionAndResumeCancellation
+=== RUN   TestR3bExecutionAndResumeCancellation/run/before
+=== RUN   TestR3bExecutionAndResumeCancellation/run/factory
+=== RUN   TestR3bExecutionAndResumeCancellation/run/publish
+=== RUN   TestR3bExecutionAndResumeCancellation/resume/before
+=== RUN   TestR3bExecutionAndResumeCancellation/resume/factory
+=== RUN   TestR3bExecutionAndResumeCancellation/resume/publish
+--- PASS: TestR3bExecutionAndResumeCancellation (0.00s)
+    --- PASS: TestR3bExecutionAndResumeCancellation/run/before (0.00s)
+    --- PASS: TestR3bExecutionAndResumeCancellation/run/factory (0.00s)
+    --- PASS: TestR3bExecutionAndResumeCancellation/run/publish (0.00s)
+    --- PASS: TestR3bExecutionAndResumeCancellation/resume/before (0.00s)
+    --- PASS: TestR3bExecutionAndResumeCancellation/resume/factory (0.00s)
+    --- PASS: TestR3bExecutionAndResumeCancellation/resume/publish (0.00s)
+=== RUN   TestR3bCleanup
+=== RUN   TestR3bCleanup/success
+=== RUN   TestR3bCleanup/error
+=== RUN   TestR3bCleanup/panic
+--- PASS: TestR3bCleanup (0.00s)
+    --- PASS: TestR3bCleanup/success (0.00s)
+    --- PASS: TestR3bCleanup/error (0.00s)
+    --- PASS: TestR3bCleanup/panic (0.00s)
+=== RUN   TestR3bScratchAndRecovery
+--- PASS: TestR3bScratchAndRecovery (0.00s)
+=== RUN   TestR3bNestedAndJoined
+--- PASS: TestR3bNestedAndJoined (0.00s)
+=== RUN   TestR3bLegacyLoan
+    r3b_boundaries_test.go:420: legacy closes of original closable loan = 1
+--- PASS: TestR3bLegacyLoan (0.00s)
+=== RUN   TestR3bPrivateTraversal
+=== RUN   TestR3bPrivateTraversal/false
+=== RUN   TestR3bPrivateTraversal/true
+--- PASS: TestR3bPrivateTraversal (0.00s)
+    --- PASS: TestR3bPrivateTraversal/false (0.00s)
+    --- PASS: TestR3bPrivateTraversal/true (0.00s)
+=== RUN   TestR3bComparativeCursor
+=== RUN   TestR3bComparativeCursor/service
+=== RUN   TestR3bComparativeCursor/command
+=== RUN   TestR3bComparativeCursor/operation
+--- PASS: TestR3bComparativeCursor (0.00s)
+    --- PASS: TestR3bComparativeCursor/service (0.00s)
+    --- PASS: TestR3bComparativeCursor/command (0.00s)
+    --- PASS: TestR3bComparativeCursor/operation (0.00s)
+=== RUN   TestR3bComparativeBuilder
+=== RUN   TestR3bComparativeBuilder/service/store
+=== RUN   TestR3bComparativeBuilder/service/populate
+=== RUN   TestR3bComparativeBuilder/command/store
+=== RUN   TestR3bComparativeBuilder/command/populate
+=== RUN   TestR3bComparativeBuilder/operation/store
+=== RUN   TestR3bComparativeBuilder/operation/populate
+--- PASS: TestR3bComparativeBuilder (0.00s)
+    --- PASS: TestR3bComparativeBuilder/service/store (0.00s)
+    --- PASS: TestR3bComparativeBuilder/service/populate (0.00s)
+    --- PASS: TestR3bComparativeBuilder/command/store (0.00s)
+    --- PASS: TestR3bComparativeBuilder/command/populate (0.00s)
+    --- PASS: TestR3bComparativeBuilder/operation/store (0.00s)
+    --- PASS: TestR3bComparativeBuilder/operation/populate (0.00s)
+=== RUN   TestR3bDebugOperation
+--- PASS: TestR3bDebugOperation (0.00s)
+=== RUN   TestR3bPropagatingVMPanic
+--- PASS: TestR3bPropagatingVMPanic (0.00s)
+=== RUN   TestR3bRegisteredSQL
+--- PASS: TestR3bRegisteredSQL (0.01s)
+=== RUN   TestR3bHeap
+=== RUN   TestR3bHeap/service
+    r3b_cost_test.go:177: runs=256 opens=256 sampled_peak_B=1224896 live_after_GC_B=1148464 closed_after_GC_B=1062448
+=== RUN   TestR3bHeap/command
+    r3b_cost_test.go:177: runs=256 opens=256 sampled_peak_B=1224896 live_after_GC_B=62992 closed_after_GC_B=-29168
+=== RUN   TestR3bHeap/operation
+    r3b_cost_test.go:177: runs=256 opens=256 sampled_peak_B=1296576 live_after_GC_B=56880 closed_after_GC_B=-35280
+--- PASS: TestR3bHeap (0.04s)
+    --- PASS: TestR3bHeap/service (0.01s)
+    --- PASS: TestR3bHeap/command (0.01s)
+    --- PASS: TestR3bHeap/operation (0.01s)
+=== RUN   TestR3bSQL
+=== RUN   TestR3bSQL/service/one
+=== RUN   TestR3bSQL/service/two
+=== RUN   TestR3bSQL/service/explicit-commit
+=== RUN   TestR3bSQL/service/failed-ping
+=== RUN   TestR3bSQL/service/failed-begin
+=== RUN   TestR3bSQL/command/one
+=== RUN   TestR3bSQL/command/two
+=== RUN   TestR3bSQL/command/explicit-commit
+=== RUN   TestR3bSQL/command/failed-ping
+=== RUN   TestR3bSQL/command/failed-begin
+=== RUN   TestR3bSQL/operation/one
+=== RUN   TestR3bSQL/operation/two
+=== RUN   TestR3bSQL/operation/explicit-commit
+=== RUN   TestR3bSQL/operation/failed-ping
+=== RUN   TestR3bSQL/operation/failed-begin
+--- PASS: TestR3bSQL (0.00s)
+    --- PASS: TestR3bSQL/service/one (0.00s)
+    --- PASS: TestR3bSQL/service/two (0.00s)
+    --- PASS: TestR3bSQL/service/explicit-commit (0.00s)
+    --- PASS: TestR3bSQL/service/failed-ping (0.00s)
+    --- PASS: TestR3bSQL/service/failed-begin (0.00s)
+    --- PASS: TestR3bSQL/command/one (0.00s)
+    --- PASS: TestR3bSQL/command/two (0.00s)
+    --- PASS: TestR3bSQL/command/explicit-commit (0.00s)
+    --- PASS: TestR3bSQL/command/failed-ping (0.00s)
+    --- PASS: TestR3bSQL/command/failed-begin (0.00s)
+    --- PASS: TestR3bSQL/operation/one (0.00s)
+    --- PASS: TestR3bSQL/operation/two (0.00s)
+    --- PASS: TestR3bSQL/operation/explicit-commit (0.00s)
+    --- PASS: TestR3bSQL/operation/failed-ping (0.00s)
+    --- PASS: TestR3bSQL/operation/failed-begin (0.00s)
+=== RUN   TestR3bOneCommandBoundary
+--- PASS: TestR3bOneCommandBoundary (0.00s)
+=== RUN   TestR3cNative
+--- PASS: TestR3cNative (0.00s)
+=== RUN   TestR3cFQL
+=== RUN   TestR3cFQL/RETURN_@src.child
+    r3c_probes_test.go:105: opens=1 releases=[1] lender closes=0
+=== RUN   TestR3cFQL/RETURN_@src.children[1]
+    r3c_probes_test.go:105: opens=1 releases=[1] lender closes=0
+=== RUN   TestR3cFQL/RETURN_@src.child.node
+    r3c_probes_test.go:105: opens=1 releases=[1] lender closes=0
+=== RUN   TestR3cFQL/RETURN_@src.parentElement
+    r3c_probes_test.go:105: opens=0 releases=[] lender closes=0
+=== RUN   TestR3cFQL/RETURN_@src.children[0]
+    r3c_probes_test.go:105: opens=0 releases=[] lender closes=0
+=== RUN   TestR3cFQL/RETURN_(FOR_item_IN_@src_RETURN_item)
+    r3c_probes_test.go:105: opens=2 releases=[2 1] lender closes=0
+=== RUN   TestR3cFQL/RETURN_(QUERY_"div"_IN_@src_USING_css)
+    r3c_probes_test.go:105: opens=1 releases=[1] lender closes=0
+--- PASS: TestR3cFQL (0.01s)
+    --- PASS: TestR3cFQL/RETURN_@src.child (0.00s)
+    --- PASS: TestR3cFQL/RETURN_@src.children[1] (0.00s)
+    --- PASS: TestR3cFQL/RETURN_@src.child.node (0.00s)
+    --- PASS: TestR3cFQL/RETURN_@src.parentElement (0.00s)
+    --- PASS: TestR3cFQL/RETURN_@src.children[0] (0.00s)
+    --- PASS: TestR3cFQL/RETURN_(FOR_item_IN_@src_RETURN_item) (0.00s)
+    --- PASS: TestR3cFQL/RETURN_(QUERY_"div"_IN_@src_USING_css) (0.00s)
+=== RUN   TestR3cNested
+=== RUN   TestR3cNested/getter
+=== RUN   TestR3cNested/at
+=== RUN   TestR3cNested/already-running
+=== RUN   TestR3cNested/borrow
+=== RUN   TestR3cNested/hidden
+--- PASS: TestR3cNested (0.02s)
+    --- PASS: TestR3cNested/getter (0.00s)
+    --- PASS: TestR3cNested/at (0.00s)
+    --- PASS: TestR3cNested/already-running (0.00s)
+    --- PASS: TestR3cNested/borrow (0.00s)
+    --- PASS: TestR3cNested/hidden (0.00s)
+=== RUN   TestR3cDirectAndAdmission
+--- PASS: TestR3cDirectAndAdmission (0.00s)
+=== RUN   TestR3cPartialAndPublication
+=== RUN   TestR3cPartialAndPublication/limit
+    r3c_probes_test.go:322: factory entries=1 release order=[1]
+=== RUN   TestR3cPartialAndPublication/failure
+    r3c_probes_test.go:322: factory entries=2 release order=[2 1]
+=== RUN   TestR3cPartialAndPublication/panic
+    r3c_probes_test.go:322: factory entries=2 release order=[2 1]
+=== RUN   TestR3cPartialAndPublication/stored
+    r3c_probes_test.go:322: factory entries=2 release order=[2 1]
+--- PASS: TestR3cPartialAndPublication (0.00s)
+    --- PASS: TestR3cPartialAndPublication/limit (0.00s)
+    --- PASS: TestR3cPartialAndPublication/failure (0.00s)
+    --- PASS: TestR3cPartialAndPublication/panic (0.00s)
+    --- PASS: TestR3cPartialAndPublication/stored (0.00s)
+=== RUN   TestR3cResults
+--- PASS: TestR3cResults (0.00s)
+=== RUN   TestR3cDetachedCodec
+--- PASS: TestR3cDetachedCodec (0.00s)
+=== RUN   TestR3cNonValueStream
+--- PASS: TestR3cNonValueStream (0.00s)
+=== RUN   TestR3cStandaloneControl
+    r3c_probes_test.go:514: limit=1: OpenCursor(plain) entered while full, typed Open refused until settlement
+--- PASS: TestR3cStandaloneControl (0.00s)
+=== RUN   TestR3cRowBudget
+--- PASS: TestR3cRowBudget (0.00s)
+=== RUN   TestR3cLookup
+--- PASS: TestR3cLookup (0.00s)
+PASS

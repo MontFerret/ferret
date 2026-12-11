@@ -1,0 +1,158 @@
+package vm
+
+import (
+	"context"
+	"errors"
+	"log"
+	"sync/atomic"
+
+	author "github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-r3b/testdata/author"
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+)
+
+type (
+	r3bOutcome   = author.Outcome
+	r3bScope     struct{ live atomic.Pointer[r3bAuthority] }
+	r3bAuthority struct {
+		private   ownership.Owner
+		permit    ownership.Permit
+		ioContext context.Context
+	}
+)
+
+// Clearing the shared pointer drops all heavy edges from retained scope copies.
+// A worker already inside Open keeps its original permit through rollback.
+func (s *r3bScope) Open(factory author.Factory) (product author.Product, err error) {
+	a := s.live.Load()
+	if a == nil {
+		return product, runtime.ErrOwnershipUnavailable
+	}
+	ticket, err := a.permit.Reserve()
+	if err != nil {
+		return product, err
+	}
+	if err = ticket.Start(); err != nil {
+		return product, err
+	}
+	var candidate runtime.Acquisition
+	committed := false
+	defer func() {
+		if !committed {
+			err = ticket.AbortFactory(candidate, err)
+		}
+	}()
+	p, err := factory(a.ioContext)
+	// The factory owns partial work until it returns a complete product.
+	if err != nil {
+		return product, err
+	}
+	if p.Grant == nil {
+		return product, runtime.ErrInvalidAcquisition
+	}
+	candidate = *p.Grant
+	if err = ticket.CommitAcquisition(candidate); err != nil {
+		return product, err
+	}
+	committed = true
+	return p, nil
+}
+
+func (s *r3bScope) Settle(grant *runtime.Acquisition) error {
+	a := s.live.Load()
+	if a == nil {
+		return runtime.ErrOwnershipUnavailable
+	}
+	return a.private.Settle(grant)
+}
+
+func (s *r3bScope) Publish(grant *runtime.Acquisition) error {
+	a := s.live.Load()
+	if a == nil {
+		return runtime.ErrOwnershipUnavailable
+	}
+	return a.permit.PublishPrivate(grant)
+}
+
+// Project a legacy issued context once at run or resume entry. Preserve the
+// optional Go cancellation hook while hiding the rejecting bridge's Adopt method.
+func r3bPlain(ctx context.Context) context.Context {
+	masked := r3PlainContext(ctx)
+	if _, ok := masked.(runtime.CallContext); !ok {
+		return masked
+	}
+	type hook interface{ AfterFunc(func()) func() bool }
+	if h, ok := masked.(hook); ok {
+		return struct {
+			context.Context
+			hook
+		}{masked, h}
+	}
+	return struct{ context.Context }{masked}
+}
+
+func r3bReport(report func(error), err error) {
+	if report == nil {
+		log.Printf("managed operation cleanup: %v", err)
+		return
+	}
+	if fault := ownership.AttemptRelease(func() error { report(err); return nil }); fault != nil {
+		log.Printf("managed operation cleanup: %v; reporter: %v", err, fault)
+	}
+}
+
+// origin belongs to this operation alone. Its cancellation restricts every
+// child reservation and publication, independently of the current I/O context.
+func r3bRun(ctx context.Context, origin ownership.Permit, op author.Operation, report func(error)) (_ runtime.Value, err error) {
+	defer origin.Revoke()
+	ctx = r3bPlain(ctx)
+	private, err := origin.Private()
+	if err != nil {
+		return nil, err
+	}
+	scope := new(r3bScope)
+	scope.live.Store(&r3bAuthority{private, private.PermitContext(ctx), ctx})
+	defer func() {
+		scope.live.Store(nil)
+		// Drain seals admission and publication under the account lock before the
+		// first external cleanup hook runs, also invalidating any in-flight commit.
+		if cleanup := private.Drain(); cleanup != nil {
+			if err == nil {
+				r3bReport(report, cleanup)
+			} else {
+				err = errors.Join(err, cleanup)
+			}
+		}
+	}()
+	if err = r3OperationError(ctx); err != nil {
+		return nil, err
+	}
+	return op(ctx, scope)
+}
+
+func (e *r3Execution) managed(ctx context.Context, out author.Outcome, err error) (runtime.Value, error) {
+	if err != nil || out.Run == nil {
+		return out.Value, err
+	}
+	if e.owner == (ownership.Owner{}) {
+		e.allocate()
+	}
+	return r3bRun(ctx, e.owner.PermitContext(e.ctx), out.Run, e.report)
+}
+
+// r3bConvert uses the raw result's one-shot Materialize guard and its original
+// capacity. The caller still owns Close on all exits, including a panic.
+func r3bConvert(ctx context.Context, raw *Result, fn func(runtime.Value) author.Outcome, report func(error)) (runtime.Value, error) {
+	return Materialize(raw, func(root runtime.Value) (Materialized[runtime.Value], error) {
+		out := fn(root)
+		if out.Run == nil {
+			return Materialized[runtime.Value]{Value: out.Value}, nil
+		}
+		origin, err := raw.r3.operation(ctx)
+		if err != nil {
+			return Materialized[runtime.Value]{}, err
+		}
+		v, err := r3bRun(ctx, origin, out.Run, report)
+		return Materialized[runtime.Value]{Value: v}, err
+	})
+}

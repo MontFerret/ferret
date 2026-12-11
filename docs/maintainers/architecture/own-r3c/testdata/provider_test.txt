@@ -1,0 +1,176 @@
+package vm
+
+import (
+	"context"
+	"errors"
+	"fmt"
+
+	host "github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-r3b/testdata/author"
+	a "github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-r3c/testdata/author"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+)
+
+type (
+	r3cCursorFactory struct{ starts, closes int }
+	r3cCursor        struct{ provider *r3cCursorFactory }
+	r3cDomain        struct {
+		generation, leases, opens, physical int
+		releases                            []int
+		grants                              []*runtime.Acquisition
+	}
+
+	r3cView struct {
+		runtime.Int
+		domain     *r3cDomain
+		generation int
+		released   bool
+	}
+
+	r3cSource struct {
+		*runtime.Array
+		domain *r3cDomain
+		loan   runtime.Value
+	}
+
+	r3cLoan struct {
+		runtime.Int
+		closes int
+	}
+
+	r3cStream struct{ closed int }
+	r3cBox    struct {
+		runtime.Int
+		hidden a.Step[runtime.Value]
+	}
+)
+
+var r3cDetached = errors.New("generation detached")
+
+func (v *r3cView) Get(_ context.Context, k runtime.Value) (runtime.Value, error) {
+	if v.released || v.generation != v.domain.generation {
+		return nil, r3cDetached
+	}
+
+	return v.Int, nil
+}
+
+func (d *r3cDomain) open(context.Context) (host.Product, error) {
+	d.opens++
+	d.leases++
+	n := d.opens
+	v := &r3cView{Int: runtime.Int(n), domain: d, generation: d.generation}
+
+	grant := runtime.NewAcquisition(func() error {
+		if v.released {
+			panic("released twice")
+		}
+
+		v.released = true
+		d.releases = append(d.releases, n)
+		d.leases--
+
+		if d.leases == 0 {
+			d.physical++
+		}
+
+		return nil
+	})
+
+	d.grants = append(d.grants, grant)
+
+	return host.Product{Value: v, Grant: grant}, nil
+}
+
+func (p *r3cSource) Get(context.Context, runtime.Value) (runtime.Value, error) {
+	return nil, runtime.ErrOwnershipUnavailable
+}
+
+func (p *r3cSource) GetStep(_ context.Context, key runtime.Value) (a.Step[runtime.Value], error) {
+	switch key {
+	case runtime.String("parentElement"):
+		return a.Now(p.loan), nil
+	case runtime.String("children"):
+		return a.Now[runtime.Value](p), nil
+	case runtime.String("child"):
+		return a.Later[runtime.Value](host.Fresh(p.domain.open).Run), nil
+	default:
+		return a.Now[runtime.Value](runtime.None), fmt.Errorf("unknown key %v", key)
+	}
+}
+
+func (p *r3cSource) At(context.Context, runtime.Int) (runtime.Value, error) {
+	return nil, runtime.ErrOwnershipUnavailable
+}
+
+func (p *r3cSource) AtStep(ctx context.Context, i runtime.Int) (a.Step[runtime.Value], error) {
+	if i == 0 {
+		return a.Now(p.loan), nil
+	}
+
+	if i == 1 {
+		return p.GetStep(ctx, runtime.String("child"))
+	}
+
+	return a.Now[runtime.Value](runtime.None), nil
+}
+
+func (p *r3cSource) Iterate(context.Context) (runtime.Iterator, error) {
+	return nil, runtime.ErrOwnershipUnavailable
+}
+
+func (p *r3cSource) IterateStep(context.Context) (a.Step[runtime.Iterator], error) {
+	return a.Now[runtime.Iterator](&a.Children{Nodes: []runtime.KeyReadable{p, p}}), nil
+}
+
+func (p *r3cSource) QueryStep(_ context.Context, q runtime.Query) (a.Step[runtime.List], error) {
+	if q.Expression != "div" {
+		return a.Step[runtime.List]{}, runtime.ErrInvalidArgument
+	}
+
+	return a.Later(func(ctx context.Context, s host.Scope) (runtime.List, error) {
+		v, err := host.Fresh(p.domain.open).Run(ctx, s)
+		if err != nil {
+			return nil, err
+		}
+
+		return runtime.NewArrayWith(p.loan, runtime.NewArrayWith(v, v)), nil
+	}), nil
+}
+
+func (p *r3cLoan) Close() error {
+	p.closes++
+
+	return nil
+}
+
+func (p *r3cStream) Close() error {
+	p.closed++
+
+	return nil
+}
+
+func (p *r3cStream) Read(context.Context) <-chan runtime.Message { return nil }
+
+func (f *r3cCursorFactory) Iterate(context.Context) (runtime.Iterator, error) {
+	panic("unexpected undeclared iteration")
+}
+
+func (f *r3cCursorFactory) CursorGrant(context.Context) (runtime.CursorGrant, error) {
+	return runtime.FreshCursor(f.make), nil
+}
+
+func (f *r3cCursorFactory) make(context.Context) (runtime.Iterator, error) {
+	f.starts++
+
+	return &r3cCursor{f}, nil
+}
+
+func (c *r3cCursor) Next(ctx context.Context) (runtime.Value, runtime.Value, error) {
+	return runtime.NoopIterator.Next(ctx)
+}
+
+func (c *r3cCursor) Close() error {
+	c.provider.closes++
+
+	return nil
+}

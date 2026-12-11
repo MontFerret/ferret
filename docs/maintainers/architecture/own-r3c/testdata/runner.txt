@@ -1,0 +1,89 @@
+package vm
+
+import (
+	"context"
+
+	host "github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-r3b/testdata/author"
+	a "github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-r3c/testdata/author"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+	"github.com/MontFerret/ferret/v2/pkg/vm/internal/data"
+)
+
+// Use the unchanged operation runner. The typed answer travels separately
+// from the runner's data return. Never inspect that answer for more work.
+func r3cResolve[T any](ctx context.Context, e *r3Execution, step a.Step[T], err error) (T, error) {
+	var zero T
+
+	if err != nil {
+		return zero, err
+	}
+
+	if value, ok := step.Immediate(); ok {
+		return value, nil
+	}
+
+	if e == nil || e.ctx == nil || e.mode != "operation" {
+		return zero, runtime.ErrOwnershipUnavailable
+	}
+
+	var answer T
+	_, err = e.resolveABI(ctx, host.Outcome{Run: func(ctx context.Context, s host.Scope) (runtime.Value, error) {
+		v, err := step.Within(ctx, s)
+		answer = v
+
+		return runtime.None, err
+	}}, nil)
+
+	if err != nil {
+		return zero, err
+	}
+
+	return answer, nil
+}
+
+func r3cQuery(ctx context.Context, e *r3Execution, src, descriptor runtime.Value) (runtime.Value, error) {
+	if p, ok := src.(a.QueryProducer); ok {
+		q, err := coerceQueryDescriptor(ctx, descriptor)
+		if err != nil {
+			return runtime.None, err
+		}
+
+		step, err := p.QueryStep(ctx, q)
+
+		list, err := r3cResolve(ctx, e, step, err)
+		if err == nil && list == nil {
+			return runtime.NewArray(0), nil
+		}
+
+		return list, err
+	}
+
+	return applyQuery(ctx, src, descriptor)
+}
+
+// The opt-in cursor is borrowed here. Independently managed backing must
+// already have been published if the rows can escape.
+func r3cLoop(ctx context.Context, e *r3Execution, src runtime.Iterable) (data.IteratorState, error) {
+	if _, native := src.(*runtime.Array); !native {
+		if p, ok := src.(a.CursorProducer); ok {
+			step, err := p.IterateStep(ctx)
+
+			iter, err := r3cResolve(ctx, e, step, err)
+			if err != nil {
+				return nil, err
+			}
+
+			if iter == nil {
+				return nil, runtime.ErrInvalidOperation
+			}
+
+			if rows, ok := iter.(a.RowProducer); ok {
+				return data.NewIterator(&r3cRows{e, rows}), nil
+			}
+
+			return data.NewIterator(iter), nil
+		}
+	}
+
+	return openLoopIterator(ctx, src)
+}

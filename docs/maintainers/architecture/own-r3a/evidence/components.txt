@@ -1,0 +1,30 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3Setup/exact         	 2152197	       110.1 ns/op	     200 B/op	       4 allocs/op
+BenchmarkR3Setup/exact         	 2151997	       110.3 ns/op	     200 B/op	       4 allocs/op
+BenchmarkR3Setup/exact         	 2096048	       114.2 ns/op	     200 B/op	       4 allocs/op
+BenchmarkR3Setup/exact         	 2153400	       112.8 ns/op	     200 B/op	       4 allocs/op
+BenchmarkR3Setup/exact         	 2117434	       113.8 ns/op	     200 B/op	       4 allocs/op
+BenchmarkR3Setup/service       	 1335303	       180.6 ns/op	     312 B/op	       8 allocs/op
+BenchmarkR3Setup/service       	 1353801	       178.2 ns/op	     312 B/op	       8 allocs/op
+BenchmarkR3Setup/service       	 1326636	       179.1 ns/op	     312 B/op	       8 allocs/op
+BenchmarkR3Setup/service       	 1340635	       181.3 ns/op	     312 B/op	       8 allocs/op
+BenchmarkR3Setup/service       	 1302362	       184.5 ns/op	     312 B/op	       8 allocs/op
+BenchmarkR3Setup/command       	 6424971	        36.05 ns/op	      80 B/op	       1 allocs/op
+BenchmarkR3Setup/command       	 7056133	        36.56 ns/op	      80 B/op	       1 allocs/op
+BenchmarkR3Setup/command       	 6469213	        36.44 ns/op	      80 B/op	       1 allocs/op
+BenchmarkR3Setup/command       	 7075002	        36.73 ns/op	      80 B/op	       1 allocs/op
+BenchmarkR3Setup/command       	 6376315	        36.69 ns/op	      80 B/op	       1 allocs/op
+BenchmarkR3Descriptor/cached   	  657615	       443.8 ns/op	     528 B/op	      14 allocs/op
+BenchmarkR3Descriptor/cached   	  665365	       439.5 ns/op	     528 B/op	      14 allocs/op
+BenchmarkR3Descriptor/cached   	  572546	       435.3 ns/op	     528 B/op	      14 allocs/op
+BenchmarkR3Descriptor/cached   	  678516	       437.2 ns/op	     528 B/op	      14 allocs/op
+BenchmarkR3Descriptor/cached   	  690381	       437.8 ns/op	     528 B/op	      14 allocs/op
+BenchmarkR3Descriptor/captured 	  546364	       469.0 ns/op	     576 B/op	      16 allocs/op
+BenchmarkR3Descriptor/captured 	  567834	       463.9 ns/op	     576 B/op	      16 allocs/op
+BenchmarkR3Descriptor/captured 	  525988	       493.8 ns/op	     576 B/op	      16 allocs/op
+BenchmarkR3Descriptor/captured 	  557755	       493.0 ns/op	     576 B/op	      16 allocs/op
+BenchmarkR3Descriptor/captured 	  561418	       475.0 ns/op	     576 B/op	      16 allocs/op
+PASS
