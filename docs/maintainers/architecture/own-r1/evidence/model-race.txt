@@ -1,0 +1,102 @@
+=== RUN   TestConditionalReply
+--- PASS: TestConditionalReply (0.00s)
+=== RUN   TestReentrantAndConcurrentDisposal
+--- PASS: TestReentrantAndConcurrentDisposal (0.00s)
+=== RUN   TestDetachedAndRecovered
+--- PASS: TestDetachedAndRecovered (0.00s)
+=== RUN   TestCancellationDuringOpen
+--- PASS: TestCancellationDuringOpen (0.00s)
+=== RUN   TestReusedAuthority
+--- PASS: TestReusedAuthority (0.00s)
+=== RUN   TestConditionalReply
+--- PASS: TestConditionalReply (0.00s)
+=== RUN   TestReentrantAndConcurrentDisposal
+--- PASS: TestReentrantAndConcurrentDisposal (0.00s)
+=== RUN   TestDetachedAndRecovered
+--- PASS: TestDetachedAndRecovered (0.00s)
+=== RUN   TestCancellationDuringOpen
+--- PASS: TestCancellationDuringOpen (0.00s)
+=== RUN   TestReusedAuthority
+--- PASS: TestReusedAuthority (0.00s)
+=== RUN   TestConditionalReply
+--- PASS: TestConditionalReply (0.00s)
+=== RUN   TestReentrantAndConcurrentDisposal
+--- PASS: TestReentrantAndConcurrentDisposal (0.00s)
+=== RUN   TestDetachedAndRecovered
+--- PASS: TestDetachedAndRecovered (0.00s)
+=== RUN   TestCancellationDuringOpen
+--- PASS: TestCancellationDuringOpen (0.00s)
+=== RUN   TestReusedAuthority
+--- PASS: TestReusedAuthority (0.00s)
+=== RUN   TestConditionalReply
+--- PASS: TestConditionalReply (0.00s)
+=== RUN   TestReentrantAndConcurrentDisposal
+--- PASS: TestReentrantAndConcurrentDisposal (0.00s)
+=== RUN   TestDetachedAndRecovered
+--- PASS: TestDetachedAndRecovered (0.00s)
+=== RUN   TestCancellationDuringOpen
+--- PASS: TestCancellationDuringOpen (0.00s)
+=== RUN   TestReusedAuthority
+--- PASS: TestReusedAuthority (0.00s)
+=== RUN   TestConditionalReply
+--- PASS: TestConditionalReply (0.00s)
+=== RUN   TestReentrantAndConcurrentDisposal
+--- PASS: TestReentrantAndConcurrentDisposal (0.00s)
+=== RUN   TestDetachedAndRecovered
+--- PASS: TestDetachedAndRecovered (0.00s)
+=== RUN   TestCancellationDuringOpen
+--- PASS: TestCancellationDuringOpen (0.00s)
+=== RUN   TestReusedAuthority
+--- PASS: TestReusedAuthority (0.00s)
+=== RUN   TestConditionalReply
+--- PASS: TestConditionalReply (0.00s)
+=== RUN   TestReentrantAndConcurrentDisposal
+--- PASS: TestReentrantAndConcurrentDisposal (0.00s)
+=== RUN   TestDetachedAndRecovered
+--- PASS: TestDetachedAndRecovered (0.00s)
+=== RUN   TestCancellationDuringOpen
+--- PASS: TestCancellationDuringOpen (0.00s)
+=== RUN   TestReusedAuthority
+--- PASS: TestReusedAuthority (0.00s)
+=== RUN   TestConditionalReply
+--- PASS: TestConditionalReply (0.00s)
+=== RUN   TestReentrantAndConcurrentDisposal
+--- PASS: TestReentrantAndConcurrentDisposal (0.00s)
+=== RUN   TestDetachedAndRecovered
+--- PASS: TestDetachedAndRecovered (0.00s)
+=== RUN   TestCancellationDuringOpen
+--- PASS: TestCancellationDuringOpen (0.00s)
+=== RUN   TestReusedAuthority
+--- PASS: TestReusedAuthority (0.00s)
+=== RUN   TestConditionalReply
+--- PASS: TestConditionalReply (0.00s)
+=== RUN   TestReentrantAndConcurrentDisposal
+--- PASS: TestReentrantAndConcurrentDisposal (0.00s)
+=== RUN   TestDetachedAndRecovered
+--- PASS: TestDetachedAndRecovered (0.00s)
+=== RUN   TestCancellationDuringOpen
+--- PASS: TestCancellationDuringOpen (0.00s)
+=== RUN   TestReusedAuthority
+--- PASS: TestReusedAuthority (0.00s)
+=== RUN   TestConditionalReply
+--- PASS: TestConditionalReply (0.00s)
+=== RUN   TestReentrantAndConcurrentDisposal
+--- PASS: TestReentrantAndConcurrentDisposal (0.00s)
+=== RUN   TestDetachedAndRecovered
+--- PASS: TestDetachedAndRecovered (0.00s)
+=== RUN   TestCancellationDuringOpen
+--- PASS: TestCancellationDuringOpen (0.00s)
+=== RUN   TestReusedAuthority
+--- PASS: TestReusedAuthority (0.00s)
+=== RUN   TestConditionalReply
+--- PASS: TestConditionalReply (0.00s)
+=== RUN   TestReentrantAndConcurrentDisposal
+--- PASS: TestReentrantAndConcurrentDisposal (0.00s)
+=== RUN   TestDetachedAndRecovered
+--- PASS: TestDetachedAndRecovered (0.00s)
+=== RUN   TestCancellationDuringOpen
+--- PASS: TestCancellationDuringOpen (0.00s)
+=== RUN   TestReusedAuthority
+--- PASS: TestReusedAuthority (0.00s)
+PASS
+ok  	command-line-arguments	1.230s

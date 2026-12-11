@@ -1,0 +1,35 @@
+=== RUN   TestR1DetachedHeap
+=== RUN   TestR1DetachedHeap/0
+    own_r1_bench_test.go:156: entries=0 open_bytes=-2256 closed_reachable_bytes=-2256 dropped_bytes=-2272
+=== RUN   TestR1DetachedHeap/1024
+    own_r1_bench_test.go:156: entries=1024 open_bytes=122368 closed_reachable_bytes=105952 dropped_bytes=-672
+=== RUN   TestR1DetachedHeap/16384
+    own_r1_bench_test.go:156: entries=16384 open_bytes=1868416 closed_reachable_bytes=1606240 dropped_bytes=-720
+--- PASS: TestR1DetachedHeap (0.01s)
+    --- PASS: TestR1DetachedHeap/0 (0.00s)
+    --- PASS: TestR1DetachedHeap/1024 (0.00s)
+    --- PASS: TestR1DetachedHeap/16384 (0.01s)
+=== RUN   TestR1DetachedHeap
+=== RUN   TestR1DetachedHeap/0
+    own_r1_bench_test.go:156: entries=0 open_bytes=-816 closed_reachable_bytes=-848 dropped_bytes=-848
+=== RUN   TestR1DetachedHeap/1024
+    own_r1_bench_test.go:156: entries=1024 open_bytes=122320 closed_reachable_bytes=105904 dropped_bytes=-720
+=== RUN   TestR1DetachedHeap/16384
+    own_r1_bench_test.go:156: entries=16384 open_bytes=1868416 closed_reachable_bytes=1606240 dropped_bytes=-720
+--- PASS: TestR1DetachedHeap (0.01s)
+    --- PASS: TestR1DetachedHeap/0 (0.00s)
+    --- PASS: TestR1DetachedHeap/1024 (0.00s)
+    --- PASS: TestR1DetachedHeap/16384 (0.01s)
+=== RUN   TestR1DetachedHeap
+=== RUN   TestR1DetachedHeap/0
+    own_r1_bench_test.go:156: entries=0 open_bytes=-816 closed_reachable_bytes=-848 dropped_bytes=-848
+=== RUN   TestR1DetachedHeap/1024
+    own_r1_bench_test.go:156: entries=1024 open_bytes=122320 closed_reachable_bytes=105904 dropped_bytes=-720
+=== RUN   TestR1DetachedHeap/16384
+    own_r1_bench_test.go:156: entries=16384 open_bytes=1868416 closed_reachable_bytes=1606240 dropped_bytes=-720
+--- PASS: TestR1DetachedHeap (0.01s)
+    --- PASS: TestR1DetachedHeap/0 (0.00s)
+    --- PASS: TestR1DetachedHeap/1024 (0.00s)
+    --- PASS: TestR1DetachedHeap/16384 (0.01s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/vm	0.324s

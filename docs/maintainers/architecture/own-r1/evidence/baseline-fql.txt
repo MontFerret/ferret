@@ -1,0 +1,21 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/test/benchmarks
+cpu: Apple M2 Max
+BenchmarkCollectProjection_Custom_Full      	    5313	     56698 ns/op	   34520 B/op	     654 allocs/op
+BenchmarkCollectProjection_Custom_Full      	    6152	     57167 ns/op	   34520 B/op	     654 allocs/op
+BenchmarkCollectProjection_Custom_Full      	    6529	     58052 ns/op	   34520 B/op	     654 allocs/op
+BenchmarkCollectProjection_Custom_Full      	    5510	     57070 ns/op	   34520 B/op	     654 allocs/op
+BenchmarkCollectProjection_Custom_Full      	    5748	     57615 ns/op	   34520 B/op	     654 allocs/op
+BenchmarkDirectMutation_BindingNumeric_Full 	 2471295	        97.46 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDirectMutation_BindingNumeric_Full 	 2447228	        97.00 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDirectMutation_BindingNumeric_Full 	 2465196	        98.54 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDirectMutation_BindingNumeric_Full 	 2466853	        96.41 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDirectMutation_BindingNumeric_Full 	 2483796	        96.65 ns/op	       0 B/op	       0 allocs/op
+BenchmarkFunctionCall0_Full                 	 1611714	       147.5 ns/op	      24 B/op	       1 allocs/op
+BenchmarkFunctionCall0_Full                 	 1618635	       144.5 ns/op	      24 B/op	       1 allocs/op
+BenchmarkFunctionCall0_Full                 	 1701949	       141.8 ns/op	      24 B/op	       1 allocs/op
+BenchmarkFunctionCall0_Full                 	 1734970	       141.9 ns/op	      24 B/op	       1 allocs/op
+BenchmarkFunctionCall0_Full                 	 1645208	       151.4 ns/op	      24 B/op	       1 allocs/op
+PASS
+ok  	github.com/MontFerret/ferret/v2/test/benchmarks	5.892s
