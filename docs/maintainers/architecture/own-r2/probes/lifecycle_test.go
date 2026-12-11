@@ -167,3 +167,16 @@ func TestGojaLifetime(t *testing.T) {
 	borrowed.checkOpen(t)
 	borrowed.dispose(t)
 }
+
+func TestGojaRejectsForeignObject(t *testing.T) {
+	producer, consumer := goja.New(), goja.New()
+	object := producer.NewObject()
+	if err := producer.Set("local", object); err != nil {
+		t.Fatalf("install object in its own runtime: %v", err)
+	}
+
+	err := consumer.Set("foreign", object)
+	if err == nil || !strings.Contains(err.Error(), "Illegal runtime transition of an Object") {
+		t.Fatalf("install ordinary object in another runtime: got %v, want runtime transition error", err)
+	}
+}

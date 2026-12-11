@@ -75,4 +75,75 @@ clang -O2 -I"$sqlite_src" native/results.c "$sqlite_src/sqlite3.c" -o "$r2_tmp/r
 | [Java closing](probes/native/CloseOrder.java) | `close b / [close a] / [b, a]`. `body / [close b, close a] / [b, a]`. `acquire / [close a] / [a]` | Successful body, failing body, failing second initializer. Checks assert primary failure, suppressed list and close order independently. |
 | [SQLite results](probes/native/results.c) | `3.50.4: busy with live children, sibling readable, copy=one, constraint at finalize` | Two statements shared a parent. Closing the first preserved the second. Copied data survived connection close. Finalize could repeat the preceding step's constraint failure. |
 
-The SQLite probe deliberately ends access to borrowed memory at its documented boundary. A successful read of an invalid pointer would provide no evidence of a longer lifetime. Similarly, no experiment tries competing goja runtime use or forces a Java process exit to infer cleanup guarantees. Cancellation timing inside native callbacks, abandoned Go cleanup latency, actual peak retained heap, and per-call lock traffic remain unmeasured. [Applicability tests for OWN.R3](handoff.md#design-targets-and-discriminating-checks)
+The SQLite probe deliberately ends access to borrowed memory at its documented boundary. A successful read of an invalid pointer would provide no evidence of a longer lifetime. Similarly, no experiment uses one goja runtime concurrently or forces a Java process exit to infer cleanup guarantees. Cancellation timing inside native callbacks, abandoned Go cleanup latency, actual peak retained heap, and per-call lock traffic remain unmeasured. [Applicability tests for OWN.R3](handoff.md#design-targets-and-discriminating-checks)
+
+## OWN.R2a focused corrections
+
+The correction used Go 1.27.4 on darwin/arm64 with CGO enabled and no active Go workspace. The historical audit and upstream tests below predate the correction. The fresh executions are recorded separately from the original research. The Go and goja source and upstream test files used for the race runs match the Git blobs at the revisions in [G](evidence.md#g3) and [J](evidence.md#j3). The cached API source also matches the pinned blob in [F4](evidence.md#f4).
+
+### Historical Ferret result and output replay
+
+Run from the repository root with both historical revisions available. The commands extract the audited source and overlay only the existing VM audit fixture in a temporary directory.
+
+```sh
+r2a_history=$(mktemp -d)
+mkdir "$r2a_history/ferret"
+git archive 8a2f8ac06c404919aff0ca89d48bde1334ccfcca | tar -xf - -C "$r2a_history/ferret"
+git show bfdc98015dc8ee29e5aaebf5d4d58fa693d6df8b:docs/maintainers/architecture/resource-ownership-evidence/vm_test.go.txt > "$r2a_history/vm_test.go"
+python3 - "$r2a_history" <<'PY'
+import json
+from pathlib import Path
+import sys
+
+scratch = Path(sys.argv[1])
+overlay = {str(scratch / "ferret/pkg/vm/resource_ownership_audit_test.go"): str(scratch / "vm_test.go")}
+(scratch / "overlay.json").write_text(json.dumps({"Replace": overlay}))
+PY
+(
+  set -e
+  cd "$r2a_history/ferret"
+  export GOWORK=off GOTOOLCHAIN=local CGO_ENABLED=1
+  go test -mod=readonly -race -overlay="$r2a_history/overlay.json" -count=1 -v \
+    -run '^TestOwnershipAuditVMOverlappingResults$' ./pkg/vm
+  go test -mod=readonly -race -count=1 -v \
+    -run '^(TestExecutionMaterializeAndCloseSeparatesErrors|TestOutputPresenceTransferAndOutcomes|TestOutputConsumeBorrowingPresenceAndConsumerFailure|TestOutputCloseCancelsAndWaitsForBorrowedCallback|TestOutputCloseWaitsForCommittedFinalization)$' \
+    ./pkg/engine ./pkg/engine/internal/session
+)
+```
+
+| Check | Fresh observation |
+| --- | --- |
+| Raw results, distinct acquisitions | Across None, Basic and Full, both handles were usable after VM close. Closing the first raw result left the second usable. Each result released its own handle once. |
+| Raw results, same physical handle presented as newly acquired twice | Across all three levels, closing the first raw result made the handle unusable through the second. The fixture recorded close attempts at `first-result` and `second-result`. The passing assertions reproduce the historical defect. |
+| Native materialization and output | Both materialization cases released the result once and kept encoding and cleanup outcomes separate. Collection transferred the encoded content. The active callback kept readable bytes after external close requested cancellation. The external closers waited and observed the recorded cleanup error. The separate finalization control and the reentrant Collect admission control passed. |
+
+The two raw outcomes reproduce the independent historical observations. The synchronous consumer self-close restriction comes from the pinned public contract. The focused tests exercise external close and reentrant consumption within that contract. [Raw and encoded lifetimes](evidence.md#f3) · [Public callback contract](evidence.md#f4)
+
+### Goja runtime affinity
+
+Run from the nested `probes` module. The module version and checksum pin the upstream source. The first test runs in the pinned goja module so its own test dependencies apply.
+
+```sh
+export GOWORK=off GOTOOLCHAIN=local CGO_ENABLED=1
+go mod download github.com/dop251/goja
+r2a_goja=$(go list -mod=readonly -m -f '{{.Dir}}' github.com/dop251/goja)
+(
+  set -e
+  cd "$r2a_goja"
+  go test -mod=readonly -race -count=1 -v -run '^TestSharedDynamic(Object|Array)$' .
+)
+go test -mod=readonly -race -count=1 -v -run '^TestGojaRejectsForeignObject$' .
+```
+
+The two upstream tests passed under the race detector with separate runtimes and synchronized Go handlers. The new negative control accepted an ordinary object in its own runtime and observed the runtime transition error from the second. Null prototypes and the handler concurrency obligation follow from the pinned constructors. The host supplies any policy for the lifetime of an external resource behind the handler. [Pinned source and tests](evidence.md#j3) · [Negative control](probes/lifecycle_test.go)
+
+### Database SQL RawBytes
+
+With Go 1.27.4 and the [pinned database/sql source](evidence.md#g3), run:
+
+```sh
+GOWORK=off GOTOOLCHAIN=local CGO_ENABLED=1 go test -race -count=1 -v \
+  -run '^TestContextCancelDuringRawBytesScan$' database/sql
+```
+
+All four modes passed under the race detector. The test checks the retained read lock during a successful `RawBytes` borrow, reads the bytes while cancellation may be active, and checks that the lock is released after iteration stops. This identifies the synchronization boundary. The experiment supplies no timing estimate for a Ferret borrow or host invocation. [Cost and Ferret applicability](systems.md#go-and-the-standard-library)

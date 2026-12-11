@@ -1,9 +1,10 @@
 # Source and evidence registry
 
-Access date for all entries: 2026-12-10 (America/New_York). **Contract** denotes the specified language or documented API for the named version. **Implementation** denotes a source reading at the linked revision. An absence claim applies to the traced path. **Observation** refers to an assertion or measurement in the [replay record](experiments.md). **Inference** denotes the researcher's comparison or conditional consequence for Ferret.
+Sources accessed on 10 December 2026 (America/New_York). **Contract** denotes the specified language or documented API for the named version. **Implementation** denotes a source reading at the linked revision. An absence claim applies to the traced path. **Observation** refers to an assertion or measurement in the [replay record](experiments.md). **Inference** denotes the researcher's comparison or conditional consequence for Ferret.
 
 | Key | Implementation studied | Exact source revision |
 | --- | --- | --- |
+| A | MontFerret public result contract v1.0.0-alpha.22 | `b92c0fb17a82eee79763b65ca934a41c69855f19` |
 | G | Go 1.27.4, standard toolchain and library | `7b2881024c95a11ddb86663a616340aa3a88b67f` |
 | S | Starlark-Go v0.0.0-20261204002516-d911e04ae551 | `d911e04ae5514dc526e6f45db140f55134d9de14` |
 | J | goja v0.0.0-20261210182859-bc3d2a2b584b | `bc3d2a2b584b4068cf34422558283aa0a406140d` |
@@ -22,7 +23,7 @@ Access date for all entries: 2026-12-10 (America/New_York). **Contract** denotes
 
 ### G3
 
-**Contract and implementation.** `DB.QueryContext`, `RawBytes`, `Rows.Next`, `Rows.Close`, `Rows.Err`, `Rows.initContextClose`, `Rows.awaitDone`, `Rows.close`, and `DB.SetMaxOpenConns` distinguish borrowed data, cursor termination, pooled capacity and cancellation. The code skips the watcher for noncancelable query and transaction contexts and serializes close on the result. [database/sql](https://github.com/golang/go/blob/7b2881024c95a11ddb86663a616340aa3a88b67f/src/database/sql/sql.go)
+**Contract and implementation.** `DB.QueryContext`, `RawBytes`, `Rows.Next`, `Rows.Close`, `Rows.Err`, `Rows.initContextClose`, `Rows.awaitDone`, `Rows.close`, and `DB.SetMaxOpenConns` distinguish borrowed data, cursor termination, pooled capacity and cancellation. A successful `Rows.Scan` with a `*RawBytes` destination retains `closemu.RLock` until the caller advances or closes the rows. The cancellation watcher enters `Rows.close` and waits for the write lock. The code skips the watcher for noncancelable query and transaction contexts. The upstream test checks lock retention and concurrent cancellation while reading the bytes. [database/sql](https://github.com/golang/go/blob/7b2881024c95a11ddb86663a616340aa3a88b67f/src/database/sql/sql.go) · [TestContextCancelDuringRawBytesScan](https://github.com/golang/go/blob/7b2881024c95a11ddb86663a616340aa3a88b67f/src/database/sql/sql_test.go#L4835)
 
 ### S1
 
@@ -38,7 +39,11 @@ Access date for all entries: 2026-12-10 (America/New_York). **Contract** denotes
 
 ### J2
 
-**Documented embedding contract and implementation.** `Interrupt`, `ClearInterrupt`, `SetMaxCallStackSize`, `runWrapped`, `leave` and `leaveAbrupt` distinguish native work, JS interruption, job draining and invalid cross-runtime object use. Stack and job cleanup in these paths has no general host disposal callback. [runtime.go](https://github.com/dop251/goja/blob/bc3d2a2b584b4068cf34422558283aa0a406140d/runtime.go)
+**Documented embedding contract and implementation.** `Interrupt`, `ClearInterrupt`, `SetMaxCallStackSize`, `runWrapped`, `leave` and `leaveAbrupt` distinguish native work, JS interruption and job draining. Stack and job cleanup in these paths has no general host disposal callback. [runtime.go](https://github.com/dop251/goja/blob/bc3d2a2b584b4068cf34422558283aa0a406140d/runtime.go)
+
+### J3
+
+**Contract, implementation and observation.** `NewSharedDynamicObject` and `NewSharedDynamicArray` wrap Go handlers in objects with null prototypes and no runtime binding. The constructor comments require goroutine-safe handlers. `Runtime.toValue` rejects a foreign object when its runtime is non-nil and differs from the receiving runtime. The upstream tests exercise concurrent writes from separate runtimes through synchronized handlers. The Ferret research probe confirms rejection of an ordinary foreign object. Disposal of any external resource accessed by a handler belongs to the host. [Shared constructors](https://github.com/dop251/goja/blob/bc3d2a2b584b4068cf34422558283aa0a406140d/object_dynamic.go#L116-L170) · [Runtime conversion](https://github.com/dop251/goja/blob/bc3d2a2b584b4068cf34422558283aa0a406140d/runtime.go#L1895-L1899) · [Upstream tests](https://github.com/dop251/goja/blob/bc3d2a2b584b4068cf34422558283aa0a406140d/object_dynamic_test.go) · [Focused replay](experiments.md#goja-runtime-affinity)
 
 ### L1
 
@@ -71,3 +76,11 @@ Access date for all entries: 2026-12-10 (America/New_York). **Contract** denotes
 ### F2
 
 **Historical behavioral evidence.** `TestSessionCustomCodecRetainsOwnershipHook` checks exactly one close of a nested leaf after collection and repeated output close. `TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook` exercises a hook that mutates the graph and fails. `TestOutputCloseCancelsAndWaitsForBorrowedCallback`, `TestOutputCompletionAndCloseRace` and `TestOutputPanicFinalizesAndPropagates` constrain public cleanup and competition. These are compatibility witnesses for R3, read at the anchor. [codec tests](https://github.com/MontFerret/ferret/blob/8a2f8ac06c404919aff0ca89d48bde1334ccfcca/pkg/engine/output_discovery_test.go) · [output tests](https://github.com/MontFerret/ferret/blob/8a2f8ac06c404919aff0ca89d48bde1334ccfcca/pkg/engine/output_lifecycle_test.go)
+
+### F3
+
+**Historical implementation and observation.** At `8a2f8ac0`, raw `vm.Result` can retain closers. `Session.execute` calls `Execution.MaterializeAndClose` before the public `Output` is constructed. It encodes detached content, closes the VM result, and carries separate encoding and cleanup errors into the outcome. The output lifecycle guide describes ownership and transfer of detached bytes. The tracked audit fixture from `bfdc9801` exercises overlapping raw results at the historical anchor. [VM Result](https://github.com/MontFerret/ferret/blob/8a2f8ac06c404919aff0ca89d48bde1334ccfcca/pkg/vm/result.go) · [Session.execute](https://github.com/MontFerret/ferret/blob/8a2f8ac06c404919aff0ca89d48bde1334ccfcca/pkg/engine/session.go#L68-L129) · [MaterializeAndClose](https://github.com/MontFerret/ferret/blob/8a2f8ac06c404919aff0ca89d48bde1334ccfcca/pkg/engine/internal/session/execution.go#L58-L65) · [Output lifecycle](https://github.com/MontFerret/ferret/blob/8a2f8ac06c404919aff0ca89d48bde1334ccfcca/docs/maintainers/architecture/runtime.md#output-lifecycle) · [Overlapping-results fixture](https://github.com/MontFerret/ferret/blob/bfdc98015dc8ee29e5aaebf5d4d58fa693d6df8b/docs/maintainers/architecture/resource-ownership-evidence/vm_test.go.txt#L500-L533)
+
+### F4
+
+**Public contract and historical controls.** The API revision in A prohibits synchronous close by the consuming callback. It specifies read-only callback-scoped chunks, external close that cancels and waits, and admission rules for competing and reentrant consumption. At F, the consumption test reenters Collect and gets `ErrOutputInUse`. The external-close test confirms cancellation, readable bytes through callback completion, and preserved cleanup errors. The committed-finalization test separately checks that Close waits for completion. Reentry from a resource cleanup hook depends on the owning cleanup path and is a separate architectural question. [Consumer and Output contract](https://github.com/MontFerret/api/blob/b92c0fb17a82eee79763b65ca934a41c69855f19/result/types.go#L47-L103) · [Historical output tests](https://github.com/MontFerret/ferret/blob/8a2f8ac06c404919aff0ca89d48bde1334ccfcca/pkg/engine/output_lifecycle_test.go) · [Focused replay](experiments.md#historical-ferret-result-and-output-replay)
