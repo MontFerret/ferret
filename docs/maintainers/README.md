@@ -9,6 +9,7 @@ user-facing guides are maintained on the [Ferret documentation website](https://
 
 - [Overview](architecture/overview.md) — Execution pipeline, package ownership, and subsystem boundaries.
 - [Parser diagnostics review](architecture/parser-diagnostics-review.md) — Original findings, classification and recovery fixes, bounded report construction and the editing corpus.
+- [Comparative resource management models (OWN.R2)](architecture/own-r2/README.md) — External resource contracts, measured host-call costs, and questions for OWN.R3.
 - [Runtime and lifecycle](architecture/runtime.md) — Runtime values, VM execution, and resource ownership.
 - [Beta resource ownership specification](architecture/resource-ownership.md) — Acquisition, extension API, cleanup, migration and qualification.
 - [Resource ownership review](architecture/resource-ownership-review.md) — Task 2.7a evidence, proposed Beta contracts, and maintainer decisions.
