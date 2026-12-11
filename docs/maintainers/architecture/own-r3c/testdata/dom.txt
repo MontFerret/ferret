@@ -1,0 +1,76 @@
+package dom
+
+import (
+	"errors"
+	"slices"
+	"testing"
+
+	"github.com/mafredri/cdp"
+	"github.com/rs/zerolog"
+
+	"github.com/MontFerret/contrib/modules/web/html/drivers"
+	"github.com/MontFerret/contrib/modules/web/html/drivers/cdp/eval"
+	"github.com/MontFerret/ferret/v2/pkg/encoding"
+	"github.com/MontFerret/ferret/v2/pkg/encoding/json"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+)
+
+func TestR3cDOM(t *testing.T) {
+	ctx := t.Context()
+	tr := new(r3cTransport)
+	client := &cdp.Client{Runtime: tr}
+	log := zerolog.Nop()
+
+	m, err := New(log, client, nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	exec := eval.New(log, client, "f", 1).SetLoader(NewNodeLoader(m))
+	root := NewHTMLElement(log, client, m, nil, exec, "root")
+	frame := testFrameTree("f", "https://example.invalid/")
+	doc := NewHTMLDocument(log, client, m, nil, exec, root, frame)
+	m.frames.Set("f", Frame{node: doc, tree: frame})
+
+	if _, ok := any(root).(runtime.IndexReadable); ok {
+		t.Fatal("index capability changed")
+	}
+
+	children, err := root.Get(ctx, runtime.String("children"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	value, err := children.(runtime.List).At(ctx, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	el := value.(*HTMLElement)
+	if el.RemoteID() != "child" || el.executor.document != doc {
+		t.Fatal("wrong document binding")
+	}
+
+	if err = el.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	data, err := encoding.EncodeBytes(ctx, json.Default, children)
+	if err != nil || string(data) != "[\"inside\"]" {
+		t.Fatal(string(data), err)
+	}
+
+	if err = m.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err = el.Get(ctx, runtime.String("innerHTML")); !errors.Is(err, drivers.ErrDetached) {
+		t.Fatal(err)
+	}
+
+	if !slices.Equal(tr.calls, []string{"children", "properties", "html"}) {
+		t.Fatal(tr.calls)
+	}
+
+	t.Logf("scripted CDP %v, JSON after element Close %s, after manager Close %v", tr.calls, data, err)
+}

@@ -1,0 +1,12 @@
+=== RUN   TestNoImplicitExecution
+--- PASS: TestNoImplicitExecution (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-r3c/testdata/author	0.183s
+=== RUN   TestNoImplicitExecution
+--- PASS: TestNoImplicitExecution (0.00s)
+=== RUN   TestNoImplicitExecution
+--- PASS: TestNoImplicitExecution (0.00s)
+=== RUN   TestNoImplicitExecution
+--- PASS: TestNoImplicitExecution (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-r3c/testdata/author	1.193s

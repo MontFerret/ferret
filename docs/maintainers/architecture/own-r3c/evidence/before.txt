@@ -1,0 +1,32 @@
+stock
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3cOrdinary/object/8         	  290251	       530.8 ns/op	     192 B/op	       9 allocs/op
+BenchmarkR3cOrdinary/fast/8           	  352303	       337.3 ns/op	     144 B/op	       3 allocs/op
+BenchmarkR3cOrdinary/index/8          	  480528	       370.1 ns/op	      64 B/op	       1 allocs/op
+BenchmarkR3cOrdinary/host/8           	  451099	       396.7 ns/op	      88 B/op	       2 allocs/op
+BenchmarkR3cOrdinary/iteration/8      	  175938	       714.5 ns/op	     440 B/op	       6 allocs/op
+BenchmarkR3cOrdinary/object/128       	   18722	      6276 ns/op	    2112 B/op	     129 allocs/op
+BenchmarkR3cOrdinary/fast/128         	   75945	      2042 ns/op	     144 B/op	       3 allocs/op
+BenchmarkR3cOrdinary/index/128        	   48412	      2482 ns/op	      64 B/op	       1 allocs/op
+BenchmarkR3cOrdinary/host/128         	   44722	      2856 ns/op	      88 B/op	       2 allocs/op
+BenchmarkR3cOrdinary/iteration/128    	   17998	      6719 ns/op	    4408 B/op	       9 allocs/op
+PASS
+outcome
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR3cOrdinary/object/8         	  262027	       581.9 ns/op	     208 B/op	       9 allocs/op
+BenchmarkR3cOrdinary/fast/8           	  308217	       385.9 ns/op	     160 B/op	       3 allocs/op
+BenchmarkR3cOrdinary/index/8          	  263658	       410.1 ns/op	      80 B/op	       1 allocs/op
+BenchmarkR3cOrdinary/host/8           	  394255	       473.5 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3cOrdinary/iteration/8      	  162988	       778.0 ns/op	     456 B/op	       6 allocs/op
+BenchmarkR3cOrdinary/object/128       	   19189	      6254 ns/op	    2128 B/op	     129 allocs/op
+BenchmarkR3cOrdinary/fast/128         	   73357	      2076 ns/op	     160 B/op	       3 allocs/op
+BenchmarkR3cOrdinary/index/128        	   47595	      2889 ns/op	      80 B/op	       1 allocs/op
+BenchmarkR3cOrdinary/host/128         	   39388	      3467 ns/op	     104 B/op	       2 allocs/op
+BenchmarkR3cOrdinary/iteration/128    	   17907	      6848 ns/op	    4424 B/op	       9 allocs/op
+PASS

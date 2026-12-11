@@ -1,0 +1,41 @@
+./docs/maintainers/architecture/own-r3c/testdata/author/compose.go:31:19: func literal escapes to heap
+pkg/vm/r3c_components_test.go:24:15: func literal escapes to heap
+pkg/vm/r3c_components_test.go:32:20: func literal escapes to heap
+pkg/vm/r3c_components_test.go:34:28: func literal escapes to heap
+pkg/vm/r3c_components_test.go:62:17: &r3cView{...} escapes to heap
+pkg/vm/r3c_provider_test.go:130:17: func literal escapes to heap
+pkg/vm/r3c_provider_test.go:61:7: &r3cView{...} escapes to heap
+pkg/vm/r3c_provider_test.go:63:34: func literal escapes to heap
+pkg/vm/r3c_provider_test.go:95:43: func literal escapes to heap
+pkg/vm/r3c_runner.go:66:6: cannot inline r3cLoop: function too complex: cost 307 exceeds budget 80
+pkg/vm/r3c_runner.go:81:29: &r3cRows{...} escapes to heap
+TEXT github.com/MontFerret/ferret/v2/pkg/vm.r3cLoop(SB) pkg/vm/r3c_runner.go
+  r3c_runner.go:88	0x10064977c		97ffe605		CALL github.com/MontFerret/ferret/v2/pkg/vm.openLoopIterator(SB)
+  r3c_runner.go:69	0x10064979c		d63f0060		CALL (R3)
+  r3c_runner.go:71	0x1006497c8		9402b1be		CALL github.com/MontFerret/ferret/v2/pkg/vm.r3cResolve[go.shape.interface { Next(context.Context) (github.com/MontFerret/ferret/v2/pkg/runtime.Value, github.com/MontFerret/ferret/v2/pkg/runtime.Value, error) }](SB)
+  r3c_runner.go:80	0x100649858		97e744ce		CALL runtime.typeAssert(SB)
+  r3c_runner.go:81	0x100649888		97e7561a		CALL runtime.mallocgcSmallScanNoHeaderSC3(SB)
+  r3c_runner.go:81	0x1006498a4		97e91017		CALL runtime.gcWriteBarrier2(SB)
+  iterator.go:38	0x100649904		97e757c7		CALL runtime.mallocgcSmallScanNoHeaderSC5(SB)
+  iterator.go:39	0x100649928		97e7626a		CALL runtime.wbMove(SB)
+  iterator.go:38	0x1006499a0		97e757a0		CALL runtime.mallocgcSmallScanNoHeaderSC5(SB)
+  iterator.go:39	0x1006499c4		97e76243		CALL runtime.wbMove(SB)
+  r3c_runner.go:68	0x100649a34		97e74457		CALL runtime.typeAssert(SB)
+  r3c_runner.go:66	0x100649a74		97e90813		CALL runtime.morestack_noctxt.abi0(SB)
+TEXT github.com/MontFerret/ferret/v2/pkg/vm.(*VM).loadIndex(SB) pkg/vm/vm.go
+  vm.go:1729		0x10065ea4c		97ef119d		CALL github.com/MontFerret/ferret/v2/pkg/runtime.TypeErrorOf(SB)
+  vm.go:1716		0x10065eae0		97f46858		CALL github.com/MontFerret/ferret/v2/pkg/vm/internal/diagnostics.MemberAccessErrorOf(SB)
+  vm.go:1742		0x10065eb10		d63f00c0		CALL (R6)
+  vm.go:1738		0x10065eb2c		d63f00c0		CALL (R6)
+  vm.go:1739		0x10065eb60		940248ec		CALL github.com/MontFerret/ferret/v2/pkg/vm.r3cResolve[go.shape.interface { Copy() github.com/MontFerret/ferret/v2/pkg/runtime.Value; Hash() uint64; String() string }](SB)
+  vm.go:1737		0x10065eba0		97e6effc		CALL runtime.typeAssert(SB)
+  vm.go:1714		0x10065ec00		97e6efe4		CALL runtime.typeAssert(SB)
+  vm.go:1713		0x10065ec4c		97e8b39d		CALL runtime.morestack_noctxt.abi0(SB)
+TEXT github.com/MontFerret/ferret/v2/pkg/vm.(*VM).loadKey(SB) pkg/vm/vm.go
+  vm.go:1748		0x10065ed18		97f467ca		CALL github.com/MontFerret/ferret/v2/pkg/vm/internal/diagnostics.MemberAccessErrorOf(SB)
+  vm.go:1757		0x10065ed4c		d63f00e0		CALL (R7)
+  vm.go:1753		0x10065ed8c		d63f00e0		CALL (R7)
+  vm.go:1754		0x10065edc0		94024854		CALL github.com/MontFerret/ferret/v2/pkg/vm.r3cResolve[go.shape.interface { Copy() github.com/MontFerret/ferret/v2/pkg/runtime.Value; Hash() uint64; String() string }](SB)
+  vm.go:1752		0x10065ee00		97e6ef64		CALL runtime.typeAssert(SB)
+  vm.go:1746		0x10065ee60		97e6ef4c		CALL runtime.typeAssert(SB)
+  vm.go:1745		0x10065eeac		97e8b305		CALL runtime.morestack_noctxt.abi0(SB)

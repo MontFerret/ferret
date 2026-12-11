@@ -1,0 +1,122 @@
+package memory_test
+
+import (
+	"errors"
+	"strings"
+	"testing"
+
+	"github.com/PuerkitoBio/goquery"
+
+	"github.com/MontFerret/contrib/modules/web/html/drivers"
+	"github.com/MontFerret/contrib/modules/web/html/drivers/memory"
+	"github.com/MontFerret/ferret/v2/pkg/compiler"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+	"github.com/MontFerret/ferret/v2/pkg/source"
+	"github.com/MontFerret/ferret/v2/pkg/vm"
+)
+
+func TestR3cHTML(t *testing.T) {
+	ctx := t.Context()
+
+	parsed, err := goquery.NewDocumentFromReader(strings.NewReader("<html><head><title>A</title></head><body><div><b>X</b><i>Y</i></div></body></html>"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	doc, err := memory.NewRootHTMLDocument(parsed, "https://example.invalid/")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	parent, err := doc.QuerySelector(ctx, drivers.NewCSSSelector("div"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	el := parent.(drivers.HTMLElement)
+	if _, ok := el.(runtime.IndexReadable); ok {
+		t.Fatal("index capability changed")
+	}
+
+	child, err := el.Get(ctx, runtime.Int(0))
+	if err != nil || child == runtime.None {
+		t.Fatal(child, err)
+	}
+
+	it, err := el.Iterate(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for i := range 3 {
+		v, k, err := it.Next(ctx)
+		if err != nil || k != runtime.Int(i) || (i == 2) != (v == runtime.None) {
+			t.Fatal(i, v, k, err)
+		}
+
+		if i == 0 && v != child {
+			t.Fatal("unexpected child identity")
+		}
+	}
+
+	t.Log("direct Get(0) returned child; third Next on two children returned None, 2, nil")
+
+	c, err := compiler.New(compiler.WithOptimizationLevel(compiler.None))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	env, err := vm.NewEnvironment([]vm.EnvironmentOption{vm.WithParam("p", el), vm.WithParam("doc", doc)})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	for _, test := range []struct{ expr, want string }{
+		{"@p[0]", "error"},
+		{"@p.children[0].innerText", "X"},
+		{"@doc.body.children[0].children[0].nextElementSibling.innerText", "Y"},
+		{"@doc.head.children[0].innerText", "A"},
+		{"@p.children[1].previousElementSibling.parentElement.children[0].innerText", "X"},
+		{"(QUERY ONE \"b\" IN @doc USING css).innerText", "X"},
+		{"(QUERY ONE \"//i\" IN @doc USING xpath).innerText", "Y"},
+	} {
+		t.Run(test.expr, func(t *testing.T) {
+			program, err := c.Compile(ctx, source.NewAnonymous("RETURN "+test.expr))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			machine, err := vm.New(program)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			defer func() {
+				if err := machine.Close(); err != nil {
+					t.Error(err)
+				}
+			}()
+
+			r, err := machine.Run(ctx, env)
+			if err != nil {
+				if test.want != "error" || !errors.Is(err, runtime.ErrInvalidType) {
+					t.Fatal(err)
+				}
+
+				t.Log(err)
+
+				return
+			}
+
+			defer func() {
+				if err := r.Close(); err != nil {
+					t.Error(err)
+				}
+			}()
+
+			if r.Root() != runtime.String(test.want) {
+				t.Fatalf("got %T %v", r.Root(), r.Root())
+			}
+		})
+	}
+}

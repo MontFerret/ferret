@@ -1,0 +1,83 @@
+package vm
+
+import (
+	"context"
+	"testing"
+
+	host "github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-r3b/testdata/author"
+	a "github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-r3c/testdata/author"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+)
+
+var (
+	r3cSink  runtime.Value
+	r3cStep  a.Step[runtime.Value]
+	r3cBound runtime.KeyReadable
+)
+
+func BenchmarkR3cComponent(b *testing.B) {
+	ctx := context.Background()
+	p := r3cSrc(new(r3cDomain))
+	k := runtime.String("parentElement")
+	ordinary := a.Local{Int: 7}
+	for _, name := range []string{"ordinary", "optional", "immediate", "captured", "bind-view", "scope", "nested", "lease"} {
+		b.Run(name, func(b *testing.B) {
+			e := &r3Execution{mode: "operation", capacity: 1}
+			e.begin(ctx)
+			var src runtime.KeyReadable = ordinary
+			if name == "immediate" {
+				src = p
+			}
+
+			step := a.Later(func(context.Context, host.Scope) (runtime.Value, error) { return runtime.Int(7), nil })
+
+			op := host.Outcome{Run: func(c context.Context, s host.Scope) (runtime.Value, error) {
+				if name == "nested" {
+					return step.Within(c, s)
+				}
+
+				if name == "lease" {
+					v, err := s.Open(p.domain.open)
+					if err != nil {
+						return nil, err
+					}
+
+					return v.Value, s.Settle(v.Grant)
+				}
+
+				return runtime.Int(7), nil
+			}}
+			b.ReportAllocs()
+			var err error
+			for b.Loop() {
+				switch name {
+				case "ordinary":
+					r3cSink, err = src.Get(ctx, k)
+				case "optional", "immediate":
+					st, readErr := a.Read(ctx, src, k)
+					r3cSink, err = r3cResolve(ctx, e, st, readErr)
+				case "captured":
+					r3cStep, err = p.GetStep(ctx, runtime.String("child"))
+				case "bind-view":
+					r3cBound = &r3cView{domain: p.domain, generation: p.domain.generation}
+				default:
+					r3cSink, err = e.resolveABI(ctx, op, nil)
+					if name == "lease" {
+						p.domain.releases = p.domain.releases[:0]
+						p.domain.grants = p.domain.grants[:0]
+					}
+				}
+
+				if err != nil {
+					b.Fatal(err)
+				}
+			}
+
+			if p.domain.leases != 0 {
+				b.Fatal("leak")
+			}
+
+			r3Require(b, e.abort(nil))
+		})
+	}
+}

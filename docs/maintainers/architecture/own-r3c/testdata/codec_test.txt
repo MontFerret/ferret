@@ -1,0 +1,52 @@
+package vm
+
+import (
+	"context"
+	"io"
+
+	host "github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-r3b/testdata/author"
+	a "github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-r3c/testdata/author"
+	"github.com/MontFerret/ferret/v2/pkg/encoding"
+	"github.com/MontFerret/ferret/v2/pkg/encoding/json"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+)
+
+// Exercise an actual custom Encoder. A caller selects EncodeStep explicitly.
+// The writer stays borrowed inside the synchronous conversion.
+type r3cCodec struct {
+	json.Codec
+	fault error
+}
+
+var _ encoding.Encoder = r3cCodec{}
+
+func (codec r3cCodec) Encode(ctx context.Context, w io.Writer, v runtime.Value) error {
+	st, err := codec.EncodeStep(ctx, w, v)
+	if err != nil {
+		return err
+	}
+
+	_, err = st.Within(ctx, nil)
+
+	return err
+}
+
+func (codec r3cCodec) EncodeStep(ctx context.Context, w io.Writer, v runtime.Value) (a.Step[runtime.Value], error) {
+	st, err := a.Read(ctx, v.(runtime.KeyReadable), runtime.String("child"))
+	if err != nil {
+		return a.Step[runtime.Value]{}, err
+	}
+
+	return a.Later(func(c context.Context, s host.Scope) (runtime.Value, error) {
+		value, err := st.Within(c, s)
+		if err != nil {
+			return nil, err
+		}
+
+		if err = codec.Codec.Encode(c, w, value.(*r3cView).Int); err != nil {
+			return nil, err
+		}
+
+		return nil, codec.fault
+	}), nil
+}

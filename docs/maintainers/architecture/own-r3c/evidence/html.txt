@@ -1,0 +1,78 @@
+=== RUN   TestR3cResolverPrefix
+    own_r3c_cdp_test.go:49: real resolver, simulated protocol and loader: two loads, empty list on partial failure
+--- PASS: TestR3cResolverPrefix (0.00s)
+=== RUN   TestResolverToListNormalizesMixedRemoteArray
+--- PASS: TestResolverToListNormalizesMixedRemoteArray (0.00s)
+=== RUN   TestResolverToValueNormalizesNestedPlainObjects
+--- PASS: TestResolverToValueNormalizesNestedPlainObjects (0.00s)
+=== RUN   TestResolverToListPreservesNoneForUnsupportedRemoteObjects
+--- PASS: TestResolverToListPreservesNoneForUnsupportedRemoteObjects (0.00s)
+=== RUN   TestResolverToValueStopsRemoteObjectCycles
+--- PASS: TestResolverToValueStopsRemoteObjectCycles (0.00s)
+PASS
+ok  	github.com/MontFerret/contrib/modules/web/html/drivers/cdp/eval	0.223s
+=== RUN   TestHTMLDocumentStateReplacement
+--- PASS: TestHTMLDocumentStateReplacement (0.00s)
+=== RUN   TestDetachedDocumentRetainsMetadata
+--- PASS: TestDetachedDocumentRetainsMetadata (0.00s)
+=== RUN   TestDocumentRefreshIsSerializedByGeneration
+--- PASS: TestDocumentRefreshIsSerializedByGeneration (0.00s)
+=== RUN   TestDocumentRefreshHonorsCancellation
+--- PASS: TestDocumentRefreshHonorsCancellation (0.00s)
+=== RUN   TestDocumentRefreshDoesNotOverwriteConcurrentReplacement
+--- PASS: TestDocumentRefreshDoesNotOverwriteConcurrentReplacement (0.00s)
+=== RUN   TestElementExecutorRunsWhileStateCurrent
+--- PASS: TestElementExecutorRunsWhileStateCurrent (0.00s)
+=== RUN   TestElementExecutorNormalizesStaleErrors
+=== RUN   TestElementExecutorNormalizesStaleErrors/context
+=== RUN   TestElementExecutorNormalizesStaleErrors/object
+=== RUN   TestElementExecutorNormalizesStaleErrors/node
+--- PASS: TestElementExecutorNormalizesStaleErrors (0.00s)
+    --- PASS: TestElementExecutorNormalizesStaleErrors/context (0.00s)
+    --- PASS: TestElementExecutorNormalizesStaleErrors/object (0.00s)
+    --- PASS: TestElementExecutorNormalizesStaleErrors/node (0.00s)
+=== RUN   TestElementExecutorPropagatesRefreshFailure
+--- PASS: TestElementExecutorPropagatesRefreshFailure (0.00s)
+=== RUN   TestR3cDOM
+    own_r3c_dom_test.go:75: scripted CDP [children properties html], JSON after element Close ["inside"], after manager Close element detached
+--- PASS: TestR3cDOM (0.00s)
+PASS
+ok  	github.com/MontFerret/contrib/modules/web/html/drivers/cdp/dom	0.217s
+=== RUN   TestCSSXResultNormalization
+--- PASS: TestCSSXResultNormalization (0.00s)
+=== RUN   TestHTMLElementRemoveAtRemovesChildAndRefreshesChildren
+=== PAUSE TestHTMLElementRemoveAtRemovesChildAndRefreshesChildren
+=== RUN   TestHTMLElementRemoveAtMissingIndexReturnsNone
+=== PAUSE TestHTMLElementRemoveAtMissingIndexReturnsNone
+=== RUN   TestR3cHTML
+    own_r3c_memory_test.go:62: direct Get(0) returned child; third Next on two children returned None, 2, nil
+=== RUN   TestR3cHTML/@p[0]
+    own_r3c_memory_test.go:106: invalid type
+=== RUN   TestR3cHTML/@p.children[0].innerText
+=== RUN   TestR3cHTML/@doc.body.children[0].children[0].nextElementSibling.innerText
+=== RUN   TestR3cHTML/@doc.head.children[0].innerText
+=== RUN   TestR3cHTML/@p.children[1].previousElementSibling.parentElement.children[0].innerText
+=== RUN   TestR3cHTML/(QUERY_ONE_"b"_IN_@doc_USING_css).innerText
+=== RUN   TestR3cHTML/(QUERY_ONE_"//i"_IN_@doc_USING_xpath).innerText
+--- PASS: TestR3cHTML (0.21s)
+    --- PASS: TestR3cHTML/@p[0] (0.03s)
+    --- PASS: TestR3cHTML/@p.children[0].innerText (0.04s)
+    --- PASS: TestR3cHTML/@doc.body.children[0].children[0].nextElementSibling.innerText (0.10s)
+    --- PASS: TestR3cHTML/@doc.head.children[0].innerText (0.00s)
+    --- PASS: TestR3cHTML/@p.children[1].previousElementSibling.parentElement.children[0].innerText (0.02s)
+    --- PASS: TestR3cHTML/(QUERY_ONE_"b"_IN_@doc_USING_css).innerText (0.02s)
+    --- PASS: TestR3cHTML/(QUERY_ONE_"//i"_IN_@doc_USING_xpath).innerText (0.00s)
+=== CONT  TestHTMLElementRemoveAtMissingIndexReturnsNone
+=== CONT  TestHTMLElementRemoveAtRemovesChildAndRefreshesChildren
+=== RUN   TestHTMLElementRemoveAtRemovesChildAndRefreshesChildren/first_child
+=== PAUSE TestHTMLElementRemoveAtRemovesChildAndRefreshesChildren/first_child
+=== RUN   TestHTMLElementRemoveAtRemovesChildAndRefreshesChildren/middle_child
+=== PAUSE TestHTMLElementRemoveAtRemovesChildAndRefreshesChildren/middle_child
+--- PASS: TestHTMLElementRemoveAtMissingIndexReturnsNone (0.00s)
+=== CONT  TestHTMLElementRemoveAtRemovesChildAndRefreshesChildren/first_child
+=== CONT  TestHTMLElementRemoveAtRemovesChildAndRefreshesChildren/middle_child
+--- PASS: TestHTMLElementRemoveAtRemovesChildAndRefreshesChildren (0.00s)
+    --- PASS: TestHTMLElementRemoveAtRemovesChildAndRefreshesChildren/first_child (0.00s)
+    --- PASS: TestHTMLElementRemoveAtRemovesChildAndRefreshesChildren/middle_child (0.00s)
+PASS
+ok  	github.com/MontFerret/contrib/modules/web/html/drivers/memory	0.684s
