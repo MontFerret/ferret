@@ -12,7 +12,7 @@ github.com/MontFerret/ferret/v2	TestOwnershipAuditEmbedding/basic/native/nested-
 github.com/MontFerret/ferret/v2	TestOwnershipAuditEmbedding/basic/native/nested-fresh	pass	OW-18	preserve control	Preserve detached output/bytes and one cleanup of the fresh handle.
 github.com/MontFerret/ferret/v2	TestOwnershipAuditEmbedding/basic/native/parameter	pass	OW-04	reverse defect assertion	Keep host access after result disposal; preserve encoded bytes and error timing separately.
 github.com/MontFerret/ferret/v2	TestOwnershipAuditEmbedding/basic/raw/fresh	pass	OW-18	preserve control	Preserve detached output/bytes and one cleanup of the fresh handle.
-github.com/MontFerret/ferret/v2	TestOwnershipAuditEmbedding/basic/raw/host-identity-parameter	pass	OW-14	decide contract	Passing through a callback or encoder must preserve an identified loan.
+github.com/MontFerret/ferret/v2	TestOwnershipAuditEmbedding/basic/raw/host-identity-parameter	pass	OW-14	reverse defect assertion	The identity callback returns the caller's loan. Keep it usable after result disposal with zero Ferret closes.
 github.com/MontFerret/ferret/v2	TestOwnershipAuditEmbedding/basic/raw/nested-duplicate-parameter	pass	OW-18	preserve control	Keep host access after result disposal; preserve encoded bytes and error timing separately.
 github.com/MontFerret/ferret/v2	TestOwnershipAuditEmbedding/basic/raw/nested-fresh	pass	OW-02	reverse defect assertion	Known fresh child must close even when encoding never begins.
 github.com/MontFerret/ferret/v2	TestOwnershipAuditEmbedding/basic/raw/parameter	pass	OW-18	preserve control	Keep host access after result disposal; preserve encoded bytes and error timing separately.
@@ -35,7 +35,7 @@ github.com/MontFerret/ferret/v2	TestOwnershipAuditEmbedding/full/native/nested-d
 github.com/MontFerret/ferret/v2	TestOwnershipAuditEmbedding/full/native/nested-fresh	pass	OW-18	preserve control	Preserve detached output/bytes and one cleanup of the fresh handle.
 github.com/MontFerret/ferret/v2	TestOwnershipAuditEmbedding/full/native/parameter	pass	OW-04	reverse defect assertion	Keep host access after result disposal; preserve encoded bytes and error timing separately.
 github.com/MontFerret/ferret/v2	TestOwnershipAuditEmbedding/full/raw/fresh	pass	OW-18	preserve control	Preserve detached output/bytes and one cleanup of the fresh handle.
-github.com/MontFerret/ferret/v2	TestOwnershipAuditEmbedding/full/raw/host-identity-parameter	pass	OW-14	decide contract	Passing through a callback or encoder must preserve an identified loan.
+github.com/MontFerret/ferret/v2	TestOwnershipAuditEmbedding/full/raw/host-identity-parameter	pass	OW-14	reverse defect assertion	The identity callback returns the caller's loan. Keep it usable after result disposal with zero Ferret closes.
 github.com/MontFerret/ferret/v2	TestOwnershipAuditEmbedding/full/raw/nested-duplicate-parameter	pass	OW-18	preserve control	Keep host access after result disposal; preserve encoded bytes and error timing separately.
 github.com/MontFerret/ferret/v2	TestOwnershipAuditEmbedding/full/raw/nested-fresh	pass	OW-02	reverse defect assertion	Known fresh child must close even when encoding never begins.
 github.com/MontFerret/ferret/v2	TestOwnershipAuditEmbedding/full/raw/parameter	pass	OW-18	preserve control	Keep host access after result disposal; preserve encoded bytes and error timing separately.
@@ -58,7 +58,7 @@ github.com/MontFerret/ferret/v2	TestOwnershipAuditEmbedding/none/native/nested-d
 github.com/MontFerret/ferret/v2	TestOwnershipAuditEmbedding/none/native/nested-fresh	pass	OW-18	preserve control	Preserve detached output/bytes and one cleanup of the fresh handle.
 github.com/MontFerret/ferret/v2	TestOwnershipAuditEmbedding/none/native/parameter	pass	OW-04	reverse defect assertion	Keep host access after result disposal; preserve encoded bytes and error timing separately.
 github.com/MontFerret/ferret/v2	TestOwnershipAuditEmbedding/none/raw/fresh	pass	OW-18	preserve control	Preserve detached output/bytes and one cleanup of the fresh handle.
-github.com/MontFerret/ferret/v2	TestOwnershipAuditEmbedding/none/raw/host-identity-parameter	pass	OW-14	decide contract	Passing through a callback or encoder must preserve an identified loan.
+github.com/MontFerret/ferret/v2	TestOwnershipAuditEmbedding/none/raw/host-identity-parameter	pass	OW-14	reverse defect assertion	The identity callback returns the caller's loan. Keep it usable after result disposal with zero Ferret closes.
 github.com/MontFerret/ferret/v2	TestOwnershipAuditEmbedding/none/raw/nested-duplicate-parameter	pass	OW-18	preserve control	Keep host access after result disposal; preserve encoded bytes and error timing separately.
 github.com/MontFerret/ferret/v2	TestOwnershipAuditEmbedding/none/raw/nested-fresh	pass	OW-02	reverse defect assertion	Known fresh child must close even when encoding never begins.
 github.com/MontFerret/ferret/v2	TestOwnershipAuditEmbedding/none/raw/parameter	pass	OW-18	preserve control	Keep host access after result disposal; preserve encoded bytes and error timing separately.
@@ -92,7 +92,7 @@ github.com/MontFerret/ferret/v2	TestOwnershipAuditSessionClosePanic/debug/panic-
 github.com/MontFerret/ferret/v2	TestOwnershipAuditSessionClosePanic/ordinary/panic-false	pass	OW-12	preserve control	Readmit the next session after a hook returns or panics.
 github.com/MontFerret/ferret/v2	TestOwnershipAuditSessionClosePanic/ordinary/panic-true	pass	OW-12	reverse defect assertion	Readmit the next session after a hook returns or panics.
 github.com/MontFerret/ferret/v2/pkg/vm	TestOwnershipAuditVM/basic/borrowed-direct	pass	OW-18	preserve control	Caller retains the loan; direct captured fresh result remains usable and closes once.
-github.com/MontFerret/ferret/v2/pkg/vm	TestOwnershipAuditVM/basic/borrowed-echo	pass	OW-14	decide contract	Same signature admits return of a loan or an unpublished acquisition on failure.
+github.com/MontFerret/ferret/v2/pkg/vm	TestOwnershipAuditVM/basic/borrowed-echo	pass	OW-14	reverse defect assertion	The identity callback returns the caller's loan. Keep it usable after result disposal with zero Ferret closes.
 github.com/MontFerret/ferret/v2/pkg/vm	TestOwnershipAuditVM/basic/borrowed-get	pass	OW-18	preserve control	Caller retains the loan; direct captured fresh result remains usable and closes once.
 github.com/MontFerret/ferret/v2/pkg/vm	TestOwnershipAuditVM/basic/captured-cell	pass	OW-18	preserve control	Caller retains the loan; direct captured fresh result remains usable and closes once.
 github.com/MontFerret/ferret/v2/pkg/vm	TestOwnershipAuditVM/basic/host-write-partial	pass	OW-03	preserve control	Success, rejection and partial mutation convey no grant; failed run still settles its acquisition.
@@ -102,7 +102,7 @@ github.com/MontFerret/ferret/v2/pkg/vm	TestOwnershipAuditVM/basic/mixed-eof	pass
 github.com/MontFerret/ferret/v2/pkg/vm	TestOwnershipAuditVM/basic/self-iterator	pass	OW-05	reverse defect assertion	Run and result both close one physical source; require access after loop.
 github.com/MontFerret/ferret/v2/pkg/vm	TestOwnershipAuditVM/basic/value-and-error	pass	OW-14	decide contract	Same signature admits return of a loan or an unpublished acquisition on failure.
 github.com/MontFerret/ferret/v2/pkg/vm	TestOwnershipAuditVM/full/borrowed-direct	pass	OW-18	preserve control	Caller retains the loan; direct captured fresh result remains usable and closes once.
-github.com/MontFerret/ferret/v2/pkg/vm	TestOwnershipAuditVM/full/borrowed-echo	pass	OW-14	decide contract	Same signature admits return of a loan or an unpublished acquisition on failure.
+github.com/MontFerret/ferret/v2/pkg/vm	TestOwnershipAuditVM/full/borrowed-echo	pass	OW-14	reverse defect assertion	The identity callback returns the caller's loan. Keep it usable after result disposal with zero Ferret closes.
 github.com/MontFerret/ferret/v2/pkg/vm	TestOwnershipAuditVM/full/borrowed-get	pass	OW-18	preserve control	Caller retains the loan; direct captured fresh result remains usable and closes once.
 github.com/MontFerret/ferret/v2/pkg/vm	TestOwnershipAuditVM/full/captured-cell	pass	OW-18	preserve control	Caller retains the loan; direct captured fresh result remains usable and closes once.
 github.com/MontFerret/ferret/v2/pkg/vm	TestOwnershipAuditVM/full/host-write-partial	pass	OW-03	preserve control	Success, rejection and partial mutation convey no grant; failed run still settles its acquisition.
@@ -112,7 +112,7 @@ github.com/MontFerret/ferret/v2/pkg/vm	TestOwnershipAuditVM/full/mixed-eof	pass	
 github.com/MontFerret/ferret/v2/pkg/vm	TestOwnershipAuditVM/full/self-iterator	pass	OW-05	reverse defect assertion	Run and result both close one physical source; require access after loop.
 github.com/MontFerret/ferret/v2/pkg/vm	TestOwnershipAuditVM/full/value-and-error	pass	OW-14	decide contract	Same signature admits return of a loan or an unpublished acquisition on failure.
 github.com/MontFerret/ferret/v2/pkg/vm	TestOwnershipAuditVM/none/borrowed-direct	pass	OW-18	preserve control	Caller retains the loan; direct captured fresh result remains usable and closes once.
-github.com/MontFerret/ferret/v2/pkg/vm	TestOwnershipAuditVM/none/borrowed-echo	pass	OW-14	decide contract	Same signature admits return of a loan or an unpublished acquisition on failure.
+github.com/MontFerret/ferret/v2/pkg/vm	TestOwnershipAuditVM/none/borrowed-echo	pass	OW-14	reverse defect assertion	The identity callback returns the caller's loan. Keep it usable after result disposal with zero Ferret closes.
 github.com/MontFerret/ferret/v2/pkg/vm	TestOwnershipAuditVM/none/borrowed-get	pass	OW-18	preserve control	Caller retains the loan; direct captured fresh result remains usable and closes once.
 github.com/MontFerret/ferret/v2/pkg/vm	TestOwnershipAuditVM/none/captured-cell	pass	OW-18	preserve control	Caller retains the loan; direct captured fresh result remains usable and closes once.
 github.com/MontFerret/ferret/v2/pkg/vm	TestOwnershipAuditVM/none/host-write-partial	pass	OW-03	preserve control	Success, rejection and partial mutation convey no grant; failed run still settles its acquisition.
@@ -198,7 +198,7 @@ github.com/MontFerret/ferret/v2/test/integration/vm	TestOwnershipReviewFQL/basic
 github.com/MontFerret/ferret/v2/test/integration/vm	TestOwnershipReviewFQL/basic/escape_collect	fail	OW-01	preserve target	Projection's acquisition survives grouping; preserve identity when returned and close even if discarded.
 github.com/MontFerret/ferret/v2/test/integration/vm	TestOwnershipReviewFQL/basic/grouped_fused_selector	fail	OW-10	preserve target	Reducer may retain only a scalar; settle each distinct input.
 github.com/MontFerret/ferret/v2/test/integration/vm	TestOwnershipReviewFQL/basic/grouped_selector	fail	OW-10	preserve target	Reducer may retain only a scalar; settle each distinct input.
-github.com/MontFerret/ferret/v2/test/integration/vm	TestOwnershipReviewFQL/basic/host_echo_borrowed	fail	OW-14	decide contract	Preserve loan across a callback; legacy success carries no provenance.
+github.com/MontFerret/ferret/v2/test/integration/vm	TestOwnershipReviewFQL/basic/host_echo_borrowed	fail	OW-14	preserve target	The identity callback returns the caller's loan. Keep it usable after result disposal with zero Ferret closes.
 github.com/MontFerret/ferret/v2/test/integration/vm	TestOwnershipReviewFQL/basic/key_dynamic	fail	OW-02	preserve target	Keep native members usable while live and settle each known acquisition on all exits.
 github.com/MontFerret/ferret/v2/test/integration/vm	TestOwnershipReviewFQL/basic/key_replace_delete	fail	OW-02	preserve target	Keep native members usable while live and settle each known acquisition on all exits.
 github.com/MontFerret/ferret/v2/test/integration/vm	TestOwnershipReviewFQL/basic/materialize_discard	fail	OW-01	preserve target	Projection's acquisition survives grouping; preserve identity when returned and close even if discarded.
@@ -229,7 +229,7 @@ github.com/MontFerret/ferret/v2/test/integration/vm	TestOwnershipReviewFQL/full/
 github.com/MontFerret/ferret/v2/test/integration/vm	TestOwnershipReviewFQL/full/escape_collect	fail	OW-01	preserve target	Projection's acquisition survives grouping; preserve identity when returned and close even if discarded.
 github.com/MontFerret/ferret/v2/test/integration/vm	TestOwnershipReviewFQL/full/grouped_fused_selector	fail	OW-10	preserve target	Reducer may retain only a scalar; settle each distinct input.
 github.com/MontFerret/ferret/v2/test/integration/vm	TestOwnershipReviewFQL/full/grouped_selector	fail	OW-10	preserve target	Reducer may retain only a scalar; settle each distinct input.
-github.com/MontFerret/ferret/v2/test/integration/vm	TestOwnershipReviewFQL/full/host_echo_borrowed	fail	OW-14	decide contract	Preserve loan across a callback; legacy success carries no provenance.
+github.com/MontFerret/ferret/v2/test/integration/vm	TestOwnershipReviewFQL/full/host_echo_borrowed	fail	OW-14	preserve target	The identity callback returns the caller's loan. Keep it usable after result disposal with zero Ferret closes.
 github.com/MontFerret/ferret/v2/test/integration/vm	TestOwnershipReviewFQL/full/key_dynamic	fail	OW-02	preserve target	Keep native members usable while live and settle each known acquisition on all exits.
 github.com/MontFerret/ferret/v2/test/integration/vm	TestOwnershipReviewFQL/full/key_replace_delete	fail	OW-02	preserve target	Keep native members usable while live and settle each known acquisition on all exits.
 github.com/MontFerret/ferret/v2/test/integration/vm	TestOwnershipReviewFQL/full/materialize_discard	fail	OW-01	preserve target	Projection's acquisition survives grouping; preserve identity when returned and close even if discarded.
@@ -260,7 +260,7 @@ github.com/MontFerret/ferret/v2/test/integration/vm	TestOwnershipReviewFQL/none/
 github.com/MontFerret/ferret/v2/test/integration/vm	TestOwnershipReviewFQL/none/escape_collect	fail	OW-01	preserve target	Projection's acquisition survives grouping; preserve identity when returned and close even if discarded.
 github.com/MontFerret/ferret/v2/test/integration/vm	TestOwnershipReviewFQL/none/grouped_fused_selector	fail	OW-10	preserve target	Reducer may retain only a scalar; settle each distinct input.
 github.com/MontFerret/ferret/v2/test/integration/vm	TestOwnershipReviewFQL/none/grouped_selector	fail	OW-10	preserve target	Reducer may retain only a scalar; settle each distinct input.
-github.com/MontFerret/ferret/v2/test/integration/vm	TestOwnershipReviewFQL/none/host_echo_borrowed	fail	OW-14	decide contract	Preserve loan across a callback; legacy success carries no provenance.
+github.com/MontFerret/ferret/v2/test/integration/vm	TestOwnershipReviewFQL/none/host_echo_borrowed	fail	OW-14	preserve target	The identity callback returns the caller's loan. Keep it usable after result disposal with zero Ferret closes.
 github.com/MontFerret/ferret/v2/test/integration/vm	TestOwnershipReviewFQL/none/key_dynamic	fail	OW-02	preserve target	Keep native members usable while live and settle each known acquisition on all exits.
 github.com/MontFerret/ferret/v2/test/integration/vm	TestOwnershipReviewFQL/none/key_replace_delete	fail	OW-02	preserve target	Keep native members usable while live and settle each known acquisition on all exits.
 github.com/MontFerret/ferret/v2/test/integration/vm	TestOwnershipReviewFQL/none/materialize_discard	fail	OW-01	preserve target	Projection's acquisition survives grouping; preserve identity when returned and close even if discarded.

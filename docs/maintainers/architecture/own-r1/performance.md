@@ -1,6 +1,6 @@
 # What the measurements establish
 
-All new Ferret measurements ran at `8a2f8ac06c404919aff0ca89d48bde1334ccfcca`. Apple M2 Max, Darwin 25.6.0 arm64, Go 1.27.4, CGO enabled, one logical processor per benchmark, five samples at 200 ms each. Medians below are computed per metric. Local machine load and benchmark harnesses limit absolute timing comparisons. [Commands and environment](reproduction.md) · [Sequence samples](evidence/baseline-sequence.txt) · [FQL samples](evidence/baseline-fql.txt) · [Probe samples](evidence/baseline-probes.txt)
+The submitted historical Ferret measurements ran at `8a2f8ac06c404919aff0ca89d48bde1334ccfcca` on Apple M2 Max, Darwin 25.6.0 arm64, Go 1.27.4, CGO enabled, one logical processor per benchmark, five samples at 200 ms each. Medians below are computed per metric. Local machine load and benchmark harnesses limit absolute timing comparisons. [Commands and environment](reproduction.md) · [Sequence samples](evidence/baseline-sequence.txt) · [FQL samples](evidence/baseline-fql.txt) · [Probe samples](evidence/baseline-probes.txt)
 
 | Historical workload | ns/op | B/op | allocs/op | Peak handles per run |
 | --- | ---: | ---: | ---: | ---: |
@@ -32,7 +32,7 @@ All new Ferret measurements ran at `8a2f8ac06c404919aff0ca89d48bde1334ccfcca`. A
 
 ## Retention and genuinely live resources
 
-The FQL replay measured 16, 64 and 256 distinct handles still open behind a scalar result at the corresponding loop sizes. Every handle closed on result disposal. A managed admission limit of 32, charging each of these distinct opens, would reject the latter two loops unless some handles can settle earlier. That changes which queries succeed.
+The FQL replay logged peaks of 16, 64 and 256 handles behind a scalar result at the corresponding loop sizes, with zero still open after result disposal. The fixture asserts the scalar, acquired count and eventual closes. Earlier safe release could pass those assertions with lower peaks. With the same deferred lifetimes, a managed limit of 32 would reject work in the two larger loops. [Archived observations and executable oracles](reproduction.md#r1-05-and-r1-06--immutable-replay-evidence)
 
 A separate historical Result experiment registers synthetic closers in one raw result, forces GC, closes it while keeping the result object reachable, then drops it and forces GC again. Values are median whole-process HeapAlloc differences in bytes from each sample's starting state over three runs. The mock closer only decrements a count. No external service memory is represented. [Raw heap samples](evidence/heap.txt)
 
@@ -42,7 +42,9 @@ A separate historical Result experiment registers synthetic closers in one raw r
 | 1,024 | 122,320 | 105,904 | −720 |
 | 16,384 | 1,868,416 | 1,606,240 | −720 |
 
-The signed sub-kilobyte readings in the empty and dropped controls reflect process noise. The closed-but-held object at 16,384 entries retains about 1.53 MiB despite zero live handles. The historical CloserSet clears its map and slice for reuse, retaining capacity. Detached public results need no VM for disposal; holding their emptied backing storage is a separate retention decision. Qualify three plateaus in a future candidate: live external handles, metadata held by an open result, and metadata left when a closed result or context remains reachable. [Historical closer storage](https://github.com/MontFerret/ferret/blob/8a2f8ac06c404919aff0ca89d48bde1334ccfcca/pkg/vm/internal/mem/closer_set.go)
+The signed sub-kilobyte readings in the empty and dropped controls reflect process noise. The closed-but-held object at 16,384 entries retains about 1.53 MiB despite zero live handles. Independent review reproduced **1,606,240 bytes above baseline** for that closed result. The historical CloserSet clears its map and slice for reuse, retaining capacity. Detached public results need no VM for disposal, and a retained closed result can still hold emptied backing storage. Measure live external handles, metadata held by an open result, metadata held by a closed result or retained context, and undelivered diagnostics independently. [Historical closer storage](https://github.com/MontFerret/ferret/blob/8a2f8ac06c404919aff0ca89d48bde1334ccfcca/pkg/vm/internal/mem/closer_set.go)
+
+**Earlier teardown view comparison.** The separately pinned `8a328d4` Linux/amd64, AMD EPYC 9V74, Go 1.27.4 qualification consulted every invocation's scope. With 32,768 matched retained indices among 1,048,576 calls, batched views retained 38,050,520 post-GC bytes and an otherwise identical independent-view overlay retained 2,662,368 bytes, each including the same 303,104-byte holder capacity. Removing that holder gives about 1,152 versus 72 bytes per retained context. This measures backing storage and neighboring sealed scopes after their pending occurrences were drained. Six alternating one-second samples measured 4,075 versus 4,744 ns/op (+16.40%, `p=0.026`), 648 versus 640 B/op, and six versus 65 allocs/op for batched and independent views. The earlier reviewed-versus-candidate true-one-per-batch comparison used different retained counts and differed in scope identity, so it cannot isolate the cost of keeping identity. These are teardown qualification data and an unshipped overlay. The batched versus independent trade-off remains open. [Pinned qualification and limitations](https://github.com/MontFerret/ferret/blob/8a328d479cdc6884420767fca009d9ba7d6b99c0/docs/maintainers/architecture/resource-ownership-qualification.md#consulted-scopes-residual-batch-retention-decision) · [Raw samples and overlays](https://github.com/MontFerret/ferret/tree/8a328d479cdc6884420767fca009d9ba7d6b99c0/docs/maintainers/architecture/resource-ownership-2.7i.2-evidence)
 
 ## Isolated feasibility probes
 
@@ -59,3 +61,16 @@ This establishes feasibility of zero incremental allocation for a context-aware 
 Ten race-enabled repetitions exercised controlled cancellation before commit with a failing rollback, a single claimed release under reentry and concurrent disposal, two independent drains with an observable cleanup error, and the stale-reference ambiguity of reusing mutable authority. Repeated callers of the modeled release return immediately. APIs that replay a final error to concurrent callers need a different completion protocol. The private-cleanup probe puts an observed rollback error on a detached result. FQL recovery itself is outside this model. These probes contain no generalized Ferret implementation. [Race run](evidence/model-race.txt)
 
 **Feasibility limits.** Returning an explicit grant can avoid per-invocation ownership allocation. Returning a grant *after* opening cannot enforce a hard pre-open quota by itself. A global synchronization-free scalar path is plausible when holders of retained contexts cannot spend authority later. If the product promises distinct live and revoked invocation capabilities, the implementation must encode the distinction even for indistinguishable callback bodies; this study gives no general heap-allocation lower bound. None of A, B or C has production CPU, memory or race qualification.
+
+## Independent review observations
+
+The review of `dadfccd9` supplied the following comparisons. Each campaign retains its own provenance and sample duration.
+
+| Measurement | Submitted | Independent |
+| --- | --- | --- |
+| Historical 64 host calls | 1,179 ns, 24 B, 1 alloc | 1,202 ns, 24 B, 1 alloc |
+| Paired regression | 1,212 → 2,852 ns | 1,224 → 2,845 ns |
+| Isolated optional-grant comparison | 228.5 → 496.0 ns | 238.3 → 257.7 ns |
+| Alternating one-second comparison | — | 238.5 → 259.7 ns |
+
+The paired campaign reproduced the regression with identical bytes and allocations, **24 → 1,128 B/op and 1 → 4 allocs/op**. The optional-grant callback again added zero allocations in the tested shape. The original isolated **2.17×** CPU multiplier did not reproduce. The independent alternating comparison measured about **1.09×** and the cause of the discrepancy remains unverified. Context construction occurred outside the timed loop. Neither the submitted nor independent isolated experiment measures integrated Ferret performance. The paired benchmark measures the two pinned revisions and supplies no cost estimate for an integrated A, B or C. [Review provenance and limits](reproduction.md#validation-scope)
