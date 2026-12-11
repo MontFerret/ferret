@@ -12,6 +12,7 @@ user-facing guides are maintained on the [Ferret documentation website](https://
 - [Runtime and lifecycle](architecture/runtime.md) — Runtime values, VM execution, and resource ownership.
 - [Beta resource ownership specification](architecture/resource-ownership.md) — Acquisition, extension API, cleanup, migration and qualification.
 - [OWN.R3 resource ownership proposal](architecture/own-r3/README.md) — Architectural recommendation, maintainer decisions, and qualification handoff.
+- [OWN.R3b managed operations](architecture/own-r3b/README.md) — Scoped producer experiments, comparative costs and the recommended OWN.R4 interaction model.
 - [OWN.R3a host interaction research](architecture/own-r3a/README.md) — Alternative Go extension APIs, dispatch measurements and the proposed D1 revision.
 - [Resource ownership review](architecture/resource-ownership-review.md) — Task 2.7a evidence, proposed Beta contracts, and maintainer decisions.
 - [Debugger](architecture/debugger.md) — Debugger layers, session state, and inspection boundaries.

@@ -1,0 +1,34 @@
+=== RUN   TestR3bHeap
+=== RUN   TestR3bHeap/service
+    r3b_cost_test.go:177: runs=256 opens=256 sampled_peak_B=1224896 live_after_GC_B=1183552 closed_after_GC_B=1097536
+=== RUN   TestR3bHeap/command
+    r3b_cost_test.go:177: runs=256 opens=256 sampled_peak_B=1224896 live_after_GC_B=99856 closed_after_GC_B=7696
+=== RUN   TestR3bHeap/operation
+    r3b_cost_test.go:177: runs=256 opens=256 sampled_peak_B=1296624 live_after_GC_B=93760 closed_after_GC_B=1600
+--- PASS: TestR3bHeap (0.01s)
+    --- PASS: TestR3bHeap/service (0.00s)
+    --- PASS: TestR3bHeap/command (0.00s)
+    --- PASS: TestR3bHeap/operation (0.00s)
+=== RUN   TestR3bHeap
+=== RUN   TestR3bHeap/service
+    r3b_cost_test.go:177: runs=256 opens=256 sampled_peak_B=1224896 live_after_GC_B=1185168 closed_after_GC_B=1099152
+=== RUN   TestR3bHeap/command
+    r3b_cost_test.go:177: runs=256 opens=256 sampled_peak_B=1224896 live_after_GC_B=99856 closed_after_GC_B=7696
+=== RUN   TestR3bHeap/operation
+    r3b_cost_test.go:177: runs=256 opens=256 sampled_peak_B=1296624 live_after_GC_B=93760 closed_after_GC_B=1600
+--- PASS: TestR3bHeap (0.01s)
+    --- PASS: TestR3bHeap/service (0.00s)
+    --- PASS: TestR3bHeap/command (0.00s)
+    --- PASS: TestR3bHeap/operation (0.00s)
+=== RUN   TestR3bHeap
+=== RUN   TestR3bHeap/service
+    r3b_cost_test.go:177: runs=256 opens=256 sampled_peak_B=1224896 live_after_GC_B=1185168 closed_after_GC_B=1099152
+=== RUN   TestR3bHeap/command
+    r3b_cost_test.go:177: runs=256 opens=256 sampled_peak_B=1224896 live_after_GC_B=99856 closed_after_GC_B=7696
+=== RUN   TestR3bHeap/operation
+    r3b_cost_test.go:177: runs=256 opens=256 sampled_peak_B=1296576 live_after_GC_B=93712 closed_after_GC_B=1552
+--- PASS: TestR3bHeap (0.01s)
+    --- PASS: TestR3bHeap/service (0.00s)
+    --- PASS: TestR3bHeap/command (0.00s)
+    --- PASS: TestR3bHeap/operation (0.00s)
+PASS

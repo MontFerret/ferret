@@ -1,0 +1,30 @@
+=== RUN   TestCallContextAfterFunc
+=== RUN   TestCallContextAfterFunc/direct
+=== RUN   TestCallContextAfterFunc/isolated
+=== RUN   TestCallContextAfterFunc/direct_from_isolated
+--- PASS: TestCallContextAfterFunc (0.00s)
+    --- PASS: TestCallContextAfterFunc/direct (0.00s)
+    --- PASS: TestCallContextAfterFunc/isolated (0.00s)
+    --- PASS: TestCallContextAfterFunc/direct_from_isolated (0.00s)
+=== RUN   TestCallContextWithoutAfterFunc
+--- PASS: TestCallContextWithoutAfterFunc (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/invocation	0.200s
+=== RUN   TestMaterializerAdmission
+=== RUN   TestMaterializerAdmission/success
+=== RUN   TestMaterializerAdmission/error
+=== RUN   TestMaterializerAdmission/panic
+--- PASS: TestMaterializerAdmission (0.00s)
+    --- PASS: TestMaterializerAdmission/success (0.00s)
+    --- PASS: TestMaterializerAdmission/error (0.00s)
+    --- PASS: TestMaterializerAdmission/panic (0.00s)
+=== RUN   TestOverlappingDetachedResults
+--- PASS: TestOverlappingDetachedResults (0.00s)
+=== RUN   TestLateMaterializerFactoryRollsBack
+--- PASS: TestLateMaterializerFactoryRollsBack (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/materialization	0.357s
+=== RUN   TestAcquireRevokedWorkerRetainsChargeDuringRollback
+--- PASS: TestAcquireRevokedWorkerRetainsChargeDuringRollback (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/sdk	0.298s

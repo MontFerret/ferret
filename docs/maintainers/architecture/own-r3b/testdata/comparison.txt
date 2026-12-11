@@ -1,0 +1,302 @@
+package vm
+
+import (
+	"context"
+	"errors"
+	api "github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-r3a/testdata/api"
+	"io"
+	"slices"
+	"testing"
+
+	author "github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-r3b/testdata/author"
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+)
+
+// A private cursor needs a child owner and a close-error channel in both R3a drivers.
+func r3bCountControl(ctx context.Context, e *r3Execution, open author.Factory) (_ runtime.Value, err error) {
+	if e.owner == (ownership.Owner{}) {
+		e.allocate()
+	}
+	private, err := e.permit.Private()
+	if err != nil {
+		return nil, err
+	}
+	defer func() {
+		if cleanup := private.Drain(); cleanup != nil {
+			err = errors.Join(err, cleanup)
+		}
+	}()
+	service := r3Service{private.PermitContext(ctx), r3bCapture(open, new(author.Product))}
+	count := func(v runtime.Value) (runtime.Value, error) {
+		it := v.(runtime.Iterator)
+		var n runtime.Int
+		for {
+			_, _, err := it.Next(ctx)
+			if runtime.IsIteratorEOF(err) {
+				return n, nil
+			}
+			if err != nil {
+				return nil, err
+			}
+			n++
+		}
+	}
+	if e.mode == "command" {
+		driver := r3Execution{permit: service.permit}
+		return driver.perform(ctx, &r3Command{open: service.factory, after: count})
+	}
+	v, err := service.Open(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return count(v)
+}
+
+func TestR3bComparativeCursor(t *testing.T) {
+	for _, mode := range r3Modes() {
+		t.Run(mode, func(t *testing.T) {
+			ctx := t.Context()
+			src := runtime.NewArrayWith(runtime.Int(8))
+			opens, closes := 0, 0
+			open := func(ctx context.Context) (author.Product, error) {
+				opens++
+				it, err := src.Iterate(ctx)
+				if err != nil {
+					return author.Product{}, err
+				}
+				return author.Product{Value: &r3bIterator{Iterator: it}, Grant: runtime.NewAcquisition(func() error { closes++; return nil })}, nil
+			}
+			e := r3Execution{mode: mode, capacity: 1}
+			e.begin(ctx)
+			for range 2 {
+				var v runtime.Value
+				var err error
+				if mode == "operation" {
+					v, err = e.managed(ctx, author.CountCursor(open), nil)
+				} else {
+					v, err = r3bCountControl(ctx, &e, open)
+				}
+				if err != nil || v != runtime.Int(1) || closes != opens {
+					t.Fatal(v, err, opens, closes)
+				}
+			}
+			if opens != 2 {
+				t.Fatal(opens)
+			}
+			r3Require(t, e.end(newResult(runtime.True), nil))
+		})
+	}
+}
+
+// Fill inside the reserved factory, dispose incomplete output locally, and
+// run the opaque store after commit. The bound service can use the same factory.
+func r3bBuiltFactory(src runtime.List, open author.Factory) r3Factory {
+	return func(ctx context.Context) (_ r3Product, err error) {
+		size, err := src.Length(ctx)
+		if err != nil {
+			return r3Product{}, err
+		}
+		if size < 0 {
+			return r3Product{}, runtime.ErrInvalidOperation
+		}
+		p, err := open(ctx)
+		if err != nil {
+			return r3Product{}, err
+		}
+		complete := false
+		defer func() {
+			if !complete {
+				if cleanup := p.Grant.Close(); cleanup != nil {
+					if err != nil {
+						err = errors.Join(err, cleanup)
+					} else {
+						r3bReport(nil, cleanup)
+					}
+				}
+			}
+		}()
+		dst := p.Value.(runtime.List)
+		for i := size; i > 0; i-- {
+			item, err := src.At(ctx, i-1)
+			if err != nil {
+				return r3Product{}, err
+			}
+			if err = dst.Append(ctx, item); err != nil {
+				return r3Product{}, err
+			}
+		}
+		complete = true
+		return r3Product{dst, p.Grant}, nil
+	}
+}
+
+func TestR3bComparativeBuilder(t *testing.T) {
+	for _, mode := range r3Modes() {
+		for _, fail := range []bool{false, true} {
+			t.Run(mode+map[bool]string{true: "/populate", false: "/store"}[fail], func(t *testing.T) {
+				ctx := t.Context()
+				src := runtime.NewArrayWith(runtime.Int(1), runtime.Int(2))
+				closed := 0
+				open := func(context.Context) (author.Product, error) {
+					return author.Product{Value: &r3bList{runtime.NewArray(0), fail}, Grant: runtime.NewAcquisition(func() error { closed++; return nil })}, nil
+				}
+				var hidden runtime.List
+				store := func(v runtime.List) error { hidden = v; return io.ErrClosedPipe }
+				e := r3Execution{mode: mode, capacity: 1}
+				e.begin(ctx)
+				var err error
+				switch mode {
+				case "operation":
+					_, err = e.managed(ctx, author.ReverseInto(src, open, store), nil)
+				case "command":
+					_, err = e.complete(ctx, r3Outcome{request: &r3Command{open: r3bBuiltFactory(src, open), after: func(v runtime.Value) (runtime.Value, error) { return nil, store(v.(runtime.List)) }}}, nil)
+				case "service":
+					var v runtime.Value
+					v, err = (r3Service{e.permit, r3bBuiltFactory(src, open)}).Open(ctx)
+					if err == nil {
+						err = store(v.(runtime.List))
+					}
+				}
+				if fail {
+					if !errors.Is(err, io.ErrShortWrite) || closed != 1 || hidden != nil {
+						t.Fatal(err, closed, hidden)
+					}
+				} else {
+					if !errors.Is(err, io.ErrClosedPipe) || closed != 0 || hidden == nil {
+						t.Fatal(err, closed, hidden)
+					}
+					v, err := hidden.At(ctx, 0)
+					if v != runtime.Int(2) || err != nil {
+						t.Fatal(v, err)
+					}
+				}
+				r3Require(t, e.end(newResult(runtime.True), nil))
+				if closed != 1 {
+					t.Fatal(closed)
+				}
+			})
+		}
+	}
+}
+
+func TestR3bDebugOperation(t *testing.T) {
+	ctx := t.Context()
+	f := new(r3Fixture)
+	env := f.env(t, false)
+	vm := r3VM(t, "RETURN VISIT(1)")
+	e := &r3Execution{mode: "operation", capacity: 1}
+	vm.research = e
+	var saved author.Scope
+	e.operations = []r3Binding[author.Outcome]{{one: func(c context.Context, _ runtime.Value) (author.Outcome, error) {
+		if c.Value(r3Key{}) != "resume" {
+			t.Fatal("lost resume context")
+		}
+		return author.Outcome{Run: func(c context.Context, s author.Scope) (runtime.Value, error) {
+			if c.Value(r3Key{}) != "resume" {
+				t.Fatal("stale operation context")
+			}
+			saved = s
+			return author.Fresh(r3bFactory(f)).Run(c, s)
+		}}, nil
+	}}}
+	e.begin(ctx)
+	debug, err := NewDebugExecution(vm, env)
+	r3Require(t, err)
+	entry, err := debug.Start(ctx)
+	r3Require(t, err)
+	if entry.Reason != DebugStopEntry {
+		t.Fatal(entry)
+	}
+	end, err := debug.Resume(context.WithValue(ctx, r3Key{}, "resume"), DebugResumeContinue, nil, nil)
+	r3Require(t, err)
+	if end.Reason != DebugStopCompleted || f.closed != 0 {
+		t.Fatal(end, f)
+	}
+	r3bDenied(t, saved)
+	r3Require(t, end.Result.Close())
+	r3Require(t, debug.Close())
+	if f.closed != 1 {
+		t.Fatal(f)
+	}
+}
+
+func TestR3bPropagatingVMPanic(t *testing.T) {
+	ctx := t.Context()
+	vm := r3VM(t, "RETURN VISIT(1)")
+	vm.config.panicPolicy = PanicPropagate
+	env := new(r3Fixture).env(t, false)
+	primary := errors.New("operation panic")
+	private, published := errors.New("private close"), errors.New("execution close")
+	var reports []error
+	e := &r3Execution{mode: "operation", capacity: 2, report: func(err error) { reports = append(reports, err) }}
+	vm.research = e
+	e.operations = []r3Binding[author.Outcome]{{one: func(context.Context, runtime.Value) (author.Outcome, error) {
+		return author.Outcome{Run: func(ctx context.Context, s author.Scope) (runtime.Value, error) {
+			for i, fault := range []error{private, published} {
+				p, err := s.Open(func(context.Context) (author.Product, error) {
+					return author.Product{Value: runtime.True, Grant: runtime.NewAcquisition(func() error { return fault })}, nil
+				})
+				r3Require(t, err)
+				if i == 1 {
+					r3Require(t, s.Publish(p.Grant))
+				}
+			}
+			panic(primary)
+		}}, nil
+	}}}
+	e.begin(ctx)
+	payload := r3Recover(func() { _, _ = vm.Run(ctx, env) })
+	if payload != primary || len(reports) != 2 || !errors.Is(reports[0], private) || !errors.Is(reports[1], published) {
+		t.Fatal(payload, reports)
+	}
+	r3Require(t, vm.Close())
+	if len(reports) != 2 {
+		t.Fatal("replayed reports", reports)
+	}
+}
+
+type r3bRegistry map[string]r3Binding[author.Outcome]
+
+func (r r3bRegistry) Add1(name string, fn api.One[author.Outcome]) {
+	r[name] = r3Binding[author.Outcome]{one: fn}
+}
+func (r r3bRegistry) AddVariadic(name string, fn api.Many[author.Outcome]) {
+	r[name] = r3Binding[author.Outcome]{many: fn}
+}
+
+func TestR3bRegisteredSQL(t *testing.T) {
+	for _, query := range []string{
+		"LET db = OPEN(1) RETURN BEGIN(db)",
+		"LET borrowed = MAYBE(@loan, FALSE) RETURN MAYBE(borrowed, TRUE)",
+	} {
+		ctx := t.Context()
+		vm := r3VM(t, query)
+		physical := new(r3bSQL)
+		defs := r3bRegistry{}
+		author.Register(defs, physical.database, physical.transaction)
+		e := &r3Execution{mode: "operation", capacity: 2}
+		env, err := NewEnvironment([]EnvironmentOption{WithParam("loan", runtime.Int(19)), WithFunctionsRegistrar(func(reg runtime.FunctionDefs) {
+			for _, sig := range vm.program.Functions.Host {
+				b, ok := defs[sig.Name]
+				if !ok {
+					t.Fatalf("missing binding %q", sig.Name)
+				}
+				e.operations = append(e.operations, b)
+				reg.Var().Add(sig.Name, func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) { panic("called placeholder") })
+			}
+		})})
+		r3Require(t, err)
+		vm.research = e
+		e.begin(ctx)
+		r, err := vm.Run(ctx, env)
+		r3Require(t, err)
+		if r.Root().(*r3bHandle).tx == nil {
+			t.Fatal("transaction missing")
+		}
+		r3Require(t, r.Close())
+		if !slices.Equal(physical.events, []string{"open factory", "ping", "tx factory", "begin", "rollback", "connection close"}) {
+			t.Fatal(physical.events)
+		}
+	}
+}
