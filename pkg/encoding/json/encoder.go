@@ -6,6 +6,8 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"math"
+	"reflect"
 	"strconv"
 	"time"
 	"unicode/utf8"
@@ -64,7 +66,12 @@ func (enc *encoder) encodeValue(ctx context.Context, state *encodeState, value r
 		case runtime.Int:
 			err = state.write(strconv.AppendInt(state.numberBuffer(), int64(v), 10))
 		case runtime.Float:
-			err = state.write(strconv.AppendFloat(state.numberBuffer(), float64(v), 'g', -1, 64))
+			number := float64(v)
+			if math.IsNaN(number) || math.IsInf(number, 0) {
+				err = &json.UnsupportedValueError{Value: reflect.ValueOf(v), Str: v.String()}
+			} else {
+				err = state.write(strconv.AppendFloat(state.numberBuffer(), number, 'g', -1, 64))
+			}
 		case runtime.Duration:
 			err = state.writeJSONString(v.String())
 		case runtime.String:
