@@ -1,0 +1,72 @@
+package vm
+
+import (
+	"context"
+
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+	"github.com/MontFerret/ferret/v2/pkg/sdk"
+)
+
+func r3Modes() []string { return []string{"exact", "service", "command"} }
+func (f *r3Fixture) factory(context.Context) (r3Product, error) {
+	p := f.open()
+	return r3Product{p.r3View, runtime.NewAcquisition(p.Close)}, nil
+}
+func r3Bind[T any](many bool, fn func(context.Context, runtime.Value) (T, error)) r3Binding[T] {
+	if many {
+		return r3Binding[T]{many: func(ctx context.Context, args ...runtime.Value) (T, error) { return fn(ctx, args[0]) }}
+	}
+	return r3Binding[T]{one: fn}
+}
+func r3Setup(vm *VM, f *r3Fixture, mode string, many bool, env *Environment) r3Driver {
+	e := &r3Execution{mode: mode, capacity: 256}
+	vm.research = e
+	switch mode {
+	case "exact":
+		fresh := func(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
+			if v := f.ordinary(ctx, arg); v != nil {
+				return v, nil
+			}
+			var view runtime.Value
+			_, err := sdk.Acquire(ctx, func() (*runtime.Acquisition, error) {
+				p, err := f.factory(ctx)
+				view = p.value
+				return p.grant, err
+			})
+			return view, err
+		}
+		bound, err := NewEnvironment([]EnvironmentOption{WithFunctionsRegistrar(func(def runtime.FunctionDefs) {
+			if many {
+				def.Var().Add("VISIT", func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
+					return fresh(ctx, args[0])
+				})
+			} else {
+				def.A1().Add("VISIT", fresh)
+			}
+		})})
+		if err != nil {
+			panic(err)
+		}
+		env.Functions = bound.Functions
+	case "service":
+		e.bind = func(p ownership.Permit) []r3Binding[runtime.Value] {
+			service := r3Service{p, f.factory}
+			return []r3Binding[runtime.Value]{r3Bind(many, func(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
+				if v := f.ordinary(ctx, arg); v != nil {
+					return v, nil
+				}
+				return service.Open(ctx)
+			})}
+		}
+	case "command":
+		request := &r3Command{open: f.factory}
+		e.commands = []r3Binding[r3Outcome]{r3Bind(many, func(ctx context.Context, arg runtime.Value) (r3Outcome, error) {
+			if v := f.ordinary(ctx, arg); v != nil {
+				return r3Outcome{value: v}, nil
+			}
+			return r3Outcome{request: request}, nil
+		})}
+	}
+	return e
+}

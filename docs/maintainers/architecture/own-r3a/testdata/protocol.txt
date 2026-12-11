@@ -1,0 +1,188 @@
+package vm
+
+import (
+	"context"
+	"errors"
+
+	"github.com/MontFerret/ferret/v2/pkg/internal/invocation"
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+	"github.com/MontFerret/ferret/v2/pkg/vm/internal/mem"
+)
+
+type (
+	r3Product struct {
+		value runtime.Value
+		grant *runtime.Acquisition
+	}
+	r3Factory func(context.Context) (r3Product, error)
+	r3Service struct {
+		permit  ownership.Permit
+		factory r3Factory
+	}
+	r3Command struct {
+		open  r3Factory
+		after func(runtime.Value) (runtime.Value, error)
+	}
+	r3Outcome struct {
+		value   runtime.Value
+		request *r3Command
+	}
+	r3Binding[T any] struct {
+		one  func(context.Context, runtime.Value) (T, error)
+		many func(context.Context, ...runtime.Value) (T, error)
+	}
+	r3Execution struct {
+		mode     string
+		capacity int
+		ctx      context.Context
+		owner    ownership.Owner
+		permit   ownership.Permit
+		bind     func(ownership.Permit) []r3Binding[runtime.Value]
+		services []r3Binding[runtime.Value]
+		commands []r3Binding[r3Outcome]
+	}
+)
+
+func (s r3Service) Open(ctx context.Context) (value runtime.Value, err error) {
+	if err := r3OperationError(ctx); err != nil {
+		return nil, err
+	}
+	ticket, err := s.permit.Reserve()
+	if err != nil {
+		return nil, err
+	}
+	if err = ticket.Start(); err != nil {
+		return nil, err
+	}
+	var acquired runtime.Acquisition
+	committed := false
+	defer func() {
+		if !committed {
+			err = ticket.AbortFactory(acquired, err)
+		}
+	}()
+	product, err := s.factory(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if product.grant == nil {
+		return nil, runtime.ErrInvalidAcquisition
+	}
+	acquired = *product.grant
+	if err = r3OperationError(ctx); err != nil {
+		return nil, err
+	}
+	if err = ticket.CommitAcquisition(acquired); err != nil {
+		return nil, err
+	}
+	committed = true
+	return product.value, nil
+}
+func (e *r3Execution) begin(ctx context.Context) {
+	e.ctx = ctx
+	if e.mode != "command" {
+		e.allocate()
+	}
+	if e.bind != nil {
+		e.services = e.bind(e.permit)
+	}
+}
+func (e *r3Execution) allocate() {
+	var err error
+	e.owner, err = ownership.NewExecution(e.capacity)
+	if err != nil {
+		panic(err)
+	}
+	if e.mode != "exact" {
+		e.permit = e.owner.PermitContext(e.ctx)
+	}
+}
+func (e *r3Execution) complete(ctx context.Context, value r3Outcome, err error) (runtime.Value, error) {
+	if err != nil || value.request == nil {
+		return value.value, err
+	}
+	if e.owner == (ownership.Owner{}) {
+		e.allocate()
+	}
+	return e.perform(ctx, value.request)
+}
+func (e *r3Execution) perform(ctx context.Context, request *r3Command) (runtime.Value, error) {
+	value, err := (r3Service{e.permit, request.open}).Open(ctx)
+	if err != nil || request.after == nil {
+		return value, err
+	}
+	return request.after(value)
+}
+func (e *r3Execution) detach() (ownership.Owner, error) {
+	owner := e.owner
+	e.ctx = nil
+	e.services = nil
+	e.permit = ownership.Permit{}
+	e.owner = ownership.Owner{}
+	if owner == (ownership.Owner{}) {
+		return owner, nil
+	}
+	return owner.Handoff()
+}
+func (e *r3Execution) end(result *Result, runErr error) error {
+	if runErr != nil {
+		return e.abort(runErr)
+	}
+	if e.ctx != nil { // Component-only probes construct a raw result without running the VM.
+		var err error
+		result, err = e.attach(result)
+		if err != nil {
+			return err
+		}
+	}
+	return result.Close()
+}
+func (e *r3Execution) dispatch(ctx context.Context, cancel executionCancellation, call *callDescriptor, stock *mem.CachedHostFunction, reg []runtime.Value, scratch *mem.Scratch) (runtime.Value, error) {
+	if e.mode == "exact" {
+		return invocation.Invoke(ctx, e.owner, func(issued runtime.CallContext) (runtime.Value, error) {
+			return callCachedHostFunction(issued, cancel, call, stock, reg, scratch)
+		})
+	}
+	if err := cancel.Check(); err != nil {
+		return nil, err
+	}
+	if e.mode == "service" {
+		return r3Call(ctx, &e.services[call.ID], call, reg, scratch)
+	}
+	out, err := r3Call(ctx, &e.commands[call.ID], call, reg, scratch)
+	return e.complete(ctx, out, err)
+}
+func r3Call[T any](ctx context.Context, f *r3Binding[T], call *callDescriptor, reg []runtime.Value, scratch *mem.Scratch) (T, error) {
+	if call.ArgCount == 1 && f.one != nil {
+		return f.one(ctx, reg[call.ArgStart])
+	}
+	if f.many != nil {
+		return f.many(ctx, stageHostCallArgs(scratch, reg, call.ArgStart, call.ArgCount)...)
+	}
+	var zero T
+	return zero, ErrUnresolvedFunction
+}
+
+// During coexistence, strip Ferret's issued admission at the Go entry or resume boundary.
+func r3PlainContext(ctx context.Context) context.Context {
+	if _, issued := ctx.(runtime.CallContext); issued || ownership.DerivesFromManaged(ctx) {
+		return runtime.NewDirectCallContext(ctx)
+	}
+	return ctx
+}
+
+func r3OperationError(ctx context.Context) error {
+	err := ctx.Err()
+	if err == nil {
+		return nil
+	}
+	cause := context.Cause(ctx)
+	if cause == nil || errors.Is(err, cause) {
+		return err
+	}
+	if errors.Is(cause, err) {
+		return cause
+	}
+	return errors.Join(err, cause)
+}

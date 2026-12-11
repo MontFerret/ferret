@@ -1,0 +1,657 @@
+package vm
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	goruntime "runtime"
+	"testing"
+
+	"github.com/MontFerret/ferret/v2/pkg/bytecode"
+	"github.com/MontFerret/ferret/v2/pkg/compiler"
+	"github.com/MontFerret/ferret/v2/pkg/internal/invocation"
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+	"github.com/MontFerret/ferret/v2/pkg/source"
+)
+
+func r3VM(t *testing.T, q string) *VM {
+	t.Helper()
+	p, err := mustNewCompiler(t, compiler.WithOptimizationLevel(compiler.None), compiler.WithDebugInfo()).Compile(t.Context(), source.NewAnonymous(q))
+	if err != nil {
+		t.Fatal(err)
+	}
+	vm, err := New(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if err := vm.Close(); err != nil {
+			t.Error(err)
+		}
+	})
+	return vm
+}
+func r3Require(t testing.TB, err error) {
+	t.Helper()
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+func r3Recover(fn func()) (p any) { defer func() { p = recover() }(); fn(); return nil }
+
+func TestR3Publication(t *testing.T) {
+	for _, mode := range []string{"service", "command"} {
+		for _, failure := range []string{"error", "recovered-panic", "raw-panic"} {
+			t.Run(mode+"/"+failure, func(t *testing.T) {
+				f := &r3Fixture{loan: &r3View{}}
+				vm := r3VM(t, "LET ignored = VISIT(1)?\nRETURN VISIT(2)")
+				protected := false
+				for _, inst := range vm.program.Bytecode {
+					if inst.Opcode == bytecode.OpProtectedHCall {
+						protected = true
+					}
+				}
+				if !protected {
+					t.Fatal("missing protected opcode")
+				}
+				env := f.env(t, false)
+				var hidden *r3View
+				fault := errors.New("after store")
+				publish := func(v runtime.Value) (_ runtime.Value, err error) {
+					hidden = v.(*r3View)
+					if failure == "raw-panic" {
+						panic(fault)
+					}
+					if failure == "recovered-panic" {
+						defer func() {
+							if r := recover(); r != nil {
+								err = r.(error)
+							}
+						}()
+						panic(fault)
+					}
+					return nil, fault
+				}
+				read := func() runtime.Value {
+					if hidden == nil || hidden.closed {
+						t.Fatal("loan lost before recovery")
+					}
+					return hidden
+				}
+				e := &r3Execution{mode: mode, capacity: 1}
+				vm.research = e
+				if mode == "service" {
+					e.bind = func(p ownership.Permit) []r3Binding[runtime.Value] {
+						service := r3Service{p, f.factory}
+						return []r3Binding[runtime.Value]{{one: func(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
+							if arg == runtime.Int(2) {
+								return read(), nil
+							}
+							v, err := service.Open(ctx)
+							if err != nil {
+								return nil, err
+							}
+							return publish(v)
+						}}}
+					}
+				} else {
+					e.commands = []r3Binding[r3Outcome]{{one: func(_ context.Context, arg runtime.Value) (r3Outcome, error) {
+						if arg == runtime.Int(2) {
+							return r3Outcome{value: read()}, nil
+						}
+						return r3Outcome{request: &r3Command{f.factory, publish}}, nil
+					}}}
+				}
+				e.begin(t.Context())
+				result, err := vm.Run(t.Context(), env)
+				if failure == "raw-panic" {
+					if err == nil || result != nil {
+						t.Fatalf("VM panic outcome %v %v", result, err)
+					}
+					if e.end(result, err) == nil {
+						t.Fatal("primary error lost")
+					}
+				} else {
+					r3Require(t, err)
+					if result.Root() != hidden || f.closed != 0 {
+						t.Fatal("lost published value")
+					}
+					r3Require(t, e.end(result, nil))
+				}
+				if f.opened != 1 || f.closed != 1 || !hidden.closed {
+					t.Fatalf("physical settlement %+v", f)
+				}
+			})
+		}
+	}
+}
+
+func TestR3DetachedAndPrivate(t *testing.T) {
+	for _, mode := range []string{"service", "command"} {
+		for _, kind := range []string{"error", "panic"} {
+			t.Run(mode+"/"+kind, func(t *testing.T) {
+				ctx := t.Context()
+				f := &r3Fixture{}
+				run := &r3Execution{mode: mode, capacity: 1}
+				run.begin(ctx)
+				if run.owner == (ownership.Owner{}) {
+					run.allocate()
+				}
+				old := r3Service{run.permit, f.factory}
+				private, err := run.permit.Private()
+				r3Require(t, err)
+				cursor := r3Service{private.PermitContext(ctx), f.factory}
+				v, err := cursor.Open(ctx)
+				r3Require(t, err)
+				if _, err = old.Open(ctx); err == nil || f.opened != 1 {
+					t.Fatal("factory started at capacity")
+				}
+				r3Require(t, private.Drain())
+				if !v.(*r3View).closed {
+					t.Fatal("private release")
+				}
+				detached, err := run.detach()
+				r3Require(t, err)
+				if _, err = old.Open(ctx); err == nil {
+					t.Fatal("execution survived detach")
+				}
+				raw := newResult(runtime.Int(7))
+				problem := errors.New("encoder")
+				var issued r3Service
+				encode := func(runtime.Value) (Materialized[int], error) {
+					permit := detached.PermitContext(ctx)
+					defer permit.Revoke()
+					issued = r3Service{permit, f.factory}
+					if mode == "command" {
+						executor := r3Execution{owner: detached, permit: permit}
+						_, err = executor.perform(ctx, &r3Command{open: f.factory})
+					} else {
+						_, err = issued.Open(ctx)
+					}
+					r3Require(t, err)
+					if kind == "panic" {
+						panic(problem)
+					}
+					return Materialized[int]{}, problem
+				}
+				p := r3Recover(func() { _, err = Materialize(raw, encode) })
+				if kind == "error" && !errors.Is(err, problem) || kind == "panic" && p != problem {
+					t.Fatalf("conversion %v %v", err, p)
+				}
+				if _, err = issued.Open(ctx); err == nil {
+					t.Fatal("expired conversion accepted")
+				}
+				if f.opened != 2 || f.closed != 1 {
+					t.Fatalf("before raw disposal %+v", f)
+				}
+				r3Require(t, raw.Close())
+				r3Require(t, detached.Drain())
+				r3Require(t, detached.Drain())
+				if f.closed != 2 {
+					t.Fatal(f.closed)
+				}
+			})
+		}
+	}
+}
+
+func TestR3PartialAndLateFactory(t *testing.T) {
+	ctx := t.Context()
+	e := &r3Execution{mode: "service", capacity: 1}
+	e.begin(ctx)
+	f := &r3Fixture{}
+	problem := errors.New("partial")
+	for _, kind := range []string{"error", "panic"} {
+		s := r3Service{e.permit, func(context.Context) (r3Product, error) {
+			p := f.open()
+			defer p.Close()
+			if kind == "panic" {
+				panic(problem)
+			}
+			return r3Product{}, problem
+		}}
+		var err error
+		p := r3Recover(func() { _, err = s.Open(ctx) })
+		if kind == "error" && !errors.Is(err, problem) || kind == "panic" && p != problem || f.opened != f.closed {
+			t.Fatal(kind, err, p)
+		}
+	}
+	started, proceed := make(chan struct{}), make(chan struct{})
+	done := make(chan error)
+	s := r3Service{e.permit, func(ctx context.Context) (r3Product, error) { close(started); <-proceed; return f.factory(ctx) }}
+	go func() { _, err := s.Open(ctx); done <- err }()
+	<-started
+	detached, err := e.detach()
+	r3Require(t, err)
+	next := r3Service{detached.PermitContext(ctx), f.factory}
+	if _, err = next.Open(ctx); err == nil || f.opened != 2 {
+		t.Fatal("running factory lost its charge")
+	}
+	close(proceed)
+	if err = <-done; !errors.Is(err, runtime.ErrOwnershipUnavailable) {
+		t.Fatalf("late commit %v", err)
+	}
+	_, err = next.Open(ctx)
+	r3Require(t, err)
+	r3Require(t, detached.Drain())
+	if f.opened != 4 || f.closed != 4 {
+		t.Fatalf("late rollback %+v", f)
+	}
+}
+
+func TestR3RetainedReentryAndResume(t *testing.T) {
+	ctx := t.Context()
+	f := &r3Fixture{loan: &r3View{}}
+	owner, err := ownership.NewExecution(8)
+	r3Require(t, err)
+	var stale runtime.CallContext
+	_, err = invocation.Invoke(ctx, owner, func(c runtime.CallContext) (int, error) { stale = c; return 0, nil })
+	r3Require(t, err)
+	_, err = invocation.Invoke(ctx, owner, func(runtime.CallContext) (int, error) {
+		_, err := invocation.Reserve(stale)
+		if err == nil {
+			t.Fatal("exact A admitted during B")
+		}
+		return 0, nil
+	})
+	r3Require(t, err)
+	r3Require(t, owner.Drain())
+	for _, mode := range []string{"service", "command"} {
+		t.Run(mode, func(t *testing.T) {
+			vm := r3VM(t, "RETURN VISIT(1)")
+			env := f.env(t, false)
+			nested := r3VM(t, "RETURN VISIT(1)")
+			inner := r3Setup(nested, f, mode, false, env)
+			run := &r3Execution{mode: mode, capacity: 8}
+			vm.research = run
+			var retained r3Service
+			visit := func(call context.Context) (runtime.Value, error) {
+				if call.Value(r3Key{}) != "resume" {
+					t.Fatal("lost resume context")
+				}
+				inner.begin(call)
+				result, err := nested.Run(call, env)
+				r3Require(t, inner.end(result, err))
+				return runtime.Int(7), nil
+			}
+			run.bind = func(p ownership.Permit) []r3Binding[runtime.Value] {
+				retained = r3Service{p, f.factory}
+				return []r3Binding[runtime.Value]{{one: func(c context.Context, _ runtime.Value) (runtime.Value, error) { return visit(c) }}}
+			}
+			if mode == "command" {
+				run.bind = nil
+				run.commands = []r3Binding[r3Outcome]{{one: func(c context.Context, _ runtime.Value) (r3Outcome, error) {
+					v, err := visit(c)
+					return r3Outcome{value: v}, err
+				}}}
+			}
+			run.begin(ctx)
+			dbg, err := NewDebugExecution(vm, env)
+			r3Require(t, err)
+			ev, err := dbg.Start(ctx)
+			r3Require(t, err)
+			if ev.Reason != DebugStopEntry {
+				t.Fatal(ev.Reason)
+			}
+			ev, err = dbg.Resume(context.WithValue(ctx, r3Key{}, "resume"), DebugResumeContinue, nil, nil)
+			r3Require(t, err)
+			if ev.Reason != DebugStopCompleted || ev.Result.Root() != runtime.Int(7) {
+				t.Fatal(ev)
+			}
+			if mode == "service" {
+				saved := retained
+				if _, err = saved.Open(ctx); !errors.Is(err, runtime.ErrOwnershipUnavailable) {
+					t.Fatal("debug completion left service active", err)
+				}
+				r3Require(t, run.end(ev.Result, nil))
+				r3Require(t, dbg.Close())
+				run.begin(ctx)
+				if _, err = saved.Open(ctx); err == nil {
+					t.Fatal("old service resurrected")
+				}
+				reuse := r3VM(t, "RETURN VISIT(1)")
+				reuse.research = run
+				r, err := reuse.Run(context.WithValue(ctx, r3Key{}, "resume"), env)
+				r3Require(t, run.end(r, err))
+				saved = retained
+				run.begin(ctx)
+				if _, err = saved.Open(ctx); err == nil {
+					t.Fatal("recycled VM revived service")
+				}
+				r, err = reuse.Run(context.WithValue(ctx, r3Key{}, "resume"), env)
+				r3Require(t, run.end(r, err))
+			} else {
+				r3Require(t, run.end(ev.Result, nil))
+				r3Require(t, dbg.Close())
+			}
+		})
+	}
+}
+
+func TestR3ProviderLeasesAndCancellation(t *testing.T) {
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	active, backendCloses := 0, 0
+	factory := func(context.Context) (r3Product, error) {
+		active++
+		return r3Product{runtime.Int(7), runtime.NewAcquisition(func() error {
+			active--
+			if active == 0 {
+				backendCloses++
+			}
+			return nil
+		})}, nil
+	}
+	var results []ownership.Owner
+	for range 2 {
+		e := &r3Execution{mode: "service", capacity: 1}
+		e.begin(ctx)
+		s := r3Service{e.permit, factory}
+		_, err := s.Open(ctx)
+		r3Require(t, err)
+		if _, err = s.Open(ctx); err == nil {
+			t.Fatal("second lease accepted")
+		}
+		r, err := e.detach()
+		r3Require(t, err)
+		results = append(results, r)
+	}
+	r3Require(t, results[0].Drain())
+	if active != 1 || backendCloses != 0 {
+		t.Fatal("sibling lost backing")
+	}
+	r3Require(t, results[1].Drain())
+	if active != 0 || backendCloses != 1 {
+		t.Fatal("shared backend disposal")
+	}
+	e := &r3Execution{mode: "service", capacity: 1}
+	e.begin(ctx)
+	cancel()
+	_, err := (r3Service{e.permit, factory}).Open(context.Background())
+	if !errors.Is(err, context.Canceled) || active != 0 {
+		t.Fatal(err, active)
+	}
+	r3Require(t, e.owner.Drain())
+}
+
+func r3Heap(gc bool) int64 {
+	if gc {
+		goruntime.GC()
+	}
+	var m goruntime.MemStats
+	goruntime.ReadMemStats(&m)
+	return int64(m.HeapAlloc)
+}
+func TestR3Heap(t *testing.T) {
+	for _, mode := range []string{"exact", "service", "command"} {
+		for _, opens := range []int{0, 16, 128} {
+			t.Run(fmt.Sprintf("%s/%d", mode, opens), func(t *testing.T) {
+				// Identical holder slots and parent. Sample at known live/settled phase boundaries.
+				const runs = 128
+				hold := make([]any, runs)
+				results := make([]ownership.Owner, runs)
+				ctx := context.Background()
+				f := &r3Fixture{}
+				base := r3Heap(true)
+				var sampled int64
+				for i := range runs {
+					e := &r3Execution{mode: mode, capacity: 129}
+					e.begin(ctx)
+					for call := range 128 {
+						switch mode {
+						case "exact":
+							_, err := invocation.Invoke(ctx, e.owner, func(c runtime.CallContext) (int, error) {
+								if call == 0 {
+									hold[i] = c
+								}
+								if call < opens {
+									p, err := f.factory(ctx)
+									if err != nil {
+										return 0, err
+									}
+									return 0, c.Adopt(p.grant)
+								}
+								return 0, nil
+							})
+							r3Require(t, err)
+						case "service":
+							service := r3Service{e.permit, f.factory}
+							if call == 0 {
+								hold[i] = service
+							}
+							if call < opens {
+								_, err := service.Open(ctx)
+								r3Require(t, err)
+							}
+						case "command":
+							if call == 0 {
+								hold[i] = ctx
+							}
+							if call < opens {
+								_, err := e.complete(ctx, r3Outcome{request: &r3Command{open: f.factory}}, nil)
+								r3Require(t, err)
+							}
+						}
+					}
+					var err error
+					results[i], err = e.detach()
+					r3Require(t, err)
+					if (i+1)%8 == 0 {
+						sampled = max(sampled, r3Heap(false)-base)
+					}
+				}
+				live := r3Heap(true) - base
+				for i := range results {
+					r3Require(t, results[i].Drain())
+					results[i] = ownership.Owner{}
+				}
+				retained := r3Heap(true) - base
+				goruntime.KeepAlive(hold)
+				if f.opened != runs*opens || f.closed != f.opened {
+					t.Fatal(f)
+				}
+				t.Logf("sampled-peak=%d live-after-GC=%d retained-after-close-GC=%d opens=%d", sampled, live, retained, f.opened)
+			})
+		}
+	}
+}
+
+func TestR3RetainedDuringNextCallback(t *testing.T) {
+	ctx := t.Context()
+	vm := r3VM(t, "LET ignored = VISIT(1)\nRETURN VISIT(2)")
+	f := &r3Fixture{loan: &r3View{}}
+	env := f.env(t, false)
+	var saved r3Service
+	e := &r3Execution{mode: "service", capacity: 1}
+	vm.research = e
+	e.bind = func(p ownership.Permit) []r3Binding[runtime.Value] {
+		current := r3Service{p, f.factory}
+		return []r3Binding[runtime.Value]{{one: func(c context.Context, arg runtime.Value) (runtime.Value, error) {
+			if arg == runtime.Int(1) {
+				saved = current
+				return runtime.None, nil
+			}
+			return saved.Open(c) // A's saved receiver, called while B is active.
+		}}}
+	}
+	e.begin(ctx)
+	raw, err := vm.Run(ctx, env)
+	r3Require(t, err)
+	if f.opened != 1 || f.closed != 0 {
+		t.Fatal(f)
+	}
+	r3Require(t, e.end(raw, nil))
+	if _, err = saved.Open(ctx); err == nil || f.opened != 1 || f.closed != 1 {
+		t.Fatal(err, f)
+	}
+}
+
+func TestR3ReturnOnlyCounterexample(t *testing.T) {
+	f := &r3Fixture{}
+	var published *r3View
+	var accepted *r3Physical
+	p := r3Recover(func() {
+		offered := func() *r3Physical {
+			p := f.open()
+			defer func() {
+				if r := recover(); r != nil {
+					_ = p.Close()
+					panic(r)
+				}
+			}()
+			published = p.r3View
+			panic("after publication")
+		}()
+		accepted = offered
+	})
+	if p != "after publication" || accepted != nil || published == nil || !published.closed || f.closed != 1 {
+		t.Fatal("expected unusable published view")
+	}
+}
+
+func TestR3LegacyCloserBoundary(t *testing.T) {
+	for _, mode := range []string{"stock", "service", "command"} {
+		t.Run(mode, func(t *testing.T) {
+			f := &r3Fixture{}
+			p := f.open()
+			vm := r3VM(t, "RETURN VISIT(@loan)")
+			env, err := NewEnvironment([]EnvironmentOption{WithParam("loan", p), WithFunctionsRegistrar(func(def runtime.FunctionDefs) {
+				def.A1().Add("VISIT", func(_ runtime.CallContext, v runtime.Value) (runtime.Value, error) { return v, nil })
+			})})
+			r3Require(t, err)
+			if mode != "stock" {
+				e := &r3Execution{mode: mode, capacity: 1}
+				vm.research = e
+				if mode == "service" {
+					e.bind = func(ownership.Permit) []r3Binding[runtime.Value] {
+						return []r3Binding[runtime.Value]{{one: func(_ context.Context, v runtime.Value) (runtime.Value, error) { return v, nil }}}
+					}
+				} else {
+					e.commands = []r3Binding[r3Outcome]{{one: func(_ context.Context, v runtime.Value) (r3Outcome, error) { return r3Outcome{value: v}, nil }}}
+				}
+				e.begin(t.Context())
+			}
+			r, err := vm.Run(t.Context(), env)
+			r3Require(t, err)
+			if r.Root() != p || p.closed {
+				t.Fatal("borrowed root")
+			}
+			if vm.research != nil {
+				r3Require(t, vm.research.end(r, nil))
+			} else {
+				r3Require(t, r.Close())
+			}
+			t.Logf("legacy closes of original closable loan = %d", f.closed)
+			if f.closed != 1 {
+				t.Fatalf("expected historical ownership control, got %d", f.closed)
+			}
+		})
+	}
+}
+
+func TestR3FirstDetachedOpen(t *testing.T) {
+	for _, mode := range []string{"command", "service"} {
+		t.Run(mode, func(t *testing.T) {
+			ctx := t.Context()
+			f := &r3Fixture{loan: &r3View{}}
+			vm := r3VM(t, "RETURN VISIT(7)")
+			env := f.env(t, false)
+			run := r3Setup(vm, f, mode, false, env).(*r3Execution)
+			run.capacity = 1
+			var results [2]*Result
+			for i := range results {
+				run.begin(ctx)
+				saved := r3Service{run.permit, f.factory}
+				var err error
+				results[i], err = vm.Run(ctx, env)
+				r3Require(t, err)
+				if mode == "command" && results[i].r3.owner != (ownership.Owner{}) {
+					t.Fatal("eager command account")
+				}
+				if mode == "service" {
+					if _, err = saved.Open(ctx); !errors.Is(err, runtime.ErrOwnershipUnavailable) {
+						t.Fatal("completed run still admitted", err)
+					}
+				}
+			}
+			var values [2]*r3View
+			failure := errors.New("conversion failed after acceptance")
+			for i, raw := range results {
+				encode := func(runtime.Value) (Materialized[int], error) {
+					permit, err := raw.r3.operation(ctx)
+					r3Require(t, err)
+					defer permit.Revoke()
+					var v runtime.Value
+					if mode == "command" {
+						executor := r3Execution{owner: raw.r3.owner, permit: permit}
+						v, err = executor.perform(ctx, &r3Command{open: f.factory})
+					} else {
+						v, err = (r3Service{permit, f.factory}).Open(ctx)
+					}
+					r3Require(t, err)
+					values[i] = v.(*r3View)
+					if _, err = (r3Service{permit, f.factory}).Open(ctx); err == nil {
+						t.Fatal("lost original capacity")
+					}
+					if i == 1 {
+						panic(failure)
+					}
+					return Materialized[int]{}, failure
+				}
+				var err error
+				p := r3Recover(func() { _, err = Materialize(raw, encode) })
+				if i == 0 && !errors.Is(err, failure) || i == 1 && p != failure {
+					t.Fatal(err, p)
+				}
+			}
+			r3Require(t, results[0].Close())
+			if !values[0].closed || values[1].closed || f.opened != 2 || f.closed != 1 {
+				t.Fatal("sibling lost custody")
+			}
+			if _, err := results[0].r3.operation(ctx); err == nil {
+				t.Fatal("disposed result accepted")
+			}
+			r3Require(t, results[1].Close())
+			if !values[1].closed || f.closed != 2 {
+				t.Fatal(f)
+			}
+		})
+	}
+}
+
+func TestR3OperationCancelCause(t *testing.T) {
+	for _, mode := range []string{"service", "command"} {
+		for _, phase := range []string{"before", "in-factory"} {
+			t.Run(mode+"/"+phase, func(t *testing.T) {
+				run := &r3Execution{mode: mode, capacity: 1}
+				run.begin(t.Context())
+				op, cancel := context.WithCancelCause(t.Context())
+				defer cancel(nil)
+				cause := errors.New("operation canceled by provider")
+				f := &r3Fixture{}
+				factory := func(c context.Context) (r3Product, error) { p, err := f.factory(c); cancel(cause); return p, err }
+				if phase == "before" {
+					cancel(cause)
+				}
+				var err error
+				if mode == "service" {
+					_, err = (r3Service{run.permit, factory}).Open(op)
+				} else {
+					_, err = run.complete(op, r3Outcome{request: &r3Command{open: factory}}, nil)
+				}
+				if !errors.Is(err, context.Canceled) || !errors.Is(err, cause) {
+					t.Fatal(err)
+				}
+				count := 0
+				if phase == "in-factory" {
+					count = 1
+				}
+				if f.opened != count || f.closed != count {
+					t.Fatal(f)
+				}
+				r3Require(t, run.abort(nil))
+			})
+		}
+	}
+}

@@ -1,0 +1,166 @@
+package vm
+
+import (
+	"context"
+	"errors"
+	"testing"
+	"time"
+
+	"github.com/MontFerret/ferret/v2/pkg/internal/invocation"
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+)
+
+func TestR3NestedManagedContext(t *testing.T) {
+	for _, mode := range []string{"service", "command"} {
+		t.Run(mode, func(t *testing.T) {
+			ctx, cancel := context.WithTimeout(context.WithValue(t.Context(), r3Key{}, "outer"), time.Minute)
+			defer cancel()
+			owner, err := ownership.NewExecution(1)
+			r3Require(t, err)
+			defer owner.Drain()
+			_, err = invocation.Invoke(ctx, owner, func(issued runtime.CallContext) (int, error) {
+				f := &r3Fixture{loan: &r3View{}}
+				vm := r3VM(t, "RETURN VISIT(1)")
+				env := f.env(t, false)
+				run := &r3Execution{mode: mode, capacity: 1}
+				vm.research = run
+				check := func(c context.Context) (runtime.Value, error) {
+					if c.Value(r3Key{}) != "outer" || c.Done() != ctx.Done() || ownership.DerivesFromManaged(c) {
+						t.Fatal("context projection")
+					}
+					d, ok := c.Deadline()
+					want, _ := ctx.Deadline()
+					if !ok || d != want {
+						t.Fatal("deadline")
+					}
+					if a, ok := c.(runtime.CallContext); ok {
+						if _, err := invocation.Reserve(a); !errors.Is(err, runtime.ErrOwnershipUnavailable) {
+							t.Fatal("nested run inherited admission", err)
+						}
+					}
+					return runtime.Int(7), nil
+				}
+				run.bind = func(p ownership.Permit) []r3Binding[runtime.Value] {
+					return []r3Binding[runtime.Value]{{one: func(c context.Context, _ runtime.Value) (runtime.Value, error) {
+						joined := make(chan error)
+						go func() { _, err := (r3Service{p, f.factory}).Open(c); joined <- err }()
+						r3Require(t, <-joined)
+						return check(c)
+					}}}
+				}
+				if mode == "command" {
+					run.bind = nil
+					run.commands = []r3Binding[r3Outcome]{{one: func(c context.Context, _ runtime.Value) (r3Outcome, error) {
+						v, err := check(c)
+						return r3Outcome{value: v}, err
+					}}}
+				}
+				for _, parent := range []context.Context{issued, context.WithValue(issued, struct{}{}, 1)} {
+					run.begin(parent)
+					raw, err := vm.Run(parent, env)
+					r3Require(t, run.end(raw, err))
+				}
+				ticket, err := invocation.Reserve(issued)
+				r3Require(t, err)
+				r3Require(t, ticket.Cancel())
+				return 0, nil
+			})
+			r3Require(t, err)
+		})
+	}
+}
+
+func TestR3PrivateCursorAndDiagnostics(t *testing.T) {
+	ctx := t.Context()
+	problem := errors.New("cursor close")
+	e := &r3Execution{mode: "service", capacity: 1}
+	e.begin(ctx)
+	private, err := e.permit.Private()
+	r3Require(t, err)
+	var it runtime.Iterator
+	releases := 0
+	cursor := r3Service{private.PermitContext(ctx), func(c context.Context) (r3Product, error) {
+		var err error
+		it, err = runtime.NewArrayWith(runtime.Int(7)).Iterate(c)
+		return r3Product{runtime.True, runtime.NewAcquisition(func() error { releases++; return problem })}, err
+	}}
+	_, err = cursor.Open(ctx)
+	r3Require(t, err)
+	v, _, err := it.Next(ctx)
+	r3Require(t, err)
+	var observed []error
+	if err = private.Drain(); err != nil {
+		observed = append(observed, err)
+	}
+	if v != runtime.Int(7) || releases != 1 || len(observed) != 1 || !errors.Is(observed[0], problem) {
+		t.Fatal(v, observed)
+	}
+	f := &r3Fixture{}
+	service := r3Service{e.permit, f.factory}
+	v, err = service.Open(ctx)
+	r3Require(t, err)
+	loan := &r3View{}
+	mixed := runtime.NewArrayWith(runtime.NewArrayWith(loan, v), v)
+	raw := newResult(mixed)
+	r3Require(t, e.end(raw, nil))
+	if !v.(*r3View).closed || loan.closed || f.closed != 1 || releases != 1 {
+		t.Fatal("mixed loan or fault replay")
+	}
+}
+
+func BenchmarkR3Setup(b *testing.B) {
+	ctx := context.Background()
+	for _, mode := range r3Modes() {
+		b.Run(mode, func(b *testing.B) {
+			f := &r3Fixture{}
+			vm := &VM{}
+			env := f.env(b, false)
+			e := r3Setup(vm, f, mode, false, env)
+			for b.Loop() {
+				e.begin(ctx)
+				r := newResult(runtime.Int(7))
+				if err := e.end(r, nil); err != nil {
+					b.Fatal(err)
+				}
+			}
+		})
+	}
+}
+
+// Keep both forms behind the same indirect callback so an argument-specific
+// descriptor that escapes across the ABI is charged to its producer.
+func BenchmarkR3Descriptor(b *testing.B) {
+	ctx := context.Background()
+	for _, shape := range []string{"cached", "captured"} {
+		b.Run(shape, func(b *testing.B) {
+			f := &r3Fixture{}
+			cached := &r3Command{open: f.factory}
+			fn := r3Binding[r3Outcome]{one: func(_ context.Context, arg runtime.Value) (r3Outcome, error) {
+				if shape == "cached" {
+					return r3Outcome{request: cached}, nil
+				}
+				return r3Outcome{request: &r3Command{open: func(c context.Context) (r3Product, error) {
+					p, err := f.factory(c)
+					p.value = arg
+					return p, err
+				}}}, nil
+			}}
+			e := r3Execution{mode: "command", capacity: 1}
+			for b.Loop() {
+				e.begin(ctx)
+				out, err := fn.one(ctx, runtime.Int(7))
+				v, err := e.complete(ctx, out, err)
+				if err != nil {
+					b.Fatal(err)
+				}
+				if err = e.end(newResult(v), nil); err != nil {
+					b.Fatal(err)
+				}
+			}
+			if f.closed != b.N || f.opened != b.N {
+				b.Fatal(f)
+			}
+		})
+	}
+}

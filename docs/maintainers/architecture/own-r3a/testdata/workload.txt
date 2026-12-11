@@ -1,0 +1,156 @@
+package vm
+
+import (
+	"context"
+	"fmt"
+	"strings"
+	"testing"
+
+	"github.com/MontFerret/ferret/v2/pkg/compiler"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+)
+
+type (
+	r3Key  struct{}
+	r3View struct {
+		runtime.Int
+		closed bool
+	}
+	r3Physical struct {
+		*r3View
+		fixture *r3Fixture
+	}
+	r3Fixture struct {
+		workload                     string
+		every, calls, opened, closed int
+		loan                         *r3View
+	}
+	r3Driver interface {
+		begin(context.Context)
+		end(*Result, error) error
+	}
+)
+
+func (p *r3Physical) Close() error {
+	if p.closed {
+		return fmt.Errorf("duplicate physical close")
+	}
+	p.closed = true
+	p.fixture.closed++
+	return nil
+}
+func (f *r3Fixture) open() *r3Physical {
+	f.opened++
+	return &r3Physical{&r3View{Int: 7}, f}
+}
+func (f *r3Fixture) ordinary(ctx context.Context, arg runtime.Value) runtime.Value {
+	f.calls++
+	switch f.workload {
+	case "borrow":
+		if arg != f.loan || f.loan.closed {
+			panic("borrow invalid")
+		}
+		return arg
+	case "context":
+		return ctx.Value(r3Key{}).(runtime.Value)
+	case "conditional":
+		if f.every > 0 && f.calls%f.every == 0 {
+			return nil
+		}
+	}
+	return runtime.Int(7)
+}
+func (f *r3Fixture) legacy(ctx CALLCONTEXT, arg runtime.Value) (runtime.Value, error) {
+	if value := f.ordinary(ctx, arg); value != nil {
+		return value, nil
+	}
+	return f.open(), nil
+}
+func (f *r3Fixture) env(b testing.TB, variadic bool) *Environment {
+	b.Helper()
+	env, err := NewEnvironment([]EnvironmentOption{WithParam("loan", f.loan), WithFunctionsRegistrar(func(def runtime.FunctionDefs) {
+		if variadic {
+			def.Var().Add("VISIT", func(ctx CALLCONTEXT, args ...runtime.Value) (runtime.Value, error) { return f.legacy(ctx, args[0]) })
+		} else {
+			def.A1().Add("VISIT", f.legacy)
+		}
+	})})
+	if err != nil {
+		b.Fatal(err)
+	}
+	return env
+}
+func BenchmarkR3Dispatch(b *testing.B) {
+	for _, mode := range r3Modes() {
+		for _, n := range []int{8, 128} {
+			for _, w := range []struct {
+				name     string
+				every    int
+				variadic bool
+			}{
+				{"scalar", 0, false}, {"context", 0, false}, {"borrow", 0, false}, {"scalar", 0, true}, {"conditional", 0, false}, {"conditional", 8, false}, {"conditional", 1, false},
+			} {
+				name := fmt.Sprintf("%s/%d/%s/every%d/var%t", mode, n, w.name, w.every, w.variadic)
+				b.Run(name, func(b *testing.B) {
+					f := &r3Fixture{workload: w.name, every: w.every, loan: &r3View{Int: 7}}
+					env := f.env(b, w.variadic)
+					arg := "7"
+					if w.name == "borrow" {
+						arg = "@loan"
+					}
+					if w.variadic {
+						arg = "7, 7, 7, 7, 7"
+					}
+					var q strings.Builder
+					for i := range n {
+						fmt.Fprintf(&q, "LET v%d = VISIT(%s)\n", i, arg)
+					}
+					fmt.Fprintf(&q, "RETURN v%d", n-1)
+					program := benchmarkCompileCancellationProgram(b, mustNewCompiler(b, compiler.WithOptimizationLevel(compiler.None)), q.String())
+					vm, err := New(program)
+					if err != nil {
+						b.Fatal(err)
+					}
+					defer vm.Close()
+					ctx := context.WithValue(context.Background(), r3Key{}, runtime.Int(7))
+					driver := r3Setup(vm, f, mode, w.variadic, env)
+					b.ReportAllocs()
+					for b.Loop() {
+						driver.begin(ctx)
+						result, err := vm.Run(ctx, env)
+						if err == nil {
+							root := result.Root()
+							switch v := root.(type) {
+							case runtime.Int:
+								if v != 7 || w.name == "borrow" {
+									b.Fatal(v)
+								}
+							case *r3View:
+								if v.closed || v.Int != 7 || (w.name == "borrow" && v != f.loan) {
+									b.Fatal(v)
+								}
+							case *r3Physical:
+								if v.closed || v.Int != 7 {
+									b.Fatal(v)
+								}
+							default:
+								b.Fatalf("root %T", root)
+							}
+						}
+						if err = driver.end(result, err); err != nil {
+							b.Fatal(err)
+						}
+					}
+					opens := 0
+					if w.every > 0 {
+						opens = b.N * n / w.every
+					}
+					if f.calls != b.N*n || f.opened != opens || f.closed != opens || f.loan.closed {
+						b.Fatalf("calls/opens/releases/loan: %+v", f)
+					}
+					b.ReportMetric(float64(n), "calls/op")
+				})
+			}
+		}
+	}
+}

@@ -1,0 +1,45 @@
+pkg/vm/r3a_protocol.go:170:38: runtime.directCallContextWithAfterFunc{...} escapes to heap
+pkg/vm/r3a_protocol.go:170:38: runtime.directCallContext{...} escapes to heap
+pkg/vm/r3a_protocol.go:93:39: &ownership.scope{...} escapes to heap
+pkg/vm/r3a_protocol.go:93:39: &ownership.account{...} escapes to heap
+pkg/vm/r3a_protocol.go:60:8: func literal does not escape
+pkg/vm/r3a_protocol.go:143:42: func literal does not escape
+pkg/vm/r3a_result.go:75:9: func literal does not escape
+pkg/vm/r3a_result.go:23:43: &ownership.scope{...} does not escape
+pkg/vm/r3a_result.go:23:43: &ownership.account{...} escapes to heap
+pkg/vm/r3a_binding_test.go:27:12: func literal escapes to heap
+pkg/vm/r3a_binding_test.go:32:31: func literal does not escape
+pkg/vm/r3a_binding_test.go:39:75: func literal does not escape
+pkg/vm/r3a_binding_test.go:41:28: func literal escapes to heap
+pkg/vm/r3a_binding_test.go:39:74: func literal does not escape
+pkg/vm/r3a_binding_test.go:53:12: func literal escapes to heap
+pkg/vm/r3a_binding_test.go:55:37: []r3Binding[github.com/MontFerret/ferret/v2/pkg/runtime.Value]{...} escapes to heap
+pkg/vm/r3a_binding_test.go:55:51: func literal escapes to heap
+pkg/vm/r3a_binding_test.go:55:44: func literal escapes to heap
+pkg/vm/r3a_binding_test.go:63:14: &r3Command{...} escapes to heap
+pkg/vm/r3a_binding_test.go:64:38: []r3Binding[github.com/MontFerret/ferret/v2/pkg/vm.r3Outcome]{...} escapes to heap
+pkg/vm/r3a_binding_test.go:64:52: func literal escapes to heap
+pkg/vm/r3a_binding_test.go:64:45: func literal escapes to heap
+pkg/vm/r3a_boundaries_test.go:16:15: func literal escapes to heap
+pkg/vm/r3a_boundaries_test.go:19:40: &ownership.scope{...} escapes to heap
+pkg/vm/r3a_boundaries_test.go:19:40: &ownership.account{...} escapes to heap
+pkg/vm/r3a_boundaries_test.go:22:43: func literal does not escape
+pkg/vm/r3a_boundaries_test.go:28:14: func literal escapes to heap
+pkg/vm/r3a_boundaries_test.go:44:16: func literal escapes to heap
+pkg/vm/r3a_boundaries_test.go:45:39: []r3Binding[github.com/MontFerret/ferret/v2/pkg/runtime.Value]{...} escapes to heap
+pkg/vm/r3a_boundaries_test.go:45:46: func literal escapes to heap
+pkg/vm/r3a_boundaries_test.go:47:10: func literal escapes to heap
+pkg/vm/r3a_boundaries_test.go:54:43: []r3Binding[github.com/MontFerret/ferret/v2/pkg/vm.r3Outcome]{...} escapes to heap
+pkg/vm/r3a_boundaries_test.go:54:50: func literal escapes to heap
+pkg/vm/r3a_boundaries_test.go:83:50: func literal escapes to heap
+pkg/vm/r3a_boundaries_test.go:86:57: func literal escapes to heap
+pkg/vm/r3a_boundaries_test.go:115:15: func literal escapes to heap
+pkg/vm/r3a_boundaries_test.go:136:16: func literal escapes to heap
+pkg/vm/r3a_boundaries_test.go:138:14: &r3Command{...} escapes to heap
+pkg/vm/r3a_boundaries_test.go:139:36: func literal does not escape
+pkg/vm/r3a_boundaries_test.go:143:31: &r3Command{...} escapes to heap
+pkg/vm/r3a_boundaries_test.go:143:48: func literal escapes to heap
+pkg/vm/r3a_binding_test.go:18:29: func literal escapes to heap
+pkg/vm/r3a_binding_test.go:16:6: func literal escapes to heap
+pkg/vm/r3a_binding_test.go:18:29: func literal escapes to heap
+pkg/vm/r3a_binding_test.go:16:6: func literal escapes to heap
