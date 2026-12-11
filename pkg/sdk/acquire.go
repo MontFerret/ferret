@@ -3,6 +3,7 @@ package sdk
 import (
 	"io"
 
+	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
 	"github.com/MontFerret/ferret/v2/pkg/internal/invocation"
 	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
@@ -45,18 +46,30 @@ func acquire[T io.Closer](ctx runtime.CallContext, factory func() (T, error)) (t
 	}
 
 	var candidate runtime.Acquisition
-	committed := false
+	// committed marks the acquisition as accepted. returned marks a normal
+	// return: while it is unset the factory's panic is unwinding, and a
+	// rollback failure can only reach the invocation's execution boundary.
+	committed, returned := false, false
 	defer func() {
 		if committed {
 			return
 		}
 
 		// The permit can be revoked between a failed commit and rollback.
-		err = ticket.AbortFactory(candidate, err)
+		aborted := ticket.AbortFactory(candidate, err)
+		if !returned {
+			cleanup.Unwinding(ctx, aborted)
+
+			return
+		}
+
+		err = aborted
 	}()
 
 	target, err = factory()
 	if err != nil {
+		returned = true
+
 		return zero, runtime.Acquisition{}, err
 	}
 
@@ -69,6 +82,8 @@ func acquire[T io.Closer](ctx runtime.CallContext, factory func() (T, error)) (t
 	// Commit the validated snapshot. Rejected late factory output still needs
 	// validation to establish whether this ticket has rollback authority.
 	if err := ticket.CommitAcquisition(candidate); err != nil {
+		returned = true
+
 		return zero, runtime.Acquisition{}, err
 	}
 

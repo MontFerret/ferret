@@ -9,6 +9,8 @@ import (
 	"io"
 	"math"
 	"strconv"
+
+	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
 )
 
 type Float float64
@@ -102,48 +104,52 @@ func ToFloat(ctx context.Context, input Value) (_ Float, err error) {
 			return ZeroFloat, openErr
 		}
 
-		defer func() {
-			if closeErr := cursor.Close(); closeErr != nil {
-				err = errors.Join(err, closeErr)
-			}
-		}()
+		returned := false
+		defer func() { cleanup.Settle(ctx, returned, &err, cursor.Close()) }()
 
-		res := ZeroFloat
-		iterator := cursor.Iterator()
+		res, err := sumFloats(ctx, cursor.Iterator())
+		returned = true
 
-		for {
-			val, _, err := iterator.Next(ctx)
-			if IsIteratorEOF(err) {
-				break
-			}
-
-			// Exhaustion joined with a fault is terminal. Only a bare timeout
-			// and isolated item failures keep the existing skip behavior.
-			if errors.Is(err, io.EOF) {
-				return ZeroFloat, err
-			}
-
-			if errors.Is(err, ErrTimeout) {
-				break
-			}
-
-			if err != nil {
-				continue
-			}
-
-			f, err := ToFloat(ctx, val)
-
-			if err != nil {
-				continue
-			}
-
-			res += f
-		}
-
-		return res, nil
+		return res, err
 	default:
 		return ZeroFloat, newConversionError(TypeFloat, TypeErrorOf(input, TypeFloat))
 	}
+}
+
+// sumFloats is the list branch of ToFloat over an opened cursor.
+func sumFloats(ctx context.Context, iterator Iterator) (Float, error) {
+	res := ZeroFloat
+
+	for {
+		val, _, err := iterator.Next(ctx)
+		if IsIteratorEOF(err) {
+			break
+		}
+
+		// Exhaustion joined with a fault is terminal. Only a bare timeout
+		// and isolated item failures keep the existing skip behavior.
+		if errors.Is(err, io.EOF) {
+			return ZeroFloat, err
+		}
+
+		if errors.Is(err, ErrTimeout) {
+			break
+		}
+
+		if err != nil {
+			continue
+		}
+
+		f, err := ToFloat(ctx, val)
+
+		if err != nil {
+			continue
+		}
+
+		res += f
+	}
+
+	return res, nil
 }
 
 func IsNaN(input Float) Boolean {

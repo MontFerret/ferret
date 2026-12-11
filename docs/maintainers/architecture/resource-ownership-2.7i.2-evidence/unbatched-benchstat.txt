@@ -1,0 +1,15 @@
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: AMD EPYC 9V74 80-Core Processor
+                                                  │ /workspace/evidence/unbatched-comparison-final.txt │ /workspace/evidence/unbatched-comparison-unbatched.txt │
+                                                  │                       sec/op                       │             sec/op               vs base               │
+CancellationSafepoint/HostCallSequence/Background                                         4.075µ ± 17%                       4.744µ ± 4%  +16.40% (p=0.026 n=6)
+
+                                                  │ /workspace/evidence/unbatched-comparison-final.txt │ /workspace/evidence/unbatched-comparison-unbatched.txt │
+                                                  │                        B/op                        │               B/op                vs base              │
+CancellationSafepoint/HostCallSequence/Background                                           648.0 ± 0%                         640.0 ± 0%  -1.23% (p=0.002 n=6)
+
+                                                  │ /workspace/evidence/unbatched-comparison-final.txt │ /workspace/evidence/unbatched-comparison-unbatched.txt │
+                                                  │                     allocs/op                      │           allocs/op             vs base                │
+CancellationSafepoint/HostCallSequence/Background                                           6.000 ± 0%                      65.000 ± 0%  +983.33% (p=0.002 n=6)

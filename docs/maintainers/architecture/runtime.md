@@ -148,6 +148,37 @@ context where possible. Internal invariant violations remain a distinct class.
 The VM's panic policy may recover runtime failures or propagate invariants, so
 new failure handling must preserve that distinction.
 
+Teardown is fault-isolated. Every cleanup the VM still owes gets one attempt,
+and a release that panics is recorded as a `runtime.CleanupPanic` instead of
+ending the drain. A failed run returns its execution error first, followed by
+the cleanup failures in attempt order. A cleanup-only panic, including one at
+an explicit close instruction, is a returned error under either panic policy.
+Under `PanicPropagate` an execution panic leaves `Run` with its original
+payload after the drain; the cleanup failures it cannot carry go to the
+callback set with `vm.WithCleanupErrorReporter`, or to the standard Go logger
+when none is set. `Pool.Release` has no error result and reports a disposal
+failure the same way. A failure that is returned is never also reported.
+
+A host callback that recovers its own panic can still return a usable value.
+Pending cleanup from that callback follows the execution. A successful raw
+run transfers it to the result, and the first `Result.Close()` returns it with
+any release failures. Native and Universal output expose it on `Collect`,
+`Consume`, and `Close` through ordinary result cleanup. If a later operation
+fails, the execution error stays first. If a later panic propagates, the
+reporter receives the cleanup and the original panic payload propagates.
+Cleanup-only cancellation, EOF, and timeout remain release failures.
+
+Two rules keep teardown from depending on host code other than the releases
+themselves. A resource's identity is read once, when the VM starts tracking
+it, and the closer keeps that key as it moves between frames, the deferred set
+and a result; teardown does not call the identity accessor again. A stream
+worker's read panic found by an explicit close is the run's own fault and
+follows the panic policy with its original payload. When teardown finds one
+after the run already failed, the run's error stays the outcome and the fault
+follows it as a recovered runtime panic under either policy. The
+[2.7i record](resource-ownership-qualification.md#task-27i--fault-isolated-teardown-and-secondary-diagnostics)
+lists each boundary and its channel.
+
 The VM observes cancellation at its own safepoints. Context-aware host
 operations receive the execution context and are responsible for observing
 cancellation while they retain control.
@@ -263,10 +294,15 @@ construction errors and transfers ownership to Engine on success. Compiler and
 host-service construction failures close resources without close hooks. After
 host services are constructed, registration and host-build failures unwind the
 mutable hooks; initialization failures unwind the finalized hook snapshot.
-Construction panics propagate without error rollback, as before.
+A construction panic propagates with its original payload after the same
+rollback: eligible hooks, then owned resources. Its rollback failures have no
+error to travel on and go to the cleanup reporter, or to the standard Go
+logger when the panic happened before the reporter option took effect.
 On rollback or shutdown, eligible hooks run first, then the manager attempts
 every remaining owned callback in reverse acquisition/replacement order and
-joins cleanup errors.
+joins cleanup errors. Each hook and each callback is attempted once and in
+isolation: one that panics is joined as a `runtime.CleanupPanic` and the rest
+still run.
 Consequently, default construction closes the network before the filesystem;
 a network created by an option is acquired earlier and closes after the
 filesystem. Bootstrap rollback and native Engine shutdown keep separate
@@ -285,12 +321,17 @@ The internal session acquisition owner constructs logging, acquires capacity,
 creates host resources and the environment, and constructs the VM or debugger
 session. Construction errors and panics close the untransferred manager without
 close hooks, with a separate defer retaining permit release even if resource
-cleanup panics. A successful build transfers both responsibilities to ordinary
+cleanup panics. A construction error returns its rollback failures joined
+after it; a construction panic reports them to the cleanup reporter and
+continues with its payload. A successful build transfers both responsibilities to ordinary
 `Execution` or debugger services before the native cancellation recheck.
 Cancellation then closes the completed session through its normal cleanup path.
 
-Session close hooks precede host-resource cleanup, which precedes permit release
-and, for ordinary sessions, return of the borrowed VM. `Session.Close` marks the
+Session close hooks precede host-resource cleanup. An ordinary session then
+returns its borrowed VM, and the permit is released last, so a session admitted
+on that permit finds the VM available. The phases are independent: a close hook
+or resource callback that fails or panics is recorded and the later phases
+still run, so the permit and the VM are recovered. `Session.Close` marks the
 native object closed; `Execution.Close` owns this complete once-only sequence and
 caches its error for repeated and concurrent callers. Debugger closure still
 settles retained execution before closing the embedding session services.

@@ -4,6 +4,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
 	"github.com/MontFerret/ferret/v2/pkg/internal/debugpoint"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 	"github.com/MontFerret/ferret/v2/pkg/source"
@@ -55,7 +56,7 @@ func NewSession(config Config) (*Session, error) {
 	_ = time.Local.String()
 
 	session := &Session{
-		lifecycle:  newSessionLifecycle(config.Execution, config.Services),
+		lifecycle:  newSessionLifecycle(config.Execution, config.Services, config.CleanupErrorReporter),
 		source:     config.Source,
 		pointIndex: pointIndex,
 	}
@@ -362,8 +363,14 @@ func (s *Session) convertEvent(ctx context.Context, event *vm.DebugExecutionEven
 
 	if event.Reason == vm.DebugStopCompleted {
 		// The VM has handed off this result. Guard even event conversion
-		// before materialization. Normal completion closes it before after-run hooks.
-		defer event.Result.Close()
+		// before materialization. Completion closes the result before the
+		// after-run hooks and accounts for its close error itself, so the
+		// guard then closes nothing. It releases the result only when a panic
+		// unwinds before that point, in event conversion or materialization,
+		// and that panic leaves the reporter as the one route for its error.
+		defer func() {
+			cleanup.Report(s.lifecycle.cleanupReporter, event.Result.Close())
+		}()
 		s.lifecycle.finishTerminal("completed")
 	} else if event.Reason == vm.DebugStopTerminated {
 		s.lifecycle.finishTerminal("terminated")

@@ -9,6 +9,7 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/engine/internal/host"
 	"github.com/MontFerret/ferret/v2/pkg/engine/internal/resource"
 	"github.com/MontFerret/ferret/v2/pkg/fs"
+	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
 	"github.com/MontFerret/ferret/v2/pkg/logging"
 	ferretnet "github.com/MontFerret/ferret/v2/pkg/net"
 	"github.com/MontFerret/ferret/v2/pkg/rnd"
@@ -48,7 +49,7 @@ type (
 // and host-resource manager. Construction does not acquire or release resources;
 // the caller retains rollback until the debugger session is successfully built.
 func NewDebugServices(config DebugServicesConfig, limiter *Limiter, resources *resource.Manager) *DebugServices {
-	return &DebugServices{
+	services := &DebugServices{
 		random:            config.Random,
 		logger:            config.Logger,
 		hooks:             config.Hooks,
@@ -59,6 +60,8 @@ func NewDebugServices(config DebugServicesConfig, limiter *Limiter, resources *r
 		limiter:           limiter,
 		resources:         resources,
 	}
+
+	return services
 }
 
 // BeforeRun runs the configured before-run hook chain.
@@ -71,14 +74,15 @@ func (s *DebugServices) AfterRun(ctx context.Context, runErr error) error {
 	return s.hooks.RunAfterRun(ctx, runErr)
 }
 
-// ExtendContext injects the session host services in their established order.
-func (s *DebugServices) ExtendContext(ctx context.Context) context.Context {
+// ExtendContext injects the session host services in their established order,
+// preserving the command context.
+func (s *DebugServices) ExtendContext(parent context.Context) context.Context {
+	ctx := parent
 	ctx = rnd.WithContext(ctx, s.random)
 	ctx = s.logger.WithContext(ctx)
 	ctx = encoding.WithReadOnlyRegistry(ctx, s.encoding)
 	ctx = fs.WithFileSystem(ctx, s.filesystem)
-
-	return ferretnet.WithNetwork(ctx, s.network)
+	return cleanup.PreserveAfterFunc(ferretnet.WithNetwork(ctx, s.network), parent)
 }
 
 // Materialize encodes output while leaving result cleanup to the debugger.
@@ -86,9 +90,19 @@ func (s *DebugServices) Materialize(ctx context.Context, result *vm.Result) (*en
 	return Materialize(s.ExtendContext(ctx), s.encoding, s.outputContentType, result)
 }
 
-// Close runs close hooks, releases host resources, and finally returns the permit.
+// Close runs close hooks, releases host resources, and finally returns the
+// permit. Every close hook and owned resource gets one attempt whether an
+// earlier one returned an error or panicked, and the permit returns whatever
+// the cleanups do.
 func (s *DebugServices) Close() error {
 	var err error
+
+	defer func() {
+		if s.limiter != nil {
+			s.limiter.Release()
+			s.limiter = nil
+		}
+	}()
 
 	if s.hooks != nil {
 		if hookErr := s.hooks.RunClose(); hookErr != nil {
@@ -101,11 +115,6 @@ func (s *DebugServices) Close() error {
 	}
 
 	s.filesystem = nil
-
-	if s.limiter != nil {
-		s.limiter.Release()
-		s.limiter = nil
-	}
 
 	return err
 }

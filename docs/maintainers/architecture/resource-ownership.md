@@ -75,6 +75,19 @@ type MemberFunction = func(receiver Value, ctx CallContext, args ...Value) (Valu
 
 **Invocation lifetime.** A callback may pass its context to any Go API expecting `context.Context`. Deadline, Done, Err, Value and cancellation cause follow the parent. Standard derived contexts can be used for I/O. Keep the original call capability for adoption. Deriving a context cannot extend its authority. A derived context still reports that it descends from managed authority, so a fresh operation taking its authority from one is refused instead of being treated as a standalone Go call. Each dispatch grants authority only until the callback returns or unwinds. Revocation precedes recovery, retry, result publication or reuse of invocation storage. A retained context can never regain authority in a later call. A private operation opened under the call ends with it: after the return it can neither commit a running factory's output nor publish, and no later call revives it. Execution resources already accepted by an earlier attempt survive a protected retry.
 
+Production diagnostic views use one non-reusable atomic descriptor pointer per
+host invocation. Untouched views share immutable run descriptors; scope lookup
+installs private state lazily. Settlement seals an issued scope in place, so
+repeated cleanup-scope lookup preserves identity before and after callback
+completion. First lookup after completion installs a sealed scope with the
+originating reporter. Scope lookup and settlement synchronize without granting
+admission. Spill storage grows in fixed, bounded batches from dynamic demand,
+independently of static call-site count. Retaining a view retains its backing
+batch and originating context dependencies; it does not link later batches or
+executions. The [2.7i.2 evidence](resource-ownership-2.7i.2-evidence/README.md)
+distinguishes this bookkeeping from parent/reporter and native session retention.
+
+
 A callback may delegate to workers that it joins before returning. Serialize admission, reservation, observed cancellation, revocation and settlement at their commit points. If cancellation is already observable at admission, reject with the context error and preserve its cause. If commitment wins, the execution owns cleanup even if cancellation occurs before the caller next runs. Revocation rejects retained contexts independently of parent cancellation. Resolve host-supplied accessors before locking and validate lifecycle state at commit. No factory, closer, logger, reporter or host accessor runs under an ownership or budget lock. Ferret tracks capabilities and reservations. The callback author joins goroutines. Scalar machinery must avoid per-value synchronization or walking a graph.
 
 Runtime and SDK share the reservation/commit implementation behind the Ferret-issued capability. SDK factory helpers must use a reserved commit, even if the free count has since reached zero. Ordinary Adopt cannot spend someone else's reservation.
@@ -133,7 +146,32 @@ Seal the owner against new work before draining. A recursive settle of the same 
 
 At an error-returning boundary, recover a cleanup panic at the individual callback and return a structured error carrying the original payload and captured stack. Unwrap its payload when it is an error. Join all cleanup errors in order with the primary error. Execution/materializer panics follow the owning entry point's panic policy. Under VM PanicRecover, preserve the primary recovered runtime fault. Under PanicPropagate, finish draining and rethrow the *original payload*, including when another cleanup panics. Cleanup-only panics on error-returning paths surface as errors in either mode. Preserve ordinary native/Universal output error timing for Collect, Consume and Close.
 
-For an original panic that must escape unchanged, or disposal with no error return, deliver the joined secondary error once to an execution-configured diagnostic reporter before propagating. Proposed integration: a raw VM option taking `func(error)`, wired through engine/session and debugger teardown, with a standard Go diagnostic logger fallback when no reporter is provided. The ordinary result/error path returns its errors directly. Guard reporter panics and send the original diagnostic to the fallback without changing control flow or masking the primary panic. A reporter can retain the structured error for inspection after recover. Test capture of the actual error and panic identity, including with logging otherwise disabled.
+Successful host recovery preserves the callback's returned value and production
+ownership handling. Cleanup failures from that invocation follow the enclosing
+execution. A later protected failure or retry handles its own attempt and leaves
+the earlier failures with the execution. On successful VM completion, the result
+owns the recorded failures and returns them on its first close, ahead of new
+release failures and with the established precedence for stream-worker faults.
+The records describe completed attempts. They confer no additional release
+authority. Native and Universal output deliver the same failures through their
+existing cleanup outcome, preserving available content. On terminal execution
+failure, return the primary fault with the recorded cleanup occurrences.
+
+Debugger pauses preserve pending cleanup across admitted commands. Completion
+transfers it to the result. A terminal fault delivers it with the fault, and
+closing an otherwise paused session delivers it through lifecycle cleanup.
+Rejected commands leave the pending state intact. Replaying a stored close
+outcome runs no cleanup callbacks and issues no diagnostics.
+
+Diagnostic contexts preserve the effective parent's values, deadline,
+cancellation, cause, and optional AfterFunc behavior through run hooks,
+execution, and materialization. A replacement keeps its own cancellation
+lifetime and routes diagnostics to the current boundary. A debugger command
+uses its combined cancellation lifetime. Context wrapping grants no
+acquisition authority and preserves revocation and the managed-origin marker
+or the explicit standalone boundary.
+
+For an original panic that must escape unchanged, or disposal with no error return, deliver the joined secondary error once to an execution-configured diagnostic reporter before propagating. The reporter is `WithCleanupErrorReporter(func(error))` on the raw VM (`pkg/vm`) and on the native engine (`pkg/engine`, forwarded by the root package and accepted by the Universal adapter). The engine passes it to its pooled VMs, ordinary and debug sessions, the debugger and construction rollback. Without a reporter the diagnostic goes to the standard Go logger, which engine logging configuration does not silence. The ordinary result/error path returns its errors directly. Guard reporter panics and send the original diagnostic to the fallback without changing control flow or masking the primary panic. A reporter can retain the structured error for inspection after recover. Test capture of the actual error and panic identity, including with logging otherwise disabled.
 
 ## Producers and short-lived operations
 

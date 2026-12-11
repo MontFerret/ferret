@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/MontFerret/ferret/v2/pkg/engine/internal/resource"
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 )
 
 func TestOwnershipAndReplacement(t *testing.T) {
@@ -261,5 +262,115 @@ func TestCloseEmptyManager(t *testing.T) {
 		if err := manager.Close(); err != nil {
 			t.Fatal(err)
 		}
+	}
+}
+
+// Owned cleanups are independent. With the sequence panic, success, error,
+// success in closing order every callback runs once, the panic is kept as a
+// structured cleanup error naming its entry, and a repeated Close replays the
+// stored outcome without running anything again.
+func TestCloseAttemptsEveryCleanupAfterAPanic(t *testing.T) {
+	payload, sentinel := errors.New("cleanup panicked"), errors.New("cleanup failed")
+	manager := resource.NewManager()
+
+	var calls []string
+
+	// Close unwinds in reverse acquisition order, so the last entry owned is
+	// the first attempt.
+	for _, entry := range []struct {
+		outcome func() error
+		name    resource.Name
+	}{
+		{name: "fourth", outcome: func() error { return nil }},
+		{name: "third", outcome: func() error { return sentinel }},
+		{name: "second", outcome: func() error { return nil }},
+		{name: "first", outcome: func() error { panic(payload) }},
+	} {
+		if err := manager.Own(entry.name, func() error {
+			calls = append(calls, string(entry.name))
+
+			return entry.outcome()
+		}); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	var err error
+
+	recovered := func() (recovered any) {
+		defer func() { recovered = recover() }()
+
+		err = manager.Close()
+
+		return nil
+	}()
+	if recovered != nil {
+		t.Fatalf("cleanup panic escaped the manager: %v", recovered)
+	}
+
+	if !reflect.DeepEqual(calls, []string{"first", "second", "third", "fourth"}) {
+		t.Fatalf("attempts = %v, want every cleanup once in closing order", calls)
+	}
+
+	failures := err.(interface{ Unwrap() []error }).Unwrap()
+	if len(failures) != 2 || !errors.Is(failures[1], sentinel) || !strings.Contains(failures[1].Error(), "close third") {
+		t.Fatalf("failures = %v, want the panic followed by the returned error", failures)
+	}
+
+	var cleanupPanic *ownership.CleanupPanic
+	if !errors.As(failures[0], &cleanupPanic) || cleanupPanic.Payload != payload || len(cleanupPanic.Stack) == 0 || !strings.Contains(failures[0].Error(), "close first") {
+		t.Fatalf("first failure = %v, want the structured cleanup panic of its entry", failures[0])
+	}
+
+	if again := manager.Close(); again != err || len(calls) != 4 {
+		t.Fatalf("repeated close = %v after %d attempts, want the stored outcome and no retry", again, len(calls))
+	}
+}
+
+// Replacing a named service retires the previous registration once. A
+// retirement that panics is a cleanup failure of the replacement: it is
+// returned as a structured error, the new registration stays owned, and the
+// retired callback is never attempted again.
+func TestReplacementSurvivesRetirementPanic(t *testing.T) {
+	payload := errors.New("retirement panicked")
+	manager := resource.NewManager()
+	retired, current := 0, 0
+
+	if err := manager.Own(resource.Network, func() error {
+		retired++
+
+		panic(payload)
+	}); err != nil {
+		t.Fatal(err)
+	}
+
+	var err error
+
+	recovered := func() (recovered any) {
+		defer func() { recovered = recover() }()
+
+		err = manager.Own(resource.Network, func() error {
+			current++
+
+			return nil
+		})
+
+		return nil
+	}()
+	if recovered != nil {
+		t.Fatalf("retirement panic escaped the replacement: %v", recovered)
+	}
+
+	var cleanupPanic *ownership.CleanupPanic
+	if !errors.As(err, &cleanupPanic) || cleanupPanic.Payload != payload {
+		t.Fatalf("replacement error = %v, want the structured retirement panic", err)
+	}
+
+	if err := manager.Close(); err != nil {
+		t.Fatalf("close = %v, want the replacement released cleanly", err)
+	}
+
+	if retired != 1 || current != 1 {
+		t.Fatalf("retired=%d current=%d, want one attempt each", retired, current)
 	}
 }

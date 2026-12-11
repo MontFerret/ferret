@@ -5,6 +5,7 @@ import (
 	"io"
 	"reflect"
 
+	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
 	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
@@ -53,6 +54,15 @@ func NewIterator(ctx context.Context, source runtime.Iterable) (Iterator, error)
 	}
 
 	return handle, nil
+}
+
+// SettleIterator ends a traversal with its single release attempt. A
+// traversal that returned joins the release failure after *err. While a panic
+// unwinds through the encoder nothing can be returned, so the failure goes to
+// the execution boundary of the operation's own context. The visitor context
+// is not used: a hook may have replaced it with one that carries no route.
+func (op *Operation) SettleIterator(iter *Iterator, returned bool, err *error) {
+	cleanup.Settle(op.ctx, returned, err, iter.Close())
 }
 
 // Close releases an owned iterator once. Codecs call it after child encoding and

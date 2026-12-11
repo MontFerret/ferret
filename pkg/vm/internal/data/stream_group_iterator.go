@@ -8,6 +8,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -23,6 +24,7 @@ type (
 	StreamGroupIterator struct {
 		key         runtime.Value
 		value       runtime.Value
+		fault       any
 		group       *StreamGroupValue
 		done        chan struct{}
 		events      chan streamGroupEvent
@@ -37,6 +39,7 @@ type (
 		startOnce   sync.Once
 		mu          sync.Mutex
 		closed      bool
+		faulted     bool
 	}
 )
 
@@ -152,6 +155,9 @@ func (it *StreamGroupIterator) ArmDone(index runtime.Int) error {
 	return err
 }
 
+// Close cancels the arms, releases every subscription once and joins the
+// workers. It returns the release failures only. A worker that panicked while
+// reading and was not yet observed by Next leaves its payload for TakeFault.
 func (it *StreamGroupIterator) Close() error {
 	it.mu.Lock()
 
@@ -186,10 +192,32 @@ func (it *StreamGroupIterator) Close() error {
 	}
 
 	if panicIndex, ok := it.takeWorkerPanic(); ok {
-		panic(it.group.arms[it.lowestWorkerPanic(panicIndex)].panicValue)
+		payload := it.group.arms[it.lowestWorkerPanic(panicIndex)].panicValue
+
+		it.mu.Lock()
+		it.fault = payload
+		it.faulted = true
+		it.mu.Unlock()
 	}
 
 	return err
+}
+
+// TakeFault returns, once, the read panic of the first declared worker that
+// Close found pending. It is an execution fault, not a cleanup failure.
+func (it *StreamGroupIterator) TakeFault() (any, bool) {
+	it.mu.Lock()
+	defer it.mu.Unlock()
+
+	if !it.faulted {
+		return nil, false
+	}
+
+	payload := it.fault
+	it.fault = nil
+	it.faulted = false
+
+	return payload, true
 }
 
 func (it *StreamGroupIterator) String() string {
@@ -327,5 +355,5 @@ func (it *StreamGroupIterator) completeArm(index int) (int, error) {
 		cancel()
 	}
 
-	return remaining, it.group.closeArm(index)
+	return remaining, cleanup.WithFailures(nil, it.group.closeArm(index))
 }

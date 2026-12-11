@@ -27,10 +27,13 @@ func TestCallCachedHostFunctionChecksCancellationBeforeEveryArity(t *testing.T) 
 			for idx := 1; idx < len(reg); idx++ {
 				reg[idx] = runtime.NewInt(idx)
 			}
+			var route cleanupRoute
+			route.resolve(ctx, nil)
+			defer route.take()
 			scratch := mem.NewScratch(0)
 
 			out, err := callCachedHostFunction(
-				ctx,
+				&route,
 				newExecutionCancellation(ctx),
 				&callDescriptor{ArgStart: 1, ArgCount: argCount},
 				cacheFn,
@@ -42,6 +45,9 @@ func TestCallCachedHostFunctionChecksCancellationBeforeEveryArity(t *testing.T) 
 			}
 			if out != runtime.None {
 				t.Fatalf("call result = %v, want None", out)
+			}
+			if len(route.slots) != 1 {
+				t.Fatal("canceled dispatch issued a view")
 			}
 			if calls != 0 {
 				t.Fatalf("host calls = %d, want 0", calls)
@@ -77,9 +83,12 @@ func TestCallCachedHostFunction_VarargPreservesOrderAndCount(t *testing.T) {
 				ArgCount:    argCount,
 			}
 
+			var route cleanupRoute
+			route.resolve(context.Background(), nil)
+			defer route.take()
 			scratch := mem.NewScratch(0)
 			out, err := callCachedHostFunction(
-				runtime.NewDirectCallContext(context.Background()),
+				&route,
 				newExecutionCancellation(context.Background()),
 				desc,
 				cacheFn,
@@ -133,9 +142,12 @@ func TestCallCachedHostFunction_VarargArgsSliceMutationDoesNotMutateRegisters(t 
 				ArgCount:    argCount,
 			}
 
+			var route cleanupRoute
+			route.resolve(context.Background(), nil)
+			defer route.take()
 			scratch := mem.NewScratch(0)
 			_, err := callCachedHostFunction(
-				runtime.NewDirectCallContext(context.Background()),
+				&route,
 				newExecutionCancellation(context.Background()),
 				desc,
 				cacheFn,

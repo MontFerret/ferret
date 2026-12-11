@@ -4,14 +4,13 @@ import (
 	"errors"
 	"fmt"
 
-	gooptions "github.com/ziflex/go-options"
-
 	"github.com/MontFerret/ferret/v2/pkg/bytecode/artifact"
 	"github.com/MontFerret/ferret/v2/pkg/encoding"
 	encodingjson "github.com/MontFerret/ferret/v2/pkg/encoding/json"
 	encodingmsgpack "github.com/MontFerret/ferret/v2/pkg/encoding/msgpack"
 	"github.com/MontFerret/ferret/v2/pkg/engine/internal/host"
 	"github.com/MontFerret/ferret/v2/pkg/engine/internal/resource"
+	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
 	"github.com/MontFerret/ferret/v2/pkg/logging"
 	"github.com/MontFerret/ferret/v2/pkg/module"
 	ferretnet "github.com/MontFerret/ferret/v2/pkg/net"
@@ -20,8 +19,9 @@ import (
 )
 
 type config struct {
-	library           runtime.Library
 	network           ferretnet.Network
+	library           runtime.Library
+	cleanupReporter   func(error)
 	resources         *resource.Manager
 	hooks             *host.Hooks
 	encoding          *encoding.Registry
@@ -29,8 +29,8 @@ type config struct {
 	programLoader     *artifact.Loader
 	fsRoot            string
 	stdlib            stdlib.Set
-	modules           []module.Module
 	logger            []logging.Option
+	modules           []module.Module
 	optimizationLevel OptimizationLevel
 	maxActiveSessions int
 	maxIdleVMsPerPlan int
@@ -61,12 +61,35 @@ func defaultConfig() config {
 }
 
 func newConfig(setters []Option) (config, error) {
-	opts, err := gooptions.ApplyTo(defaultConfig(), setters...)
+	opts := defaultConfig()
+
+	// Options register what they acquire with this manager. An option or
+	// stdlib registration that panics leaves through New unchanged, after
+	// what earlier options acquired is released. Rollback uses the reporter installed so far.
+	applied := false
+
+	defer func() {
+		if !applied {
+			cleanup.Report(opts.cleanupReporter, opts.resources.Close())
+		}
+	}()
+
+	var failures []error
+	for _, apply := range setters {
+		if apply != nil {
+			if failure := apply(&opts); failure != nil {
+				failures = append(failures, failure)
+			}
+		}
+	}
+	err := errors.Join(failures...)
 	if err == nil {
 		if registerErr := opts.stdlib.Register(opts.library); registerErr != nil {
 			err = fmt.Errorf("stdlib: %w", registerErr)
 		}
 	}
+
+	applied = true
 
 	if err != nil {
 		if closeErr := opts.resources.Close(); closeErr != nil {

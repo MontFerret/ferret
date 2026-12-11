@@ -137,7 +137,7 @@ func (o *OwnedResources) Discard(val runtime.Value, deferred *DeferredClosers) {
 	delete(o.closers, key)
 
 	if deferred != nil {
-		deferred.AddCloser(closer)
+		deferred.AddResolved(key, closer)
 	}
 }
 
@@ -146,9 +146,11 @@ func (o *OwnedResources) DrainTo(deferred *DeferredClosers) {
 		return
 	}
 
+	// The map key is the identity resolved when the closer was tracked. It
+	// is passed on instead of being read from the host value again.
 	if deferred != nil {
-		for _, closer := range o.closers {
-			deferred.AddCloser(closer)
+		for key, closer := range o.closers {
+			deferred.AddResolved(key, closer)
 		}
 	}
 
@@ -189,7 +191,7 @@ func (o *OwnedResources) DiscardByKey(key ResourceKey, closer io.Closer, deferre
 	delete(o.closers, key)
 
 	if deferred != nil {
-		deferred.AddCloser(closer)
+		deferred.AddResolved(key, closer)
 	}
 }
 
@@ -207,15 +209,5 @@ func (o *OwnedResources) Empty() bool {
 func (o *OwnedResources) Reset() {
 	if o.closers != nil {
 		clear(o.closers)
-	}
-}
-
-func (o *OwnedResources) ForEach(fn func(io.Closer)) {
-	if fn == nil {
-		return
-	}
-
-	for _, closer := range o.closers {
-		fn(closer)
 	}
 }

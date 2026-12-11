@@ -8,6 +8,9 @@ import (
 	"sync/atomic"
 
 	"github.com/MontFerret/ferret/v2/pkg/encoding"
+	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
+	"github.com/MontFerret/ferret/v2/pkg/internal/invocation"
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 	"github.com/MontFerret/ferret/v2/pkg/vm"
 )
 
@@ -20,6 +23,7 @@ type (
 		services        SessionServices
 		execution       vm.DebugExecution
 		closeErr        error
+		cleanupReporter func(error)
 		runCtx          context.Context
 		executionCtx    context.Context
 		runCancel       context.CancelCauseFunc
@@ -44,15 +48,16 @@ type (
 	}
 )
 
-func newSessionLifecycle(execution vm.DebugExecution, services SessionServices) sessionLifecycle {
+func newSessionLifecycle(execution vm.DebugExecution, services SessionServices, cleanupReporter func(error)) sessionLifecycle {
 	return sessionLifecycle{
-		execution:    execution,
-		services:     services,
-		terminalDone: make(chan struct{}),
+		execution:       execution,
+		services:        services,
+		cleanupReporter: cleanupReporter,
+		terminalDone:    make(chan struct{}),
 	}
 }
 
-func (s *sessionLifecycle) prepareStart(ctx context.Context) error {
+func (s *sessionLifecycle) prepareStart(ctx context.Context) (err error) {
 	if err := checkContext(ctx); err != nil {
 		return err
 	}
@@ -65,8 +70,12 @@ func (s *sessionLifecycle) prepareStart(ctx context.Context) error {
 		return &StateError{Operation: "start", State: "started"}
 	}
 
-	runCtx, err := s.services.BeforeRun(ctx)
+	scope := cleanup.NewScope(s.cleanupReporter)
+	returned := false
+	defer func() { cleanup.Finish(scope, s.cleanupReporter, returned, &err) }()
+	runCtx, err := s.services.BeforeRun(invocation.WithCleanupScope(ctx, scope))
 	if err != nil {
+		returned = true
 		return errors.Join(fmt.Errorf("before run hooks: %w", err), ctx.Err())
 	}
 
@@ -82,19 +91,25 @@ func (s *sessionLifecycle) prepareStart(ctx context.Context) error {
 
 		// Settle this attempt without consuming a later successful Start's hooks
 		// or making Close repeat them. Execution has not been entered yet.
-		if hookErr := s.services.AfterRun(runCtx, err); hookErr != nil {
+		if hookErr := s.services.AfterRun(invocation.WithCleanupScope(runCtx, scope), err); hookErr != nil {
 			err = errors.Join(err, fmt.Errorf("after run hooks: %w", hookErr))
 		}
 
+		returned = true
 		return err
 	}
 
+	if pending := scope.Seal(); pending != nil {
+		returned = true
+		return pending
+	}
 	executionCtx, runCancel := context.WithCancelCause(runCtx)
 
 	s.started.Store(true)
 	s.runCtx = runCtx
-	s.executionCtx = executionCtx
+	s.executionCtx = debugCancellationContext{executionCtx}
 	s.setRunCancel(runCancel)
+	returned = true
 
 	return nil
 }
@@ -165,11 +180,20 @@ func (s *sessionLifecycle) pause() error {
 }
 
 func (s *sessionLifecycle) complete(ctx context.Context, result *vm.Result) (*encoding.Content, error) {
-	output, outputErr := s.services.Materialize(ctx, result)
-	closeErr := result.Close()
-	hookErr := s.runAfterHooks(nil)
-
-	return output, errors.Join(outputErr, closeErr, hookErr)
+	scope := cleanup.NewScope(s.cleanupReporter)
+	var outputErr error
+	returned := false
+	defer func() {
+		if !returned {
+			// Close may already have run before an after-run hook unwound.
+			cleanup.Report(s.cleanupReporter, errors.Join(cleanup.ReturnedFailures(outputErr), scope.Seal(), result.Close()))
+		}
+	}()
+	output, outputErr := s.services.Materialize(cleanup.WithScope(ctx, scope), result)
+	scope.Defer(result.Close())
+	hookErr := s.runAfterHooks(nil, scope)
+	returned = true
+	return output, errors.Join(outputErr, scope.Seal(), hookErr)
 }
 
 // terminateStop drains a stop overtaken by Close before publishing termination.
@@ -186,23 +210,32 @@ func (s *sessionLifecycle) terminateStop(runErr error) error {
 	}
 
 	s.executionClosed = true
-	if closeErr := s.execution.Close(); closeErr != nil {
-		s.closeErr = errors.Join(s.closeErr, closeErr)
-		err = errors.Join(err, closeErr)
-	}
-
-	return s.settleRunError(err)
-}
-
-func (s *sessionLifecycle) settleRunError(runErr error) error {
-	if hookErr := s.runAfterHooks(runErr); hookErr != nil {
-		return errors.Join(runErr, hookErr)
-	}
+	closeErr := ownership.AttemptRelease(s.execution.Close)
+	runErr = s.settleRunError(cleanup.WithFailures(err, closeErr))
+	// Cache the lifecycle outcome only after it can be returned. If a hook
+	// panics, settleRunError already reports these cleanup failures.
+	s.closeErr = errors.Join(s.closeErr, closeErr)
 
 	return runErr
 }
 
-func (s *sessionLifecycle) runAfterHooks(runErr error) error {
+func (s *sessionLifecycle) settleRunError(runErr error) error {
+	scope := cleanup.NewScope(s.cleanupReporter)
+	returned := false
+	defer func() {
+		if !returned {
+			cleanup.Report(s.cleanupReporter, errors.Join(cleanup.ReturnedFailures(runErr), scope.Seal()))
+		}
+	}()
+	hookErr := s.runAfterHooks(runErr, scope)
+	returned = true
+	if secondary := errors.Join(hookErr, scope.Seal()); secondary != nil {
+		return errors.Join(runErr, secondary)
+	}
+	return runErr
+}
+
+func (s *sessionLifecycle) runAfterHooks(runErr error, scope *cleanup.Scope) error {
 	if s.afterRun {
 		return nil
 	}
@@ -214,7 +247,7 @@ func (s *sessionLifecycle) runAfterHooks(runErr error) error {
 		ctx = s.executionCtx
 	}
 
-	if hookErr := s.services.AfterRun(ctx, runErr); hookErr != nil {
+	if hookErr := s.services.AfterRun(invocation.WithCleanupScope(ctx, scope), runErr); hookErr != nil {
 		return fmt.Errorf("after run hooks: %w", hookErr)
 	}
 
@@ -330,20 +363,46 @@ func (s *sessionLifecycle) beginClose() {
 	s.commandMu.Lock()
 }
 
+// finishClose settles the run's after-run hooks, then releases the retained
+// execution and the embedding's services. The two releases are independent
+// cleanups: each gets one attempt whatever the hooks or the other release do,
+// so the VM state, host resources and session permit always return.
+//
+// After-run hooks are work, not cleanup. A hook that panics leaves through
+// Close with its original payload once both releases ran. Their failures then
+// have no return to travel on and go to the cleanup reporter; they are not
+// also stored for a repeated Close.
 func (s *sessionLifecycle) finishClose() error {
 	s.closeOnce.Do(func() {
+		scope := cleanup.NewScope(s.cleanupReporter)
+		settled := false
+
+		defer func() {
+			releaseErr := scope.Seal()
+
+			if s.execution != nil && !s.executionClosed {
+				s.executionClosed = true
+				releaseErr = errors.Join(releaseErr, ownership.AttemptRelease(s.execution.Close))
+			}
+
+			if s.services != nil {
+				releaseErr = errors.Join(releaseErr, ownership.AttemptRelease(s.services.Close))
+			}
+
+			if !settled {
+				cleanup.Report(s.cleanupReporter, releaseErr)
+
+				return
+			}
+
+			s.closeErr = errors.Join(s.closeErr, releaseErr)
+		}()
+
 		if s.started.Load() {
-			s.closeErr = errors.Join(s.closeErr, s.runAfterHooks(context.Canceled))
+			s.closeErr = errors.Join(s.closeErr, s.runAfterHooks(context.Canceled, scope))
 		}
 
-		if s.execution != nil && !s.executionClosed {
-			s.executionClosed = true
-			s.closeErr = errors.Join(s.closeErr, s.execution.Close())
-		}
-
-		if s.services != nil {
-			s.closeErr = errors.Join(s.closeErr, s.services.Close())
-		}
+		settled = true
 	})
 
 	return s.closeErr

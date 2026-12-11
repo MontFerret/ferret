@@ -1,0 +1,228 @@
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkCancellationSafepoint/StraightLine/Background         	  259254	      4967 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCancellationSafepoint/IteratorLoop/Background         	   21327	     65623 ns/op	   12392 B/op	    1540 allocs/op
+BenchmarkCancellationSafepoint/HostCallSequence/Background     	  669915	      1957 ns/op	      24 B/op	       1 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkCallContextHostLoop         	   59245	     17206 ns/op	    2184 B/op	     133 allocs/op
+BenchmarkCallContextBorrowedHostLoop 	   79266	     16811 ns/op	    2168 B/op	     132 allocs/op
+BenchmarkDetachedResultCleanup       	 6492174	       180.6 ns/op	      56 B/op	       2 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkPoolAcquireRelease/Reuse         	29987065	        41.26 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPoolAcquireRelease/Dispose       	  981432	      1311 ns/op	    2320 B/op	      20 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/engine
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkSessionRun/no_hook         	  402583	      2581 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkSessionRun/after_success   	  480307	      2832 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkSessionRun/after_failure   	  424951	      3006 ns/op	    1584 B/op	      29 allocs/op
+BenchmarkSessionRun/before_replacement         	  461601	      2707 ns/op	    1464 B/op	      25 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/engine/internal/session
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkProductionMaterialization/json/scalar         	 1351735	       991.4 ns/op	     424 B/op	       9 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkCancellationSafepoint/StraightLine/Background         	  256158	      4576 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCancellationSafepoint/IteratorLoop/Background         	   21468	     54450 ns/op	   12392 B/op	    1540 allocs/op
+BenchmarkCancellationSafepoint/HostCallSequence/Background     	  696826	      1867 ns/op	      24 B/op	       1 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkCallContextHostLoop         	   69667	     17932 ns/op	    2184 B/op	     133 allocs/op
+BenchmarkCallContextBorrowedHostLoop 	   73350	     16301 ns/op	    2168 B/op	     132 allocs/op
+BenchmarkDetachedResultCleanup       	 6641726	       179.3 ns/op	      56 B/op	       2 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkPoolAcquireRelease/Reuse         	28934780	        41.47 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPoolAcquireRelease/Dispose       	  962766	      1242 ns/op	    2320 B/op	      20 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/engine
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkSessionRun/no_hook         	  454638	      2635 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkSessionRun/after_success   	  418506	      2691 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkSessionRun/after_failure   	  387115	      2962 ns/op	    1584 B/op	      29 allocs/op
+BenchmarkSessionRun/before_replacement         	  454120	      2900 ns/op	    1464 B/op	      25 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/engine/internal/session
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkProductionMaterialization/json/scalar         	 1309492	       945.2 ns/op	     424 B/op	       9 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkCancellationSafepoint/StraightLine/Background         	  238488	      4922 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCancellationSafepoint/IteratorLoop/Background         	   21213	     59248 ns/op	   12392 B/op	    1540 allocs/op
+BenchmarkCancellationSafepoint/HostCallSequence/Background     	  686419	      1905 ns/op	      24 B/op	       1 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkCallContextHostLoop         	   71154	     16785 ns/op	    2184 B/op	     133 allocs/op
+BenchmarkCallContextBorrowedHostLoop 	   75429	     15372 ns/op	    2168 B/op	     132 allocs/op
+BenchmarkDetachedResultCleanup       	 6641004	       173.1 ns/op	      56 B/op	       2 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkPoolAcquireRelease/Reuse         	29711218	        39.25 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPoolAcquireRelease/Dispose       	  857923	      1228 ns/op	    2320 B/op	      20 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/engine
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkSessionRun/no_hook         	  461527	      2563 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkSessionRun/after_success   	  433701	      2799 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkSessionRun/after_failure   	  315303	      3230 ns/op	    1584 B/op	      29 allocs/op
+BenchmarkSessionRun/before_replacement         	  431053	      2695 ns/op	    1464 B/op	      25 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/engine/internal/session
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkProductionMaterialization/json/scalar         	 1313834	       909.9 ns/op	     424 B/op	       9 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkCancellationSafepoint/StraightLine/Background         	  249656	      4801 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCancellationSafepoint/IteratorLoop/Background         	   21526	     57814 ns/op	   12392 B/op	    1540 allocs/op
+BenchmarkCancellationSafepoint/HostCallSequence/Background     	  698248	      1853 ns/op	      24 B/op	       1 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkCallContextHostLoop         	   70419	     16577 ns/op	    2184 B/op	     133 allocs/op
+BenchmarkCallContextBorrowedHostLoop 	   75862	     15073 ns/op	    2168 B/op	     132 allocs/op
+BenchmarkDetachedResultCleanup       	 7216712	       165.5 ns/op	      56 B/op	       2 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkPoolAcquireRelease/Reuse         	27208129	        43.50 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPoolAcquireRelease/Dispose       	 1027329	      1175 ns/op	    2320 B/op	      20 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/engine
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkSessionRun/no_hook         	  476816	      2484 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkSessionRun/after_success   	  483693	      2524 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkSessionRun/after_failure   	  408783	      2915 ns/op	    1584 B/op	      29 allocs/op
+BenchmarkSessionRun/before_replacement         	  462710	      2493 ns/op	    1464 B/op	      25 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/engine/internal/session
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkProductionMaterialization/json/scalar         	 1409338	       842.3 ns/op	     424 B/op	       9 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkCancellationSafepoint/StraightLine/Background         	  259422	      4700 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCancellationSafepoint/IteratorLoop/Background         	   21490	     53602 ns/op	   12392 B/op	    1540 allocs/op
+BenchmarkCancellationSafepoint/HostCallSequence/Background     	  734541	      1905 ns/op	      24 B/op	       1 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkCallContextHostLoop         	   67554	     17374 ns/op	    2184 B/op	     133 allocs/op
+BenchmarkCallContextBorrowedHostLoop 	   82486	     15388 ns/op	    2168 B/op	     132 allocs/op
+BenchmarkDetachedResultCleanup       	 6766626	       175.2 ns/op	      56 B/op	       2 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkPoolAcquireRelease/Reuse         	29301882	        39.07 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPoolAcquireRelease/Dispose       	 1000000	      1135 ns/op	    2320 B/op	      20 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/engine
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkSessionRun/no_hook         	  498823	      2404 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkSessionRun/after_success   	  489049	      2438 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkSessionRun/after_failure   	  424732	      2846 ns/op	    1584 B/op	      29 allocs/op
+BenchmarkSessionRun/before_replacement         	  497925	      2494 ns/op	    1464 B/op	      25 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/engine/internal/session
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkProductionMaterialization/json/scalar         	 1431968	       842.9 ns/op	     424 B/op	       9 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkCancellationSafepoint/StraightLine/Background         	  265200	      4750 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCancellationSafepoint/IteratorLoop/Background         	   20588	     56956 ns/op	   12392 B/op	    1540 allocs/op
+BenchmarkCancellationSafepoint/HostCallSequence/Background     	  718713	      1762 ns/op	      24 B/op	       1 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkCallContextHostLoop         	   73177	     17105 ns/op	    2184 B/op	     133 allocs/op
+BenchmarkCallContextBorrowedHostLoop 	   78813	     15600 ns/op	    2168 B/op	     132 allocs/op
+BenchmarkDetachedResultCleanup       	 6979401	       169.4 ns/op	      56 B/op	       2 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkPoolAcquireRelease/Reuse         	29923576	        38.58 ns/op	       0 B/op	       0 allocs/op
+BenchmarkPoolAcquireRelease/Dispose       	  951901	      1126 ns/op	    2320 B/op	      20 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/engine
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkSessionRun/no_hook         	  475419	      2509 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkSessionRun/after_success   	  453283	      2478 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkSessionRun/after_failure   	  412180	      3023 ns/op	    1584 B/op	      29 allocs/op
+BenchmarkSessionRun/before_replacement         	  434653	      2565 ns/op	    1464 B/op	      25 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/engine/internal/session
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkProductionMaterialization/json/scalar         	 1359258	       874.1 ns/op	     424 B/op	       9 allocs/op
+PASS

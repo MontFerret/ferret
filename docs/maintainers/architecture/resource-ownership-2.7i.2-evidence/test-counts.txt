@@ -1,0 +1,5 @@
+/workspace/evidence/affected-final.json {'pass': 16084, 'skip': 20} tested_packages 75 no_named_tests ['github.com/MontFerret/ferret/v2/compat/runtime', 'github.com/MontFerret/ferret/v2/pkg/bytecode/format', 'github.com/MontFerret/ferret/v2/pkg/internal/debugmap', 'github.com/MontFerret/ferret/v2/pkg/module', 'github.com/MontFerret/ferret/v2/pkg/parser/fql', 'github.com/MontFerret/ferret/v2/pkg/parser/internal/lexinput', 'github.com/MontFerret/ferret/v2/pkg/parser/tools'] failures []
+original54 54 missing [] followup 17 missing []
+/workspace/evidence/race-2.7i.json {'pass': 2515, 'skip': 5} tested_packages 19 no_named_tests [] failures []
+/workspace/evidence/race-2.7i.1.json {'pass': 1356, 'skip': 3} tested_packages 11 no_named_tests [] failures []
+/workspace/evidence/race-new.json {'pass': 320, 'skip': 20} tested_packages 1 no_named_tests [] failures []

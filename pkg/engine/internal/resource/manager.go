@@ -5,6 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 )
 
 type (
@@ -41,8 +43,8 @@ func NewManager() *Manager {
 }
 
 // Own takes responsibility for cleanup and retires any previous registration.
-// A retirement error does not undo the replacement: the new callback remains
-// owned and the previous callback is never retried. A closed manager or nil
+// A retirement error or panic does not undo the replacement: the new callback
+// remains owned and the previous callback is never retried. A closed manager or nil
 // callback is rejected without accepting ownership or changing existing entries.
 func (m *Manager) Own(name Name, close func() error) error {
 	if m.closed {
@@ -68,8 +70,9 @@ func (m *Manager) Borrow(name Name) error {
 }
 
 // Close attempts all owned callbacks in reverse acquisition/replacement order.
-// Cleanup errors are joined and retained for repeated calls. No callback is
-// retried, and no new registrations are accepted after closure.
+// Cleanup errors are joined and retained for repeated calls, a callback panic
+// as a cleanup panic. No callback is retried, and no new registrations are
+// accepted after closure.
 func (m *Manager) Close() error {
 	if m.closed {
 		return m.closeErr
@@ -114,7 +117,10 @@ func (e entry) cleanup() error {
 		return nil
 	}
 
-	if err := e.close(); err != nil {
+	// The entry already left the manager, so the callback is attempted once.
+	// A panic is a cleanup failure of this entry and does not stop its
+	// owner's remaining cleanups.
+	if err := ownership.AttemptRelease(e.close); err != nil {
 		return fmt.Errorf("close %s: %w", e.name, err)
 	}
 

@@ -5,10 +5,20 @@ import (
 	"sync"
 )
 
-type resumeContext struct {
-	context.Context
-	run     context.Context
-	command context.Context
+type (
+	resumeContext struct {
+		debugCancellationContext
+		run     context.Context
+		command context.Context
+	}
+
+	// An optional hook on a debugger lifetime registers on its own
+	// cancellation, including interruption by Close or a resume command.
+	debugCancellationContext struct{ context.Context }
+)
+
+func (c debugCancellationContext) AfterFunc(f func()) func() bool {
+	return context.AfterFunc(c.Context, f)
 }
 
 // newResumeContext preserves values installed by before-run hooks while giving
@@ -30,9 +40,9 @@ func newResumeContext(run, command context.Context) (context.Context, func(), co
 	stopCommand := propagateCancellation(command, cancel)
 
 	ctx := &resumeContext{
-		Context: cancelCtx,
-		run:     run,
-		command: command,
+		debugCancellationContext: debugCancellationContext{cancelCtx},
+		run:                      run,
+		command:                  command,
 	}
 
 	var once sync.Once

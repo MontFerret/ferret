@@ -5,13 +5,13 @@ import (
 	"hash/fnv"
 	"sync"
 
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
 type (
 	streamGroupArm struct {
 		stream     runtime.Stream
-		closeErr   error
 		panicValue any
 		closeOnce  sync.Once
 	}
@@ -37,6 +37,8 @@ func (v *StreamGroupValue) Iterate(timeout runtime.Duration) IteratorState {
 	return newStreamGroupIterator(v, timeout)
 }
 
+// Close attempts every arm once, in declaration order. An arm whose close
+// returns an error or panics does not stop the remaining arms.
 func (v *StreamGroupValue) Close() error {
 	var errs []error
 
@@ -71,11 +73,18 @@ func (v *StreamGroupValue) closeArm(idx int) error {
 	}
 
 	arm := v.arms[idx]
+
+	// The once consumes the arm's obligation before its callback runs, so a
+	// failed release is never attempted again. Only the call that made the
+	// attempt returns its outcome: the group and its iterator both close the
+	// same arms, and a replayed failure would be delivered as a second event.
+	var err error
+
 	arm.closeOnce.Do(func() {
 		if arm.stream != nil {
-			arm.closeErr = arm.stream.Close()
+			err = ownership.AttemptRelease(arm.stream.Close)
 		}
 	})
 
-	return arm.closeErr
+	return err
 }
