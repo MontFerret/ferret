@@ -1,0 +1,13 @@
+=== RUN   TestReverseAtCapacity
+=== RUN   TestReverseAtCapacity/issued_declared
+    reverse_test.go:85: opens=0 error=acquisition limit exhausted
+=== RUN   TestReverseAtCapacity/issued_undeclared
+    reverse_test.go:107: opens=1 after drain=0 after caller close=1
+=== RUN   TestReverseAtCapacity/direct_declared
+    reverse_test.go:107: opens=1 after drain=0 after caller close=1
+--- PASS: TestReverseAtCapacity (0.00s)
+    --- PASS: TestReverseAtCapacity/issued_declared (0.00s)
+    --- PASS: TestReverseAtCapacity/issued_undeclared (0.00s)
+    --- PASS: TestReverseAtCapacity/direct_declared (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/ownx1dest	1.203s

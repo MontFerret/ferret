@@ -1,0 +1,10 @@
+=== RUN   TestStagedBudgetAcrossHandoff
+=== RUN   TestStagedBudgetAcrossHandoff/used31
+    staged_test.go:76: capacity=32 execution=31 conversion=<nil> factories=32 closes=32
+=== RUN   TestStagedBudgetAcrossHandoff/used32
+    staged_test.go:76: capacity=32 execution=32 conversion=acquisition limit exhausted factories=32 closes=32
+--- PASS: TestStagedBudgetAcrossHandoff (0.00s)
+    --- PASS: TestStagedBudgetAcrossHandoff/used31 (0.00s)
+    --- PASS: TestStagedBudgetAcrossHandoff/used32 (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/ownx1stage	1.256s
