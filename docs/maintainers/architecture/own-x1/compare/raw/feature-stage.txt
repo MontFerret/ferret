@@ -1,0 +1,80 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/ownx1stage
+cpu: Apple M2 Max
+BenchmarkStaged/N0-2         	 2997289	        59.82 ns/op	     160 B/op	       5 allocs/op
+BenchmarkStaged/N1-2         	  575745	       301.0 ns/op	     624 B/op	      16 allocs/op
+BenchmarkStaged/N128-2       	    6918	     26345 ns/op	   45328 B/op	    1159 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/ownx1stage
+cpu: Apple M2 Max
+BenchmarkStaged/N0-2         	 3016106	        59.15 ns/op	     160 B/op	       5 allocs/op
+BenchmarkStaged/N1-2         	  598495	       298.8 ns/op	     624 B/op	      16 allocs/op
+BenchmarkStaged/N128-2       	    6892	     26166 ns/op	   45328 B/op	    1159 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/ownx1stage
+cpu: Apple M2 Max
+BenchmarkStaged/N0-2         	 3016812	        59.00 ns/op	     160 B/op	       5 allocs/op
+BenchmarkStaged/N1-2         	  613958	       295.1 ns/op	     624 B/op	      16 allocs/op
+BenchmarkStaged/N128-2       	    6980	     26228 ns/op	   45328 B/op	    1159 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/ownx1stage
+cpu: Apple M2 Max
+BenchmarkStaged/N0-2         	 3063709	        58.98 ns/op	     160 B/op	       5 allocs/op
+BenchmarkStaged/N1-2         	  600450	       298.2 ns/op	     624 B/op	      16 allocs/op
+BenchmarkStaged/N128-2       	    7036	     26393 ns/op	   45328 B/op	    1159 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/ownx1stage
+cpu: Apple M2 Max
+BenchmarkStaged/N0-2         	 2986164	        59.72 ns/op	     160 B/op	       5 allocs/op
+BenchmarkStaged/N1-2         	  597270	       302.0 ns/op	     624 B/op	      16 allocs/op
+BenchmarkStaged/N128-2       	    6933	     26404 ns/op	   45328 B/op	    1159 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/ownx1stage
+cpu: Apple M2 Max
+BenchmarkStaged/N0-2         	 2987330	        59.78 ns/op	     160 B/op	       5 allocs/op
+BenchmarkStaged/N1-2         	  591585	       300.5 ns/op	     624 B/op	      16 allocs/op
+BenchmarkStaged/N128-2       	    6952	     26408 ns/op	   45328 B/op	    1159 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/ownx1stage
+cpu: Apple M2 Max
+BenchmarkStaged/N0-2         	 2994832	        59.69 ns/op	     160 B/op	       5 allocs/op
+BenchmarkStaged/N1-2         	  583767	       295.8 ns/op	     624 B/op	      16 allocs/op
+BenchmarkStaged/N128-2       	    7004	     26247 ns/op	   45328 B/op	    1159 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/ownx1stage
+cpu: Apple M2 Max
+BenchmarkStaged/N0-2         	 3009876	        58.70 ns/op	     160 B/op	       5 allocs/op
+BenchmarkStaged/N1-2         	  619425	       298.5 ns/op	     624 B/op	      16 allocs/op
+BenchmarkStaged/N128-2       	    6824	     26203 ns/op	   45328 B/op	    1159 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/ownx1stage
+cpu: Apple M2 Max
+BenchmarkStaged/N0-2         	 2972226	        59.62 ns/op	     160 B/op	       5 allocs/op
+BenchmarkStaged/N1-2         	  603157	       299.9 ns/op	     624 B/op	      16 allocs/op
+BenchmarkStaged/N128-2       	    6631	     26147 ns/op	   45328 B/op	    1159 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/ownx1stage
+cpu: Apple M2 Max
+BenchmarkStaged/N0-2         	 2973410	        60.05 ns/op	     160 B/op	       5 allocs/op
+BenchmarkStaged/N1-2         	  594009	       302.3 ns/op	     624 B/op	      16 allocs/op
+BenchmarkStaged/N128-2       	    6757	     26590 ns/op	   45328 B/op	    1159 allocs/op
+PASS

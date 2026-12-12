@@ -1,0 +1,296 @@
+=== RUN   TestModernAliases
+=== RUN   TestModernAliases/none
+=== RUN   TestModernAliases/none/ACQUIRE()/direct
+    modern_test.go:117: "RETURN ACQUIRE()" root=*ownx1_test.handle error=false closes=[0 1 1 1]
+=== RUN   TestModernAliases/none/ACQUIRE()/echo
+    modern_test.go:117: "RETURN ECHOX(ACQUIRE())" root=*ownx1_test.handle error=false closes=[0 1 1 1]
+=== RUN   TestModernAliases/none/ACQUIRE()/identity
+    modern_test.go:117: "FUNC ident(x) => x RETURN ident(ACQUIRE())" root=*ownx1_test.handle error=false closes=[0 1 1 1]
+=== RUN   TestModernAliases/none/ACQUIRE()/nested
+    modern_test.go:117: "LET a = ACQUIRE() RETURN ECHOX({left: [a], right: a})" root=*data.FastObject error=false closes=[0 0 0 0]
+=== RUN   TestModernAliases/none/ACQUIRE()/graph
+    modern_test.go:117: "FUNC ident(x) => x LET a = ident(ACQUIRE()) RETURN ECHOX({left: [a], right: a})" root=*data.FastObject error=false closes=[0 0 0 0]
+=== RUN   TestModernAliases/none/ACQUIRE()/wrapped
+    modern_test.go:117: "FUNC wrap(x) => {left: [x], right: x} RETURN ECHOX(wrap(ACQUIRE()))" root=*data.FastObject error=false closes=[0 1 1 1]
+=== RUN   TestModernAliases/none/@handle/direct
+    modern_test.go:117: "RETURN @handle" root=*ownx1_test.handle error=false closes=[0 0 0 0]
+=== RUN   TestModernAliases/none/@handle/echo
+    modern_test.go:117: "RETURN ECHOX(@handle)" root=*ownx1_test.handle error=false closes=[0 1 1 1]
+=== RUN   TestModernAliases/none/@handle/identity
+    modern_test.go:117: "FUNC ident(x) => x RETURN ident(@handle)" root=*ownx1_test.handle error=false closes=[0 0 0 0]
+=== RUN   TestModernAliases/none/@handle/nested
+    modern_test.go:117: "LET a = @handle RETURN ECHOX({left: [a], right: a})" root=*data.FastObject error=false closes=[0 0 0 0]
+=== RUN   TestModernAliases/none/@handle/graph
+    modern_test.go:117: "FUNC ident(x) => x LET a = ident(@handle) RETURN ECHOX({left: [a], right: a})" root=*data.FastObject error=false closes=[0 0 0 0]
+=== RUN   TestModernAliases/none/@handle/wrapped
+    modern_test.go:117: "FUNC wrap(x) => {left: [x], right: x} RETURN ECHOX(wrap(@handle))" root=*data.FastObject error=false closes=[0 0 0 0]
+=== RUN   TestModernAliases/basic
+=== RUN   TestModernAliases/basic/ACQUIRE()/direct
+    modern_test.go:117: "RETURN ACQUIRE()" root=*ownx1_test.handle error=false closes=[0 1 1 1]
+=== RUN   TestModernAliases/basic/ACQUIRE()/echo
+    modern_test.go:117: "RETURN ECHOX(ACQUIRE())" root=*ownx1_test.handle error=false closes=[0 1 1 1]
+=== RUN   TestModernAliases/basic/ACQUIRE()/identity
+    modern_test.go:117: "FUNC ident(x) => x RETURN ident(ACQUIRE())" root=*ownx1_test.handle error=false closes=[0 1 1 1]
+=== RUN   TestModernAliases/basic/ACQUIRE()/nested
+    modern_test.go:117: "LET a = ACQUIRE() RETURN ECHOX({left: [a], right: a})" root=*data.FastObject error=false closes=[0 0 0 0]
+=== RUN   TestModernAliases/basic/ACQUIRE()/graph
+    modern_test.go:117: "FUNC ident(x) => x LET a = ident(ACQUIRE()) RETURN ECHOX({left: [a], right: a})" root=*data.FastObject error=false closes=[0 0 0 0]
+=== RUN   TestModernAliases/basic/ACQUIRE()/wrapped
+    modern_test.go:117: "FUNC wrap(x) => {left: [x], right: x} RETURN ECHOX(wrap(ACQUIRE()))" root=*data.FastObject error=false closes=[0 1 1 1]
+=== RUN   TestModernAliases/basic/@handle/direct
+    modern_test.go:117: "RETURN @handle" root=*ownx1_test.handle error=false closes=[0 0 0 0]
+=== RUN   TestModernAliases/basic/@handle/echo
+    modern_test.go:117: "RETURN ECHOX(@handle)" root=*ownx1_test.handle error=false closes=[0 1 1 1]
+=== RUN   TestModernAliases/basic/@handle/identity
+    modern_test.go:117: "FUNC ident(x) => x RETURN ident(@handle)" root=*ownx1_test.handle error=false closes=[0 0 0 0]
+=== RUN   TestModernAliases/basic/@handle/nested
+    modern_test.go:117: "LET a = @handle RETURN ECHOX({left: [a], right: a})" root=*data.FastObject error=false closes=[0 0 0 0]
+=== RUN   TestModernAliases/basic/@handle/graph
+    modern_test.go:117: "FUNC ident(x) => x LET a = ident(@handle) RETURN ECHOX({left: [a], right: a})" root=*data.FastObject error=false closes=[0 0 0 0]
+=== RUN   TestModernAliases/basic/@handle/wrapped
+    modern_test.go:117: "FUNC wrap(x) => {left: [x], right: x} RETURN ECHOX(wrap(@handle))" root=*data.FastObject error=false closes=[0 0 0 0]
+=== RUN   TestModernAliases/full
+=== RUN   TestModernAliases/full/ACQUIRE()/direct
+    modern_test.go:117: "RETURN ACQUIRE()" root=*ownx1_test.handle error=false closes=[0 1 1 1]
+=== RUN   TestModernAliases/full/ACQUIRE()/echo
+    modern_test.go:117: "RETURN ECHOX(ACQUIRE())" root=*ownx1_test.handle error=false closes=[0 1 1 1]
+=== RUN   TestModernAliases/full/ACQUIRE()/identity
+    modern_test.go:117: "FUNC ident(x) => x RETURN ident(ACQUIRE())" root=*ownx1_test.handle error=false closes=[0 1 1 1]
+=== RUN   TestModernAliases/full/ACQUIRE()/nested
+    modern_test.go:117: "LET a = ACQUIRE() RETURN ECHOX({left: [a], right: a})" root=*data.FastObject error=false closes=[0 0 0 0]
+=== RUN   TestModernAliases/full/ACQUIRE()/graph
+    modern_test.go:117: "FUNC ident(x) => x LET a = ident(ACQUIRE()) RETURN ECHOX({left: [a], right: a})" root=*data.FastObject error=false closes=[0 0 0 0]
+=== RUN   TestModernAliases/full/ACQUIRE()/wrapped
+    modern_test.go:117: "FUNC wrap(x) => {left: [x], right: x} RETURN ECHOX(wrap(ACQUIRE()))" root=*data.FastObject error=false closes=[0 1 1 1]
+=== RUN   TestModernAliases/full/@handle/direct
+    modern_test.go:117: "RETURN @handle" root=*ownx1_test.handle error=false closes=[0 0 0 0]
+=== RUN   TestModernAliases/full/@handle/echo
+    modern_test.go:117: "RETURN ECHOX(@handle)" root=*ownx1_test.handle error=false closes=[0 1 1 1]
+=== RUN   TestModernAliases/full/@handle/identity
+    modern_test.go:117: "FUNC ident(x) => x RETURN ident(@handle)" root=*ownx1_test.handle error=false closes=[0 0 0 0]
+=== RUN   TestModernAliases/full/@handle/nested
+    modern_test.go:117: "LET a = @handle RETURN ECHOX({left: [a], right: a})" root=*data.FastObject error=false closes=[0 0 0 0]
+=== RUN   TestModernAliases/full/@handle/graph
+    modern_test.go:117: "FUNC ident(x) => x LET a = ident(@handle) RETURN ECHOX({left: [a], right: a})" root=*data.FastObject error=false closes=[0 0 0 0]
+=== RUN   TestModernAliases/full/@handle/wrapped
+    modern_test.go:117: "FUNC wrap(x) => {left: [x], right: x} RETURN ECHOX(wrap(@handle))" root=*data.FastObject error=false closes=[0 0 0 0]
+--- PASS: TestModernAliases (0.08s)
+    --- PASS: TestModernAliases/none (0.05s)
+        --- PASS: TestModernAliases/none/ACQUIRE()/direct (0.02s)
+        --- PASS: TestModernAliases/none/ACQUIRE()/echo (0.00s)
+        --- PASS: TestModernAliases/none/ACQUIRE()/identity (0.00s)
+        --- PASS: TestModernAliases/none/ACQUIRE()/nested (0.01s)
+        --- PASS: TestModernAliases/none/ACQUIRE()/graph (0.00s)
+        --- PASS: TestModernAliases/none/ACQUIRE()/wrapped (0.00s)
+        --- PASS: TestModernAliases/none/@handle/direct (0.00s)
+        --- PASS: TestModernAliases/none/@handle/echo (0.00s)
+        --- PASS: TestModernAliases/none/@handle/identity (0.00s)
+        --- PASS: TestModernAliases/none/@handle/nested (0.00s)
+        --- PASS: TestModernAliases/none/@handle/graph (0.00s)
+        --- PASS: TestModernAliases/none/@handle/wrapped (0.00s)
+    --- PASS: TestModernAliases/basic (0.01s)
+        --- PASS: TestModernAliases/basic/ACQUIRE()/direct (0.00s)
+        --- PASS: TestModernAliases/basic/ACQUIRE()/echo (0.00s)
+        --- PASS: TestModernAliases/basic/ACQUIRE()/identity (0.00s)
+        --- PASS: TestModernAliases/basic/ACQUIRE()/nested (0.00s)
+        --- PASS: TestModernAliases/basic/ACQUIRE()/graph (0.00s)
+        --- PASS: TestModernAliases/basic/ACQUIRE()/wrapped (0.00s)
+        --- PASS: TestModernAliases/basic/@handle/direct (0.00s)
+        --- PASS: TestModernAliases/basic/@handle/echo (0.00s)
+        --- PASS: TestModernAliases/basic/@handle/identity (0.00s)
+        --- PASS: TestModernAliases/basic/@handle/nested (0.00s)
+        --- PASS: TestModernAliases/basic/@handle/graph (0.00s)
+        --- PASS: TestModernAliases/basic/@handle/wrapped (0.00s)
+    --- PASS: TestModernAliases/full (0.02s)
+        --- PASS: TestModernAliases/full/ACQUIRE()/direct (0.00s)
+        --- PASS: TestModernAliases/full/ACQUIRE()/echo (0.00s)
+        --- PASS: TestModernAliases/full/ACQUIRE()/identity (0.00s)
+        --- PASS: TestModernAliases/full/ACQUIRE()/nested (0.00s)
+        --- PASS: TestModernAliases/full/ACQUIRE()/graph (0.00s)
+        --- PASS: TestModernAliases/full/ACQUIRE()/wrapped (0.00s)
+        --- PASS: TestModernAliases/full/@handle/direct (0.00s)
+        --- PASS: TestModernAliases/full/@handle/echo (0.00s)
+        --- PASS: TestModernAliases/full/@handle/identity (0.00s)
+        --- PASS: TestModernAliases/full/@handle/nested (0.00s)
+        --- PASS: TestModernAliases/full/@handle/graph (0.00s)
+        --- PASS: TestModernAliases/full/@handle/wrapped (0.00s)
+=== RUN   TestModernLoop
+=== RUN   TestModernLoop/none
+=== RUN   TestModernLoop/none/caught
+    modern_test.go:186: catch=[[0 9 9]] closePC=[9]
+    modern_test.go:186: "RETURN (FOR x IN @src RETURN FAILX())?" root=*data.DataSet error=false closes=[1 1 1 1]
+    modern_test.go:210: opens=1 reads=1 calls=1 sourceCloses=0
+=== RUN   TestModernLoop/none/caught_limit
+    modern_test.go:186: catch=[[0 12 12]] closePC=[11]
+    modern_test.go:186: "RETURN (FOR x IN @src LIMIT 1 RETURN FAILX())?" root=*data.DataSet error=false closes=[0 1 1 1]
+    modern_test.go:210: opens=1 reads=1 calls=1 sourceCloses=0
+=== RUN   TestModernLoop/none/eof
+    modern_test.go:186: "RETURN (FOR x IN @src RETURN x)" root=*data.DataSet error=false closes=[1 1 1 1]
+    modern_test.go:210: opens=1 reads=4 calls=0 sourceCloses=0
+=== RUN   TestModernLoop/none/limit
+    modern_test.go:186: "RETURN (FOR x IN @src LIMIT 1 RETURN x)" root=*data.DataSet error=false closes=[1 1 1 1]
+    modern_test.go:210: opens=1 reads=2 calls=0 sourceCloses=0
+=== RUN   TestModernLoop/none/next
+    modern_test.go:186: "RETURN (FOR x IN @src RETURN x)" root=<nil> error=true closes=[1 1 1 1]
+    modern_test.go:210: opens=1 reads=2 calls=0 sourceCloses=0
+=== RUN   TestModernLoop/basic
+=== RUN   TestModernLoop/basic/caught
+    modern_test.go:186: catch=[[0 9 9]] closePC=[9]
+    modern_test.go:186: "RETURN (FOR x IN @src RETURN FAILX())?" root=*data.DataSet error=false closes=[1 1 1 1]
+    modern_test.go:210: opens=1 reads=1 calls=1 sourceCloses=0
+=== RUN   TestModernLoop/basic/caught_limit
+    modern_test.go:186: catch=[[0 12 12]] closePC=[11]
+    modern_test.go:186: "RETURN (FOR x IN @src LIMIT 1 RETURN FAILX())?" root=*data.DataSet error=false closes=[0 1 1 1]
+    modern_test.go:210: opens=1 reads=1 calls=1 sourceCloses=0
+=== RUN   TestModernLoop/basic/eof
+    modern_test.go:186: "RETURN (FOR x IN @src RETURN x)" root=*data.DataSet error=false closes=[1 1 1 1]
+    modern_test.go:210: opens=1 reads=4 calls=0 sourceCloses=0
+=== RUN   TestModernLoop/basic/limit
+    modern_test.go:186: "RETURN (FOR x IN @src LIMIT 1 RETURN x)" root=*data.DataSet error=false closes=[1 1 1 1]
+    modern_test.go:210: opens=1 reads=2 calls=0 sourceCloses=0
+=== RUN   TestModernLoop/basic/next
+    modern_test.go:186: "RETURN (FOR x IN @src RETURN x)" root=<nil> error=true closes=[1 1 1 1]
+    modern_test.go:210: opens=1 reads=2 calls=0 sourceCloses=0
+=== RUN   TestModernLoop/full
+=== RUN   TestModernLoop/full/caught
+    modern_test.go:186: catch=[[0 9 9]] closePC=[9]
+    modern_test.go:186: "RETURN (FOR x IN @src RETURN FAILX())?" root=*data.DataSet error=false closes=[1 1 1 1]
+    modern_test.go:210: opens=1 reads=1 calls=1 sourceCloses=0
+=== RUN   TestModernLoop/full/caught_limit
+    modern_test.go:186: catch=[[0 12 12]] closePC=[11]
+    modern_test.go:186: "RETURN (FOR x IN @src LIMIT 1 RETURN FAILX())?" root=*data.DataSet error=false closes=[0 1 1 1]
+    modern_test.go:210: opens=1 reads=1 calls=1 sourceCloses=0
+=== RUN   TestModernLoop/full/eof
+    modern_test.go:186: "RETURN (FOR x IN @src RETURN x)" root=*data.DataSet error=false closes=[1 1 1 1]
+    modern_test.go:210: opens=1 reads=4 calls=0 sourceCloses=0
+=== RUN   TestModernLoop/full/limit
+    modern_test.go:186: "RETURN (FOR x IN @src LIMIT 1 RETURN x)" root=*data.DataSet error=false closes=[1 1 1 1]
+    modern_test.go:210: opens=1 reads=2 calls=0 sourceCloses=0
+=== RUN   TestModernLoop/full/next
+    modern_test.go:186: "RETURN (FOR x IN @src RETURN x)" root=<nil> error=true closes=[1 1 1 1]
+    modern_test.go:210: opens=1 reads=2 calls=0 sourceCloses=0
+--- PASS: TestModernLoop (0.02s)
+    --- PASS: TestModernLoop/none (0.02s)
+        --- PASS: TestModernLoop/none/caught (0.01s)
+        --- PASS: TestModernLoop/none/caught_limit (0.00s)
+        --- PASS: TestModernLoop/none/eof (0.00s)
+        --- PASS: TestModernLoop/none/limit (0.00s)
+        --- PASS: TestModernLoop/none/next (0.00s)
+    --- PASS: TestModernLoop/basic (0.00s)
+        --- PASS: TestModernLoop/basic/caught (0.00s)
+        --- PASS: TestModernLoop/basic/caught_limit (0.00s)
+        --- PASS: TestModernLoop/basic/eof (0.00s)
+        --- PASS: TestModernLoop/basic/limit (0.00s)
+        --- PASS: TestModernLoop/basic/next (0.00s)
+    --- PASS: TestModernLoop/full (0.00s)
+        --- PASS: TestModernLoop/full/caught (0.00s)
+        --- PASS: TestModernLoop/full/caught_limit (0.00s)
+        --- PASS: TestModernLoop/full/eof (0.00s)
+        --- PASS: TestModernLoop/full/limit (0.00s)
+        --- PASS: TestModernLoop/full/next (0.00s)
+=== RUN   TestModernWaitFor
+=== RUN   TestModernWaitFor/none
+=== RUN   TestModernWaitFor/none/event
+    modern_test.go:237: "RETURN WAITFOR EVENT \"test\" IN @obs TIMEOUT 1s" root=runtime.Int error=false closes=[1 1 1 1]
+    modern_test.go:249: opens=1 reads=1 sourceCloses=0
+=== RUN   TestModernWaitFor/none/eof
+    modern_test.go:237: "RETURN WAITFOR EVENT \"test\" IN @obs TIMEOUT 1s" root=*runtime.none error=false closes=[1 1 1 1]
+    modern_test.go:249: opens=1 reads=1 sourceCloses=0
+=== RUN   TestModernWaitFor/none/error
+    modern_test.go:237: "RETURN WAITFOR EVENT \"test\" IN @obs TIMEOUT 1s" root=<nil> error=true closes=[1 1 1 1]
+    modern_test.go:249: opens=1 reads=1 sourceCloses=0
+=== RUN   TestModernWaitFor/basic
+=== RUN   TestModernWaitFor/basic/event
+    modern_test.go:237: "RETURN WAITFOR EVENT \"test\" IN @obs TIMEOUT 1s" root=runtime.Int error=false closes=[1 1 1 1]
+    modern_test.go:249: opens=1 reads=1 sourceCloses=0
+=== RUN   TestModernWaitFor/basic/eof
+    modern_test.go:237: "RETURN WAITFOR EVENT \"test\" IN @obs TIMEOUT 1s" root=*runtime.none error=false closes=[1 1 1 1]
+    modern_test.go:249: opens=1 reads=1 sourceCloses=0
+=== RUN   TestModernWaitFor/basic/error
+    modern_test.go:237: "RETURN WAITFOR EVENT \"test\" IN @obs TIMEOUT 1s" root=<nil> error=true closes=[1 1 1 1]
+    modern_test.go:249: opens=1 reads=1 sourceCloses=0
+=== RUN   TestModernWaitFor/full
+=== RUN   TestModernWaitFor/full/event
+    modern_test.go:237: "RETURN WAITFOR EVENT \"test\" IN @obs TIMEOUT 1s" root=runtime.Int error=false closes=[1 1 1 1]
+    modern_test.go:249: opens=1 reads=1 sourceCloses=0
+=== RUN   TestModernWaitFor/full/eof
+    modern_test.go:237: "RETURN WAITFOR EVENT \"test\" IN @obs TIMEOUT 1s" root=*runtime.none error=false closes=[1 1 1 1]
+    modern_test.go:249: opens=1 reads=1 sourceCloses=0
+=== RUN   TestModernWaitFor/full/error
+    modern_test.go:237: "RETURN WAITFOR EVENT \"test\" IN @obs TIMEOUT 1s" root=<nil> error=true closes=[1 1 1 1]
+    modern_test.go:249: opens=1 reads=1 sourceCloses=0
+--- PASS: TestModernWaitFor (0.02s)
+    --- PASS: TestModernWaitFor/none (0.02s)
+        --- PASS: TestModernWaitFor/none/event (0.02s)
+        --- PASS: TestModernWaitFor/none/eof (0.00s)
+        --- PASS: TestModernWaitFor/none/error (0.00s)
+    --- PASS: TestModernWaitFor/basic (0.00s)
+        --- PASS: TestModernWaitFor/basic/event (0.00s)
+        --- PASS: TestModernWaitFor/basic/eof (0.00s)
+        --- PASS: TestModernWaitFor/basic/error (0.00s)
+    --- PASS: TestModernWaitFor/full (0.00s)
+        --- PASS: TestModernWaitFor/full/event (0.00s)
+        --- PASS: TestModernWaitFor/full/eof (0.00s)
+        --- PASS: TestModernWaitFor/full/error (0.00s)
+=== RUN   TestModernTwoFaults
+=== RUN   TestModernTwoFaults/none
+    modern_test.go:267: readMatch=true cleanupMatch=true
+    modern_test.go:266: "RETURN (FOR x IN @src RETURN x)" root=<nil> error=true closes=[1 1 1 1]
+=== RUN   TestModernTwoFaults/basic
+    modern_test.go:267: readMatch=true cleanupMatch=true
+    modern_test.go:266: "RETURN (FOR x IN @src RETURN x)" root=<nil> error=true closes=[1 1 1 1]
+=== RUN   TestModernTwoFaults/full
+    modern_test.go:267: readMatch=true cleanupMatch=true
+    modern_test.go:266: "RETURN (FOR x IN @src RETURN x)" root=<nil> error=true closes=[1 1 1 1]
+--- PASS: TestModernTwoFaults (0.00s)
+    --- PASS: TestModernTwoFaults/none (0.00s)
+    --- PASS: TestModernTwoFaults/basic (0.00s)
+    --- PASS: TestModernTwoFaults/full (0.00s)
+=== RUN   TestModernValueError
+=== RUN   TestModernValueError/none
+=== RUN   TestModernValueError/none/RETURN_BOTHX()
+    modern_test.go:288: "RETURN BOTHX()" root=<nil> error=true closes=[0 0 0 0]
+=== RUN   TestModernValueError/none/RETURN_BOTHX()?
+    modern_test.go:288: catch=[[0 1 3]] closePC=[]
+    modern_test.go:288: "RETURN BOTHX()?" root=*runtime.none error=false closes=[0 0 0 0]
+=== RUN   TestModernValueError/basic
+=== RUN   TestModernValueError/basic/RETURN_BOTHX()
+    modern_test.go:288: "RETURN BOTHX()" root=<nil> error=true closes=[0 0 0 0]
+=== RUN   TestModernValueError/basic/RETURN_BOTHX()?
+    modern_test.go:288: catch=[[0 1 3]] closePC=[]
+    modern_test.go:288: "RETURN BOTHX()?" root=*runtime.none error=false closes=[0 0 0 0]
+=== RUN   TestModernValueError/full
+=== RUN   TestModernValueError/full/RETURN_BOTHX()
+    modern_test.go:288: "RETURN BOTHX()" root=<nil> error=true closes=[0 0 0 0]
+=== RUN   TestModernValueError/full/RETURN_BOTHX()?
+    modern_test.go:288: catch=[[0 1 3]] closePC=[]
+    modern_test.go:288: "RETURN BOTHX()?" root=*runtime.none error=false closes=[0 0 0 0]
+--- PASS: TestModernValueError (0.00s)
+    --- PASS: TestModernValueError/none (0.00s)
+        --- PASS: TestModernValueError/none/RETURN_BOTHX() (0.00s)
+        --- PASS: TestModernValueError/none/RETURN_BOTHX()? (0.00s)
+    --- PASS: TestModernValueError/basic (0.00s)
+        --- PASS: TestModernValueError/basic/RETURN_BOTHX() (0.00s)
+        --- PASS: TestModernValueError/basic/RETURN_BOTHX()? (0.00s)
+    --- PASS: TestModernValueError/full (0.00s)
+        --- PASS: TestModernValueError/full/RETURN_BOTHX() (0.00s)
+        --- PASS: TestModernValueError/full/RETURN_BOTHX()? (0.00s)
+=== RUN   TestPublic
+=== RUN   TestPublic/RETURN_@h
+    output_test.go:62: bytes="42" reads=1 closes at return/collect/shutdown=1/1/1
+=== RUN   TestPublic/RETURN_[@h,@h]
+    output_test.go:62: bytes="[42,42]" reads=2 closes at return/collect/shutdown=1/1/1
+=== RUN   TestPublic/RETURN_OPENX()
+    output_test.go:62: bytes="42" reads=1 closes at return/collect/shutdown=1/1/1
+=== RUN   TestPublic/LET_x_=_OPENX()_RETURN_[x,x]
+    output_test.go:62: bytes="[42,42]" reads=2 closes at return/collect/shutdown=1/1/1
+=== RUN   TestPublic/LET_x_=_OPENX()_LET_a_=_[x]_RETURN_7
+    output_test.go:62: bytes="7" reads=0 closes at return/collect/shutdown=0/0/0
+--- PASS: TestPublic (0.01s)
+    --- PASS: TestPublic/RETURN_@h (0.00s)
+    --- PASS: TestPublic/RETURN_[@h,@h] (0.00s)
+    --- PASS: TestPublic/RETURN_OPENX() (0.00s)
+    --- PASS: TestPublic/LET_x_=_OPENX()_RETURN_[x,x] (0.00s)
+    --- PASS: TestPublic/LET_x_=_OPENX()_LET_a_=_[x]_RETURN_7 (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/ownx1	0.430s

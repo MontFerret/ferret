@@ -1,0 +1,556 @@
+=== RUN   TestSuccessfulHostBackedOperationDefersCleanupToResult
+=== RUN   TestSuccessfulHostBackedOperationDefersCleanupToResult/full/recover
+=== RUN   TestSuccessfulHostBackedOperationDefersCleanupToResult/full/propagate
+=== RUN   TestSuccessfulHostBackedOperationDefersCleanupToResult/none/recover
+=== RUN   TestSuccessfulHostBackedOperationDefersCleanupToResult/none/propagate
+=== RUN   TestSuccessfulHostBackedOperationDefersCleanupToResult/basic/propagate
+=== RUN   TestSuccessfulHostBackedOperationDefersCleanupToResult/basic/recover
+--- PASS: TestSuccessfulHostBackedOperationDefersCleanupToResult (0.03s)
+    --- PASS: TestSuccessfulHostBackedOperationDefersCleanupToResult/full/recover (0.02s)
+    --- PASS: TestSuccessfulHostBackedOperationDefersCleanupToResult/full/propagate (0.00s)
+    --- PASS: TestSuccessfulHostBackedOperationDefersCleanupToResult/none/recover (0.00s)
+    --- PASS: TestSuccessfulHostBackedOperationDefersCleanupToResult/none/propagate (0.00s)
+    --- PASS: TestSuccessfulHostBackedOperationDefersCleanupToResult/basic/propagate (0.00s)
+    --- PASS: TestSuccessfulHostBackedOperationDefersCleanupToResult/basic/recover (0.00s)
+=== RUN   TestSuccessfulHostCleanupSurvivesUnrelatedRetry
+=== RUN   TestSuccessfulHostCleanupSurvivesUnrelatedRetry/basic/ordinary
+=== RUN   TestSuccessfulHostCleanupSurvivesUnrelatedRetry/basic/protected
+=== RUN   TestSuccessfulHostCleanupSurvivesUnrelatedRetry/full/ordinary
+=== RUN   TestSuccessfulHostCleanupSurvivesUnrelatedRetry/full/protected
+=== RUN   TestSuccessfulHostCleanupSurvivesUnrelatedRetry/none/ordinary
+=== RUN   TestSuccessfulHostCleanupSurvivesUnrelatedRetry/none/protected
+--- PASS: TestSuccessfulHostCleanupSurvivesUnrelatedRetry (0.26s)
+    --- PASS: TestSuccessfulHostCleanupSurvivesUnrelatedRetry/basic/ordinary (0.15s)
+    --- PASS: TestSuccessfulHostCleanupSurvivesUnrelatedRetry/basic/protected (0.11s)
+    --- PASS: TestSuccessfulHostCleanupSurvivesUnrelatedRetry/full/ordinary (0.00s)
+    --- PASS: TestSuccessfulHostCleanupSurvivesUnrelatedRetry/full/protected (0.00s)
+    --- PASS: TestSuccessfulHostCleanupSurvivesUnrelatedRetry/none/ordinary (0.00s)
+    --- PASS: TestSuccessfulHostCleanupSurvivesUnrelatedRetry/none/protected (0.00s)
+=== RUN   TestSuccessfulHostCallDefersCleanupToDetachedResult
+=== RUN   TestSuccessfulHostCallDefersCleanupToDetachedResult/basic
+=== RUN   TestSuccessfulHostCallDefersCleanupToDetachedResult/full
+=== RUN   TestSuccessfulHostCallDefersCleanupToDetachedResult/none
+--- PASS: TestSuccessfulHostCallDefersCleanupToDetachedResult (0.00s)
+    --- PASS: TestSuccessfulHostCallDefersCleanupToDetachedResult/basic (0.00s)
+    --- PASS: TestSuccessfulHostCallDefersCleanupToDetachedResult/full (0.00s)
+    --- PASS: TestSuccessfulHostCallDefersCleanupToDetachedResult/none (0.00s)
+=== RUN   TestSuccessfulHostCleanupSurvivesLaterFailure
+=== RUN   TestSuccessfulHostCleanupSurvivesLaterFailure/basic/returned_error_under_recover
+=== RUN   TestSuccessfulHostCleanupSurvivesLaterFailure/basic/returned_error_under_propagate
+=== RUN   TestSuccessfulHostCleanupSurvivesLaterFailure/basic/timeout
+=== RUN   TestSuccessfulHostCleanupSurvivesLaterFailure/basic/recovered_panic
+=== RUN   TestSuccessfulHostCleanupSurvivesLaterFailure/basic/propagating_panic
+=== RUN   TestSuccessfulHostCleanupSurvivesLaterFailure/full/returned_error_under_recover
+=== RUN   TestSuccessfulHostCleanupSurvivesLaterFailure/full/returned_error_under_propagate
+=== RUN   TestSuccessfulHostCleanupSurvivesLaterFailure/full/timeout
+=== RUN   TestSuccessfulHostCleanupSurvivesLaterFailure/full/recovered_panic
+=== RUN   TestSuccessfulHostCleanupSurvivesLaterFailure/full/propagating_panic
+=== RUN   TestSuccessfulHostCleanupSurvivesLaterFailure/none/returned_error_under_recover
+=== RUN   TestSuccessfulHostCleanupSurvivesLaterFailure/none/returned_error_under_propagate
+=== RUN   TestSuccessfulHostCleanupSurvivesLaterFailure/none/timeout
+=== RUN   TestSuccessfulHostCleanupSurvivesLaterFailure/none/recovered_panic
+=== RUN   TestSuccessfulHostCleanupSurvivesLaterFailure/none/propagating_panic
+--- PASS: TestSuccessfulHostCleanupSurvivesLaterFailure (0.01s)
+    --- PASS: TestSuccessfulHostCleanupSurvivesLaterFailure/basic/returned_error_under_recover (0.00s)
+    --- PASS: TestSuccessfulHostCleanupSurvivesLaterFailure/basic/returned_error_under_propagate (0.00s)
+    --- PASS: TestSuccessfulHostCleanupSurvivesLaterFailure/basic/timeout (0.00s)
+    --- PASS: TestSuccessfulHostCleanupSurvivesLaterFailure/basic/recovered_panic (0.00s)
+    --- PASS: TestSuccessfulHostCleanupSurvivesLaterFailure/basic/propagating_panic (0.00s)
+    --- PASS: TestSuccessfulHostCleanupSurvivesLaterFailure/full/returned_error_under_recover (0.00s)
+    --- PASS: TestSuccessfulHostCleanupSurvivesLaterFailure/full/returned_error_under_propagate (0.00s)
+    --- PASS: TestSuccessfulHostCleanupSurvivesLaterFailure/full/timeout (0.00s)
+    --- PASS: TestSuccessfulHostCleanupSurvivesLaterFailure/full/recovered_panic (0.00s)
+    --- PASS: TestSuccessfulHostCleanupSurvivesLaterFailure/full/propagating_panic (0.00s)
+    --- PASS: TestSuccessfulHostCleanupSurvivesLaterFailure/none/returned_error_under_recover (0.00s)
+    --- PASS: TestSuccessfulHostCleanupSurvivesLaterFailure/none/returned_error_under_propagate (0.00s)
+    --- PASS: TestSuccessfulHostCleanupSurvivesLaterFailure/none/timeout (0.00s)
+    --- PASS: TestSuccessfulHostCleanupSurvivesLaterFailure/none/recovered_panic (0.00s)
+    --- PASS: TestSuccessfulHostCleanupSurvivesLaterFailure/none/propagating_panic (0.00s)
+=== RUN   TestSuccessfulHostCleanupFollowsCancellationCauseInAttemptOrder
+=== RUN   TestSuccessfulHostCleanupFollowsCancellationCauseInAttemptOrder/basic
+=== RUN   TestSuccessfulHostCleanupFollowsCancellationCauseInAttemptOrder/full
+=== RUN   TestSuccessfulHostCleanupFollowsCancellationCauseInAttemptOrder/none
+--- PASS: TestSuccessfulHostCleanupFollowsCancellationCauseInAttemptOrder (0.00s)
+    --- PASS: TestSuccessfulHostCleanupFollowsCancellationCauseInAttemptOrder/basic (0.00s)
+    --- PASS: TestSuccessfulHostCleanupFollowsCancellationCauseInAttemptOrder/full (0.00s)
+    --- PASS: TestSuccessfulHostCleanupFollowsCancellationCauseInAttemptOrder/none (0.00s)
+=== RUN   TestGroupedWaitReleaseErrorsStayFailures
+=== RUN   TestGroupedWaitReleaseErrorsStayFailures/full/eof
+=== RUN   TestGroupedWaitReleaseErrorsStayFailures/full/timeout
+=== RUN   TestGroupedWaitReleaseErrorsStayFailures/none/eof
+=== RUN   TestGroupedWaitReleaseErrorsStayFailures/none/timeout
+=== RUN   TestGroupedWaitReleaseErrorsStayFailures/basic/eof
+=== RUN   TestGroupedWaitReleaseErrorsStayFailures/basic/timeout
+--- PASS: TestGroupedWaitReleaseErrorsStayFailures (0.02s)
+    --- PASS: TestGroupedWaitReleaseErrorsStayFailures/full/eof (0.01s)
+    --- PASS: TestGroupedWaitReleaseErrorsStayFailures/full/timeout (0.00s)
+    --- PASS: TestGroupedWaitReleaseErrorsStayFailures/none/eof (0.00s)
+    --- PASS: TestGroupedWaitReleaseErrorsStayFailures/none/timeout (0.00s)
+    --- PASS: TestGroupedWaitReleaseErrorsStayFailures/basic/eof (0.00s)
+    --- PASS: TestGroupedWaitReleaseErrorsStayFailures/basic/timeout (0.00s)
+=== RUN   TestRawVMHostConstantRoutesCleanup
+=== RUN   TestRawVMHostConstantRoutesCleanup/propagate
+=== RUN   TestRawVMHostConstantRoutesCleanup/recover
+--- PASS: TestRawVMHostConstantRoutesCleanup (0.00s)
+    --- PASS: TestRawVMHostConstantRoutesCleanup/propagate (0.00s)
+    --- PASS: TestRawVMHostConstantRoutesCleanup/recover (0.00s)
+=== RUN   TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary
+=== RUN   TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/function/none/recover
+=== RUN   TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/function/none/propagate
+=== RUN   TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/function/basic/recover
+=== RUN   TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/function/basic/propagate
+=== RUN   TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/function/full/propagate
+=== RUN   TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/function/full/recover
+=== RUN   TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/query/none/recover
+=== RUN   TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/query/none/propagate
+=== RUN   TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/query/basic/recover
+=== RUN   TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/query/basic/propagate
+=== RUN   TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/query/full/recover
+=== RUN   TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/query/full/propagate
+=== RUN   TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/dispatch/full/propagate
+=== RUN   TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/dispatch/full/recover
+=== RUN   TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/dispatch/none/recover
+=== RUN   TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/dispatch/none/propagate
+=== RUN   TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/dispatch/basic/recover
+=== RUN   TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/dispatch/basic/propagate
+=== RUN   TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/subscribe/none/recover
+=== RUN   TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/subscribe/none/propagate
+=== RUN   TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/subscribe/basic/recover
+=== RUN   TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/subscribe/basic/propagate
+=== RUN   TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/subscribe/full/recover
+=== RUN   TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/subscribe/full/propagate
+=== RUN   TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/grouped_subscribe/none/recover
+=== RUN   TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/grouped_subscribe/none/propagate
+=== RUN   TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/grouped_subscribe/basic/recover
+=== RUN   TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/grouped_subscribe/basic/propagate
+=== RUN   TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/grouped_subscribe/full/recover
+=== RUN   TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/grouped_subscribe/full/propagate
+=== RUN   TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/iterator/none/propagate
+=== RUN   TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/iterator/none/recover
+=== RUN   TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/iterator/basic/recover
+=== RUN   TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/iterator/basic/propagate
+=== RUN   TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/iterator/full/recover
+=== RUN   TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/iterator/full/propagate
+=== RUN   TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/conversion/none/recover
+=== RUN   TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/conversion/none/propagate
+=== RUN   TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/conversion/basic/recover
+=== RUN   TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/conversion/basic/propagate
+=== RUN   TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/conversion/full/recover
+=== RUN   TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/conversion/full/propagate
+--- PASS: TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary (0.07s)
+    --- PASS: TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/function/none/recover (0.00s)
+    --- PASS: TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/function/none/propagate (0.00s)
+    --- PASS: TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/function/basic/recover (0.00s)
+    --- PASS: TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/function/basic/propagate (0.00s)
+    --- PASS: TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/function/full/propagate (0.00s)
+    --- PASS: TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/function/full/recover (0.00s)
+    --- PASS: TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/query/none/recover (0.02s)
+    --- PASS: TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/query/none/propagate (0.00s)
+    --- PASS: TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/query/basic/recover (0.00s)
+    --- PASS: TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/query/basic/propagate (0.00s)
+    --- PASS: TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/query/full/recover (0.00s)
+    --- PASS: TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/query/full/propagate (0.00s)
+    --- PASS: TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/dispatch/full/propagate (0.01s)
+    --- PASS: TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/dispatch/full/recover (0.00s)
+    --- PASS: TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/dispatch/none/recover (0.00s)
+    --- PASS: TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/dispatch/none/propagate (0.00s)
+    --- PASS: TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/dispatch/basic/recover (0.00s)
+    --- PASS: TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/dispatch/basic/propagate (0.00s)
+    --- PASS: TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/subscribe/none/recover (0.01s)
+    --- PASS: TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/subscribe/none/propagate (0.00s)
+    --- PASS: TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/subscribe/basic/recover (0.00s)
+    --- PASS: TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/subscribe/basic/propagate (0.00s)
+    --- PASS: TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/subscribe/full/recover (0.00s)
+    --- PASS: TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/subscribe/full/propagate (0.00s)
+    --- PASS: TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/grouped_subscribe/none/recover (0.00s)
+    --- PASS: TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/grouped_subscribe/none/propagate (0.00s)
+    --- PASS: TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/grouped_subscribe/basic/recover (0.00s)
+    --- PASS: TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/grouped_subscribe/basic/propagate (0.00s)
+    --- PASS: TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/grouped_subscribe/full/recover (0.00s)
+    --- PASS: TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/grouped_subscribe/full/propagate (0.00s)
+    --- PASS: TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/iterator/none/propagate (0.00s)
+    --- PASS: TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/iterator/none/recover (0.00s)
+    --- PASS: TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/iterator/basic/recover (0.00s)
+    --- PASS: TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/iterator/basic/propagate (0.00s)
+    --- PASS: TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/iterator/full/recover (0.00s)
+    --- PASS: TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/iterator/full/propagate (0.00s)
+    --- PASS: TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/conversion/none/recover (0.00s)
+    --- PASS: TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/conversion/none/propagate (0.00s)
+    --- PASS: TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/conversion/basic/recover (0.00s)
+    --- PASS: TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/conversion/basic/propagate (0.00s)
+    --- PASS: TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/conversion/full/recover (0.00s)
+    --- PASS: TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary/conversion/full/propagate (0.00s)
+=== RUN   TestRawVMReturnedCleanupFailureIsNotReported
+=== RUN   TestRawVMReturnedCleanupFailureIsNotReported/function/none/recover
+=== RUN   TestRawVMReturnedCleanupFailureIsNotReported/function/none/propagate
+=== RUN   TestRawVMReturnedCleanupFailureIsNotReported/function/basic/recover
+=== RUN   TestRawVMReturnedCleanupFailureIsNotReported/function/basic/propagate
+=== RUN   TestRawVMReturnedCleanupFailureIsNotReported/function/full/recover
+=== RUN   TestRawVMReturnedCleanupFailureIsNotReported/function/full/propagate
+=== RUN   TestRawVMReturnedCleanupFailureIsNotReported/query/none/recover
+=== RUN   TestRawVMReturnedCleanupFailureIsNotReported/query/none/propagate
+=== RUN   TestRawVMReturnedCleanupFailureIsNotReported/query/basic/recover
+=== RUN   TestRawVMReturnedCleanupFailureIsNotReported/query/basic/propagate
+=== RUN   TestRawVMReturnedCleanupFailureIsNotReported/query/full/propagate
+=== RUN   TestRawVMReturnedCleanupFailureIsNotReported/query/full/recover
+=== RUN   TestRawVMReturnedCleanupFailureIsNotReported/dispatch/none/recover
+=== RUN   TestRawVMReturnedCleanupFailureIsNotReported/dispatch/none/propagate
+=== RUN   TestRawVMReturnedCleanupFailureIsNotReported/dispatch/basic/recover
+=== RUN   TestRawVMReturnedCleanupFailureIsNotReported/dispatch/basic/propagate
+=== RUN   TestRawVMReturnedCleanupFailureIsNotReported/dispatch/full/recover
+=== RUN   TestRawVMReturnedCleanupFailureIsNotReported/dispatch/full/propagate
+=== RUN   TestRawVMReturnedCleanupFailureIsNotReported/subscribe/basic/recover
+=== RUN   TestRawVMReturnedCleanupFailureIsNotReported/subscribe/basic/propagate
+=== RUN   TestRawVMReturnedCleanupFailureIsNotReported/subscribe/full/recover
+=== RUN   TestRawVMReturnedCleanupFailureIsNotReported/subscribe/full/propagate
+=== RUN   TestRawVMReturnedCleanupFailureIsNotReported/subscribe/none/recover
+=== RUN   TestRawVMReturnedCleanupFailureIsNotReported/subscribe/none/propagate
+=== RUN   TestRawVMReturnedCleanupFailureIsNotReported/grouped_subscribe/none/recover
+=== RUN   TestRawVMReturnedCleanupFailureIsNotReported/grouped_subscribe/none/propagate
+=== RUN   TestRawVMReturnedCleanupFailureIsNotReported/grouped_subscribe/basic/recover
+=== RUN   TestRawVMReturnedCleanupFailureIsNotReported/grouped_subscribe/basic/propagate
+=== RUN   TestRawVMReturnedCleanupFailureIsNotReported/grouped_subscribe/full/recover
+=== RUN   TestRawVMReturnedCleanupFailureIsNotReported/grouped_subscribe/full/propagate
+=== RUN   TestRawVMReturnedCleanupFailureIsNotReported/iterator/basic/recover
+=== RUN   TestRawVMReturnedCleanupFailureIsNotReported/iterator/basic/propagate
+=== RUN   TestRawVMReturnedCleanupFailureIsNotReported/iterator/full/propagate
+=== RUN   TestRawVMReturnedCleanupFailureIsNotReported/iterator/full/recover
+=== RUN   TestRawVMReturnedCleanupFailureIsNotReported/iterator/none/recover
+=== RUN   TestRawVMReturnedCleanupFailureIsNotReported/iterator/none/propagate
+=== RUN   TestRawVMReturnedCleanupFailureIsNotReported/conversion/full/propagate
+=== RUN   TestRawVMReturnedCleanupFailureIsNotReported/conversion/full/recover
+=== RUN   TestRawVMReturnedCleanupFailureIsNotReported/conversion/none/propagate
+=== RUN   TestRawVMReturnedCleanupFailureIsNotReported/conversion/none/recover
+=== RUN   TestRawVMReturnedCleanupFailureIsNotReported/conversion/basic/recover
+=== RUN   TestRawVMReturnedCleanupFailureIsNotReported/conversion/basic/propagate
+--- PASS: TestRawVMReturnedCleanupFailureIsNotReported (0.03s)
+    --- PASS: TestRawVMReturnedCleanupFailureIsNotReported/function/none/recover (0.00s)
+    --- PASS: TestRawVMReturnedCleanupFailureIsNotReported/function/none/propagate (0.00s)
+    --- PASS: TestRawVMReturnedCleanupFailureIsNotReported/function/basic/recover (0.00s)
+    --- PASS: TestRawVMReturnedCleanupFailureIsNotReported/function/basic/propagate (0.00s)
+    --- PASS: TestRawVMReturnedCleanupFailureIsNotReported/function/full/recover (0.00s)
+    --- PASS: TestRawVMReturnedCleanupFailureIsNotReported/function/full/propagate (0.00s)
+    --- PASS: TestRawVMReturnedCleanupFailureIsNotReported/query/none/recover (0.00s)
+    --- PASS: TestRawVMReturnedCleanupFailureIsNotReported/query/none/propagate (0.00s)
+    --- PASS: TestRawVMReturnedCleanupFailureIsNotReported/query/basic/recover (0.00s)
+    --- PASS: TestRawVMReturnedCleanupFailureIsNotReported/query/basic/propagate (0.00s)
+    --- PASS: TestRawVMReturnedCleanupFailureIsNotReported/query/full/propagate (0.00s)
+    --- PASS: TestRawVMReturnedCleanupFailureIsNotReported/query/full/recover (0.00s)
+    --- PASS: TestRawVMReturnedCleanupFailureIsNotReported/dispatch/none/recover (0.00s)
+    --- PASS: TestRawVMReturnedCleanupFailureIsNotReported/dispatch/none/propagate (0.00s)
+    --- PASS: TestRawVMReturnedCleanupFailureIsNotReported/dispatch/basic/recover (0.00s)
+    --- PASS: TestRawVMReturnedCleanupFailureIsNotReported/dispatch/basic/propagate (0.00s)
+    --- PASS: TestRawVMReturnedCleanupFailureIsNotReported/dispatch/full/recover (0.00s)
+    --- PASS: TestRawVMReturnedCleanupFailureIsNotReported/dispatch/full/propagate (0.00s)
+    --- PASS: TestRawVMReturnedCleanupFailureIsNotReported/subscribe/basic/recover (0.00s)
+    --- PASS: TestRawVMReturnedCleanupFailureIsNotReported/subscribe/basic/propagate (0.00s)
+    --- PASS: TestRawVMReturnedCleanupFailureIsNotReported/subscribe/full/recover (0.00s)
+    --- PASS: TestRawVMReturnedCleanupFailureIsNotReported/subscribe/full/propagate (0.00s)
+    --- PASS: TestRawVMReturnedCleanupFailureIsNotReported/subscribe/none/recover (0.00s)
+    --- PASS: TestRawVMReturnedCleanupFailureIsNotReported/subscribe/none/propagate (0.00s)
+    --- PASS: TestRawVMReturnedCleanupFailureIsNotReported/grouped_subscribe/none/recover (0.00s)
+    --- PASS: TestRawVMReturnedCleanupFailureIsNotReported/grouped_subscribe/none/propagate (0.00s)
+    --- PASS: TestRawVMReturnedCleanupFailureIsNotReported/grouped_subscribe/basic/recover (0.00s)
+    --- PASS: TestRawVMReturnedCleanupFailureIsNotReported/grouped_subscribe/basic/propagate (0.00s)
+    --- PASS: TestRawVMReturnedCleanupFailureIsNotReported/grouped_subscribe/full/recover (0.00s)
+    --- PASS: TestRawVMReturnedCleanupFailureIsNotReported/grouped_subscribe/full/propagate (0.00s)
+    --- PASS: TestRawVMReturnedCleanupFailureIsNotReported/iterator/basic/recover (0.00s)
+    --- PASS: TestRawVMReturnedCleanupFailureIsNotReported/iterator/basic/propagate (0.00s)
+    --- PASS: TestRawVMReturnedCleanupFailureIsNotReported/iterator/full/propagate (0.00s)
+    --- PASS: TestRawVMReturnedCleanupFailureIsNotReported/iterator/full/recover (0.00s)
+    --- PASS: TestRawVMReturnedCleanupFailureIsNotReported/iterator/none/recover (0.00s)
+    --- PASS: TestRawVMReturnedCleanupFailureIsNotReported/iterator/none/propagate (0.00s)
+    --- PASS: TestRawVMReturnedCleanupFailureIsNotReported/conversion/full/propagate (0.00s)
+    --- PASS: TestRawVMReturnedCleanupFailureIsNotReported/conversion/full/recover (0.00s)
+    --- PASS: TestRawVMReturnedCleanupFailureIsNotReported/conversion/none/propagate (0.00s)
+    --- PASS: TestRawVMReturnedCleanupFailureIsNotReported/conversion/none/recover (0.00s)
+    --- PASS: TestRawVMReturnedCleanupFailureIsNotReported/conversion/basic/recover (0.00s)
+    --- PASS: TestRawVMReturnedCleanupFailureIsNotReported/conversion/basic/propagate (0.00s)
+=== RUN   TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies
+=== RUN   TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/function/none/recover
+=== RUN   TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/function/none/propagate
+=== RUN   TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/function/basic/recover
+=== RUN   TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/function/basic/propagate
+=== RUN   TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/function/full/recover
+=== RUN   TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/function/full/propagate
+=== RUN   TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/query/full/recover
+=== RUN   TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/query/full/propagate
+=== RUN   TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/query/none/recover
+=== RUN   TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/query/none/propagate
+=== RUN   TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/query/basic/recover
+=== RUN   TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/query/basic/propagate
+=== RUN   TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/dispatch/none/recover
+=== RUN   TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/dispatch/none/propagate
+=== RUN   TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/dispatch/basic/recover
+=== RUN   TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/dispatch/basic/propagate
+=== RUN   TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/dispatch/full/recover
+=== RUN   TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/dispatch/full/propagate
+=== RUN   TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/subscribe/none/recover
+=== RUN   TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/subscribe/none/propagate
+=== RUN   TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/subscribe/basic/recover
+=== RUN   TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/subscribe/basic/propagate
+=== RUN   TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/subscribe/full/recover
+=== RUN   TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/subscribe/full/propagate
+=== RUN   TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/grouped_subscribe/none/recover
+=== RUN   TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/grouped_subscribe/none/propagate
+=== RUN   TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/grouped_subscribe/basic/propagate
+=== RUN   TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/grouped_subscribe/basic/recover
+=== RUN   TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/grouped_subscribe/full/recover
+=== RUN   TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/grouped_subscribe/full/propagate
+=== RUN   TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/iterator/basic/propagate
+=== RUN   TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/iterator/basic/recover
+=== RUN   TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/iterator/full/recover
+=== RUN   TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/iterator/full/propagate
+=== RUN   TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/iterator/none/recover
+=== RUN   TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/iterator/none/propagate
+=== RUN   TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/conversion/full/recover
+=== RUN   TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/conversion/full/propagate
+=== RUN   TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/conversion/none/propagate
+=== RUN   TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/conversion/none/recover
+=== RUN   TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/conversion/basic/recover
+=== RUN   TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/conversion/basic/propagate
+--- PASS: TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies (0.03s)
+    --- PASS: TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/function/none/recover (0.00s)
+    --- PASS: TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/function/none/propagate (0.00s)
+    --- PASS: TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/function/basic/recover (0.00s)
+    --- PASS: TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/function/basic/propagate (0.00s)
+    --- PASS: TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/function/full/recover (0.00s)
+    --- PASS: TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/function/full/propagate (0.00s)
+    --- PASS: TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/query/full/recover (0.00s)
+    --- PASS: TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/query/full/propagate (0.00s)
+    --- PASS: TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/query/none/recover (0.00s)
+    --- PASS: TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/query/none/propagate (0.00s)
+    --- PASS: TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/query/basic/recover (0.00s)
+    --- PASS: TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/query/basic/propagate (0.00s)
+    --- PASS: TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/dispatch/none/recover (0.00s)
+    --- PASS: TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/dispatch/none/propagate (0.00s)
+    --- PASS: TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/dispatch/basic/recover (0.00s)
+    --- PASS: TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/dispatch/basic/propagate (0.00s)
+    --- PASS: TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/dispatch/full/recover (0.00s)
+    --- PASS: TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/dispatch/full/propagate (0.00s)
+    --- PASS: TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/subscribe/none/recover (0.00s)
+    --- PASS: TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/subscribe/none/propagate (0.00s)
+    --- PASS: TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/subscribe/basic/recover (0.00s)
+    --- PASS: TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/subscribe/basic/propagate (0.00s)
+    --- PASS: TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/subscribe/full/recover (0.00s)
+    --- PASS: TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/subscribe/full/propagate (0.00s)
+    --- PASS: TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/grouped_subscribe/none/recover (0.00s)
+    --- PASS: TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/grouped_subscribe/none/propagate (0.00s)
+    --- PASS: TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/grouped_subscribe/basic/propagate (0.00s)
+    --- PASS: TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/grouped_subscribe/basic/recover (0.00s)
+    --- PASS: TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/grouped_subscribe/full/recover (0.00s)
+    --- PASS: TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/grouped_subscribe/full/propagate (0.00s)
+    --- PASS: TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/iterator/basic/propagate (0.00s)
+    --- PASS: TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/iterator/basic/recover (0.00s)
+    --- PASS: TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/iterator/full/recover (0.00s)
+    --- PASS: TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/iterator/full/propagate (0.00s)
+    --- PASS: TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/iterator/none/recover (0.00s)
+    --- PASS: TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/iterator/none/propagate (0.00s)
+    --- PASS: TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/conversion/full/recover (0.00s)
+    --- PASS: TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/conversion/full/propagate (0.00s)
+    --- PASS: TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/conversion/none/propagate (0.00s)
+    --- PASS: TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/conversion/none/recover (0.00s)
+    --- PASS: TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/conversion/basic/recover (0.00s)
+    --- PASS: TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies/conversion/basic/propagate (0.00s)
+=== RUN   TestRawVMCancellationStaysAheadOfCleanupFailure
+=== RUN   TestRawVMCancellationStaysAheadOfCleanupFailure/function/none/recover
+=== RUN   TestRawVMCancellationStaysAheadOfCleanupFailure/function/none/propagate
+=== RUN   TestRawVMCancellationStaysAheadOfCleanupFailure/function/basic/recover
+=== RUN   TestRawVMCancellationStaysAheadOfCleanupFailure/function/basic/propagate
+=== RUN   TestRawVMCancellationStaysAheadOfCleanupFailure/function/full/recover
+=== RUN   TestRawVMCancellationStaysAheadOfCleanupFailure/function/full/propagate
+=== RUN   TestRawVMCancellationStaysAheadOfCleanupFailure/query/none/recover
+=== RUN   TestRawVMCancellationStaysAheadOfCleanupFailure/query/none/propagate
+=== RUN   TestRawVMCancellationStaysAheadOfCleanupFailure/query/basic/propagate
+=== RUN   TestRawVMCancellationStaysAheadOfCleanupFailure/query/basic/recover
+=== RUN   TestRawVMCancellationStaysAheadOfCleanupFailure/query/full/recover
+=== RUN   TestRawVMCancellationStaysAheadOfCleanupFailure/query/full/propagate
+=== RUN   TestRawVMCancellationStaysAheadOfCleanupFailure/dispatch/full/recover
+=== RUN   TestRawVMCancellationStaysAheadOfCleanupFailure/dispatch/full/propagate
+=== RUN   TestRawVMCancellationStaysAheadOfCleanupFailure/dispatch/none/recover
+=== RUN   TestRawVMCancellationStaysAheadOfCleanupFailure/dispatch/none/propagate
+=== RUN   TestRawVMCancellationStaysAheadOfCleanupFailure/dispatch/basic/recover
+=== RUN   TestRawVMCancellationStaysAheadOfCleanupFailure/dispatch/basic/propagate
+=== RUN   TestRawVMCancellationStaysAheadOfCleanupFailure/subscribe/none/recover
+=== RUN   TestRawVMCancellationStaysAheadOfCleanupFailure/subscribe/none/propagate
+=== RUN   TestRawVMCancellationStaysAheadOfCleanupFailure/subscribe/basic/recover
+=== RUN   TestRawVMCancellationStaysAheadOfCleanupFailure/subscribe/basic/propagate
+=== RUN   TestRawVMCancellationStaysAheadOfCleanupFailure/subscribe/full/propagate
+=== RUN   TestRawVMCancellationStaysAheadOfCleanupFailure/subscribe/full/recover
+=== RUN   TestRawVMCancellationStaysAheadOfCleanupFailure/grouped_subscribe/full/recover
+=== RUN   TestRawVMCancellationStaysAheadOfCleanupFailure/grouped_subscribe/full/propagate
+=== RUN   TestRawVMCancellationStaysAheadOfCleanupFailure/grouped_subscribe/none/recover
+=== RUN   TestRawVMCancellationStaysAheadOfCleanupFailure/grouped_subscribe/none/propagate
+=== RUN   TestRawVMCancellationStaysAheadOfCleanupFailure/grouped_subscribe/basic/recover
+=== RUN   TestRawVMCancellationStaysAheadOfCleanupFailure/grouped_subscribe/basic/propagate
+=== RUN   TestRawVMCancellationStaysAheadOfCleanupFailure/iterator/full/recover
+=== RUN   TestRawVMCancellationStaysAheadOfCleanupFailure/iterator/full/propagate
+=== RUN   TestRawVMCancellationStaysAheadOfCleanupFailure/iterator/none/recover
+=== RUN   TestRawVMCancellationStaysAheadOfCleanupFailure/iterator/none/propagate
+=== RUN   TestRawVMCancellationStaysAheadOfCleanupFailure/iterator/basic/propagate
+=== RUN   TestRawVMCancellationStaysAheadOfCleanupFailure/iterator/basic/recover
+=== RUN   TestRawVMCancellationStaysAheadOfCleanupFailure/conversion/none/recover
+=== RUN   TestRawVMCancellationStaysAheadOfCleanupFailure/conversion/none/propagate
+=== RUN   TestRawVMCancellationStaysAheadOfCleanupFailure/conversion/basic/recover
+=== RUN   TestRawVMCancellationStaysAheadOfCleanupFailure/conversion/basic/propagate
+=== RUN   TestRawVMCancellationStaysAheadOfCleanupFailure/conversion/full/recover
+=== RUN   TestRawVMCancellationStaysAheadOfCleanupFailure/conversion/full/propagate
+--- PASS: TestRawVMCancellationStaysAheadOfCleanupFailure (0.03s)
+    --- PASS: TestRawVMCancellationStaysAheadOfCleanupFailure/function/none/recover (0.00s)
+    --- PASS: TestRawVMCancellationStaysAheadOfCleanupFailure/function/none/propagate (0.00s)
+    --- PASS: TestRawVMCancellationStaysAheadOfCleanupFailure/function/basic/recover (0.00s)
+    --- PASS: TestRawVMCancellationStaysAheadOfCleanupFailure/function/basic/propagate (0.00s)
+    --- PASS: TestRawVMCancellationStaysAheadOfCleanupFailure/function/full/recover (0.00s)
+    --- PASS: TestRawVMCancellationStaysAheadOfCleanupFailure/function/full/propagate (0.00s)
+    --- PASS: TestRawVMCancellationStaysAheadOfCleanupFailure/query/none/recover (0.00s)
+    --- PASS: TestRawVMCancellationStaysAheadOfCleanupFailure/query/none/propagate (0.00s)
+    --- PASS: TestRawVMCancellationStaysAheadOfCleanupFailure/query/basic/propagate (0.00s)
+    --- PASS: TestRawVMCancellationStaysAheadOfCleanupFailure/query/basic/recover (0.00s)
+    --- PASS: TestRawVMCancellationStaysAheadOfCleanupFailure/query/full/recover (0.00s)
+    --- PASS: TestRawVMCancellationStaysAheadOfCleanupFailure/query/full/propagate (0.00s)
+    --- PASS: TestRawVMCancellationStaysAheadOfCleanupFailure/dispatch/full/recover (0.00s)
+    --- PASS: TestRawVMCancellationStaysAheadOfCleanupFailure/dispatch/full/propagate (0.00s)
+    --- PASS: TestRawVMCancellationStaysAheadOfCleanupFailure/dispatch/none/recover (0.00s)
+    --- PASS: TestRawVMCancellationStaysAheadOfCleanupFailure/dispatch/none/propagate (0.00s)
+    --- PASS: TestRawVMCancellationStaysAheadOfCleanupFailure/dispatch/basic/recover (0.00s)
+    --- PASS: TestRawVMCancellationStaysAheadOfCleanupFailure/dispatch/basic/propagate (0.00s)
+    --- PASS: TestRawVMCancellationStaysAheadOfCleanupFailure/subscribe/none/recover (0.00s)
+    --- PASS: TestRawVMCancellationStaysAheadOfCleanupFailure/subscribe/none/propagate (0.00s)
+    --- PASS: TestRawVMCancellationStaysAheadOfCleanupFailure/subscribe/basic/recover (0.00s)
+    --- PASS: TestRawVMCancellationStaysAheadOfCleanupFailure/subscribe/basic/propagate (0.00s)
+    --- PASS: TestRawVMCancellationStaysAheadOfCleanupFailure/subscribe/full/propagate (0.00s)
+    --- PASS: TestRawVMCancellationStaysAheadOfCleanupFailure/subscribe/full/recover (0.00s)
+    --- PASS: TestRawVMCancellationStaysAheadOfCleanupFailure/grouped_subscribe/full/recover (0.00s)
+    --- PASS: TestRawVMCancellationStaysAheadOfCleanupFailure/grouped_subscribe/full/propagate (0.00s)
+    --- PASS: TestRawVMCancellationStaysAheadOfCleanupFailure/grouped_subscribe/none/recover (0.00s)
+    --- PASS: TestRawVMCancellationStaysAheadOfCleanupFailure/grouped_subscribe/none/propagate (0.00s)
+    --- PASS: TestRawVMCancellationStaysAheadOfCleanupFailure/grouped_subscribe/basic/recover (0.00s)
+    --- PASS: TestRawVMCancellationStaysAheadOfCleanupFailure/grouped_subscribe/basic/propagate (0.00s)
+    --- PASS: TestRawVMCancellationStaysAheadOfCleanupFailure/iterator/full/recover (0.00s)
+    --- PASS: TestRawVMCancellationStaysAheadOfCleanupFailure/iterator/full/propagate (0.00s)
+    --- PASS: TestRawVMCancellationStaysAheadOfCleanupFailure/iterator/none/recover (0.00s)
+    --- PASS: TestRawVMCancellationStaysAheadOfCleanupFailure/iterator/none/propagate (0.00s)
+    --- PASS: TestRawVMCancellationStaysAheadOfCleanupFailure/iterator/basic/propagate (0.00s)
+    --- PASS: TestRawVMCancellationStaysAheadOfCleanupFailure/iterator/basic/recover (0.00s)
+    --- PASS: TestRawVMCancellationStaysAheadOfCleanupFailure/conversion/none/recover (0.00s)
+    --- PASS: TestRawVMCancellationStaysAheadOfCleanupFailure/conversion/none/propagate (0.00s)
+    --- PASS: TestRawVMCancellationStaysAheadOfCleanupFailure/conversion/basic/recover (0.00s)
+    --- PASS: TestRawVMCancellationStaysAheadOfCleanupFailure/conversion/basic/propagate (0.00s)
+    --- PASS: TestRawVMCancellationStaysAheadOfCleanupFailure/conversion/full/recover (0.00s)
+    --- PASS: TestRawVMCancellationStaysAheadOfCleanupFailure/conversion/full/propagate (0.00s)
+=== RUN   TestRawVMCleanupFailureFallsBackToTheStandardLogger
+=== RUN   TestRawVMCleanupFailureFallsBackToTheStandardLogger/none
+=== RUN   TestRawVMCleanupFailureFallsBackToTheStandardLogger/basic
+=== RUN   TestRawVMCleanupFailureFallsBackToTheStandardLogger/full
+--- PASS: TestRawVMCleanupFailureFallsBackToTheStandardLogger (0.00s)
+    --- PASS: TestRawVMCleanupFailureFallsBackToTheStandardLogger/none (0.00s)
+    --- PASS: TestRawVMCleanupFailureFallsBackToTheStandardLogger/basic (0.00s)
+    --- PASS: TestRawVMCleanupFailureFallsBackToTheStandardLogger/full (0.00s)
+=== RUN   TestRawVMPanickingReporterKeepsTheOutcome
+--- PASS: TestRawVMPanickingReporterKeepsTheOutcome (0.00s)
+=== RUN   TestRawVMReportsEveryOccurrenceOfOneCleanupError
+=== RUN   TestRawVMReportsEveryOccurrenceOfOneCleanupError/recover
+=== RUN   TestRawVMReportsEveryOccurrenceOfOneCleanupError/propagate
+--- PASS: TestRawVMReportsEveryOccurrenceOfOneCleanupError (0.00s)
+    --- PASS: TestRawVMReportsEveryOccurrenceOfOneCleanupError/recover (0.00s)
+    --- PASS: TestRawVMReportsEveryOccurrenceOfOneCleanupError/propagate (0.00s)
+=== RUN   TestRawVMReportsNothingWithoutACleanupFailure
+=== RUN   TestRawVMReportsNothingWithoutACleanupFailure/none/propagate
+=== RUN   TestRawVMReportsNothingWithoutACleanupFailure/none/recover
+=== RUN   TestRawVMReportsNothingWithoutACleanupFailure/basic/recover
+=== RUN   TestRawVMReportsNothingWithoutACleanupFailure/basic/propagate
+=== RUN   TestRawVMReportsNothingWithoutACleanupFailure/full/recover
+=== RUN   TestRawVMReportsNothingWithoutACleanupFailure/full/propagate
+--- PASS: TestRawVMReportsNothingWithoutACleanupFailure (0.02s)
+    --- PASS: TestRawVMReportsNothingWithoutACleanupFailure/none/propagate (0.00s)
+    --- PASS: TestRawVMReportsNothingWithoutACleanupFailure/none/recover (0.00s)
+    --- PASS: TestRawVMReportsNothingWithoutACleanupFailure/basic/recover (0.00s)
+    --- PASS: TestRawVMReportsNothingWithoutACleanupFailure/basic/propagate (0.00s)
+    --- PASS: TestRawVMReportsNothingWithoutACleanupFailure/full/recover (0.00s)
+    --- PASS: TestRawVMReportsNothingWithoutACleanupFailure/full/propagate (0.00s)
+=== RUN   TestRawVMStreamClosePanicIsACleanupError
+=== RUN   TestRawVMStreamClosePanicIsACleanupError/basic/recover
+=== RUN   TestRawVMStreamClosePanicIsACleanupError/basic/propagate
+=== RUN   TestRawVMStreamClosePanicIsACleanupError/full/recover
+=== RUN   TestRawVMStreamClosePanicIsACleanupError/full/propagate
+=== RUN   TestRawVMStreamClosePanicIsACleanupError/none/propagate
+=== RUN   TestRawVMStreamClosePanicIsACleanupError/none/recover
+--- PASS: TestRawVMStreamClosePanicIsACleanupError (0.01s)
+    --- PASS: TestRawVMStreamClosePanicIsACleanupError/basic/recover (0.00s)
+    --- PASS: TestRawVMStreamClosePanicIsACleanupError/basic/propagate (0.00s)
+    --- PASS: TestRawVMStreamClosePanicIsACleanupError/full/recover (0.00s)
+    --- PASS: TestRawVMStreamClosePanicIsACleanupError/full/propagate (0.00s)
+    --- PASS: TestRawVMStreamClosePanicIsACleanupError/none/propagate (0.00s)
+    --- PASS: TestRawVMStreamClosePanicIsACleanupError/none/recover (0.00s)
+=== RUN   TestRawVMWorkerReadPanicStaysPrimaryOverClosePanic
+=== RUN   TestRawVMWorkerReadPanicStaysPrimaryOverClosePanic/basic/recover
+=== RUN   TestRawVMWorkerReadPanicStaysPrimaryOverClosePanic/basic/propagate
+=== RUN   TestRawVMWorkerReadPanicStaysPrimaryOverClosePanic/full/recover
+=== RUN   TestRawVMWorkerReadPanicStaysPrimaryOverClosePanic/full/propagate
+=== RUN   TestRawVMWorkerReadPanicStaysPrimaryOverClosePanic/none/recover
+=== RUN   TestRawVMWorkerReadPanicStaysPrimaryOverClosePanic/none/propagate
+--- PASS: TestRawVMWorkerReadPanicStaysPrimaryOverClosePanic (0.01s)
+    --- PASS: TestRawVMWorkerReadPanicStaysPrimaryOverClosePanic/basic/recover (0.00s)
+    --- PASS: TestRawVMWorkerReadPanicStaysPrimaryOverClosePanic/basic/propagate (0.00s)
+    --- PASS: TestRawVMWorkerReadPanicStaysPrimaryOverClosePanic/full/recover (0.00s)
+    --- PASS: TestRawVMWorkerReadPanicStaysPrimaryOverClosePanic/full/propagate (0.00s)
+    --- PASS: TestRawVMWorkerReadPanicStaysPrimaryOverClosePanic/none/recover (0.00s)
+    --- PASS: TestRawVMWorkerReadPanicStaysPrimaryOverClosePanic/none/propagate (0.00s)
+=== RUN   TestRawVMWorkerFaultFoundAtTeardownFollowsThePrimaryError
+=== RUN   TestRawVMWorkerFaultFoundAtTeardownFollowsThePrimaryError/none/recover
+=== RUN   TestRawVMWorkerFaultFoundAtTeardownFollowsThePrimaryError/none/propagate
+=== RUN   TestRawVMWorkerFaultFoundAtTeardownFollowsThePrimaryError/basic/recover
+=== RUN   TestRawVMWorkerFaultFoundAtTeardownFollowsThePrimaryError/basic/propagate
+=== RUN   TestRawVMWorkerFaultFoundAtTeardownFollowsThePrimaryError/full/recover
+=== RUN   TestRawVMWorkerFaultFoundAtTeardownFollowsThePrimaryError/full/propagate
+--- PASS: TestRawVMWorkerFaultFoundAtTeardownFollowsThePrimaryError (0.01s)
+    --- PASS: TestRawVMWorkerFaultFoundAtTeardownFollowsThePrimaryError/none/recover (0.00s)
+    --- PASS: TestRawVMWorkerFaultFoundAtTeardownFollowsThePrimaryError/none/propagate (0.00s)
+    --- PASS: TestRawVMWorkerFaultFoundAtTeardownFollowsThePrimaryError/basic/recover (0.00s)
+    --- PASS: TestRawVMWorkerFaultFoundAtTeardownFollowsThePrimaryError/basic/propagate (0.00s)
+    --- PASS: TestRawVMWorkerFaultFoundAtTeardownFollowsThePrimaryError/full/recover (0.00s)
+    --- PASS: TestRawVMWorkerFaultFoundAtTeardownFollowsThePrimaryError/full/propagate (0.00s)
+=== RUN   TestRawVMTeardownSurvivesAFaultingIdentityAccessor
+=== RUN   TestRawVMTeardownSurvivesAFaultingIdentityAccessor/none/propagate
+=== RUN   TestRawVMTeardownSurvivesAFaultingIdentityAccessor/none/recover
+=== RUN   TestRawVMTeardownSurvivesAFaultingIdentityAccessor/basic/recover
+=== RUN   TestRawVMTeardownSurvivesAFaultingIdentityAccessor/basic/propagate
+=== RUN   TestRawVMTeardownSurvivesAFaultingIdentityAccessor/full/recover
+=== RUN   TestRawVMTeardownSurvivesAFaultingIdentityAccessor/full/propagate
+--- PASS: TestRawVMTeardownSurvivesAFaultingIdentityAccessor (0.00s)
+    --- PASS: TestRawVMTeardownSurvivesAFaultingIdentityAccessor/none/propagate (0.00s)
+    --- PASS: TestRawVMTeardownSurvivesAFaultingIdentityAccessor/none/recover (0.00s)
+    --- PASS: TestRawVMTeardownSurvivesAFaultingIdentityAccessor/basic/recover (0.00s)
+    --- PASS: TestRawVMTeardownSurvivesAFaultingIdentityAccessor/basic/propagate (0.00s)
+    --- PASS: TestRawVMTeardownSurvivesAFaultingIdentityAccessor/full/recover (0.00s)
+    --- PASS: TestRawVMTeardownSurvivesAFaultingIdentityAccessor/full/propagate (0.00s)
+=== RUN   TestRawVMResultsStayIndependentAcrossReuseAndShutdown
+=== RUN   TestRawVMResultsStayIndependentAcrossReuseAndShutdown/none/vm_first
+=== RUN   TestRawVMResultsStayIndependentAcrossReuseAndShutdown/none/results_first
+=== RUN   TestRawVMResultsStayIndependentAcrossReuseAndShutdown/basic/vm_first
+=== RUN   TestRawVMResultsStayIndependentAcrossReuseAndShutdown/basic/results_first
+=== RUN   TestRawVMResultsStayIndependentAcrossReuseAndShutdown/full/vm_first
+=== RUN   TestRawVMResultsStayIndependentAcrossReuseAndShutdown/full/results_first
+--- PASS: TestRawVMResultsStayIndependentAcrossReuseAndShutdown (0.00s)
+    --- PASS: TestRawVMResultsStayIndependentAcrossReuseAndShutdown/none/vm_first (0.00s)
+    --- PASS: TestRawVMResultsStayIndependentAcrossReuseAndShutdown/none/results_first (0.00s)
+    --- PASS: TestRawVMResultsStayIndependentAcrossReuseAndShutdown/basic/vm_first (0.00s)
+    --- PASS: TestRawVMResultsStayIndependentAcrossReuseAndShutdown/basic/results_first (0.00s)
+    --- PASS: TestRawVMResultsStayIndependentAcrossReuseAndShutdown/full/vm_first (0.00s)
+    --- PASS: TestRawVMResultsStayIndependentAcrossReuseAndShutdown/full/results_first (0.00s)
+=== RUN   TestRawVMDeepPrivateUnwind
+=== RUN   TestRawVMDeepPrivateUnwind/propagate/none
+=== RUN   TestRawVMDeepPrivateUnwind/propagate/basic
+=== RUN   TestRawVMDeepPrivateUnwind/propagate/full
+=== RUN   TestRawVMDeepPrivateUnwind/recover/none
+=== RUN   TestRawVMDeepPrivateUnwind/recover/basic
+=== RUN   TestRawVMDeepPrivateUnwind/recover/full
+--- PASS: TestRawVMDeepPrivateUnwind (0.00s)
+    --- PASS: TestRawVMDeepPrivateUnwind/propagate/none (0.00s)
+    --- PASS: TestRawVMDeepPrivateUnwind/propagate/basic (0.00s)
+    --- PASS: TestRawVMDeepPrivateUnwind/propagate/full (0.00s)
+    --- PASS: TestRawVMDeepPrivateUnwind/recover/none (0.00s)
+    --- PASS: TestRawVMDeepPrivateUnwind/recover/basic (0.00s)
+    --- PASS: TestRawVMDeepPrivateUnwind/recover/full (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/test/integration/vm	0.884s

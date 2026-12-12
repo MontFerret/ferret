@@ -1,0 +1,18 @@
+=== RUN   TestOrdinary
+=== RUN   TestOrdinary/Scalar
+=== RUN   TestOrdinary/FreshVM
+=== RUN   TestOrdinary/Loop
+=== RUN   TestOrdinary/UDF
+=== RUN   TestOrdinary/Host
+=== RUN   TestOrdinary/Fixed
+=== RUN   TestOrdinary/Deep
+--- PASS: TestOrdinary (0.05s)
+    --- PASS: TestOrdinary/Scalar (0.00s)
+    --- PASS: TestOrdinary/FreshVM (0.00s)
+    --- PASS: TestOrdinary/Loop (0.00s)
+    --- PASS: TestOrdinary/UDF (0.00s)
+    --- PASS: TestOrdinary/Host (0.00s)
+    --- PASS: TestOrdinary/Fixed (0.00s)
+    --- PASS: TestOrdinary/Deep (0.04s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/ownx1installed	0.357s

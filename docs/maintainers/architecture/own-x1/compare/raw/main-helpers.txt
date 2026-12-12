@@ -1,0 +1,44 @@
+=== RUN   TestBuildCollectionRollsBackOnErrorAndPanic
+=== RUN   TestBuildCollectionRollsBackOnErrorAndPanic/success
+=== RUN   TestBuildCollectionRollsBackOnErrorAndPanic/population_error
+=== RUN   TestBuildCollectionRollsBackOnErrorAndPanic/population_error_and_release_error
+=== RUN   TestBuildCollectionRollsBackOnErrorAndPanic/population_panic
+=== RUN   TestBuildCollectionRollsBackOnErrorAndPanic/population_panic_and_release_error
+=== RUN   TestBuildCollectionRollsBackOnErrorAndPanic/population_error_and_release_panic
+=== RUN   TestBuildCollectionRollsBackOnErrorAndPanic/factory_error
+--- PASS: TestBuildCollectionRollsBackOnErrorAndPanic (0.00s)
+    --- PASS: TestBuildCollectionRollsBackOnErrorAndPanic/success (0.00s)
+    --- PASS: TestBuildCollectionRollsBackOnErrorAndPanic/population_error (0.00s)
+    --- PASS: TestBuildCollectionRollsBackOnErrorAndPanic/population_error_and_release_error (0.00s)
+    --- PASS: TestBuildCollectionRollsBackOnErrorAndPanic/population_panic (0.00s)
+    --- PASS: TestBuildCollectionRollsBackOnErrorAndPanic/population_panic_and_release_error (0.00s)
+    --- PASS: TestBuildCollectionRollsBackOnErrorAndPanic/population_error_and_release_panic (0.00s)
+    --- PASS: TestBuildCollectionRollsBackOnErrorAndPanic/factory_error (0.00s)
+=== RUN   TestBuildCollectionLeavesInMemoryDestinationsAlone
+--- PASS: TestBuildCollectionLeavesInMemoryDestinationsAlone (0.00s)
+=== RUN   TestBuildCollectionManagedDestination
+--- PASS: TestBuildCollectionManagedDestination (0.00s)
+=== RUN   TestBuildCollectionManagedDestinationKeepsInvocationAuthority
+=== RUN   TestBuildCollectionManagedDestinationKeepsInvocationAuthority/derived_context/WithValue
+=== RUN   TestBuildCollectionManagedDestinationKeepsInvocationAuthority/derived_context/WithCancel
+=== RUN   TestBuildCollectionManagedDestinationKeepsInvocationAuthority/derived_context/WithTimeout
+=== RUN   TestBuildCollectionManagedDestinationKeepsInvocationAuthority/derived_context/WithDeadline
+=== RUN   TestBuildCollectionManagedDestinationKeepsInvocationAuthority/derived_context/WithoutCancel
+=== RUN   TestBuildCollectionManagedDestinationKeepsInvocationAuthority/derived_context/nested
+=== RUN   TestBuildCollectionManagedDestinationKeepsInvocationAuthority/derived_context/wrapper
+=== RUN   TestBuildCollectionManagedDestinationKeepsInvocationAuthority/revoked_during_population
+=== RUN   TestBuildCollectionManagedDestinationKeepsInvocationAuthority/canceled_during_population
+--- PASS: TestBuildCollectionManagedDestinationKeepsInvocationAuthority (0.00s)
+    --- PASS: TestBuildCollectionManagedDestinationKeepsInvocationAuthority/derived_context/WithValue (0.00s)
+    --- PASS: TestBuildCollectionManagedDestinationKeepsInvocationAuthority/derived_context/WithCancel (0.00s)
+    --- PASS: TestBuildCollectionManagedDestinationKeepsInvocationAuthority/derived_context/WithTimeout (0.00s)
+    --- PASS: TestBuildCollectionManagedDestinationKeepsInvocationAuthority/derived_context/WithDeadline (0.00s)
+    --- PASS: TestBuildCollectionManagedDestinationKeepsInvocationAuthority/derived_context/WithoutCancel (0.00s)
+    --- PASS: TestBuildCollectionManagedDestinationKeepsInvocationAuthority/derived_context/nested (0.00s)
+    --- PASS: TestBuildCollectionManagedDestinationKeepsInvocationAuthority/derived_context/wrapper (0.00s)
+    --- PASS: TestBuildCollectionManagedDestinationKeepsInvocationAuthority/revoked_during_population (0.00s)
+    --- PASS: TestBuildCollectionManagedDestinationKeepsInvocationAuthority/canceled_during_population (0.00s)
+=== RUN   TestManagedDefaultQueryModifiers
+--- PASS: TestManagedDefaultQueryModifiers (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/runtime	3.614s

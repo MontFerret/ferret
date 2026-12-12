@@ -1,0 +1,2 @@
+ok  	github.com/MontFerret/ferret/v2	1.668s
+ok  	github.com/MontFerret/ferret/v2/ownx1	2.352s

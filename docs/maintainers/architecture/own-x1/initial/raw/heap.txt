@@ -1,0 +1,60 @@
+=== RUN   TestGraphRetention
+    graph_workload_test.go:30: mode=R payload=0 open=1024 baseline_B=126856 held_delta_B=75024 closed_delta_B=-800
+    graph_workload_test.go:30: mode=P payload=0 open=1 baseline_B=126656 held_delta_B=368 closed_delta_B=-536
+    graph_workload_test.go:30: mode=G payload=0 open=1 baseline_B=126672 held_delta_B=9816 closed_delta_B=-552
+    graph_workload_test.go:30: mode=R payload=16384 open=1024 baseline_B=126672 held_delta_B=16852504 closed_delta_B=-552
+    graph_workload_test.go:30: mode=P payload=16384 open=1 baseline_B=126672 held_delta_B=16736 closed_delta_B=-552
+    graph_workload_test.go:30: mode=G payload=16384 open=1 baseline_B=126672 held_delta_B=26200 closed_delta_B=-552
+--- PASS: TestGraphRetention (0.01s)
+=== RUN   TestHeapRegisters
+    heap_test.go:58: heap bytes base=1075648 after_discard=+8388608 after_reuse=+0
+--- PASS: TestHeapRegisters (0.01s)
+PASS
+=== RUN   TestGraphRetention
+    graph_workload_test.go:30: mode=R payload=0 open=1024 baseline_B=127064 held_delta_B=75024 closed_delta_B=-816
+    graph_workload_test.go:30: mode=P payload=0 open=1 baseline_B=126848 held_delta_B=368 closed_delta_B=-536
+    graph_workload_test.go:30: mode=G payload=0 open=1 baseline_B=126864 held_delta_B=9816 closed_delta_B=-552
+    graph_workload_test.go:30: mode=R payload=16384 open=1024 baseline_B=126864 held_delta_B=16852504 closed_delta_B=-552
+    graph_workload_test.go:30: mode=P payload=16384 open=1 baseline_B=126880 held_delta_B=16736 closed_delta_B=-552
+    graph_workload_test.go:30: mode=G payload=16384 open=1 baseline_B=126880 held_delta_B=26200 closed_delta_B=-552
+--- PASS: TestGraphRetention (0.01s)
+=== RUN   TestHeapRegisters
+    heap_test.go:58: heap bytes base=1075888 after_discard=+8388608 after_reuse=+0
+--- PASS: TestHeapRegisters (0.01s)
+PASS
+=== RUN   TestGraphRetention
+    graph_workload_test.go:30: mode=R payload=0 open=1024 baseline_B=127176 held_delta_B=75024 closed_delta_B=-816
+    graph_workload_test.go:30: mode=P payload=0 open=1 baseline_B=126960 held_delta_B=368 closed_delta_B=-536
+    graph_workload_test.go:30: mode=G payload=0 open=1 baseline_B=126976 held_delta_B=9832 closed_delta_B=-536
+    graph_workload_test.go:30: mode=R payload=16384 open=1024 baseline_B=126992 held_delta_B=16852504 closed_delta_B=-552
+    graph_workload_test.go:30: mode=P payload=16384 open=1 baseline_B=126992 held_delta_B=16736 closed_delta_B=-552
+    graph_workload_test.go:30: mode=G payload=16384 open=1 baseline_B=126992 held_delta_B=26200 closed_delta_B=-552
+--- PASS: TestGraphRetention (0.01s)
+=== RUN   TestHeapRegisters
+    heap_test.go:58: heap bytes base=1075968 after_discard=+8388608 after_reuse=+0
+--- PASS: TestHeapRegisters (0.01s)
+PASS
+=== RUN   TestGraphRetention
+    graph_workload_test.go:30: mode=R payload=0 open=1024 baseline_B=126856 held_delta_B=75024 closed_delta_B=-816
+    graph_workload_test.go:30: mode=P payload=0 open=1 baseline_B=126640 held_delta_B=368 closed_delta_B=-536
+    graph_workload_test.go:30: mode=G payload=0 open=1 baseline_B=126672 held_delta_B=9816 closed_delta_B=-552
+    graph_workload_test.go:30: mode=R payload=16384 open=1024 baseline_B=126672 held_delta_B=16852504 closed_delta_B=-552
+    graph_workload_test.go:30: mode=P payload=16384 open=1 baseline_B=126672 held_delta_B=16736 closed_delta_B=-552
+    graph_workload_test.go:30: mode=G payload=16384 open=1 baseline_B=126672 held_delta_B=26200 closed_delta_B=-552
+--- PASS: TestGraphRetention (0.01s)
+=== RUN   TestHeapRegisters
+    heap_test.go:58: heap bytes base=1075584 after_discard=+8388608 after_reuse=+0
+--- PASS: TestHeapRegisters (0.01s)
+PASS
+=== RUN   TestGraphRetention
+    graph_workload_test.go:30: mode=R payload=0 open=1024 baseline_B=127336 held_delta_B=75024 closed_delta_B=-816
+    graph_workload_test.go:30: mode=P payload=0 open=1 baseline_B=127136 held_delta_B=352 closed_delta_B=-552
+    graph_workload_test.go:30: mode=G payload=0 open=1 baseline_B=127136 held_delta_B=9816 closed_delta_B=-552
+    graph_workload_test.go:30: mode=R payload=16384 open=1024 baseline_B=127152 held_delta_B=16852504 closed_delta_B=-552
+    graph_workload_test.go:30: mode=P payload=16384 open=1 baseline_B=127152 held_delta_B=16736 closed_delta_B=-552
+    graph_workload_test.go:30: mode=G payload=16384 open=1 baseline_B=127152 held_delta_B=26312 closed_delta_B=-440
+--- PASS: TestGraphRetention (0.01s)
+=== RUN   TestHeapRegisters
+    heap_test.go:58: heap bytes base=1076176 after_discard=+8388608 after_reuse=+0
+--- PASS: TestHeapRegisters (0.01s)
+PASS

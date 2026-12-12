@@ -1,0 +1,10 @@
+=== RUN   TestPressure
+    pressure_test.go:57: mode=Local cap=0 calls=100000 refused=0 peak=1 open_at_delivery=0 attempts=100000 after=0 err=<nil>
+    pressure_test.go:57: mode=Local cap=32 calls=100000 refused=0 peak=1 open_at_delivery=0 attempts=100000 after=0 err=<nil>
+    pressure_test.go:57: mode=Scope cap=0 calls=100000 refused=0 peak=100000 open_at_delivery=100000 attempts=100000 after=0 err=<nil>
+    pressure_test.go:57: mode=Scope cap=32 calls=100000 refused=99968 peak=32 open_at_delivery=32 attempts=32 after=0 err=<nil>
+    pressure_test.go:57: mode=Caller cap=0 calls=100000 refused=0 peak=100000 open_at_delivery=100000 attempts=100000 after=0 err=<nil>
+    pressure_test.go:57: mode=Caller cap=32 calls=100000 refused=99968 peak=32 open_at_delivery=32 attempts=32 after=0 err=<nil>
+--- PASS: TestPressure (0.07s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/ownx1	0.387s

@@ -1,0 +1,318 @@
+=== RUN   TestDetachedTerminalCleanup
+=== RUN   TestDetachedTerminalCleanup/native/success/success
+=== RUN   TestDetachedTerminalCleanup/native/success/error
+=== RUN   TestDetachedTerminalCleanup/native/success/panic
+=== RUN   TestDetachedTerminalCleanup/native/error/success
+=== RUN   TestDetachedTerminalCleanup/native/error/error
+=== RUN   TestDetachedTerminalCleanup/native/error/panic
+=== RUN   TestDetachedTerminalCleanup/native/panic/success
+=== RUN   TestDetachedTerminalCleanup/native/panic/error
+=== RUN   TestDetachedTerminalCleanup/native/panic/panic
+=== RUN   TestDetachedTerminalCleanup/debug/success/success
+=== RUN   TestDetachedTerminalCleanup/debug/success/error
+=== RUN   TestDetachedTerminalCleanup/debug/success/panic
+=== RUN   TestDetachedTerminalCleanup/debug/error/success
+=== RUN   TestDetachedTerminalCleanup/debug/error/error
+=== RUN   TestDetachedTerminalCleanup/debug/error/panic
+=== RUN   TestDetachedTerminalCleanup/debug/panic/success
+=== RUN   TestDetachedTerminalCleanup/debug/panic/error
+=== RUN   TestDetachedTerminalCleanup/debug/panic/panic
+--- PASS: TestDetachedTerminalCleanup (0.03s)
+    --- PASS: TestDetachedTerminalCleanup/native/success/success (0.02s)
+    --- PASS: TestDetachedTerminalCleanup/native/success/error (0.00s)
+    --- PASS: TestDetachedTerminalCleanup/native/success/panic (0.00s)
+    --- PASS: TestDetachedTerminalCleanup/native/error/success (0.00s)
+    --- PASS: TestDetachedTerminalCleanup/native/error/error (0.00s)
+    --- PASS: TestDetachedTerminalCleanup/native/error/panic (0.00s)
+    --- PASS: TestDetachedTerminalCleanup/native/panic/success (0.00s)
+    --- PASS: TestDetachedTerminalCleanup/native/panic/error (0.00s)
+    --- PASS: TestDetachedTerminalCleanup/native/panic/panic (0.00s)
+    --- PASS: TestDetachedTerminalCleanup/debug/success/success (0.00s)
+    --- PASS: TestDetachedTerminalCleanup/debug/success/error (0.00s)
+    --- PASS: TestDetachedTerminalCleanup/debug/success/panic (0.00s)
+    --- PASS: TestDetachedTerminalCleanup/debug/error/success (0.00s)
+    --- PASS: TestDetachedTerminalCleanup/debug/error/error (0.00s)
+    --- PASS: TestDetachedTerminalCleanup/debug/error/panic (0.00s)
+    --- PASS: TestDetachedTerminalCleanup/debug/panic/success (0.00s)
+    --- PASS: TestDetachedTerminalCleanup/debug/panic/error (0.00s)
+    --- PASS: TestDetachedTerminalCleanup/debug/panic/panic (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2	0.348s
+=== RUN   TestProductionCallContextKeepsLegacyOwnership
+=== RUN   TestProductionCallContextKeepsLegacyOwnership/normal
+=== RUN   TestProductionCallContextKeepsLegacyOwnership/debug
+--- PASS: TestProductionCallContextKeepsLegacyOwnership (0.02s)
+    --- PASS: TestProductionCallContextKeepsLegacyOwnership/normal (0.02s)
+    --- PASS: TestProductionCallContextKeepsLegacyOwnership/debug (0.00s)
+=== RUN   TestIsolatedAcquisitionSurvivesProtectedCall
+=== RUN   TestIsolatedAcquisitionSurvivesProtectedCall/RETURN_STEP()_ON_ERROR_RETURN_STEP()
+=== RUN   TestIsolatedAcquisitionSurvivesProtectedCall/RETURN_STEP()_ON_ERROR_RETRY_1
+--- PASS: TestIsolatedAcquisitionSurvivesProtectedCall (0.11s)
+    --- PASS: TestIsolatedAcquisitionSurvivesProtectedCall/RETURN_STEP()_ON_ERROR_RETURN_STEP() (0.08s)
+    --- PASS: TestIsolatedAcquisitionSurvivesProtectedCall/RETURN_STEP()_ON_ERROR_RETRY_1 (0.03s)
+=== RUN   TestForLoopHonorsBorrowedCursorDeclarations
+=== RUN   TestForLoopHonorsBorrowedCursorDeclarations/none
+=== RUN   TestForLoopHonorsBorrowedCursorDeclarations/none/declared_parameter
+=== RUN   TestForLoopHonorsBorrowedCursorDeclarations/none/declared_produced
+=== RUN   TestForLoopHonorsBorrowedCursorDeclarations/none/undeclared_parameter
+=== RUN   TestForLoopHonorsBorrowedCursorDeclarations/none/undeclared_produced
+=== RUN   TestForLoopHonorsBorrowedCursorDeclarations/basic
+=== RUN   TestForLoopHonorsBorrowedCursorDeclarations/basic/declared_parameter
+=== RUN   TestForLoopHonorsBorrowedCursorDeclarations/basic/declared_produced
+=== RUN   TestForLoopHonorsBorrowedCursorDeclarations/basic/undeclared_parameter
+=== RUN   TestForLoopHonorsBorrowedCursorDeclarations/basic/undeclared_produced
+=== RUN   TestForLoopHonorsBorrowedCursorDeclarations/full
+=== RUN   TestForLoopHonorsBorrowedCursorDeclarations/full/declared_parameter
+=== RUN   TestForLoopHonorsBorrowedCursorDeclarations/full/declared_produced
+=== RUN   TestForLoopHonorsBorrowedCursorDeclarations/full/undeclared_parameter
+=== RUN   TestForLoopHonorsBorrowedCursorDeclarations/full/undeclared_produced
+--- PASS: TestForLoopHonorsBorrowedCursorDeclarations (0.01s)
+    --- PASS: TestForLoopHonorsBorrowedCursorDeclarations/none (0.01s)
+        --- PASS: TestForLoopHonorsBorrowedCursorDeclarations/none/declared_parameter (0.01s)
+        --- PASS: TestForLoopHonorsBorrowedCursorDeclarations/none/declared_produced (0.00s)
+        --- PASS: TestForLoopHonorsBorrowedCursorDeclarations/none/undeclared_parameter (0.00s)
+        --- PASS: TestForLoopHonorsBorrowedCursorDeclarations/none/undeclared_produced (0.00s)
+    --- PASS: TestForLoopHonorsBorrowedCursorDeclarations/basic (0.00s)
+        --- PASS: TestForLoopHonorsBorrowedCursorDeclarations/basic/declared_parameter (0.00s)
+        --- PASS: TestForLoopHonorsBorrowedCursorDeclarations/basic/declared_produced (0.00s)
+        --- PASS: TestForLoopHonorsBorrowedCursorDeclarations/basic/undeclared_parameter (0.00s)
+        --- PASS: TestForLoopHonorsBorrowedCursorDeclarations/basic/undeclared_produced (0.00s)
+    --- PASS: TestForLoopHonorsBorrowedCursorDeclarations/full (0.00s)
+        --- PASS: TestForLoopHonorsBorrowedCursorDeclarations/full/declared_parameter (0.00s)
+        --- PASS: TestForLoopHonorsBorrowedCursorDeclarations/full/declared_produced (0.00s)
+        --- PASS: TestForLoopHonorsBorrowedCursorDeclarations/full/undeclared_parameter (0.00s)
+        --- PASS: TestForLoopHonorsBorrowedCursorDeclarations/full/undeclared_produced (0.00s)
+=== RUN   TestLifecycle_CalleeCellsPreserveCallerHandles
+=== RUN   TestLifecycle_CalleeCellsPreserveCallerHandles/return
+=== RUN   TestLifecycle_CalleeCellsPreserveCallerHandles/protected_unwind
+--- PASS: TestLifecycle_CalleeCellsPreserveCallerHandles (0.00s)
+    --- PASS: TestLifecycle_CalleeCellsPreserveCallerHandles/return (0.00s)
+    --- PASS: TestLifecycle_CalleeCellsPreserveCallerHandles/protected_unwind (0.00s)
+=== RUN   TestLifecycle_CellOverwriteAndCleanupCloseValuesExactlyOnce
+--- PASS: TestLifecycle_CellOverwriteAndCleanupCloseValuesExactlyOnce (0.00s)
+=== RUN   TestLifecycle_MultipleCellsCleanupIndependently
+--- PASS: TestLifecycle_MultipleCellsCleanupIndependently (0.00s)
+=== RUN   TestLifecycle_SameCloserInMultipleRegisters
+--- PASS: TestLifecycle_SameCloserInMultipleRegisters (0.00s)
+=== RUN   TestLifecycle_OverwriteOneAliasKeepsOthersAlive
+--- PASS: TestLifecycle_OverwriteOneAliasKeepsOthersAlive (0.00s)
+=== RUN   TestLifecycle_OverwriteLastAliasTriggersDeferred
+--- PASS: TestLifecycle_OverwriteLastAliasTriggersDeferred (0.00s)
+=== RUN   TestLifecycle_AliasesAcrossFrameBoundaries
+--- PASS: TestLifecycle_AliasesAcrossFrameBoundaries (0.00s)
+=== RUN   TestLifecycle_ExplicitCloseOneAliasLeavesOtherStale
+--- PASS: TestLifecycle_ExplicitCloseOneAliasLeavesOtherStale (0.00s)
+=== RUN   TestLifecycle_ExplicitCloseRemovesOwnership
+--- PASS: TestLifecycle_ExplicitCloseRemovesOwnership (0.00s)
+=== RUN   TestLifecycle_MissingParamDoesNotCloseBorrowedParamResource
+--- PASS: TestLifecycle_MissingParamDoesNotCloseBorrowedParamResource (0.00s)
+=== RUN   TestLifecycle_ReturnedParamResourceIsNotClosedByResult
+--- PASS: TestLifecycle_ReturnedParamResourceIsNotClosedByResult (0.00s)
+=== RUN   TestLifecycle_LoadParamOverwritesOwnedRegisterWithoutOwningParam
+--- PASS: TestLifecycle_LoadParamOverwritesOwnedRegisterWithoutOwningParam (0.00s)
+=== RUN   TestLifecycle_ReturnedOwnedResourceNotClosedByFrameEnd
+--- PASS: TestLifecycle_ReturnedOwnedResourceNotClosedByFrameEnd (0.00s)
+=== RUN   TestLifecycle_ReturnedOwnedResourceClosedByResultClose
+--- PASS: TestLifecycle_ReturnedOwnedResourceClosedByResultClose (0.00s)
+=== RUN   TestLifecycle_TransferWithMultipleAliases
+--- PASS: TestLifecycle_TransferWithMultipleAliases (0.00s)
+=== RUN   TestLifecycle_ArrayPushDoesNotDeferTransferredResourceToResult
+--- PASS: TestLifecycle_ArrayPushDoesNotDeferTransferredResourceToResult (0.00s)
+=== RUN   TestLifecycle_ArrayPushReloadedValueClosesExactlyOnce
+--- PASS: TestLifecycle_ArrayPushReloadedValueClosesExactlyOnce (0.00s)
+=== RUN   TestLifecycle_ObjectSetConstDoesNotDeferTransferredResourceToResult
+--- PASS: TestLifecycle_ObjectSetConstDoesNotDeferTransferredResourceToResult (0.00s)
+=== RUN   TestLifecycle_RuntimeErrorAfterOwnedResourceCreation
+--- PASS: TestLifecycle_RuntimeErrorAfterOwnedResourceCreation (0.00s)
+=== RUN   TestLifecycle_NoLeakedOwnershipAfterError
+--- PASS: TestLifecycle_NoLeakedOwnershipAfterError (0.00s)
+=== RUN   TestLifecycle_ErrorDuringFrameReturnCleansUpCallee
+--- PASS: TestLifecycle_ErrorDuringFrameReturnCleansUpCallee (0.00s)
+=== RUN   TestLifecycle_MaterializerAdoptsCloserViaResult
+--- PASS: TestLifecycle_MaterializerAdoptsCloserViaResult (0.00s)
+=== RUN   TestLifecycle_SecondMaterializeFailsPredictably
+--- PASS: TestLifecycle_SecondMaterializeFailsPredictably (0.00s)
+=== RUN   TestLifecycle_MaterializeErrorDoesNotLeakClosers
+--- PASS: TestLifecycle_MaterializeErrorDoesNotLeakClosers (0.00s)
+=== RUN   TestLifecycle_MaterializeAdoptsMultipleClosers
+--- PASS: TestLifecycle_MaterializeAdoptsMultipleClosers (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/vm	0.451s
+=== RUN   TestFreshCursorStandaloneSettlesOnEveryExit
+=== RUN   TestFreshCursorStandaloneSettlesOnEveryExit/ForEach/exhaustion
+=== RUN   TestFreshCursorStandaloneSettlesOnEveryExit/ForEach/read_error
+=== RUN   TestFreshCursorStandaloneSettlesOnEveryExit/ForEach/read_and_release_errors
+=== RUN   TestFreshCursorStandaloneSettlesOnEveryExit/ForEach/release_error
+=== RUN   TestFreshCursorStandaloneSettlesOnEveryExit/ForEach/panicking_read
+=== RUN   TestFreshCursorStandaloneSettlesOnEveryExit/ForEach/joined_exhaustion
+=== RUN   TestFreshCursorStandaloneSettlesOnEveryExit/ForEach/wrapped_exhaustion
+=== RUN   TestFreshCursorStandaloneSettlesOnEveryExit/ToList/exhaustion
+=== RUN   TestFreshCursorStandaloneSettlesOnEveryExit/ToList/read_error
+=== RUN   TestFreshCursorStandaloneSettlesOnEveryExit/ToList/read_and_release_errors
+=== RUN   TestFreshCursorStandaloneSettlesOnEveryExit/ToList/release_error
+=== RUN   TestFreshCursorStandaloneSettlesOnEveryExit/ToList/panicking_read
+=== RUN   TestFreshCursorStandaloneSettlesOnEveryExit/ToList/joined_exhaustion
+=== RUN   TestFreshCursorStandaloneSettlesOnEveryExit/ToList/wrapped_exhaustion
+=== RUN   TestFreshCursorStandaloneSettlesOnEveryExit/ToMap/exhaustion
+=== RUN   TestFreshCursorStandaloneSettlesOnEveryExit/ToMap/read_error
+=== RUN   TestFreshCursorStandaloneSettlesOnEveryExit/ToMap/read_and_release_errors
+=== RUN   TestFreshCursorStandaloneSettlesOnEveryExit/ToMap/release_error
+=== RUN   TestFreshCursorStandaloneSettlesOnEveryExit/ToMap/panicking_read
+=== RUN   TestFreshCursorStandaloneSettlesOnEveryExit/ToMap/joined_exhaustion
+=== RUN   TestFreshCursorStandaloneSettlesOnEveryExit/ToMap/wrapped_exhaustion
+=== RUN   TestFreshCursorStandaloneSettlesOnEveryExit/ToInt/exhaustion
+=== RUN   TestFreshCursorStandaloneSettlesOnEveryExit/ToInt/release_error
+=== RUN   TestFreshCursorStandaloneSettlesOnEveryExit/ToInt/panicking_read
+=== RUN   TestFreshCursorStandaloneSettlesOnEveryExit/ToInt/joined_exhaustion
+=== RUN   TestFreshCursorStandaloneSettlesOnEveryExit/ToInt/wrapped_exhaustion
+=== RUN   TestFreshCursorStandaloneSettlesOnEveryExit/ToFloat/exhaustion
+=== RUN   TestFreshCursorStandaloneSettlesOnEveryExit/ToFloat/release_error
+=== RUN   TestFreshCursorStandaloneSettlesOnEveryExit/ToFloat/panicking_read
+=== RUN   TestFreshCursorStandaloneSettlesOnEveryExit/ToFloat/joined_exhaustion
+=== RUN   TestFreshCursorStandaloneSettlesOnEveryExit/ToFloat/wrapped_exhaustion
+=== RUN   TestFreshCursorStandaloneSettlesOnEveryExit/OpenCursor/exhaustion
+=== RUN   TestFreshCursorStandaloneSettlesOnEveryExit/OpenCursor/read_error
+=== RUN   TestFreshCursorStandaloneSettlesOnEveryExit/OpenCursor/read_and_release_errors
+=== RUN   TestFreshCursorStandaloneSettlesOnEveryExit/OpenCursor/release_error
+=== RUN   TestFreshCursorStandaloneSettlesOnEveryExit/OpenCursor/panicking_read
+=== RUN   TestFreshCursorStandaloneSettlesOnEveryExit/OpenCursor/joined_exhaustion
+=== RUN   TestFreshCursorStandaloneSettlesOnEveryExit/OpenCursor/wrapped_exhaustion
+--- PASS: TestFreshCursorStandaloneSettlesOnEveryExit (0.00s)
+    --- PASS: TestFreshCursorStandaloneSettlesOnEveryExit/ForEach/exhaustion (0.00s)
+    --- PASS: TestFreshCursorStandaloneSettlesOnEveryExit/ForEach/read_error (0.00s)
+    --- PASS: TestFreshCursorStandaloneSettlesOnEveryExit/ForEach/read_and_release_errors (0.00s)
+    --- PASS: TestFreshCursorStandaloneSettlesOnEveryExit/ForEach/release_error (0.00s)
+    --- PASS: TestFreshCursorStandaloneSettlesOnEveryExit/ForEach/panicking_read (0.00s)
+    --- PASS: TestFreshCursorStandaloneSettlesOnEveryExit/ForEach/joined_exhaustion (0.00s)
+    --- PASS: TestFreshCursorStandaloneSettlesOnEveryExit/ForEach/wrapped_exhaustion (0.00s)
+    --- PASS: TestFreshCursorStandaloneSettlesOnEveryExit/ToList/exhaustion (0.00s)
+    --- PASS: TestFreshCursorStandaloneSettlesOnEveryExit/ToList/read_error (0.00s)
+    --- PASS: TestFreshCursorStandaloneSettlesOnEveryExit/ToList/read_and_release_errors (0.00s)
+    --- PASS: TestFreshCursorStandaloneSettlesOnEveryExit/ToList/release_error (0.00s)
+    --- PASS: TestFreshCursorStandaloneSettlesOnEveryExit/ToList/panicking_read (0.00s)
+    --- PASS: TestFreshCursorStandaloneSettlesOnEveryExit/ToList/joined_exhaustion (0.00s)
+    --- PASS: TestFreshCursorStandaloneSettlesOnEveryExit/ToList/wrapped_exhaustion (0.00s)
+    --- PASS: TestFreshCursorStandaloneSettlesOnEveryExit/ToMap/exhaustion (0.00s)
+    --- PASS: TestFreshCursorStandaloneSettlesOnEveryExit/ToMap/read_error (0.00s)
+    --- PASS: TestFreshCursorStandaloneSettlesOnEveryExit/ToMap/read_and_release_errors (0.00s)
+    --- PASS: TestFreshCursorStandaloneSettlesOnEveryExit/ToMap/release_error (0.00s)
+    --- PASS: TestFreshCursorStandaloneSettlesOnEveryExit/ToMap/panicking_read (0.00s)
+    --- PASS: TestFreshCursorStandaloneSettlesOnEveryExit/ToMap/joined_exhaustion (0.00s)
+    --- PASS: TestFreshCursorStandaloneSettlesOnEveryExit/ToMap/wrapped_exhaustion (0.00s)
+    --- PASS: TestFreshCursorStandaloneSettlesOnEveryExit/ToInt/exhaustion (0.00s)
+    --- PASS: TestFreshCursorStandaloneSettlesOnEveryExit/ToInt/release_error (0.00s)
+    --- PASS: TestFreshCursorStandaloneSettlesOnEveryExit/ToInt/panicking_read (0.00s)
+    --- PASS: TestFreshCursorStandaloneSettlesOnEveryExit/ToInt/joined_exhaustion (0.00s)
+    --- PASS: TestFreshCursorStandaloneSettlesOnEveryExit/ToInt/wrapped_exhaustion (0.00s)
+    --- PASS: TestFreshCursorStandaloneSettlesOnEveryExit/ToFloat/exhaustion (0.00s)
+    --- PASS: TestFreshCursorStandaloneSettlesOnEveryExit/ToFloat/release_error (0.00s)
+    --- PASS: TestFreshCursorStandaloneSettlesOnEveryExit/ToFloat/panicking_read (0.00s)
+    --- PASS: TestFreshCursorStandaloneSettlesOnEveryExit/ToFloat/joined_exhaustion (0.00s)
+    --- PASS: TestFreshCursorStandaloneSettlesOnEveryExit/ToFloat/wrapped_exhaustion (0.00s)
+    --- PASS: TestFreshCursorStandaloneSettlesOnEveryExit/OpenCursor/exhaustion (0.00s)
+    --- PASS: TestFreshCursorStandaloneSettlesOnEveryExit/OpenCursor/read_error (0.00s)
+    --- PASS: TestFreshCursorStandaloneSettlesOnEveryExit/OpenCursor/read_and_release_errors (0.00s)
+    --- PASS: TestFreshCursorStandaloneSettlesOnEveryExit/OpenCursor/release_error (0.00s)
+    --- PASS: TestFreshCursorStandaloneSettlesOnEveryExit/OpenCursor/panicking_read (0.00s)
+    --- PASS: TestFreshCursorStandaloneSettlesOnEveryExit/OpenCursor/joined_exhaustion (0.00s)
+    --- PASS: TestFreshCursorStandaloneSettlesOnEveryExit/OpenCursor/wrapped_exhaustion (0.00s)
+=== RUN   TestFreshCursorStandaloneEarlyExitAndCallbackFailure
+=== RUN   TestFreshCursorStandaloneEarlyExitAndCallbackFailure/early_break
+=== RUN   TestFreshCursorStandaloneEarlyExitAndCallbackFailure/callback_failure
+--- PASS: TestFreshCursorStandaloneEarlyExitAndCallbackFailure (0.00s)
+    --- PASS: TestFreshCursorStandaloneEarlyExitAndCallbackFailure/early_break (0.00s)
+    --- PASS: TestFreshCursorStandaloneEarlyExitAndCallbackFailure/callback_failure (0.00s)
+=== RUN   TestFreshCursorCleanupPanicBecomesError
+--- PASS: TestFreshCursorCleanupPanicBecomesError (0.00s)
+=== RUN   TestFreshCursorRejectsBeforeTheFactoryRuns
+=== RUN   TestFreshCursorRejectsBeforeTheFactoryRuns/cancelled
+=== RUN   TestFreshCursorRejectsBeforeTheFactoryRuns/zero_grant
+=== RUN   TestFreshCursorRejectsBeforeTheFactoryRuns/grant_error
+=== RUN   TestFreshCursorRejectsBeforeTheFactoryRuns/factory_error
+=== RUN   TestFreshCursorRejectsBeforeTheFactoryRuns/nil_source
+--- PASS: TestFreshCursorRejectsBeforeTheFactoryRuns (0.00s)
+    --- PASS: TestFreshCursorRejectsBeforeTheFactoryRuns/cancelled (0.00s)
+    --- PASS: TestFreshCursorRejectsBeforeTheFactoryRuns/zero_grant (0.00s)
+    --- PASS: TestFreshCursorRejectsBeforeTheFactoryRuns/grant_error (0.00s)
+    --- PASS: TestFreshCursorRejectsBeforeTheFactoryRuns/factory_error (0.00s)
+    --- PASS: TestFreshCursorRejectsBeforeTheFactoryRuns/nil_source (0.00s)
+=== RUN   TestFreshCursorRejectsMalformedFactoryOutput
+=== RUN   TestFreshCursorRejectsMalformedFactoryOutput/foreign_handle
+=== RUN   TestFreshCursorRejectsMalformedFactoryOutput/settled_handle
+=== RUN   TestFreshCursorRejectsMalformedFactoryOutput/no_release_action
+=== RUN   TestFreshCursorRejectsMalformedFactoryOutput/nil_cursor
+--- PASS: TestFreshCursorRejectsMalformedFactoryOutput (0.00s)
+    --- PASS: TestFreshCursorRejectsMalformedFactoryOutput/foreign_handle (0.00s)
+    --- PASS: TestFreshCursorRejectsMalformedFactoryOutput/settled_handle (0.00s)
+    --- PASS: TestFreshCursorRejectsMalformedFactoryOutput/no_release_action (0.00s)
+    --- PASS: TestFreshCursorRejectsMalformedFactoryOutput/nil_cursor (0.00s)
+=== RUN   TestFreshCursorStandaloneCannotPublish
+--- PASS: TestFreshCursorStandaloneCannotPublish (0.00s)
+=== RUN   TestFreshCursorUnderIssuedAuthority
+--- PASS: TestFreshCursorUnderIssuedAuthority (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/runtime	0.207s
+=== RUN   TestMaterializeCanceledRootRetainsDiscoveredResources
+=== RUN   TestMaterializeCanceledRootRetainsDiscoveredResources/application/json
+=== RUN   TestMaterializeCanceledRootRetainsDiscoveredResources/application/vnd.msgpack
+--- PASS: TestMaterializeCanceledRootRetainsDiscoveredResources (0.02s)
+    --- PASS: TestMaterializeCanceledRootRetainsDiscoveredResources/application/json (0.00s)
+    --- PASS: TestMaterializeCanceledRootRetainsDiscoveredResources/application/vnd.msgpack (0.00s)
+=== RUN   TestCodecDiscoversStoredMutationBeforeKeyWriteFailure
+=== RUN   TestCodecDiscoversStoredMutationBeforeKeyWriteFailure/application/json
+=== RUN   TestCodecDiscoversStoredMutationBeforeKeyWriteFailure/application/vnd.msgpack
+--- PASS: TestCodecDiscoversStoredMutationBeforeKeyWriteFailure (0.00s)
+    --- PASS: TestCodecDiscoversStoredMutationBeforeKeyWriteFailure/application/json (0.00s)
+    --- PASS: TestCodecDiscoversStoredMutationBeforeKeyWriteFailure/application/vnd.msgpack (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/engine/internal/session	0.446s
+=== RUN   TestAcquireConcurrentFactories
+=== RUN   TestAcquireConcurrentFactories/independent
+=== RUN   TestAcquireConcurrentFactories/final_slot
+--- PASS: TestAcquireConcurrentFactories (0.00s)
+    --- PASS: TestAcquireConcurrentFactories/independent (0.00s)
+    --- PASS: TestAcquireConcurrentFactories/final_slot (0.00s)
+=== RUN   TestAcquireConcurrentAliasedOffers
+--- PASS: TestAcquireConcurrentAliasedOffers (0.00s)
+=== RUN   TestAcquireNestedIndependentResources
+--- PASS: TestAcquireNestedIndependentResources (0.00s)
+=== RUN   TestAcquireCanceledFactoryRollback
+=== RUN   TestAcquireCanceledFactoryRollback/ordinary_Go_closer
+=== RUN   TestAcquireCanceledFactoryRollback/managed_cleanup_panic
+--- PASS: TestAcquireCanceledFactoryRollback (0.00s)
+    --- PASS: TestAcquireCanceledFactoryRollback/ordinary_Go_closer (0.00s)
+    --- PASS: TestAcquireCanceledFactoryRollback/managed_cleanup_panic (0.00s)
+=== RUN   TestAcquireRevokedAfterCanceledCommit
+--- PASS: TestAcquireRevokedAfterCanceledCommit (0.00s)
+=== RUN   TestAcquireRevokedWorkerRetainsChargeDuringRollback
+--- PASS: TestAcquireRevokedWorkerRetainsChargeDuringRollback (0.00s)
+=== RUN   TestAcquireRevokedWorkerPreservesFactoryError
+--- PASS: TestAcquireRevokedWorkerPreservesFactoryError (0.00s)
+=== RUN   TestAcquireKeepsNativeType
+--- PASS: TestAcquireKeepsNativeType (0.00s)
+=== RUN   TestAcquireHostPreservesValueAndCanonicalIdentity
+--- PASS: TestAcquireHostPreservesValueAndCanonicalIdentity (0.00s)
+=== RUN   TestAcquireHostReusesDynamicManagedHandle
+--- PASS: TestAcquireHostReusesDynamicManagedHandle (0.00s)
+=== RUN   TestAcquireRefundsFailedFactoryAndAccessor
+--- PASS: TestAcquireRefundsFailedFactoryAndAccessor (0.00s)
+=== RUN   TestAcquireRejectsMalformedOutputWithoutCleanupAuthority
+--- PASS: TestAcquireRejectsMalformedOutputWithoutCleanupAuthority (0.00s)
+=== RUN   TestAcquireRejectsForeignAndSettledOutput
+--- PASS: TestAcquireRejectsForeignAndSettledOutput (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/sdk	0.316s
+=== RUN   TestPrivatePublicationAndDetachedResult
+--- PASS: TestPrivatePublicationAndDetachedResult (0.00s)
+=== RUN   TestDrainAttemptsEveryReleaseInOrder
+--- PASS: TestDrainAttemptsEveryReleaseInOrder (0.00s)
+=== RUN   TestCapacityReservationAndConversion
+--- PASS: TestCapacityReservationAndConversion (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/ownership	0.385s
+=== RUN   TestOverlappingDetachedResults
+--- PASS: TestOverlappingDetachedResults (0.00s)
+=== RUN   TestLateMaterializerFactoryRollsBack
+--- PASS: TestLateMaterializerFactoryRollsBack (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/materialization	0.351s
