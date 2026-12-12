@@ -1,0 +1,34 @@
+                   │  plain.txt  │              scope.txt               │
+                   │   sec/op    │   sec/op     vs base                 │
+Ordinary/Scalar-2    24.63n ± 1%   61.27n ± 5%  +148.78% (p=0.000 n=10)
+Ordinary/FreshVM-2   403.4n ± 7%   445.6n ± 3%   +10.46% (p=0.002 n=10)
+Ordinary/Loop-2      5.604µ ± 2%   5.616µ ± 1%         ~ (p=0.542 n=10)
+Ordinary/UDF-2       9.768µ ± 2%   9.845µ ± 1%         ~ (p=0.247 n=10)
+Ordinary/Host-2      7.092µ ± 5%   7.242µ ± 3%         ~ (p=0.436 n=10)
+Ordinary/Fixed-2     5.574µ ± 3%   5.659µ ± 2%         ~ (p=0.171 n=10)
+Ordinary/Deep-2      2.500µ ± 7%   2.578µ ± 2%         ~ (p=0.159 n=10)
+geomean              1.767µ        2.064µ        +16.81%
+
+                   │   plain.txt    │              scope.txt              │
+                   │      B/op      │     B/op      vs base               │
+Ordinary/Scalar-2       0.00 ± 0%       80.00 ± 0%       ? (p=0.000 n=10)
+Ordinary/FreshVM-2     848.0 ± 0%       928.0 ± 0%  +9.43% (p=0.000 n=10)
+Ordinary/Loop-2      4.273Ki ± 0%     4.352Ki ± 0%  +1.83% (p=0.000 n=10)
+Ordinary/UDF-2       4.273Ki ± 0%     4.352Ki ± 0%  +1.83% (p=0.000 n=10)
+Ordinary/Host-2      6.266Ki ± 0%     6.344Ki ± 0%  +1.25% (p=0.000 n=10)
+Ordinary/Fixed-2     4.266Ki ± 0%     4.344Ki ± 0%  +1.83% (p=0.000 n=10)
+Ordinary/Deep-2      2.516Ki ± 0%     2.594Ki ± 0%  +3.11% (p=0.000 n=10)
+geomean                           ¹   1.919Ki       ?
+¹ summaries must be >0 to compute geomean
+
+                   │  plain.txt   │              scope.txt              │
+                   │  allocs/op   │  allocs/op   vs base                │
+Ordinary/Scalar-2    0.000 ± 0%      2.000 ± 0%        ? (p=0.000 n=10)
+Ordinary/FreshVM-2   18.00 ± 0%      20.00 ± 0%  +11.11% (p=0.000 n=10)
+Ordinary/Loop-2      10.00 ± 0%      12.00 ± 0%  +20.00% (p=0.000 n=10)
+Ordinary/UDF-2       10.00 ± 0%      12.00 ± 0%  +20.00% (p=0.000 n=10)
+Ordinary/Host-2      137.0 ± 0%      139.0 ± 0%   +1.46% (p=0.000 n=10)
+Ordinary/Fixed-2     9.000 ± 0%     11.000 ± 0%  +22.22% (p=0.000 n=10)
+Ordinary/Deep-2      129.0 ± 0%      131.0 ± 0%   +1.55% (p=0.000 n=10)
+geomean                         ¹    19.71       ?
+¹ summaries must be >0 to compute geomean

@@ -1,0 +1,37 @@
+| Benchmark | Input | Median ns/op | [p25, p75] ns/op | ops/s | B/op | allocs/op | Δ ns/op vs first |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `BenchmarkGraph/leases=0/nodes=10000/G-2` | `March` | 67816 | [66569, 70094] | 14745.78 | 483360 | 3 | — |
+| `BenchmarkGraph/leases=0/nodes=10000/P-2` | `March` | 69350 | [68027.5, 70363] | 14419.61 | 483360 | 3 | — |
+| `BenchmarkGraph/leases=0/nodes=10000/R-2` | `March` | 68200.5 | [67442.75, 69682.25] | 14662.65 | 483360 | 3 | — |
+| `BenchmarkGraph/leases=1/nodes=10000/G-2` | `March` | 134391 | [133828.25, 139542.25] | 7440.97 | 493672 | 6 | — |
+| `BenchmarkGraph/leases=1/nodes=10000/P-2` | `March` | 67671.5 | [66563.75, 68939] | 14777.27 | 483440 | 6 | — |
+| `BenchmarkGraph/leases=1/nodes=10000/R-2` | `March` | 67455.5 | [65471.75, 71427] | 14824.59 | 483432 | 5 | — |
+| `BenchmarkGraph/leases=1/nodes=16/G-2` | `March` | 285 | [282.425, 291.925] | 3508771.93 | 936 | 5 | — |
+| `BenchmarkGraph/leases=1/nodes=16/P-2` | `March` | 185.9 | [178.7, 193.925] | 5379236.15 | 944 | 6 | — |
+| `BenchmarkGraph/leases=1/nodes=16/R-2` | `March` | 176.4 | [171.55, 179.75] | 5668934.24 | 936 | 5 | — |
+| `BenchmarkGraph/leases=1024/nodes=16/G-2` | `March` | 18001.5 | [17684.5, 18329.25] | 55550.93 | 75872 | 1028 | — |
+| `BenchmarkGraph/leases=1024/nodes=16/P-2` | `March` | 17338 | [17146, 17432.25] | 57676.78 | 75880 | 1029 | — |
+| `BenchmarkGraph/leases=1024/nodes=16/R-2` | `March` | 17280.5 | [16921.25, 17692.75] | 57868.70 | 75872 | 1028 | — |
+| `BenchmarkInstalled/Deep-2` | `March` | 2625 | [2611, 2640.5] | 380952.38 | 2656 | 131 | — |
+| `BenchmarkInstalled/Fixed-2` | `March` | 5842.5 | [5811.75, 5906.25] | 171159.61 | 4448 | 11 | — |
+| `BenchmarkInstalled/FreshVM-2` | `March` | 507.1 | [495.075, 512.825] | 1971997.63 | 928 | 20 | — |
+| `BenchmarkInstalled/Host-2` | `March` | 7453 | [7329.5, 7585.5] | 134174.16 | 6496 | 139 | — |
+| `BenchmarkInstalled/Loop-2` | `March` | 5941 | [5875, 5971.25] | 168321.83 | 4456 | 12 | — |
+| `BenchmarkInstalled/Scalar-2` | `March` | 67.04 | [65.645, 67.27] | 14916467.78 | 80 | 2 | — |
+| `BenchmarkInstalled/UDF-2` | `March` | 10154.5 | [10096.25, 10218.75] | 98478.51 | 4456 | 12 | — |
+| `BenchmarkLifetime/N1/Caller-2` | `March` | 367.3 | [359.25, 372.325] | 2722570.11 | 512 | 11 | — |
+| `BenchmarkLifetime/N1/Local-2` | `March` | 352.75 | [347.2, 355.95] | 2834868.89 | 496 | 10 | — |
+| `BenchmarkLifetime/N1/Scope-2` | `March` | 394.9 | [387.825, 403.5] | 2532286.65 | 560 | 12 | — |
+| `BenchmarkLifetime/N1024/Caller-2` | `March` | 138837 | [136899.75, 142717.5] | 7202.69 | 197288 | 4635 | — |
+| `BenchmarkLifetime/N1024/Local-2` | `March` | 118200 | [113340.5, 124813.25] | 8460.24 | 137528 | 4623 | — |
+| `BenchmarkLifetime/N1024/Scope-2` | `March` | 141698.5 | [140306.25, 142663.75] | 7057.24 | 197336.5 | 4636 | — |
+| `BenchmarkLifetime/N16/Caller-2` | `March` | 1952 | [1945.75, 1993] | 512295.08 | 1952 | 60 | — |
+| `BenchmarkLifetime/N16/Local-2` | `March` | 1594 | [1574.5, 1626.75] | 627352.57 | 1456 | 55 | — |
+| `BenchmarkLifetime/N16/Scope-2` | `March` | 2033 | [2021, 2089.75] | 491883.92 | 2000 | 61 | — |
+| `BenchmarkOrdinary/Deep-2` | `March` | 2559.5 | [2525.75, 2587.25] | 390701.31 | 2576 | 129 | — |
+| `BenchmarkOrdinary/Fixed-2` | `March` | 6427.5 | [6314, 6486] | 155581.49 | 4368 | 9 | — |
+| `BenchmarkOrdinary/FreshVM-2` | `March` | 522.1 | [509.1, 528.825] | 1915341.89 | 848 | 18 | — |
+| `BenchmarkOrdinary/Host-2` | `March` | 8221.5 | [8109, 8342.5] | 121632.31 | 6416 | 137 | — |
+| `BenchmarkOrdinary/Loop-2` | `March` | 6541 | [6491.75, 6579.75] | 152881.82 | 4376 | 10 | — |
+| `BenchmarkOrdinary/Scalar-2` | `March` | 24.675 | [24.5825, 24.8675] | 40526849.04 | 0 | 0 | — |
+| `BenchmarkOrdinary/UDF-2` | `March` | 11109 | [11097.25, 11162.75] | 90017.10 | 4376 | 10 | — |

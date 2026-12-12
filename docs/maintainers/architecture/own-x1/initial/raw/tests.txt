@@ -1,0 +1,80 @@
+=== RUN   TestBatch
+--- PASS: TestBatch (0.00s)
+=== RUN   TestExternal
+--- PASS: TestExternal (0.00s)
+=== RUN   TestCleanupLatency
+    drain_test.go:93: delay=0s ns p50=5000 p95=5292 p99=6667 all=[4458 4458 4459 4500 4500 4500 4542 4583 4625 4625 4667 4750 4792 4833 4833 4833 4833 4834 4875 4875 4875 4875 4875 4875 4917 4917 4917 4917 4958 4958 4958 4958 4958 4958 4959 4959 4959 4959 4959 4959 5000 5000 5000 5000 5000 5000 5000 5000 5000 5000 5000 5000 5041 5041 5041 5041 5041 5042 5042 5042 5042 5042 5042 5042 5042 5042 5042 5083 5083 5083 5083 5083 5084 5084 5084 5125 5125 5125 5125 5125 5125 5125 5125 5125 5125 5166 5167 5167 5167 5167 5167 5167 5208 5209 5292 5292 5292 6208 6250 6667 25833]
+    drain_test.go:93: delay=1ms ns p50=1149667 p95=1161250 p99=1176166 all=[1061875 1061959 1115750 1134500 1135167 1135542 1135917 1136041 1136083 1136125 1136750 1137042 1137167 1137709 1139208 1139542 1139916 1139958 1140500 1140583 1140583 1142708 1143250 1144916 1144917 1145250 1145500 1145708 1146125 1146208 1146375 1146500 1146792 1146833 1147041 1147042 1147500 1147958 1147958 1148000 1148084 1148125 1148125 1148292 1148417 1148584 1148917 1149208 1149417 1149584 1149667 1149833 1149834 1150000 1150208 1150250 1150333 1150375 1150583 1150709 1150916 1151000 1151250 1151542 1151917 1152292 1152416 1152667 1153000 1153209 1153375 1153459 1153709 1153958 1154291 1155000 1155459 1155500 1155500 1155750 1155958 1156500 1156917 1156917 1157125 1157500 1157625 1157667 1157834 1158542 1158958 1159625 1159750 1160208 1160500 1161250 1161958 1163542 1167542 1176166 1199291]
+--- PASS: TestCleanupLatency (0.12s)
+=== RUN   TestGraphLiveReturn
+--- PASS: TestGraphLiveReturn (0.00s)
+=== RUN   TestGraphSharedCycle
+--- PASS: TestGraphSharedCycle (0.00s)
+=== RUN   TestGraphOpaque
+--- PASS: TestGraphOpaque (0.00s)
+=== RUN   TestGraphHiddenMutation
+--- PASS: TestGraphHiddenMutation (0.00s)
+=== RUN   TestGraphIndependentExport
+--- PASS: TestGraphIndependentExport (0.00s)
+=== RUN   TestGraphRetention
+    graph_workload_test.go:30: mode=R payload=0 open=1024 baseline_B=126816 held_delta_B=74520 closed_delta_B=-1320
+    graph_workload_test.go:30: mode=P payload=0 open=1 baseline_B=126096 held_delta_B=352 closed_delta_B=-552
+    graph_workload_test.go:30: mode=G payload=0 open=1 baseline_B=126096 held_delta_B=9816 closed_delta_B=-552
+    graph_workload_test.go:30: mode=R payload=16384 open=1024 baseline_B=126096 held_delta_B=16852504 closed_delta_B=-552
+    graph_workload_test.go:30: mode=P payload=16384 open=1 baseline_B=126096 held_delta_B=16736 closed_delta_B=-552
+    graph_workload_test.go:30: mode=G payload=16384 open=1 baseline_B=126096 held_delta_B=26200 closed_delta_B=-552
+--- PASS: TestGraphRetention (0.01s)
+=== RUN   TestHeapRegisters
+    heap_test.go:58: heap bytes base=1075008 after_discard=+8388656 after_reuse=+48
+--- PASS: TestHeapRegisters (0.01s)
+=== RUN   TestLifecycle
+=== RUN   TestLifecycle/Caller
+    lifecycle_test.go:31: uncapped issued=4096 peak=4096 attempts=4096 open=0
+    lifecycle_test.go:49: limit=32 issued=32 peak=32 attempts=32 open=0
+=== RUN   TestLifecycle/Scope
+    lifecycle_test.go:31: uncapped issued=4096 peak=4096 attempts=4096 open=0
+    lifecycle_test.go:49: limit=32 issued=32 peak=32 attempts=32 open=0
+=== RUN   TestLifecycle/Local
+    lifecycle_test.go:31: uncapped issued=4096 peak=1 attempts=4096 open=0
+    lifecycle_test.go:49: limit=32 issued=4096 peak=1 attempts=4096 open=0
+--- PASS: TestLifecycle (0.00s)
+    --- PASS: TestLifecycle/Caller (0.00s)
+    --- PASS: TestLifecycle/Scope (0.00s)
+    --- PASS: TestLifecycle/Local (0.00s)
+=== RUN   TestReuse
+    reuse_test.go:40: outer={issued:160000 open:0 peak:16 attempts:160000 limit:0} inner={issued:100 open:0 peak:1 attempts:100 limit:0}
+--- PASS: TestReuse (0.02s)
+=== RUN   TestIndependent
+=== RUN   TestIndependent/Caller
+=== PAUSE TestIndependent/Caller
+=== RUN   TestIndependent/Scope
+=== PAUSE TestIndependent/Scope
+=== RUN   TestIndependent/Local
+=== PAUSE TestIndependent/Local
+=== CONT  TestIndependent/Caller
+=== CONT  TestIndependent/Local
+=== CONT  TestIndependent/Scope
+--- PASS: TestIndependent (0.00s)
+    --- PASS: TestIndependent/Local (0.00s)
+    --- PASS: TestIndependent/Caller (0.00s)
+    --- PASS: TestIndependent/Scope (0.00s)
+=== RUN   TestDeliveryPanic
+--- PASS: TestDeliveryPanic (0.00s)
+=== RUN   TestOrdinary
+=== RUN   TestOrdinary/Scalar
+=== RUN   TestOrdinary/FreshVM
+=== RUN   TestOrdinary/Loop
+=== RUN   TestOrdinary/UDF
+=== RUN   TestOrdinary/Host
+=== RUN   TestOrdinary/Fixed
+=== RUN   TestOrdinary/Deep
+--- PASS: TestOrdinary (0.06s)
+    --- PASS: TestOrdinary/Scalar (0.00s)
+    --- PASS: TestOrdinary/FreshVM (0.00s)
+    --- PASS: TestOrdinary/Loop (0.00s)
+    --- PASS: TestOrdinary/UDF (0.00s)
+    --- PASS: TestOrdinary/Host (0.00s)
+    --- PASS: TestOrdinary/Fixed (0.00s)
+    --- PASS: TestOrdinary/Deep (0.05s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/ownx1	0.654s

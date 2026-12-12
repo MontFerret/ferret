@@ -1,0 +1,187 @@
+=== RUN   TestCaughtLoop
+    caught_test.go:32: level=0 limit="" calls=1 result=*data.DataSet err=<nil> closes=1 catch=[[0 10 9]]
+        .isa 1
+        .asm 1
+
+        .meta
+          compiler 2.0.0
+          opt O0
+
+        .prog 6 1 1  ; regs consts params
+
+        .params
+          src
+
+        .consts
+          "FAILX"
+
+        .func
+          FAILX 0 ; name params
+
+        .entry
+          0: LOADP R2 1  ; @src
+
+        loop.1.1.start
+          1: DSET R1 0
+          2: ITER R4 R2
+
+        loop.1.1.cond
+          3: ITNEXT @loop.1.1.end R4
+          4: ITVAL R3 R4
+
+        loop.1.1.body
+          5: LOADC R5 C0  ; "FAILX"
+          6: HCALL R5 ; host FAILX
+          7: PUSH R1 R5
+          8: JMP @loop.1.1.cond
+
+        loop.1.1.end
+          9: CLOSE R4
+          10: RET R1
+    caught_test.go:32: level=0 limit="LIMIT 1" calls=1 result=*data.DataSet err=<nil> closes=0 catch=[[0 13 12]]
+        .isa 1
+        .asm 1
+
+        .meta
+          compiler 2.0.0
+          opt O0
+
+        .prog 8 2 1  ; regs consts params
+
+        .params
+          src
+
+        .consts
+          1
+          "FAILX"
+
+        .func
+          FAILX 0 ; name params
+
+        .entry
+          0: LOADP R2 1  ; @src
+
+        loop.1.1.start
+          1: DSET R1 0
+          2: ITER R4 R2
+
+        loop.1.1.cond
+          3: ITNEXT @loop.1.1.end R4
+          4: ITVAL R3 R4
+
+        loop.1.1.body
+          5: LOADC R5 C0  ; 1
+          6: ITLIM @loop.1.1.end R6 R5
+          7: LOADC R7 C1  ; "FAILX"
+          8: HCALL R7 ; host FAILX
+          9: PUSH R1 R7
+          10: JMP @loop.1.1.cond
+
+        loop.1.1.end
+          11: CLOSE R4
+          12: LOADZ R6
+          13: RET R1
+    caught_test.go:32: level=1 limit="" calls=1 result=*data.DataSet err=<nil> closes=1 catch=[[0 10 9]]
+        .isa 1
+        .asm 1
+
+        .meta
+          compiler 2.0.0
+          opt O1
+
+        .prog 4 1 1  ; regs consts params
+
+        .params
+          src
+
+        .consts
+          "FAILX"
+
+        .func
+          FAILX 0 ; name params
+
+        .entry
+          0: LOADP R3 1  ; @src
+
+        loop.1.1.start
+          1: DSET R1 0
+          2: ITER R2 R3
+
+        loop.1.1.cond
+          3: ITNEXT @loop.1.1.end R2
+          4: ITVAL R3 R2
+
+        loop.1.1.body
+          5: LOADC R3 C0  ; "FAILX"
+          6: HCALL R3 ; host FAILX
+          7: PUSH R1 R3
+          8: JMP @loop.1.1.cond
+
+        loop.1.1.end
+          9: CLOSE R2
+          10: RET R1
+    caught_test.go:32: level=1 limit="LIMIT 1" calls=1 result=*data.DataSet err=<nil> closes=0 catch=[[0 13 12]]
+        .isa 1
+        .asm 1
+
+        .meta
+          compiler 2.0.0
+          opt O1
+
+        .prog 5 2 1  ; regs consts params
+
+        .params
+          src
+
+        .consts
+          1
+          "FAILX"
+
+        .func
+          FAILX 0 ; name params
+
+        .entry
+          0: LOADP R4 1  ; @src
+
+        loop.1.1.start
+          1: DSET R1 0
+          2: ITER R2 R4
+
+        loop.1.1.cond
+          3: ITNEXT @loop.1.1.end R2
+          4: ITVAL R4 R2
+
+        loop.1.1.body
+          5: LOADC R4 C0  ; 1
+          6: ITLIM @loop.1.1.end R3 R4
+          7: LOADC R4 C1  ; "FAILX"
+          8: HCALL R4 ; host FAILX
+          9: PUSH R1 R4
+          10: JMP @loop.1.1.cond
+
+        loop.1.1.end
+          11: CLOSE R2
+          12: LOADZ R3
+          13: RET R1
+--- PASS: TestCaughtLoop (0.01s)
+=== RUN   TestRebind
+    caught_test.go:61: requested=1 reused=1 fresh=1
+    caught_test.go:61: requested=2 reused=1 fresh=2
+--- PASS: TestRebind (0.00s)
+=== RUN   TestGuarded
+=== RUN   TestGuarded/eof
+    guard_test.go:79: opens=1 closes=1 err=<nil>
+=== RUN   TestGuarded/partial
+    guard_test.go:79: opens=1 closes=1 err=<nil>
+=== RUN   TestGuarded/caught
+    guard_test.go:79: opens=1 closes=1 err=<nil>
+=== RUN   TestGuarded/combined
+    guard_test.go:79: opens=1 closes=1 err=Runtime Error
+        release
+--- PASS: TestGuarded (0.00s)
+    --- PASS: TestGuarded/eof (0.00s)
+    --- PASS: TestGuarded/partial (0.00s)
+    --- PASS: TestGuarded/caught (0.00s)
+    --- PASS: TestGuarded/combined (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2	0.484s

@@ -1,0 +1,400 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkGraph/leases=0/nodes=10000/R-2         	    1538	     68048 ns/op	  483360 B/op	       3 allocs/op
+BenchmarkGraph/leases=0/nodes=10000/P-2         	    1940	     67963 ns/op	  483360 B/op	       3 allocs/op
+BenchmarkGraph/leases=0/nodes=10000/G-2         	    1790	     68277 ns/op	  483360 B/op	       3 allocs/op
+BenchmarkGraph/leases=1/nodes=10000/R-2         	    1902	     64822 ns/op	  483432 B/op	       5 allocs/op
+BenchmarkGraph/leases=1/nodes=10000/P-2         	    1711	     66447 ns/op	  483440 B/op	       6 allocs/op
+BenchmarkGraph/leases=1/nodes=10000/G-2         	     814	    132801 ns/op	  493672 B/op	       6 allocs/op
+BenchmarkGraph/leases=1/nodes=16/R-2            	  604584	       183.7 ns/op	     936 B/op	       5 allocs/op
+BenchmarkGraph/leases=1/nodes=16/P-2            	  626676	       206.2 ns/op	     944 B/op	       6 allocs/op
+BenchmarkGraph/leases=1/nodes=16/G-2            	  434067	       299.1 ns/op	     936 B/op	       5 allocs/op
+BenchmarkGraph/leases=1024/nodes=16/R-2         	    6783	     17227 ns/op	   75872 B/op	    1028 allocs/op
+BenchmarkGraph/leases=1024/nodes=16/P-2         	    6182	     17446 ns/op	   75880 B/op	    1029 allocs/op
+BenchmarkGraph/leases=1024/nodes=16/G-2         	    7083	     17169 ns/op	   75872 B/op	    1028 allocs/op
+BenchmarkLifetime/N1/Caller-2                   	  297054	       373.6 ns/op	     512 B/op	      11 allocs/op
+BenchmarkLifetime/N1/Scope-2                    	  306564	       387.4 ns/op	     560 B/op	      12 allocs/op
+BenchmarkLifetime/N1/Local-2                    	  346711	       335.5 ns/op	     496 B/op	      10 allocs/op
+BenchmarkLifetime/N16/Caller-2                  	   63807	      1948 ns/op	    1952 B/op	      60 allocs/op
+BenchmarkLifetime/N16/Scope-2                   	   58557	      1991 ns/op	    2000 B/op	      61 allocs/op
+BenchmarkLifetime/N16/Local-2                   	   76008	      1598 ns/op	    1456 B/op	      55 allocs/op
+BenchmarkLifetime/N1024/Caller-2                	     849	    167057 ns/op	  197288 B/op	    4635 allocs/op
+BenchmarkLifetime/N1024/Scope-2                 	     855	    143177 ns/op	  197336 B/op	    4636 allocs/op
+BenchmarkLifetime/N1024/Local-2                 	    1068	    126971 ns/op	  137528 B/op	    4623 allocs/op
+BenchmarkInstalled/Scalar-2                     	 1796559	        67.24 ns/op	      80 B/op	       2 allocs/op
+BenchmarkInstalled/FreshVM-2                    	  254443	       486.2 ns/op	     928 B/op	      20 allocs/op
+BenchmarkInstalled/Loop-2                       	   20468	      5960 ns/op	    4456 B/op	      12 allocs/op
+BenchmarkInstalled/UDF-2                        	   10000	     10192 ns/op	    4456 B/op	      12 allocs/op
+BenchmarkInstalled/Host-2                       	   15504	      7394 ns/op	    6496 B/op	     139 allocs/op
+BenchmarkInstalled/Fixed-2                      	   20336	      6054 ns/op	    4448 B/op	      11 allocs/op
+BenchmarkInstalled/Deep-2                       	   45493	      2623 ns/op	    2656 B/op	     131 allocs/op
+BenchmarkOrdinary/Scalar-2                      	 4878742	        24.58 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOrdinary/FreshVM-2                     	  227823	       506.1 ns/op	     848 B/op	      18 allocs/op
+BenchmarkOrdinary/Loop-2                        	   18733	      6475 ns/op	    4376 B/op	      10 allocs/op
+BenchmarkOrdinary/UDF-2                         	   10000	     11178 ns/op	    4376 B/op	      10 allocs/op
+BenchmarkOrdinary/Host-2                        	   14900	      8210 ns/op	    6416 B/op	     137 allocs/op
+BenchmarkOrdinary/Fixed-2                       	   18772	      6356 ns/op	    4368 B/op	       9 allocs/op
+BenchmarkOrdinary/Deep-2                        	   45456	      2549 ns/op	    2576 B/op	     129 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkGraph/leases=0/nodes=10000/R-2         	    1814	     65296 ns/op	  483363 B/op	       3 allocs/op
+BenchmarkGraph/leases=0/nodes=10000/P-2         	    1880	     69844 ns/op	  483360 B/op	       3 allocs/op
+BenchmarkGraph/leases=0/nodes=10000/G-2         	    1788	     66391 ns/op	  483360 B/op	       3 allocs/op
+BenchmarkGraph/leases=1/nodes=10000/R-2         	    1953	     69453 ns/op	  483432 B/op	       5 allocs/op
+BenchmarkGraph/leases=1/nodes=10000/P-2         	    1647	     67648 ns/op	  483440 B/op	       6 allocs/op
+BenchmarkGraph/leases=1/nodes=10000/G-2         	     927	    133880 ns/op	  493672 B/op	       6 allocs/op
+BenchmarkGraph/leases=1/nodes=16/R-2            	  791839	       180.0 ns/op	     936 B/op	       5 allocs/op
+BenchmarkGraph/leases=1/nodes=16/P-2            	  790687	       187.3 ns/op	     944 B/op	       6 allocs/op
+BenchmarkGraph/leases=1/nodes=16/G-2            	  402897	       280.7 ns/op	     936 B/op	       5 allocs/op
+BenchmarkGraph/leases=1024/nodes=16/R-2         	    7226	     16684 ns/op	   75872 B/op	    1028 allocs/op
+BenchmarkGraph/leases=1024/nodes=16/P-2         	    7582	     17362 ns/op	   75880 B/op	    1029 allocs/op
+BenchmarkGraph/leases=1024/nodes=16/G-2         	    7222	     19040 ns/op	   75872 B/op	    1028 allocs/op
+BenchmarkLifetime/N1/Caller-2                   	  331972	       359.0 ns/op	     512 B/op	      11 allocs/op
+BenchmarkLifetime/N1/Scope-2                    	  322598	       378.8 ns/op	     560 B/op	      12 allocs/op
+BenchmarkLifetime/N1/Local-2                    	  393878	       336.0 ns/op	     496 B/op	      10 allocs/op
+BenchmarkLifetime/N16/Caller-2                  	   62809	      1945 ns/op	    1952 B/op	      60 allocs/op
+BenchmarkLifetime/N16/Scope-2                   	   58800	      2017 ns/op	    2000 B/op	      61 allocs/op
+BenchmarkLifetime/N16/Local-2                   	   77415	      1576 ns/op	    1456 B/op	      55 allocs/op
+BenchmarkLifetime/N1024/Caller-2                	     858	    135413 ns/op	  197289 B/op	    4635 allocs/op
+BenchmarkLifetime/N1024/Scope-2                 	     922	    139192 ns/op	  197337 B/op	    4636 allocs/op
+BenchmarkLifetime/N1024/Local-2                 	    1023	    110275 ns/op	  137528 B/op	    4623 allocs/op
+BenchmarkInstalled/Scalar-2                     	 1799996	        66.05 ns/op	      80 B/op	       2 allocs/op
+BenchmarkInstalled/FreshVM-2                    	  244398	       493.5 ns/op	     928 B/op	      20 allocs/op
+BenchmarkInstalled/Loop-2                       	   17461	      6120 ns/op	    4456 B/op	      12 allocs/op
+BenchmarkInstalled/UDF-2                        	   10000	     10038 ns/op	    4456 B/op	      12 allocs/op
+BenchmarkInstalled/Host-2                       	   14384	      7732 ns/op	    6496 B/op	     139 allocs/op
+BenchmarkInstalled/Fixed-2                      	   20604	      5846 ns/op	    4448 B/op	      11 allocs/op
+BenchmarkInstalled/Deep-2                       	   45471	      2511 ns/op	    2656 B/op	     131 allocs/op
+BenchmarkOrdinary/Scalar-2                      	 4968661	        25.23 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOrdinary/FreshVM-2                     	  237002	       506.5 ns/op	     848 B/op	      18 allocs/op
+BenchmarkOrdinary/Loop-2                        	   18468	      6380 ns/op	    4376 B/op	      10 allocs/op
+BenchmarkOrdinary/UDF-2                         	   10000	     11108 ns/op	    4376 B/op	      10 allocs/op
+BenchmarkOrdinary/Host-2                        	   14781	      7989 ns/op	    6416 B/op	     137 allocs/op
+BenchmarkOrdinary/Fixed-2                       	   18660	      6287 ns/op	    4368 B/op	       9 allocs/op
+BenchmarkOrdinary/Deep-2                        	   47310	      2509 ns/op	    2576 B/op	     129 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkGraph/leases=0/nodes=10000/R-2         	    1882	     66834 ns/op	  483360 B/op	       3 allocs/op
+BenchmarkGraph/leases=0/nodes=10000/P-2         	    1765	     69640 ns/op	  483360 B/op	       3 allocs/op
+BenchmarkGraph/leases=0/nodes=10000/G-2         	    1912	     63677 ns/op	  483360 B/op	       3 allocs/op
+BenchmarkGraph/leases=1/nodes=10000/R-2         	    2154	     66800 ns/op	  483432 B/op	       5 allocs/op
+BenchmarkGraph/leases=1/nodes=10000/P-2         	    2104	     62717 ns/op	  483440 B/op	       6 allocs/op
+BenchmarkGraph/leases=1/nodes=10000/G-2         	     949	    131229 ns/op	  493672 B/op	       6 allocs/op
+BenchmarkGraph/leases=1/nodes=16/R-2            	  922603	       170.8 ns/op	     936 B/op	       5 allocs/op
+BenchmarkGraph/leases=1/nodes=16/P-2            	  675514	       189.8 ns/op	     944 B/op	       6 allocs/op
+BenchmarkGraph/leases=1/nodes=16/G-2            	  490312	       282.8 ns/op	     936 B/op	       5 allocs/op
+BenchmarkGraph/leases=1024/nodes=16/R-2         	    7500	     17036 ns/op	   75872 B/op	    1028 allocs/op
+BenchmarkGraph/leases=1024/nodes=16/P-2         	    6889	     17132 ns/op	   75880 B/op	    1029 allocs/op
+BenchmarkGraph/leases=1024/nodes=16/G-2         	    6945	     17156 ns/op	   75872 B/op	    1028 allocs/op
+BenchmarkLifetime/N1/Caller-2                   	  327361	       366.3 ns/op	     512 B/op	      11 allocs/op
+BenchmarkLifetime/N1/Scope-2                    	  343069	       389.1 ns/op	     560 B/op	      12 allocs/op
+BenchmarkLifetime/N1/Local-2                    	  292702	       356.7 ns/op	     496 B/op	      10 allocs/op
+BenchmarkLifetime/N16/Caller-2                  	   58693	      2021 ns/op	    1952 B/op	      60 allocs/op
+BenchmarkLifetime/N16/Scope-2                   	   54441	      2044 ns/op	    2000 B/op	      61 allocs/op
+BenchmarkLifetime/N16/Local-2                   	   76686	      1574 ns/op	    1456 B/op	      55 allocs/op
+BenchmarkLifetime/N1024/Caller-2                	     834	    144485 ns/op	  197288 B/op	    4635 allocs/op
+BenchmarkLifetime/N1024/Scope-2                 	     838	    141589 ns/op	  197336 B/op	    4636 allocs/op
+BenchmarkLifetime/N1024/Local-2                 	    1071	    115445 ns/op	  137528 B/op	    4623 allocs/op
+BenchmarkInstalled/Scalar-2                     	 1886247	        63.80 ns/op	      80 B/op	       2 allocs/op
+BenchmarkInstalled/FreshVM-2                    	  227874	       512.0 ns/op	     928 B/op	      20 allocs/op
+BenchmarkInstalled/Loop-2                       	   20336	      5952 ns/op	    4456 B/op	      12 allocs/op
+BenchmarkInstalled/UDF-2                        	   10000	     10117 ns/op	    4456 B/op	      12 allocs/op
+BenchmarkInstalled/Host-2                       	   16393	      7214 ns/op	    6496 B/op	     139 allocs/op
+BenchmarkInstalled/Fixed-2                      	   21250	      5750 ns/op	    4448 B/op	      11 allocs/op
+BenchmarkInstalled/Deep-2                       	   49260	      2561 ns/op	    2656 B/op	     131 allocs/op
+BenchmarkOrdinary/Scalar-2                      	 4878502	        24.59 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOrdinary/FreshVM-2                     	  217378	       497.9 ns/op	     848 B/op	      18 allocs/op
+BenchmarkOrdinary/Loop-2                        	   18538	      6552 ns/op	    4376 B/op	      10 allocs/op
+BenchmarkOrdinary/UDF-2                         	   10000	     11110 ns/op	    4376 B/op	      10 allocs/op
+BenchmarkOrdinary/Host-2                        	   15184	      8079 ns/op	    6416 B/op	     137 allocs/op
+BenchmarkOrdinary/Fixed-2                       	   18948	      6270 ns/op	    4368 B/op	       9 allocs/op
+BenchmarkOrdinary/Deep-2                        	   47382	      2552 ns/op	    2576 B/op	     129 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkGraph/leases=0/nodes=10000/R-2         	    1538	     68353 ns/op	  483363 B/op	       3 allocs/op
+BenchmarkGraph/leases=0/nodes=10000/P-2         	    1777	     70663 ns/op	  483360 B/op	       3 allocs/op
+BenchmarkGraph/leases=0/nodes=10000/G-2         	    1851	     62833 ns/op	  483360 B/op	       3 allocs/op
+BenchmarkGraph/leases=1/nodes=10000/R-2         	    1834	     64083 ns/op	  483432 B/op	       5 allocs/op
+BenchmarkGraph/leases=1/nodes=10000/P-2         	    1849	     63852 ns/op	  483440 B/op	       6 allocs/op
+BenchmarkGraph/leases=1/nodes=10000/G-2         	     824	    141345 ns/op	  493672 B/op	       6 allocs/op
+BenchmarkGraph/leases=1/nodes=16/R-2            	  691094	       179.0 ns/op	     936 B/op	       5 allocs/op
+BenchmarkGraph/leases=1/nodes=16/P-2            	  623281	       184.5 ns/op	     944 B/op	       6 allocs/op
+BenchmarkGraph/leases=1/nodes=16/G-2            	  402819	       285.6 ns/op	     936 B/op	       5 allocs/op
+BenchmarkGraph/leases=1024/nodes=16/R-2         	    6644	     19530 ns/op	   75872 B/op	    1028 allocs/op
+BenchmarkGraph/leases=1024/nodes=16/P-2         	    6463	     17391 ns/op	   75880 B/op	    1029 allocs/op
+BenchmarkGraph/leases=1024/nodes=16/G-2         	    6405	     19427 ns/op	   75872 B/op	    1028 allocs/op
+BenchmarkLifetime/N1/Caller-2                   	  308304	       356.4 ns/op	     512 B/op	      11 allocs/op
+BenchmarkLifetime/N1/Scope-2                    	  293204	       392.7 ns/op	     560 B/op	      12 allocs/op
+BenchmarkLifetime/N1/Local-2                    	  353925	       347.2 ns/op	     496 B/op	      10 allocs/op
+BenchmarkLifetime/N16/Caller-2                  	   62864	      1910 ns/op	    1952 B/op	      60 allocs/op
+BenchmarkLifetime/N16/Scope-2                   	   58731	      2030 ns/op	    2000 B/op	      61 allocs/op
+BenchmarkLifetime/N16/Local-2                   	   80539	      1558 ns/op	    1456 B/op	      55 allocs/op
+BenchmarkLifetime/N1024/Caller-2                	     888	    130439 ns/op	  197289 B/op	    4635 allocs/op
+BenchmarkLifetime/N1024/Scope-2                 	     889	    140288 ns/op	  197337 B/op	    4636 allocs/op
+BenchmarkLifetime/N1024/Local-2                 	    1095	    110549 ns/op	  137528 B/op	    4623 allocs/op
+BenchmarkInstalled/Scalar-2                     	 1754544	        64.00 ns/op	      80 B/op	       2 allocs/op
+BenchmarkInstalled/FreshVM-2                    	  249658	       475.3 ns/op	     928 B/op	      20 allocs/op
+BenchmarkInstalled/Loop-2                       	   20876	      5795 ns/op	    4456 B/op	      12 allocs/op
+BenchmarkInstalled/UDF-2                        	   10000	     10095 ns/op	    4456 B/op	      12 allocs/op
+BenchmarkInstalled/Host-2                       	   16178	      7223 ns/op	    6496 B/op	     139 allocs/op
+BenchmarkInstalled/Fixed-2                      	   20986	      5702 ns/op	    4448 B/op	      11 allocs/op
+BenchmarkInstalled/Deep-2                       	   43768	      2636 ns/op	    2656 B/op	     131 allocs/op
+BenchmarkOrdinary/Scalar-2                      	 4993384	        25.31 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOrdinary/FreshVM-2                     	  192356	       555.5 ns/op	     848 B/op	      18 allocs/op
+BenchmarkOrdinary/Loop-2                        	   17754	      6647 ns/op	    4376 B/op	      10 allocs/op
+BenchmarkOrdinary/UDF-2                         	   10000	     11162 ns/op	    4376 B/op	      10 allocs/op
+BenchmarkOrdinary/Host-2                        	   14371	      8495 ns/op	    6416 B/op	     137 allocs/op
+BenchmarkOrdinary/Fixed-2                       	   18373	      6487 ns/op	    4368 B/op	       9 allocs/op
+BenchmarkOrdinary/Deep-2                        	   44800	      2595 ns/op	    2576 B/op	     129 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkGraph/leases=0/nodes=10000/R-2         	    1617	     67283 ns/op	  483360 B/op	       3 allocs/op
+BenchmarkGraph/leases=0/nodes=10000/P-2         	    1933	     68221 ns/op	  483360 B/op	       3 allocs/op
+BenchmarkGraph/leases=0/nodes=10000/G-2         	    2032	     67103 ns/op	  483360 B/op	       3 allocs/op
+BenchmarkGraph/leases=1/nodes=10000/R-2         	    1687	     67909 ns/op	  483432 B/op	       5 allocs/op
+BenchmarkGraph/leases=1/nodes=10000/P-2         	    1773	     67695 ns/op	  483440 B/op	       6 allocs/op
+BenchmarkGraph/leases=1/nodes=10000/G-2         	     841	    137440 ns/op	  493672 B/op	       6 allocs/op
+BenchmarkGraph/leases=1/nodes=16/R-2            	  902283	       157.0 ns/op	     936 B/op	       5 allocs/op
+BenchmarkGraph/leases=1/nodes=16/P-2            	  853762	       174.1 ns/op	     944 B/op	       6 allocs/op
+BenchmarkGraph/leases=1/nodes=16/G-2            	  425487	       277.7 ns/op	     936 B/op	       5 allocs/op
+BenchmarkGraph/leases=1024/nodes=16/R-2         	    6003	     17422 ns/op	   75872 B/op	    1028 allocs/op
+BenchmarkGraph/leases=1024/nodes=16/P-2         	    7012	     17188 ns/op	   75880 B/op	    1029 allocs/op
+BenchmarkGraph/leases=1024/nodes=16/G-2         	    7603	     17776 ns/op	   75872 B/op	    1028 allocs/op
+BenchmarkLifetime/N1/Caller-2                   	  340518	       379.0 ns/op	     512 B/op	      11 allocs/op
+BenchmarkLifetime/N1/Scope-2                    	  329865	       398.7 ns/op	     560 B/op	      12 allocs/op
+BenchmarkLifetime/N1/Local-2                    	  348769	       352.2 ns/op	     496 B/op	      10 allocs/op
+BenchmarkLifetime/N16/Caller-2                  	   60244	      1997 ns/op	    1952 B/op	      60 allocs/op
+BenchmarkLifetime/N16/Scope-2                   	   56413	      2112 ns/op	    2000 B/op	      61 allocs/op
+BenchmarkLifetime/N16/Local-2                   	   74617	      1648 ns/op	    1456 B/op	      55 allocs/op
+BenchmarkLifetime/N1024/Caller-2                	     831	    137040 ns/op	  197289 B/op	    4635 allocs/op
+BenchmarkLifetime/N1024/Scope-2                 	     878	    142528 ns/op	  197337 B/op	    4636 allocs/op
+BenchmarkLifetime/N1024/Local-2                 	    1104	    126145 ns/op	  137528 B/op	    4623 allocs/op
+BenchmarkInstalled/Scalar-2                     	 1750104	        67.28 ns/op	      80 B/op	       2 allocs/op
+BenchmarkInstalled/FreshVM-2                    	  239506	       520.2 ns/op	     928 B/op	      20 allocs/op
+BenchmarkInstalled/Loop-2                       	   20608	      5930 ns/op	    4456 B/op	      12 allocs/op
+BenchmarkInstalled/UDF-2                        	   10000	     10221 ns/op	    4456 B/op	      12 allocs/op
+BenchmarkInstalled/Host-2                       	   15940	      7479 ns/op	    6496 B/op	     139 allocs/op
+BenchmarkInstalled/Fixed-2                      	   20726	      5871 ns/op	    4448 B/op	      11 allocs/op
+BenchmarkInstalled/Deep-2                       	   44550	      2627 ns/op	    2656 B/op	     131 allocs/op
+BenchmarkOrdinary/Scalar-2                      	 4921789	        24.31 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOrdinary/FreshVM-2                     	  210264	       521.1 ns/op	     848 B/op	      18 allocs/op
+BenchmarkOrdinary/Loop-2                        	   17834	      6630 ns/op	    4376 B/op	      10 allocs/op
+BenchmarkOrdinary/UDF-2                         	   10000	     11163 ns/op	    4376 B/op	      10 allocs/op
+BenchmarkOrdinary/Host-2                        	   14449	      8317 ns/op	    6416 B/op	     137 allocs/op
+BenchmarkOrdinary/Fixed-2                       	   18541	      6396 ns/op	    4368 B/op	       9 allocs/op
+BenchmarkOrdinary/Deep-2                        	   45364	      2518 ns/op	    2576 B/op	     129 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkGraph/leases=0/nodes=10000/R-2         	    1888	     71652 ns/op	  483360 B/op	       3 allocs/op
+BenchmarkGraph/leases=0/nodes=10000/P-2         	    1753	     67088 ns/op	  483360 B/op	       3 allocs/op
+BenchmarkGraph/leases=0/nodes=10000/G-2         	    1831	     69281 ns/op	  483360 B/op	       3 allocs/op
+BenchmarkGraph/leases=1/nodes=10000/R-2         	    1933	     79713 ns/op	  483432 B/op	       5 allocs/op
+BenchmarkGraph/leases=1/nodes=10000/P-2         	    1653	     69112 ns/op	  483440 B/op	       6 allocs/op
+BenchmarkGraph/leases=1/nodes=10000/G-2         	     921	    140243 ns/op	  493672 B/op	       6 allocs/op
+BenchmarkGraph/leases=1/nodes=16/R-2            	  883814	       177.9 ns/op	     936 B/op	       5 allocs/op
+BenchmarkGraph/leases=1/nodes=16/P-2            	  641696	       182.6 ns/op	     944 B/op	       6 allocs/op
+BenchmarkGraph/leases=1/nodes=16/G-2            	  426918	       282.3 ns/op	     936 B/op	       5 allocs/op
+BenchmarkGraph/leases=1024/nodes=16/R-2         	    7851	     17334 ns/op	   75872 B/op	    1028 allocs/op
+BenchmarkGraph/leases=1024/nodes=16/P-2         	    7891	     17314 ns/op	   75880 B/op	    1029 allocs/op
+BenchmarkGraph/leases=1024/nodes=16/G-2         	    5931	     18249 ns/op	   75872 B/op	    1028 allocs/op
+BenchmarkLifetime/N1/Caller-2                   	  308050	       368.3 ns/op	     512 B/op	      11 allocs/op
+BenchmarkLifetime/N1/Scope-2                    	  281986	       410.0 ns/op	     560 B/op	      12 allocs/op
+BenchmarkLifetime/N1/Local-2                    	  303445	       380.0 ns/op	     496 B/op	      10 allocs/op
+BenchmarkLifetime/N16/Caller-2                  	   61723	      2026 ns/op	    1952 B/op	      60 allocs/op
+BenchmarkLifetime/N16/Scope-2                   	   55128	      2105 ns/op	    2000 B/op	      61 allocs/op
+BenchmarkLifetime/N16/Local-2                   	   71724	      1689 ns/op	    1456 B/op	      55 allocs/op
+BenchmarkLifetime/N1024/Caller-2                	     880	    142902 ns/op	  197288 B/op	    4635 allocs/op
+BenchmarkLifetime/N1024/Scope-2                 	     854	    146184 ns/op	  197337 B/op	    4636 allocs/op
+BenchmarkLifetime/N1024/Local-2                 	    1008	    119913 ns/op	  137528 B/op	    4623 allocs/op
+BenchmarkInstalled/Scalar-2                     	 1800252	        69.09 ns/op	      80 B/op	       2 allocs/op
+BenchmarkInstalled/FreshVM-2                    	  242181	       618.5 ns/op	     928 B/op	      20 allocs/op
+BenchmarkInstalled/Loop-2                       	   20023	      5997 ns/op	    4456 B/op	      12 allocs/op
+BenchmarkInstalled/UDF-2                        	   10000	     10215 ns/op	    4456 B/op	      12 allocs/op
+BenchmarkInstalled/Host-2                       	   16050	      7951 ns/op	    6496 B/op	     139 allocs/op
+BenchmarkInstalled/Fixed-2                      	   20901	      5814 ns/op	    4448 B/op	      11 allocs/op
+BenchmarkInstalled/Deep-2                       	   45747	      2660 ns/op	    2656 B/op	     131 allocs/op
+BenchmarkOrdinary/Scalar-2                      	 4880007	        24.66 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOrdinary/FreshVM-2                     	  198769	       516.9 ns/op	     848 B/op	      18 allocs/op
+BenchmarkOrdinary/Loop-2                        	   18290	      6521 ns/op	    4376 B/op	      10 allocs/op
+BenchmarkOrdinary/UDF-2                         	   10000	     11195 ns/op	    4376 B/op	      10 allocs/op
+BenchmarkOrdinary/Host-2                        	   14330	      8411 ns/op	    6416 B/op	     137 allocs/op
+BenchmarkOrdinary/Fixed-2                       	   18542	      6676 ns/op	    4368 B/op	       9 allocs/op
+BenchmarkOrdinary/Deep-2                        	   46131	      2592 ns/op	    2576 B/op	     129 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkGraph/leases=0/nodes=10000/R-2         	    1809	     70105 ns/op	  483360 B/op	       3 allocs/op
+BenchmarkGraph/leases=0/nodes=10000/P-2         	    1934	     71792 ns/op	  483360 B/op	       3 allocs/op
+BenchmarkGraph/leases=0/nodes=10000/G-2         	    1593	     70365 ns/op	  483360 B/op	       3 allocs/op
+BenchmarkGraph/leases=1/nodes=10000/R-2         	    1766	     72085 ns/op	  483435 B/op	       5 allocs/op
+BenchmarkGraph/leases=1/nodes=10000/P-2         	    1743	     66914 ns/op	  483440 B/op	       6 allocs/op
+BenchmarkGraph/leases=1/nodes=10000/G-2         	     902	    133811 ns/op	  493672 B/op	       6 allocs/op
+BenchmarkGraph/leases=1/nodes=16/R-2            	  823869	       174.9 ns/op	     936 B/op	       5 allocs/op
+BenchmarkGraph/leases=1/nodes=16/P-2            	  750606	       171.3 ns/op	     944 B/op	       6 allocs/op
+BenchmarkGraph/leases=1/nodes=16/G-2            	  423273	       297.6 ns/op	     936 B/op	       5 allocs/op
+BenchmarkGraph/leases=1024/nodes=16/R-2         	    7892	     20631 ns/op	   75872 B/op	    1028 allocs/op
+BenchmarkGraph/leases=1024/nodes=16/P-2         	    6924	     17667 ns/op	   75880 B/op	    1029 allocs/op
+BenchmarkGraph/leases=1024/nodes=16/G-2         	    7101	     17684 ns/op	   75872 B/op	    1028 allocs/op
+BenchmarkLifetime/N1/Caller-2                   	  319609	       368.5 ns/op	     512 B/op	      11 allocs/op
+BenchmarkLifetime/N1/Scope-2                    	  329372	       405.1 ns/op	     560 B/op	      12 allocs/op
+BenchmarkLifetime/N1/Local-2                    	  316998	       353.7 ns/op	     496 B/op	      10 allocs/op
+BenchmarkLifetime/N16/Caller-2                  	   58484	      1953 ns/op	    1952 B/op	      60 allocs/op
+BenchmarkLifetime/N16/Scope-2                   	   57885	      2106 ns/op	    2000 B/op	      61 allocs/op
+BenchmarkLifetime/N16/Local-2                   	   73443	      1634 ns/op	    1456 B/op	      55 allocs/op
+BenchmarkLifetime/N1024/Caller-2                	     891	    142164 ns/op	  197288 B/op	    4635 allocs/op
+BenchmarkLifetime/N1024/Scope-2                 	     859	    142709 ns/op	  197337 B/op	    4636 allocs/op
+BenchmarkLifetime/N1024/Local-2                 	    1017	    128165 ns/op	  137529 B/op	    4623 allocs/op
+BenchmarkInstalled/Scalar-2                     	 1703532	        67.22 ns/op	      80 B/op	       2 allocs/op
+BenchmarkInstalled/FreshVM-2                    	  218484	       504.7 ns/op	     928 B/op	      20 allocs/op
+BenchmarkInstalled/Loop-2                       	   20584	      5975 ns/op	    4456 B/op	      12 allocs/op
+BenchmarkInstalled/UDF-2                        	   10000	     10220 ns/op	    4456 B/op	      12 allocs/op
+BenchmarkInstalled/Host-2                       	   16026	      7308 ns/op	    6496 B/op	     139 allocs/op
+BenchmarkInstalled/Fixed-2                      	   20917	      5839 ns/op	    4448 B/op	      11 allocs/op
+BenchmarkInstalled/Deep-2                       	   45690	      2642 ns/op	    2656 B/op	     131 allocs/op
+BenchmarkOrdinary/Scalar-2                      	 4825106	        24.92 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOrdinary/FreshVM-2                     	  234146	       530.6 ns/op	     848 B/op	      18 allocs/op
+BenchmarkOrdinary/Loop-2                        	   18253	      6482 ns/op	    4376 B/op	      10 allocs/op
+BenchmarkOrdinary/UDF-2                         	   10000	     11053 ns/op	    4376 B/op	      10 allocs/op
+BenchmarkOrdinary/Host-2                        	   14508	      8199 ns/op	    6416 B/op	     137 allocs/op
+BenchmarkOrdinary/Fixed-2                       	   18680	      6459 ns/op	    4368 B/op	       9 allocs/op
+BenchmarkOrdinary/Deep-2                        	   46628	      2499 ns/op	    2576 B/op	     129 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkGraph/leases=0/nodes=10000/R-2         	    1839	     67922 ns/op	  483360 B/op	       3 allocs/op
+BenchmarkGraph/leases=0/nodes=10000/P-2         	    1942	     67317 ns/op	  483362 B/op	       3 allocs/op
+BenchmarkGraph/leases=0/nodes=10000/G-2         	    2110	     67355 ns/op	  483360 B/op	       3 allocs/op
+BenchmarkGraph/leases=1/nodes=10000/R-2         	    1975	     65029 ns/op	  483432 B/op	       5 allocs/op
+BenchmarkGraph/leases=1/nodes=10000/P-2         	    1873	     69272 ns/op	  483440 B/op	       6 allocs/op
+BenchmarkGraph/leases=1/nodes=10000/G-2         	     876	    134014 ns/op	  493672 B/op	       6 allocs/op
+BenchmarkGraph/leases=1/nodes=16/R-2            	  836187	       173.8 ns/op	     936 B/op	       5 allocs/op
+BenchmarkGraph/leases=1/nodes=16/P-2            	  694735	       177.4 ns/op	     944 B/op	       6 allocs/op
+BenchmarkGraph/leases=1/nodes=16/G-2            	  419048	       289.0 ns/op	     936 B/op	       5 allocs/op
+BenchmarkGraph/leases=1024/nodes=16/R-2         	    7467	     16734 ns/op	   75872 B/op	    1028 allocs/op
+BenchmarkGraph/leases=1024/nodes=16/P-2         	    6811	     17067 ns/op	   75880 B/op	    1029 allocs/op
+BenchmarkGraph/leases=1024/nodes=16/G-2         	    5689	     17686 ns/op	   75872 B/op	    1028 allocs/op
+BenchmarkLifetime/N1/Caller-2                   	  298303	       360.0 ns/op	     512 B/op	      11 allocs/op
+BenchmarkLifetime/N1/Scope-2                    	  335511	       387.1 ns/op	     560 B/op	      12 allocs/op
+BenchmarkLifetime/N1/Local-2                    	  327663	       369.7 ns/op	     496 B/op	      10 allocs/op
+BenchmarkLifetime/N16/Caller-2                  	   59898	      1981 ns/op	    1952 B/op	      60 allocs/op
+BenchmarkLifetime/N16/Scope-2                   	   60495	      2036 ns/op	    2000 B/op	      61 allocs/op
+BenchmarkLifetime/N16/Local-2                   	   77997	      1590 ns/op	    1456 B/op	      55 allocs/op
+BenchmarkLifetime/N1024/Caller-2                	     897	    137055 ns/op	  197288 B/op	    4635 allocs/op
+BenchmarkLifetime/N1024/Scope-2                 	     856	    140361 ns/op	  197336 B/op	    4636 allocs/op
+BenchmarkLifetime/N1024/Local-2                 	    1033	    120818 ns/op	  137528 B/op	    4623 allocs/op
+BenchmarkInstalled/Scalar-2                     	 1704055	        66.86 ns/op	      80 B/op	       2 allocs/op
+BenchmarkInstalled/FreshVM-2                    	  235258	       509.5 ns/op	     928 B/op	      20 allocs/op
+BenchmarkInstalled/Loop-2                       	   20737	      5874 ns/op	    4456 B/op	      12 allocs/op
+BenchmarkInstalled/UDF-2                        	   10000	     10371 ns/op	    4456 B/op	      12 allocs/op
+BenchmarkInstalled/Host-2                       	   16093	      7621 ns/op	    6496 B/op	     139 allocs/op
+BenchmarkInstalled/Fixed-2                      	   20540	      5986 ns/op	    4448 B/op	      11 allocs/op
+BenchmarkInstalled/Deep-2                       	   46440	      2623 ns/op	    2656 B/op	     131 allocs/op
+BenchmarkOrdinary/Scalar-2                      	 4901050	        24.71 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOrdinary/FreshVM-2                     	  205036	       523.1 ns/op	     848 B/op	      18 allocs/op
+BenchmarkOrdinary/Loop-2                        	   17924	      6564 ns/op	    4376 B/op	      10 allocs/op
+BenchmarkOrdinary/UDF-2                         	   10000	     11096 ns/op	    4376 B/op	      10 allocs/op
+BenchmarkOrdinary/Host-2                        	   13365	      8351 ns/op	    6416 B/op	     137 allocs/op
+BenchmarkOrdinary/Fixed-2                       	   18603	      6300 ns/op	    4368 B/op	       9 allocs/op
+BenchmarkOrdinary/Deep-2                        	   48758	      2629 ns/op	    2576 B/op	     129 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkGraph/leases=0/nodes=10000/R-2         	    1849	     71198 ns/op	  483363 B/op	       3 allocs/op
+BenchmarkGraph/leases=0/nodes=10000/P-2         	    1700	     70536 ns/op	  483360 B/op	       3 allocs/op
+BenchmarkGraph/leases=0/nodes=10000/G-2         	    1783	     71556 ns/op	  483360 B/op	       3 allocs/op
+BenchmarkGraph/leases=1/nodes=10000/R-2         	    1708	     67002 ns/op	  483432 B/op	       5 allocs/op
+BenchmarkGraph/leases=1/nodes=10000/P-2         	    1788	     68420 ns/op	  483440 B/op	       6 allocs/op
+BenchmarkGraph/leases=1/nodes=10000/G-2         	     898	    134768 ns/op	  493672 B/op	       6 allocs/op
+BenchmarkGraph/leases=1/nodes=16/R-2            	  747158	       158.3 ns/op	     936 B/op	       5 allocs/op
+BenchmarkGraph/leases=1/nodes=16/P-2            	  716524	       203.4 ns/op	     944 B/op	       6 allocs/op
+BenchmarkGraph/leases=1/nodes=16/G-2            	  372955	       292.9 ns/op	     936 B/op	       5 allocs/op
+BenchmarkGraph/leases=1024/nodes=16/R-2         	    7220	     17783 ns/op	   75872 B/op	    1028 allocs/op
+BenchmarkGraph/leases=1024/nodes=16/P-2         	    6348	     19551 ns/op	   75880 B/op	    1029 allocs/op
+BenchmarkGraph/leases=1024/nodes=16/G-2         	    5799	     18227 ns/op	   75872 B/op	    1028 allocs/op
+BenchmarkLifetime/N1/Caller-2                   	  294655	       375.0 ns/op	     512 B/op	      11 allocs/op
+BenchmarkLifetime/N1/Scope-2                    	  281348	       397.1 ns/op	     560 B/op	      12 allocs/op
+BenchmarkLifetime/N1/Local-2                    	  348376	       347.2 ns/op	     496 B/op	      10 allocs/op
+BenchmarkLifetime/N16/Caller-2                  	   61412	      1944 ns/op	    1952 B/op	      60 allocs/op
+BenchmarkLifetime/N16/Scope-2                   	   55260	      2024 ns/op	    2000 B/op	      61 allocs/op
+BenchmarkLifetime/N16/Local-2                   	   79522	      1605 ns/op	    1456 B/op	      55 allocs/op
+BenchmarkLifetime/N1024/Caller-2                	     901	    136853 ns/op	  197288 B/op	    4635 allocs/op
+BenchmarkLifetime/N1024/Scope-2                 	     873	    140155 ns/op	  197336 B/op	    4636 allocs/op
+BenchmarkLifetime/N1024/Local-2                 	    1081	    112639 ns/op	  137528 B/op	    4623 allocs/op
+BenchmarkInstalled/Scalar-2                     	 1886967	        67.39 ns/op	      80 B/op	       2 allocs/op
+BenchmarkInstalled/FreshVM-2                    	  245790	       499.8 ns/op	     928 B/op	      20 allocs/op
+BenchmarkInstalled/Loop-2                       	   20145	      5827 ns/op	    4456 B/op	      12 allocs/op
+BenchmarkInstalled/UDF-2                        	   10000	     10100 ns/op	    4456 B/op	      12 allocs/op
+BenchmarkInstalled/Host-2                       	   15828	      7468 ns/op	    6496 B/op	     139 allocs/op
+BenchmarkInstalled/Fixed-2                      	   20524	      5918 ns/op	    4448 B/op	      11 allocs/op
+BenchmarkInstalled/Deep-2                       	   46150	      2649 ns/op	    2656 B/op	     131 allocs/op
+BenchmarkOrdinary/Scalar-2                      	 4869766	        24.69 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOrdinary/FreshVM-2                     	  204528	       539.1 ns/op	     848 B/op	      18 allocs/op
+BenchmarkOrdinary/Loop-2                        	   18450	      6530 ns/op	    4376 B/op	      10 allocs/op
+BenchmarkOrdinary/UDF-2                         	   10000	     11101 ns/op	    4376 B/op	      10 allocs/op
+BenchmarkOrdinary/Host-2                        	   14611	      8233 ns/op	    6416 B/op	     137 allocs/op
+BenchmarkOrdinary/Fixed-2                       	   18736	      6605 ns/op	    4368 B/op	       9 allocs/op
+BenchmarkOrdinary/Deep-2                        	   46243	      2573 ns/op	    2576 B/op	     129 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkGraph/leases=0/nodes=10000/R-2         	    1599	     68414 ns/op	  483360 B/op	       3 allocs/op
+BenchmarkGraph/leases=0/nodes=10000/P-2         	    1765	     69060 ns/op	  483360 B/op	       3 allocs/op
+BenchmarkGraph/leases=0/nodes=10000/G-2         	    1718	     71110 ns/op	  483360 B/op	       3 allocs/op
+BenchmarkGraph/leases=1/nodes=10000/R-2         	    1759	     82397 ns/op	  483432 B/op	       5 allocs/op
+BenchmarkGraph/leases=1/nodes=10000/P-2         	    1711	     70319 ns/op	  483440 B/op	       6 allocs/op
+BenchmarkGraph/leases=1/nodes=10000/G-2         	     939	    140585 ns/op	  493672 B/op	       6 allocs/op
+BenchmarkGraph/leases=1/nodes=16/R-2            	  729796	       180.1 ns/op	     936 B/op	       5 allocs/op
+BenchmarkGraph/leases=1/nodes=16/P-2            	  645450	       195.3 ns/op	     944 B/op	       6 allocs/op
+BenchmarkGraph/leases=1/nodes=16/G-2            	  446746	       284.4 ns/op	     936 B/op	       5 allocs/op
+BenchmarkGraph/leases=1024/nodes=16/R-2         	    6210	     16883 ns/op	   75872 B/op	    1028 allocs/op
+BenchmarkGraph/leases=1024/nodes=16/P-2         	    7562	     17034 ns/op	   75880 B/op	    1029 allocs/op
+BenchmarkGraph/leases=1024/nodes=16/G-2         	    7406	     18356 ns/op	   75872 B/op	    1028 allocs/op
+BenchmarkLifetime/N1/Caller-2                   	  311602	       356.8 ns/op	     512 B/op	      11 allocs/op
+BenchmarkLifetime/N1/Scope-2                    	  296234	       406.9 ns/op	     560 B/op	      12 allocs/op
+BenchmarkLifetime/N1/Local-2                    	  356876	       353.3 ns/op	     496 B/op	      10 allocs/op
+BenchmarkLifetime/N16/Caller-2                  	   62620	      1951 ns/op	    1952 B/op	      60 allocs/op
+BenchmarkLifetime/N16/Scope-2                   	   59372	      2020 ns/op	    2000 B/op	      61 allocs/op
+BenchmarkLifetime/N16/Local-2                   	   79080	      1571 ns/op	    1456 B/op	      55 allocs/op
+BenchmarkLifetime/N1024/Caller-2                	     894	    140619 ns/op	  197289 B/op	    4635 allocs/op
+BenchmarkLifetime/N1024/Scope-2                 	     825	    141808 ns/op	  197336 B/op	    4636 allocs/op
+BenchmarkLifetime/N1024/Local-2                 	    1051	    116487 ns/op	  137528 B/op	    4623 allocs/op
+BenchmarkInstalled/Scalar-2                     	 1800589	        65.51 ns/op	      80 B/op	       2 allocs/op
+BenchmarkInstalled/FreshVM-2                    	  268347	       513.1 ns/op	     928 B/op	      20 allocs/op
+BenchmarkInstalled/Loop-2                       	   20193	      5878 ns/op	    4456 B/op	      12 allocs/op
+BenchmarkInstalled/UDF-2                        	   12036	      9944 ns/op	    4456 B/op	      12 allocs/op
+BenchmarkInstalled/Host-2                       	   16494	      7438 ns/op	    6496 B/op	     139 allocs/op
+BenchmarkInstalled/Fixed-2                      	   20814	      5811 ns/op	    4448 B/op	      11 allocs/op
+BenchmarkInstalled/Deep-2                       	   49222	      2607 ns/op	    2656 B/op	     131 allocs/op
+BenchmarkOrdinary/Scalar-2                      	 4832578	        24.41 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOrdinary/FreshVM-2                     	  205999	       523.5 ns/op	     848 B/op	      18 allocs/op
+BenchmarkOrdinary/Loop-2                        	   18004	      6585 ns/op	    4376 B/op	      10 allocs/op
+BenchmarkOrdinary/UDF-2                         	   10000	     10858 ns/op	    4376 B/op	      10 allocs/op
+BenchmarkOrdinary/Host-2                        	   14359	      8036 ns/op	    6416 B/op	     137 allocs/op
+BenchmarkOrdinary/Fixed-2                       	   18601	      6483 ns/op	    4368 B/op	       9 allocs/op
+BenchmarkOrdinary/Deep-2                        	   47388	      2567 ns/op	    2576 B/op	     129 allocs/op
+PASS

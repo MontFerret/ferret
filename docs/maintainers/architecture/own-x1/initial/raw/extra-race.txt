@@ -1,0 +1,1 @@
+ok  	github.com/MontFerret/ferret/v2	1.575s

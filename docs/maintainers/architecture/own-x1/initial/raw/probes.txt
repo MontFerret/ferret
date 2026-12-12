@@ -1,0 +1,73 @@
+=== RUN   TestX1Scalar
+    x1_calls_test.go:66: raw and scalar same pointer, hooks before Next [session plan], closes at EOF 0, after two failed Close calls 2
+--- PASS: TestX1Scalar (0.00s)
+=== RUN   TestX1Session
+    x1_calls_test.go:99: same parameter on sequential runs, closes after session + plan / first result / second result = 0 / 1 / 2
+--- PASS: TestX1Session (0.00s)
+=== RUN   TestX1Graph
+    x1_calls_test.go:129: left[0] == right initially, host replacement visible on Next, original and replacement closes 0 / 0
+--- PASS: TestX1Graph (0.01s)
+=== RUN   TestX1GraphInsideFunction
+    x1_calls_test.go:140: inside wrap, left[0] <nil>, right *runtime.none, closes 0
+--- PASS: TestX1GraphInsideFunction (0.00s)
+=== RUN   TestX1CallExits
+=== RUN   TestX1CallExits/discard
+    x1_calls_test.go:207: callback "sink", run error false, closes 0
+=== RUN   TestX1CallExits/value_and_error
+    x1_calls_test.go:207: callback "error", run error true, closes 0
+=== RUN   TestX1CallExits/protected
+    x1_calls_test.go:207: callback "error", run error false, closes 0
+=== RUN   TestX1CallExits/panic
+    x1_calls_test.go:207: callback "panic", run error true, closes 0
+=== RUN   TestX1CallExits/after_hook
+    x1_calls_test.go:207: callback "hook", run error true, closes 0
+--- PASS: TestX1CallExits (0.00s)
+    --- PASS: TestX1CallExits/discard (0.00s)
+    --- PASS: TestX1CallExits/value_and_error (0.00s)
+    --- PASS: TestX1CallExits/protected (0.00s)
+    --- PASS: TestX1CallExits/panic (0.00s)
+    --- PASS: TestX1CallExits/after_hook (0.00s)
+=== RUN   TestX1Loop
+=== RUN   TestX1Loop/complete
+    x1_iteration_test.go:49: opens 1, Next 4, cursor closes 1, source closes 0
+=== RUN   TestX1Loop/limit
+    x1_iteration_test.go:49: opens 1, Next 2, cursor closes 1, source closes 0
+=== RUN   TestX1Loop/next_error
+    x1_iteration_test.go:49: opens 1, Next 2, cursor closes 0, source closes 0
+=== RUN   TestX1Loop/close_error
+    x1_iteration_test.go:49: opens 1, Next 4, cursor closes 1, source closes 0
+--- PASS: TestX1Loop (0.00s)
+    --- PASS: TestX1Loop/complete (0.00s)
+    --- PASS: TestX1Loop/limit (0.00s)
+    --- PASS: TestX1Loop/next_error (0.00s)
+    --- PASS: TestX1Loop/close_error (0.00s)
+=== RUN   TestX1Rows
+=== RUN   TestX1Rows/unread
+    x1_iteration_test.go:98: opens 0, Next 0, cursor closes 0, source closes 1
+=== RUN   TestX1Rows/partial
+    x1_iteration_test.go:98: opens 1, Next 1, cursor closes 0, source closes 1
+=== RUN   TestX1Rows/complete
+    x1_iteration_test.go:98: opens 1, Next 4, cursor closes 0, source closes 1
+=== RUN   TestX1Rows/next_error
+    x1_iteration_test.go:98: opens 1, Next 2, cursor closes 0, source closes 1
+--- PASS: TestX1Rows (0.00s)
+    --- PASS: TestX1Rows/unread (0.00s)
+    --- PASS: TestX1Rows/partial (0.00s)
+    --- PASS: TestX1Rows/complete (0.00s)
+    --- PASS: TestX1Rows/next_error (0.00s)
+=== RUN   TestX1WaitFor
+=== RUN   TestX1WaitFor/event
+    x1_iteration_test.go:149: subscriptions 1, reads 1, Read cancellation <nil>, run cause matches <nil>, stream closes 1, observable closes 0
+=== RUN   TestX1WaitFor/channel_eof
+    x1_iteration_test.go:149: subscriptions 1, reads 1, Read cancellation <nil>, run cause matches <nil>, stream closes 0, observable closes 0
+=== RUN   TestX1WaitFor/message_error
+    x1_iteration_test.go:149: subscriptions 1, reads 1, Read cancellation <nil>, run cause matches message failed, stream closes 0, observable closes 0
+=== RUN   TestX1WaitFor/canceled_silent
+    x1_iteration_test.go:149: subscriptions 1, reads 1, Read cancellation context canceled, run cause matches operation timed out, stream closes 0, observable closes 0
+--- PASS: TestX1WaitFor (0.03s)
+    --- PASS: TestX1WaitFor/event (0.01s)
+    --- PASS: TestX1WaitFor/channel_eof (0.00s)
+    --- PASS: TestX1WaitFor/message_error (0.00s)
+    --- PASS: TestX1WaitFor/canceled_silent (0.02s)
+PASS
+ok  	github.com/MontFerret/ferret/v2	0.498s
