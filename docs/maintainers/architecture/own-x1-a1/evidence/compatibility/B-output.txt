@@ -1,0 +1,63 @@
+=== RUN   TestOutputConsumerPanic
+--- PASS: TestOutputConsumerPanic (0.01s)
+=== RUN   TestOutputPresenceTransferAndOutcomes
+=== RUN   TestOutputPresenceTransferAndOutcomes/absent
+=== RUN   TestOutputPresenceTransferAndOutcomes/absent_failure
+=== RUN   TestOutputPresenceTransferAndOutcomes/present_nil_bytes
+=== RUN   TestOutputPresenceTransferAndOutcomes/present_empty_bytes
+=== RUN   TestOutputPresenceTransferAndOutcomes/populated
+=== RUN   TestOutputPresenceTransferAndOutcomes/content_and_errors
+--- PASS: TestOutputPresenceTransferAndOutcomes (0.00s)
+    --- PASS: TestOutputPresenceTransferAndOutcomes/absent (0.00s)
+    --- PASS: TestOutputPresenceTransferAndOutcomes/absent_failure (0.00s)
+    --- PASS: TestOutputPresenceTransferAndOutcomes/present_nil_bytes (0.00s)
+    --- PASS: TestOutputPresenceTransferAndOutcomes/present_empty_bytes (0.00s)
+    --- PASS: TestOutputPresenceTransferAndOutcomes/populated (0.00s)
+    --- PASS: TestOutputPresenceTransferAndOutcomes/content_and_errors (0.00s)
+=== RUN   TestOutputConsumeBorrowingPresenceAndConsumerFailure
+--- PASS: TestOutputConsumeBorrowingPresenceAndConsumerFailure (0.00s)
+=== RUN   TestOutputValidationOrderingAndRetry
+--- PASS: TestOutputValidationOrderingAndRetry (0.00s)
+=== RUN   TestOutputCloseCancelsAndWaitsForBorrowedCallback
+--- PASS: TestOutputCloseCancelsAndWaitsForBorrowedCallback (0.00s)
+=== RUN   TestOutputCancellationContexts
+=== RUN   TestOutputCancellationContexts/invocation
+=== RUN   TestOutputCancellationContexts/consumption
+--- PASS: TestOutputCancellationContexts (0.00s)
+    --- PASS: TestOutputCancellationContexts/invocation (0.00s)
+    --- PASS: TestOutputCancellationContexts/consumption (0.00s)
+=== RUN   TestOutputPanicFinalizesAndPropagates
+2026/12/12 14:56:41 ferret: cleanup failure: cleanup
+--- PASS: TestOutputPanicFinalizesAndPropagates (0.00s)
+=== RUN   TestOutputPreservesBothCancellationCauses
+=== RUN   TestOutputPreservesBothCancellationCauses/consumption_first
+=== RUN   TestOutputPreservesBothCancellationCauses/invocation_first
+--- PASS: TestOutputPreservesBothCancellationCauses (0.00s)
+    --- PASS: TestOutputPreservesBothCancellationCauses/consumption_first (0.00s)
+    --- PASS: TestOutputPreservesBothCancellationCauses/invocation_first (0.00s)
+=== RUN   TestOutputCloseWaitsForCommittedFinalization
+--- PASS: TestOutputCloseWaitsForCommittedFinalization (0.00s)
+=== RUN   TestOutputCompletionAndCloseRace
+--- PASS: TestOutputCompletionAndCloseRace (0.00s)
+=== RUN   TestOutputLengthMismatchPreservesAvailableContent
+--- PASS: TestOutputLengthMismatchPreservesAvailableContent (0.00s)
+=== RUN   TestOutputCanceledAdmissionPreservesOutcomesWithoutClaiming
+=== RUN   TestOutputCanceledAdmissionPreservesOutcomesWithoutClaiming/shared_canceled_context/Collect
+=== RUN   TestOutputCanceledAdmissionPreservesOutcomesWithoutClaiming/shared_canceled_context/Consume
+=== RUN   TestOutputCanceledAdmissionPreservesOutcomesWithoutClaiming/separately_canceled_contexts/Collect
+=== RUN   TestOutputCanceledAdmissionPreservesOutcomesWithoutClaiming/separately_canceled_contexts/Consume
+=== RUN   TestOutputCanceledAdmissionPreservesOutcomesWithoutClaiming/canceled_invocation/Collect
+=== RUN   TestOutputCanceledAdmissionPreservesOutcomesWithoutClaiming/canceled_invocation/Consume
+=== RUN   TestOutputCanceledAdmissionPreservesOutcomesWithoutClaiming/canceled_consumption/Collect
+=== RUN   TestOutputCanceledAdmissionPreservesOutcomesWithoutClaiming/canceled_consumption/Consume
+--- PASS: TestOutputCanceledAdmissionPreservesOutcomesWithoutClaiming (0.00s)
+    --- PASS: TestOutputCanceledAdmissionPreservesOutcomesWithoutClaiming/shared_canceled_context/Collect (0.00s)
+    --- PASS: TestOutputCanceledAdmissionPreservesOutcomesWithoutClaiming/shared_canceled_context/Consume (0.00s)
+    --- PASS: TestOutputCanceledAdmissionPreservesOutcomesWithoutClaiming/separately_canceled_contexts/Collect (0.00s)
+    --- PASS: TestOutputCanceledAdmissionPreservesOutcomesWithoutClaiming/separately_canceled_contexts/Consume (0.00s)
+    --- PASS: TestOutputCanceledAdmissionPreservesOutcomesWithoutClaiming/canceled_invocation/Collect (0.00s)
+    --- PASS: TestOutputCanceledAdmissionPreservesOutcomesWithoutClaiming/canceled_invocation/Consume (0.00s)
+    --- PASS: TestOutputCanceledAdmissionPreservesOutcomesWithoutClaiming/canceled_consumption/Collect (0.00s)
+    --- PASS: TestOutputCanceledAdmissionPreservesOutcomesWithoutClaiming/canceled_consumption/Consume (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/engine	0.324s

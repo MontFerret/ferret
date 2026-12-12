@@ -1,0 +1,73 @@
+package vm
+
+import (
+	"io"
+
+	"github.com/MontFerret/ferret/v2/pkg/bytecode"
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
+)
+
+type xaGuard struct {
+	closer            io.Closer
+	reg               bytecode.Operand
+	frame, begin, end int
+}
+
+// Only fresh traversals carry a guard. Look up the lexical exit once per open.
+func (s *execState) pushGuard(pc int, dst bytecode.Operand, c io.Closer) {
+	end := len(s.program.Bytecode)
+	for n := pc + 1; n < end; n++ {
+		inst := s.program.Bytecode[n]
+		if inst.Opcode == bytecode.OpClose && inst.Operands[0] == dst {
+			end = n
+			break
+		}
+	}
+	s.guards = append(s.guards, xaGuard{c, dst, s.frames.Len(), pc, end})
+}
+
+// A stream and its reader share one lease. The group reader also joins its workers.
+func (s *execState) replaceStreamGuard(src, dst bytecode.Operand, c io.Closer) {
+	n := len(s.guards) - 1
+	if n >= 0 && s.guards[n].frame == s.frames.Len() && s.guards[n].reg == src {
+		s.guards[n].reg = dst
+		s.guards[n].closer = c
+	}
+}
+
+func (s *execState) takeGuard(dst bytecode.Operand) (io.Closer, bool) {
+	n := len(s.guards) - 1
+	if n < 0 {
+		return nil, false
+	}
+	g := s.guards[n]
+	if g.frame != s.frames.Len() || g.reg != dst {
+		return nil, false
+	}
+	s.guards[n] = xaGuard{}
+	s.guards = s.guards[:n]
+	return g.closer, true
+}
+
+// target -1 leaves the whole frame. A catch inside the outer traversal keeps it live.
+func (s *execState) closeGuards(frame, target int) error {
+	var failure error
+	var fault pendingFault
+	for n := len(s.guards) - 1; n >= 0; n-- {
+		g := s.guards[n]
+		if g.frame < frame || (g.frame == frame && g.begin < target && target <= g.end) {
+			break
+		}
+		s.guards[n] = xaGuard{}
+		s.guards = s.guards[:n]
+		failure = joinCleanup(failure, ownership.AttemptRelease(g.closer.Close))
+		fault.collect(g.closer)
+	}
+	return joinCleanup(fault.secondary(), failure)
+}
+
+func (s *execState) deferGuards(frame, target int) {
+	if len(s.guards) > 0 {
+		s.pendingCleanup = joinCleanup(s.pendingCleanup, s.closeGuards(frame, target))
+	}
+}

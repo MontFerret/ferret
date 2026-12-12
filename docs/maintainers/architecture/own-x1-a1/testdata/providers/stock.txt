@@ -1,0 +1,19 @@
+package providers
+
+import (
+	"context"
+	"io"
+
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+	"github.com/MontFerret/ferret/v2/pkg/vm"
+)
+
+const mode = "stock"
+
+func domain(context.Context, func() io.Closer) io.Closer { return nil }
+
+func produce(name string, body factory) vm.EnvironmentOption {
+	return vm.WithFunction(name, func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
+		return body(ctx, nil, args...)
+	})
+}

@@ -1,0 +1,189 @@
+package ownx1_test
+
+import (
+	"context"
+	"errors"
+	"io"
+	"testing"
+
+	"github.com/MontFerret/ferret/v2/pkg/compiler"
+	r "github.com/MontFerret/ferret/v2/pkg/runtime"
+	"github.com/MontFerret/ferret/v2/pkg/vm"
+)
+
+func TestXA1Reentry(t *testing.T) {
+	m := new(meter)
+	machine, env := setup(t, compiler.Full, "RETURN 7")
+	out, e := machine.Run(t.Context(), env)
+	mustOK(t, e)
+	var nested error
+	v, e := vm.XMaterialize(t.Context(), out, func(r.Value) (vm.XOutcome, error) {
+		nested = out.Close()
+		return vm.XOutcome{Run: func(ctx context.Context, s vm.XScope) (r.Value, error) { return m.live(ctx, s) }}, nil
+	})
+	mustOK(t, e)
+	_, readErr := v.(*handle).read()
+	mustOK(t, out.Close())
+	if !errors.Is(nested, r.ErrInvalidOperation) || readErr != nil || m.active != 0 || m.closes != 1 {
+		t.Fatalf("nested=%v read=%v active=%d closed=%d", nested, readErr, m.active, m.closes)
+	}
+}
+func TestXA1FailedRebind(t *testing.T) {
+	m := new(meter)
+	scalar := func(r.CallContext, ...r.Value) (r.Value, error) { return r.Int(7), nil }
+	machine, env := setup(t, compiler.Full, "RETURN [F_X(),G_X()]", vm.WithFunction("F_X", scalar), vm.WithFunction("G_X", scalar))
+	bad, e := vm.NewEnvironment([]vm.EnvironmentOption{vm.XFunction("F_X", vm.MayAcquire, m.open)})
+	mustOK(t, e)
+	check := func() {
+		out, err := machine.Run(t.Context(), env)
+		if err != nil {
+			t.Fatalf("rebind: %v, incorrect producer starts=%d", err, m.starts)
+		}
+		if out.Root().String() != "[7,7]" || m.starts != 0 {
+			t.Fatal(out.Root(), m)
+		}
+		mustOK(t, out.Close())
+	}
+	check()
+	if _, err := machine.Run(t.Context(), bad); err == nil {
+		t.Fatal("missing binding accepted")
+	}
+	check()
+}
+func TestXA1NilEnv(t *testing.T) {
+	m := new(meter)
+	machine, env := setup(t, compiler.Full, "RETURN F_X()", vm.XFunction("F_X", vm.MayAcquire, m.open))
+	merged, e := vm.MergeEnvironments(nil, env)
+	mustOK(t, e)
+	out, e := machine.Run(t.Context(), merged)
+	mustOK(t, e)
+	mustOK(t, out.Close())
+	if m.starts != 1 || m.closes != 1 {
+		t.Fatal(m)
+	}
+}
+
+type indirectQuery struct {
+	r.Value
+	m *meter
+}
+
+func (q *indirectQuery) QueryStep(c context.Context, _ r.Query) (vm.XOutcome, error) {
+	cur, e := r.OpenCursor(c, &cursorInput{r.Int(0), q.m})
+	if e == nil {
+		e = cur.Close()
+	}
+	return vm.XOutcome{Value: r.NewArrayWith(r.Int(7))}, e
+}
+func TestXA1IndirectQuery(t *testing.T) {
+	m, extra := new(meter), new(meter)
+	machine, env := setup(t, compiler.Full, "LET h=OPENX() RETURN QUERY ONE 'items' IN @doc USING css", vm.XLimit(1), vm.XFunction("OPENX", vm.MayAcquire, m.open), vm.WithParam("doc", &indirectQuery{r.Int(1), extra}))
+	out, e := machine.Run(t.Context(), env)
+	if vm.XMode == "A" {
+		mustOK(t, e)
+		if out.Root() != r.Int(7) || extra.starts != 1 || extra.closes != 1 {
+			t.Fatal(out.Root(), extra)
+		}
+		mustOK(t, out.Close())
+	} else if !errors.Is(e, r.ErrOwnershipUnavailable) || extra.starts != 0 || out != nil {
+		t.Fatal(out, e, extra)
+	}
+	if m.starts != 1 || m.closes != 1 {
+		t.Fatal(m)
+	}
+}
+
+// One shared underlying resource and an independent loan per request.
+// Only this provider knows that the last return may retire the resource.
+type sharedProvider struct {
+	root            *handle
+	down            bool
+	leases, returns int
+}
+type view struct {
+	r.Value
+	p        *sharedProvider
+	released bool
+}
+
+func (v *view) read() (r.Value, error) {
+	if v.released {
+		return nil, r.ErrInvalidOperation
+	}
+	return v.p.root.read()
+}
+func (v *view) Close() error {
+	if v.released {
+		return errors.New("duplicate return")
+	}
+	v.released = true
+	v.p.returns++
+	if v.p.down && v.p.returns == v.p.leases {
+		return v.p.root.Close()
+	}
+	return nil
+}
+func (p *sharedProvider) open(ctx context.Context, s vm.XScope, _ ...r.Value) (r.Value, error) {
+	create := func() (r.Value, func() error, error) {
+		if p.down {
+			return nil, nil, primary
+		}
+		p.leases++
+		v := &view{r.Int(42), p, false}
+		return v, v.Close, nil
+	}
+	if s == nil {
+		if p.down {
+			return nil, primary
+		}
+		d := vm.XDomain(ctx, func() io.Closer { v, _, _ := create(); return v.(*view) })
+		return d.(*view), nil
+	}
+	v, g, e := s.Open(create)
+	if e != nil {
+		return nil, e
+	}
+	return v, s.Publish(g)
+}
+func TestXA1SharedProvider(t *testing.T) {
+	for _, first := range []int{0, 1} {
+		m := new(meter)
+		p := &sharedProvider{root: m.create()}
+		machine, env := setup(t, compiler.Full, "LET h=LEASE_X() RETURN [h,h]", vm.XFunction("LEASE_X", vm.MayAcquire, p.open))
+		var results [2]*vm.Result
+		var views [2]*view
+		for i := range results {
+			out, e := machine.Run(t.Context(), env)
+			mustOK(t, e)
+			results[i] = out
+			list := out.Root().(r.List)
+			direct, e := list.At(t.Context(), 0)
+			mustOK(t, e)
+			alias, e := list.At(t.Context(), 1)
+			mustOK(t, e)
+			if direct != alias {
+				t.Fatal("alias acquired another lease")
+			}
+			views[i] = direct.(*view)
+		}
+		p.down = true
+		if _, e := machine.Run(t.Context(), env); !errors.Is(e, primary) {
+			t.Fatal(e)
+		}
+		mustOK(t, machine.Close())
+		mustOK(t, results[first].Close())
+		if _, e := views[first].read(); e == nil {
+			t.Fatal("expired lease")
+		}
+		v, e := views[1-first].read()
+		mustOK(t, e)
+		if v != r.Int(42) || p.leases != 2 || p.returns != 1 || m.active != 1 || m.closes != 0 {
+			t.Fatal(v, p, m)
+		}
+		mustOK(t, results[1-first].Close())
+		if p.returns != 2 || m.active != 0 || m.closes != 1 || m.peak != 1 {
+			t.Fatal(p, m)
+		}
+		t.Logf("first=%d leases=2 returns=2 peak physical=1 final releases=1", first)
+	}
+}

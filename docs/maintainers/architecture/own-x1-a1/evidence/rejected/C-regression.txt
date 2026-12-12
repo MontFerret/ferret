@@ -1,0 +1,25 @@
+--- FAIL: TestXA1Reentry (0.01s)
+    regression_test.go:27: nested=<nil> read=<nil> active=1 closed=0
+--- FAIL: TestXA1FailedRebind (0.01s)
+    regression_test.go:39: rebind: unresolved function, incorrect producer starts=1
+--- FAIL: TestXA1NilEnv (0.00s)
+panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+[signal SIGSEGV: segmentation violation code=0x2 addr=0x0 pc=0x102d7267c]
+
+goroutine 20 [running]:
+testing.tRunner.func1.2({0x10376f728, 0x103890140})
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/testing/testing.go:2125 +0x1a0
+testing.tRunner.func1()
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/testing/testing.go:2128 +0x2c8
+panic({0x10376f728?, 0x103890140?})
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/panic.go:859 +0x120
+github.com/MontFerret/ferret/v2/pkg/vm.MergeEnvironments({0x2a1ec2ea3f40, 0x2, 0x2?})
+	/private/tmp/xa1lab/validated/C/pkg/vm/env.go:101 +0x36c
+github.com/MontFerret/ferret/v2/ownx1_test.TestXA1NilEnv(0x2a1ec3288248)
+	/private/tmp/xa1lab/validated/C/ownx1/regression_test.go:55 +0x158
+testing.tRunner(0x2a1ec3288248, 0x1038389f0)
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/testing/testing.go:2195 +0xc4
+created by testing.(*T).Run in goroutine 1
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/testing/testing.go:2260 +0x3b8
+FAIL	github.com/MontFerret/ferret/v2/ownx1	0.316s
+FAIL

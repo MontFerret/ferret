@@ -1,0 +1,110 @@
+pkg/vm/call_host.go:53:6: cannot inline xPlain: function too complex: cost 1037 exceeds budget 80
+pkg/vm/call_host.go:14:6: cannot inline callCachedHostFunction: unhandled op DEFER
+pkg/vm/call_host.go:221:6: cannot inline xInvoke: function too complex: cost 1015 exceeds budget 80
+pkg/vm/cleanup_route.go:106:17: make([]hostAttempt, 16) escapes to heap
+pkg/vm/xa_lifetime.go:64:39: &ownership.scope{...} escapes to heap
+pkg/vm/xa_lifetime.go:64:39: &ownership.account{...} escapes to heap
+pkg/vm/xa_lifetime.go:174:7: &xScope{...} escapes to heap
+pkg/vm/xa_lifetime.go:182:31: &cleanup.outcome{...} escapes to heap
+pkg/vm/xa_lifetime.go:187:8: &xIssued{...} escapes to heap
+pkg/vm/call_host.go:75:14: ... argument escapes to heap
+pkg/vm/call_host.go:86:14: ... argument escapes to heap
+pkg/vm/call_host.go:98:14: ... argument escapes to heap
+pkg/vm/call_host.go:111:14: ... argument escapes to heap
+pkg/vm/call_host.go:34:31: &cleanup.outcome{...} escapes to heap
+pkg/vm/call_host.go:140:22: string(runtime.normalized) escapes to heap
+pkg/vm/call_host.go:233:74: ... argument escapes to heap
+pkg/vm/call_host.go:235:74: ... argument escapes to heap
+pkg/vm/call_host.go:237:74: ... argument escapes to heap
+pkg/vm/call_host.go:239:74: ... argument escapes to heap
+pkg/vm/cleanup_route.go:74:11: &ownedRoute{...} escapes to heap
+pkg/vm/cleanup_route.go:125:22: true escapes to heap
+pkg/vm/cleanup_route.go:131:28: &cleanup.Scope{...} escapes to heap
+pkg/vm/cleanup_route.go:135:14: &hostDescriptor{...} escapes to heap
+pkg/vm/cleanup_route.go:212:16: true escapes to heap
+pkg/vm/state.go:506:19: append escapes to heap
+pkg/vm/state.go:559:23: make(map[mem.CellHandle]runtime.Value) escapes to heap
+pkg/vm/state.go:560:24: append escapes to heap
+pkg/vm/state.go:561:38: handle escapes to heap
+pkg/vm/xa_lifetime.go:222:15: func literal escapes to heap
+pkg/vm/xa_lifetime.go:225:9: &xIssued{...} escapes to heap
+pkg/vm/xa_lifetime.go:225:45: p.Revoke escapes to heap
+pkg/vm/xa_lifetime.go:249:9: &xIssued{...} escapes to heap
+pkg/vm/state.go:473:20: append escapes to heap
+pkg/vm/state.go:486:19: append escapes to heap
+pkg/vm/state.go:126:19: append escapes to heap
+pkg/vm/state.go:113:24: &errors.joinError{...} escapes to heap
+pkg/vm/state.go:113:24: make([]error, 0, errors.n) escapes to heap
+pkg/vm/state.go:113:24: append escapes to heap
+pkg/vm/state.go:141:37: &errors.joinError{...} escapes to heap
+pkg/vm/state.go:141:37: make([]error, 0, errors.n) escapes to heap
+pkg/vm/state.go:141:37: append escapes to heap
+pkg/vm/result.go:136:24: &errors.joinError{...} escapes to heap
+pkg/vm/result.go:136:24: make([]error, 0, errors.n) escapes to heap
+pkg/vm/result.go:136:24: append escapes to heap
+pkg/vm/result.go:147:51: &errors.joinError{...} escapes to heap
+pkg/vm/result.go:147:51: make([]error, 0, errors.n) escapes to heap
+pkg/vm/result.go:147:51: append escapes to heap
+pkg/vm/result.go:147:20: &errors.joinError{...} escapes to heap
+pkg/vm/result.go:147:20: make([]error, 0, errors.n) escapes to heap
+pkg/vm/result.go:147:20: append escapes to heap
+pkg/vm/state.go:87:32: &errors.joinError{...} escapes to heap
+pkg/vm/state.go:87:32: make([]error, 0, errors.n) escapes to heap
+pkg/vm/state.go:87:32: append escapes to heap
+pkg/vm/state.go:87:20: &errors.joinError{...} escapes to heap
+pkg/vm/state.go:87:20: make([]error, 0, errors.n) escapes to heap
+pkg/vm/state.go:87:20: append escapes to heap
+pkg/vm/state.go:60:35: make([]runtime.Value, mem.size) escapes to heap
+pkg/vm/state.go:61:28: make([]runtime.Value, mem.size) escapes to heap
+pkg/vm/state.go:63:31: make([][][]runtime.Value, mem.maxSize + 1) escapes to heap
+pkg/vm/result.go:39:9: &Result{...} escapes to heap
+pkg/vm/state.go:102:33: &errors.joinError{...} escapes to heap
+pkg/vm/state.go:102:33: make([]error, 0, errors.n) escapes to heap
+pkg/vm/state.go:102:33: append escapes to heap
+pkg/vm/state.go:134:40: &Result{...} escapes to heap
+pkg/vm/xa_lifetime.go:136:33: &ownership.acquisitionState{...} escapes to heap
+pkg/vm/xa_lifetime.go:154:10: true escapes to heap
+pkg/vm/xa_lifetime.go:283:16: true escapes to heap
+pkg/vm/xa_lifetime.go:296:16: xaFresh{...} escapes to heap
+pkg/vm/xa_lifetime.go:300:36: &xIssued{...} escapes to heap
+pkg/vm/xa_lifetime.go:316:9: func literal escapes to heap
+pkg/vm/xa_lifetime.go:350:47: ~r0 + string(rune(arity + 2)) escapes to heap
+pkg/vm/xa_lifetime.go:350:40: string(runtime.normalized) escapes to heap
+pkg/vm/xa_lifetime.go:335:39: func literal escapes to heap
+pkg/vm/xa_lifetime.go:335:18: func literal escapes to heap
+pkg/vm/xa_lifetime.go:359:24: map[string]any{} escapes to heap
+pkg/vm/xa_lifetime.go:365:22: xBinding{...} escapes to heap
+pkg/vm/xa_lifetime.go:370:31: func literal escapes to heap
+pkg/vm/xa_lifetime.go:372:31: func literal escapes to heap
+pkg/vm/xa_lifetime.go:372:114: ... argument escapes to heap
+pkg/vm/xa_lifetime.go:374:31: func literal escapes to heap
+pkg/vm/xa_lifetime.go:375:17: ... argument escapes to heap
+pkg/vm/xa_lifetime.go:378:31: func literal escapes to heap
+pkg/vm/xa_lifetime.go:379:17: ... argument escapes to heap
+pkg/vm/xa_lifetime.go:382:31: func literal escapes to heap
+pkg/vm/xa_lifetime.go:383:17: ... argument escapes to heap
+pkg/vm/xa_lifetime.go:344:48: func literal escapes to heap
+pkg/vm/xa_lifetime.go:344:18: func literal escapes to heap
+pkg/vm/xa_lifetime.go:359:24: map[string]any{} escapes to heap
+pkg/vm/xa_lifetime.go:365:22: xBinding{...} escapes to heap
+pkg/vm/xa_lifetime.go:370:31: func literal escapes to heap
+pkg/vm/xa_lifetime.go:372:31: func literal escapes to heap
+pkg/vm/xa_lifetime.go:374:31: func literal escapes to heap
+pkg/vm/xa_lifetime.go:378:31: func literal escapes to heap
+pkg/vm/xa_lifetime.go:382:31: func literal escapes to heap
+pkg/vm/xa_lifetime.go:354:9: func literal escapes to heap
+pkg/vm/xa_lifetime.go:356:21: &errors.errorString{...} escapes to heap
+pkg/vm/xa_lifetime.go:359:24: map[string]any{} escapes to heap
+pkg/vm/xa_lifetime.go:361:14: ~r0 + string(rune(arity + 2)) escapes to heap
+pkg/vm/xa_lifetime.go:361:14: string(runtime.normalized) escapes to heap
+pkg/vm/xa_lifetime.go:363:21: &errors.errorString{...} escapes to heap
+pkg/vm/xa_lifetime.go:365:22: xBinding{...} escapes to heap
+pkg/vm/xa_lifetime.go:370:31: func literal escapes to heap
+pkg/vm/xa_lifetime.go:372:31: func literal escapes to heap
+pkg/vm/xa_lifetime.go:372:114: ... argument escapes to heap
+pkg/vm/xa_lifetime.go:374:31: func literal escapes to heap
+pkg/vm/xa_lifetime.go:375:17: ... argument escapes to heap
+pkg/vm/xa_lifetime.go:378:31: func literal escapes to heap
+pkg/vm/xa_lifetime.go:379:17: ... argument escapes to heap
+pkg/vm/xa_lifetime.go:382:31: func literal escapes to heap
+pkg/vm/xa_lifetime.go:383:17: ... argument escapes to heap

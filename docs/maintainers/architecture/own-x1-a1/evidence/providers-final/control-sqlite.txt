@@ -1,0 +1,32 @@
+=== RUN   TestPrivateMemoryDatabasesAreIsolated
+=== PAUSE TestPrivateMemoryDatabasesAreIsolated
+=== RUN   TestSharedURIMemoryDatabase
+=== PAUSE TestSharedURIMemoryDatabase
+=== RUN   TestTransactionQueryExecMetadata
+=== PAUSE TestTransactionQueryExecMetadata
+=== RUN   TestTransactionCommitPersistsChanges
+=== PAUSE TestTransactionCommitPersistsChanges
+=== RUN   TestTransactionRollbackDiscardsChanges
+=== PAUSE TestTransactionRollbackDiscardsChanges
+=== RUN   TestTransactionAfterFinishFails
+=== PAUSE TestTransactionAfterFinishFails
+=== CONT  TestPrivateMemoryDatabasesAreIsolated
+=== CONT  TestTransactionCommitPersistsChanges
+--- PASS: TestPrivateMemoryDatabasesAreIsolated (0.00s)
+=== CONT  TestTransactionRollbackDiscardsChanges
+--- PASS: TestTransactionCommitPersistsChanges (0.00s)
+=== CONT  TestTransactionAfterFinishFails
+--- PASS: TestTransactionRollbackDiscardsChanges (0.00s)
+=== CONT  TestTransactionQueryExecMetadata
+--- PASS: TestTransactionAfterFinishFails (0.00s)
+=== CONT  TestSharedURIMemoryDatabase
+--- PASS: TestTransactionQueryExecMetadata (0.00s)
+--- PASS: TestSharedURIMemoryDatabase (0.00s)
+PASS
+ok  	github.com/MontFerret/contrib/modules/db/sqlite/core	0.262s
+=== RUN   TestMemoryOnlyModuleAllowsMemoryDB
+=== PAUSE TestMemoryOnlyModuleAllowsMemoryDB
+=== CONT  TestMemoryOnlyModuleAllowsMemoryDB
+--- PASS: TestMemoryOnlyModuleAllowsMemoryDB (0.03s)
+PASS
+ok  	github.com/MontFerret/contrib/modules/db/sqlite	0.330s

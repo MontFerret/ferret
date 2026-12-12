@@ -1,0 +1,13 @@
+=== RUN   TestDebugCompletionPreservesOutputOnAfterHookFailure
+--- PASS: TestDebugCompletionPreservesOutputOnAfterHookFailure (0.02s)
+=== RUN   TestMaterializationPreservesCallerContext
+=== RUN   TestMaterializationPreservesCallerContext/native
+    output_context_test.go:71: hook calls=0, want 1
+=== RUN   TestMaterializationPreservesCallerContext/debugger
+    output_context_test.go:71: hook calls=0, want 1
+--- FAIL: TestMaterializationPreservesCallerContext (0.00s)
+    --- FAIL: TestMaterializationPreservesCallerContext/native (0.00s)
+    --- FAIL: TestMaterializationPreservesCallerContext/debugger (0.00s)
+FAIL
+FAIL	github.com/MontFerret/ferret/v2/pkg/engine	0.355s
+FAIL

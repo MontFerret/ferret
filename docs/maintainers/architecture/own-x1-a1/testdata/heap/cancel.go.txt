@@ -1,0 +1,15 @@
+package ownership
+
+// X1ForgetParent runs only in a quiescent heap probe after disposal.
+// Private may still need the parent after unlocking in concurrent code.
+func (p Permit) X1ForgetParent() {
+	g := p.grant
+	g.account.mu.Lock()
+	defer g.account.mu.Unlock()
+
+	if g.owner != nil {
+		panic("permit is still active")
+	}
+
+	g.cancel.parent = nil
+}

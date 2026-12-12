@@ -1,0 +1,6 @@
+package vm
+
+// X1ClearRegisters is an experimental ablation on the historical archive.
+func (vm *VM) X1ClearRegisters() {
+	vm.registers.Reset()
+}

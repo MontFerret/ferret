@@ -1,0 +1,140 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkItems/N1-2   	  280293	       661.5 ns/op	     552 B/op	      11 allocs/op
+BenchmarkItems/N128-2 	    7419	     28657 ns/op	   12648 B/op	     395 allocs/op
+BenchmarkOrdinary/Scalar-2         	 1707282	       102.7 ns/op	      64 B/op	       1 allocs/op
+BenchmarkOrdinary/FreshVM-2        	  142278	      1197 ns/op	    2424 B/op	      22 allocs/op
+BenchmarkOrdinary/Loop-2           	   23508	      8343 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/UDF-2            	   13081	     13283 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/Host-2           	   16096	     10804 ns/op	    6504 B/op	     139 allocs/op
+BenchmarkOrdinary/Fixed-2          	   20736	      8422 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkOrdinary/Deep-2           	   58098	      3002 ns/op	    2664 B/op	     131 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkItems/N1-2   	  238771	       653.3 ns/op	     552 B/op	      11 allocs/op
+BenchmarkItems/N128-2 	    7374	     27593 ns/op	   12648 B/op	     395 allocs/op
+BenchmarkOrdinary/Scalar-2         	 1790466	       100.5 ns/op	      64 B/op	       1 allocs/op
+BenchmarkOrdinary/FreshVM-2        	  166956	      1067 ns/op	    2424 B/op	      22 allocs/op
+BenchmarkOrdinary/Loop-2           	   23247	      7741 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/UDF-2            	   13438	     13524 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/Host-2           	   18010	      9671 ns/op	    6504 B/op	     139 allocs/op
+BenchmarkOrdinary/Fixed-2          	   21872	      8089 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkOrdinary/Deep-2           	   63124	      2849 ns/op	    2664 B/op	     131 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkItems/N1-2   	  247387	       663.4 ns/op	     552 B/op	      11 allocs/op
+BenchmarkItems/N128-2 	    7562	     28810 ns/op	   12648 B/op	     395 allocs/op
+BenchmarkOrdinary/Scalar-2         	 1775074	       102.4 ns/op	      64 B/op	       1 allocs/op
+BenchmarkOrdinary/FreshVM-2        	  147246	      1235 ns/op	    2424 B/op	      22 allocs/op
+BenchmarkOrdinary/Loop-2           	   22053	      7962 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/UDF-2            	   13468	     13405 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/Host-2           	   18253	      9865 ns/op	    6504 B/op	     139 allocs/op
+BenchmarkOrdinary/Fixed-2          	   21580	      8328 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkOrdinary/Deep-2           	   62424	      2791 ns/op	    2664 B/op	     131 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkItems/N1-2   	  201400	       760.5 ns/op	     552 B/op	      11 allocs/op
+BenchmarkItems/N128-2 	    6886	     29304 ns/op	   12648 B/op	     395 allocs/op
+BenchmarkOrdinary/Scalar-2         	 1684262	       107.5 ns/op	      64 B/op	       1 allocs/op
+BenchmarkOrdinary/FreshVM-2        	  128077	      1190 ns/op	    2424 B/op	      22 allocs/op
+BenchmarkOrdinary/Loop-2           	   20959	      8207 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/UDF-2            	   10000	     15081 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/Host-2           	   12042	     12488 ns/op	    6504 B/op	     139 allocs/op
+BenchmarkOrdinary/Fixed-2          	   19810	     10545 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkOrdinary/Deep-2           	   53361	      3128 ns/op	    2664 B/op	     131 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkItems/N1-2   	  280484	       675.8 ns/op	     552 B/op	      11 allocs/op
+BenchmarkItems/N128-2 	    7098	     28689 ns/op	   12648 B/op	     395 allocs/op
+BenchmarkOrdinary/Scalar-2         	 1752754	       149.5 ns/op	      64 B/op	       1 allocs/op
+BenchmarkOrdinary/FreshVM-2        	  159450	      1079 ns/op	    2424 B/op	      22 allocs/op
+BenchmarkOrdinary/Loop-2           	   21926	      7843 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/UDF-2            	   12907	     13581 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/Host-2           	   18684	     10151 ns/op	    6504 B/op	     139 allocs/op
+BenchmarkOrdinary/Fixed-2          	   21660	      8548 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkOrdinary/Deep-2           	   62221	      2920 ns/op	    2664 B/op	     131 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkItems/N1-2   	  279691	       652.9 ns/op	     552 B/op	      11 allocs/op
+BenchmarkItems/N128-2 	    6890	     29244 ns/op	   12648 B/op	     395 allocs/op
+BenchmarkOrdinary/Scalar-2         	 1778512	       105.5 ns/op	      64 B/op	       1 allocs/op
+BenchmarkOrdinary/FreshVM-2        	  172707	      1074 ns/op	    2424 B/op	      22 allocs/op
+BenchmarkOrdinary/Loop-2           	   20953	      8296 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/UDF-2            	   13101	     13294 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/Host-2           	   17464	      9834 ns/op	    6504 B/op	     139 allocs/op
+BenchmarkOrdinary/Fixed-2          	   23131	      8846 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkOrdinary/Deep-2           	   54014	      2982 ns/op	    2664 B/op	     131 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkItems/N1-2   	  276378	       657.9 ns/op	     552 B/op	      11 allocs/op
+BenchmarkItems/N128-2 	    7305	     28034 ns/op	   12648 B/op	     395 allocs/op
+BenchmarkOrdinary/Scalar-2         	 1827865	       100.0 ns/op	      64 B/op	       1 allocs/op
+BenchmarkOrdinary/FreshVM-2        	  175900	      1005 ns/op	    2424 B/op	      22 allocs/op
+BenchmarkOrdinary/Loop-2           	   22231	      9095 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/UDF-2            	   11551	     13769 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/Host-2           	   18476	     11768 ns/op	    6504 B/op	     139 allocs/op
+BenchmarkOrdinary/Fixed-2          	   21742	      8170 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkOrdinary/Deep-2           	   61041	      2924 ns/op	    2664 B/op	     131 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkItems/N1-2   	  254281	       688.1 ns/op	     552 B/op	      11 allocs/op
+BenchmarkItems/N128-2 	    7002	     30600 ns/op	   12648 B/op	     395 allocs/op
+BenchmarkOrdinary/Scalar-2         	 1556103	       107.6 ns/op	      64 B/op	       1 allocs/op
+BenchmarkOrdinary/FreshVM-2        	  137377	      1271 ns/op	    2424 B/op	      22 allocs/op
+BenchmarkOrdinary/Loop-2           	   17236	     10124 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/UDF-2            	   13156	     13796 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/Host-2           	   10000	     16962 ns/op	    6504 B/op	     139 allocs/op
+BenchmarkOrdinary/Fixed-2          	   19789	      8493 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkOrdinary/Deep-2           	   60634	      3525 ns/op	    2664 B/op	     131 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkItems/N1-2   	  270546	       638.4 ns/op	     552 B/op	      11 allocs/op
+BenchmarkItems/N128-2 	    7497	     29337 ns/op	   12648 B/op	     395 allocs/op
+BenchmarkOrdinary/Scalar-2         	 1771131	       100.6 ns/op	      64 B/op	       1 allocs/op
+BenchmarkOrdinary/FreshVM-2        	  181938	      1053 ns/op	    2424 B/op	      22 allocs/op
+BenchmarkOrdinary/Loop-2           	   23425	      7994 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/UDF-2            	   13242	     13793 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/Host-2           	   17122	     10587 ns/op	    6504 B/op	     139 allocs/op
+BenchmarkOrdinary/Fixed-2          	   20115	      8532 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkOrdinary/Deep-2           	   55075	      2959 ns/op	    2664 B/op	     131 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkItems/N1-2   	  279367	       630.9 ns/op	     552 B/op	      11 allocs/op
+BenchmarkItems/N128-2 	    6763	     28703 ns/op	   12648 B/op	     395 allocs/op
+BenchmarkOrdinary/Scalar-2         	 1775584	       103.5 ns/op	      64 B/op	       1 allocs/op
+BenchmarkOrdinary/FreshVM-2        	  152926	      1120 ns/op	    2424 B/op	      22 allocs/op
+BenchmarkOrdinary/Loop-2           	   21757	      8242 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/UDF-2            	   12991	     13888 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/Host-2           	   17750	      9966 ns/op	    6504 B/op	     139 allocs/op
+BenchmarkOrdinary/Fixed-2          	   20947	      8319 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkOrdinary/Deep-2           	   63583	      2826 ns/op	    2664 B/op	     131 allocs/op
+PASS

@@ -1,0 +1,286 @@
+package ownx1_test
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"sort"
+	"testing"
+	"time"
+
+	"github.com/MontFerret/ferret/v2/pkg/compiler"
+	"github.com/MontFerret/ferret/v2/pkg/engine"
+	r "github.com/MontFerret/ferret/v2/pkg/runtime"
+	"github.com/MontFerret/ferret/v2/pkg/source"
+	"github.com/MontFerret/ferret/v2/pkg/vm"
+)
+
+func conditional(m *meter, n int, cached bool) vm.EnvironmentOption {
+	if vm.XMode == "C" {
+		op := func(ctx context.Context, s vm.XScope) (r.Value, error) { return m.live(ctx, s) }
+		return vm.XNative("MAYX", -1, func(_ context.Context, a ...r.Value) (vm.XOutcome, error) {
+			if int(a[0].(r.Int)) > n {
+				return vm.XOutcome{Value: a[0]}, nil
+			}
+			if cached {
+				return vm.XOutcome{Run: op}, nil
+			}
+			return vm.XOutcome{Run: func(ctx context.Context, s vm.XScope) (r.Value, error) { return m.live(ctx, s) }}, nil
+		})
+	}
+	return vm.XFunction("MAYX", vm.MayAcquire, func(c context.Context, s vm.XScope, a ...r.Value) (r.Value, error) {
+		if int(a[0].(r.Int)) > n {
+			return a[0], nil
+		}
+		return m.live(c, s)
+	})
+}
+func native() vm.EnvironmentOption {
+	if vm.XMode == "C" {
+		return vm.XNative("NATX", 1, func(_ context.Context, v r.Value) (vm.XOutcome, error) { return vm.XOutcome{Value: v}, nil })
+	}
+	return vm.WithFunctionsRegistrar(func(f r.FunctionDefs) {
+		f.A1().Add("NATX", func(_ r.CallContext, v r.Value) (r.Value, error) { return v, nil })
+	})
+}
+func failer(m *meter, publish bool) vm.EnvironmentOption {
+	use := vm.PrivateOnly
+	if publish {
+		use = vm.MayAcquire
+	}
+	return vm.XFunction("FAILX", use, func(c context.Context, s vm.XScope, _ ...r.Value) (r.Value, error) {
+		var e error
+		if publish {
+			_, e = m.live(c, s)
+		} else {
+			_, e = m.temp(c, s)
+		}
+		if e != nil {
+			return nil, e
+		}
+		return nil, primary
+	})
+}
+func TestXA1Pressure(t *testing.T) {
+	for _, pub := range []bool{false, true} {
+		m := &meter{limit: 32}
+		machine, env := setup(t, compiler.Full, "RETURN (FOR i IN 1..100000 RETURN FAILX(i)?)", failer(m, pub))
+		env.XLimit = 32
+		out, e := machine.Run(t.Context(), env)
+		mustOK(t, e)
+		list := out.Root().(r.List)
+		n, e := list.Length(t.Context())
+		mustOK(t, e)
+		if n != 100000 {
+			t.Fatal(n)
+		}
+		for i := range n {
+			v, e := list.At(t.Context(), i)
+			mustOK(t, e)
+			if v != r.None {
+				t.Fatal(i, v)
+			}
+		}
+		atReturn := m.active
+		mustOK(t, out.Close())
+		if m.closes != m.starts || m.active != 0 || m.refused+m.starts != 100000 {
+			t.Fatal(m)
+		}
+		if pub && (m.peak != 32 || m.refused != 99968 || atReturn != 32) || !pub && (m.peak != 1 || m.refused != 0 || atReturn != 0) {
+			t.Fatal(m)
+		}
+		t.Logf("published=%t NONE=100000 starts=%d refused=%d activeAtReturn=%d peak=%d closed=%d", pub, m.starts, m.refused, atReturn, m.peak, m.closes)
+	}
+}
+func TestXA1CleanLatency(t *testing.T) {
+	for _, n := range []int{0, 1, 16, 128} {
+		m := new(meter)
+		machine, env := setup(t, compiler.Full, "RETURN (FOR i IN 1..128 RETURN MAYX(i))", conditional(m, n, false))
+		samples := make([]int64, 0, 1000)
+		for i := range 1010 {
+			out, e := machine.Run(t.Context(), env)
+			mustOK(t, e)
+			if m.active != n {
+				t.Fatal(m)
+			}
+			list := out.Root().(r.List)
+			for idx := range 128 {
+				v, e := list.At(t.Context(), r.Int(idx))
+				mustOK(t, e)
+				if idx < n {
+					v, e = v.(*handle).read()
+					mustOK(t, e)
+					if v != r.Int(42) {
+						t.Fatal(v)
+					}
+				} else if v != r.Int(idx+1) {
+					t.Fatal(v)
+				}
+			}
+			start := time.Now()
+			e = out.Close()
+			elapsed := time.Since(start)
+			mustOK(t, e)
+			if m.active != 0 || m.closes != (i+1)*n {
+				t.Fatal(m)
+			}
+			if i >= 10 {
+				samples = append(samples, elapsed.Nanoseconds())
+			}
+		}
+		t.Logf("opens=%d raw_ns=%v", n, samples)
+		sort.Slice(samples, func(i, j int) bool { return samples[i] < samples[j] })
+		t.Logf("opens=%d peak=%d close_ns p50=%d p95=%d p99=%d", n, m.peak, samples[499], samples[949], samples[989])
+	}
+}
+func benchRun(b *testing.B, q string, m *meter, n int, option vm.EnvironmentOption, overlap, convert bool) {
+	machine, env := setup(b, compiler.Full, q, option)
+	ctx := b.Context()
+	conv := func(r.Value) (vm.XOutcome, error) {
+		return vm.XOutcome{Run: func(ctx context.Context, s vm.XScope) (r.Value, error) { return m.live(ctx, s) }}, nil
+	}
+	b.ReportAllocs()
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		a, e := machine.Run(ctx, env)
+		if e != nil {
+			b.Fatal(e)
+		}
+		if overlap {
+			other, e := machine.Run(ctx, env)
+			if e != nil {
+				b.Fatal(e)
+			}
+			if e = other.Close(); e != nil {
+				b.Fatal(e)
+			}
+		}
+		if convert {
+			_, e = vm.XMaterialize(ctx, a, conv)
+			if e != nil {
+				b.Fatal(e)
+			}
+		}
+		if e = a.Close(); e != nil {
+			b.Fatal(e)
+		}
+	}
+	b.StopTimer()
+	if m.starts != b.N*n || m.closes != m.starts || m.active != 0 || m.refused != 0 {
+		b.Fatal(m)
+	}
+}
+func BenchmarkManaged(b *testing.B) {
+	for _, n := range []int{0, 1, 16, 128} {
+		b.Run(fmt.Sprintf("Conditional/n%d", n), func(b *testing.B) {
+			m := new(meter)
+			benchRun(b, "RETURN (FOR i IN 1..128 RETURN MAYX(i))", m, n, conditional(m, n, false), false, false)
+		})
+	}
+	if vm.XMode == "C" {
+		b.Run("CachedRecipe", func(b *testing.B) {
+			m := new(meter)
+			benchRun(b, "RETURN (FOR i IN 1..128 RETURN MAYX(i))", m, 128, conditional(m, 128, true), false, false)
+		})
+	}
+	for _, row := range []struct {
+		name, q string
+		count   int
+		make    func(*meter) vm.EnvironmentOption
+	}{
+		{"FixedNative", "RETURN (FOR i IN 1..128 RETURN NATX(i))", 0, func(*meter) vm.EnvironmentOption { return native() }},
+		{"Private", "RETURN (FOR i IN 1..128 RETURN TMPX(i))", 128, func(m *meter) vm.EnvironmentOption { return vm.XFunction("TMPX", vm.PrivateOnly, m.temp) }},
+		{"Protected", "RETURN (FOR i IN 1..128 RETURN FAILX(i)?)", 128, func(m *meter) vm.EnvironmentOption { return failer(m, false) }},
+		{"Overlap", "RETURN OPENX()", 2, func(m *meter) vm.EnvironmentOption { return vm.XFunction("OPENX", vm.MayAcquire, m.open) }},
+		{"Conversion", "RETURN 42", 1, func(*meter) vm.EnvironmentOption { return native() }},
+		{"Aliases", "LET x=OPENX() RETURN {h:[x,x]}", 1, func(m *meter) vm.EnvironmentOption { return vm.XFunction("OPENX", vm.MayAcquire, m.open) }},
+	} {
+		b.Run(row.name, func(b *testing.B) {
+			m := new(meter)
+			opt := row.make(m)
+
+			benchRun(b, row.q, m, row.count, opt, row.name == "Overlap", row.name == "Conversion")
+		})
+	}
+	b.Run("Opaque", func(b *testing.B) {
+		m := new(meter)
+		benchRun(b, "RETURN (FOR i IN 1..128 RETURN BOX_X(i))", m, 0, vm.WithFunction("BOX_X", func(_ r.CallContext, a ...r.Value) (r.Value, error) { return &borrower{Value: a[0]}, nil }), false, false)
+	})
+	b.Run("Discard8MiB", func(b *testing.B) {
+		m := new(meter)
+		calls := 0
+		benchRun(b, "LET unused=BLOBX() RETURN 7", m, 0, vm.WithFunction("BLOBX", func(_ r.CallContext, a ...r.Value) (r.Value, error) { calls++; return make(r.Binary, 8<<20), nil }), false, false)
+		if calls != b.N {
+			b.Fatal(calls)
+		}
+	})
+	b.Run("Eager", func(b *testing.B) {
+		m := new(meter)
+		host, e := engine.New()
+		mustOK(b, e)
+		defer host.Close()
+		plan, e := host.Compile(b.Context(), source.NewAnonymous("RETURN OPENX()"))
+		mustOK(b, e)
+		defer plan.Close()
+		session, e := plan.NewSession(b.Context(), engine.WithEnvironmentOptions(vm.XFunction("OPENX", vm.MayAcquire, m.open)))
+		mustOK(b, e)
+		defer session.Close()
+		b.ReportAllocs()
+		b.ResetTimer()
+		for i := 0; i < b.N; i++ {
+			out, e := session.Run(b.Context())
+			if e != nil {
+				b.Fatal(e)
+			}
+			content, e := out.Collect(b.Context())
+			if e != nil || string(content.Data) != "42" {
+				b.Fatal(e, content)
+			}
+			if e = out.Close(); e != nil {
+				b.Fatal(e)
+			}
+		}
+		b.StopTimer()
+		if m.starts != b.N || m.closes != b.N {
+			b.Fatal(m)
+		}
+	})
+	b.Run("Register", func(b *testing.B) {
+		m := new(meter)
+		b.ReportAllocs()
+		for i := 0; i < b.N; i++ {
+			_, e := vm.NewEnvironment([]vm.EnvironmentOption{native(), conditional(m, 16, false)})
+			if e != nil {
+				b.Fatal(e)
+			}
+		}
+	})
+}
+func TestXA1PrivateOnly(t *testing.T) {
+	m := new(meter)
+	var publish error
+	machine, env := setup(t, compiler.Full, "RETURN PRIVATE_X()", vm.XFunction("PRIVATE_X", vm.PrivateOnly, func(ctx context.Context, s vm.XScope, a ...r.Value) (r.Value, error) {
+		if s == nil {
+			return m.temp(ctx, s)
+		}
+		_, g, e := s.Open(m.factory)
+		if e != nil {
+			return nil, e
+		}
+		publish = s.Publish(g)
+		return r.Int(42), nil
+	}))
+	out, e := machine.Run(t.Context(), env)
+	mustOK(t, e)
+	if vm.XMode == "B" && !errors.Is(publish, r.ErrOwnershipUnavailable) {
+		t.Fatal(publish)
+	}
+	if vm.XMode == "C" && (publish != nil || m.active != 1) {
+		t.Fatal("C has unrestricted managed scope", m, publish)
+	}
+	if vm.XMode != "C" && m.active != 0 {
+		t.Fatal(m)
+	}
+	mustOK(t, out.Close())
+	t.Logf("intentional publication from private body: %v, closed=%d", publish, m.closes)
+}

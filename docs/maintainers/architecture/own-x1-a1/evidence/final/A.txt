@@ -1,0 +1,263 @@
+=== RUN   TestXA1Unwind
+=== RUN   TestXA1Unwind/fail
+    adversary_test.go:68: release order [3 2 1] typed cleanup panic true
+=== RUN   TestXA1Unwind/cancel
+    adversary_test.go:68: release order [3 2 1] typed cleanup panic true
+=== RUN   TestXA1Unwind/panic
+    adversary_test.go:68: release order [3 2 1] typed cleanup panic true
+=== RUN   TestXA1Unwind/success
+    adversary_test.go:68: release order [3 2 1] typed cleanup panic true
+--- PASS: TestXA1Unwind (0.02s)
+    --- PASS: TestXA1Unwind/fail (0.02s)
+    --- PASS: TestXA1Unwind/cancel (0.00s)
+    --- PASS: TestXA1Unwind/panic (0.00s)
+    --- PASS: TestXA1Unwind/success (0.00s)
+=== RUN   TestXA1Stale
+--- PASS: TestXA1Stale (0.02s)
+=== RUN   TestXA1LateFactory
+    adversary_test.go:119: A has no factory permit. See TestXA1Stale for provider expiry.
+--- PASS: TestXA1LateFactory (0.00s)
+=== RUN   TestXA1LateDiagnostic
+--- PASS: TestXA1LateDiagnostic (0.00s)
+=== RUN   TestXA1Indirect
+    adversary_test.go:216: use 0 implicit and derived opens=2
+    adversary_test.go:216: use 1 implicit and derived opens=2
+    adversary_test.go:216: use 2 implicit and derived opens=2
+--- PASS: TestXA1Indirect (0.00s)
+=== RUN   TestXA1Malformed
+    adversary_test.go:221: Only C accepts direct native Outcome
+--- PASS: TestXA1Malformed (0.00s)
+=== RUN   TestXA1Factory
+=== RUN   TestXA1Factory/none
+    author_test.go:93: limit=1 factories=1 closed=1
+    author_test.go:93: limit=2 factories=2 closed=2
+=== RUN   TestXA1Factory/basic
+    author_test.go:93: limit=1 factories=1 closed=1
+    author_test.go:93: limit=2 factories=2 closed=2
+=== RUN   TestXA1Factory/full
+    author_test.go:93: limit=1 factories=1 closed=1
+    author_test.go:93: limit=2 factories=2 closed=2
+--- PASS: TestXA1Factory (0.01s)
+    --- PASS: TestXA1Factory/none (0.00s)
+    --- PASS: TestXA1Factory/basic (0.00s)
+    --- PASS: TestXA1Factory/full (0.00s)
+=== RUN   TestXA1Overloads
+--- PASS: TestXA1Overloads (0.01s)
+=== RUN   TestXA1Rebind
+--- PASS: TestXA1Rebind (0.00s)
+=== RUN   TestXA1Pair
+--- PASS: TestXA1Pair (0.00s)
+=== RUN   TestXA1Delivery
+=== RUN   TestXA1Delivery/loan
+    delivery_test.go:198: hook saw 1 active, physical closes 1
+=== RUN   TestXA1Delivery/published
+    delivery_test.go:198: hook saw 1 active, physical closes 1
+=== RUN   TestXA1Delivery/conversion
+    delivery_test.go:198: hook saw 0 active, physical closes 1
+=== RUN   TestXA1Delivery/prefix
+    delivery_test.go:198: hook saw 0 active, physical closes 1
+=== RUN   TestXA1Delivery/cleanup
+    delivery_test.go:198: hook saw 1 active, physical closes 1
+=== RUN   TestXA1Delivery/after
+    delivery_test.go:198: hook saw 1 active, physical closes 1
+=== RUN   TestXA1Delivery/debug
+    delivery_test.go:198: hook saw 0 active, physical closes 1
+=== RUN   TestXA1Delivery/terminate
+    delivery_test.go:198: hook saw 1 active, physical closes 1
+=== RUN   TestXA1Delivery/error-stop
+    delivery_test.go:198: hook saw 1 active, physical closes 1
+--- PASS: TestXA1Delivery (0.03s)
+    --- PASS: TestXA1Delivery/loan (0.00s)
+    --- PASS: TestXA1Delivery/published (0.00s)
+    --- PASS: TestXA1Delivery/conversion (0.00s)
+    --- PASS: TestXA1Delivery/prefix (0.00s)
+    --- PASS: TestXA1Delivery/cleanup (0.00s)
+    --- PASS: TestXA1Delivery/after (0.00s)
+    --- PASS: TestXA1Delivery/debug (0.00s)
+    --- PASS: TestXA1Delivery/terminate (0.00s)
+    --- PASS: TestXA1Delivery/error-stop (0.02s)
+=== RUN   TestXA1BuiltinCursor
+=== RUN   TestXA1BuiltinCursor/application/json/1
+    delivery_test.go:230: cursor starts=1 closes=1
+=== RUN   TestXA1BuiltinCursor/application/json/2
+    delivery_test.go:230: cursor starts=1 closes=1
+=== RUN   TestXA1BuiltinCursor/application/vnd.msgpack/1
+    delivery_test.go:230: cursor starts=1 closes=1
+=== RUN   TestXA1BuiltinCursor/application/vnd.msgpack/2
+    delivery_test.go:230: cursor starts=1 closes=1
+--- PASS: TestXA1BuiltinCursor (0.00s)
+    --- PASS: TestXA1BuiltinCursor/application/json/1 (0.00s)
+    --- PASS: TestXA1BuiltinCursor/application/json/2 (0.00s)
+    --- PASS: TestXA1BuiltinCursor/application/vnd.msgpack/1 (0.00s)
+    --- PASS: TestXA1BuiltinCursor/application/vnd.msgpack/2 (0.00s)
+=== RUN   TestXA1Pressure
+    managed_test.go:92: published=false NONE=100000 starts=100000 refused=0 activeAtReturn=0 peak=1 closed=100000
+    managed_test.go:92: published=true NONE=100000 starts=32 refused=99968 activeAtReturn=32 peak=32 closed=32
+--- PASS: TestXA1Pressure (0.06s)
+=== RUN   TestXA1CleanLatency
+    managed_test.go:131: opens=0 raw_ns=[0 0 0 42 42 42 0 0 41 0 0 41 41 41 42 41 42 42 0 42 42 42 0 0 41 0 41 41 0 0 0 0 0 41 41 0 42 41 41 0 0 42 42 41 0 0 41 42 0 41 42 41 42 42 41 41 42 41 42 0 41 0 0 42 0 42 0 0 42 42 42 0 42 0 42 41 0 0 0 42 0 0 0 41 0 0 41 41 42 41 0 0 0 0 0 0 0 0 0 41 0 42 0 42 0 41 0 42 41 0 41 0 0 0 0 0 0 0 41 42 0 0 0 42 41 0 41 42 41 0 0 42 42 42 0 41 42 0 42 0 42 0 42 41 0 0 41 42 42 0 0 42 0 0 41 42 0 0 42 42 0 42 42 42 42 0 42 0 42 42 0 42 0 42 42 42 0 0 42 0 0 0 42 0 0 0 42 42 0 41 0 0 42 0 42 0 41 0 0 42 42 0 0 42 42 42 41 0 42 0 42 42 42 42 42 42 42 0 0 41 0 42 42 42 0 42 41 42 42 0 42 0 0 42 42 42 42 0 42 84 42 83 0 0 0 42 0 42 42 41 41 42 42 0 0 0 0 0 42 42 0 42 41 41 0 41 42 41 0 42 0 0 0 41 0 0 42 0 0 42 41 42 42 42 42 0 42 42 41 0 42 42 0 41 0 42 42 41 0 0 41 0 0 0 0 0 42 0 0 42 0 0 0 42 42 0 41 0 0 42 42 0 42 0 0 41 0 42 0 42 41 0 0 0 0 42 0 41 42 0 167 84 41 41 41 0 42 42 42 0 0 42 0 42 41 166 0 0 41 42 42 0 42 41 41 42 0 41 42 42 0 0 42 0 41 833 42 0 125 41 42 41 41 0 42 42 0 0 0 42 42 42 42 0 0 0 42 0 0 42 41 0 42 0 42 0 0 42 0 42 42 0 41 42 42 42 41 42 0 42 0 42 84 0 42 42 0 0 41 0 41 41 42 0 0 42 42 125 41 41 0 42 41 42 0 42 41 42 41 42 42 0 0 42 0 0 0 0 42 0 42 0 42 0 42 0 42 41 0 41 41 41 0 0 0 0 0 41 42 42 42 42 42 0 42 42 0 0 0 0 42 42 41 0 0 42 42 0 0 0 42 41 41 41 42 0 0 0 41 0 0 0 42 41 42 0 0 0 42 0 0 0 42 41 42 42 0 42 0 0 41 41 0 41 0 42 0 41 41 0 42 42 0 0 41 41 0 0 42 0 42 0 0 0 0 42 0 42 0 0 42 42 41 0 42 41 0 41 0 0 0 0 41 42 0 42 0 41 0 42 41 42 0 42 0 42 0 41 0 0 42 42 42 0 41 0 0 42 0 0 41 42 42 41 41 0 0 0 42 42 0 0 42 41 0 41 41 41 42 42 41 0 42 41 42 41 0 41 41 42 42 41 0 41 0 0 0 0 0 41 41 0 0 0 0 0 41 42 0 42 41 0 0 0 0 42 0 0 41 42 41 291 125 0 42 42 0 41 0 42 42 42 42 0 41 42 42 42 42 42 42 0 0 0 42 42 41 41 41 42 0 42 41 42 42 42 250 125 0 42 41 0 0 0 42 41 42 42 41 42 0 42 0 0 41 41 41 42 42 0 42 42 42 0 42 42 42 0 41 41 0 41 0 0 41 0 42 42 41 0 41 42 0 42 42 42 0 0 0 0 0 42 42 0 41 0 0 42 42 42 41 0 0 42 0 42 42 42 42 41 42 0 0 41 0 42 0 42 0 42 42 0 0 42 0 42 42 0 42 42 0 0 0 41 42 41 0 0 0 42 0 42 41 0 42 42 0 0 42 42 41 42 0 42 0 0 0 0 42 0 42 0 41 41 0 41 0 0 42 41 0 42 42 42 0 41 42 42 41 0 0 0 0 41 42 0 41 42 0 0 0 42 41 0 41 0 0 0 42 41 0 42 0 42 42 41 42 0 0 0 0 42 0 0 41 0 42 0 0 0 42 0 41 0 42 42 0 0 0 0 0 0 0 42 42 0 0 42 42 42 0 125 0 0 42 0 0 42 42 0 0 0 41 42 42 41 42 41 42 0 41 42 42 0 0 0 41 0 0 41 0 41 0 42 42 0 42 41 0 41 0 0 0 42 41 0 0 0 41 0 0 0 42 0 42 0 42 42 0 0 42 42 0 42 42 41 0 42 0 0 42 0 42 0 42 41 83 417 41 42 42 42 0 42 42 42 42 41 42 42 42 42 41 0 42 42 42 42 0 0]
+    managed_test.go:133: opens=0 peak=0 close_ns p50=41 p95=42 p99=125
+    managed_test.go:131: opens=1 raw_ns=[42 42 42 41 42 42 0 0 41 42 41 42 0 0 0 42 42 42 0 42 42 42 42 42 42 42 0 41 42 42 42 42 42 42 42 41 42 42 42 42 0 0 41 41 0 41 0 0 42 42 0 42 42 42 0 42 42 42 0 42 41 0 42 42 41 42 42 0 42 42 42 0 167 41 42 42 42 0 42 42 42 41 42 42 42 42 42 0 42 42 42 42 42 42 42 42 42 41 0 41 42 42 41 42 42 42 42 41 41 41 0 42 41 0 42 42 0 42 42 42 0 41 42 42 41 42 0 42 42 41 41 42 42 0 42 41 0 42 41 42 0 42 42 42 42 41 0 41 41 42 0 42 42 84 42 41 0 0 0 42 42 41 0 0 42 0 0 0 42 0 42 41 41 42 42 0 41 41 42 42 42 0 0 42 42 41 0 0 41 0 0 41 42 42 0 41 42 0 42 42 41 0 42 0 42 0 42 42 41 42 42 41 0 42 0 0 42 0 0 41 42 42 42 42 42 0 41 0 41 41 42 42 42 41 0 42 41 42 0 41 42 42 41 42 42 42 0 0 42 42 42 42 41 0 42 41 0 42 42 208 292 83 84 41 41 42 41 41 83 41 42 42 83 125 42 42 42 42 41 42 42 42 41 42 42 84 42 42 41 42 42 41 42 83 42 42 41 42 166 41 0 41 42 42 41 42 41 42 41 42 42 0 42 41 41 42 0 0 41 41 41 42 42 42 41 41 0 0 41 42 42 42 0 42 0 42 41 41 41 41 42 42 42 0 42 42 41 0 42 0 41 42 0 41 42 42 41 42 41 0 41 41 42 41 42 41 42 0 41 42 0 0 0 0 0 42 0 0 41 42 42 41 41 42 0 42 42 41 42 41 41 42 42 41 42 42 42 0 42 0 0 42 42 42 41 42 42 42 42 41 42 208 84 41 0 42 42 42 42 42 41 42 42 42 42 42 41 41 0 42 42 0 42 42 42 42 0 41 0 42 42 42 42 42 41 41 41 42 42 42 42 42 0 0 42 41 42 41 42 41 41 0 42 0 41 0 42 0 42 42 42 42 0 42 42 42 0 42 42 42 0 42 0 41 41 42 42 42 0 41 42 41 625 42 42 42 0 42 0 42 42 41 0 42 42 42 41 41 0 42 0 42 42 42 41 42 0 41 42 0 42 42 41 41 125 42 42 42 42 0 42 42 42 0 41 42 41 42 42 0 41 42 42 41 42 42 42 42 42 42 42 0 42 42 41 42 0 41 42 42 42 41 41 41 42 42 42 42 42 0 42 0 41 41 0 41 0 42 125 83 2292 84 42 42 41 42 42 41 42 42 42 42 41 42 42 83 84 41 42 42 125 83 42 83 42 84 42 83 42 41 41 42 83 83 208 42 0 42 42 42 41 42 42 0 42 42 42 41 42 42 42 42 41 41 42 0 41 41 0 42 42 0 42 42 41 41 41 42 0 0 41 42 41 41 42 42 0 42 0 0 0 42 42 42 42 41 41 0 42 0 42 42 42 42 0 0 0 42 42 0 42 41 0 42 0 42 42 42 0 42 42 42 41 0 0 42 41 0 0 0 0 42 42 41 0 42 42 42 42 41 42 0 0 42 41 42 0 42 0 42 42 42 42 42 42 41 42 42 41 42 42 42 0 0 41 0 42 42 0 42 0 41 42 83 42 42 42 0 41 42 42 0 42 41 41 42 41 42 0 42 42 0 0 0 42 42 0 42 0 41 42 0 41 42 42 0 41 42 0 42 42 0 41 42 42 42 41 42 42 0 42 42 0 42 0 41 42 41 0 42 41 0 42 0 0 42 42 41 41 42 41 42 41 42 41 41 42 41 0 42 41 0 0 42 84 42 42 0 41 42 42 0 42 0 41 42 42 42 0 41 42 0 42 41 0 0 42 0 41 42 0 42 42 42 42 42 42 42 42 42 41 41 0 42 0 42 41 0 42 0 41 0 41 42 0 41 42 0 42 0 41 42 0 42 42 41 41 41 0 41 42 167 208 42 42 42 41 42 42 83 42 42 42 41 42 42 41 84 42 41 42 42 42 42 41 42 42 42 42 41 42 41 42 83 41 83 42 208 42 125 42 0 41 42 41 41 42 41 0 42 41 0 42 0 42 41 0 0 41 42 41 42 41 42 42 42 0 42 42 42 42 42 41 0 42 0 42 0 42 0 42 42 0 42 0 42 42 42 42 42 42 0 0 42 0 42 0 42 41 42 41 42 0 42 0 41 0 41 42 0]
+    managed_test.go:133: opens=1 peak=1 close_ns p50=42 p95=42 p99=166
+    managed_test.go:131: opens=16 raw_ns=[125 125 125 166 125 125 125 125 125 167 167 125 125 125 125 125 125 125 125 125 83 125 125 125 125 84 125 125 125 125 125 125 125 125 125 125 125 125 125 125 125 84 125 125 125 83 125 125 125 125 125 125 125 125 125 125 84 125 125 125 84 125 84 83 84 125 125 125 125 125 125 708 125 125 125 125 83 125 125 125 125 125 84 125 125 125 125 125 125 125 125 125 125 125 125 83 125 84 125 125 125 125 125 125 125 125 125 83 125 125 125 125 125 125 125 167 125 125 125 83 83 125 125 125 125 125 125 83 125 125 125 83 125 125 83 333 250 167 375 125 125 125 167 166 125 125 125 125 125 125 167 125 166 167 166 125 125 2041 125 125 125 125 166 125 125 125 166 208 125 125 125 125 84 125 125 83 125 125 125 125 125 125 125 125 125 250 125 125 125 125 209 125 125 125 125 125 125 125 125 125 125 125 125 125 125 125 125 125 125 83 125 83 125 125 125 125 84 125 125 125 125 125 125 125 125 125 125 84 167 84 84 83 125 125 125 125 84 125 83 125 83 125 84 125 125 125 125 125 125 125 125 84 125 125 83 125 125 125 125 125 83 83 83 125 125 125 125 125 125 84 125 83 125 125 125 167 83 84 125 125 125 125 125 125 84 125 125 125 125 167 125 125 125 83 125 83 125 125 125 125 125 208 125 125 167 125 125 125 125 83 84 83 84 125 125 125 83 125 83 125 125 83 125 125 125 125 125 125 125 125 125 125 125 125 125 125 125 125 83 125 125 125 125 125 125 125 125 125 125 125 125 125 125 125 125 125 125 125 125 125 125 125 84 125 84 125 125 125 125 125 125 125 125 125 125 125 125 125 125 125 83 125 83 125 125 125 125 125 125 125 125 83 125 166 125 83 125 125 125 83 84 83 125 125 125 125 125 125 125 125 125 84 125 125 125 125 83 250 208 125 166 125 125 167 125 166 125 125 125 167 166 125 125 125 125 125 125 125 125 167 125 167 125 167 2042 167 250 167 125 125 125 334 125 125 83 83 125 83 125 125 125 83 125 125 166 125 84 125 125 125 84 125 84 125 125 125 84 125 125 125 125 83 125 125 84 83 83 125 84 125 166 83 83 125 125 125 125 125 125 83 125 125 125 125 84 125 125 125 125 125 125 125 125 125 83 125 125 83 125 125 125 125 125 125 125 125 125 125 125 125 125 125 83 125 83 125 125 125 125 125 125 83 125 125 83 125 125 125 125 84 84 125 125 83 125 84 125 125 125 125 125 125 125 83 83 83 125 125 125 125 125 125 125 125 83 125 125 84 125 125 125 125 125 125 125 125 125 125 125 125 125 125 125 125 125 125 125 125 125 125 83 125 167 125 84 84 125 125 125 167 125 125 84 125 125 125 125 125 125 125 125 125 125 125 125 125 125 125 125 125 83 125 208 125 83 125 125 125 125 125 125 125 125 125 125 125 83 125 84 125 125 125 125 125 125 125 125 166 83 125 125 125 125 125 125 125 125 125 125 125 125 125 125 83 84 125 84 125 125 125 125 125 125 83 125 125 125 84 83 125 83 125 125 125 125 125 84 84 125 125 125 125 125 666 208 125 167 125 166 125 125 125 167 125 125 125 167 125 167 125 125 167 125 125 125 125 125 125 125 125 125 125 167 125 167 292 125 125 125 83 125 125 125 208 125 125 125 125 167 125 125 125 125 125 125 125 125 125 125 125 125 167 83 125 125 125 125 83 125 125 125 125 125 125 125 125 125 125 84 125 125 125 125 125 125 125 125 125 125 125 125 125 125 83 125 125 125 125 125 125 125 125 84 167 125 84 125 125 167 125 125 125 125 125 125 125 125 125 83 83 125 125 83 125 125 166 166 83 125 125 83 125 125 125 83 125 125 84 125 125 125 125 84 125 125 125 125 125 125 125 125 83 167 83 125 125 125 125 125 125 125 125 125 125 84 125 125 125 125 125 125 125 125 125 125 125 125 84 125 125 125 166 83 125 125 125 125 84 125 125 125 125 125 125 125 125 125 125 125 125 167 83 84 167 125 125 125 125 125 125 83 125 125 125 125 125 125 125 125 83 125 125 125 125 125 125 83 125 125 125 125 83 125 83 125 125 84 125 125 125 125 83 84 125 125 125 125 125 125 125 125 84 125 125 125 125 125 416 125 125 125 167 125 125 125 125 125 125 125 125 125 125 667 166 125 125 83 125 125 125 84 125 125 166 417 334 166 125 167 125 167 125 125 166 125 125 167 125 125 125]
+    managed_test.go:133: opens=16 peak=16 close_ns p50=125 p95=167 p99=333
+    managed_test.go:131: opens=128 raw_ns=[708 709 708 666 709 708 708 709 709 667 709 667 667 667 667 666 666 667 666 666 708 667 667 666 666 667 708 667 667 667 667 667 708 666 667 708 667 667 667 708 667 833 709 666 666 709 709 708 667 709 667 667 667 667 708 708 1042 708 750 625 666 667 667 667 666 708 708 708 666 667 666 708 667 667 708 708 709 666 709 667 667 667 667 666 666 667 708 666 709 667 667 667 875 709 708 666 708 709 667 666 708 709 708 958 708 666 750 708 708 708 708 667 708 792 667 666 667 667 667 709 667 667 667 666 667 667 667 666 708 667 667 667 667 667 666 667 708 666 666 667 667 666 667 708 792 792 750 708 709 708 709 708 708 708 708 709 708 708 708 750 792 666 709 708 708 750 708 750 875 708 708 667 708 666 667 667 666 666 667 709 667 708 667 667 666 750 709 667 667 708 709 708 708 708 667 709 708 666 708 709 666 708 708 667 666 708 666 666 708 667 709 708 667 666 667 667 709 708 666 667 667 666 667 709 667 666 666 667 667 667 708 709 666 666 875 708 708 708 709 667 667 708 667 709 708 708 667 667 667 834 709 666 667 667 667 708 667 916 709 709 709 708 708 708 708 666 667 708 708 709 667 666 667 708 667 667 667 708 666 667 667 667 667 666 667 666 667 708 667 667 708 709 708 709 708 709 708 708 708 708 708 791 708 667 666 667 667 709 708 667 666 708 667 666 709 750 833 750 708 708 666 708 834 709 708 750 709 708 709 708 709 708 750 708 750 750 750 709 708 791 709 708 709 750 750 667 666 709 708 708 709 709 709 708 708 750 666 667 708 709 709 709 708 667 709 708 708 709 709 708 708 708 708 666 708 750 667 1250 666 667 667 709 708 667 666 666 666 667 667 666 708 667 667 667 666 667 666 667 667 666 666 667 667 667 667 666 667 666 667 709 709 667 667 625 666 667 708 666 667 666 666 667 666 708 667 667 667 667 666 667 833 833 833 667 667 667 666 708 667 667 667 666 667 667 666 666 708 666 708 709 666 667 708 666 666 708 708 708 667 667 708 709 709 667 666 667 708 667 667 666 666 708 709 667 667 708 667 708 666 708 666 667 708 666 709 1084 791 709 750 667 708 708 750 708 708 750 750 708 833 709 709 708 708 750 708 708 750 667 750 833 708 708 709 792 709 708 708 666 708 708 708 708 666 667 708 750 709 666 667 708 750 708 709 667 667 667 708 667 666 709 667 708 667 667 667 667 666 667 666 667 708 666 709 708 667 708 666 667 833 708 708 708 667 667 667 709 667 708 666 709 708 667 666 666 709 709 708 709 667 708 750 708 667 667 708 709 667 709 708 709 708 709 750 709 709 667 709 708 708 708 667 708 709 667 667 708 709 708 667 708 666 667 708 709 708 667 667 666 667 667 667 708 666 667 667 667 667 708 1000 709 709 709 709 708 708 667 708 667 667 708 708 666 667 709 667 709 709 708 709 708 708 708 709 708 667 708 917 750 709 750 709 709 709 750 708 750 708 708 708 709 708 750 708 708 750 709 708 708 750 708 834 708 708 667 708 708 666 708 709 750 667 709 709 667 709 708 667 667 709 667 666 708 708 666 708 667 708 708 667 667 708 708 666 708 709 708 708 667 708 708 708 708 750 667 666 750 708 667 708 708 709 708 708 709 667 708 709 666 708 709 667 708 709 667 750 667 708 708 709 708 708 667 709 708 709 709 667 708 709 667 708 709 708 709 667 708 708 667 750 708 708 667 709 708 666 708 667 1750 709 667 666 667 667 834 667 667 666 667 667 708 750 667 667 666 708 666 667 666 667 667 666 667 667 666 667 667 708 667 667 708 667 667 666 667 667 667 708 666 666 666 666 667 667 708 667 708 667 875 792 833 750 708 750 708 708 750 709 750 709 666 666 750 709 708 708 792 708 709 708 750 708 792 709 709 708 708 708 709 709 708 708 708 709 708 667 667 708 708 709 709 667 708 708 709 667 708 666 708 708 709 708 708 709 708 708 709 667 708 708 666 709 708 709 708 708 750 708 666 709 709 667 667 708 708 708 708 708 709 709 709 708 666 709 708 667 666 666 666 666 708 708 708 708 708 667 667 709 667 666 708 708 667 708 708 667 708 708 667 666 708 708 667 667 709 708 666 708 708 709 708 667 667 708 708 708 708 667 666 667 708 708 667 708 709 708 667 666 708 708 708 708 709 709 708 667 709 708 709 667 708 708 750 708 750 708 708 708 709 708 667 709 709 708 708 708 708 667 667 750 1125]
+    managed_test.go:133: opens=128 peak=128 close_ns p50=708 p95=750 p99=875
+--- PASS: TestXA1CleanLatency (0.14s)
+=== RUN   TestXA1PrivateOnly
+    managed_test.go:285: intentional publication from private body: <nil>, closed=1
+--- PASS: TestXA1PrivateOnly (0.00s)
+=== RUN   TestXA1Results
+=== RUN   TestXA1Results/none
+=== RUN   TestXA1Results/none/RETURN_OPENX()
+    matrix_test.go:234: active max=2 physical order=[2 1]
+=== RUN   TestXA1Results/none/LET_x=OPENX()_RETURN_{a:x,b:[x,x]}
+    matrix_test.go:234: active max=2 physical order=[2 1]
+=== RUN   TestXA1Results/none/LET_x=OPENX()_LET_a=[x]_RETURN_7
+    matrix_test.go:234: active max=2 physical order=[2 1]
+=== RUN   TestXA1Results/none/RETURN_QUERY_ONE_'items'_IN_@doc_USING_css
+    matrix_test.go:234: active max=2 physical order=[2 1]
+=== RUN   TestXA1Results/basic
+=== RUN   TestXA1Results/basic/RETURN_OPENX()
+    matrix_test.go:234: active max=2 physical order=[2 1]
+=== RUN   TestXA1Results/basic/LET_x=OPENX()_RETURN_{a:x,b:[x,x]}
+    matrix_test.go:234: active max=2 physical order=[2 1]
+=== RUN   TestXA1Results/basic/LET_x=OPENX()_LET_a=[x]_RETURN_7
+    matrix_test.go:234: active max=2 physical order=[2 1]
+=== RUN   TestXA1Results/basic/RETURN_QUERY_ONE_'items'_IN_@doc_USING_css
+    matrix_test.go:234: active max=2 physical order=[2 1]
+=== RUN   TestXA1Results/full
+=== RUN   TestXA1Results/full/RETURN_OPENX()
+    matrix_test.go:234: active max=2 physical order=[2 1]
+=== RUN   TestXA1Results/full/LET_x=OPENX()_RETURN_{a:x,b:[x,x]}
+    matrix_test.go:234: active max=2 physical order=[2 1]
+=== RUN   TestXA1Results/full/LET_x=OPENX()_LET_a=[x]_RETURN_7
+    matrix_test.go:234: active max=2 physical order=[2 1]
+=== RUN   TestXA1Results/full/RETURN_QUERY_ONE_'items'_IN_@doc_USING_css
+    matrix_test.go:234: active max=2 physical order=[2 1]
+--- PASS: TestXA1Results (0.02s)
+    --- PASS: TestXA1Results/none (0.02s)
+        --- PASS: TestXA1Results/none/RETURN_OPENX() (0.00s)
+        --- PASS: TestXA1Results/none/LET_x=OPENX()_RETURN_{a:x,b:[x,x]} (0.00s)
+        --- PASS: TestXA1Results/none/LET_x=OPENX()_LET_a=[x]_RETURN_7 (0.00s)
+        --- PASS: TestXA1Results/none/RETURN_QUERY_ONE_'items'_IN_@doc_USING_css (0.02s)
+    --- PASS: TestXA1Results/basic (0.00s)
+        --- PASS: TestXA1Results/basic/RETURN_OPENX() (0.00s)
+        --- PASS: TestXA1Results/basic/LET_x=OPENX()_RETURN_{a:x,b:[x,x]} (0.00s)
+        --- PASS: TestXA1Results/basic/LET_x=OPENX()_LET_a=[x]_RETURN_7 (0.00s)
+        --- PASS: TestXA1Results/basic/RETURN_QUERY_ONE_'items'_IN_@doc_USING_css (0.00s)
+    --- PASS: TestXA1Results/full (0.00s)
+        --- PASS: TestXA1Results/full/RETURN_OPENX() (0.00s)
+        --- PASS: TestXA1Results/full/LET_x=OPENX()_RETURN_{a:x,b:[x,x]} (0.00s)
+        --- PASS: TestXA1Results/full/LET_x=OPENX()_LET_a=[x]_RETURN_7 (0.00s)
+        --- PASS: TestXA1Results/full/RETURN_QUERY_ONE_'items'_IN_@doc_USING_css (0.00s)
+=== RUN   TestXA1Loan
+=== RUN   TestXA1Loan/none
+=== RUN   TestXA1Loan/basic
+=== RUN   TestXA1Loan/full
+--- PASS: TestXA1Loan (0.01s)
+    --- PASS: TestXA1Loan/none (0.01s)
+    --- PASS: TestXA1Loan/basic (0.00s)
+    --- PASS: TestXA1Loan/full (0.00s)
+=== RUN   TestXA1OpaqueFailure
+=== RUN   TestXA1OpaqueFailure/none
+=== RUN   TestXA1OpaqueFailure/basic
+=== RUN   TestXA1OpaqueFailure/full
+--- PASS: TestXA1OpaqueFailure (0.01s)
+    --- PASS: TestXA1OpaqueFailure/none (0.00s)
+    --- PASS: TestXA1OpaqueFailure/basic (0.00s)
+    --- PASS: TestXA1OpaqueFailure/full (0.00s)
+=== RUN   TestXA1Convert
+=== RUN   TestXA1Convert/none
+    matrix_test.go:348: initial=0 limit=1 starts=1 refused=0 closed=1
+    matrix_test.go:348: initial=1 limit=1 starts=2 refused=1 closed=2
+    matrix_test.go:348: initial=1 limit=2 starts=3 refused=0 closed=3
+    matrix_test.go:348: initial=0 limit=1 starts=1 refused=0 closed=1
+=== RUN   TestXA1Convert/basic
+    matrix_test.go:348: initial=0 limit=1 starts=1 refused=0 closed=1
+    matrix_test.go:348: initial=1 limit=1 starts=2 refused=1 closed=2
+    matrix_test.go:348: initial=1 limit=2 starts=3 refused=0 closed=3
+    matrix_test.go:348: initial=0 limit=1 starts=1 refused=0 closed=1
+=== RUN   TestXA1Convert/full
+    matrix_test.go:348: initial=0 limit=1 starts=1 refused=0 closed=1
+    matrix_test.go:348: initial=1 limit=1 starts=2 refused=1 closed=2
+    matrix_test.go:348: initial=1 limit=2 starts=3 refused=0 closed=3
+    matrix_test.go:348: initial=0 limit=1 starts=1 refused=0 closed=1
+--- PASS: TestXA1Convert (0.00s)
+    --- PASS: TestXA1Convert/none (0.00s)
+    --- PASS: TestXA1Convert/basic (0.00s)
+    --- PASS: TestXA1Convert/full (0.00s)
+=== RUN   TestXA1Reentry
+--- PASS: TestXA1Reentry (0.00s)
+=== RUN   TestXA1FailedRebind
+--- PASS: TestXA1FailedRebind (0.00s)
+=== RUN   TestXA1NilEnv
+--- PASS: TestXA1NilEnv (0.00s)
+=== RUN   TestXA1IndirectQuery
+--- PASS: TestXA1IndirectQuery (0.00s)
+=== RUN   TestXA1SharedProvider
+    regression_test.go:187: first=0 leases=2 returns=2 peak physical=1 final releases=1
+    regression_test.go:187: first=1 leases=2 returns=2 peak physical=1 final releases=1
+--- PASS: TestXA1SharedProvider (0.00s)
+=== RUN   TestScale
+=== RUN   TestScale/Fixed/n1
+=== RUN   TestScale/Fixed/n2
+=== RUN   TestScale/Fixed/n16
+=== RUN   TestScale/Fixed/n17
+=== RUN   TestScale/Fixed/n18
+=== RUN   TestScale/Fixed/n128
+=== RUN   TestScale/Fixed/n65536
+=== RUN   TestScale/Var/n1
+=== RUN   TestScale/Var/n2
+=== RUN   TestScale/Var/n16
+=== RUN   TestScale/Var/n17
+=== RUN   TestScale/Var/n18
+=== RUN   TestScale/Var/n128
+=== RUN   TestScale/Var/n65536
+=== RUN   TestScale/Scratch/n1
+=== RUN   TestScale/Scratch/n2
+=== RUN   TestScale/Scratch/n16
+=== RUN   TestScale/Scratch/n17
+=== RUN   TestScale/Scratch/n18
+=== RUN   TestScale/Scratch/n128
+=== RUN   TestScale/Scratch/n65536
+--- PASS: TestScale (0.07s)
+    --- PASS: TestScale/Fixed/n1 (0.00s)
+    --- PASS: TestScale/Fixed/n2 (0.00s)
+    --- PASS: TestScale/Fixed/n16 (0.00s)
+    --- PASS: TestScale/Fixed/n17 (0.00s)
+    --- PASS: TestScale/Fixed/n18 (0.00s)
+    --- PASS: TestScale/Fixed/n128 (0.00s)
+    --- PASS: TestScale/Fixed/n65536 (0.01s)
+    --- PASS: TestScale/Var/n1 (0.00s)
+    --- PASS: TestScale/Var/n2 (0.00s)
+    --- PASS: TestScale/Var/n16 (0.00s)
+    --- PASS: TestScale/Var/n17 (0.00s)
+    --- PASS: TestScale/Var/n18 (0.00s)
+    --- PASS: TestScale/Var/n128 (0.00s)
+    --- PASS: TestScale/Var/n65536 (0.01s)
+    --- PASS: TestScale/Scratch/n1 (0.00s)
+    --- PASS: TestScale/Scratch/n2 (0.00s)
+    --- PASS: TestScale/Scratch/n16 (0.00s)
+    --- PASS: TestScale/Scratch/n17 (0.00s)
+    --- PASS: TestScale/Scratch/n18 (0.00s)
+    --- PASS: TestScale/Scratch/n128 (0.00s)
+    --- PASS: TestScale/Scratch/n65536 (0.02s)
+=== RUN   TestOrdinary
+=== RUN   TestOrdinary/Scalar
+=== RUN   TestOrdinary/FreshVM
+=== RUN   TestOrdinary/Loop
+=== RUN   TestOrdinary/UDF
+=== RUN   TestOrdinary/Host
+=== RUN   TestOrdinary/Fixed
+=== RUN   TestOrdinary/Deep
+--- PASS: TestOrdinary (0.09s)
+    --- PASS: TestOrdinary/Scalar (0.00s)
+    --- PASS: TestOrdinary/FreshVM (0.00s)
+    --- PASS: TestOrdinary/Loop (0.01s)
+    --- PASS: TestOrdinary/UDF (0.00s)
+    --- PASS: TestOrdinary/Host (0.00s)
+    --- PASS: TestOrdinary/Fixed (0.00s)
+    --- PASS: TestOrdinary/Deep (0.08s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/ownx1	0.780s

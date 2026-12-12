@@ -1,0 +1,162 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkManaged/Conditional/n0-2         	    5622	     31593 ns/op	   35456 B/op	     791 allocs/op
+BenchmarkManaged/Conditional/n1-2         	    5467	     32840 ns/op	   35976 B/op	     803 allocs/op
+BenchmarkManaged/Conditional/n16-2        	    5203	     37985 ns/op	   42096 B/op	     953 allocs/op
+BenchmarkManaged/Conditional/n128-2       	    2293	     75445 ns/op	   87792 B/op	    2073 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkManaged/Conditional/n0-2         	    6040	     30889 ns/op	   35456 B/op	     791 allocs/op
+BenchmarkManaged/Conditional/n1-2         	    5648	     31691 ns/op	   35976 B/op	     803 allocs/op
+BenchmarkManaged/Conditional/n16-2        	    4820	     37564 ns/op	   42096 B/op	     953 allocs/op
+BenchmarkManaged/Conditional/n128-2       	    2256	     77968 ns/op	   87792 B/op	    2073 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkManaged/Conditional/n0-2         	    5562	     30951 ns/op	   35456 B/op	     791 allocs/op
+BenchmarkManaged/Conditional/n1-2         	    6045	     32168 ns/op	   35976 B/op	     803 allocs/op
+BenchmarkManaged/Conditional/n16-2        	    5234	     58102 ns/op	   42096 B/op	     953 allocs/op
+BenchmarkManaged/Conditional/n128-2       	    2299	     77856 ns/op	   87792 B/op	    2073 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkManaged/Conditional/n0-2         	    5328	     31545 ns/op	   35456 B/op	     791 allocs/op
+BenchmarkManaged/Conditional/n1-2         	    5284	     31032 ns/op	   35976 B/op	     803 allocs/op
+BenchmarkManaged/Conditional/n16-2        	    5358	     36319 ns/op	   42096 B/op	     953 allocs/op
+BenchmarkManaged/Conditional/n128-2       	    2382	     75427 ns/op	   87792 B/op	    2073 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkManaged/Conditional/n0-2         	    5473	     31787 ns/op	   35456 B/op	     791 allocs/op
+BenchmarkManaged/Conditional/n1-2         	    5812	     31810 ns/op	   35976 B/op	     803 allocs/op
+BenchmarkManaged/Conditional/n16-2        	    5397	     37042 ns/op	   42096 B/op	     953 allocs/op
+BenchmarkManaged/Conditional/n128-2       	    2287	     82363 ns/op	   87792 B/op	    2073 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkManaged/Conditional/n0-2         	    4162	     36915 ns/op	   35456 B/op	     791 allocs/op
+BenchmarkManaged/Conditional/n1-2         	    4912	     35619 ns/op	   35976 B/op	     803 allocs/op
+BenchmarkManaged/Conditional/n16-2        	    5022	     38792 ns/op	   42096 B/op	     953 allocs/op
+BenchmarkManaged/Conditional/n128-2       	    2062	     82211 ns/op	   87792 B/op	    2073 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkManaged/Conditional/n0-2         	    5112	     33074 ns/op	   35456 B/op	     791 allocs/op
+BenchmarkManaged/Conditional/n1-2         	    5918	     34136 ns/op	   35976 B/op	     803 allocs/op
+BenchmarkManaged/Conditional/n16-2        	    5268	     38953 ns/op	   42096 B/op	     953 allocs/op
+BenchmarkManaged/Conditional/n128-2       	    2354	     78857 ns/op	   87792 B/op	    2073 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkManaged/Conditional/n0-2         	    5689	     32956 ns/op	   35456 B/op	     791 allocs/op
+BenchmarkManaged/Conditional/n1-2         	    5526	     32000 ns/op	   35976 B/op	     803 allocs/op
+BenchmarkManaged/Conditional/n16-2        	    4896	     38207 ns/op	   42096 B/op	     953 allocs/op
+BenchmarkManaged/Conditional/n128-2       	    2404	     82663 ns/op	   87792 B/op	    2073 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkManaged/Conditional/n0-2         	    5334	     35760 ns/op	   35457 B/op	     791 allocs/op
+BenchmarkManaged/Conditional/n1-2         	    5192	     35156 ns/op	   35976 B/op	     803 allocs/op
+BenchmarkManaged/Conditional/n16-2        	    5128	     41061 ns/op	   42096 B/op	     953 allocs/op
+BenchmarkManaged/Conditional/n128-2       	    2133	     81150 ns/op	   87792 B/op	    2073 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkManaged/Conditional/n0-2         	    5728	     33441 ns/op	   35456 B/op	     791 allocs/op
+BenchmarkManaged/Conditional/n1-2         	    5311	     32135 ns/op	   35976 B/op	     803 allocs/op
+BenchmarkManaged/Conditional/n16-2        	    5515	     38251 ns/op	   42096 B/op	     953 allocs/op
+BenchmarkManaged/Conditional/n128-2       	    2539	     76440 ns/op	   87792 B/op	    2073 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkManaged/Conditional/n0-2         	    5082	     30617 ns/op	   35456 B/op	     791 allocs/op
+BenchmarkManaged/Conditional/n1-2         	    5832	     30787 ns/op	   35976 B/op	     803 allocs/op
+BenchmarkManaged/Conditional/n16-2        	    5497	     37999 ns/op	   42096 B/op	     953 allocs/op
+BenchmarkManaged/Conditional/n128-2       	    2228	     75912 ns/op	   87792 B/op	    2073 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkManaged/Conditional/n0-2         	    6303	     31853 ns/op	   35456 B/op	     791 allocs/op
+BenchmarkManaged/Conditional/n1-2         	    5521	     35083 ns/op	   35976 B/op	     803 allocs/op
+BenchmarkManaged/Conditional/n16-2        	    5090	     37412 ns/op	   42096 B/op	     953 allocs/op
+BenchmarkManaged/Conditional/n128-2       	    2500	     77595 ns/op	   87792 B/op	    2073 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkManaged/Conditional/n0-2         	    5876	     30398 ns/op	   35456 B/op	     791 allocs/op
+BenchmarkManaged/Conditional/n1-2         	    6051	     30994 ns/op	   35976 B/op	     803 allocs/op
+BenchmarkManaged/Conditional/n16-2        	    5671	     38134 ns/op	   42096 B/op	     953 allocs/op
+BenchmarkManaged/Conditional/n128-2       	    2302	     74597 ns/op	   87792 B/op	    2073 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkManaged/Conditional/n0-2         	    5991	     29056 ns/op	   35456 B/op	     791 allocs/op
+BenchmarkManaged/Conditional/n1-2         	    5847	     33307 ns/op	   35976 B/op	     803 allocs/op
+BenchmarkManaged/Conditional/n16-2        	    5314	     35811 ns/op	   42096 B/op	     953 allocs/op
+BenchmarkManaged/Conditional/n128-2       	    2562	     69206 ns/op	   87792 B/op	    2073 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkManaged/Conditional/n0-2         	    6505	     27962 ns/op	   35456 B/op	     791 allocs/op
+BenchmarkManaged/Conditional/n1-2         	    6346	     28684 ns/op	   35976 B/op	     803 allocs/op
+BenchmarkManaged/Conditional/n16-2        	    5337	     33483 ns/op	   42096 B/op	     953 allocs/op
+BenchmarkManaged/Conditional/n128-2       	    2547	     68512 ns/op	   87792 B/op	    2073 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkManaged/Conditional/n0-2         	    6140	     28093 ns/op	   35456 B/op	     791 allocs/op
+BenchmarkManaged/Conditional/n1-2         	    6238	     28923 ns/op	   35976 B/op	     803 allocs/op
+BenchmarkManaged/Conditional/n16-2        	    5654	     36727 ns/op	   42096 B/op	     953 allocs/op
+BenchmarkManaged/Conditional/n128-2       	    2484	     68805 ns/op	   87792 B/op	    2073 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkManaged/Conditional/n0-2         	    5484	     29968 ns/op	   35456 B/op	     791 allocs/op
+BenchmarkManaged/Conditional/n1-2         	    5630	     29837 ns/op	   35976 B/op	     803 allocs/op
+BenchmarkManaged/Conditional/n16-2        	    5626	     34814 ns/op	   42096 B/op	     953 allocs/op
+BenchmarkManaged/Conditional/n128-2       	    2368	     70506 ns/op	   87792 B/op	    2073 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkManaged/Conditional/n0-2         	    6390	     29995 ns/op	   35456 B/op	     791 allocs/op
+BenchmarkManaged/Conditional/n1-2         	    5259	     30842 ns/op	   35976 B/op	     803 allocs/op
+BenchmarkManaged/Conditional/n16-2        	    4837	     35823 ns/op	   42096 B/op	     953 allocs/op
+BenchmarkManaged/Conditional/n128-2       	    2289	     72451 ns/op	   87792 B/op	    2073 allocs/op
+PASS

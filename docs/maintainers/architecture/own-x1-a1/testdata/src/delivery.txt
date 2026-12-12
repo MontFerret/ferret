@@ -1,0 +1,234 @@
+package ownx1_test
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"testing"
+
+	"github.com/MontFerret/ferret/v2/pkg/debugger"
+	"github.com/MontFerret/ferret/v2/pkg/encoding"
+	json "github.com/MontFerret/ferret/v2/pkg/encoding/json"
+	mp "github.com/MontFerret/ferret/v2/pkg/encoding/msgpack"
+	"github.com/MontFerret/ferret/v2/pkg/engine"
+	r "github.com/MontFerret/ferret/v2/pkg/runtime"
+	"github.com/MontFerret/ferret/v2/pkg/source"
+	"github.com/MontFerret/ferret/v2/pkg/vm"
+)
+
+type (
+	resultCodec struct {
+		encoding.Codec
+		m    *meter
+		fail bool
+	}
+	cursorInput struct {
+		r.Value
+		m *meter
+	}
+	singleCursor struct {
+		*handle
+		sent bool
+	}
+)
+
+func (s *cursorInput) Iterate(context.Context) (r.Iterator, error) { panic("missed grant") }
+func (s *cursorInput) CursorGrant(context.Context) (r.CursorGrant, error) {
+	return r.FreshCursor(func(context.Context) (r.Iterator, error) { return &singleCursor{s.m.create(), false}, nil }), nil
+}
+func (s *singleCursor) Next(context.Context) (r.Value, r.Value, error) {
+	if s.sent {
+		return nil, nil, io.EOF
+	}
+	s.sent = true
+	v, e := s.read()
+	return v, r.Int(0), e
+}
+func (c *resultCodec) ContentType() string { return "application/x-step" }
+func (c *resultCodec) EncodeStep(_ context.Context, w io.Writer, v r.Value) (vm.XOutcome, error) {
+	return vm.XOutcome{Run: func(ctx context.Context, s vm.XScope) (r.Value, error) {
+		h, e := c.m.live(ctx, s)
+		if e != nil {
+			return nil, e
+		}
+		if _, e = h.read(); e != nil {
+			return nil, e
+		}
+		if _, e = io.WriteString(w, "42"); e != nil {
+			return nil, e
+		}
+		if c.fail {
+			return nil, primary
+		}
+		return r.None, nil
+	}}, nil
+}
+func TestXA1Delivery(t *testing.T) {
+	for _, test := range []string{"loan", "published", "conversion", "prefix", "cleanup", "after", "debug", "terminate", "error-stop"} {
+		t.Run(test, func(t *testing.T) {
+			ctx := t.Context()
+			m := new(meter)
+			hookActive := -1
+			cc := &resultCodec{json.Default, m, test == "prefix"}
+			type key struct{}
+			eng, e := engine.New(engine.WithEncodingCodec(cc.ContentType(), cc), engine.WithBeforeRunHook(func(c context.Context) (context.Context, error) { return context.WithValue(c, key{}, true), nil }), engine.WithAfterRunHook(func(_ context.Context, _ error) error {
+				hookActive = m.active
+				if test == "after" || test == "debug" {
+					return secondary
+				}
+				return nil
+			}))
+			mustOK(t, e)
+			defer eng.Close()
+			var saved *handle
+			open := func(c context.Context, s vm.XScope, _ ...r.Value) (r.Value, error) {
+				if c.Value(key{}) != true {
+					return nil, errors.New("replacement context missing")
+				}
+				h, e := m.live(c, s)
+				if e != nil {
+					return nil, e
+				}
+				saved = h
+				if test == "cleanup" {
+					h.fault = secondary
+				}
+				return h, nil
+			}
+			opts := []engine.SessionOption{engine.WithEnvironmentOptions(vm.XFunction("OPENX", vm.MayAcquire, open), vm.WithFunction("BADX", func(r.CallContext, ...r.Value) (r.Value, error) { return nil, primary }))}
+			q := "LET h=OPENX()\nLET a=[h,h]\nRETURN a"
+			want := "[42,42]"
+			switch test {
+			case "loan":
+				saved = m.create()
+				opts = append(opts, engine.WithSessionRuntimeParam("h", saved))
+				q = "RETURN [@h,@h]"
+			case "conversion", "prefix":
+				q = "RETURN 7"
+				want = "42"
+				opts = append(opts, engine.WithOutputContentType(cc.ContentType()))
+			case "error-stop":
+				q = "LET h=OPENX()\nBADX()\nRETURN h"
+			}
+			src := source.NewAnonymous(q)
+			if test == "debug" || test == "terminate" || test == "error-stop" {
+				p, e := eng.CompileDebug(ctx, src)
+				mustOK(t, e)
+				defer p.Close()
+				session, e := p.NewDebugSession(ctx, opts...)
+				mustOK(t, e)
+				defer session.Close()
+				_, e = session.Start(ctx)
+				mustOK(t, e)
+				event, e := session.StepOver(ctx)
+				mustOK(t, e)
+				if event.Reason != debugger.ReasonStep || m.active != 1 {
+					t.Fatal(event, m)
+				}
+				locals, e := session.Locals(ctx)
+				mustOK(t, e)
+				if len(locals) == 0 {
+					t.Fatal("no live locals")
+				}
+				_, e = saved.read()
+				mustOK(t, e)
+				if test != "terminate" {
+					event, e = session.Continue(ctx)
+					if test == "debug" {
+						if !errors.Is(e, secondary) || event == nil || event.Output == nil || string(event.Output.Data) != want || hookActive != 0 {
+							t.Fatal(event, e, m, hookActive)
+						}
+					} else if e != nil || event.Reason != debugger.ReasonRuntimeError || !errors.Is(event.Error, primary) || m.active != 1 {
+						t.Fatal(event, e, m)
+					}
+				}
+				if e = session.Close(); e != nil && !errors.Is(e, primary) {
+					t.Fatal(e)
+				}
+			} else {
+				out, e := eng.Run(ctx, src, opts...)
+				mustOK(t, e)
+				if test != "loan" && m.active != 0 {
+					t.Fatal("not eager", m)
+				}
+				content, e := out.Collect(ctx)
+				switch test {
+				case "after", "cleanup":
+					if !errors.Is(e, secondary) {
+						t.Fatal(e)
+					}
+				case "prefix":
+					if !errors.Is(e, primary) {
+						t.Fatal(e)
+					}
+				default:
+					mustOK(t, e)
+				}
+				if content == nil || string(content.Data) != want {
+					t.Fatal(content, e)
+				}
+				if _, e = out.Collect(ctx); e == nil {
+					t.Fatal("reused output")
+				}
+				for range 2 {
+					e = out.Close()
+					if test == "cleanup" {
+						if !errors.Is(e, secondary) {
+							t.Fatal(e)
+						}
+					} else {
+						mustOK(t, e)
+					}
+				}
+				if test == "loan" {
+					if m.active != 1 || m.closes != 0 {
+						t.Fatal(m)
+					}
+					mustOK(t, saved.Close())
+				}
+				if (test == "after" || test == "published") && hookActive != 1 {
+					t.Fatal("after ran too late")
+				}
+			}
+			mustOK(t, eng.Close())
+			if m.closes != 1 || m.starts != 1 || m.active != 0 {
+				t.Fatal(m)
+			}
+			t.Logf("hook saw %d active, physical closes %d", hookActive, m.closes)
+		})
+	}
+}
+func TestXA1BuiltinCursor(t *testing.T) {
+	for _, codec := range []encoding.Codec{json.Default, mp.Default} {
+		for _, limit := range []int{1, 2} {
+			t.Run(fmt.Sprintf("%s/%d", codec.ContentType(), limit), func(t *testing.T) {
+				m, c := new(meter), new(meter)
+				eng, e := engine.New(engine.WithEncodingCodec(codec.ContentType(), codec))
+				mustOK(t, e)
+				defer eng.Close()
+				ctx := t.Context()
+				out, e := eng.Run(ctx, source.NewAnonymous("LET x=OPENX() RETURN @rows"), engine.WithOutputContentType(codec.ContentType()), engine.WithEnvironmentOptions(vm.XLimit(limit), vm.XFunction("OPENX", vm.MayAcquire, m.open), vm.WithParam("rows", &cursorInput{r.String("rows"), c})))
+				mustOK(t, e)
+				content, e := out.Collect(ctx)
+				if m.closes != 1 || m.active != 0 {
+					t.Fatal(m)
+				}
+				if vm.XMode != "A" && limit == 1 {
+					if !errors.Is(e, r.ErrAcquisitionLimit) || c.starts != 0 {
+						t.Fatal(e, c)
+					}
+				} else {
+					mustOK(t, e)
+					decoded, e := encoding.DecodeBytes(ctx, codec, content.Data)
+					mustOK(t, e)
+					if decoded.String() != "[42]" || c.starts != 1 || c.closes != 1 {
+						t.Fatal(decoded, c)
+					}
+				}
+				mustOK(t, out.Close())
+				t.Logf("cursor starts=%d closes=%d", c.starts, c.closes)
+			})
+		}
+	}
+}

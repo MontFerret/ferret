@@ -1,0 +1,40 @@
+pkg/vm/call_host.go:13:6: cannot inline callCachedHostFunction: unhandled op DEFER
+pkg/vm/cleanup_route.go:104:17: make([]hostAttempt, 16) escapes to heap
+pkg/vm/call_host.go:33:31: &cleanup.outcome{...} escapes to heap
+pkg/vm/call_host.go:61:14: ... argument escapes to heap
+pkg/vm/call_host.go:72:14: ... argument escapes to heap
+pkg/vm/call_host.go:84:14: ... argument escapes to heap
+pkg/vm/call_host.go:97:14: ... argument escapes to heap
+pkg/vm/cleanup_route.go:73:11: &ownedRoute{...} escapes to heap
+pkg/vm/cleanup_route.go:129:28: &cleanup.Scope{...} escapes to heap
+pkg/vm/cleanup_route.go:133:14: &hostDescriptor{...} escapes to heap
+pkg/vm/state.go:502:19: append escapes to heap
+pkg/vm/state.go:555:23: make(map[mem.CellHandle]runtime.Value) escapes to heap
+pkg/vm/state.go:556:24: append escapes to heap
+pkg/vm/state.go:557:38: handle escapes to heap
+pkg/vm/state.go:469:20: append escapes to heap
+pkg/vm/state.go:482:19: append escapes to heap
+pkg/vm/state.go:123:19: append escapes to heap
+pkg/vm/state.go:137:37: &errors.joinError{...} escapes to heap
+pkg/vm/state.go:137:37: make([]error, 0, errors.n) escapes to heap
+pkg/vm/state.go:137:37: append escapes to heap
+pkg/vm/result.go:140:51: &errors.joinError{...} escapes to heap
+pkg/vm/result.go:140:51: make([]error, 0, errors.n) escapes to heap
+pkg/vm/result.go:140:51: append escapes to heap
+pkg/vm/result.go:140:20: &errors.joinError{...} escapes to heap
+pkg/vm/result.go:140:20: make([]error, 0, errors.n) escapes to heap
+pkg/vm/result.go:140:20: append escapes to heap
+pkg/vm/state.go:85:32: &errors.joinError{...} escapes to heap
+pkg/vm/state.go:85:32: make([]error, 0, errors.n) escapes to heap
+pkg/vm/state.go:85:32: append escapes to heap
+pkg/vm/state.go:85:20: &errors.joinError{...} escapes to heap
+pkg/vm/state.go:85:20: make([]error, 0, errors.n) escapes to heap
+pkg/vm/state.go:85:20: append escapes to heap
+pkg/vm/state.go:59:35: make([]runtime.Value, mem.size) escapes to heap
+pkg/vm/state.go:60:28: make([]runtime.Value, mem.size) escapes to heap
+pkg/vm/state.go:62:31: make([][][]runtime.Value, mem.maxSize + 1) escapes to heap
+pkg/vm/result.go:37:9: &Result{...} escapes to heap
+pkg/vm/state.go:100:33: &errors.joinError{...} escapes to heap
+pkg/vm/state.go:100:33: make([]error, 0, errors.n) escapes to heap
+pkg/vm/state.go:100:33: append escapes to heap
+pkg/vm/state.go:131:40: &Result{...} escapes to heap

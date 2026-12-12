@@ -1,0 +1,44 @@
+=== RUN   TestHTMLDocumentStateReplacement
+--- PASS: TestHTMLDocumentStateReplacement (0.00s)
+=== RUN   TestDetachedDocumentRetainsMetadata
+--- PASS: TestDetachedDocumentRetainsMetadata (0.00s)
+=== RUN   TestDocumentRefreshIsSerializedByGeneration
+--- PASS: TestDocumentRefreshIsSerializedByGeneration (0.00s)
+=== RUN   TestDocumentRefreshHonorsCancellation
+--- PASS: TestDocumentRefreshHonorsCancellation (0.00s)
+=== RUN   TestDocumentRefreshDoesNotOverwriteConcurrentReplacement
+--- PASS: TestDocumentRefreshDoesNotOverwriteConcurrentReplacement (0.00s)
+=== RUN   TestElementExecutorRunsWhileStateCurrent
+--- PASS: TestElementExecutorRunsWhileStateCurrent (0.00s)
+=== RUN   TestElementExecutorNormalizesStaleErrors
+=== RUN   TestElementExecutorNormalizesStaleErrors/context
+=== RUN   TestElementExecutorNormalizesStaleErrors/object
+=== RUN   TestElementExecutorNormalizesStaleErrors/node
+--- PASS: TestElementExecutorNormalizesStaleErrors (0.00s)
+    --- PASS: TestElementExecutorNormalizesStaleErrors/context (0.00s)
+    --- PASS: TestElementExecutorNormalizesStaleErrors/object (0.00s)
+    --- PASS: TestElementExecutorNormalizesStaleErrors/node (0.00s)
+=== RUN   TestElementExecutorPropagatesRefreshFailure
+--- PASS: TestElementExecutorPropagatesRefreshFailure (0.00s)
+PASS
+ok  	github.com/MontFerret/contrib/modules/web/html/drivers/cdp/dom	0.243s
+=== RUN   TestCSSXResultNormalization
+--- PASS: TestCSSXResultNormalization (0.00s)
+=== RUN   TestHTMLElementRemoveAtRemovesChildAndRefreshesChildren
+=== PAUSE TestHTMLElementRemoveAtRemovesChildAndRefreshesChildren
+=== RUN   TestHTMLElementRemoveAtMissingIndexReturnsNone
+=== PAUSE TestHTMLElementRemoveAtMissingIndexReturnsNone
+=== CONT  TestHTMLElementRemoveAtRemovesChildAndRefreshesChildren
+=== CONT  TestHTMLElementRemoveAtMissingIndexReturnsNone
+=== RUN   TestHTMLElementRemoveAtRemovesChildAndRefreshesChildren/first_child
+=== PAUSE TestHTMLElementRemoveAtRemovesChildAndRefreshesChildren/first_child
+=== RUN   TestHTMLElementRemoveAtRemovesChildAndRefreshesChildren/middle_child
+=== PAUSE TestHTMLElementRemoveAtRemovesChildAndRefreshesChildren/middle_child
+=== CONT  TestHTMLElementRemoveAtRemovesChildAndRefreshesChildren/first_child
+--- PASS: TestHTMLElementRemoveAtMissingIndexReturnsNone (0.00s)
+=== CONT  TestHTMLElementRemoveAtRemovesChildAndRefreshesChildren/middle_child
+--- PASS: TestHTMLElementRemoveAtRemovesChildAndRefreshesChildren (0.00s)
+    --- PASS: TestHTMLElementRemoveAtRemovesChildAndRefreshesChildren/first_child (0.00s)
+    --- PASS: TestHTMLElementRemoveAtRemovesChildAndRefreshesChildren/middle_child (0.00s)
+PASS
+ok  	github.com/MontFerret/contrib/modules/web/html/drivers/memory	0.270s

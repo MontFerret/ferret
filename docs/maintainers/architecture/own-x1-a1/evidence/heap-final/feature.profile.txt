@@ -1,0 +1,132 @@
+[result-open inuse_space]
+Type: inuse_space
+Showing nodes accounting for 9374.69kB, 89.02% of 10531.17kB total
+Dropped 105 nodes (cum <= 52.66kB)
+Showing top 5 nodes out of 81
+      flat  flat%   sum%        cum   cum%
+    8192kB 77.79% 77.79%     8192kB 77.79%  github.com/MontFerret/ferret/v2/pkg_test.(*probe).blob
+  639.41kB  6.07% 83.86%   639.41kB  6.07%  github.com/antlr4-go/antlr/v4.NewATNConfig
+  210.03kB  1.99% 85.85%   210.03kB  1.99%  github.com/antlr4-go/antlr/v4.NewBaseSingletonPredictionContext
+  188.12kB  1.79% 87.64%   188.12kB  1.79%  github.com/antlr4-go/antlr/v4.(*JMap[go.shape.*uint8,go.shape.*uint8,go.shape.interface { Equals2(*github.com/antlr4-go/antlr/v4.PredictionContext, *github.com/antlr4-go/antlr/v4.PredictionContext) bool; Hash1(*github.com/antlr4-go/antlr/v4.PredictionContext) int }]).Put
+  145.13kB  1.38% 89.02%   145.13kB  1.38%  github.com/antlr4-go/antlr/v4.NewEpsilonTransition
+[result-open inuse_objects]
+Type: inuse_objects
+Showing nodes accounting for 19976, 57.68% of 34635 total
+Dropped 78 nodes (cum <= 173)
+Showing top 5 nodes out of 108
+      flat  flat%   sum%        cum   cum%
+      6800 19.63% 19.63%       6800 19.63%  github.com/antlr4-go/antlr/v4.NewATNConfig
+      5126 14.80% 34.43%       5126 14.80%  github.com/antlr4-go/antlr/v4.(*JMap[go.shape.*uint8,go.shape.*uint8,go.shape.interface { Equals2(*github.com/antlr4-go/antlr/v4.PredictionContext, *github.com/antlr4-go/antlr/v4.PredictionContext) bool; Hash1(*github.com/antlr4-go/antlr/v4.PredictionContext) int }]).Put
+      3076  8.88% 43.31%       3076  8.88%  github.com/antlr4-go/antlr/v4.(*JStore[go.shape.*uint8,go.shape.interface { Equals2(*github.com/antlr4-go/antlr/v4.ATNConfig, *github.com/antlr4-go/antlr/v4.ATNConfig) bool; Hash1(*github.com/antlr4-go/antlr/v4.ATNConfig) int }]).Put
+      2653  7.66% 50.97%       2653  7.66%  github.com/antlr4-go/antlr/v4.NewBaseSingletonPredictionContext
+      2321  6.70% 57.68%       2321  6.70%  github.com/antlr4-go/antlr/v4.NewEpsilonTransition
+[result-idle inuse_space]
+Type: inuse_space
+Showing nodes accounting for 1304.92kB, 55.79% of 2339.17kB total
+Dropped 53 nodes (cum <= 11.70kB)
+Showing top 5 nodes out of 125
+      flat  flat%   sum%        cum   cum%
+  639.41kB 27.34% 27.34%   639.41kB 27.34%  github.com/antlr4-go/antlr/v4.NewATNConfig
+  210.03kB  8.98% 36.31%   210.03kB  8.98%  github.com/antlr4-go/antlr/v4.NewBaseSingletonPredictionContext
+  188.12kB  8.04% 44.36%   188.12kB  8.04%  github.com/antlr4-go/antlr/v4.(*JMap[go.shape.*uint8,go.shape.*uint8,go.shape.interface { Equals2(*github.com/antlr4-go/antlr/v4.PredictionContext, *github.com/antlr4-go/antlr/v4.PredictionContext) bool; Hash1(*github.com/antlr4-go/antlr/v4.PredictionContext) int }]).Put
+  145.13kB  6.20% 50.56%   145.13kB  6.20%  github.com/antlr4-go/antlr/v4.NewEpsilonTransition
+  122.23kB  5.23% 55.79%   122.23kB  5.23%  github.com/antlr4-go/antlr/v4.(*JStore[go.shape.*uint8,go.shape.interface { Equals2(*github.com/antlr4-go/antlr/v4.ATNConfig, *github.com/antlr4-go/antlr/v4.ATNConfig) bool; Hash1(*github.com/antlr4-go/antlr/v4.ATNConfig) int }]).Put
+[result-idle inuse_objects]
+Type: inuse_objects
+Showing nodes accounting for 19976, 57.89% of 34507 total
+Dropped 70 nodes (cum <= 172)
+Showing top 5 nodes out of 108
+      flat  flat%   sum%        cum   cum%
+      6800 19.71% 19.71%       6800 19.71%  github.com/antlr4-go/antlr/v4.NewATNConfig
+      5126 14.85% 34.56%       5126 14.85%  github.com/antlr4-go/antlr/v4.(*JMap[go.shape.*uint8,go.shape.*uint8,go.shape.interface { Equals2(*github.com/antlr4-go/antlr/v4.PredictionContext, *github.com/antlr4-go/antlr/v4.PredictionContext) bool; Hash1(*github.com/antlr4-go/antlr/v4.PredictionContext) int }]).Put
+      3076  8.91% 43.48%       3076  8.91%  github.com/antlr4-go/antlr/v4.(*JStore[go.shape.*uint8,go.shape.interface { Equals2(*github.com/antlr4-go/antlr/v4.ATNConfig, *github.com/antlr4-go/antlr/v4.ATNConfig) bool; Hash1(*github.com/antlr4-go/antlr/v4.ATNConfig) int }]).Put
+      2653  7.69% 51.16%       2653  7.69%  github.com/antlr4-go/antlr/v4.NewBaseSingletonPredictionContext
+      2321  6.73% 57.89%       2321  6.73%  github.com/antlr4-go/antlr/v4.NewEpsilonTransition
+[binding-idle inuse_space]
+Type: inuse_space
+Showing nodes accounting for 9875.59kB, 87.95% of 11228.50kB total
+Dropped 105 nodes (cum <= 56.14kB)
+Showing top 5 nodes out of 79
+      flat  flat%   sum%        cum   cum%
+    8192kB 72.96% 72.96%     8192kB 72.96%  github.com/MontFerret/ferret/v2/pkg_test.(*probe).blob
+  987.45kB  8.79% 81.75%   987.45kB  8.79%  github.com/antlr4-go/antlr/v4.NewATNConfig
+  294.85kB  2.63% 84.38%   294.85kB  2.63%  github.com/antlr4-go/antlr/v4.NewBaseSingletonPredictionContext
+  256.17kB  2.28% 86.66%   256.17kB  2.28%  github.com/antlr4-go/antlr/v4.(*JMap[go.shape.*uint8,go.shape.*uint8,go.shape.interface { Equals2(*github.com/antlr4-go/antlr/v4.PredictionContext, *github.com/antlr4-go/antlr/v4.PredictionContext) bool; Hash1(*github.com/antlr4-go/antlr/v4.PredictionContext) int }]).Put
+  145.13kB  1.29% 87.95%   145.13kB  1.29%  github.com/antlr4-go/antlr/v4.NewEpsilonTransition
+[binding-idle inuse_objects]
+Type: inuse_objects
+Showing nodes accounting for 27339, 62.39% of 43822 total
+Dropped 70 nodes (cum <= 219)
+Showing top 5 nodes out of 114
+      flat  flat%   sum%        cum   cum%
+     10500 23.96% 23.96%      10500 23.96%  github.com/antlr4-go/antlr/v4.NewATNConfig
+      7432 16.96% 40.92%       7432 16.96%  github.com/antlr4-go/antlr/v4.(*JMap[go.shape.*uint8,go.shape.*uint8,go.shape.interface { Equals2(*github.com/antlr4-go/antlr/v4.PredictionContext, *github.com/antlr4-go/antlr/v4.PredictionContext) bool; Hash1(*github.com/antlr4-go/antlr/v4.PredictionContext) int }]).Put
+      3726  8.50% 49.42%       3726  8.50%  github.com/antlr4-go/antlr/v4.NewBaseSingletonPredictionContext
+      3076  7.02% 56.44%       3076  7.02%  github.com/antlr4-go/antlr/v4.(*JStore[go.shape.*uint8,go.shape.interface { Equals2(*github.com/antlr4-go/antlr/v4.ATNConfig, *github.com/antlr4-go/antlr/v4.ATNConfig) bool; Hash1(*github.com/antlr4-go/antlr/v4.ATNConfig) int }]).Put
+      2605  5.94% 62.39%       5975 13.63%  github.com/antlr4-go/antlr/v4.mergeArrays
+[context-idle inuse_space]
+Type: inuse_space
+Showing nodes accounting for 9875.59kB, 87.98% of 11224.44kB total
+Dropped 101 nodes (cum <= 56.12kB)
+Showing top 5 nodes out of 79
+      flat  flat%   sum%        cum   cum%
+    8192kB 72.98% 72.98%     8192kB 72.98%  github.com/MontFerret/ferret/v2/pkg_test.(*probe).blob
+  987.45kB  8.80% 81.78%   987.45kB  8.80%  github.com/antlr4-go/antlr/v4.NewATNConfig
+  294.85kB  2.63% 84.41%   294.85kB  2.63%  github.com/antlr4-go/antlr/v4.NewBaseSingletonPredictionContext
+  256.17kB  2.28% 86.69%   256.17kB  2.28%  github.com/antlr4-go/antlr/v4.(*JMap[go.shape.*uint8,go.shape.*uint8,go.shape.interface { Equals2(*github.com/antlr4-go/antlr/v4.PredictionContext, *github.com/antlr4-go/antlr/v4.PredictionContext) bool; Hash1(*github.com/antlr4-go/antlr/v4.PredictionContext) int }]).Put
+  145.13kB  1.29% 87.98%   145.13kB  1.29%  github.com/antlr4-go/antlr/v4.NewEpsilonTransition
+[context-idle inuse_objects]
+Type: inuse_objects
+Showing nodes accounting for 27339, 62.43% of 43790 total
+Dropped 66 nodes (cum <= 218)
+Showing top 5 nodes out of 114
+      flat  flat%   sum%        cum   cum%
+     10500 23.98% 23.98%      10500 23.98%  github.com/antlr4-go/antlr/v4.NewATNConfig
+      7432 16.97% 40.95%       7432 16.97%  github.com/antlr4-go/antlr/v4.(*JMap[go.shape.*uint8,go.shape.*uint8,go.shape.interface { Equals2(*github.com/antlr4-go/antlr/v4.PredictionContext, *github.com/antlr4-go/antlr/v4.PredictionContext) bool; Hash1(*github.com/antlr4-go/antlr/v4.PredictionContext) int }]).Put
+      3726  8.51% 49.46%       3726  8.51%  github.com/antlr4-go/antlr/v4.NewBaseSingletonPredictionContext
+      3076  7.02% 56.48%       3076  7.02%  github.com/antlr4-go/antlr/v4.(*JStore[go.shape.*uint8,go.shape.interface { Equals2(*github.com/antlr4-go/antlr/v4.ATNConfig, *github.com/antlr4-go/antlr/v4.ATNConfig) bool; Hash1(*github.com/antlr4-go/antlr/v4.ATNConfig) int }]).Put
+      2605  5.95% 62.43%       5975 13.64%  github.com/antlr4-go/antlr/v4.mergeArrays
+[errors-8192-open inuse_space]
+Type: inuse_space
+Showing nodes accounting for 10031.83kB, 83.97% of 11947.57kB total
+Dropped 107 nodes (cum <= 59.74kB)
+Showing top 5 nodes out of 96
+      flat  flat%   sum%        cum   cum%
+ 8060.61kB 67.47% 67.47%  8176.83kB 68.44%  github.com/MontFerret/ferret/v2/pkg_test.(*probe).blob
+  987.45kB  8.26% 75.73%   987.45kB  8.26%  github.com/antlr4-go/antlr/v4.NewATNConfig
+  432.75kB  3.62% 79.35%   432.75kB  3.62%  errors.Join
+  294.85kB  2.47% 81.82%   294.85kB  2.47%  github.com/antlr4-go/antlr/v4.NewBaseSingletonPredictionContext
+  256.17kB  2.14% 83.97%   256.17kB  2.14%  github.com/antlr4-go/antlr/v4.(*JMap[go.shape.*uint8,go.shape.*uint8,go.shape.interface { Equals2(*github.com/antlr4-go/antlr/v4.PredictionContext, *github.com/antlr4-go/antlr/v4.PredictionContext) bool; Hash1(*github.com/antlr4-go/antlr/v4.PredictionContext) int }]).Put
+[errors-8192-open inuse_objects]
+Type: inuse_objects
+Showing nodes accounting for 49702, 59.85% of 83041 total
+Dropped 94 nodes (cum <= 415)
+Showing top 5 nodes out of 109
+      flat  flat%   sum%        cum   cum%
+     15995 19.26% 19.26%      15995 19.26%  errors.Join
+     10500 12.64% 31.91%      10500 12.64%  github.com/antlr4-go/antlr/v4.NewATNConfig
+      8060  9.71% 41.61%      15498 18.66%  github.com/MontFerret/ferret/v2/pkg_test.(*probe).blob
+      7709  9.28% 50.90%      23207 27.95%  github.com/MontFerret/ferret/v2/pkg_test.diagnostics.func1
+      7438  8.96% 59.85%       7438  8.96%  weak.runtime_registerWeakPointer
+[errors-8192-closed inuse_space]
+Type: inuse_space
+Showing nodes accounting for 1824.72kB, 56.79% of 3213.27kB total
+Dropped 52 nodes (cum <= 16.07kB)
+Showing top 5 nodes out of 144
+      flat  flat%   sum%        cum   cum%
+  987.45kB 30.73% 30.73%   987.45kB 30.73%  github.com/antlr4-go/antlr/v4.NewATNConfig
+  294.85kB  9.18% 39.91%   294.85kB  9.18%  github.com/antlr4-go/antlr/v4.NewBaseSingletonPredictionContext
+  256.17kB  7.97% 47.88%   256.17kB  7.97%  github.com/antlr4-go/antlr/v4.(*JMap[go.shape.*uint8,go.shape.*uint8,go.shape.interface { Equals2(*github.com/antlr4-go/antlr/v4.PredictionContext, *github.com/antlr4-go/antlr/v4.PredictionContext) bool; Hash1(*github.com/antlr4-go/antlr/v4.PredictionContext) int }]).Put
+  145.13kB  4.52% 52.39%   145.13kB  4.52%  github.com/antlr4-go/antlr/v4.NewEpsilonTransition
+  141.13kB  4.39% 56.79%   618.20kB 19.24%  github.com/antlr4-go/antlr/v4.(*ATNConfigSet).Add
+[errors-8192-closed inuse_objects]
+Type: inuse_objects
+Showing nodes accounting for 32172, 62.74% of 51277 total
+Dropped 73 nodes (cum <= 256)
+Showing top 5 nodes out of 123
+      flat  flat%   sum%        cum   cum%
+     10500 20.48% 20.48%      10500 20.48%  github.com/antlr4-go/antlr/v4.NewATNConfig
+      7438 14.51% 34.98%       7438 14.51%  weak.runtime_registerWeakPointer
+      7432 14.49% 49.48%       7432 14.49%  github.com/antlr4-go/antlr/v4.(*JMap[go.shape.*uint8,go.shape.*uint8,go.shape.interface { Equals2(*github.com/antlr4-go/antlr/v4.PredictionContext, *github.com/antlr4-go/antlr/v4.PredictionContext) bool; Hash1(*github.com/antlr4-go/antlr/v4.PredictionContext) int }]).Put
+      3726  7.27% 56.74%       3726  7.27%  github.com/antlr4-go/antlr/v4.NewBaseSingletonPredictionContext
+      3076  6.00% 62.74%       3076  6.00%  github.com/antlr4-go/antlr/v4.(*JStore[go.shape.*uint8,go.shape.interface { Equals2(*github.com/antlr4-go/antlr/v4.ATNConfig, *github.com/antlr4-go/antlr/v4.ATNConfig) bool; Hash1(*github.com/antlr4-go/antlr/v4.ATNConfig) int }]).Put

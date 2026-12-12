@@ -1,0 +1,53 @@
+package vm
+
+import (
+	"context"
+	"errors"
+	"testing"
+
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+)
+
+// This test characterizes the retained alpha helper contract. One loan release
+// in the undeclared case is the counterexample to blanket loan protection.
+func TestXA1LegacyForEach(t *testing.T) {
+	for _, level := range optimizationLevels {
+		for _, declared := range []bool{false, true} {
+			name, want := "undeclared", 1
+			if declared {
+				name, want = "borrowed", 0
+			}
+			t.Run(level.String()+"/"+name, func(t *testing.T) {
+				s := &selfIterableSource{values: []runtime.Value{runtime.Int(7)}}
+				var source runtime.Value = s
+				if declared {
+					source = declaredSelfIterableSource{s}
+				}
+				atReturn := -1
+				env := mustNewEnvironment(t, WithParam("src", source), WithFunction("READX", func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
+					var value runtime.Value
+					err := runtime.ForEach(ctx, args[0].(runtime.Iterable), func(_ context.Context, v, k runtime.Value) (runtime.Boolean, error) {
+						value = v
+						return runtime.True, nil
+					})
+					atReturn = s.closes
+					return value, err
+				}))
+				instance := mustNewVM(t, mustCompileAt(t, level, "RETURN READX(@src)"))
+				res, err := instance.Run(t.Context(), env)
+				if err != nil || res.Root() != runtime.Int(7) || s.pos != 1 || atReturn != want {
+					t.Fatalf("root=%v err=%v pos=%d releases in callback=%d", res, err, s.pos, atReturn)
+				}
+				if err = errors.Join(res.Close(), instance.Close()); err != nil || s.closes != want {
+					t.Fatalf("unexpected final closes=%d err=%v", s.closes, err)
+				}
+				t.Logf("FQL answer 7, physical releases by ForEach=%d, additional by result/VM=0", atReturn)
+				if declared {
+					if err = s.Close(); err != nil || s.closes != 1 {
+						t.Fatal("application release failed")
+					}
+				}
+			})
+		}
+	}
+}

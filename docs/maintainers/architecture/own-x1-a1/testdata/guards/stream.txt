@@ -1,0 +1,28 @@
+package vm
+
+import (
+	"context"
+
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+)
+
+type xaSubscription struct {
+	runtime.Stream
+	handle runtime.OpenedStream
+}
+
+func (s *xaSubscription) Close() error { return s.handle.Close() }
+
+func xaSubscribe(ctx context.Context, src runtime.Observable, sub runtime.Subscription) (runtime.Stream, error) {
+	scope, revoke := xaTraversal(ctx)
+	defer revoke()
+	return xaOpenSubscription(scope, ctx, src, sub)
+}
+
+func xaOpenSubscription(scope, ctx context.Context, src runtime.Observable, sub runtime.Subscription) (runtime.Stream, error) {
+	stream, err := runtime.OpenScopedStream(scope, ctx, src, sub)
+	if err != nil {
+		return nil, err
+	}
+	return &xaSubscription{stream.Stream(), stream}, nil
+}

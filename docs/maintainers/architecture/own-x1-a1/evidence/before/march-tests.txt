@@ -1,0 +1,22 @@
+=== RUN   TestItems
+    handles_test.go:60: n=1 issued=3 closed=3
+    handles_test.go:60: n=128 issued=384 closed=384
+--- PASS: TestItems (0.01s)
+=== RUN   TestOrdinary
+=== RUN   TestOrdinary/Scalar
+=== RUN   TestOrdinary/FreshVM
+=== RUN   TestOrdinary/Loop
+=== RUN   TestOrdinary/UDF
+=== RUN   TestOrdinary/Host
+=== RUN   TestOrdinary/Fixed
+=== RUN   TestOrdinary/Deep
+--- PASS: TestOrdinary (0.05s)
+    --- PASS: TestOrdinary/Scalar (0.00s)
+    --- PASS: TestOrdinary/FreshVM (0.00s)
+    --- PASS: TestOrdinary/Loop (0.00s)
+    --- PASS: TestOrdinary/UDF (0.00s)
+    --- PASS: TestOrdinary/Host (0.00s)
+    --- PASS: TestOrdinary/Fixed (0.00s)
+    --- PASS: TestOrdinary/Deep (0.05s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/ownx1	0.380s

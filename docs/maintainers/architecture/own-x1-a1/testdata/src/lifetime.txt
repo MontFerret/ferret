@@ -1,0 +1,376 @@
+package vm
+
+import (
+	"context"
+	"errors"
+	"io"
+
+	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+)
+
+const XMode = "MODE"
+
+type (
+	XUse   int
+	XScope interface {
+		Open(func() (runtime.Value, func() error, error)) (runtime.Value, *runtime.Acquisition, error)
+		Publish(*runtime.Acquisition) error
+		Settle(*runtime.Acquisition) error
+	}
+	XOperation func(context.Context, XScope) (runtime.Value, error)
+	XOutcome   struct {
+		Value runtime.Value
+		Run   XOperation
+	}
+	xRun struct {
+		owner  ownership.Owner
+		domain io.Closer
+		limit  int
+		result bool
+	}
+	xScope struct {
+		private ownership.Owner
+		permit  ownership.Permit
+		use     XUse
+	}
+	xIssued struct {
+		context.Context
+		origin ownership.Permit
+		scope  XScope
+	}
+	xDomainCall struct {
+		context.Context
+		run *xRun
+	}
+	xBinding struct {
+		use XUse
+		fn  any
+	}
+)
+
+const (
+	BorrowOnly XUse = iota
+	PrivateOnly
+	MayAcquire
+)
+
+func (x *xRun) account() ownership.Owner {
+	if x.owner == (ownership.Owner{}) {
+		if x.limit <= 0 {
+			x.limit = 256
+		}
+		owner, err := ownership.NewExecution(x.limit)
+		if err != nil {
+			panic(err)
+		}
+		if x.result {
+			owner, err = owner.Handoff()
+			if err != nil {
+				panic(err)
+			}
+		}
+		x.owner = owner
+	}
+	return x.owner
+}
+
+func (x *xRun) detach() xRun {
+	if x.owner != (ownership.Owner{}) {
+		o, err := x.owner.Handoff()
+		if err != nil {
+			panic(err)
+		}
+		x.owner = o
+	}
+	x.result = true
+	dest := *x
+	*x = xRun{}
+	return dest
+}
+
+func (x *xRun) drain() error {
+	d, o := x.domain, x.owner
+	*x = xRun{}
+	if d != nil {
+		return ownership.AttemptRelease(d.Close)
+	}
+	return o.Drain()
+}
+
+// A has one typed provider lifetime. It cannot silently register arbitrary releases.
+func XDomain(ctx context.Context, create func() io.Closer) io.Closer {
+	c, ok := ctx.(*xDomainCall)
+	if !ok || XMode != "A" || c.run == nil {
+		return nil
+	}
+	if c.run.domain == nil {
+		c.run.domain = create()
+	}
+	return c.run.domain
+}
+
+func (s *xScope) Open(create func() (runtime.Value, func() error, error)) (value runtime.Value, a *runtime.Acquisition, err error) {
+	r, err := s.permit.Reserve()
+	if err != nil {
+		return nil, nil, err
+	}
+	if err = r.Start(); err != nil {
+		return nil, nil, err
+	}
+	var fresh runtime.Acquisition
+	accepted := false
+	defer func() {
+		if !accepted {
+			err = r.AbortFactory(fresh, err)
+		}
+	}()
+	v, release, err := create()
+	if err != nil {
+		return nil, nil, err
+	}
+	if release == nil {
+		return nil, nil, runtime.ErrInvalidAcquisition
+	}
+	fresh = *runtime.NewAcquisition(release)
+	if err = r.CommitAcquisition(fresh); err != nil {
+		return nil, nil, err
+	}
+	accepted = true
+	return v, &fresh, nil
+}
+func (s *xScope) Publish(a *runtime.Acquisition) error {
+	if s.use != MayAcquire {
+		return runtime.ErrOwnershipUnavailable
+	}
+	return s.private.Publish(a)
+}
+func (s *xScope) Settle(a *runtime.Acquisition) error    { return s.private.Settle(a) }
+func (c *xIssued) OwnershipPermit() ownership.Permit     { return c.origin }
+func (c *xIssued) Adopt(v runtime.ManagedResource) error { return c.origin.Adopt(v) }
+func (c *xIssued) Value(k any) any {
+	if ownership.IsManagedOriginKey(k) {
+		return true
+	}
+	return c.Context.Value(k)
+}
+
+func (x *xRun) operation(ctx context.Context, use XUse, fn XOperation) (value runtime.Value, err error) {
+	if err = ctx.Err(); err != nil {
+		return nil, err
+	}
+	if XMode == "A" {
+		c := &xDomainCall{ctx, x}
+		defer func() { c.run = nil }()
+		return fn(c, nil)
+	}
+	origin := x.account().PermitContext(ctx)
+	private, err := origin.Private()
+	if err != nil {
+		origin.Revoke()
+		return nil, err
+	}
+	s := &xScope{private, private.PermitContext(ctx), use}
+	defer func() {
+		origin.Revoke()
+		s.permit.Revoke()
+		if e := private.Drain(); e != nil {
+			if err == nil {
+				cleanup.Unwinding(ctx, e)
+			} else {
+				err = cleanup.WithFailures(err, e)
+			}
+		}
+	}()
+	if XMode == "B" {
+		c := &xIssued{Context: ctx, scope: s}
+		if use == MayAcquire {
+			c.origin = origin
+		}
+		return fn(c, s)
+	}
+	return fn(ctx, s)
+}
+
+func (x *xRun) resolve(ctx context.Context, out XOutcome, err error) (runtime.Value, error) {
+	if err != nil {
+		return nil, err
+	}
+	if out.Run == nil {
+		return out.Value, nil
+	}
+	if out.Value != nil {
+		return nil, runtime.ErrInvalidOperation
+	}
+	return x.operation(ctx, MayAcquire, out.Run)
+}
+
+func xaRun(ctx context.Context) *xRun {
+	switch c := ctx.(type) {
+	case *routedContext:
+		return c.x
+	case *routedCallContext:
+		return c.x
+	}
+	return nil
+}
+
+func xaTraversal(ctx context.Context) (context.Context, func()) {
+	x := xaRun(ctx)
+	if XMode == "A" || x == nil {
+		return ctx, func() {}
+	}
+	p := x.account().PermitContext(ctx)
+	return &xIssued{Context: ctx, origin: p}, p.Revoke
+}
+
+// XMaterialize shares the raw result's sole conversion attempt.
+func XMaterialize(ctx context.Context, r *Result, fn func(runtime.Value) (XOutcome, error)) (runtime.Value, error) {
+	return Materialize(r, func(root runtime.Value) (Materialized[runtime.Value], error) {
+		out, err := fn(root)
+		v, err := r.x.resolve(ctx, out, err)
+		return Materialized[runtime.Value]{Value: v}, err
+	})
+}
+
+// XQueryProducer separates data from an explicitly requested query operation.
+type XQueryProducer interface {
+	QueryStep(context.Context, runtime.Query) (XOutcome, error)
+}
+
+func xaQuery(ctx context.Context, src XQueryProducer, q runtime.Query) (runtime.List, error) {
+	x := xaRun(ctx)
+	if x == nil {
+		return nil, runtime.ErrOwnershipUnavailable
+	}
+	// A producer may ask for a step, but cannot inherit a caller's admission.
+	if XMode != "A" {
+		ctx = &xIssued{Context: ctx}
+	}
+	out, err := src.QueryStep(ctx, q)
+	v, err := x.resolve(ctx, out, err)
+	if err != nil {
+		return nil, err
+	}
+	list, ok := v.(runtime.List)
+	if !ok {
+		return nil, runtime.ErrInvalidType
+	}
+	return list, nil
+}
+
+// XEncoder is the explicit conversion hook in the research codecs.
+type XEncoder interface {
+	EncodeStep(context.Context, io.Writer, runtime.Value) (XOutcome, error)
+}
+
+// A conversion bridge is valid only inside the one-shot materialization.
+type xConversion struct {
+	context.Context
+	x *xRun
+}
+
+func XConvert[T any](ctx context.Context, r *Result, fn func(context.Context, runtime.Value) (Materialized[T], error)) (T, error) {
+	return Materialize(r, func(v runtime.Value) (Materialized[T], error) {
+		c := &xConversion{ctx, &r.x}
+		defer func() { c.x = nil }()
+		return fn(c, v)
+	})
+}
+func (c *xConversion) Value(key any) any {
+	if ownership.IsManagedOriginKey(key) {
+		return XMode != "A"
+	}
+	return c.Context.Value(key)
+}
+func (c *xConversion) XCursor(visitor context.Context, src runtime.Iterable) (runtime.Cursor, error) {
+	if c.x == nil {
+		return runtime.Cursor{}, runtime.ErrOwnershipUnavailable
+	}
+	if p, ok := runtime.CursorProviderOf(src); ok && XMode != "A" {
+		g, err := p.CursorGrant(visitor)
+		if err != nil {
+			return runtime.Cursor{}, err
+		}
+		src = xaFresh{src, g}
+		if g.Fresh() {
+			permit := c.x.account().PermitContext(c)
+			defer permit.Revoke()
+			return runtime.OpenScopedCursor(&xIssued{Context: c, origin: permit}, visitor, src)
+		}
+	}
+	return runtime.OpenScopedCursor(c, visitor, src)
+}
+func XEncode(ctx context.Context, encoder XEncoder, w io.Writer, v runtime.Value) error {
+	c, ok := ctx.(*xConversion)
+	if !ok || c.x == nil {
+		return runtime.ErrOwnershipUnavailable
+	}
+	out, err := encoder.EncodeStep(ctx, w, v)
+	_, err = c.x.resolve(ctx, out, err)
+	return err
+}
+
+func XLimit(n int) EnvironmentOption {
+	return func(c *environmentConfig) error {
+		if n < 1 {
+			return runtime.ErrInvalidArgument
+		}
+		c.limit = n
+		return nil
+	}
+}
+
+func XFunction(name string, use XUse, fn func(context.Context, XScope, ...runtime.Value) (runtime.Value, error)) EnvironmentOption {
+	if XMode == "C" {
+		return XNative(name, -1, func(ctx context.Context, a ...runtime.Value) (XOutcome, error) {
+			if use == BorrowOnly {
+				v, e := fn(ctx, nil, a...)
+				return XOutcome{Value: v}, e
+			}
+			return XOutcome{Run: func(c context.Context, s XScope) (runtime.Value, error) { return fn(c, s, a...) }}, nil
+		})
+	}
+	return xRegister(name, -1, use, nil, func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
+		if issued, ok := ctx.(*xIssued); ok {
+			return fn(ctx, issued.scope, args...)
+		}
+		return fn(ctx, nil, args...)
+	})
+}
+
+func XNative(name string, arity int, fn any) EnvironmentOption {
+	return xRegister(name, arity, BorrowOnly, fn, func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
+		return nil, runtime.ErrOwnershipUnavailable
+	})
+}
+
+func xKey(name string, arity int) string {
+	return runtime.NormalizeRegisteredName(name) + string(rune(arity+2))
+}
+
+func xRegister(name string, arity int, use XUse, fn any, plain runtime.Function) EnvironmentOption {
+	return func(c *environmentConfig) error {
+		if arity < -1 || arity > 4 || name == "" || use < 0 || use > MayAcquire {
+			return errors.New("invalid research registration")
+		}
+		if c.x == nil {
+			c.x = map[string]any{}
+		}
+		key := xKey(name, arity)
+		if _, ok := c.x[key]; ok {
+			return errors.New("duplicate research registration")
+		}
+		c.x[key] = xBinding{use, fn}
+		switch arity {
+		case -1:
+			c.functions.Var().Add(name, plain)
+			// FIXEDREG
+		}
+		return nil
+	}
+}
+func (*xDomainCall) Adopt(runtime.ManagedResource) error { return runtime.ErrOwnershipUnavailable }
+
+func XDeposit(c context.Context, err error) { cleanup.Unwinding(c, err) }

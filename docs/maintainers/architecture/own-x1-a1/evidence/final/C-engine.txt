@@ -1,0 +1,10 @@
+=== RUN   TestDebugCompletionPreservesOutputOnAfterHookFailure
+--- PASS: TestDebugCompletionPreservesOutputOnAfterHookFailure (0.01s)
+=== RUN   TestMaterializationPreservesCallerContext
+=== RUN   TestMaterializationPreservesCallerContext/native
+=== RUN   TestMaterializationPreservesCallerContext/debugger
+--- PASS: TestMaterializationPreservesCallerContext (0.00s)
+    --- PASS: TestMaterializationPreservesCallerContext/native (0.00s)
+    --- PASS: TestMaterializationPreservesCallerContext/debugger (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/engine	0.320s

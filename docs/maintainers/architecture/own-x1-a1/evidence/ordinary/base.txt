@@ -1,0 +1,462 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkScale/Fixed/n1-2         	  437170	       415.7 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Fixed/n2-2         	  342166	       494.0 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Fixed/n16-2        	  155684	      1137 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Fixed/n17-2        	  125005	      1394 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Fixed/n18-2        	  120090	      1459 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Fixed/n128-2       	   22760	      7837 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkScale/Fixed/n65536-2     	      32	   5704518 ns/op	 6584701 B/op	  130590 allocs/op
+BenchmarkScale/Var/n1-2           	  410077	       430.4 ns/op	     504 B/op	       9 allocs/op
+BenchmarkScale/Var/n2-2           	  327482	       495.1 ns/op	     520 B/op	      10 allocs/op
+BenchmarkScale/Var/n16-2          	  136132	      1299 ns/op	     744 B/op	      24 allocs/op
+BenchmarkScale/Var/n17-2          	  112838	      1559 ns/op	    1272 B/op	      26 allocs/op
+BenchmarkScale/Var/n18-2          	  111798	      1656 ns/op	    1288 B/op	      27 allocs/op
+BenchmarkScale/Var/n128-2         	   20562	      8927 ns/op	    6504 B/op	     139 allocs/op
+BenchmarkScale/Var/n65536-2       	      31	   6097038 ns/op	 7633275 B/op	  196126 allocs/op
+BenchmarkScale/Scratch/n1-2       	  395575	       491.0 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Scratch/n2-2       	  307509	       600.6 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Scratch/n16-2      	   80678	      2178 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Scratch/n17-2      	   76575	      2516 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Scratch/n18-2      	   67123	      2623 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Scratch/n128-2     	   10000	     15863 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkScale/Scratch/n65536-2   	      19	   9392121 ns/op	 6584704 B/op	  130590 allocs/op
+BenchmarkOrdinary/Scalar-2        	 1758230	       102.0 ns/op	      64 B/op	       1 allocs/op
+BenchmarkOrdinary/FreshVM-2       	  152053	      1144 ns/op	    2424 B/op	      22 allocs/op
+BenchmarkOrdinary/Loop-2          	   22275	      8002 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/UDF-2           	   13393	     13244 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/Host-2          	   18846	     10145 ns/op	    6504 B/op	     139 allocs/op
+BenchmarkOrdinary/Fixed-2         	   21406	      8494 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkOrdinary/Deep-2          	   59030	      2789 ns/op	    2664 B/op	     131 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkScale/Fixed/n1-2         	  449938	       408.4 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Fixed/n2-2         	  370417	       455.7 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Fixed/n16-2        	  156823	      1137 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Fixed/n17-2        	  140673	      1389 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Fixed/n18-2        	  121767	      1399 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Fixed/n128-2       	   23852	      7687 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkScale/Fixed/n65536-2     	      33	   5449942 ns/op	 6584700 B/op	  130590 allocs/op
+BenchmarkScale/Var/n1-2           	  419066	       419.9 ns/op	     504 B/op	       9 allocs/op
+BenchmarkScale/Var/n2-2           	  372217	       507.5 ns/op	     520 B/op	      10 allocs/op
+BenchmarkScale/Var/n16-2          	  131586	      1380 ns/op	     744 B/op	      24 allocs/op
+BenchmarkScale/Var/n17-2          	  116420	      1572 ns/op	    1272 B/op	      26 allocs/op
+BenchmarkScale/Var/n18-2          	  107654	      1664 ns/op	    1288 B/op	      27 allocs/op
+BenchmarkScale/Var/n128-2         	   19420	      9505 ns/op	    6504 B/op	     139 allocs/op
+BenchmarkScale/Var/n65536-2       	      24	   6386597 ns/op	 7633274 B/op	  196126 allocs/op
+BenchmarkScale/Scratch/n1-2       	  349322	       508.6 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Scratch/n2-2       	  298050	       684.0 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Scratch/n16-2      	   84892	      2207 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Scratch/n17-2      	   72250	      2473 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Scratch/n18-2      	   71292	      2604 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Scratch/n128-2     	   10000	     15671 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkScale/Scratch/n65536-2   	      19	   9704307 ns/op	 6584704 B/op	  130590 allocs/op
+BenchmarkOrdinary/Scalar-2        	 1816687	       101.0 ns/op	      64 B/op	       1 allocs/op
+BenchmarkOrdinary/FreshVM-2       	  161618	      1077 ns/op	    2424 B/op	      22 allocs/op
+BenchmarkOrdinary/Loop-2          	   22257	      7889 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/UDF-2           	   13786	     12875 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/Host-2          	   19098	      9719 ns/op	    6504 B/op	     139 allocs/op
+BenchmarkOrdinary/Fixed-2         	   22396	      8069 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkOrdinary/Deep-2          	   62606	      2859 ns/op	    2664 B/op	     131 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkScale/Fixed/n1-2         	  369019	       438.1 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Fixed/n2-2         	  400003	       477.0 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Fixed/n16-2        	  163689	      1154 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Fixed/n17-2        	  138865	      1387 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Fixed/n18-2        	  116950	      1482 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Fixed/n128-2       	   22688	      8043 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkScale/Fixed/n65536-2     	      32	   5579768 ns/op	 6584699 B/op	  130590 allocs/op
+BenchmarkScale/Var/n1-2           	  439282	       457.1 ns/op	     504 B/op	       9 allocs/op
+BenchmarkScale/Var/n2-2           	  384392	       521.3 ns/op	     520 B/op	      10 allocs/op
+BenchmarkScale/Var/n16-2          	  134838	      1365 ns/op	     744 B/op	      24 allocs/op
+BenchmarkScale/Var/n17-2          	  122078	      1574 ns/op	    1272 B/op	      26 allocs/op
+BenchmarkScale/Var/n18-2          	  105884	      1675 ns/op	    1288 B/op	      27 allocs/op
+BenchmarkScale/Var/n128-2         	   19480	      9329 ns/op	    6504 B/op	     139 allocs/op
+BenchmarkScale/Var/n65536-2       	      27	   6512457 ns/op	 7633279 B/op	  196126 allocs/op
+BenchmarkScale/Scratch/n1-2       	  385603	       536.9 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Scratch/n2-2       	  232740	       707.5 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Scratch/n16-2      	   79066	      2325 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Scratch/n17-2      	   73884	      2563 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Scratch/n18-2      	   65492	      2750 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Scratch/n128-2     	   10000	     16180 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkScale/Scratch/n65536-2   	      16	  10321133 ns/op	 6584707 B/op	  130590 allocs/op
+BenchmarkOrdinary/Scalar-2        	 1727866	       102.8 ns/op	      64 B/op	       1 allocs/op
+BenchmarkOrdinary/FreshVM-2       	  148790	      1132 ns/op	    2424 B/op	      22 allocs/op
+BenchmarkOrdinary/Loop-2          	   21816	      8378 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/UDF-2           	   13284	     13265 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/Host-2          	   17988	      9930 ns/op	    6504 B/op	     139 allocs/op
+BenchmarkOrdinary/Fixed-2         	   21885	      8252 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkOrdinary/Deep-2          	   61834	      2965 ns/op	    2664 B/op	     131 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkScale/Fixed/n1-2         	  416634	       436.0 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Fixed/n2-2         	  386998	       513.3 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Fixed/n16-2        	  161154	      1153 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Fixed/n17-2        	  113161	      1408 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Fixed/n18-2        	  103624	      1477 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Fixed/n128-2       	   21901	      8006 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkScale/Fixed/n65536-2     	      34	   5681301 ns/op	 6584704 B/op	  130590 allocs/op
+BenchmarkScale/Var/n1-2           	  393964	       476.9 ns/op	     504 B/op	       9 allocs/op
+BenchmarkScale/Var/n2-2           	  378837	       576.7 ns/op	     520 B/op	      10 allocs/op
+BenchmarkScale/Var/n16-2          	  117942	      1491 ns/op	     744 B/op	      24 allocs/op
+BenchmarkScale/Var/n17-2          	  110701	      1665 ns/op	    1272 B/op	      26 allocs/op
+BenchmarkScale/Var/n18-2          	  112726	      1797 ns/op	    1288 B/op	      27 allocs/op
+BenchmarkScale/Var/n128-2         	   18932	     11455 ns/op	    6504 B/op	     139 allocs/op
+BenchmarkScale/Var/n65536-2       	      30	   7750672 ns/op	 7633274 B/op	  196126 allocs/op
+BenchmarkScale/Scratch/n1-2       	  357378	       593.2 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Scratch/n2-2       	  270842	      1136 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Scratch/n16-2      	   66464	      2329 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Scratch/n17-2      	   66451	      2568 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Scratch/n18-2      	   68083	      3010 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Scratch/n128-2     	    9888	     16636 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkScale/Scratch/n65536-2   	      18	  10582986 ns/op	 6584704 B/op	  130590 allocs/op
+BenchmarkOrdinary/Scalar-2        	 1791680	       103.4 ns/op	      64 B/op	       1 allocs/op
+BenchmarkOrdinary/FreshVM-2       	  170514	      1128 ns/op	    2424 B/op	      22 allocs/op
+BenchmarkOrdinary/Loop-2          	   22689	      7974 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/UDF-2           	   12885	     13508 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/Host-2          	   17127	     10011 ns/op	    6504 B/op	     139 allocs/op
+BenchmarkOrdinary/Fixed-2         	   20956	      8665 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkOrdinary/Deep-2          	   57478	      3126 ns/op	    2664 B/op	     131 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkScale/Fixed/n1-2         	  391066	       535.8 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Fixed/n2-2         	  299419	       552.6 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Fixed/n16-2        	  149586	      1246 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Fixed/n17-2        	   94893	      2303 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Fixed/n18-2        	  105682	      1630 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Fixed/n128-2       	   23812	      9169 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkScale/Fixed/n65536-2     	      24	   6490835 ns/op	 6584701 B/op	  130590 allocs/op
+BenchmarkScale/Var/n1-2           	  371101	       606.9 ns/op	     504 B/op	       9 allocs/op
+BenchmarkScale/Var/n2-2           	  368953	       581.3 ns/op	     520 B/op	      10 allocs/op
+BenchmarkScale/Var/n16-2          	  123969	      1392 ns/op	     744 B/op	      24 allocs/op
+BenchmarkScale/Var/n17-2          	  106281	      1708 ns/op	    1272 B/op	      26 allocs/op
+BenchmarkScale/Var/n18-2          	  101343	      1766 ns/op	    1288 B/op	      27 allocs/op
+BenchmarkScale/Var/n128-2         	   18154	      9460 ns/op	    6504 B/op	     139 allocs/op
+BenchmarkScale/Var/n65536-2       	      25	   6478995 ns/op	 7633276 B/op	  196126 allocs/op
+BenchmarkScale/Scratch/n1-2       	  345097	       550.8 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Scratch/n2-2       	  299481	       656.8 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Scratch/n16-2      	   82008	      2198 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Scratch/n17-2      	   73638	      2512 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Scratch/n18-2      	   69068	      2637 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Scratch/n128-2     	   10000	     15800 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkScale/Scratch/n65536-2   	      18	  10040213 ns/op	 6584706 B/op	  130590 allocs/op
+BenchmarkOrdinary/Scalar-2        	 1630796	       106.7 ns/op	      64 B/op	       1 allocs/op
+BenchmarkOrdinary/FreshVM-2       	  167856	      1218 ns/op	    2424 B/op	      22 allocs/op
+BenchmarkOrdinary/Loop-2          	   20770	      8345 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/UDF-2           	   12804	     13913 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/Host-2          	   17144	     11102 ns/op	    6504 B/op	     139 allocs/op
+BenchmarkOrdinary/Fixed-2         	   19794	      9017 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkOrdinary/Deep-2          	   55488	      3144 ns/op	    2664 B/op	     131 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkScale/Fixed/n1-2         	  416428	       465.3 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Fixed/n2-2         	  388509	       536.6 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Fixed/n16-2        	  162076	      1145 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Fixed/n17-2        	  132682	      1478 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Fixed/n18-2        	  118648	      1482 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Fixed/n128-2       	   22483	      7938 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkScale/Fixed/n65536-2     	      32	   5879375 ns/op	 6584703 B/op	  130590 allocs/op
+BenchmarkScale/Var/n1-2           	  397178	       481.2 ns/op	     504 B/op	       9 allocs/op
+BenchmarkScale/Var/n2-2           	  336960	      1079 ns/op	     520 B/op	      10 allocs/op
+BenchmarkScale/Var/n16-2          	  120542	      1474 ns/op	     744 B/op	      24 allocs/op
+BenchmarkScale/Var/n17-2          	  114968	      1711 ns/op	    1272 B/op	      26 allocs/op
+BenchmarkScale/Var/n18-2          	   98641	      1856 ns/op	    1288 B/op	      27 allocs/op
+BenchmarkScale/Var/n128-2         	   19108	      9868 ns/op	    6504 B/op	     139 allocs/op
+BenchmarkScale/Var/n65536-2       	      25	   6637078 ns/op	 7633273 B/op	  196126 allocs/op
+BenchmarkScale/Scratch/n1-2       	  349573	       546.8 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Scratch/n2-2       	  258820	       680.5 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Scratch/n16-2      	   84076	      2212 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Scratch/n17-2      	   69794	      2544 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Scratch/n18-2      	   68559	      2681 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Scratch/n128-2     	   10000	     16336 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkScale/Scratch/n65536-2   	      19	  10109193 ns/op	 6584708 B/op	  130590 allocs/op
+BenchmarkOrdinary/Scalar-2        	 1640842	       105.7 ns/op	      64 B/op	       1 allocs/op
+BenchmarkOrdinary/FreshVM-2       	  174259	      1210 ns/op	    2424 B/op	      22 allocs/op
+BenchmarkOrdinary/Loop-2          	   22149	      8405 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/UDF-2           	   13046	     13665 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/Host-2          	   17022	      9898 ns/op	    6504 B/op	     139 allocs/op
+BenchmarkOrdinary/Fixed-2         	   21697	      8351 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkOrdinary/Deep-2          	   60228	      3001 ns/op	    2664 B/op	     131 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkScale/Fixed/n1-2         	  360805	       446.7 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Fixed/n2-2         	  359954	       728.6 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Fixed/n16-2        	  157399	      1187 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Fixed/n17-2        	  130530	      1418 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Fixed/n18-2        	  118372	      1691 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Fixed/n128-2       	   19935	      8671 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkScale/Fixed/n65536-2     	      32	   5806941 ns/op	 6584701 B/op	  130590 allocs/op
+BenchmarkScale/Var/n1-2           	  381399	       486.9 ns/op	     504 B/op	       9 allocs/op
+BenchmarkScale/Var/n2-2           	  385544	       555.1 ns/op	     520 B/op	      10 allocs/op
+BenchmarkScale/Var/n16-2          	  133303	      1344 ns/op	     744 B/op	      24 allocs/op
+BenchmarkScale/Var/n17-2          	  122680	      1587 ns/op	    1272 B/op	      26 allocs/op
+BenchmarkScale/Var/n18-2          	  105400	      1758 ns/op	    1288 B/op	      27 allocs/op
+BenchmarkScale/Var/n128-2         	   19057	      9242 ns/op	    6504 B/op	     139 allocs/op
+BenchmarkScale/Var/n65536-2       	      31	   6700277 ns/op	 7633274 B/op	  196126 allocs/op
+BenchmarkScale/Scratch/n1-2       	  321955	       520.2 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Scratch/n2-2       	  289797	       710.7 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Scratch/n16-2      	   80882	      2203 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Scratch/n17-2      	   73917	      2505 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Scratch/n18-2      	   69112	      2645 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Scratch/n128-2     	   10000	     16836 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkScale/Scratch/n65536-2   	      18	   9550044 ns/op	 6584705 B/op	  130590 allocs/op
+BenchmarkOrdinary/Scalar-2        	 1787450	       108.4 ns/op	      64 B/op	       1 allocs/op
+BenchmarkOrdinary/FreshVM-2       	  130863	      1191 ns/op	    2424 B/op	      22 allocs/op
+BenchmarkOrdinary/Loop-2          	   22132	      8223 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/UDF-2           	   13183	     13153 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/Host-2          	   18903	     10077 ns/op	    6504 B/op	     139 allocs/op
+BenchmarkOrdinary/Fixed-2         	   21297	      8370 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkOrdinary/Deep-2          	   59064	      2888 ns/op	    2664 B/op	     131 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkScale/Fixed/n1-2         	  398036	       443.9 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Fixed/n2-2         	  381267	       465.0 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Fixed/n16-2        	  162999	      1132 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Fixed/n17-2        	  129150	      1365 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Fixed/n18-2        	  119860	      1436 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Fixed/n128-2       	   23532	      7705 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkScale/Fixed/n65536-2     	      32	   8290546 ns/op	 6584710 B/op	  130590 allocs/op
+BenchmarkScale/Var/n1-2           	  414344	       525.6 ns/op	     504 B/op	       9 allocs/op
+BenchmarkScale/Var/n2-2           	  341854	       588.0 ns/op	     520 B/op	      10 allocs/op
+BenchmarkScale/Var/n16-2          	  135097	      1488 ns/op	     744 B/op	      24 allocs/op
+BenchmarkScale/Var/n17-2          	  112970	      1915 ns/op	    1272 B/op	      26 allocs/op
+BenchmarkScale/Var/n18-2          	   93459	      1718 ns/op	    1288 B/op	      27 allocs/op
+BenchmarkScale/Var/n128-2         	   18699	     10497 ns/op	    6504 B/op	     139 allocs/op
+BenchmarkScale/Var/n65536-2       	      27	   6423758 ns/op	 7633278 B/op	  196126 allocs/op
+BenchmarkScale/Scratch/n1-2       	  333866	       538.4 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Scratch/n2-2       	  283268	       697.2 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Scratch/n16-2      	   64598	      2649 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Scratch/n17-2      	   69416	      2660 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Scratch/n18-2      	   70057	      2815 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Scratch/n128-2     	   10000	     21884 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkScale/Scratch/n65536-2   	      16	   9615203 ns/op	 6584707 B/op	  130590 allocs/op
+BenchmarkOrdinary/Scalar-2        	 1724043	       102.8 ns/op	      64 B/op	       1 allocs/op
+BenchmarkOrdinary/FreshVM-2       	  147868	      1150 ns/op	    2424 B/op	      22 allocs/op
+BenchmarkOrdinary/Loop-2          	   21744	      8233 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/UDF-2           	   13180	     13615 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/Host-2          	   17983	      9854 ns/op	    6504 B/op	     139 allocs/op
+BenchmarkOrdinary/Fixed-2         	   22400	      8328 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkOrdinary/Deep-2          	   59666	      2839 ns/op	    2664 B/op	     131 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkScale/Fixed/n1-2         	  468150	       405.3 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Fixed/n2-2         	  418299	       419.3 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Fixed/n16-2        	  171298	      1056 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Fixed/n17-2        	  141744	      1261 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Fixed/n18-2        	  133915	      1361 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Fixed/n128-2       	   22724	      7752 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkScale/Fixed/n65536-2     	      32	   5327878 ns/op	 6584867 B/op	  130590 allocs/op
+BenchmarkScale/Var/n1-2           	  470254	       365.4 ns/op	     504 B/op	       9 allocs/op
+BenchmarkScale/Var/n2-2           	  423325	       431.4 ns/op	     520 B/op	      10 allocs/op
+BenchmarkScale/Var/n16-2          	  148485	      1218 ns/op	     744 B/op	      24 allocs/op
+BenchmarkScale/Var/n17-2          	  129590	      1432 ns/op	    1272 B/op	      26 allocs/op
+BenchmarkScale/Var/n18-2          	  117441	      1560 ns/op	    1288 B/op	      27 allocs/op
+BenchmarkScale/Var/n128-2         	   20617	      8572 ns/op	    6504 B/op	     139 allocs/op
+BenchmarkScale/Var/n65536-2       	      31	   5816339 ns/op	 7633274 B/op	  196126 allocs/op
+BenchmarkScale/Scratch/n1-2       	  389923	       460.4 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Scratch/n2-2       	  311676	       579.5 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Scratch/n16-2      	   85987	      2110 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Scratch/n17-2      	   78949	      2338 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Scratch/n18-2      	   71812	      2516 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Scratch/n128-2     	   12020	     15017 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkScale/Scratch/n65536-2   	      19	   9307805 ns/op	 6584705 B/op	  130590 allocs/op
+BenchmarkOrdinary/Scalar-2        	 1888809	        94.69 ns/op	      64 B/op	       1 allocs/op
+BenchmarkOrdinary/FreshVM-2       	  184040	       942.2 ns/op	    2424 B/op	      22 allocs/op
+BenchmarkOrdinary/Loop-2          	   24141	      7366 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/UDF-2           	   14550	     12557 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/Host-2          	   20192	      8958 ns/op	    6504 B/op	     139 allocs/op
+BenchmarkOrdinary/Fixed-2         	   23416	      7674 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkOrdinary/Deep-2          	   71478	      2631 ns/op	    2664 B/op	     131 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkScale/Fixed/n1-2         	  431709	       372.9 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Fixed/n2-2         	  423225	       430.7 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Fixed/n16-2        	  161605	      1130 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Fixed/n17-2        	  132512	      1286 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Fixed/n18-2        	  132507	      1323 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Fixed/n128-2       	   24532	      7413 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkScale/Fixed/n65536-2     	      34	   5369099 ns/op	 6584700 B/op	  130590 allocs/op
+BenchmarkScale/Var/n1-2           	  457689	       398.7 ns/op	     504 B/op	       9 allocs/op
+BenchmarkScale/Var/n2-2           	  419515	       434.0 ns/op	     520 B/op	      10 allocs/op
+BenchmarkScale/Var/n16-2          	  141751	      1265 ns/op	     744 B/op	      24 allocs/op
+BenchmarkScale/Var/n17-2          	  118245	      1469 ns/op	    1272 B/op	      26 allocs/op
+BenchmarkScale/Var/n18-2          	  117163	      1505 ns/op	    1288 B/op	      27 allocs/op
+BenchmarkScale/Var/n128-2         	   20847	      8553 ns/op	    6504 B/op	     139 allocs/op
+BenchmarkScale/Var/n65536-2       	      32	   6341527 ns/op	 7633274 B/op	  196126 allocs/op
+BenchmarkScale/Scratch/n1-2       	  338298	       711.6 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Scratch/n2-2       	  289696	       649.3 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Scratch/n16-2      	   83006	      2186 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Scratch/n17-2      	   72189	      2550 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Scratch/n18-2      	   68482	      4087 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Scratch/n128-2     	   10000	     18771 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkScale/Scratch/n65536-2   	      18	  10034676 ns/op	 6584705 B/op	  130590 allocs/op
+BenchmarkOrdinary/Scalar-2        	 1775611	        97.72 ns/op	      64 B/op	       1 allocs/op
+BenchmarkOrdinary/FreshVM-2       	  175376	       999.3 ns/op	    2424 B/op	      22 allocs/op
+BenchmarkOrdinary/Loop-2          	   23550	      8409 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/UDF-2           	   10000	     19532 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/Host-2          	   15396	     12112 ns/op	    6504 B/op	     139 allocs/op
+BenchmarkOrdinary/Fixed-2         	   13934	     12732 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkOrdinary/Deep-2          	   57067	      4863 ns/op	    2664 B/op	     131 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkScale/Fixed/n1-2         	  380754	       436.3 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Fixed/n2-2         	  367996	       500.4 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Fixed/n16-2        	  156236	      1426 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Fixed/n17-2        	  129962	      1785 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Fixed/n18-2        	  122422	      1578 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Fixed/n128-2       	   20372	      7739 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkScale/Fixed/n65536-2     	      32	   5548288 ns/op	 6584700 B/op	  130590 allocs/op
+BenchmarkScale/Var/n1-2           	  417632	       458.9 ns/op	     504 B/op	       9 allocs/op
+BenchmarkScale/Var/n2-2           	  348254	       487.2 ns/op	     520 B/op	      10 allocs/op
+BenchmarkScale/Var/n16-2          	  128006	      1335 ns/op	     744 B/op	      24 allocs/op
+BenchmarkScale/Var/n17-2          	  114590	      1577 ns/op	    1272 B/op	      26 allocs/op
+BenchmarkScale/Var/n18-2          	  112676	      1865 ns/op	    1288 B/op	      27 allocs/op
+BenchmarkScale/Var/n128-2         	   18345	     10603 ns/op	    6504 B/op	     139 allocs/op
+BenchmarkScale/Var/n65536-2       	      25	   6740692 ns/op	 7633274 B/op	  196126 allocs/op
+BenchmarkScale/Scratch/n1-2       	  319101	       556.0 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Scratch/n2-2       	  259002	       985.2 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Scratch/n16-2      	   72528	      2253 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Scratch/n17-2      	   75433	      2578 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Scratch/n18-2      	   65134	      2871 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Scratch/n128-2     	    8262	     19514 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkScale/Scratch/n65536-2   	      15	  11569325 ns/op	 6584708 B/op	  130590 allocs/op
+BenchmarkOrdinary/Scalar-2        	 1497669	       114.8 ns/op	      64 B/op	       1 allocs/op
+BenchmarkOrdinary/FreshVM-2       	  125736	      1306 ns/op	    2424 B/op	      22 allocs/op
+BenchmarkOrdinary/Loop-2          	   18709	      8484 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/UDF-2           	   12579	     13889 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/Host-2          	   18460	      9783 ns/op	    6504 B/op	     139 allocs/op
+BenchmarkOrdinary/Fixed-2         	   21398	      8328 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkOrdinary/Deep-2          	   59450	      3149 ns/op	    2664 B/op	     131 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkScale/Fixed/n1-2         	  349062	       438.3 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Fixed/n2-2         	  362932	       504.6 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Fixed/n16-2        	  160533	      1151 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Fixed/n17-2        	  129548	      1389 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Fixed/n18-2        	  123531	      1431 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Fixed/n128-2       	   23548	      7597 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkScale/Fixed/n65536-2     	      33	   5500975 ns/op	 6584699 B/op	  130590 allocs/op
+BenchmarkScale/Var/n1-2           	  407350	       408.3 ns/op	     504 B/op	       9 allocs/op
+BenchmarkScale/Var/n2-2           	  418624	       483.9 ns/op	     520 B/op	      10 allocs/op
+BenchmarkScale/Var/n16-2          	  125438	      1298 ns/op	     744 B/op	      24 allocs/op
+BenchmarkScale/Var/n17-2          	  114206	      1632 ns/op	    1272 B/op	      26 allocs/op
+BenchmarkScale/Var/n18-2          	  108225	      1600 ns/op	    1288 B/op	      27 allocs/op
+BenchmarkScale/Var/n128-2         	   20133	      9085 ns/op	    6504 B/op	     139 allocs/op
+BenchmarkScale/Var/n65536-2       	      28	   6398634 ns/op	 7633275 B/op	  196126 allocs/op
+BenchmarkScale/Scratch/n1-2       	  341074	       507.9 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Scratch/n2-2       	  297484	       661.5 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Scratch/n16-2      	   84028	      2209 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Scratch/n17-2      	   73816	      2528 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Scratch/n18-2      	   68908	      2598 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Scratch/n128-2     	   10000	     15414 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkScale/Scratch/n65536-2   	      18	   9538069 ns/op	 6584706 B/op	  130590 allocs/op
+BenchmarkOrdinary/Scalar-2        	 1738177	       104.6 ns/op	      64 B/op	       1 allocs/op
+BenchmarkOrdinary/FreshVM-2       	  134118	      1225 ns/op	    2424 B/op	      22 allocs/op
+BenchmarkOrdinary/Loop-2          	   21765	      8084 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/UDF-2           	   13585	     13030 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/Host-2          	   19335	     10005 ns/op	    6504 B/op	     139 allocs/op
+BenchmarkOrdinary/Fixed-2         	   22330	      8310 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkOrdinary/Deep-2          	   60140	      2905 ns/op	    2664 B/op	     131 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkScale/Fixed/n1-2         	  384902	       431.9 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Fixed/n2-2         	  352258	       468.7 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Fixed/n16-2        	  169801	      1130 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Fixed/n17-2        	  121714	      1368 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Fixed/n18-2        	  127360	      1457 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Fixed/n128-2       	   23101	      7920 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkScale/Fixed/n65536-2     	      33	   5672336 ns/op	 6584700 B/op	  130590 allocs/op
+BenchmarkScale/Var/n1-2           	  365438	       468.3 ns/op	     504 B/op	       9 allocs/op
+BenchmarkScale/Var/n2-2           	  346200	       540.5 ns/op	     520 B/op	      10 allocs/op
+BenchmarkScale/Var/n16-2          	  126944	      1372 ns/op	     744 B/op	      24 allocs/op
+BenchmarkScale/Var/n17-2          	  117946	      1653 ns/op	    1272 B/op	      26 allocs/op
+BenchmarkScale/Var/n18-2          	  110214	      1634 ns/op	    1288 B/op	      27 allocs/op
+BenchmarkScale/Var/n128-2         	   19054	      9817 ns/op	    6504 B/op	     139 allocs/op
+BenchmarkScale/Var/n65536-2       	      30	   6448968 ns/op	 7633276 B/op	  196126 allocs/op
+BenchmarkScale/Scratch/n1-2       	  382036	       488.8 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Scratch/n2-2       	  316353	       642.6 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Scratch/n16-2      	   84681	      2187 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Scratch/n17-2      	   71503	      2508 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Scratch/n18-2      	   70118	      2639 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Scratch/n128-2     	   10000	     15835 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkScale/Scratch/n65536-2   	      18	   9839898 ns/op	 6584708 B/op	  130590 allocs/op
+BenchmarkOrdinary/Scalar-2        	 1827910	       101.2 ns/op	      64 B/op	       1 allocs/op
+BenchmarkOrdinary/FreshVM-2       	  155048	      1171 ns/op	    2424 B/op	      22 allocs/op
+BenchmarkOrdinary/Loop-2          	   22312	      8091 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/UDF-2           	   13468	     13421 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/Host-2          	   18093	      9874 ns/op	    6504 B/op	     139 allocs/op
+BenchmarkOrdinary/Fixed-2         	   21636	      8080 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkOrdinary/Deep-2          	   64846	      2843 ns/op	    2664 B/op	     131 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/ownx1
+cpu: Apple M2 Max
+BenchmarkScale/Fixed/n1-2         	  462343	       439.8 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Fixed/n2-2         	  429103	       448.5 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Fixed/n16-2        	  165348	      1162 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Fixed/n17-2        	  126624	      1463 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Fixed/n18-2        	  120717	      1522 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Fixed/n128-2       	   23353	      7619 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkScale/Fixed/n65536-2     	      32	   5872284 ns/op	 6584701 B/op	  130590 allocs/op
+BenchmarkScale/Var/n1-2           	  428775	       444.3 ns/op	     504 B/op	       9 allocs/op
+BenchmarkScale/Var/n2-2           	  351164	       530.9 ns/op	     520 B/op	      10 allocs/op
+BenchmarkScale/Var/n16-2          	  132423	      1370 ns/op	     744 B/op	      24 allocs/op
+BenchmarkScale/Var/n17-2          	  113820	      1642 ns/op	    1272 B/op	      26 allocs/op
+BenchmarkScale/Var/n18-2          	  105540	      1615 ns/op	    1288 B/op	      27 allocs/op
+BenchmarkScale/Var/n128-2         	   19536	      9533 ns/op	    6504 B/op	     139 allocs/op
+BenchmarkScale/Var/n65536-2       	      27	   6515491 ns/op	 7633275 B/op	  196126 allocs/op
+BenchmarkScale/Scratch/n1-2       	  373311	       541.7 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Scratch/n2-2       	  258138	       654.7 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Scratch/n16-2      	   84350	      2266 ns/op	     488 B/op	       8 allocs/op
+BenchmarkScale/Scratch/n17-2      	   67990	      2591 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Scratch/n18-2      	   70158	      2720 ns/op	    1000 B/op	       9 allocs/op
+BenchmarkScale/Scratch/n128-2     	   10000	     16043 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkScale/Scratch/n65536-2   	      19	   9654785 ns/op	 6584705 B/op	  130590 allocs/op
+BenchmarkOrdinary/Scalar-2        	 1788379	       101.6 ns/op	      64 B/op	       1 allocs/op
+BenchmarkOrdinary/FreshVM-2       	  159324	      1070 ns/op	    2424 B/op	      22 allocs/op
+BenchmarkOrdinary/Loop-2          	   23070	      8004 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/UDF-2           	   13436	     13225 ns/op	    4440 B/op	      11 allocs/op
+BenchmarkOrdinary/Host-2          	   18686	      9648 ns/op	    6504 B/op	     139 allocs/op
+BenchmarkOrdinary/Fixed-2         	   22915	      8613 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkOrdinary/Deep-2          	   67393	      2847 ns/op	    2664 B/op	     131 allocs/op
+PASS

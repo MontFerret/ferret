@@ -1,0 +1,66 @@
+[result-open inuse_space]
+Type: inuse_space
+Showing nodes accounting for 8.51MB, 92.63% of 9.19MB total
+Dropped 75 nodes (cum <= 0.05MB)
+Showing top 5 nodes out of 70
+      flat  flat%   sum%        cum   cum%
+       8MB 87.09% 87.09%        8MB 87.13%  github.com/MontFerret/ferret/v2/pkg_test.(*probe).blob
+    0.26MB  2.84% 89.93%     0.26MB  2.84%  github.com/antlr4-go/antlr/v4.NewATNConfig
+    0.11MB  1.24% 91.17%     0.11MB  1.24%  github.com/antlr4-go/antlr/v4.NewEpsilonTransition
+    0.07MB  0.77% 91.95%     0.07MB  0.77%  github.com/antlr4-go/antlr/v4.NewBaseSingletonPredictionContext
+    0.06MB  0.69% 92.63%     0.06MB  0.69%  github.com/antlr4-go/antlr/v4.NewBasicState
+[result-open inuse_objects]
+Type: inuse_objects
+Showing nodes accounting for 9779, 59.85% of 16338 total
+Dropped 26 nodes (cum <= 81)
+Showing top 5 nodes out of 119
+      flat  flat%   sum%        cum   cum%
+      2838 17.37% 17.37%       2838 17.37%  github.com/antlr4-go/antlr/v4.NewATNConfig
+      2762 16.91% 34.28%       2762 16.91%  github.com/antlr4-go/antlr/v4.(*BaseATNState).AddTransition
+      1870 11.45% 45.72%       1870 11.45%  github.com/antlr4-go/antlr/v4.NewEpsilonTransition
+      1282  7.85% 53.57%       1282  7.85%  github.com/antlr4-go/antlr/v4.(*IntervalSet).addInterval
+      1027  6.29% 59.85%       1027  6.29%  github.com/antlr4-go/antlr/v4.NewIntervalSet
+[result-idle inuse_space]
+Type: inuse_space
+Showing nodes accounting for 8.51MB, 92.63% of 9.19MB total
+Dropped 75 nodes (cum <= 0.05MB)
+Showing top 5 nodes out of 70
+      flat  flat%   sum%        cum   cum%
+       8MB 87.09% 87.09%        8MB 87.13%  github.com/MontFerret/ferret/v2/pkg_test.(*probe).blob
+    0.26MB  2.84% 89.93%     0.26MB  2.84%  github.com/antlr4-go/antlr/v4.NewATNConfig
+    0.11MB  1.24% 91.17%     0.11MB  1.24%  github.com/antlr4-go/antlr/v4.NewEpsilonTransition
+    0.07MB  0.77% 91.95%     0.07MB  0.77%  github.com/antlr4-go/antlr/v4.NewBaseSingletonPredictionContext
+    0.06MB  0.69% 92.63%     0.06MB  0.69%  github.com/antlr4-go/antlr/v4.NewBasicState
+[result-idle inuse_objects]
+Type: inuse_objects
+Showing nodes accounting for 9779, 59.85% of 16338 total
+Dropped 26 nodes (cum <= 81)
+Showing top 5 nodes out of 119
+      flat  flat%   sum%        cum   cum%
+      2838 17.37% 17.37%       2838 17.37%  github.com/antlr4-go/antlr/v4.NewATNConfig
+      2762 16.91% 34.28%       2762 16.91%  github.com/antlr4-go/antlr/v4.(*BaseATNState).AddTransition
+      1870 11.45% 45.72%       1870 11.45%  github.com/antlr4-go/antlr/v4.NewEpsilonTransition
+      1282  7.85% 53.57%       1282  7.85%  github.com/antlr4-go/antlr/v4.(*IntervalSet).addInterval
+      1027  6.29% 59.85%       1027  6.29%  github.com/antlr4-go/antlr/v4.NewIntervalSet
+[original-clear-registers inuse_space]
+Type: inuse_space
+Showing nodes accounting for 579.27kB, 48.37% of 1197.49kB total
+Dropped 27 nodes (cum <= 5.99kB)
+Showing top 5 nodes out of 104
+      flat  flat%   sum%        cum   cum%
+  267.09kB 22.30% 22.30%   267.09kB 22.30%  github.com/antlr4-go/antlr/v4.NewATNConfig
+  116.91kB  9.76% 32.07%   116.91kB  9.76%  github.com/antlr4-go/antlr/v4.NewEpsilonTransition
+   72.70kB  6.07% 38.14%    72.70kB  6.07%  github.com/antlr4-go/antlr/v4.NewBaseSingletonPredictionContext
+   64.63kB  5.40% 43.54%    64.63kB  5.40%  github.com/antlr4-go/antlr/v4.NewBasicState
+   57.94kB  4.84% 48.37%    57.94kB  4.84%  github.com/antlr4-go/antlr/v4.(*BaseATNState).AddTransition
+[original-clear-registers inuse_objects]
+Type: inuse_objects
+Showing nodes accounting for 9779, 61.67% of 15858 total
+Dropped 23 nodes (cum <= 79)
+Showing top 5 nodes out of 108
+      flat  flat%   sum%        cum   cum%
+      2838 17.90% 17.90%       2838 17.90%  github.com/antlr4-go/antlr/v4.NewATNConfig
+      2762 17.42% 35.31%       2762 17.42%  github.com/antlr4-go/antlr/v4.(*BaseATNState).AddTransition
+      1870 11.79% 47.11%       1870 11.79%  github.com/antlr4-go/antlr/v4.NewEpsilonTransition
+      1282  8.08% 55.19%       1282  8.08%  github.com/antlr4-go/antlr/v4.(*IntervalSet).addInterval
+      1027  6.48% 61.67%       1027  6.48%  github.com/antlr4-go/antlr/v4.NewIntervalSet

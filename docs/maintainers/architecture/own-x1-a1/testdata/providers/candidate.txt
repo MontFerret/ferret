@@ -1,0 +1,18 @@
+package providers
+
+import (
+	"context"
+
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+	"github.com/MontFerret/ferret/v2/pkg/vm"
+)
+
+const mode = vm.XMode
+
+var domain = vm.XDomain
+
+func produce(name string, body factory) vm.EnvironmentOption {
+	return vm.XFunction(name, vm.MayAcquire, func(ctx context.Context, op vm.XScope, args ...runtime.Value) (runtime.Value, error) {
+		return body(ctx, op, args...)
+	})
+}

@@ -1,0 +1,163 @@
+=== RUN   TestSessionCustomCodecRetainsOwnershipHook
+=== RUN   TestSessionCustomCodecRetainsOwnershipHook/application/json
+    output_discovery_test.go:48: hook order or result cleanup changed: visits=[[leaf] leaf] closes=0
+=== RUN   TestSessionCustomCodecRetainsOwnershipHook/application/vnd.msgpack
+    output_discovery_test.go:48: hook order or result cleanup changed: visits=[[leaf] leaf] closes=0
+--- FAIL: TestSessionCustomCodecRetainsOwnershipHook (0.02s)
+    --- FAIL: TestSessionCustomCodecRetainsOwnershipHook/application/json (0.02s)
+    --- FAIL: TestSessionCustomCodecRetainsOwnershipHook/application/vnd.msgpack (0.00s)
+=== RUN   TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook
+=== RUN   TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook/application/json/value
+    output_discovery_test.go:119: abandoned resources: first=first added=added
+=== RUN   TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook/application/json/pointer
+    output_discovery_test.go:119: abandoned resources: first=first added=added
+=== RUN   TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook/application/vnd.msgpack/value
+    output_discovery_test.go:119: abandoned resources: first=first added=added
+=== RUN   TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook/application/vnd.msgpack/pointer
+    output_discovery_test.go:119: abandoned resources: first=first added=added
+--- FAIL: TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook (0.00s)
+    --- FAIL: TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook/application/json/value (0.00s)
+    --- FAIL: TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook/application/json/pointer (0.00s)
+    --- FAIL: TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook/application/vnd.msgpack/value (0.00s)
+    --- FAIL: TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook/application/vnd.msgpack/pointer (0.00s)
+=== RUN   TestSessionCodecAdoptsResourcesAppendedBySuccessfulChildHook
+=== RUN   TestSessionCodecAdoptsResourcesAppendedBySuccessfulChildHook/application/json
+    output_discovery_test.go:434: mutation cleanup: first=0 added=0 marshals=0
+=== RUN   TestSessionCodecAdoptsResourcesAppendedBySuccessfulChildHook/application/vnd.msgpack
+    output_discovery_test.go:434: mutation cleanup: first=0 added=0 marshals=0
+--- FAIL: TestSessionCodecAdoptsResourcesAppendedBySuccessfulChildHook (0.00s)
+    --- FAIL: TestSessionCodecAdoptsResourcesAppendedBySuccessfulChildHook/application/json (0.00s)
+    --- FAIL: TestSessionCodecAdoptsResourcesAppendedBySuccessfulChildHook/application/vnd.msgpack (0.00s)
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/direct/owned
+    output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/containers/owned
+    output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/deep/owned
+    output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/cycle/owned
+    output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/resource_aliases/owned
+    output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/nil_containers/owned
+    output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/direct/owned
+    output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/containers/owned
+    output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/deep/owned
+    output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/cycle/owned
+    output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/resource_aliases/owned
+    output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/nil_containers/owned
+    output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/direct/owned
+    output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/containers/owned
+    output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/deep/owned
+    output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/cycle/owned
+    output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/resource_aliases/owned
+    output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/nil_containers/owned
+    output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/direct/borrowed
+    output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/containers/borrowed
+    output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/deep/borrowed
+    output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/cycle/borrowed
+    output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/resource_aliases/borrowed
+    output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/nil_containers/borrowed
+    output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/direct/borrowed
+    output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/containers/borrowed
+    output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/deep/borrowed
+    output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/cycle/borrowed
+    output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/resource_aliases/borrowed
+    output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/nil_containers/borrowed
+    output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/direct/borrowed
+    output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/containers/borrowed
+    output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/deep/borrowed
+    output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/cycle/borrowed
+    output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/resource_aliases/borrowed
+    output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/nil_containers/borrowed
+    output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+--- FAIL: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure (0.03s)
+    --- FAIL: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/direct/owned (0.00s)
+    --- FAIL: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/containers/owned (0.00s)
+    --- FAIL: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/deep/owned (0.00s)
+    --- FAIL: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/cycle/owned (0.00s)
+    --- FAIL: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/resource_aliases/owned (0.00s)
+    --- FAIL: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/nil_containers/owned (0.00s)
+    --- FAIL: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/direct/owned (0.00s)
+    --- FAIL: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/containers/owned (0.00s)
+    --- FAIL: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/deep/owned (0.00s)
+    --- FAIL: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/cycle/owned (0.00s)
+    --- FAIL: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/resource_aliases/owned (0.00s)
+    --- FAIL: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/nil_containers/owned (0.00s)
+    --- FAIL: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/direct/owned (0.00s)
+    --- FAIL: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/containers/owned (0.00s)
+    --- FAIL: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/deep/owned (0.00s)
+    --- FAIL: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/cycle/owned (0.00s)
+    --- FAIL: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/resource_aliases/owned (0.00s)
+    --- FAIL: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/nil_containers/owned (0.00s)
+    --- FAIL: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/direct/borrowed (0.00s)
+    --- FAIL: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/containers/borrowed (0.00s)
+    --- FAIL: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/deep/borrowed (0.00s)
+    --- FAIL: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/cycle/borrowed (0.00s)
+    --- FAIL: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/resource_aliases/borrowed (0.00s)
+    --- FAIL: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/nil_containers/borrowed (0.00s)
+    --- FAIL: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/direct/borrowed (0.00s)
+    --- FAIL: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/containers/borrowed (0.00s)
+    --- FAIL: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/deep/borrowed (0.00s)
+    --- FAIL: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/cycle/borrowed (0.00s)
+    --- FAIL: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/resource_aliases/borrowed (0.00s)
+    --- FAIL: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/nil_containers/borrowed (0.00s)
+    --- FAIL: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/direct/borrowed (0.00s)
+    --- FAIL: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/containers/borrowed (0.00s)
+    --- FAIL: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/deep/borrowed (0.00s)
+    --- FAIL: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/cycle/borrowed (0.00s)
+    --- FAIL: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/resource_aliases/borrowed (0.00s)
+    --- FAIL: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/nil_containers/borrowed (0.00s)
+=== RUN   TestSessionRunReturnsOutputWhenResultCleanupFails
+    output_test.go:106: expected cleanup failure to be returned, got <nil>
+--- FAIL: TestSessionRunReturnsOutputWhenResultCleanupFails (0.00s)
+=== RUN   TestSessionRunClosesNestedLiveValuesDiscoveredDuringEncoding
+    output_test.go:140: expected nested live value to be closed after materialization, got 0 closes
+--- FAIL: TestSessionRunClosesNestedLiveValuesDiscoveredDuringEncoding (0.00s)
+=== RUN   TestSessionAfterRunFailurePreservesOutputAndResourceOwnership
+=== RUN   TestSessionAfterRunFailurePreservesOutputAndResourceOwnership/successful_output
+    session_output_hooks_test.go:62: Run retained its materialized VM result
+=== RUN   TestSessionAfterRunFailurePreservesOutputAndResourceOwnership/output_and_cleanup_failure
+    session_output_hooks_test.go:62: Run retained its materialized VM result
+=== RUN   TestSessionAfterRunFailurePreservesOutputAndResourceOwnership/missing_codec
+    session_output_hooks_test.go:62: Run retained its materialized VM result
+=== RUN   TestSessionAfterRunFailurePreservesOutputAndResourceOwnership/encoding_failure
+    session_output_hooks_test.go:62: Run retained its materialized VM result
+--- FAIL: TestSessionAfterRunFailurePreservesOutputAndResourceOwnership (0.00s)
+    --- FAIL: TestSessionAfterRunFailurePreservesOutputAndResourceOwnership/successful_output (0.00s)
+    --- FAIL: TestSessionAfterRunFailurePreservesOutputAndResourceOwnership/output_and_cleanup_failure (0.00s)
+    --- FAIL: TestSessionAfterRunFailurePreservesOutputAndResourceOwnership/missing_codec (0.00s)
+    --- FAIL: TestSessionAfterRunFailurePreservesOutputAndResourceOwnership/encoding_failure (0.00s)
+FAIL
+FAIL	github.com/MontFerret/ferret/v2/pkg/engine	0.358s
+FAIL

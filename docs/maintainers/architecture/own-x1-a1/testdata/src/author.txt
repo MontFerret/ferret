@@ -1,0 +1,189 @@
+package ownx1_test
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"testing"
+
+	"github.com/MontFerret/ferret/v2/pkg/compiler"
+	r "github.com/MontFerret/ferret/v2/pkg/runtime"
+	"github.com/MontFerret/ferret/v2/pkg/sdk"
+	"github.com/MontFerret/ferret/v2/pkg/stdlib/collections"
+	"github.com/MontFerret/ferret/v2/pkg/vm"
+)
+
+type (
+	remoteList struct {
+		*r.Array
+		m *meter
+	}
+	destination struct {
+		*r.Array
+		h *handle
+	}
+)
+
+func (src *remoteList) New(context.Context) (r.List, error) {
+	return &destination{r.NewArray(0), src.m.create()}, nil
+}
+func (src *remoteList) Destination(context.Context) (r.DestinationGrant[r.List], error) {
+	return r.ManagedDestination(src.New), nil
+}
+func (dst *destination) Close() error { return dst.h.Close() }
+
+// This adapter knows Reverse opens one fresh destination. A production version
+// would also have to classify Length, At and Append on arbitrary receivers.
+func reverse(c context.Context, s vm.XScope, args ...r.Value) (r.Value, error) {
+	src := args[0].(*remoteList)
+	if vm.XMode == "B" {
+		return collections.Reverse(c.(r.CallContext), src)
+	}
+	makeList := func() (r.Value, func() error, error) {
+		v, e := collections.Reverse(r.NewDirectCallContext(c), src)
+		if e != nil {
+			return nil, nil, e
+		}
+		return v, v.(*destination).Close, nil
+	}
+	if vm.XMode == "A" {
+		d := vm.XDomain(c, func() io.Closer { return &domain{pool: src.m} }).(*domain)
+		if len(d.values) >= src.m.limit {
+			return nil, r.ErrAcquisitionLimit
+		}
+		v, _, e := makeList()
+		if e != nil {
+			return nil, e
+		}
+		d.values = append(d.values, v.(*destination).h)
+		return v, nil
+	}
+	v, g, e := s.Open(makeList)
+	if e != nil {
+		return nil, e
+	}
+	return v, s.Publish(g)
+}
+func TestXA1Factory(t *testing.T) {
+	levels(t, func(t *testing.T, l compiler.OptimizationLevel) {
+		for _, limit := range []int{1, 2} {
+			m := &meter{limit: limit}
+			src := &remoteList{r.NewArrayWith(r.Int(8), r.Int(9)), m}
+			machine, env := setup(t, l, "LET first=OPENX() RETURN REVERSE_X(@src)", vm.WithParam("src", src), vm.XFunction("OPENX", vm.MayAcquire, m.open), vm.XFunction("REVERSE_X", vm.MayAcquire, reverse))
+			env.XLimit = limit
+			out, e := machine.Run(t.Context(), env)
+			if limit == 1 {
+				if !errors.Is(e, r.ErrAcquisitionLimit) || out != nil {
+					t.Fatal(e, out)
+				}
+			} else {
+				mustOK(t, e)
+				d := out.Root().(*destination)
+				_, e = d.h.read()
+				mustOK(t, e)
+				if fmt.Sprint(d.Array) != "[9,8]" || m.active != 2 {
+					t.Fatal(d, m)
+				}
+				mustOK(t, out.Close())
+			}
+			if m.starts != limit || m.closes != limit || m.active != 0 {
+				t.Fatal(m)
+			}
+			t.Logf("limit=%d factories=%d closed=%d", limit, m.starts, m.closes)
+		}
+	})
+}
+func TestXA1Overloads(t *testing.T) {
+	ns := r.NewLibrary()
+	mustOK(t, sdk.RegisterFunctions(ns,
+		sdk.Func("SIZE_X", func(r.CallContext) (r.Value, error) { return r.Int(0), nil }),
+		sdk.Func("SIZE_X", sdk.Bind1(func(_ r.CallContext, n r.Int) (r.Int, error) { return n + 1, nil })),
+		sdk.Func("SIZE_X", func(r.CallContext, r.Value, r.Value) (r.Value, error) { return r.Int(2), nil }),
+		sdk.Func("SIZE_X", func(r.CallContext, r.Value, r.Value, r.Value) (r.Value, error) { return r.Int(3), nil }),
+		sdk.Func("SIZE_X", func(r.CallContext, r.Value, r.Value, r.Value, r.Value) (r.Value, error) { return r.Int(4), nil }),
+		sdk.Func("SIZE_X", func(_ r.CallContext, vs ...r.Value) (r.Value, error) { return r.Int(len(vs)), nil })))
+	machine, env := setup(t, compiler.Full, "RETURN [SIZE_X(),SIZE_X(0),SIZE_X(0,0),SIZE_X(0,0,0),SIZE_X(0,0,0,0),SIZE_X(0,0,0,0,0)]", vm.WithNamespace(ns))
+	out, e := machine.Run(t.Context(), env)
+	mustOK(t, e)
+	if out.Root().String() != "[0,1,2,3,4,5]" {
+		t.Fatal(out.Root())
+	}
+	mustOK(t, out.Close())
+}
+func TestXA1Rebind(t *testing.T) {
+	m := new(meter)
+	machine, env := setup(t, compiler.Full, "RETURN F_X()", vm.XFunction("F_X", vm.MayAcquire, m.open))
+	other, e := vm.NewEnvironment([]vm.EnvironmentOption{vm.WithFunction("F_X", func(r.CallContext, ...r.Value) (r.Value, error) { return r.Int(9), nil })})
+	mustOK(t, e)
+	for _, item := range []*vm.Environment{env, other, env} {
+		res, e := machine.Run(t.Context(), item)
+		mustOK(t, e)
+		if item == other {
+			if res.Root() != r.Int(9) || m.active != 0 {
+				t.Fatal(res.Root())
+			}
+		} else if m.active != 1 {
+			t.Fatal(m)
+		}
+		mustOK(t, res.Close())
+	}
+	if m.closes != 2 {
+		t.Fatal(m)
+	}
+}
+func TestXA1Pair(t *testing.T) {
+	for _, n := range []int{1, 2} {
+		m := &meter{limit: n, trace: true}
+		machine, env := setup(t, compiler.Full, "RETURN PAIR_X()", vm.XFunction("PAIR_X", vm.MayAcquire, func(c context.Context, s vm.XScope, a ...r.Value) (r.Value, error) {
+			if s == nil {
+				parent, e := m.live(c, s)
+				if e != nil {
+					return nil, e
+				}
+				if _, e = parent.read(); e != nil {
+					return nil, e
+				}
+				return m.live(c, s)
+			}
+			parent, root, e := s.Open(m.factory)
+			if e != nil {
+				return nil, e
+			}
+			v, child, e := s.Open(func() (r.Value, func() error, error) {
+				if _, e := parent.(*handle).read(); e != nil {
+					return nil, nil, e
+				}
+				return m.factory()
+			})
+			if e != nil {
+				return nil, e
+			}
+			if e = s.Publish(root); e != nil {
+				return nil, e
+			}
+			return v, s.Publish(child)
+		}))
+		env.XLimit = n
+		res, e := machine.Run(t.Context(), env)
+		if n == 1 {
+			if !errors.Is(e, r.ErrAcquisitionLimit) || res != nil || m.starts != 1 {
+				t.Fatal(res, e, m)
+			}
+		} else {
+			mustOK(t, e)
+			if m.active != 2 {
+				t.Fatal(m)
+			}
+			_, e = res.Root().(*handle).read()
+			mustOK(t, e)
+			mustOK(t, res.Close())
+			if fmt.Sprint(m.order) != "[2 1]" {
+				t.Fatal(m)
+			}
+		}
+		if m.active != 0 || m.closes != n {
+			t.Fatal(m)
+		}
+	}
+}

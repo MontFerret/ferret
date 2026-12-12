@@ -1,0 +1,45 @@
+func (s *execState) makeCell(dst bytecode.Operand, val runtime.Value) runtime.Value {
+	handle := s.cells.New(normalizeValue(val))
+	s.cellHandles = append(s.cellHandles, handle)
+	return s.writeBorrowedRegister(dst, handle)
+}
+
+func (s *execState) loadCell(dst bytecode.Operand, handle mem.CellHandle) (runtime.Value, error) {
+	val, ok := s.cells.Get(handle)
+	if !ok {
+		return runtime.None, runtime.Error(runtime.ErrInvalidOperation, "invalid cell handle")
+	}
+	return s.writeBorrowedRegister(dst, val), nil
+}
+
+func (s *execState) storeCell(handle mem.CellHandle, val runtime.Value) error {
+	if !s.cells.Set(handle, normalizeValue(val)) {
+		return runtime.Error(runtime.ErrInvalidOperation, "invalid cell handle")
+	}
+	return nil
+}
+
+func (s *execState) writeBorrowedRegister(dst bytecode.Operand, val runtime.Value) runtime.Value {
+	val = normalizeValue(val)
+	if dst.IsRegister() {
+		s.registers[dst] = val
+	}
+	return val
+}
+
+func (s *execState) writeProducedRegister(dst bytecode.Operand, val runtime.Value) runtime.Value {
+	return s.writeBorrowedRegister(dst, val)
+}
+
+func (s *execState) copyRegister(dst, src bytecode.Operand) runtime.Value {
+	if !src.IsRegister() {
+		return s.writeBorrowedRegister(dst, runtime.None)
+	}
+	return s.writeBorrowedRegister(dst, s.registers[src])
+}
+
+func (s *execState) clearRegister(dst bytecode.Operand) {
+	if dst.IsRegister() {
+		s.registers[dst] = runtime.None
+	}
+}

@@ -1,0 +1,117 @@
+package vm
+
+import (
+	"context"
+	"errors"
+	"io"
+	"testing"
+
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+)
+
+// The candidate builder changes this one constant. The FQL and provider are identical.
+const xaStock = true
+
+type (
+	xaClockSource struct {
+		*selfIterableSource
+		grants, legacy, factory, reads, closes int
+	}
+	xaClockCursor   struct{ source *xaClockSource }
+	xaIdentityProbe struct {
+		*selfIterableSource
+		probes int
+	}
+)
+
+func (s *xaClockSource) CursorGrant(context.Context) (runtime.CursorGrant, error) {
+	s.grants++
+	return runtime.FreshCursor(func(context.Context) (runtime.Iterator, error) {
+		s.factory++
+		return &xaClockCursor{s}, nil
+	}), nil
+}
+
+func (s *xaClockSource) Iterate(context.Context) (runtime.Iterator, error) {
+	s.legacy++
+	return &xaClockCursor{s}, nil
+}
+
+func (c *xaClockCursor) Next(context.Context) (runtime.Value, runtime.Value, error) {
+	c.source.reads++
+	if c.source.reads > 1 {
+		return runtime.None, runtime.None, io.EOF
+	}
+	return runtime.Int(9), runtime.ZeroInt, nil
+}
+
+func (c *xaClockCursor) Close() error {
+	c.source.closes++
+	return nil
+}
+
+func (p *xaIdentityProbe) ResourceID() uint64 {
+	p.probes++
+	return 73
+}
+
+func TestXA1GuardClock(t *testing.T) {
+	for _, level := range optimizationLevels {
+		for _, limit := range []string{"", " LIMIT 1"} {
+			t.Run(level.String()+"/caught"+limit, func(t *testing.T) {
+				src := &xaClockSource{selfIterableSource: &selfIterableSource{}}
+				failCalls, atNext := 0, -1
+				env := mustNewEnvironment(t, WithParam("src", src), WithFunction("FAILX", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
+					failCalls++
+					return nil, errors.New("caught")
+				}), WithFunction("CHECKX", func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
+					atNext = src.closes
+					return args[0].(runtime.List).Length(ctx)
+				}))
+				instance := mustNewVM(t, mustCompileAt(t, level, "LET a = (FOR x IN @src"+limit+" RETURN FAILX())? RETURN CHECKX(a)"))
+				res, err := instance.Run(t.Context(), env)
+				if err != nil || res.Root() != runtime.ZeroInt || failCalls != 1 || src.grants != 1 || src.reads != 1 {
+					t.Fatalf("run root=%v err=%v fails=%d src=%+v", res, err, failCalls, src)
+				}
+				want, legacy := 1, 0
+				if xaStock {
+					legacy = 1
+					if limit != "" {
+						want = 0
+					}
+				}
+				atRun := src.closes
+				if src.legacy != legacy || src.factory != 1-legacy || atNext != want || atRun != want {
+					t.Fatalf("unexpected starts or clock: %+v next=%d", src, atNext)
+				}
+				if err = errors.Join(res.Close(), res.Close(), instance.Close()); err != nil || src.closes != 1 || src.selfIterableSource.closes != 0 {
+					t.Fatalf("final %+v err=%v", src, err)
+				}
+				t.Logf("legacy=%d factory=%d caught result=0 releases at continuation/return/final=%d/%d/%d", src.legacy, src.factory, atNext, atRun, src.closes)
+			})
+		}
+	}
+}
+
+func TestXA1GuardClassification(t *testing.T) {
+	for _, level := range optimizationLevels {
+		for _, query := range []string{"RETURN ECHOX(@loan)", "FUNC ident(x) => x LET h=ECHOX(@loan) RETURN {a:[h],b:ident(h)}"} {
+			t.Run(level.String(), func(t *testing.T) {
+				loan := &xaIdentityProbe{selfIterableSource: &selfIterableSource{}}
+				env := mustNewEnvironment(t, WithParam("loan", loan), WithFunction("ECHOX", func(_ runtime.CallContext, args ...runtime.Value) (runtime.Value, error) { return args[0], nil }))
+				instance := mustNewVM(t, mustCompileAt(t, level, query))
+				res, err := instance.Run(t.Context(), env)
+				if err != nil || res.Root() == runtime.None || loan.closes != 0 {
+					t.Fatalf("unexpected result %v err=%v loan=%+v", res, err, loan)
+				}
+				if err = errors.Join(res.Close(), instance.Close()); err != nil {
+					t.Fatal(err)
+				}
+				if (loan.probes > 0) != xaStock || (!xaStock && loan.closes != 0) {
+					t.Fatalf("identity probes=%d loan releases=%d", loan.probes, loan.closes)
+				}
+				t.Logf("%s probes=%d loan releases=%d", query, loan.probes, loan.closes)
+			})
+		}
+	}
+}
