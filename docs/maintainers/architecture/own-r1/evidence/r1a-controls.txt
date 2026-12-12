@@ -1,0 +1,75 @@
+OWN.R1a focused race checks
+Go 1.27.4, Darwin 25.6.0/arm64, CGO_ENABLED=1
+GOWORK=off GOTOOLCHAIN=local GOPROXY=off, scratch GOCACHE
+Commands and overlay mapping: ../reproduction.md#ownr1a-focused-checks
+
+Integration controls, 7ddea064 (exit 0)
+pass	./pkg/engine/internal/session
+pass	./pkg/engine/internal/session	TestDetachedDecoratedMaterializer
+pass	./pkg/engine/internal/session	TestDetachedEncodingHonorsCursorGrants
+pass	./pkg/engine/internal/session	TestDetachedEncodingHonorsCursorGrants/application/json/fresh_grant
+pass	./pkg/engine/internal/session	TestDetachedEncodingHonorsCursorGrants/application/json/fresh_grant_at_capacity
+pass	./pkg/engine/internal/session	TestDetachedEncodingHonorsCursorGrants/application/json/undeclared_loan
+pass	./pkg/engine/internal/session	TestDetachedEncodingHonorsCursorGrants/application/vnd.msgpack/fresh_grant
+pass	./pkg/engine/internal/session	TestDetachedEncodingHonorsCursorGrants/application/vnd.msgpack/fresh_grant_at_capacity
+pass	./pkg/engine/internal/session	TestDetachedEncodingHonorsCursorGrants/application/vnd.msgpack/undeclared_loan
+pass	./pkg/internal/invocation
+pass	./pkg/internal/invocation	TestCallContextParentAndAuthority
+pass	./pkg/internal/invocation	TestScopedAdoptionIdentity
+pass	./pkg/internal/materialization
+pass	./pkg/internal/materialization	TestLateMaterializerFactoryRollsBack
+pass	./pkg/internal/materialization	TestMaterializerAdmission
+pass	./pkg/internal/materialization	TestMaterializerAdmission/error
+pass	./pkg/internal/materialization	TestMaterializerAdmission/panic
+pass	./pkg/internal/materialization	TestMaterializerAdmission/success
+pass	./pkg/internal/materialization	TestOverlappingDetachedResults
+pass	./pkg/internal/materialization	TestResultAdmissionBoundaries
+pass	./pkg/internal/ownership
+pass	./pkg/internal/ownership	TestCapacityReservationAndConversion
+pass	./pkg/internal/ownership	TestRevokeFactoryAndHoldChargeThroughRollback
+pass	./pkg/sdk
+pass	./pkg/sdk	TestAcquireRefundsFailedFactoryAndAccessor
+pass	./pkg/sdk	TestAcquisitionRequiresIssuedAuthorityAndCapacity
+pass	./pkg/vm
+pass	./pkg/vm	TestProductionCallContextKeepsLegacyOwnership
+pass	./pkg/vm	TestProductionCallContextKeepsLegacyOwnership/debug
+pass	./pkg/vm	TestProductionCallContextKeepsLegacyOwnership/normal
+
+Teardown controls, 8a328d4 (exit 0)
+pass	./pkg/vm
+pass	./pkg/vm	TestOverlappingCleanupRoutesSettleTheirOwnFailures
+pass	./pkg/vm	TestRetainedHostAttemptsCannotReachNextAttempt
+pass	./test/integration/vm
+pass	./test/integration/vm	TestSuccessfulHostBackedOperationDefersCleanupToResult
+pass	./test/integration/vm	TestSuccessfulHostBackedOperationDefersCleanupToResult/basic/propagate
+pass	./test/integration/vm	TestSuccessfulHostBackedOperationDefersCleanupToResult/basic/recover
+pass	./test/integration/vm	TestSuccessfulHostBackedOperationDefersCleanupToResult/full/propagate
+pass	./test/integration/vm	TestSuccessfulHostBackedOperationDefersCleanupToResult/full/recover
+pass	./test/integration/vm	TestSuccessfulHostBackedOperationDefersCleanupToResult/none/propagate
+pass	./test/integration/vm	TestSuccessfulHostBackedOperationDefersCleanupToResult/none/recover
+pass	./test/integration/vm	TestSuccessfulHostCallDefersCleanupToDetachedResult
+pass	./test/integration/vm	TestSuccessfulHostCallDefersCleanupToDetachedResult/basic
+pass	./test/integration/vm	TestSuccessfulHostCallDefersCleanupToDetachedResult/full
+pass	./test/integration/vm	TestSuccessfulHostCallDefersCleanupToDetachedResult/none
+pass	./test/integration/vm	TestSuccessfulHostCleanupSurvivesUnrelatedRetry
+pass	./test/integration/vm	TestSuccessfulHostCleanupSurvivesUnrelatedRetry/basic/ordinary
+pass	./test/integration/vm	TestSuccessfulHostCleanupSurvivesUnrelatedRetry/basic/protected
+pass	./test/integration/vm	TestSuccessfulHostCleanupSurvivesUnrelatedRetry/full/ordinary
+pass	./test/integration/vm	TestSuccessfulHostCleanupSurvivesUnrelatedRetry/full/protected
+pass	./test/integration/vm	TestSuccessfulHostCleanupSurvivesUnrelatedRetry/none/ordinary
+pass	./test/integration/vm	TestSuccessfulHostCleanupSurvivesUnrelatedRetry/none/protected
+
+Shared backend overlay, 7ddea064 (exit 0)
+TestR1aSharedBackendBudget	capacity=1 alias-charge=0 blocked-factory-starts=0 capacity-restored-after-release-and-factory-error
+pass	./pkg/internal/ownership
+pass	./pkg/internal/ownership	TestR1aSharedBackendBudget
+
+Deferred cleanup overlay, 8a328d4 (exit 0)
+TestR1aDeferredCleanupOccurrences/256-distinct	scalar=42 private-opens=256 private-releases=256 first-close-occurrences=256 distinct-errors=256 repeated-close=nil reports=0
+TestR1aDeferredCleanupOccurrences/256-with-repeats	scalar=42 private-opens=256 private-releases=256 first-close-occurrences=256 distinct-errors=129 repeated-close=nil reports=0
+TestR1aDeferredCleanupOccurrences/one	scalar=42 private-opens=1 private-releases=1 first-close-occurrences=1 distinct-errors=1 repeated-close=nil reports=0
+pass	./test/integration/vm
+pass	./test/integration/vm	TestR1aDeferredCleanupOccurrences
+pass	./test/integration/vm	TestR1aDeferredCleanupOccurrences/256-distinct
+pass	./test/integration/vm	TestR1aDeferredCleanupOccurrences/256-with-repeats
+pass	./test/integration/vm	TestR1aDeferredCleanupOccurrences/one

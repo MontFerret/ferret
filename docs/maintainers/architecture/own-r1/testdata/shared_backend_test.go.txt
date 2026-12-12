@@ -1,0 +1,74 @@
+package ownership_test
+
+import (
+	"errors"
+	"testing"
+
+	"github.com/MontFerret/ferret/v2/pkg/internal/invocation"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+	"github.com/MontFerret/ferret/v2/pkg/sdk"
+)
+
+func TestR1aSharedBackendBudget(t *testing.T) {
+	owner := execution(t, 1)
+	var backend struct{ liveLeases int }
+	starts, releases := 0, 0
+	open := func() (*runtime.Acquisition, error) {
+		starts++
+		backend.liveLeases++
+
+		return runtime.NewAcquisition(func() error {
+			releases++
+			backend.liveLeases--
+
+			return nil
+		}), nil
+	}
+
+	_, err := invocation.Invoke(t.Context(), owner, func(call runtime.CallContext) (runtime.Value, error) {
+		first, err := sdk.Acquire(call, open)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		alias := *first
+		if err := call.Adopt(&alias); err != nil {
+			t.Fatalf("alias at capacity: %v", err)
+		}
+
+		next, err := sdk.Acquire(call, open)
+		if !errors.Is(err, runtime.ErrAcquisitionLimit) || next != nil || starts != 1 || backend.liveLeases != 1 {
+			t.Fatalf("second lease at capacity: acquisition=%v error=%v starts=%d live=%d", next, err, starts, backend.liveLeases)
+		}
+
+		if err := owner.Settle(first); err != nil || releases != 1 || backend.liveLeases != 0 {
+			t.Fatalf("first settlement: error=%v releases=%d live=%d", err, releases, backend.liveLeases)
+		}
+
+		failure := errors.New("lease factory failed")
+		next, err = sdk.Acquire(call, func() (*runtime.Acquisition, error) {
+			starts++
+
+			return nil, failure
+		})
+		if !errors.Is(err, failure) || next != nil || starts != 2 || backend.liveLeases != 0 {
+			t.Fatalf("failed factory: acquisition=%v error=%v starts=%d live=%d", next, err, starts, backend.liveLeases)
+		}
+
+		next, err = sdk.Acquire(call, open)
+		if err != nil || next == nil || next.Acquisition() == first.Acquisition() || starts != 3 || backend.liveLeases != 1 {
+			t.Fatalf("lease after refund: acquisition=%v error=%v starts=%d live=%d", next, err, starts, backend.liveLeases)
+		}
+
+		return runtime.None, nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := owner.Drain(); err != nil || releases != 2 || backend.liveLeases != 0 {
+		t.Fatalf("final drain: error=%v releases=%d live=%d", err, releases, backend.liveLeases)
+	}
+
+	t.Log("capacity=1 alias-charge=0 blocked-factory-starts=0 capacity-restored-after-release-and-factory-error")
+}

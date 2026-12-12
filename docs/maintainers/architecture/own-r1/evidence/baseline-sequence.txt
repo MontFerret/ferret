@@ -1,0 +1,16 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkCancellationSafepoint/Backedge/Background         	    6096	     40795 ns/op	    6152 B/op	     769 allocs/op
+BenchmarkCancellationSafepoint/Backedge/Background         	    6255	     42141 ns/op	    6152 B/op	     769 allocs/op
+BenchmarkCancellationSafepoint/Backedge/Background         	    6328	     43131 ns/op	    6152 B/op	     769 allocs/op
+BenchmarkCancellationSafepoint/Backedge/Background         	    6392	     42964 ns/op	    6152 B/op	     769 allocs/op
+BenchmarkCancellationSafepoint/Backedge/Background         	    6338	     42895 ns/op	    6152 B/op	     769 allocs/op
+BenchmarkCancellationSafepoint/HostCallSequence/Background 	  209863	      1191 ns/op	      24 B/op	       1 allocs/op
+BenchmarkCancellationSafepoint/HostCallSequence/Background 	  208814	      1179 ns/op	      24 B/op	       1 allocs/op
+BenchmarkCancellationSafepoint/HostCallSequence/Background 	  209095	      1274 ns/op	      24 B/op	       1 allocs/op
+BenchmarkCancellationSafepoint/HostCallSequence/Background 	  207386	      1176 ns/op	      24 B/op	       1 allocs/op
+BenchmarkCancellationSafepoint/HostCallSequence/Background 	  209268	      1175 ns/op	      24 B/op	       1 allocs/op
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/vm	2.995s

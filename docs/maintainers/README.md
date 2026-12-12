@@ -12,6 +12,7 @@ user-facing guides are maintained on the [Ferret documentation website](https://
 - [Runtime and lifecycle](architecture/runtime.md) — Runtime values, VM execution, and resource ownership.
 - [Beta resource ownership specification](architecture/resource-ownership.md) — Acquisition, extension API, cleanup, migration and qualification.
 - [Resource ownership review](architecture/resource-ownership-review.md) — Task 2.7a evidence, proposed Beta contracts, and maintainer decisions.
+- [OWN.R1 resource management research](architecture/own-r1/README.md) — Historical replay, three candidate architectures, performance evidence, and decisions for synthesis.
 - [Debugger](architecture/debugger.md) — Debugger layers, session state, and inspection boundaries.
 - [Modules, SDK, and standard library](architecture/modules.md) — Module bootstrap, extension authoring, and built-in function contracts.
 - [Universal API](architecture/universal-api.md) — Native-to-Universal adaptation, options, and lifecycle contracts.

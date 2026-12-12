@@ -1,0 +1,76 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: Apple M2 Max
+BenchmarkR1Context/1   	 1546323	       149.7 ns/op	      24 B/op	       1 allocs/op
+BenchmarkR1Context/1   	 1603456	       147.5 ns/op	      24 B/op	       1 allocs/op
+BenchmarkR1Context/1   	 1621251	       146.8 ns/op	      24 B/op	       1 allocs/op
+BenchmarkR1Context/1   	 1604581	       146.1 ns/op	      24 B/op	       1 allocs/op
+BenchmarkR1Context/1   	 1606953	       148.6 ns/op	      24 B/op	       1 allocs/op
+BenchmarkR1Context/64  	  166219	      1554 ns/op	      24 B/op	       1 allocs/op
+BenchmarkR1Context/64  	  167131	      1530 ns/op	      24 B/op	       1 allocs/op
+BenchmarkR1Context/64  	  172263	      1530 ns/op	      24 B/op	       1 allocs/op
+BenchmarkR1Context/64  	  171038	      1458 ns/op	      24 B/op	       1 allocs/op
+BenchmarkR1Context/64  	  172342	      1416 ns/op	      24 B/op	       1 allocs/op
+BenchmarkR1Context/512 	   23283	     10445 ns/op	      24 B/op	       1 allocs/op
+BenchmarkR1Context/512 	   23134	     10346 ns/op	      24 B/op	       1 allocs/op
+BenchmarkR1Context/512 	   23192	     10371 ns/op	      24 B/op	       1 allocs/op
+BenchmarkR1Context/512 	   23360	     10517 ns/op	      24 B/op	       1 allocs/op
+BenchmarkR1Context/512 	   22920	     10531 ns/op	      24 B/op	       1 allocs/op
+BenchmarkR1Context/Nested         	 1000000	       345.2 ns/op	      56 B/op	       3 allocs/op
+BenchmarkR1Context/Nested         	 1000000	       337.4 ns/op	      56 B/op	       3 allocs/op
+BenchmarkR1Context/Nested         	 1000000	       341.9 ns/op	      56 B/op	       3 allocs/op
+BenchmarkR1Context/Nested         	 1000000	       334.2 ns/op	      56 B/op	       3 allocs/op
+BenchmarkR1Context/Nested         	 1000000	       358.9 ns/op	      56 B/op	       3 allocs/op
+BenchmarkR1Detached/0             	98909563	         2.359 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR1Detached/0             	100000000	         2.314 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR1Detached/0             	100000000	         2.305 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR1Detached/0             	97348273	         2.299 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR1Detached/0             	100000000	         2.346 ns/op	       0 B/op	       0 allocs/op
+BenchmarkR1Detached/1             	  901210	       244.5 ns/op	     376 B/op	       4 allocs/op
+BenchmarkR1Detached/1             	 1000000	       236.8 ns/op	     376 B/op	       4 allocs/op
+BenchmarkR1Detached/1             	 1000000	       244.3 ns/op	     376 B/op	       4 allocs/op
+BenchmarkR1Detached/1             	 1000000	       241.5 ns/op	     376 B/op	       4 allocs/op
+BenchmarkR1Detached/1             	 1000000	       241.1 ns/op	     376 B/op	       4 allocs/op
+BenchmarkR1Detached/16            	   96205	      2729 ns/op	    3016 B/op	      28 allocs/op
+BenchmarkR1Detached/16            	   94327	      2534 ns/op	    3016 B/op	      28 allocs/op
+BenchmarkR1Detached/16            	   97347	      2797 ns/op	    3016 B/op	      28 allocs/op
+BenchmarkR1Detached/16            	   84736	      2844 ns/op	    3016 B/op	      28 allocs/op
+BenchmarkR1Detached/16            	   88148	      2771 ns/op	    3016 B/op	      28 allocs/op
+BenchmarkR1Detached/256           	    6243	     43516 ns/op	   52808 B/op	     280 allocs/op
+BenchmarkR1Detached/256           	    6093	     41626 ns/op	   52808 B/op	     280 allocs/op
+BenchmarkR1Detached/256           	    6332	     41405 ns/op	   52808 B/op	     280 allocs/op
+BenchmarkR1Detached/256           	    6280	     41520 ns/op	   52808 B/op	     280 allocs/op
+BenchmarkR1Detached/256           	    6387	     41320 ns/op	   52808 B/op	     280 allocs/op
+BenchmarkR1Conditional/calls8/every0         	  912085	       382.1 ns/op	         0 peak-handles	      88 B/op	       2 allocs/op
+BenchmarkR1Conditional/calls8/every0         	  904336	       374.0 ns/op	         0 peak-handles	      88 B/op	       2 allocs/op
+BenchmarkR1Conditional/calls8/every0         	  918615	       371.8 ns/op	         0 peak-handles	      88 B/op	       2 allocs/op
+BenchmarkR1Conditional/calls8/every0         	  941407	       371.9 ns/op	         0 peak-handles	      88 B/op	       2 allocs/op
+BenchmarkR1Conditional/calls8/every0         	  949695	       372.1 ns/op	         0 peak-handles	      88 B/op	       2 allocs/op
+BenchmarkR1Conditional/calls8/every8         	  310677	       881.7 ns/op	         1.000 peak-handles	     456 B/op	       6 allocs/op
+BenchmarkR1Conditional/calls8/every8         	  320238	       860.4 ns/op	         1.000 peak-handles	     456 B/op	       6 allocs/op
+BenchmarkR1Conditional/calls8/every8         	  305863	       878.0 ns/op	         1.000 peak-handles	     456 B/op	       6 allocs/op
+BenchmarkR1Conditional/calls8/every8         	  304093	       880.2 ns/op	         1.000 peak-handles	     456 B/op	       6 allocs/op
+BenchmarkR1Conditional/calls8/every8         	  321368	       867.3 ns/op	         1.000 peak-handles	     456 B/op	       6 allocs/op
+BenchmarkR1Conditional/calls8/every1         	  127968	      2000 ns/op	         8.000 peak-handles	     792 B/op	      16 allocs/op
+BenchmarkR1Conditional/calls8/every1         	  128458	      1987 ns/op	         8.000 peak-handles	     792 B/op	      16 allocs/op
+BenchmarkR1Conditional/calls8/every1         	  128251	      1985 ns/op	         8.000 peak-handles	     792 B/op	      16 allocs/op
+BenchmarkR1Conditional/calls8/every1         	  123048	      2012 ns/op	         8.000 peak-handles	     792 B/op	      16 allocs/op
+BenchmarkR1Conditional/calls8/every1         	  123768	      2039 ns/op	         8.000 peak-handles	     792 B/op	      16 allocs/op
+BenchmarkR1Conditional/calls128/every0       	   87144	      3009 ns/op	         0 peak-handles	      88 B/op	       2 allocs/op
+BenchmarkR1Conditional/calls128/every0       	   88664	      2967 ns/op	         0 peak-handles	      88 B/op	       2 allocs/op
+BenchmarkR1Conditional/calls128/every0       	   88152	      3026 ns/op	         0 peak-handles	      88 B/op	       2 allocs/op
+BenchmarkR1Conditional/calls128/every0       	   87902	      3051 ns/op	         0 peak-handles	      88 B/op	       2 allocs/op
+BenchmarkR1Conditional/calls128/every0       	   89788	      3100 ns/op	         0 peak-handles	      88 B/op	       2 allocs/op
+BenchmarkR1Conditional/calls128/every8       	   27170	      8740 ns/op	        16.00 peak-handles	    2976 B/op	      30 allocs/op
+BenchmarkR1Conditional/calls128/every8       	   27644	      8673 ns/op	        16.00 peak-handles	    2976 B/op	      30 allocs/op
+BenchmarkR1Conditional/calls128/every8       	   27210	      8724 ns/op	        16.00 peak-handles	    2976 B/op	      30 allocs/op
+BenchmarkR1Conditional/calls128/every8       	   27568	      8726 ns/op	        16.00 peak-handles	    2976 B/op	      30 allocs/op
+BenchmarkR1Conditional/calls128/every8       	   27354	      8761 ns/op	        16.00 peak-handles	    2976 B/op	      30 allocs/op
+BenchmarkR1Conditional/calls128/every1       	    5518	     40176 ns/op	       128.0 peak-handles	   25483 B/op	     151 allocs/op
+BenchmarkR1Conditional/calls128/every1       	    5593	     40149 ns/op	       128.0 peak-handles	   25483 B/op	     151 allocs/op
+BenchmarkR1Conditional/calls128/every1       	    5335	     40423 ns/op	       128.0 peak-handles	   25483 B/op	     151 allocs/op
+BenchmarkR1Conditional/calls128/every1       	    5098	     40387 ns/op	       128.0 peak-handles	   25484 B/op	     151 allocs/op
+BenchmarkR1Conditional/calls128/every1       	    5659	     40848 ns/op	       128.0 peak-handles	   25483 B/op	     151 allocs/op
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/vm	20.338s

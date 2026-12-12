@@ -1,0 +1,94 @@
+package vm_test
+
+import (
+	"errors"
+	"fmt"
+	"slices"
+	"testing"
+
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+	"github.com/MontFerret/ferret/v2/pkg/vm"
+)
+
+func TestR1aDeferredCleanupOccurrences(t *testing.T) {
+	cases := []struct {
+		name   string
+		count  int
+		repeat bool
+	}{
+		{name: "one", count: 1},
+		{name: "256-distinct", count: 256},
+		{name: "256-with-repeats", count: 256, repeat: true},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			read := errors.New("recovered cursor read panic")
+			shared := errors.New("repeated cursor release error")
+			want := make([]error, tc.count)
+			faults := make([]cleanupFault, tc.count)
+			for i := range faults {
+				release := fmt.Errorf("cursor release %d", i)
+				if tc.repeat && i%2 == 0 {
+					release = shared
+				}
+
+				want[i] = release
+				faults[i] = cleanupFault{readPanic: read, releaseErr: release}
+			}
+
+			var calls int
+			var reports []error
+			instance := newCleanupVM(t, "RETURN STEP()", compilerFull(),
+				vm.WithCleanupErrorReporter(func(err error) { reports = append(reports, err) }))
+			env := cleanupTestEnvironment(t, vm.WithFunction("STEP", func(ctx runtime.CallContext, _ ...runtime.Value) (runtime.Value, error) {
+				calls++
+				for i := range faults {
+					recoverPrivateTraversal(t, ctx, &faults[i])
+				}
+
+				return runtime.Int(42), nil
+			}))
+
+			result, err := instance.Run(t.Context(), env)
+			if err != nil || result == nil || result.Root() != runtime.Int(42) || calls != 1 || len(reports) != 0 {
+				t.Fatalf("run: result=%v error=%v calls=%d reports=%v", result, err, calls, reports)
+			}
+
+			for i, fault := range faults {
+				if fault.opens != 1 || fault.closes != 1 {
+					t.Fatalf("private traversal %d before disposal: opens=%d closes=%d", i, fault.opens, fault.closes)
+				}
+			}
+
+			if err := instance.Close(); err != nil || len(reports) != 0 || result.Root() != runtime.Int(42) {
+				t.Fatalf("VM close: error=%v reports=%v root=%v", err, reports, result.Root())
+			}
+
+			err = result.Close()
+			got := errorLeaves(err)
+			if !slices.Equal(got, want) || errors.Is(err, read) || result.Root() != runtime.None || len(reports) != 0 {
+				t.Fatalf("first result close: %d leaves, want %d in occurrence order with original identities, root=%v reports=%v",
+					len(got), len(want), result.Root(), reports)
+			}
+
+			if err := result.Close(); err != nil || result.Root() != runtime.None || len(reports) != 0 {
+				t.Fatalf("repeated result close: error=%v root=%v reports=%v", err, result.Root(), reports)
+			}
+
+			for i, fault := range faults {
+				if fault.opens != 1 || fault.closes != 1 {
+					t.Fatalf("private traversal %d after disposal: opens=%d closes=%d", i, fault.opens, fault.closes)
+				}
+			}
+
+			distinct := make(map[error]struct{}, len(got))
+			for _, cause := range got {
+				distinct[cause] = struct{}{}
+			}
+
+			t.Logf("scalar=42 private-opens=%d private-releases=%d first-close-occurrences=%d distinct-errors=%d repeated-close=nil reports=0",
+				len(faults), len(faults), len(got), len(distinct))
+		})
+	}
+}

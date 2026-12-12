@@ -1,0 +1,35 @@
+goos: darwin
+goarch: arm64
+cpu: Apple M2 Max
+BenchmarkDispatch/scalar/1         	46484720	         4.747 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDispatch/scalar/1         	56657223	         4.294 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDispatch/scalar/1         	55297946	         4.299 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDispatch/scalar/1         	55431513	         4.302 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDispatch/scalar/1         	56439592	         4.304 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDispatch/optional-grant/1 	30641557	         7.860 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDispatch/optional-grant/1 	30243840	         7.864 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDispatch/optional-grant/1 	30611592	         7.938 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDispatch/optional-grant/1 	30616801	         7.864 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDispatch/optional-grant/1 	30332071	         7.877 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDispatch/scalar/64        	 1000000	       228.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDispatch/scalar/64        	 1000000	       228.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDispatch/scalar/64        	 1000000	       228.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDispatch/scalar/64        	 1000000	       228.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDispatch/scalar/64        	 1000000	       228.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDispatch/optional-grant/64         	  480351	       495.7 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDispatch/optional-grant/64         	  484101	       496.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDispatch/optional-grant/64         	  460825	       508.1 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDispatch/optional-grant/64         	  480921	       505.6 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDispatch/optional-grant/64         	  479772	       495.8 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDispatch/scalar/512                	  134377	      1792 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDispatch/scalar/512                	  133902	      1794 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDispatch/scalar/512                	  133952	      1794 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDispatch/scalar/512                	  133626	      1804 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDispatch/scalar/512                	  128628	      1810 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDispatch/optional-grant/512        	   60292	      3979 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDispatch/optional-grant/512        	   60474	      3972 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDispatch/optional-grant/512        	   60481	      3975 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDispatch/optional-grant/512        	   58327	      3996 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDispatch/optional-grant/512        	   60444	      3965 ns/op	       0 B/op	       0 allocs/op
+PASS
+ok  	command-line-arguments	7.329s

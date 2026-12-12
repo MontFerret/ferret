@@ -1,0 +1,12 @@
+fql exit=1 leaves=93 pass=30 fail=63 skip=0 packages=map[github.com/MontFerret/ferret/v2/test/integration/vm:fail]
+iterator exit=1 leaves=21 pass=4 fail=17 skip=0 packages=map[github.com/MontFerret/ferret/v2/test/integration/vm:fail]
+vm exit=0 leaves=69 pass=69 fail=0 skip=0 packages=map[github.com/MontFerret/ferret/v2/pkg/vm:pass]
+embedding exit=0 leaves=79 pass=79 fail=0 skip=0 packages=map[github.com/MontFerret/ferret/v2:pass]
+reviewer exit=0 leaves=13 pass=13 fail=0 skip=0 packages=map[github.com/MontFerret/ferret/v2:pass]
+vm-controls exit=0 leaves=133 pass=133 fail=0 skip=0 packages=map[github.com/MontFerret/ferret/v2/pkg/vm:pass github.com/MontFerret/ferret/v2/pkg/vm/internal/mem:pass]
+owner-controls exit=0 leaves=112 pass=111 fail=0 skip=1 packages=map[github.com/MontFerret/ferret/v2/pkg/debugger:pass github.com/MontFerret/ferret/v2/pkg/encoding/internal/codecutil:pass github.com/MontFerret/ferret/v2/pkg/encoding/json:pass github.com/MontFerret/ferret/v2/pkg/encoding/msgpack:pass github.com/MontFerret/ferret/v2/pkg/engine:pass github.com/MontFerret/ferret/v2/pkg/engine/internal/resource:pass github.com/MontFerret/ferret/v2/pkg/engine/internal/session:pass github.com/MontFerret/ferret/v2/pkg/sdk:pass github.com/MontFerret/ferret/v2/pkg/vm:pass github.com/MontFerret/ferret/v2/uapi:pass]
+  empty package selection: ./pkg/encoding/json
+  empty package selection: ./pkg/encoding/msgpack
+codec-controls exit=0 leaves=67 pass=67 fail=0 skip=0 packages=map[github.com/MontFerret/ferret/v2/pkg/debugger:pass github.com/MontFerret/ferret/v2/pkg/encoding:pass github.com/MontFerret/ferret/v2/pkg/encoding/json:pass github.com/MontFerret/ferret/v2/pkg/encoding/msgpack:pass github.com/MontFerret/ferret/v2/pkg/engine:pass github.com/MontFerret/ferret/v2/pkg/engine/internal/session:pass github.com/MontFerret/ferret/v2/pkg/vm:pass github.com/MontFerret/ferret/v2/uapi:pass]
+tail-controls exit=0 leaves=6 pass=6 fail=0 skip=0 packages=map[github.com/MontFerret/ferret/v2/pkg/vm:pass]
+verified all 275 named historical outcomes

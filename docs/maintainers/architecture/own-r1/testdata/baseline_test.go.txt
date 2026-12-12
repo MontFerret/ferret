@@ -1,0 +1,159 @@
+package vm
+
+import (
+	"context"
+	"fmt"
+	goruntime "runtime"
+	"strings"
+	"testing"
+
+	"github.com/MontFerret/ferret/v2/pkg/compiler"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+)
+
+type r1Key struct{}
+
+func BenchmarkR1Context(b *testing.B) {
+	ctx := context.WithValue(context.Background(), r1Key{}, runtime.Int(7))
+	env, err := NewEnvironment([]EnvironmentOption{WithFunction("PING", func(call context.Context, args ...runtime.Value) (runtime.Value, error) {
+		value := call.Value(r1Key{}).(runtime.Int)
+		if len(args) > 0 {
+			value += args[0].(runtime.Int)
+		}
+		return value, nil
+	})})
+	if err != nil {
+		b.Fatal(err)
+	}
+	for _, count := range []int{1, 64, 512} {
+		b.Run(fmt.Sprint(count), func(b *testing.B) {
+			var query strings.Builder
+			for i := range count {
+				fmt.Fprintf(&query, "LET v%d = PING()\n", i)
+			}
+			fmt.Fprintf(&query, "RETURN v%d", count-1)
+			program := benchmarkCompileCancellationProgram(b, mustNewCompiler(b, compiler.WithOptimizationLevel(compiler.None)), query.String())
+			benchmarkCancellationSafepoint(b, program, env, ctx)
+		})
+	}
+	b.Run("Nested", func(b *testing.B) {
+		program := benchmarkCompileCancellationProgram(b, mustNewCompiler(b, compiler.WithOptimizationLevel(compiler.None)), "FUNC wrap(x) => PING(PING(x))\nRETURN wrap(1)")
+		benchmarkCancellationSafepoint(b, program, env, ctx)
+	})
+}
+
+func BenchmarkR1Detached(b *testing.B) {
+	for _, n := range []int{0, 1, 16, 256} {
+		b.Run(fmt.Sprint(n), func(b *testing.B) {
+			for b.Loop() {
+				result := newResult(runtime.Int(1))
+				for range n {
+					result.AdoptCloser(newFailingCloser(nil))
+				}
+				if err := result.Close(); err != nil {
+					b.Fatal(err)
+				}
+			}
+		})
+	}
+}
+
+type r1Counts struct{ calls, acquired, live, peak int }
+type r1Handle struct {
+	runtime.Int
+	owner *r1Counts
+}
+
+func (h *r1Handle) Close() error { h.owner.live--; return nil }
+
+func r1Produce(counts *r1Counts, every int) runtime.Function {
+	return func(context.Context, ...runtime.Value) (runtime.Value, error) {
+		counts.calls++
+		if every == 0 || counts.calls%every != 0 {
+			return runtime.Int(1), nil
+		}
+		counts.acquired++
+		counts.live++
+		if counts.live > counts.peak {
+			counts.peak = counts.live
+		}
+		return &r1Handle{runtime.Int(counts.acquired), counts}, nil
+	}
+}
+
+func BenchmarkR1Conditional(b *testing.B) {
+	for _, calls := range []int{8, 128} {
+		for _, every := range []int{0, 8, 1} {
+			b.Run(fmt.Sprintf("calls%d/every%d", calls, every), func(b *testing.B) {
+				var counts r1Counts
+				c := mustNewCompiler(b, compiler.WithOptimizationLevel(compiler.None))
+				var query strings.Builder
+				for i := range calls {
+					fmt.Fprintf(&query, "LET v%d = MAYBE()\n", i)
+				}
+				query.WriteString("RETURN 7")
+				instance, err := New(benchmarkCompileCancellationProgram(b, c, query.String()))
+				if err != nil {
+					b.Fatal(err)
+				}
+				defer func() {
+					if err := instance.Close(); err != nil {
+						b.Fatal(err)
+					}
+				}()
+				env, err := NewEnvironment([]EnvironmentOption{WithFunction("MAYBE", r1Produce(&counts, every))})
+				if err != nil {
+					b.Fatal(err)
+				}
+				ctx := b.Context()
+				for b.Loop() {
+					result, err := instance.Run(ctx, env)
+					if err != nil {
+						b.Fatal(err)
+					}
+					if err = result.Close(); err != nil {
+						b.Fatal(err)
+					}
+				}
+				expected := 0
+				if every != 0 {
+					expected = calls / every
+				}
+				if counts.calls != calls*b.N || counts.acquired != expected*b.N || counts.peak != expected || counts.live != 0 {
+					b.Fatalf("counts %+v", counts)
+				}
+				b.ReportMetric(float64(counts.peak), "peak-handles")
+			})
+		}
+	}
+}
+
+func r1Heap() int64 {
+	goruntime.GC()
+	var stats goruntime.MemStats
+	goruntime.ReadMemStats(&stats)
+	return int64(stats.HeapAlloc)
+}
+
+func TestR1DetachedHeap(t *testing.T) {
+	for _, count := range []int{0, 1024, 16384} {
+		t.Run(fmt.Sprint(count), func(t *testing.T) {
+			var counts r1Counts
+			baseline := r1Heap()
+			result := newResult(runtime.Int(7))
+			for i := range count {
+				counts.live++
+				result.AdoptCloser(&r1Handle{runtime.Int(i), &counts})
+			}
+			open := r1Heap()
+			if err := result.Close(); err != nil || counts.live != 0 {
+				t.Fatalf("live=%d err=%v", counts.live, err)
+			}
+			closed := r1Heap()
+			goruntime.KeepAlive(result)
+			result = nil
+			dropped := r1Heap()
+			t.Logf("entries=%d open_bytes=%d closed_reachable_bytes=%d dropped_bytes=%d", count, open-baseline, closed-baseline, dropped-baseline)
+		})
+	}
+}
