@@ -1,0 +1,2 @@
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/ownership	0.402s
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/materialization	0.220s

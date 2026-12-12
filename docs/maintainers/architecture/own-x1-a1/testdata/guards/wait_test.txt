@@ -1,0 +1,147 @@
+package vm
+
+import (
+	"context"
+	"errors"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+)
+
+type xaStreamLoan struct{ *strictObservable }
+
+func (o xaStreamLoan) StreamGrant(context.Context, runtime.Subscription) (runtime.StreamGrant, error) {
+	return runtime.BorrowedStream(o.stream), nil
+}
+
+func TestXA1GuardBorrowedWait(t *testing.T) {
+	for _, level := range optimizationLevels {
+		t.Run(level.String(), func(t *testing.T) {
+			src := xaStreamLoan{newStrictObservable(runtime.NewValueMessage(runtime.Int(19)))}
+			instance := mustNewVM(t, mustCompileAt(t, level, `RETURN WAITFOR EVENT "tick" IN @src TIMEOUT 1s`))
+			res, err := instance.Run(t.Context(), mustNewEnvironment(t, WithParam("src", src)))
+			if err != nil || res.Root() != runtime.Int(19) {
+				t.Fatalf("event %v %v", res, err)
+			}
+			if err = errors.Join(res.Close(), instance.Close()); err != nil || src.subscriptions != 0 || src.stream.closeCount() != 0 {
+				t.Fatalf("loan subscribed=%d closes=%d err=%v", src.subscriptions, src.stream.closeCount(), err)
+			}
+			if err = src.stream.Close(); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+}
+
+func TestXA1GuardJoinedWait(t *testing.T) {
+	const query = `LET a = @first LET b = @second RETURN WAITFOR EVENT ALL { "one" IN a "two" IN b } TIMEOUT 1s`
+	for _, level := range optimizationLevels {
+		for _, name := range []string{"success", "setup-failure", "cancel"} {
+			t.Run(level.String()+"/"+name, func(t *testing.T) {
+				ctx, cancel := context.WithTimeout(t.Context(), 3*time.Second)
+				defer cancel()
+				left, right := newStrictObservable(runtime.NewValueMessage(runtime.Int(7))), newStrictObservable(runtime.NewValueMessage(runtime.Int(8)))
+				started := make(chan struct{})
+				both := make(chan struct{})
+				setupFault := errors.New("second failed")
+				var joined atomic.Int32
+				first := &streamGroupSetupObservable{subscribeFn: func(c context.Context) (runtime.Stream, error) {
+					defer joined.Add(1)
+					close(started)
+					if name == "success" {
+						select {
+						case <-both:
+						case <-c.Done():
+							return nil, c.Err()
+						}
+					} else {
+						<-c.Done()
+					}
+					// A late successful open must be rolled back even after a sibling failed.
+					return left.stream, nil
+				}}
+				second := &streamGroupSetupObservable{subscribeFn: func(c context.Context) (runtime.Stream, error) {
+					defer joined.Add(1)
+					select {
+					case <-started:
+					case <-c.Done():
+						return nil, c.Err()
+					}
+					close(both)
+					if name == "setup-failure" {
+						return nil, setupFault
+					}
+					if name == "cancel" {
+						cancel()
+					}
+					return right.stream, nil
+				}}
+				instance := mustNewVM(t, mustCompileAt(t, level, query))
+				env := mustNewEnvironment(t, WithParam("first", first), WithParam("second", second))
+				res, err := instance.Run(ctx, env)
+				wantRight := 1
+				switch name {
+				case "setup-failure":
+					wantRight = 0
+					if res != nil || !errors.Is(err, setupFault) || errors.Is(err, context.Canceled) {
+						t.Fatalf("setup fault %v", err)
+					}
+				case "cancel":
+					if res != nil || !errors.Is(err, context.Canceled) {
+						t.Fatalf("cancellation %v", err)
+					}
+				default:
+					if err != nil {
+						t.Fatal(err)
+					}
+					list, ok := res.Root().(runtime.List)
+					if !ok {
+						t.Fatalf("expected declaration-order list, got %T", res.Root())
+					}
+					for i, want := range []runtime.Int{7, 8} {
+						got, e := list.At(ctx, runtime.NewInt(i))
+						if e != nil || got != want {
+							t.Fatalf("event %d = %v, %v", i, got, e)
+						}
+					}
+				}
+				if joined.Load() != 2 || left.stream.closeCount() != 1 || right.stream.closeCount() != wantRight {
+					t.Fatalf("at return joined=%d released=%d/%d err=%v", joined.Load(), left.stream.closeCount(), right.stream.closeCount(), err)
+				}
+				if err = errors.Join(res.Close(), instance.Close()); err != nil || left.stream.closeCount() != 1 || right.stream.closeCount() != wantRight {
+					t.Fatalf("final err=%v release=%d/%d", err, left.stream.closeCount(), right.stream.closeCount())
+				}
+				t.Logf("both factories joined, physical releases before Run returned = %d/%d", left.stream.closeCount(), right.stream.closeCount())
+			})
+		}
+	}
+}
+
+func TestXA1GuardSharedCapacity(t *testing.T) {
+	for _, level := range optimizationLevels {
+		t.Run(level.String(), func(t *testing.T) {
+			src := &xaSource{selfIterableSource: &selfIterableSource{}}
+			outer := &xaSource{selfIterableSource: &selfIterableSource{}}
+			env := mustNewEnvironment(t, WithParam("src", src), WithParam("outer", outer))
+			env.XLimit = 1
+			instance := mustNewVM(t, mustCompileAt(t, level, "RETURN (FOR x IN @outer RETURN (FOR y IN @src RETURN y))"))
+			res, err := instance.Run(t.Context(), env)
+			if XMode == "A" {
+				if err != nil || res == nil || src.opens != 1 || src.released != 1 {
+					t.Fatalf("local open %v %+v", err, src)
+				}
+			} else if !errors.Is(err, runtime.ErrAcquisitionLimit) || res != nil || src.opens != 0 {
+				t.Fatalf("capacity %v %+v", err, src)
+			}
+			if outer.opens != 1 || outer.released != 1 || outer.live != 0 || src.live != 0 {
+				t.Fatal("outstanding guard")
+			}
+			if err = errors.Join(res.Close(), instance.Close()); err != nil {
+				t.Fatal(err)
+			}
+			t.Logf("%s limit=1 outer opens/releases=1/1 inner=%d/%d", XMode, src.opens, src.released)
+		})
+	}
+}

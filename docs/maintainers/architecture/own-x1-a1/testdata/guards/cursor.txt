@@ -1,0 +1,43 @@
+package vm
+
+import (
+	"context"
+
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+	"github.com/MontFerret/ferret/v2/pkg/vm/internal/data"
+)
+
+type xaFresh struct {
+	runtime.Iterable
+	grant runtime.CursorGrant
+}
+
+func (f xaFresh) CursorGrant(context.Context) (runtime.CursorGrant, error) { return f.grant, nil }
+
+func openLoopIterator(ctx context.Context, iterable runtime.Iterable) (data.IteratorState, error) {
+	provider, ok := runtime.CursorProviderOf(iterable)
+	if !ok {
+		iter, err := iterable.Iterate(ctx)
+		if err != nil {
+			return nil, err
+		}
+		return data.NewIterator(iter), nil
+	}
+	grant, err := provider.CursorGrant(ctx)
+	if err != nil {
+		return nil, err
+	}
+	if iter, ok := grant.Borrowed(); ok {
+		return data.NewIterator(iter), nil
+	}
+	if !grant.Fresh() {
+		return nil, runtime.ErrInvalidAcquisition
+	}
+	scope, revoke := xaTraversal(ctx)
+	defer revoke()
+	cursor, err := runtime.OpenScopedCursor(scope, ctx, xaFresh{iterable, grant})
+	if err != nil {
+		return nil, err
+	}
+	return data.NewCursorIterator(cursor), nil
+}

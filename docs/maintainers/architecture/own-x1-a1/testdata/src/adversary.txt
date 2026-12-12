@@ -1,0 +1,242 @@
+package ownx1_test
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"testing"
+	"time"
+
+	"github.com/MontFerret/ferret/v2/pkg/compiler"
+	r "github.com/MontFerret/ferret/v2/pkg/runtime"
+	"github.com/MontFerret/ferret/v2/pkg/source"
+	"github.com/MontFerret/ferret/v2/pkg/vm"
+)
+
+func TestXA1Unwind(t *testing.T) {
+	for _, kind := range []string{"fail", "cancel", "panic", "success"} {
+		t.Run(kind, func(t *testing.T) {
+			ctx, cancel := context.WithCancel(t.Context())
+			defer cancel()
+			m := &meter{trace: true}
+			machine, env := setup(t, compiler.Full, "RETURN FAULTX()", vm.XFunction("FAULTX", vm.MayAcquire, func(c context.Context, s vm.XScope, _ ...r.Value) (r.Value, error) {
+				for i := range 3 {
+					h, e := m.live(c, s)
+					if e != nil {
+						return nil, e
+					}
+					if i == 1 {
+						h.explode = true
+					}
+					if i == 0 {
+						h.fault = secondary
+					}
+				}
+				switch kind {
+				case "panic":
+					panic("host fault")
+				case "fail":
+					return nil, primary
+				case "cancel":
+					cancel()
+					return nil, c.Err()
+				}
+				return r.Int(7), nil
+			}))
+			out, e := machine.Run(ctx, env)
+			if kind == "success" {
+				mustOK(t, e)
+				if out.Root() != r.Int(7) {
+					t.Fatal(out.Root())
+				}
+				e = out.Close()
+				mustOK(t, out.Close())
+			} else if out != nil || e == nil {
+				t.Fatal(out, e)
+			}
+			var panicErr *r.CleanupPanic
+			if !errors.Is(e, secondary) || m.closes != 3 || fmt.Sprint(m.order) != "[3 2 1]" || m.active != 0 {
+				t.Fatal(e, m)
+			}
+			if !errors.As(e, &panicErr) || len(panicErr.Stack) == 0 {
+				t.Fatal("untyped panic", e)
+			}
+			if kind == "cancel" && !errors.Is(e, context.Canceled) || kind == "fail" && !errors.Is(e, primary) {
+				t.Fatal(e)
+			}
+			t.Logf("release order %v typed cleanup panic %t", m.order, errors.As(e, &panicErr))
+		})
+	}
+}
+func TestXA1Stale(t *testing.T) {
+	m := new(meter)
+	var previous vm.XScope
+	var old context.Context
+	dead := func() {
+		if vm.XMode == "A" {
+			if vm.XDomain(old, func() io.Closer { t.Fatal("stale domain opened"); return nil }) != nil {
+				t.Fatal("revived domain")
+			}
+		} else {
+			_, _, e := previous.Open(m.factory)
+			if !errors.Is(e, r.ErrOwnershipUnavailable) {
+				t.Fatal("stale open", e)
+			}
+			if vm.XMode == "B" && !errors.Is(old.(r.CallContext).Adopt(r.NewAcquisition(func() error { return nil })), r.ErrOwnershipUnavailable) {
+				t.Fatal("stale adoption")
+			}
+		}
+	}
+	machine, env := setup(t, compiler.Full, "RETURN (FOR i IN 1..2 RETURN TRYX(i)?)", vm.XFunction("TRYX", vm.MayAcquire, func(c context.Context, s vm.XScope, a ...r.Value) (r.Value, error) {
+		if old != nil {
+			dead()
+		}
+		previous, old = s, c
+		if a[0] == r.Int(1) {
+			return nil, primary
+		}
+		return r.Int(7), nil
+	}))
+	for range 2 {
+		out, e := machine.Run(t.Context(), env)
+		mustOK(t, e)
+		v, e := out.Root().(r.List).At(t.Context(), 1)
+		mustOK(t, e)
+		if v != r.Int(7) {
+			t.Fatal(v)
+		}
+		dead()
+		mustOK(t, out.Close())
+		dead()
+	}
+	if m.starts != 0 {
+		t.Fatal(m)
+	}
+}
+func TestXA1LateFactory(t *testing.T) {
+	if vm.XMode == "A" {
+		t.Log("A has no factory permit. See TestXA1Stale for provider expiry.")
+		return
+	}
+	started, release := make(chan struct{}), make(chan struct{})
+	done := make(chan error, 1)
+	m := new(meter)
+	machine, env := setup(t, compiler.Full, "RETURN LATE_X()", vm.XLimit(1), vm.XFunction("LATE_X", vm.MayAcquire, func(c context.Context, s vm.XScope, _ ...r.Value) (r.Value, error) {
+		go func() {
+			_, _, e := s.Open(func() (r.Value, func() error, error) {
+				close(started)
+				<-release
+				return m.factory()
+			})
+			done <- e
+		}()
+		<-started
+		return r.Int(7), nil
+	}))
+	out, e := machine.Run(t.Context(), env)
+	mustOK(t, e)
+	_, e = vm.XMaterialize(t.Context(), out, func(r.Value) (vm.XOutcome, error) {
+		return vm.XOutcome{Run: func(ctx context.Context, s vm.XScope) (r.Value, error) { return m.live(ctx, s) }}, nil
+	})
+	if !errors.Is(e, r.ErrAcquisitionLimit) || m.starts != 0 {
+		t.Fatal(e, m)
+	}
+	mustOK(t, out.Close())
+	close(release)
+	select {
+	case e := <-done:
+		if !errors.Is(e, r.ErrOwnershipUnavailable) || m.closes != 1 || m.active != 0 {
+			t.Fatal(e, m)
+		}
+	case <-time.After(time.Second * 5):
+		t.Fatal("late settlement blocked")
+	}
+}
+func TestXA1LateDiagnostic(t *testing.T) {
+	var held context.Context
+	var delivered []error
+	c, e := compiler.New()
+	mustOK(t, e)
+	p, e := c.Compile(t.Context(), source.NewAnonymous("RETURN STASHX()"))
+	mustOK(t, e)
+	machine, e := vm.NewWith(p, vm.WithCleanupErrorReporter(func(e error) { delivered = append(delivered, e) }))
+	mustOK(t, e)
+	defer machine.Close()
+	env, e := vm.NewEnvironment([]vm.EnvironmentOption{vm.WithFunction("STASHX", func(ctx r.CallContext, _ ...r.Value) (r.Value, error) {
+		if held == nil {
+			held = ctx
+		} else {
+			vm.XDeposit(held, secondary)
+		}
+		return r.Int(7), nil
+	})})
+	mustOK(t, e)
+	for range 2 {
+		out, e := machine.Run(t.Context(), env)
+		mustOK(t, e)
+		mustOK(t, out.Close())
+	}
+	if len(delivered) != 1 || delivered[0] != secondary {
+		t.Fatal(delivered)
+	}
+}
+func TestXA1Indirect(t *testing.T) {
+	for _, use := range []vm.XUse{vm.BorrowOnly, vm.PrivateOnly, vm.MayAcquire} {
+		m := new(meter)
+		machine, env := setup(t, compiler.Full, "RETURN WALK_X()", vm.XFunction("WALK_X", use, func(c context.Context, _ vm.XScope, _ ...r.Value) (r.Value, error) {
+			src := &cursorInput{r.Int(0), m}
+			a, e := r.OpenCursor(context.WithoutCancel(c), src)
+			if e == nil {
+				mustOK(t, a.Close())
+			} else if !errors.Is(e, r.ErrOwnershipUnavailable) {
+				t.Fatal(e)
+			}
+			b, e := r.OpenCursor(c, src)
+			if e == nil {
+				mustOK(t, b.Close())
+			} else if !errors.Is(e, r.ErrOwnershipUnavailable) {
+				t.Fatal(e)
+			}
+			return r.Int(m.starts), nil
+		}))
+		out, e := machine.Run(t.Context(), env)
+		mustOK(t, e)
+		want := 0
+		if vm.XMode == "A" {
+			want = 2
+		}
+		if vm.XMode == "B" && use == vm.MayAcquire {
+			want = 1
+		}
+		if out.Root() != r.Int(want) || m.starts != want || m.closes != want {
+			t.Fatal(out.Root(), m)
+		}
+		mustOK(t, out.Close())
+		t.Logf("use %d implicit and derived opens=%d", use, m.starts)
+	}
+}
+func TestXA1Malformed(t *testing.T) {
+	if vm.XMode != "C" {
+		t.Log("Only C accepts direct native Outcome")
+		return
+	}
+	calls := 0
+	for _, errFirst := range []bool{false, true} {
+		machine, env := setup(t, compiler.Full, "RETURN BADX()", vm.XNative("BADX", 0, func(context.Context) (vm.XOutcome, error) {
+			var e error
+			if errFirst {
+				e = primary
+			}
+			return vm.XOutcome{Value: r.Int(7), Run: func(context.Context, vm.XScope) (r.Value, error) { calls++; return r.None, nil }}, e
+		}))
+		_, e := machine.Run(t.Context(), env)
+		want := error(r.ErrInvalidOperation)
+		if errFirst {
+			want = primary
+		}
+		if !errors.Is(e, want) || calls != 0 {
+			t.Fatal(e, calls)
+		}
+	}
+}

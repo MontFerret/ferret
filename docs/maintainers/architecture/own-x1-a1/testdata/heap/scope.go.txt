@@ -1,0 +1,6 @@
+package vm
+
+// X1ForgetParent removes one specific reference from an expired scope.
+func X1ForgetParent(s XScope) {
+	s.(*xScope).permit.X1ForgetParent()
+}

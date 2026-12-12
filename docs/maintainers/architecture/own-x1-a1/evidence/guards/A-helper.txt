@@ -1,0 +1,22 @@
+=== RUN   TestXA1LegacyForEach
+=== RUN   TestXA1LegacyForEach/none/undeclared
+    xa_helper_test.go:44: FQL answer 7, physical releases by ForEach=1, additional by result/VM=0
+=== RUN   TestXA1LegacyForEach/none/borrowed
+    xa_helper_test.go:44: FQL answer 7, physical releases by ForEach=0, additional by result/VM=0
+=== RUN   TestXA1LegacyForEach/basic/undeclared
+    xa_helper_test.go:44: FQL answer 7, physical releases by ForEach=1, additional by result/VM=0
+=== RUN   TestXA1LegacyForEach/basic/borrowed
+    xa_helper_test.go:44: FQL answer 7, physical releases by ForEach=0, additional by result/VM=0
+=== RUN   TestXA1LegacyForEach/full/undeclared
+    xa_helper_test.go:44: FQL answer 7, physical releases by ForEach=1, additional by result/VM=0
+=== RUN   TestXA1LegacyForEach/full/borrowed
+    xa_helper_test.go:44: FQL answer 7, physical releases by ForEach=0, additional by result/VM=0
+--- PASS: TestXA1LegacyForEach (0.02s)
+    --- PASS: TestXA1LegacyForEach/none/undeclared (0.02s)
+    --- PASS: TestXA1LegacyForEach/none/borrowed (0.00s)
+    --- PASS: TestXA1LegacyForEach/basic/undeclared (0.00s)
+    --- PASS: TestXA1LegacyForEach/basic/borrowed (0.00s)
+    --- PASS: TestXA1LegacyForEach/full/undeclared (0.00s)
+    --- PASS: TestXA1LegacyForEach/full/borrowed (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/vm	0.341s

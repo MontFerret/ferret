@@ -1,0 +1,43 @@
+# OWN.X1-A.1 · Which lifetimes does Ferret need?
+
+**Keep automatic cleanup for FQL-created resources. Prefer local release and provider-managed children. Retain a small, optional way to carry independent release obligations from execution to a raw result. Defer the native ABI decision.** No candidate preserved every tested guarantee. These experiments support a design direction, not a production cutover.
+
+A concrete counterexample to an entirely local design is `BEGIN(@db)` followed by an insert, then return or failure without commit. The application still owns the database. The transaction must remain usable after BEGIN, then roll back without a new caller obligation. A second SQL connection verified the rollback. A CSS child similarly needed its originating page through raw inspection. In a combined live SQLite and browser program a single provider slot failed, but a fixed pair succeeded. That proves a cross-boundary lifetime is necessary in these examples. It leaves the need for a **general** execution ledger contingent on how independently modules must compose.
+
+## What changed the recommendation
+
+- [Real providers](providers.md) made the distinction externally observable. Main and the published teardown closed an application database returned through an identity callback and left a newly opened database alive when returned in a nested array. All three explicit adapters corrected both. Two browser results retained separate targets through VM reuse. Closing one left the other usable.
+- [Matched timings](performance.md) show no additional allocations for ordinary fixed or variadic callbacks. The primary implementations still cost 32 extra bytes per reused raw result. A separate layout experiment removed that cost by moving an allocation to managed results. With 128 conditional calls and one open, C used 168 allocations against 803 for B and 296 for a lazy B variant. With 128 opens, primary B and C each used 2,073. C also had an ordinary dispatch cost. The case for returning an operation is strongest when opens are sparse.
+- [Behavioral qualification](qualification.md) rules out a migration by simply turning discovery off. Every candidate passed 12 existing output contract tests and failed seven selected tests relying on implicit cleanup. A [legacy helper](traversal.md) closed an undeclared loan. Treat these as missing capabilities. No caller-managed rewrite is counted as a pass.
+- [Heap profiles and controls](heap.md) locate the historical 8 MiB idle payload in March registers. It did not recur on the contemporary builds. An expired B or C scope still retained an 8 MiB parent, and pending exact errors grew with occurrence count. Both problems survive successful physical cleanup.
+
+## Eight decisions for maintainers
+
+1. **Does Ferret need a general execution owner?** Only a narrower requirement is demonstrated. Someone must retire live FQL acquisitions across operations, on exceptional exits and after the last promised result use. A closed set of providers can implement this behind one root. For independently extensible modules, prefer an optional shared owner of explicit obligations over repeated bespoke coordination. No evidence justifies ownership of every runtime value.
+2. **How far do local and provider lifetimes go?** They cover ordinary data, loans, HTTP, copied SQL rows, scoped traversal and provider-confined views. A provider that owns an escaping transaction or page still needs the right end signal. The [inventory](requirements.md) separates these workloads from proposed capabilities. It makes no claim about their prevalence in deployments.
+3. **Is OWN.X1's callback model superior?** No. B makes private-only permission enforceable and reuses some helper APIs. C better defers work across a conditional boundary. Both require explicit non-native producer handling. [Author examples and migration surfaces](architecture.md) show the trade-off. Neither has demonstrated overall superiority.
+4. **Which costs are fundamental?** Creation must establish who releases. A traversal needs a reliable exit. Independent obligations require retained state until settlement. Enforcing a finite cap requires coordinated admission before opening. A retained lease needs provider cooperation. Exact delayed delivery of arbitrarily many distinct failures needs space proportional to what must be delivered.
+5. **Which costs are implementation choices?** Eager per-attempt permits, capturing recipes, a larger inline result, stale references, a separate registration map, graph discovery and scanning bytecode for a matching close. Ordinary cancellation, callback diagnostics and isolated teardown remain required services.
+6. **What could be removed?** Classification on moves and writes, tracking aliases as owners and unconditional ownership discovery of returned graphs, once producer coverage replaces their useful behavior. Keep explicit rollback, independent leases, guard unwind, diagnostic isolation and the existing result close boundary. Removing discovery alone demonstrably loses releases.
+7. **What is the smallest supported direction?** Keep ordinary Go values and borrowed returns. Use local cleanup first, scope fresh traversals, and let providers own bounded subordinate state. For independently published duties, share a lazy admission and settlement implementation with one result handoff. Test an opt-in operation return path alongside ordinary callbacks before deciding whether all callbacks should change ABI.
+8. **What remains unproven?** Complete migration of existing producers, generic composition without a ledger, a safe default budget, concurrent retirement of retained scopes, bounded diagnostics without losing promised errors, shared real-page leases, remote object bounds and portable performance. A full public contract change requires explicit maintainer approval.
+
+## Decision register
+
+| Decision awaiting approval | Recommendation and evidence needed to advance |
+| --- | --- |
+| D1 · Product guarantees | Preserve current FQL and embedder duties. [Separate alternatives](requirements.md) count work transferred to users. No breaking change has a demonstrated net benefit. |
+| D2 · Provider composition | Decide whether independent third-party providers must compose without a predeclared group. Require the mixed program in both orders, partial failure and isolated close faults. A fixed pair is sufficient only for the qualified restricted case. |
+| D3 · Producer coverage | Require an explicit producer or compatible adapter for every current acquiring edge. Re-run the seven failing contracts with unchanged observable expectations and resolve the undeclared helper ambiguity before removing discovery. |
+| D4 · Callback and SDK | Retain scalar compatibility provisionally. Compare the smallest opt-in return protocol with lazy permissions on migrated helpers, retries and dynamic receivers. Require private-only parity where needed. |
+| D5 · Admission and settlement | Choose the unit, default, cross-result policy, overflow, release ordering and late-work contract. The experimental 1, 2, 32 and 256 limits do not set policy. |
+| D6 · Diagnostics and retention | Decide exact delivery versus explicit overflow or work bounds. Qualify cancellation-parent detachment with concurrent readers, late errors and panic routing. |
+| D7 · Performance and cutover | Repeat on supported toolchains with final registry, SDK and provider integrations, equivalent behavior and approved limits. No release threshold, migration or cutover is authorized here. |
+
+## Provenance and scope
+
+This is a follow-up to [the independent assessment](https://github.com/MontFerret/ferret/blob/ab26af8545642ef1f7537d88f9c6423335b19d8c/docs/maintainers/architecture/own-x1/initial/assessment.md) and [its published comparison](https://github.com/MontFerret/ferret/tree/6d933b9d9e317ec254e50341006ac656678b4f6b/docs/maintainers/architecture/own-x1). The original documents remain unchanged. That work separated data from release obligations and proposed callback permissions. This follow-up compared that proposal with a restricted provider model and the [R3b.1 and R3c proposal](https://github.com/MontFerret/ferret/tree/dbd33875a8588b5f17cf185a7295cb94066c4168/docs/maintainers/architecture/own-r3c). No competing OWN.X1 investigation was consulted. All conclusions above are provisional findings of this follow-up.
+
+[Replay and revision pins](replay.md) · [Review and limitations](review.md) · [Go tooling](testdata/) · [Raw evidence](evidence/)
+
+Research only. The generated VMs, module replacements and experimental APIs exist only in disposable exports. The repository runtime, dependencies, public contract and language are unchanged.

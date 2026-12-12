@@ -1,0 +1,62 @@
+=== RUN   TestScale
+=== RUN   TestScale/Fixed/n1
+=== RUN   TestScale/Fixed/n2
+=== RUN   TestScale/Fixed/n16
+=== RUN   TestScale/Fixed/n17
+=== RUN   TestScale/Fixed/n18
+=== RUN   TestScale/Fixed/n128
+=== RUN   TestScale/Fixed/n65536
+=== RUN   TestScale/Var/n1
+=== RUN   TestScale/Var/n2
+=== RUN   TestScale/Var/n16
+=== RUN   TestScale/Var/n17
+=== RUN   TestScale/Var/n18
+=== RUN   TestScale/Var/n128
+=== RUN   TestScale/Var/n65536
+=== RUN   TestScale/Scratch/n1
+=== RUN   TestScale/Scratch/n2
+=== RUN   TestScale/Scratch/n16
+=== RUN   TestScale/Scratch/n17
+=== RUN   TestScale/Scratch/n18
+=== RUN   TestScale/Scratch/n128
+=== RUN   TestScale/Scratch/n65536
+--- PASS: TestScale (0.11s)
+    --- PASS: TestScale/Fixed/n1 (0.03s)
+    --- PASS: TestScale/Fixed/n2 (0.00s)
+    --- PASS: TestScale/Fixed/n16 (0.00s)
+    --- PASS: TestScale/Fixed/n17 (0.00s)
+    --- PASS: TestScale/Fixed/n18 (0.00s)
+    --- PASS: TestScale/Fixed/n128 (0.00s)
+    --- PASS: TestScale/Fixed/n65536 (0.02s)
+    --- PASS: TestScale/Var/n1 (0.00s)
+    --- PASS: TestScale/Var/n2 (0.00s)
+    --- PASS: TestScale/Var/n16 (0.00s)
+    --- PASS: TestScale/Var/n17 (0.00s)
+    --- PASS: TestScale/Var/n18 (0.00s)
+    --- PASS: TestScale/Var/n128 (0.00s)
+    --- PASS: TestScale/Var/n65536 (0.02s)
+    --- PASS: TestScale/Scratch/n1 (0.00s)
+    --- PASS: TestScale/Scratch/n2 (0.00s)
+    --- PASS: TestScale/Scratch/n16 (0.00s)
+    --- PASS: TestScale/Scratch/n17 (0.00s)
+    --- PASS: TestScale/Scratch/n18 (0.00s)
+    --- PASS: TestScale/Scratch/n128 (0.00s)
+    --- PASS: TestScale/Scratch/n65536 (0.02s)
+=== RUN   TestOrdinary
+=== RUN   TestOrdinary/Scalar
+=== RUN   TestOrdinary/FreshVM
+=== RUN   TestOrdinary/Loop
+=== RUN   TestOrdinary/UDF
+=== RUN   TestOrdinary/Host
+=== RUN   TestOrdinary/Fixed
+=== RUN   TestOrdinary/Deep
+--- PASS: TestOrdinary (0.10s)
+    --- PASS: TestOrdinary/Scalar (0.00s)
+    --- PASS: TestOrdinary/FreshVM (0.00s)
+    --- PASS: TestOrdinary/Loop (0.01s)
+    --- PASS: TestOrdinary/UDF (0.00s)
+    --- PASS: TestOrdinary/Host (0.00s)
+    --- PASS: TestOrdinary/Fixed (0.00s)
+    --- PASS: TestOrdinary/Deep (0.09s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/ownx1	0.471s

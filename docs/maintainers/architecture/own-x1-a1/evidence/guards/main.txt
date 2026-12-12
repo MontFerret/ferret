@@ -1,0 +1,98 @@
+=== RUN   TestWaitForSubscriptionClosesOnce
+=== RUN   TestWaitForSubscriptionClosesOnce/none
+=== RUN   TestWaitForSubscriptionClosesOnce/none/match
+=== RUN   TestWaitForSubscriptionClosesOnce/none/exhaustion
+=== RUN   TestWaitForSubscriptionClosesOnce/none/timeout_with_handler
+=== RUN   TestWaitForSubscriptionClosesOnce/none/failing_timeout
+=== RUN   TestWaitForSubscriptionClosesOnce/none/read_error
+=== RUN   TestWaitForSubscriptionClosesOnce/none/cancellation
+=== RUN   TestWaitForSubscriptionClosesOnce/none/recovered_read_panic
+=== RUN   TestWaitForSubscriptionClosesOnce/none/propagated_read_panic
+=== RUN   TestWaitForSubscriptionClosesOnce/basic
+=== RUN   TestWaitForSubscriptionClosesOnce/basic/match
+=== RUN   TestWaitForSubscriptionClosesOnce/basic/exhaustion
+=== RUN   TestWaitForSubscriptionClosesOnce/basic/timeout_with_handler
+=== RUN   TestWaitForSubscriptionClosesOnce/basic/failing_timeout
+=== RUN   TestWaitForSubscriptionClosesOnce/basic/read_error
+=== RUN   TestWaitForSubscriptionClosesOnce/basic/cancellation
+=== RUN   TestWaitForSubscriptionClosesOnce/basic/recovered_read_panic
+=== RUN   TestWaitForSubscriptionClosesOnce/basic/propagated_read_panic
+=== RUN   TestWaitForSubscriptionClosesOnce/full
+=== RUN   TestWaitForSubscriptionClosesOnce/full/match
+=== RUN   TestWaitForSubscriptionClosesOnce/full/exhaustion
+=== RUN   TestWaitForSubscriptionClosesOnce/full/timeout_with_handler
+=== RUN   TestWaitForSubscriptionClosesOnce/full/failing_timeout
+=== RUN   TestWaitForSubscriptionClosesOnce/full/read_error
+=== RUN   TestWaitForSubscriptionClosesOnce/full/cancellation
+=== RUN   TestWaitForSubscriptionClosesOnce/full/recovered_read_panic
+=== RUN   TestWaitForSubscriptionClosesOnce/full/propagated_read_panic
+--- PASS: TestWaitForSubscriptionClosesOnce (0.22s)
+    --- PASS: TestWaitForSubscriptionClosesOnce/none (0.13s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/none/match (0.03s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/none/exhaustion (0.00s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/none/timeout_with_handler (0.08s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/none/failing_timeout (0.02s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/none/read_error (0.00s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/none/cancellation (0.00s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/none/recovered_read_panic (0.00s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/none/propagated_read_panic (0.00s)
+    --- PASS: TestWaitForSubscriptionClosesOnce/basic (0.04s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/basic/match (0.00s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/basic/exhaustion (0.00s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/basic/timeout_with_handler (0.02s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/basic/failing_timeout (0.02s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/basic/read_error (0.00s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/basic/cancellation (0.00s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/basic/recovered_read_panic (0.00s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/basic/propagated_read_panic (0.00s)
+    --- PASS: TestWaitForSubscriptionClosesOnce/full (0.05s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/full/match (0.00s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/full/exhaustion (0.00s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/full/timeout_with_handler (0.02s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/full/failing_timeout (0.02s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/full/read_error (0.00s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/full/cancellation (0.00s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/full/recovered_read_panic (0.00s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/full/propagated_read_panic (0.00s)
+=== RUN   TestXA1GuardClock
+=== RUN   TestXA1GuardClock/none/caught
+    xa_comparison_test.go:90: legacy=1 factory=0 caught result=0 releases at continuation/return/final=1/1/1
+=== RUN   TestXA1GuardClock/none/caught_LIMIT_1
+    xa_comparison_test.go:90: legacy=1 factory=0 caught result=0 releases at continuation/return/final=0/0/1
+=== RUN   TestXA1GuardClock/basic/caught
+    xa_comparison_test.go:90: legacy=1 factory=0 caught result=0 releases at continuation/return/final=1/1/1
+=== RUN   TestXA1GuardClock/basic/caught_LIMIT_1
+    xa_comparison_test.go:90: legacy=1 factory=0 caught result=0 releases at continuation/return/final=0/0/1
+=== RUN   TestXA1GuardClock/full/caught
+    xa_comparison_test.go:90: legacy=1 factory=0 caught result=0 releases at continuation/return/final=1/1/1
+=== RUN   TestXA1GuardClock/full/caught_LIMIT_1
+    xa_comparison_test.go:90: legacy=1 factory=0 caught result=0 releases at continuation/return/final=0/0/1
+--- PASS: TestXA1GuardClock (0.03s)
+    --- PASS: TestXA1GuardClock/none/caught (0.02s)
+    --- PASS: TestXA1GuardClock/none/caught_LIMIT_1 (0.00s)
+    --- PASS: TestXA1GuardClock/basic/caught (0.00s)
+    --- PASS: TestXA1GuardClock/basic/caught_LIMIT_1 (0.00s)
+    --- PASS: TestXA1GuardClock/full/caught (0.00s)
+    --- PASS: TestXA1GuardClock/full/caught_LIMIT_1 (0.00s)
+=== RUN   TestXA1GuardClassification
+=== RUN   TestXA1GuardClassification/none
+    xa_comparison_test.go:113: RETURN ECHOX(@loan) probes=4 loan releases=1
+=== RUN   TestXA1GuardClassification/none#01
+    xa_comparison_test.go:113: FUNC ident(x) => x LET h=ECHOX(@loan) RETURN {a:[h],b:ident(h)} probes=5 loan releases=0
+=== RUN   TestXA1GuardClassification/basic
+    xa_comparison_test.go:113: RETURN ECHOX(@loan) probes=4 loan releases=1
+=== RUN   TestXA1GuardClassification/basic#01
+    xa_comparison_test.go:113: FUNC ident(x) => x LET h=ECHOX(@loan) RETURN {a:[h],b:ident(h)} probes=5 loan releases=0
+=== RUN   TestXA1GuardClassification/full
+    xa_comparison_test.go:113: RETURN ECHOX(@loan) probes=3 loan releases=1
+=== RUN   TestXA1GuardClassification/full#01
+    xa_comparison_test.go:113: FUNC ident(x) => x LET h=ECHOX(@loan) RETURN {a:[h],b:ident(h)} probes=4 loan releases=0
+--- PASS: TestXA1GuardClassification (0.02s)
+    --- PASS: TestXA1GuardClassification/none (0.00s)
+    --- PASS: TestXA1GuardClassification/none#01 (0.01s)
+    --- PASS: TestXA1GuardClassification/basic (0.00s)
+    --- PASS: TestXA1GuardClassification/basic#01 (0.00s)
+    --- PASS: TestXA1GuardClassification/full (0.00s)
+    --- PASS: TestXA1GuardClassification/full#01 (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/vm	0.580s

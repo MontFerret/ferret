@@ -1,0 +1,270 @@
+=== RUN   TestHostAttemptRetainedAcrossPoolReuseAndRetry
+=== RUN   TestHostAttemptRetainedAcrossPoolReuseAndRetry/none/0
+=== RUN   TestHostAttemptRetainedAcrossPoolReuseAndRetry/none/1
+=== RUN   TestHostAttemptRetainedAcrossPoolReuseAndRetry/basic/0
+=== RUN   TestHostAttemptRetainedAcrossPoolReuseAndRetry/basic/1
+=== RUN   TestHostAttemptRetainedAcrossPoolReuseAndRetry/full/0
+=== RUN   TestHostAttemptRetainedAcrossPoolReuseAndRetry/full/1
+--- PASS: TestHostAttemptRetainedAcrossPoolReuseAndRetry (0.17s)
+    --- PASS: TestHostAttemptRetainedAcrossPoolReuseAndRetry/none/0 (0.16s)
+    --- PASS: TestHostAttemptRetainedAcrossPoolReuseAndRetry/none/1 (0.00s)
+    --- PASS: TestHostAttemptRetainedAcrossPoolReuseAndRetry/basic/0 (0.00s)
+    --- PASS: TestHostAttemptRetainedAcrossPoolReuseAndRetry/basic/1 (0.00s)
+    --- PASS: TestHostAttemptRetainedAcrossPoolReuseAndRetry/full/0 (0.00s)
+    --- PASS: TestHostAttemptRetainedAcrossPoolReuseAndRetry/full/1 (0.00s)
+=== RUN   TestHostAttemptRetainedAcrossDebuggerCommands
+--- PASS: TestHostAttemptRetainedAcrossDebuggerCommands (0.01s)
+=== RUN   TestHostAttemptScopeIdentity
+=== RUN   TestHostAttemptScopeIdentity/first_after_settlement
+=== RUN   TestHostAttemptScopeIdentity/first_before_settlement
+--- PASS: TestHostAttemptScopeIdentity (0.00s)
+    --- PASS: TestHostAttemptScopeIdentity/first_after_settlement (0.00s)
+    --- PASS: TestHostAttemptScopeIdentity/first_before_settlement (0.00s)
+=== RUN   TestHostAttemptConcurrentLookupAndSettlement
+--- PASS: TestHostAttemptConcurrentLookupAndSettlement (0.00s)
+=== RUN   TestHostAttemptCoordinatedScopeSettlement
+--- PASS: TestHostAttemptCoordinatedScopeSettlement (0.00s)
+=== RUN   TestHostAttemptSettlesBeforeGoexit
+--- PASS: TestHostAttemptSettlesBeforeGoexit (0.00s)
+=== RUN   TestWaitForSubscriptionClosesOnce
+=== RUN   TestWaitForSubscriptionClosesOnce/none
+=== RUN   TestWaitForSubscriptionClosesOnce/none/match
+=== RUN   TestWaitForSubscriptionClosesOnce/none/exhaustion
+=== RUN   TestWaitForSubscriptionClosesOnce/none/timeout_with_handler
+=== RUN   TestWaitForSubscriptionClosesOnce/none/failing_timeout
+=== RUN   TestWaitForSubscriptionClosesOnce/none/read_error
+=== RUN   TestWaitForSubscriptionClosesOnce/none/cancellation
+=== RUN   TestWaitForSubscriptionClosesOnce/none/recovered_read_panic
+=== RUN   TestWaitForSubscriptionClosesOnce/none/propagated_read_panic
+=== RUN   TestWaitForSubscriptionClosesOnce/basic
+=== RUN   TestWaitForSubscriptionClosesOnce/basic/match
+=== RUN   TestWaitForSubscriptionClosesOnce/basic/exhaustion
+=== RUN   TestWaitForSubscriptionClosesOnce/basic/timeout_with_handler
+=== RUN   TestWaitForSubscriptionClosesOnce/basic/failing_timeout
+=== RUN   TestWaitForSubscriptionClosesOnce/basic/read_error
+=== RUN   TestWaitForSubscriptionClosesOnce/basic/cancellation
+=== RUN   TestWaitForSubscriptionClosesOnce/basic/recovered_read_panic
+=== RUN   TestWaitForSubscriptionClosesOnce/basic/propagated_read_panic
+=== RUN   TestWaitForSubscriptionClosesOnce/full
+=== RUN   TestWaitForSubscriptionClosesOnce/full/match
+=== RUN   TestWaitForSubscriptionClosesOnce/full/exhaustion
+=== RUN   TestWaitForSubscriptionClosesOnce/full/timeout_with_handler
+=== RUN   TestWaitForSubscriptionClosesOnce/full/failing_timeout
+=== RUN   TestWaitForSubscriptionClosesOnce/full/read_error
+=== RUN   TestWaitForSubscriptionClosesOnce/full/cancellation
+=== RUN   TestWaitForSubscriptionClosesOnce/full/recovered_read_panic
+=== RUN   TestWaitForSubscriptionClosesOnce/full/propagated_read_panic
+--- PASS: TestWaitForSubscriptionClosesOnce (0.20s)
+    --- PASS: TestWaitForSubscriptionClosesOnce/none (0.11s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/none/match (0.02s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/none/exhaustion (0.00s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/none/timeout_with_handler (0.07s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/none/failing_timeout (0.02s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/none/read_error (0.00s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/none/cancellation (0.00s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/none/recovered_read_panic (0.00s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/none/propagated_read_panic (0.00s)
+    --- PASS: TestWaitForSubscriptionClosesOnce/basic (0.04s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/basic/match (0.00s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/basic/exhaustion (0.00s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/basic/timeout_with_handler (0.02s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/basic/failing_timeout (0.02s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/basic/read_error (0.00s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/basic/cancellation (0.00s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/basic/recovered_read_panic (0.00s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/basic/propagated_read_panic (0.00s)
+    --- PASS: TestWaitForSubscriptionClosesOnce/full (0.04s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/full/match (0.00s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/full/exhaustion (0.00s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/full/timeout_with_handler (0.02s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/full/failing_timeout (0.02s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/full/read_error (0.00s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/full/cancellation (0.00s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/full/recovered_read_panic (0.00s)
+        --- PASS: TestWaitForSubscriptionClosesOnce/full/propagated_read_panic (0.00s)
+=== RUN   TestXA1GuardClock
+=== RUN   TestXA1GuardClock/none/caught
+    xa_comparison_test.go:90: legacy=0 factory=1 caught result=0 releases at continuation/return/final=1/1/1
+=== RUN   TestXA1GuardClock/none/caught_LIMIT_1
+    xa_comparison_test.go:90: legacy=0 factory=1 caught result=0 releases at continuation/return/final=1/1/1
+=== RUN   TestXA1GuardClock/basic/caught
+    xa_comparison_test.go:90: legacy=0 factory=1 caught result=0 releases at continuation/return/final=1/1/1
+=== RUN   TestXA1GuardClock/basic/caught_LIMIT_1
+    xa_comparison_test.go:90: legacy=0 factory=1 caught result=0 releases at continuation/return/final=1/1/1
+=== RUN   TestXA1GuardClock/full/caught
+    xa_comparison_test.go:90: legacy=0 factory=1 caught result=0 releases at continuation/return/final=1/1/1
+=== RUN   TestXA1GuardClock/full/caught_LIMIT_1
+    xa_comparison_test.go:90: legacy=0 factory=1 caught result=0 releases at continuation/return/final=1/1/1
+--- PASS: TestXA1GuardClock (0.02s)
+    --- PASS: TestXA1GuardClock/none/caught (0.01s)
+    --- PASS: TestXA1GuardClock/none/caught_LIMIT_1 (0.01s)
+    --- PASS: TestXA1GuardClock/basic/caught (0.00s)
+    --- PASS: TestXA1GuardClock/basic/caught_LIMIT_1 (0.00s)
+    --- PASS: TestXA1GuardClock/full/caught (0.00s)
+    --- PASS: TestXA1GuardClock/full/caught_LIMIT_1 (0.00s)
+=== RUN   TestXA1GuardClassification
+=== RUN   TestXA1GuardClassification/none
+    xa_comparison_test.go:113: RETURN ECHOX(@loan) probes=0 loan releases=0
+=== RUN   TestXA1GuardClassification/none#01
+    xa_comparison_test.go:113: FUNC ident(x) => x LET h=ECHOX(@loan) RETURN {a:[h],b:ident(h)} probes=0 loan releases=0
+=== RUN   TestXA1GuardClassification/basic
+    xa_comparison_test.go:113: RETURN ECHOX(@loan) probes=0 loan releases=0
+=== RUN   TestXA1GuardClassification/basic#01
+    xa_comparison_test.go:113: FUNC ident(x) => x LET h=ECHOX(@loan) RETURN {a:[h],b:ident(h)} probes=0 loan releases=0
+=== RUN   TestXA1GuardClassification/full
+    xa_comparison_test.go:113: RETURN ECHOX(@loan) probes=0 loan releases=0
+=== RUN   TestXA1GuardClassification/full#01
+    xa_comparison_test.go:113: FUNC ident(x) => x LET h=ECHOX(@loan) RETURN {a:[h],b:ident(h)} probes=0 loan releases=0
+--- PASS: TestXA1GuardClassification (0.02s)
+    --- PASS: TestXA1GuardClassification/none (0.00s)
+    --- PASS: TestXA1GuardClassification/none#01 (0.01s)
+    --- PASS: TestXA1GuardClassification/basic (0.00s)
+    --- PASS: TestXA1GuardClassification/basic#01 (0.00s)
+    --- PASS: TestXA1GuardClassification/full (0.00s)
+    --- PASS: TestXA1GuardClassification/full#01 (0.00s)
+=== RUN   TestXA1GuardBoundaries
+=== RUN   TestXA1GuardBoundaries/none/catch
+    xa_guards_test.go:140: check observed inner released once, outer live=0, result=42, after close outstanding=0
+=== RUN   TestXA1GuardBoundaries/none/catch-limit
+    xa_guards_test.go:140: check observed inner released once, outer live=0, result=42, after close outstanding=0
+=== RUN   TestXA1GuardBoundaries/none/nested
+    xa_guards_test.go:140: check observed inner released once, outer live=1, result=42, after close outstanding=0
+=== RUN   TestXA1GuardBoundaries/none/protected-udf
+    xa_guards_test.go:140: check observed inner released once, outer live=1, result=42, after close outstanding=0
+=== RUN   TestXA1GuardBoundaries/none/limit
+    xa_guards_test.go:140: check observed inner released once, outer live=0, result=42, after close outstanding=0
+=== RUN   TestXA1GuardBoundaries/none/eof
+    xa_guards_test.go:140: check observed inner released once, outer live=0, result=42, after close outstanding=0
+=== RUN   TestXA1GuardBoundaries/basic/catch
+    xa_guards_test.go:140: check observed inner released once, outer live=0, result=42, after close outstanding=0
+=== RUN   TestXA1GuardBoundaries/basic/catch-limit
+    xa_guards_test.go:140: check observed inner released once, outer live=0, result=42, after close outstanding=0
+=== RUN   TestXA1GuardBoundaries/basic/nested
+    xa_guards_test.go:140: check observed inner released once, outer live=1, result=42, after close outstanding=0
+=== RUN   TestXA1GuardBoundaries/basic/protected-udf
+    xa_guards_test.go:140: check observed inner released once, outer live=1, result=42, after close outstanding=0
+=== RUN   TestXA1GuardBoundaries/basic/limit
+    xa_guards_test.go:140: check observed inner released once, outer live=0, result=42, after close outstanding=0
+=== RUN   TestXA1GuardBoundaries/basic/eof
+    xa_guards_test.go:140: check observed inner released once, outer live=0, result=42, after close outstanding=0
+=== RUN   TestXA1GuardBoundaries/full/catch
+    xa_guards_test.go:140: check observed inner released once, outer live=0, result=42, after close outstanding=0
+=== RUN   TestXA1GuardBoundaries/full/catch-limit
+    xa_guards_test.go:140: check observed inner released once, outer live=0, result=42, after close outstanding=0
+=== RUN   TestXA1GuardBoundaries/full/nested
+    xa_guards_test.go:140: check observed inner released once, outer live=1, result=42, after close outstanding=0
+=== RUN   TestXA1GuardBoundaries/full/protected-udf
+    xa_guards_test.go:140: check observed inner released once, outer live=1, result=42, after close outstanding=0
+=== RUN   TestXA1GuardBoundaries/full/limit
+    xa_guards_test.go:140: check observed inner released once, outer live=0, result=42, after close outstanding=0
+=== RUN   TestXA1GuardBoundaries/full/eof
+    xa_guards_test.go:140: check observed inner released once, outer live=0, result=42, after close outstanding=0
+--- PASS: TestXA1GuardBoundaries (0.03s)
+    --- PASS: TestXA1GuardBoundaries/none/catch (0.00s)
+    --- PASS: TestXA1GuardBoundaries/none/catch-limit (0.00s)
+    --- PASS: TestXA1GuardBoundaries/none/nested (0.01s)
+    --- PASS: TestXA1GuardBoundaries/none/protected-udf (0.01s)
+    --- PASS: TestXA1GuardBoundaries/none/limit (0.00s)
+    --- PASS: TestXA1GuardBoundaries/none/eof (0.00s)
+    --- PASS: TestXA1GuardBoundaries/basic/catch (0.00s)
+    --- PASS: TestXA1GuardBoundaries/basic/catch-limit (0.00s)
+    --- PASS: TestXA1GuardBoundaries/basic/nested (0.00s)
+    --- PASS: TestXA1GuardBoundaries/basic/protected-udf (0.00s)
+    --- PASS: TestXA1GuardBoundaries/basic/limit (0.00s)
+    --- PASS: TestXA1GuardBoundaries/basic/eof (0.00s)
+    --- PASS: TestXA1GuardBoundaries/full/catch (0.00s)
+    --- PASS: TestXA1GuardBoundaries/full/catch-limit (0.00s)
+    --- PASS: TestXA1GuardBoundaries/full/nested (0.00s)
+    --- PASS: TestXA1GuardBoundaries/full/protected-udf (0.00s)
+    --- PASS: TestXA1GuardBoundaries/full/limit (0.00s)
+    --- PASS: TestXA1GuardBoundaries/full/eof (0.00s)
+=== RUN   TestXA1GuardFaults
+=== RUN   TestXA1GuardFaults/none/cancel
+=== RUN   TestXA1GuardFaults/none/read-close
+=== RUN   TestXA1GuardFaults/none/read-panic
+=== RUN   TestXA1GuardFaults/none/caught-close
+=== RUN   TestXA1GuardFaults/basic/cancel
+=== RUN   TestXA1GuardFaults/basic/read-close
+=== RUN   TestXA1GuardFaults/basic/read-panic
+=== RUN   TestXA1GuardFaults/basic/caught-close
+=== RUN   TestXA1GuardFaults/full/cancel
+=== RUN   TestXA1GuardFaults/full/read-close
+=== RUN   TestXA1GuardFaults/full/read-panic
+=== RUN   TestXA1GuardFaults/full/caught-close
+--- PASS: TestXA1GuardFaults (0.00s)
+    --- PASS: TestXA1GuardFaults/none/cancel (0.00s)
+    --- PASS: TestXA1GuardFaults/none/read-close (0.00s)
+    --- PASS: TestXA1GuardFaults/none/read-panic (0.00s)
+    --- PASS: TestXA1GuardFaults/none/caught-close (0.00s)
+    --- PASS: TestXA1GuardFaults/basic/cancel (0.00s)
+    --- PASS: TestXA1GuardFaults/basic/read-close (0.00s)
+    --- PASS: TestXA1GuardFaults/basic/read-panic (0.00s)
+    --- PASS: TestXA1GuardFaults/basic/caught-close (0.00s)
+    --- PASS: TestXA1GuardFaults/full/cancel (0.00s)
+    --- PASS: TestXA1GuardFaults/full/read-close (0.00s)
+    --- PASS: TestXA1GuardFaults/full/read-panic (0.00s)
+    --- PASS: TestXA1GuardFaults/full/caught-close (0.00s)
+=== RUN   TestXA1GuardLoans
+=== RUN   TestXA1GuardLoans/none/declared
+=== RUN   TestXA1GuardLoans/none/undeclared
+=== RUN   TestXA1GuardLoans/basic/declared
+=== RUN   TestXA1GuardLoans/basic/undeclared
+=== RUN   TestXA1GuardLoans/full/declared
+=== RUN   TestXA1GuardLoans/full/undeclared
+--- PASS: TestXA1GuardLoans (0.03s)
+    --- PASS: TestXA1GuardLoans/none/declared (0.01s)
+    --- PASS: TestXA1GuardLoans/none/undeclared (0.00s)
+    --- PASS: TestXA1GuardLoans/basic/declared (0.00s)
+    --- PASS: TestXA1GuardLoans/basic/undeclared (0.00s)
+    --- PASS: TestXA1GuardLoans/full/declared (0.00s)
+    --- PASS: TestXA1GuardLoans/full/undeclared (0.00s)
+=== RUN   TestXA1GuardBorrowedWait
+=== RUN   TestXA1GuardBorrowedWait/none
+=== RUN   TestXA1GuardBorrowedWait/basic
+=== RUN   TestXA1GuardBorrowedWait/full
+--- PASS: TestXA1GuardBorrowedWait (0.00s)
+    --- PASS: TestXA1GuardBorrowedWait/none (0.00s)
+    --- PASS: TestXA1GuardBorrowedWait/basic (0.00s)
+    --- PASS: TestXA1GuardBorrowedWait/full (0.00s)
+=== RUN   TestXA1GuardJoinedWait
+=== RUN   TestXA1GuardJoinedWait/none/success
+    xa_wait_test.go:116: both factories joined, physical releases before Run returned = 1/1
+=== RUN   TestXA1GuardJoinedWait/none/setup-failure
+    xa_wait_test.go:116: both factories joined, physical releases before Run returned = 1/0
+=== RUN   TestXA1GuardJoinedWait/none/cancel
+    xa_wait_test.go:116: both factories joined, physical releases before Run returned = 1/1
+=== RUN   TestXA1GuardJoinedWait/basic/success
+    xa_wait_test.go:116: both factories joined, physical releases before Run returned = 1/1
+=== RUN   TestXA1GuardJoinedWait/basic/setup-failure
+    xa_wait_test.go:116: both factories joined, physical releases before Run returned = 1/0
+=== RUN   TestXA1GuardJoinedWait/basic/cancel
+    xa_wait_test.go:116: both factories joined, physical releases before Run returned = 1/1
+=== RUN   TestXA1GuardJoinedWait/full/success
+    xa_wait_test.go:116: both factories joined, physical releases before Run returned = 1/1
+=== RUN   TestXA1GuardJoinedWait/full/setup-failure
+    xa_wait_test.go:116: both factories joined, physical releases before Run returned = 1/0
+=== RUN   TestXA1GuardJoinedWait/full/cancel
+    xa_wait_test.go:116: both factories joined, physical releases before Run returned = 1/1
+--- PASS: TestXA1GuardJoinedWait (0.01s)
+    --- PASS: TestXA1GuardJoinedWait/none/success (0.01s)
+    --- PASS: TestXA1GuardJoinedWait/none/setup-failure (0.00s)
+    --- PASS: TestXA1GuardJoinedWait/none/cancel (0.00s)
+    --- PASS: TestXA1GuardJoinedWait/basic/success (0.00s)
+    --- PASS: TestXA1GuardJoinedWait/basic/setup-failure (0.00s)
+    --- PASS: TestXA1GuardJoinedWait/basic/cancel (0.00s)
+    --- PASS: TestXA1GuardJoinedWait/full/success (0.00s)
+    --- PASS: TestXA1GuardJoinedWait/full/setup-failure (0.00s)
+    --- PASS: TestXA1GuardJoinedWait/full/cancel (0.00s)
+=== RUN   TestXA1GuardSharedCapacity
+=== RUN   TestXA1GuardSharedCapacity/none
+    xa_wait_test.go:144: B limit=1 outer opens/releases=1/1 inner=0/0
+=== RUN   TestXA1GuardSharedCapacity/basic
+    xa_wait_test.go:144: B limit=1 outer opens/releases=1/1 inner=0/0
+=== RUN   TestXA1GuardSharedCapacity/full
+    xa_wait_test.go:144: B limit=1 outer opens/releases=1/1 inner=0/0
+--- PASS: TestXA1GuardSharedCapacity (0.01s)
+    --- PASS: TestXA1GuardSharedCapacity/none (0.01s)
+    --- PASS: TestXA1GuardSharedCapacity/basic (0.00s)
+    --- PASS: TestXA1GuardSharedCapacity/full (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/vm	0.822s

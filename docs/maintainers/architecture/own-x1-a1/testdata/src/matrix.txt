@@ -1,0 +1,351 @@
+package ownx1_test
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"runtime/debug"
+	"testing"
+
+	"github.com/MontFerret/ferret/v2/pkg/compiler"
+	r "github.com/MontFerret/ferret/v2/pkg/runtime"
+	"github.com/MontFerret/ferret/v2/pkg/source"
+	"github.com/MontFerret/ferret/v2/pkg/vm"
+)
+
+type (
+	meter struct {
+		starts, active, peak, closes, refused, limit int
+		order                                        []int
+		trace                                        bool
+		down                                         bool
+	}
+	handle struct {
+		r.Value
+		id, closed int
+		pool       *meter
+		fault      error
+		explode    bool
+	}
+	domain struct {
+		pool   *meter
+		values []*handle
+	}
+	borrower struct {
+		r.Value
+		child *handle
+	}
+	querySource struct {
+		r.Value
+		m *meter
+	}
+)
+
+var (
+	primary   = errors.New("selected work failure")
+	secondary = errors.New("physical release failure")
+)
+
+func (m *meter) create() *handle {
+	m.starts++
+	m.active++
+	m.peak = max(m.peak, m.active)
+	return &handle{Value: r.Int(42), id: m.starts, pool: m}
+}
+func (h *handle) Copy() r.Value { return h }
+func (h *handle) read() (r.Value, error) {
+	if h.closed != 0 {
+		return nil, errors.New("invalid handle")
+	}
+	return h.Value, nil
+}
+func (h *handle) MarshalJSON() ([]byte, error) { _, err := h.read(); return []byte("42"), err }
+func (h *handle) Close() error {
+	h.closed++
+	h.pool.active--
+	h.pool.closes++
+	if h.pool.trace {
+		h.pool.order = append(h.pool.order, h.id)
+	}
+	if h.closed != 1 {
+		return errors.New("double release")
+	}
+	if h.explode {
+		panic("release")
+	}
+	return h.fault
+}
+func (d *domain) Close() error {
+	var err error
+	for i := len(d.values) - 1; i >= 0; i-- {
+		e := func() (failure error) {
+			defer func() {
+				if p := recover(); p != nil {
+					failure = &r.CleanupPanic{Payload: p, Stack: debug.Stack()}
+				}
+			}()
+			return d.values[i].Close()
+		}()
+		if e != nil {
+			err = errors.Join(err, e)
+		}
+	}
+	d.values = nil
+	return err
+}
+func (m *meter) factory() (r.Value, func() error, error) {
+	h := m.create()
+	return h, h.Close, nil
+}
+func (m *meter) live(ctx context.Context, s vm.XScope) (*handle, error) {
+	if m.down {
+		return nil, errors.New("provider shutdown")
+	}
+	if s == nil {
+		d, ok := vm.XDomain(ctx, func() io.Closer { return &domain{pool: m} }).(*domain)
+		if !ok || d.pool != m {
+			return nil, r.ErrOwnershipUnavailable
+		}
+		if m.limit > 0 && len(d.values) >= m.limit {
+			m.refused++
+			return nil, r.ErrAcquisitionLimit
+		}
+		h := m.create()
+		d.values = append(d.values, h)
+		return h, nil
+	}
+	v, g, e := s.Open(m.factory)
+	if e != nil {
+		if errors.Is(e, r.ErrAcquisitionLimit) {
+			m.refused++
+		}
+		return nil, e
+	}
+	if e = s.Publish(g); e != nil {
+		return nil, e
+	}
+	return v.(*handle), nil
+}
+func (m *meter) open(ctx context.Context, s vm.XScope, _ ...r.Value) (r.Value, error) {
+	return m.live(ctx, s)
+}
+func (m *meter) temp(_ context.Context, s vm.XScope, _ ...r.Value) (r.Value, error) {
+	if s == nil {
+		h := m.create()
+		defer h.Close()
+		return h.read()
+	}
+	v, _, e := s.Open(m.factory)
+	if e != nil {
+		return nil, e
+	}
+	return v.(*handle).read()
+}
+func (q *querySource) QueryStep(context.Context, r.Query) (vm.XOutcome, error) {
+	return vm.XOutcome{Run: func(ctx context.Context, s vm.XScope) (r.Value, error) {
+		h, e := q.m.live(ctx, s)
+		if e != nil {
+			return nil, e
+		}
+		return r.NewArrayWith(&borrower{r.String("row"), h}), nil
+	}}, nil
+}
+func mustOK(t testing.TB, e error) {
+	t.Helper()
+	if e != nil {
+		t.Fatal(e)
+	}
+}
+func setup(t testing.TB, level compiler.OptimizationLevel, q string, options ...vm.EnvironmentOption) (*vm.VM, *vm.Environment) {
+	t.Helper()
+	c, e := compiler.New(compiler.WithOptimizationLevel(level))
+	mustOK(t, e)
+	p, e := c.Compile(t.Context(), source.NewAnonymous(q))
+	mustOK(t, e)
+	m, e := vm.New(p)
+	mustOK(t, e)
+	t.Cleanup(func() { mustOK(t, m.Close()) })
+	env, e := vm.NewEnvironment(options)
+	mustOK(t, e)
+	return m, env
+}
+func levels(t *testing.T, f func(*testing.T, compiler.OptimizationLevel)) {
+	for _, l := range []compiler.OptimizationLevel{compiler.None, compiler.Basic, compiler.Full} {
+		t.Run(l.String(), func(t *testing.T) { f(t, l) })
+	}
+}
+func TestXA1Results(t *testing.T) {
+	levels(t, func(t *testing.T, l compiler.OptimizationLevel) {
+		for _, q := range []string{"RETURN OPENX()", "LET x=OPENX() RETURN {a:x,b:[x,x]}", "LET x=OPENX() LET a=[x] RETURN 7", "RETURN QUERY ONE 'items' IN @doc USING css"} {
+			t.Run(q, func(t *testing.T) {
+				m := &meter{trace: true}
+				var held []*handle
+				open := func(c context.Context, s vm.XScope, _ ...r.Value) (r.Value, error) {
+					h, e := m.live(c, s)
+					held = append(held, h)
+					return h, e
+				}
+				machine, env := setup(t, l, q, vm.XFunction("OPENX", vm.MayAcquire, open), vm.WithParam("doc", &querySource{r.String("source"), m}))
+				a, e := machine.Run(t.Context(), env)
+				mustOK(t, e)
+				b, e := machine.Run(t.Context(), env)
+				mustOK(t, e)
+				if m.active != 2 || m.starts != 2 || m.closes != 0 {
+					t.Fatal(m)
+				}
+				if len(held) == 0 {
+					held = []*handle{a.Root().(*borrower).child, b.Root().(*borrower).child}
+				}
+				if q == "LET x=OPENX() LET a=[x] RETURN 7" && a.Root() != r.Int(7) {
+					t.Fatal(a.Root())
+				}
+				if q == "LET x=OPENX() RETURN {a:x,b:[x,x]}" {
+					obj := a.Root().(r.Map)
+					direct, e := obj.Get(t.Context(), r.String("a"))
+					mustOK(t, e)
+					items, e := obj.Get(t.Context(), r.String("b"))
+					mustOK(t, e)
+					for i := range 2 {
+						x, e := items.(r.List).At(t.Context(), r.Int(i))
+						mustOK(t, e)
+						if x != direct || x != held[0] {
+							t.Fatal("identity")
+						}
+					}
+				}
+				m.down = true
+				_, e = machine.Run(t.Context(), env)
+				if e == nil || m.starts != 2 {
+					t.Fatal("shutdown admitted new work", e, m)
+				}
+				mustOK(t, machine.Close())
+				mustOK(t, b.Close())
+				_, e = held[0].read()
+				mustOK(t, e)
+				if _, e = held[1].read(); e == nil || m.active != 1 {
+					t.Fatal(m)
+				}
+				mustOK(t, a.Close())
+				mustOK(t, a.Close())
+				if m.active != 0 || m.closes != 2 || fmt.Sprint(m.order) != "[2 1]" || a.Root() != r.None {
+					t.Fatal(m)
+				}
+				t.Logf("active max=%d physical order=%v", m.peak, m.order)
+			})
+		}
+	})
+}
+func TestXA1Loan(t *testing.T) {
+	levels(t, func(t *testing.T, l compiler.OptimizationLevel) {
+		m := new(meter)
+		h := m.create()
+		var saved r.Value
+		machine, env := setup(t, l, "FUNC id(x) => x RETURN {held:[id(ECHOX(@loan)),@loan]}", vm.WithParam("loan", h), vm.WithFunction("ECHOX", func(_ r.CallContext, a ...r.Value) (r.Value, error) { saved = a[0]; return saved, nil }))
+		out, e := machine.Run(t.Context(), env)
+		mustOK(t, e)
+		mustOK(t, out.Close())
+		mustOK(t, machine.Close())
+		if saved != h || m.closes != 0 {
+			t.Fatal(m)
+		}
+		_, e = h.read()
+		mustOK(t, e)
+		mustOK(t, h.Close())
+	})
+}
+func TestXA1OpaqueFailure(t *testing.T) {
+	levels(t, func(t *testing.T, l compiler.OptimizationLevel) {
+		for _, protected := range []bool{false, true} {
+			m := new(meter)
+			box := &borrower{Value: r.Int(0)}
+			q := "RETURN SAVEX(@box)"
+			if protected {
+				q = "LET x=SAVEX(@box)? RETURN READX(@box)"
+			}
+			machine, env := setup(t, l, q, vm.WithParam("box", box), vm.XFunction("SAVEX", vm.MayAcquire, func(ctx context.Context, s vm.XScope, a ...r.Value) (r.Value, error) {
+				h, e := m.live(ctx, s)
+				if e != nil {
+					return nil, e
+				}
+				a[0].(*borrower).child = h
+				return nil, primary
+			}), vm.WithFunction("READX", func(_ r.CallContext, a ...r.Value) (r.Value, error) { return a[0].(*borrower).child.read() }))
+			out, e := machine.Run(t.Context(), env)
+			if protected {
+				mustOK(t, e)
+				if out.Root() != r.Int(42) || m.active != 1 {
+					t.Fatal(m)
+				}
+				mustOK(t, out.Close())
+			} else if out != nil || !errors.Is(e, primary) {
+				t.Fatal(out, e)
+			}
+			if m.closes != 1 || m.active != 0 {
+				t.Fatal(m)
+			}
+			if _, e = box.child.read(); e == nil {
+				t.Fatal("borrow escaped disposal")
+			}
+		}
+	})
+}
+func TestXA1Convert(t *testing.T) {
+	levels(t, func(t *testing.T, l compiler.OptimizationLevel) {
+		for _, tc := range []struct {
+			q           string
+			used, limit int
+			fail        bool
+		}{{"RETURN 7", 0, 1, false}, {"LET x=OPENX() RETURN 7", 1, 1, false}, {"LET x=OPENX() RETURN 7", 1, 2, false}, {"RETURN 7", 0, 1, true}} {
+			m := &meter{limit: tc.limit}
+			machine, env := setup(t, l, tc.q, vm.XFunction("OPENX", vm.MayAcquire, m.open))
+			env.XLimit = tc.limit
+			a, e := machine.Run(t.Context(), env)
+			mustOK(t, e)
+			b, e := machine.Run(t.Context(), env)
+			mustOK(t, e)
+			mustOK(t, b.Close())
+			if m.active != tc.used {
+				t.Fatal(m)
+			}
+			attempt := func(root r.Value) (vm.XOutcome, error) {
+				if root != r.Int(7) {
+					t.Fatal(root)
+				}
+				return vm.XOutcome{Run: func(ctx context.Context, s vm.XScope) (r.Value, error) {
+					h, e := m.live(ctx, s)
+					if e != nil {
+						return nil, e
+					}
+					if tc.fail {
+						return nil, primary
+					}
+					return h.read()
+				}}, nil
+			}
+			v, e := vm.XMaterialize(t.Context(), a, attempt)
+			if tc.used == tc.limit {
+				if !errors.Is(e, r.ErrAcquisitionLimit) || m.refused != 1 || m.starts != 2*tc.used {
+					t.Fatal(m, e)
+				}
+			} else if tc.fail {
+				if !errors.Is(e, primary) || m.active != 1 {
+					t.Fatal(e, m)
+				}
+			} else {
+				mustOK(t, e)
+				if v != r.Int(42) || m.active != tc.used+1 {
+					t.Fatal(v, m)
+				}
+			}
+			if _, e := vm.XMaterialize(t.Context(), a, attempt); !errors.Is(e, r.ErrInvalidOperation) {
+				t.Fatal("second attempt", e)
+			}
+			mustOK(t, a.Close())
+			if m.active != 0 || m.starts != m.closes {
+				t.Fatal(m)
+			}
+			t.Logf("initial=%d limit=%d starts=%d refused=%d closed=%d", tc.used, tc.limit, m.starts, m.refused, m.closes)
+		}
+	})
+}

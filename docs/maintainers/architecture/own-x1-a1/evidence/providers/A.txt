@@ -1,0 +1,60 @@
+=== RUN   TestHTTP
+    http_test.go:61: A GET limit=4 response bytes=4 observed_by_next_callback=true closes=1
+    http_test.go:61: A GET limit=3 response bytes=4 observed_by_next_callback=false closes=1
+--- PASS: TestHTTP (0.03s)
+=== RUN   TestCDPFQL
+    live_test.go:17: browser=Brave Browser Chrome/159.0.8154.59
+=== RUN   TestCDPFQL/overlap
+    live_test.go:88: A independent raw results, targets=1/2/1/0, encoded after VM close="inside"
+=== RUN   TestCDPFQL/mixed
+    live_test.go:131: A SQL plus page starts=0 refused=true paired=false DB and tx retired, targets=0
+=== RUN   TestCDPFQL/mixed_fixed_pair
+    live_test.go:131: A SQL plus page starts=1 refused=false paired=true DB and tx retired, targets=0
+--- PASS: TestCDPFQL (0.87s)
+    --- PASS: TestCDPFQL/overlap (0.27s)
+    --- PASS: TestCDPFQL/mixed (0.01s)
+    --- PASS: TestCDPFQL/mixed_fixed_pair (0.12s)
+=== RUN   TestSQLite
+=== RUN   TestSQLite/loan=false/discard
+    sqlite_test.go:128: A committed=0 observer_write=ok db_live=false tx_live=false adapter_close(db/tx)=1/0 SQL_domain_roots=1
+=== RUN   TestSQLite/loan=false/failure
+    sqlite_test.go:128: A committed=0 observer_write=ok db_live=false tx_live=false adapter_close(db/tx)=1/0 SQL_domain_roots=1
+=== RUN   TestSQLite/loan=false/commit
+    sqlite_test.go:128: A committed=1 observer_write=ok db_live=false tx_live=false adapter_close(db/tx)=1/0 SQL_domain_roots=1
+=== RUN   TestSQLite/loan=false/return
+    sqlite_test.go:128: A committed=0 observer_write=ok db_live=false tx_live=false adapter_close(db/tx)=1/0 SQL_domain_roots=1
+=== RUN   TestSQLite/loan=true/discard
+    sqlite_test.go:128: A committed=0 observer_write=ok db_live=true tx_live=false adapter_close(db/tx)=0/1 SQL_domain_roots=1
+=== RUN   TestSQLite/loan=true/failure
+    sqlite_test.go:128: A committed=0 observer_write=ok db_live=true tx_live=false adapter_close(db/tx)=0/1 SQL_domain_roots=1
+=== RUN   TestSQLite/loan=true/commit
+    sqlite_test.go:128: A committed=1 observer_write=ok db_live=true tx_live=false adapter_close(db/tx)=0/1 SQL_domain_roots=1
+=== RUN   TestSQLite/loan=true/return
+    sqlite_test.go:128: A committed=0 observer_write=ok db_live=true tx_live=false adapter_close(db/tx)=0/1 SQL_domain_roots=1
+--- PASS: TestSQLite (0.02s)
+    --- PASS: TestSQLite/loan=false/discard (0.00s)
+    --- PASS: TestSQLite/loan=false/failure (0.02s)
+    --- PASS: TestSQLite/loan=false/commit (0.00s)
+    --- PASS: TestSQLite/loan=false/return (0.00s)
+    --- PASS: TestSQLite/loan=true/discard (0.00s)
+    --- PASS: TestSQLite/loan=true/failure (0.00s)
+    --- PASS: TestSQLite/loan=true/commit (0.00s)
+    --- PASS: TestSQLite/loan=true/return (0.00s)
+=== RUN   TestSQLiteOverlap
+    sqlite_test.go:162: A two independent transactions, adapter_close(db/tx)=2/0 SQL_domain_roots=2
+--- PASS: TestSQLiteOverlap (0.00s)
+=== RUN   TestSQLiteLastConnection
+=== RUN   TestSQLiteLastConnection/loan
+    sqlite_test.go:237: A loan usable_after_raw_close=true physical_table_after_raw_close=true
+=== RUN   TestSQLiteLastConnection/echo
+    sqlite_test.go:237: A echo usable_after_raw_close=true physical_table_after_raw_close=true
+=== RUN   TestSQLiteLastConnection/owned
+    sqlite_test.go:237: A owned usable_after_raw_close=false physical_table_after_raw_close=false
+=== RUN   TestSQLiteLastConnection/aliased
+    sqlite_test.go:237: A aliased usable_after_raw_close=false physical_table_after_raw_close=false
+--- PASS: TestSQLiteLastConnection (0.01s)
+    --- PASS: TestSQLiteLastConnection/loan (0.00s)
+    --- PASS: TestSQLiteLastConnection/echo (0.00s)
+    --- PASS: TestSQLiteLastConnection/owned (0.00s)
+    --- PASS: TestSQLiteLastConnection/aliased (0.00s)
+PASS

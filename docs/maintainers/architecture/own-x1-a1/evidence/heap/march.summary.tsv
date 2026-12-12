@@ -1,0 +1,14 @@
+case	phase	median_heap_delta_B	min_B	max_B	min_live	max_live
+result	base	0	0	0	0	0
+result	open	8390744	8390632	8396064	128	128
+result	idle	8390728	8390616	8396048	128	128
+result	host-drop	8390728	8390616	8396048	128	128
+result	reuse	2120	2008	7440	0	0
+result	disposed	-7736	-7832	-2416	0	0
+original	base	0	0	0	0	0
+original	open	8390632	8390632	8390632	128	128
+original	idle	8390616	8390616	8395936	128	128
+original	clear-registers	-3400	-3416	1904	0	0
+original	host-drop	-3400	-3416	1904	0	0
+original	reuse	2024	2008	7328	0	0
+original	disposed	-7784	-7800	-2480	0	0

@@ -1,0 +1,10 @@
+=== RUN   TestProviderCDP
+    browser_test.go:120: browser=Brave Browser Chrome/159.0.8154.59
+=== RUN   TestProviderCDP/driver_cleanup=false
+    browser_test.go:176: element.Close retained usability, navigation invalidated old generation, DOM stream.Close succeeded, fixture targets open/page.Close/driver.Close=1/0/0
+=== RUN   TestProviderCDP/driver_cleanup=true
+    browser_test.go:176: element.Close retained usability, navigation invalidated old generation, DOM stream.Close succeeded, fixture targets open/page.Close/driver.Close=1/1/0
+--- PASS: TestProviderCDP (3.21s)
+    --- PASS: TestProviderCDP/driver_cleanup=false (0.20s)
+    --- PASS: TestProviderCDP/driver_cleanup=true (0.27s)
+PASS

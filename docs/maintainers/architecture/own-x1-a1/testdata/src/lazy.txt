@@ -1,0 +1,102 @@
+package vm
+
+import (
+	"context"
+	"sync"
+
+	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+)
+
+// Sensitivity test. Only B's MayAcquire native attempts use this variant.
+// Retained copies share one revocation point even if nobody requests a scope.
+type xLazy struct {
+	context.Context
+	mu     sync.Mutex
+	run    *xRun
+	issued *xIssued
+}
+
+func (c *xLazy) get() (*xIssued, error) {
+	c.mu.Lock()
+	defer c.mu.Unlock()
+	if c.run == nil {
+		return nil, runtime.ErrOwnershipUnavailable
+	}
+	if c.issued == nil {
+		origin := c.run.account().PermitContext(c.Context)
+		owner, err := origin.Private()
+		if err != nil {
+			origin.Revoke()
+			return nil, err
+		}
+		c.issued = &xIssued{c.Context, origin, &xScope{owner, owner.PermitContext(c.Context), MayAcquire}}
+	}
+	return c.issued, nil
+}
+func (c *xLazy) Open(create func() (runtime.Value, func() error, error)) (runtime.Value, *runtime.Acquisition, error) {
+	issued, e := c.get()
+	if e != nil {
+		return nil, nil, e
+	}
+	return issued.scope.Open(create)
+}
+func (c *xLazy) Publish(a *runtime.Acquisition) error {
+	issued, e := c.get()
+	if e != nil {
+		return e
+	}
+	return issued.scope.Publish(a)
+}
+func (c *xLazy) Settle(a *runtime.Acquisition) error {
+	issued, e := c.get()
+	if e != nil {
+		return e
+	}
+	return issued.scope.Settle(a)
+}
+func (c *xLazy) OwnershipPermit() ownership.Permit {
+	issued, e := c.get()
+	if e != nil {
+		return ownership.Permit{}
+	}
+	return issued.origin
+}
+func (c *xLazy) Adopt(a runtime.ManagedResource) error {
+	issued, e := c.get()
+	if e != nil {
+		return e
+	}
+	return issued.Adopt(a)
+}
+func (c *xLazy) finish() error {
+	c.mu.Lock()
+	issued := c.issued
+	c.run = nil
+	c.issued = nil
+	c.mu.Unlock()
+	if issued == nil {
+		return nil
+	}
+	scope := issued.scope.(*xScope)
+	issued.origin.Revoke()
+	scope.permit.Revoke()
+	return scope.private.Drain()
+}
+func (x *xRun) lazyCall(ctx runtime.CallContext, fn func(runtime.CallContext) (runtime.Value, error)) (v runtime.Value, err error) {
+	if err = ctx.Err(); err != nil {
+		return nil, err
+	}
+	c := &xLazy{Context: ctx, run: x}
+	defer func() {
+		if e := c.finish(); e != nil {
+			if err != nil {
+				err = cleanup.WithFailures(err, e)
+			} else {
+				cleanup.Unwinding(ctx, e)
+			}
+		}
+	}()
+	return fn(c)
+}

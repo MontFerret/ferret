@@ -1,0 +1,112 @@
+=== RUN   TestSessionCustomCodecRetainsOwnershipHook
+=== RUN   TestSessionCustomCodecRetainsOwnershipHook/application/json
+=== RUN   TestSessionCustomCodecRetainsOwnershipHook/application/vnd.msgpack
+--- PASS: TestSessionCustomCodecRetainsOwnershipHook (0.02s)
+    --- PASS: TestSessionCustomCodecRetainsOwnershipHook/application/json (0.02s)
+    --- PASS: TestSessionCustomCodecRetainsOwnershipHook/application/vnd.msgpack (0.00s)
+=== RUN   TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook
+=== RUN   TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook/application/json/value
+=== RUN   TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook/application/json/pointer
+=== RUN   TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook/application/vnd.msgpack/value
+=== RUN   TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook/application/vnd.msgpack/pointer
+--- PASS: TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook (0.00s)
+    --- PASS: TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook/application/json/value (0.00s)
+    --- PASS: TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook/application/json/pointer (0.00s)
+    --- PASS: TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook/application/vnd.msgpack/value (0.00s)
+    --- PASS: TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook/application/vnd.msgpack/pointer (0.00s)
+=== RUN   TestSessionCodecAdoptsResourcesAppendedBySuccessfulChildHook
+=== RUN   TestSessionCodecAdoptsResourcesAppendedBySuccessfulChildHook/application/json
+=== RUN   TestSessionCodecAdoptsResourcesAppendedBySuccessfulChildHook/application/vnd.msgpack
+--- PASS: TestSessionCodecAdoptsResourcesAppendedBySuccessfulChildHook (0.00s)
+    --- PASS: TestSessionCodecAdoptsResourcesAppendedBySuccessfulChildHook/application/json (0.00s)
+    --- PASS: TestSessionCodecAdoptsResourcesAppendedBySuccessfulChildHook/application/vnd.msgpack (0.00s)
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/direct/owned
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/containers/owned
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/deep/owned
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/cycle/owned
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/resource_aliases/owned
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/nil_containers/owned
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/direct/owned
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/containers/owned
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/deep/owned
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/cycle/owned
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/resource_aliases/owned
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/nil_containers/owned
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/direct/owned
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/containers/owned
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/deep/owned
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/cycle/owned
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/resource_aliases/owned
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/nil_containers/owned
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/direct/borrowed
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/containers/borrowed
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/deep/borrowed
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/cycle/borrowed
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/resource_aliases/borrowed
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/nil_containers/borrowed
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/direct/borrowed
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/containers/borrowed
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/deep/borrowed
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/cycle/borrowed
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/resource_aliases/borrowed
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/nil_containers/borrowed
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/direct/borrowed
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/containers/borrowed
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/deep/borrowed
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/cycle/borrowed
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/resource_aliases/borrowed
+=== RUN   TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/nil_containers/borrowed
+--- PASS: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure (0.05s)
+    --- PASS: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/direct/owned (0.00s)
+    --- PASS: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/containers/owned (0.00s)
+    --- PASS: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/deep/owned (0.01s)
+    --- PASS: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/cycle/owned (0.00s)
+    --- PASS: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/resource_aliases/owned (0.00s)
+    --- PASS: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/nil_containers/owned (0.00s)
+    --- PASS: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/direct/owned (0.00s)
+    --- PASS: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/containers/owned (0.00s)
+    --- PASS: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/deep/owned (0.01s)
+    --- PASS: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/cycle/owned (0.00s)
+    --- PASS: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/resource_aliases/owned (0.00s)
+    --- PASS: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/nil_containers/owned (0.00s)
+    --- PASS: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/direct/owned (0.00s)
+    --- PASS: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/containers/owned (0.00s)
+    --- PASS: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/deep/owned (0.01s)
+    --- PASS: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/cycle/owned (0.00s)
+    --- PASS: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/resource_aliases/owned (0.00s)
+    --- PASS: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/nil_containers/owned (0.00s)
+    --- PASS: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/direct/borrowed (0.00s)
+    --- PASS: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/containers/borrowed (0.00s)
+    --- PASS: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/deep/borrowed (0.01s)
+    --- PASS: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/cycle/borrowed (0.00s)
+    --- PASS: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/resource_aliases/borrowed (0.00s)
+    --- PASS: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/nil_containers/borrowed (0.00s)
+    --- PASS: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/direct/borrowed (0.00s)
+    --- PASS: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/containers/borrowed (0.00s)
+    --- PASS: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/deep/borrowed (0.01s)
+    --- PASS: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/cycle/borrowed (0.00s)
+    --- PASS: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/resource_aliases/borrowed (0.00s)
+    --- PASS: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/nil_containers/borrowed (0.00s)
+    --- PASS: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/direct/borrowed (0.00s)
+    --- PASS: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/containers/borrowed (0.00s)
+    --- PASS: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/deep/borrowed (0.01s)
+    --- PASS: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/cycle/borrowed (0.00s)
+    --- PASS: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/resource_aliases/borrowed (0.00s)
+    --- PASS: TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/nil_containers/borrowed (0.00s)
+=== RUN   TestSessionRunReturnsOutputWhenResultCleanupFails
+--- PASS: TestSessionRunReturnsOutputWhenResultCleanupFails (0.00s)
+=== RUN   TestSessionRunClosesNestedLiveValuesDiscoveredDuringEncoding
+--- PASS: TestSessionRunClosesNestedLiveValuesDiscoveredDuringEncoding (0.00s)
+=== RUN   TestSessionAfterRunFailurePreservesOutputAndResourceOwnership
+=== RUN   TestSessionAfterRunFailurePreservesOutputAndResourceOwnership/successful_output
+=== RUN   TestSessionAfterRunFailurePreservesOutputAndResourceOwnership/output_and_cleanup_failure
+=== RUN   TestSessionAfterRunFailurePreservesOutputAndResourceOwnership/missing_codec
+=== RUN   TestSessionAfterRunFailurePreservesOutputAndResourceOwnership/encoding_failure
+--- PASS: TestSessionAfterRunFailurePreservesOutputAndResourceOwnership (0.00s)
+    --- PASS: TestSessionAfterRunFailurePreservesOutputAndResourceOwnership/successful_output (0.00s)
+    --- PASS: TestSessionAfterRunFailurePreservesOutputAndResourceOwnership/output_and_cleanup_failure (0.00s)
+    --- PASS: TestSessionAfterRunFailurePreservesOutputAndResourceOwnership/missing_codec (0.00s)
+    --- PASS: TestSessionAfterRunFailurePreservesOutputAndResourceOwnership/encoding_failure (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/engine	0.388s

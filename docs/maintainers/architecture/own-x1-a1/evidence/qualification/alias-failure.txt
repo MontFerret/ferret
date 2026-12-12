@@ -1,0 +1,11 @@
+=== RUN   TestXA1Delivery
+=== RUN   TestXA1Delivery/conversion
+    delivery_test.go:168: &{{application/x-step 1 true} [55]} <nil>
+=== RUN   TestXA1Delivery/prefix
+    delivery_test.go:162: <nil>
+--- FAIL: TestXA1Delivery (0.02s)
+    --- FAIL: TestXA1Delivery/conversion (0.02s)
+    --- FAIL: TestXA1Delivery/prefix (0.00s)
+FAIL
+FAIL	github.com/MontFerret/ferret/v2/ownx1	0.312s
+FAIL

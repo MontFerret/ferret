@@ -1,0 +1,46 @@
+package ownx1_test
+
+import (
+	"fmt"
+	"testing"
+
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+)
+
+func scales() []workload {
+	var rows []workload
+	for _, form := range []struct{ label, call string }{{"Fixed", "FIXEDX(i)"}, {"Var", "ECHOX(i)"}, {"Scratch", "ECHOX(i,i,i,i,i)"}} {
+		for _, n := range []int{1, 2, 16, 17, 18, 128, 65536} {
+			rows = append(rows, workload{fmt.Sprintf("%s/n%d", form.label, n), fmt.Sprintf("RETURN (FOR i IN 1..%d RETURN %s)", n, form.call), series(n, 1)})
+		}
+	}
+	return rows
+}
+func TestScale(t *testing.T) {
+	for _, w := range scales() {
+		t.Run(w.name, func(t *testing.T) {
+			run := plain(t, w)
+			if err := run(func(v runtime.Value) {
+				if render(t, v) != w.want {
+					t.Fatal("wrong output")
+				}
+			}); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+}
+func BenchmarkScale(b *testing.B) {
+	for _, w := range scales() {
+		b.Run(w.name, func(b *testing.B) {
+			run := plain(b, w)
+			b.ReportAllocs()
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
+				if e := run(nil); e != nil {
+					b.Fatal(e)
+				}
+			}
+		})
+	}
+}

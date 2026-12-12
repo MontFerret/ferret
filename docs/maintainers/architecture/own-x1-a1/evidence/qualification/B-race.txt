@@ -1,0 +1,43 @@
+--- FAIL: TestXA1Reentry (0.00s)
+    regression_test.go:27: nested=<nil> read=<nil> active=1 closed=0
+--- FAIL: TestXA1FailedRebind (0.00s)
+    regression_test.go:39: rebind: unresolved function, incorrect producer starts=1
+--- FAIL: TestXA1NilEnv (0.00s)
+panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+[signal SIGSEGV: segmentation violation code=0x2 addr=0x0 pc=0x1048c8da4]
+
+goroutine 75 [running]:
+testing.tRunner.func1.2({0x105606f18, 0x10573a830})
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/testing/testing.go:2125 +0x2b8
+testing.tRunner.func1()
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/testing/testing.go:2128 +0x438
+panic({0x105606f18?, 0x10573a830?})
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/runtime/panic.go:859 +0x120
+github.com/MontFerret/ferret/v2/pkg/vm.MergeEnvironments({0xc0005cdea0, 0x2, 0x2?})
+	/private/tmp/xa1lab/validated/B/pkg/vm/env.go:101 +0x5f4
+github.com/MontFerret/ferret/v2/ownx1_test.TestXA1NilEnv(0xc000153208)
+	/private/tmp/xa1lab/validated/B/ownx1/regression_test.go:55 +0x1e8
+testing.tRunner(0xc000153208, 0x1056d93a0)
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/testing/testing.go:2195 +0x168
+created by testing.(*T).Run in goroutine 1
+	/opt/homebrew/Cellar/go/1.27.4/libexec/src/testing/testing.go:2260 +0x7c0
+FAIL	github.com/MontFerret/ferret/v2/ownx1	6.197s
+ok  	github.com/MontFerret/ferret/v2/pkg/vm	5.698s
+--- FAIL: TestMaterializationPreservesCallerContext (0.00s)
+    --- FAIL: TestMaterializationPreservesCallerContext/native (0.00s)
+        output_context_test.go:71: hook calls=0, want 1
+    --- FAIL: TestMaterializationPreservesCallerContext/debugger (0.00s)
+        output_context_test.go:71: hook calls=0, want 1
+--- FAIL: TestMaterializationPreservesCallerContext (0.00s)
+    --- FAIL: TestMaterializationPreservesCallerContext/native (0.00s)
+        output_context_test.go:71: hook calls=0, want 1
+    --- FAIL: TestMaterializationPreservesCallerContext/debugger (0.00s)
+        output_context_test.go:71: hook calls=0, want 1
+--- FAIL: TestMaterializationPreservesCallerContext (0.00s)
+    --- FAIL: TestMaterializationPreservesCallerContext/native (0.00s)
+        output_context_test.go:71: hook calls=0, want 1
+    --- FAIL: TestMaterializationPreservesCallerContext/debugger (0.00s)
+        output_context_test.go:71: hook calls=0, want 1
+FAIL
+FAIL	github.com/MontFerret/ferret/v2/pkg/engine	0.654s
+FAIL

@@ -1,0 +1,230 @@
+package vm
+
+import (
+	"context"
+	"errors"
+	"io"
+	"testing"
+
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+)
+
+type (
+	xaSource struct {
+		*selfIterableSource
+		opens, live, released int
+		readErr, errorOnClose error
+		stop                  context.CancelFunc
+		panicOnClose          bool
+	}
+	xaReader struct {
+		src          *xaSource
+		read, closed bool
+	}
+)
+
+func (s *xaSource) CursorGrant(context.Context) (runtime.CursorGrant, error) {
+	return runtime.FreshCursor(func(context.Context) (runtime.Iterator, error) {
+		s.opens++
+		s.live++
+		return &xaReader{src: s}, nil
+	}), nil
+}
+
+func (s *xaSource) Iterate(context.Context) (runtime.Iterator, error) {
+	panic("fresh producer called via legacy Iterate")
+}
+
+func (c *xaReader) Next(ctx context.Context) (runtime.Value, runtime.Value, error) {
+	if c.closed {
+		panic("read after release")
+	}
+	if c.read {
+		return runtime.None, runtime.None, io.EOF
+	}
+	c.read = true
+	if c.src.stop != nil {
+		c.src.stop()
+		return nil, nil, ctx.Err()
+	}
+	return runtime.Int(7), runtime.ZeroInt, c.src.readErr
+}
+
+func (c *xaReader) Close() error {
+	c.src.live--
+	c.src.released++
+	if c.closed {
+		panic("double release")
+	}
+	c.closed = true
+	if c.src.panicOnClose {
+		panic("cursor fault")
+	}
+	return c.src.errorOnClose
+}
+
+func TestXA1GuardBoundaries(t *testing.T) {
+	for _, level := range optimizationLevels {
+		for _, tc := range []struct {
+			name, query string
+			outer, fail int
+		}{
+			{"catch", "LET a = (FOR x IN @src RETURN FAILX())? RETURN CHECKX(a)", 0, 1},
+			{"catch-limit", "LET a = (FOR x IN @src LIMIT 1 RETURN FAILX())? RETURN CHECKX(a)", 0, 1},
+			{"nested", "RETURN (FOR y IN @outer LET a = (FOR x IN @src LIMIT 1 RETURN FAILX())? RETURN CHECKX(a))", 1, 1},
+			{"protected-udf", "FUNC inner(s) => (FOR x IN s RETURN FAILX()) RETURN (FOR y IN @outer LET a = inner(@src)? RETURN CHECKX(a))", 1, 1},
+			{"limit", "LET a = (FOR x IN @src LIMIT 1 RETURN x) RETURN CHECKX(a)", 0, 0},
+			{"eof", "LET a = (FOR x IN @src RETURN x) RETURN CHECKX(a)", 0, 0},
+		} {
+			t.Run(level.String()+"/"+tc.name, func(t *testing.T) {
+				src := &xaSource{selfIterableSource: &selfIterableSource{}}
+				outer := &xaSource{selfIterableSource: &selfIterableSource{}}
+				checked, failed := 0, 0
+				env := mustNewEnvironment(t, WithParam("src", src), WithParam("outer", outer),
+					WithFunction("FAILX", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
+						failed++
+						if src.live != 1 || outer.live != tc.outer {
+							t.Errorf("wrong lifetime during body: inner=%d outer=%d", src.live, outer.live)
+						}
+						return nil, errors.New("recoverable")
+					}),
+					WithFunction("CHECKX", func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
+						checked++
+						if src.live != 0 || src.released != 1 || outer.live != tc.outer {
+							return nil, errors.New("wrong lifetime at continuation")
+						}
+						if tc.name == "protected-udf" {
+							if args[0] != runtime.None {
+								return nil, errors.New("expected protected NONE")
+							}
+						} else {
+							l, ok := args[0].(runtime.List)
+							if !ok {
+								return nil, errors.New("expected loop result")
+							}
+							n, err := l.Length(ctx)
+							if err != nil || int(n) != 1-tc.fail {
+								return nil, errors.New("wrong loop length")
+							}
+							if n == 1 {
+								v, err := l.At(ctx, 0)
+								if err != nil || v != runtime.Int(7) {
+									return nil, errors.New("wrong row")
+								}
+							}
+						}
+						return runtime.Int(42), nil
+					}))
+				instance := mustNewVM(t, mustCompileAt(t, level, tc.query))
+				res, err := instance.Run(t.Context(), env)
+				if err != nil {
+					t.Fatal(err)
+				}
+				val := res.Root()
+				if tc.outer != 0 {
+					l, ok := val.(runtime.List)
+					if !ok {
+						t.Fatalf("root %T", val)
+					}
+					val, err = l.At(t.Context(), 0)
+				}
+				if err != nil || val != runtime.Int(42) || checked != 1 || failed != tc.fail || outer.live != 0 || outer.released != tc.outer {
+					t.Fatalf("root %v err %v checked %d failed %d outer %+v", val, err, checked, failed, outer)
+				}
+				if err := errors.Join(res.Close(), res.Close(), instance.Close()); err != nil {
+					t.Fatal(err)
+				}
+				if src.opens != 1 || src.released != 1 || src.live != 0 || outer.opens != tc.outer || outer.released != tc.outer || src.closes != 0 || outer.closes != 0 {
+					t.Fatalf("wrong physical counts %+v %+v", src, outer)
+				}
+				t.Logf("check observed inner released once, outer live=%d, result=42, after close outstanding=0", tc.outer)
+			})
+		}
+	}
+}
+
+func TestXA1GuardFaults(t *testing.T) {
+	for _, level := range optimizationLevels {
+		for _, name := range []string{"cancel", "read-close", "read-panic", "caught-close"} {
+			t.Run(level.String()+"/"+name, func(t *testing.T) {
+				ctx, cancel := context.WithCancel(t.Context())
+				defer cancel()
+				readFault, closeFault := errors.New("read"), errors.New("close")
+				src := &xaSource{selfIterableSource: &selfIterableSource{}, readErr: readFault, errorOnClose: closeFault}
+				if name == "cancel" {
+					src.stop = cancel
+					readFault = context.Canceled
+				}
+				if name == "read-panic" {
+					src.panicOnClose = true
+				}
+				query := "RETURN (FOR x IN @src LIMIT 1 RETURN x)"
+				if name == "caught-close" {
+					query += "?"
+				}
+				instance := mustNewVM(t, mustCompileAt(t, level, query))
+				res, err := instance.Run(ctx, mustNewEnvironment(t, WithParam("src", src)))
+				if src.live != 0 || src.released != 1 || src.opens != 1 {
+					t.Fatalf("counts %+v err %v", src, err)
+				}
+				if name == "caught-close" {
+					if err != nil || res == nil {
+						t.Fatalf("expected caught outcome: %v", err)
+					}
+					if err = res.Close(); !errors.Is(err, closeFault) || errors.Is(err, readFault) {
+						t.Fatalf("cleanup %v", err)
+					}
+					if err = res.Close(); err != nil {
+						t.Fatal(err)
+					}
+				} else {
+					if res != nil || !errors.Is(err, readFault) {
+						t.Fatalf("primary err %v", err)
+					}
+					if name == "read-panic" {
+						var p *runtime.CleanupPanic
+						if !errors.As(err, &p) {
+							t.Fatalf("missing panic %v", err)
+						}
+					} else if !errors.Is(err, closeFault) {
+						t.Fatalf("missing close fault %v", err)
+					}
+				}
+				if err = instance.Close(); err != nil || src.released != 1 || src.closes != 0 {
+					t.Fatalf("unexpected final counts %+v err %v", src, err)
+				}
+			})
+		}
+	}
+}
+
+func TestXA1GuardLoans(t *testing.T) {
+	for _, level := range optimizationLevels {
+		for _, name := range []string{"declared", "undeclared"} {
+			t.Run(level.String()+"/"+name, func(t *testing.T) {
+				s := &selfIterableSource{values: []runtime.Value{runtime.Int(7)}}
+				var lender runtime.Value = s
+				if name == "declared" {
+					lender = declaredSelfIterableSource{s}
+				}
+				env := mustNewEnvironment(t, WithParam("src", lender), WithFunction("ECHOX", func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) { return args[0], nil }))
+				for _, query := range []string{"RETURN (FOR y IN ECHOX(@src) RETURN y)", "FUNC ident(x) => x RETURN ECHOX(ident(@src))", "LET h=ECHOX(@src) RETURN {left:[h],right:h}"} {
+					instance := mustNewVM(t, mustCompileAt(t, level, query))
+					res, err := instance.Run(t.Context(), env)
+					if err != nil {
+						t.Fatal(err)
+					}
+					if res.Root() == runtime.None || s.pos != 1 {
+						t.Fatalf("loan not read: %v", res.Root())
+					}
+					if err = errors.Join(res.Close(), instance.Close()); err != nil || s.closes != 0 {
+						t.Fatalf("lender closed %d err %v", s.closes, err)
+					}
+				}
+				if err := s.Close(); err != nil || s.closes != 1 {
+					t.Fatal("application release failed")
+				}
+			})
+		}
+	}
+}
