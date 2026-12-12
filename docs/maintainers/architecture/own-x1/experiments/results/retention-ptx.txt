@@ -1,0 +1,9 @@
+# Retained heap on PT transition build, host functions register
+vm     steady-state after  50000 runs of 10 resources:    +6168 B    +19 objects
+vm     steady-state after 100000 runs of 10 resources:    +6360 B    +22 objects
+vm     steady-state after 200000 runs of 10 resources:    +7624 B    +35 objects
+vm     after one run of 100000 resources and 100 small runs:    -44520 B   -422 objects
+vm     opened=2111000 leaked=0 extra-close=0
+engine steady-state after  20000 sessions of 10 resources:   +15032 B    +94 objects
+engine after one session of 100000 resources and 100 small sessions:        +0 B     +0 objects
+engine opened=311000 leaked=0 extra-close=0

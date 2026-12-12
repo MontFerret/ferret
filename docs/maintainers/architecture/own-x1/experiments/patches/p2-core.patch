@@ -1,0 +1,1581 @@
+diff --git a/pkg/engine/internal/session/output.go b/pkg/engine/internal/session/output.go
+index 6b820014..fe507d1b 100644
+--- a/pkg/engine/internal/session/output.go
++++ b/pkg/engine/internal/session/output.go
+@@ -5,9 +5,6 @@ import (
+ 	"errors"
+ 
+ 	"github.com/MontFerret/ferret/v2/pkg/encoding"
+-	encodingjson "github.com/MontFerret/ferret/v2/pkg/encoding/json"
+-	encodingmsgpack "github.com/MontFerret/ferret/v2/pkg/encoding/msgpack"
+-	"github.com/MontFerret/ferret/v2/pkg/internal/encodingownership"
+ 	"github.com/MontFerret/ferret/v2/pkg/runtime"
+ 	"github.com/MontFerret/ferret/v2/pkg/vm"
+ )
+@@ -20,25 +17,17 @@ func Materialize(ctx context.Context, registry *encoding.Registry, contentType s
+ 		return nil, err
+ 	}
+ 
++	// Encoding belongs to the caller's context, extended with the execution's
++	// cleanup scope: a value that acquires while it is encoded registers with
++	// the execution whose result it is part of.
++	ctx = res.Context(ctx)
++
+ 	var encodeErr error
+ 	content, materializeErr := vm.Materialize[*encoding.Content](res, func(value runtime.Value) (vm.Materialized[*encoding.Content], error) {
+-		adopter := outputValueAdopter{result: res}
+-		encodeCtx := encodingownership.WithValueAdopter(ctx, adopter.Adopt)
+-		enc := encoding.Encoder(codec)
+-
+-		switch codec.(type) {
+-		case encodingjson.Codec, *encodingjson.Codec, encodingmsgpack.Codec, *encodingmsgpack.Codec:
+-			// Built-ins discover acquisitions before hooks and error checkpoints.
+-		default:
+-			// Preserve ownership-hook compatibility for custom codecs and decorators.
+-			enc = codec.EncodeWith().PreHook(func(_ context.Context, value runtime.Value) error {
+-				res.AdoptValue(value)
+-
+-				return nil
+-			}).Encoder()
+-		}
+-
+-		data, err := encoding.EncodeBytes(encodeCtx, enc, value)
++		// OWN.X1 prototype P2: the encoder does not discover resources. Every
++		// resource was registered where it was acquired, so encoding is a pure
++		// traversal.
++		data, err := encoding.EncodeBytes(ctx, encoding.Encoder(codec), value)
+ 		encodeErr = err
+ 		if err != nil && len(data) == 0 {
+ 			return vm.Materialized[*encoding.Content]{}, nil
+diff --git a/pkg/engine/internal/session/output_resources.go b/pkg/engine/internal/session/output_resources.go
+deleted file mode 100644
+index 2bb6ac52..00000000
+--- a/pkg/engine/internal/session/output_resources.go
++++ /dev/null
+@@ -1,92 +0,0 @@
+-package session
+-
+-import (
+-	"context"
+-	"slices"
+-
+-	"github.com/MontFerret/ferret/v2/pkg/runtime"
+-	"github.com/MontFerret/ferret/v2/pkg/vm"
+-)
+-
+-// outputValueAdopter discovers resources already present in concrete stored values.
+-// Host capabilities and lazy iterables remain with the encoder's normal traversal.
+-type outputValueAdopter struct {
+-	result  *vm.Result
+-	seen    map[runtime.Value]struct{}
+-	pending []runtime.Value
+-}
+-
+-func (a *outputValueAdopter) Adopt(value runtime.Value, stored bool) {
+-	if !stored {
+-		a.result.AdoptValue(value)
+-
+-		return
+-	}
+-
+-	switch value.(type) {
+-	case *runtime.Array, *runtime.Object:
+-	default:
+-		a.result.AdoptValue(value)
+-
+-		return
+-	}
+-
+-	// Hosts and hooks may update the same container between discoveries. Reset
+-	// cycle protection so later stored children still acquire cleanup ownership.
+-	defer func() { clear(a.seen) }()
+-	a.pending = append(a.pending, value)
+-
+-	for len(a.pending) > 0 {
+-		last := len(a.pending) - 1
+-		item := a.pending[last]
+-		a.pending[last] = nil
+-		a.pending = a.pending[:last]
+-		start := len(a.pending)
+-
+-		// Only these concrete, materialized containers have non-blocking storage
+-		// access independent of cancellation. Their ForEach methods only return
+-		// predicate errors; this always-successful predicate cannot fail. Never
+-		// inspect a host collection or a lazy iterable.
+-		switch container := item.(type) {
+-		case *runtime.Array:
+-			if container == nil || a.visited(container) {
+-				continue
+-			}
+-
+-			_ = container.ForEach(context.Background(), func(_ context.Context, child runtime.Value, _ runtime.Int) (runtime.Boolean, error) {
+-				a.pending = append(a.pending, child)
+-
+-				return true, nil
+-			})
+-		case *runtime.Object:
+-			if container == nil || a.visited(container) {
+-				continue
+-			}
+-
+-			_ = container.ForEach(context.Background(), func(_ context.Context, child, _ runtime.Value) (runtime.Boolean, error) {
+-				a.pending = append(a.pending, child)
+-
+-				return true, nil
+-			})
+-		default:
+-			a.result.AdoptValue(item)
+-		}
+-
+-		// Keep the discovered children's cleanup order consistent with traversal.
+-		slices.Reverse(a.pending[start:])
+-	}
+-}
+-
+-func (a *outputValueAdopter) visited(container runtime.Value) bool {
+-	if a.seen == nil {
+-		a.seen = make(map[runtime.Value]struct{})
+-	}
+-
+-	if _, ok := a.seen[container]; ok {
+-		return true
+-	}
+-
+-	a.seen[container] = struct{}{}
+-
+-	return false
+-}
+diff --git a/pkg/runtime/scope.go b/pkg/runtime/scope.go
+new file mode 100644
+index 00000000..dbfc29fe
+--- /dev/null
++++ b/pkg/runtime/scope.go
+@@ -0,0 +1,308 @@
++package runtime
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"io"
++	"reflect"
++	"sync"
++	"sync/atomic"
++)
++
++// OWN.X1 prototype P2: execution-scoped cleanup with registration at the
++// acquisition site. This file is experimental and not a proposed final API.
++
++type (
++	// Scope collects the cleanup obligations of one query execution.
++	//
++	// Whoever acquires an external resource during an execution registers it
++	// once. The scope closes everything still registered, in reverse
++	// acquisition order, when the execution's result is settled. Where the
++	// value that represents the resource flows afterwards (registers,
++	// containers, host values, the result) is irrelevant to cleanup.
++	Scope struct {
++		// list holds the registrations. The first registration allocates it,
++		// so an execution that registers nothing carries two words.
++		//
++		// A registration publishes list before it reads closed, and
++		// settlement sets closed before it reads list. Whichever of the two
++		// happens second therefore sees the other, which lets an execution
++		// that registers nothing settle without taking a lock.
++		list   atomic.Pointer[scopeList]
++		closed atomic.Bool
++	}
++
++	scopeList struct {
++		entries []scopeEntry
++		mu      sync.Mutex
++		seq     uint32
++
++		// first stores the first registrations, so that an execution with
++		// few resources allocates once for all of them.
++		first [2]scopeEntry
++	}
++
++	scopeEntry struct {
++		closer io.Closer
++		seq    uint32
++	}
++
++	// Lease identifies one registration. The zero Lease is valid and inert.
++	Lease struct {
++		scope *Scope
++		index int32
++		seq   uint32
++	}
++
++	scopeContextKey struct{}
++)
++
++var (
++	// ErrNoScope reports that a context does not belong to an execution.
++	ErrNoScope = errors.New("context carries no execution scope")
++
++	// ErrScopeClosed reports registration after the execution was settled.
++	ErrScopeClosed = errors.New("execution scope is closed")
++)
++
++// ScopeKey returns the context key under which an execution's Scope is stored.
++// Execution drivers that implement their own context type use it to answer
++// Value lookups without an extra context.WithValue allocation.
++func ScopeKey() any {
++	return scopeContextKey{}
++}
++
++// WithScope returns a context that carries scope.
++func WithScope(ctx context.Context, scope *Scope) context.Context {
++	return context.WithValue(ctx, scopeContextKey{}, scope)
++}
++
++// ScopeFrom returns the execution scope carried by ctx, or nil.
++func ScopeFrom(ctx context.Context) *Scope {
++	scope, _ := ctx.Value(scopeContextKey{}).(*Scope)
++
++	return scope
++}
++
++// Own registers closer with the execution that ctx belongs to. Ownership
++// transfers only on success: when an error is returned the caller still owns
++// closer and must release it.
++func Own(ctx context.Context, closer io.Closer) (Lease, error) {
++	scope := ScopeFrom(ctx)
++	if scope == nil {
++		return Lease{}, ErrNoScope
++	}
++
++	return scope.Own(closer)
++}
++
++// Own registers closer. It is safe for concurrent use.
++func (s *Scope) Own(closer io.Closer) (Lease, error) {
++	if closer == nil {
++		return Lease{}, nil
++	}
++
++	list := s.start()
++
++	list.mu.Lock()
++
++	if s.closed.Load() {
++		list.mu.Unlock()
++
++		return Lease{}, ErrScopeClosed
++	}
++
++	list.seq++
++	lease := Lease{scope: s, index: int32(len(list.entries)), seq: list.seq}
++	list.entries = append(list.entries, scopeEntry{closer: closer, seq: list.seq})
++	list.mu.Unlock()
++
++	return lease, nil
++}
++
++// start returns the registration list, publishing it first if this is the
++// first registration. Publishing comes before the caller reads closed; see
++// the Scope type.
++func (s *Scope) start() *scopeList {
++	if list := s.list.Load(); list != nil {
++		return list
++	}
++
++	list := &scopeList{}
++	list.entries = list.first[:0]
++
++	if s.list.CompareAndSwap(nil, list) {
++		return list
++	}
++
++	return s.list.Load()
++}
++
++// Reopen makes a settled scope usable by another execution. It exists for
++// storage that is reused from one execution to the next. Registrations of the
++// earlier execution stay void, because sequence numbers are not reset. A scope
++// that has ever held a registration keeps its list and settles under its lock.
++func (s *Scope) Reopen() {
++	s.closed.Store(false)
++}
++
++// Len returns the number of occupied and released-but-buried slots.
++func (s *Scope) Len() int {
++	list := s.list.Load()
++	if list == nil {
++		return 0
++	}
++
++	list.mu.Lock()
++	defer list.mu.Unlock()
++
++	return len(list.entries)
++}
++
++// ReleaseCloser closes the most recently registered entry that is identical
++// to closer and removes it. It reports false when no entry matches. It exists
++// for lexically scoped closers that are released in reverse order, where the
++// match is at or near the top.
++func (s *Scope) ReleaseCloser(closer io.Closer) (bool, error) {
++	// Only a pointer has an identity that == can test without panicking: a
++	// comparable struct may still hold a non-comparable value in an interface
++	// field. Identity lookup is therefore limited to pointer closers.
++	if closer == nil || reflect.TypeOf(closer).Kind() != reflect.Pointer {
++		return false, nil
++	}
++
++	list := s.list.Load()
++	if list == nil {
++		return false, nil
++	}
++
++	list.mu.Lock()
++
++	found := false
++
++	for i := len(list.entries) - 1; i >= 0; i-- {
++		if list.entries[i].closer == closer {
++			list.entries[i] = scopeEntry{}
++			found = true
++
++			break
++		}
++	}
++
++	if found {
++		list.trim()
++	}
++
++	list.mu.Unlock()
++
++	if !found {
++		return false, nil
++	}
++
++	return true, closeOne(closer)
++}
++
++// Close closes every registered closer in reverse acquisition order and
++// rejects later registrations. Every closer is attempted; errors are joined.
++// Close is idempotent.
++func (s *Scope) Close() error {
++	// Refuse registrations from here on, then look for earlier ones. A
++	// registration publishes the list before it reads closed, and this sets
++	// closed before it reads the list, so one of the two sees the other:
++	// either the registration is refused, or this finds it under the lock.
++	s.closed.Store(true)
++
++	list := s.list.Load()
++	if list == nil {
++		return nil
++	}
++
++	list.mu.Lock()
++	entries := list.entries
++	list.entries = nil
++	list.mu.Unlock()
++
++	var err error
++
++	for i := len(entries) - 1; i >= 0; i-- {
++		if closer := entries[i].closer; closer != nil {
++			if closeErr := closeOne(closer); closeErr != nil {
++				err = errors.Join(err, closeErr)
++			}
++		}
++	}
++
++	return err
++}
++
++// Release closes the leased closer now and removes the registration. It
++// closes at most once: releasing twice, or after the scope closed it, does
++// nothing.
++func (l Lease) Release() error {
++	closer := l.take()
++	if closer == nil {
++		return nil
++	}
++
++	return closeOne(closer)
++}
++
++// Forget removes the registration without closing and reports whether the
++// caller now owns the closer. It transfers a resource out of the execution.
++func (l Lease) Forget() bool {
++	return l.take() != nil
++}
++
++func (l Lease) take() io.Closer {
++	s := l.scope
++	if s == nil {
++		return nil
++	}
++
++	list := s.list.Load()
++	if list == nil {
++		return nil
++	}
++
++	list.mu.Lock()
++	defer list.mu.Unlock()
++
++	idx := int(l.index)
++	if idx >= len(list.entries) || list.entries[idx].seq != l.seq {
++		return nil
++	}
++
++	closer := list.entries[idx].closer
++	list.entries[idx] = scopeEntry{}
++	list.trim()
++
++	return closer
++}
++
++// trim pops released slots off the top so that acquire/release cycles do not
++// grow the list. Callers hold the lock.
++func (l *scopeList) trim() {
++	n := len(l.entries)
++	for n > 0 && l.entries[n-1].closer == nil {
++		n--
++	}
++
++	l.entries = l.entries[:n]
++}
++
++// closeOne converts a panicking closer into an error so that the remaining
++// closers still run.
++func closeOne(closer io.Closer) (err error) {
++	defer func() {
++		if r := recover(); r != nil {
++			if cause, ok := r.(error); ok {
++				err = fmt.Errorf("resource cleanup panicked: %w", cause)
++			} else {
++				err = fmt.Errorf("resource cleanup panicked: %v", r)
++			}
++		}
++	}()
++
++	return closer.Close()
++}
+diff --git a/pkg/vm/call_udf.go b/pkg/vm/call_udf.go
+index d9663026..9b3589f6 100644
+--- a/pkg/vm/call_udf.go
++++ b/pkg/vm/call_udf.go
+@@ -6,7 +6,6 @@ import (
+ 	"github.com/MontFerret/ferret/v2/pkg/bytecode"
+ 	"github.com/MontFerret/ferret/v2/pkg/runtime"
+ 	"github.com/MontFerret/ferret/v2/pkg/vm/internal/frame"
+-	"github.com/MontFerret/ferret/v2/pkg/vm/internal/mem"
+ )
+ 
+ func copyUdfArgsToUdfRegisters(dst, src []runtime.Value, start, count int) {
+@@ -102,10 +101,6 @@ func tailCallUdf(s *execState, desc *callDescriptor, udf *bytecode.UDF) error {
+ 	}
+ 
+ 	if cap(reg) >= udf.Registers {
+-		var ownedArgs mem.OwnedResources
+-		s.owned.ExtractMany(args, &ownedArgs)
+-		s.owned.DrainTo(&s.deferred)
+-
+ 		reg = reg[:udf.Registers]
+ 		for i := range reg {
+ 			reg[i] = runtime.None
+@@ -116,30 +111,12 @@ func tailCallUdf(s *execState, desc *callDescriptor, udf *bytecode.UDF) error {
+ 		}
+ 
+ 		s.registers = reg
+-		s.owned = ownedArgs
+ 	} else {
+ 		newRegs := s.windows.Acquire(udf.Registers)
+ 		copyUdfArgsToUdfRegisters(newRegs, reg, argStart, copyCount)
+ 
+-		var ownedArgs mem.OwnedResources
+-		s.owned.ExtractMany(args, &ownedArgs)
+-		s.owned.DrainTo(&s.deferred)
+-
+ 		s.windows.Release(reg)
+ 		s.registers = newRegs
+-		s.owned = ownedArgs
+-	}
+-
+-	// Rebuild alias counts from surviving owned args.
+-	// Must iterate args (not owned) because multiple args may alias
+-	// the same closer, and each register slot needs its own count.
+-	s.aliases.Reset()
+-
+-	for _, arg := range args {
+-		key, _, ok := mem.ResourceKeyOf(arg)
+-		if ok && s.owned.OwnsKey(key) {
+-			s.aliases.Inc(key)
+-		}
+ 	}
+ 
+ 	s.pc = udf.Entry
+@@ -158,16 +135,12 @@ func (s *execState) enterUdfCall(desc *callDescriptor, udf *bytecode.UDF) {
+ 		ReturnDest:       desc.Dst,
+ 		CallerRegisters:  s.registers,
+ 		CellHandles:      callerCells,
+-		OwnedResources:   s.owned,
+-		Aliases:          s.aliases,
+ 		RecoveryBoundary: desc.RecoveryBoundary,
+ 		FnID:             desc.ID,
+ 		FnName:           desc.DisplayName,
+ 		CallSitePC:       desc.CallSitePC,
+ 		HasCallSite:      true,
+ 	})
+-	s.owned = mem.OwnedResources{}
+-	s.aliases = mem.AliasTracker{}
+ 	// Use the unused tail of the backing slice while the caller is suspended.
+ 	// The saved prefix remains intact even if the callee needs to grow its slice.
+ 	s.cellHandles = callerCells[len(callerCells):]
+diff --git a/pkg/vm/internal/frame/frame.go b/pkg/vm/internal/frame/frame.go
+index fb627a91..7878625f 100644
+--- a/pkg/vm/internal/frame/frame.go
++++ b/pkg/vm/internal/frame/frame.go
+@@ -8,8 +8,6 @@ import (
+ 
+ // CallFrame captures the caller state needed to resume execution after a UDF call.
+ type CallFrame struct {
+-	OwnedResources   mem.OwnedResources
+-	Aliases          mem.AliasTracker
+ 	CellHandles      []mem.CellHandle
+ 	FnName           string
+ 	CallerRegisters  []runtime.Value
+diff --git a/pkg/vm/result.go b/pkg/vm/result.go
+index 9b3b1c68..e8d65e84 100644
+--- a/pkg/vm/result.go
++++ b/pkg/vm/result.go
+@@ -1,10 +1,10 @@
+ package vm
+ 
+ import (
++	"context"
+ 	"io"
+ 
+ 	"github.com/MontFerret/ferret/v2/pkg/runtime"
+-	"github.com/MontFerret/ferret/v2/pkg/vm/internal/mem"
+ )
+ 
+ type (
+@@ -13,8 +13,15 @@ type (
+ 	// it. Use Root for low-level inspection while the result is open, or
+ 	// Materialize for a final ownership-aware conversion.
+ 	Result struct {
+-		root         runtime.Value
+-		set          mem.CloserSet
++		root runtime.Value
++
++		// scope is the execution's cleanup scope while the result is open.
++		scope *runtime.Scope
++
++		// run is the storage for the run's context and scope when the result
++		// was prepared before the run. Keeping it here means an execution
++		// allocates one object, the result, as it did before.
++		run          runContext
+ 		closed       bool
+ 		materialized bool
+ 	}
+@@ -40,7 +47,7 @@ func newResult(root runtime.Value) *Result {
+ 
+ func (r *Result) reset(root runtime.Value) {
+ 	r.root = normalizeValue(root)
+-	r.set.Reset()
++	r.scope = nil
+ 	r.closed = false
+ 	r.materialized = false
+ }
+@@ -99,7 +106,11 @@ func (r *Result) AdoptValue(val runtime.Value) {
+ 		return
+ 	}
+ 
+-	r.set.Add(closer)
++	if r.scope == nil {
++		r.scope = &runtime.Scope{}
++	}
++
++	_, _ = r.scope.Own(closer)
+ }
+ 
+ func (r *Result) AdoptCloser(closer io.Closer) {
+@@ -107,27 +118,22 @@ func (r *Result) AdoptCloser(closer io.Closer) {
+ 		return
+ 	}
+ 
+-	r.set.Add(closer)
+-}
+-
+-func (r *Result) adoptOwned(owned *mem.OwnedResources) {
+-	if owned == nil || owned.Empty() {
+-		return
++	if r.scope == nil {
++		r.scope = &runtime.Scope{}
+ 	}
+ 
+-	owned.ForEach(func(closer io.Closer) {
+-		r.set.Add(closer)
+-	})
++	_, _ = r.scope.Own(closer)
+ }
+ 
+-func (r *Result) adoptDeferred(deferred *mem.DeferredClosers) {
+-	if deferred == nil || deferred.Empty() {
+-		return
++// Context returns ctx extended with the result's cleanup scope. Whatever
++// materializes the result passes it on, so that a value that acquires a
++// resource while it is read can register it with the same execution.
++func (r *Result) Context(ctx context.Context) context.Context {
++	if r == nil || r.closed || r.scope == nil {
++		return ctx
+ 	}
+ 
+-	deferred.ForEach(func(closer io.Closer) {
+-		r.set.Add(closer)
+-	})
++	return runtime.WithScope(ctx, r.scope)
+ }
+ 
+ func (r *Result) Close() error {
+@@ -138,9 +144,12 @@ func (r *Result) Close() error {
+ 	r.closed = true
+ 	r.root = runtime.None
+ 
+-	if r.set.Len() == 0 {
++	if r.scope == nil {
+ 		return nil
+ 	}
+ 
+-	return r.set.CloseAll()
++	scope := r.scope
++	r.scope = nil
++
++	return scope.Close()
+ }
+diff --git a/pkg/vm/state.go b/pkg/vm/state.go
+index 2f6a0ab1..b43c6cac 100644
+--- a/pkg/vm/state.go
++++ b/pkg/vm/state.go
+@@ -1,6 +1,7 @@
+ package vm
+ 
+ import (
++	"context"
+ 	"errors"
+ 	"io"
+ 	"time"
+@@ -24,6 +25,14 @@ type (
+ 		setFallback bool
+ 	}
+ 
++	// runContext is the context handed to host functions for one run. It
++	// carries the run's cleanup scope in the same allocation, so resource-free
++	// runs pay one small allocation and no extra context.WithValue wrapper.
++	runContext struct {
++		context.Context
++		scope runtime.Scope
++	}
++
+ 	execState struct {
+ 		program     *bytecode.Program
+ 		env         *Environment
+@@ -35,18 +44,51 @@ type (
+ 		registers   mem.RegisterFile
+ 		cells       mem.CellStore
+ 		cellHandles []mem.CellHandle
+-		owned       mem.OwnedResources
+-		aliases     mem.AliasTracker
+-		deferred    mem.DeferredClosers
+-		failure     pendingFailure
+-		caught      pendingFailure
+-		pc          int
+-		lastPC      int
+-		hasFail     bool
+-		hasCaught   bool
++		run         *runContext
++
++		// prepared is storage for the next run's context, supplied by Run so
++		// that the run does not allocate its own.
++		prepared  *runContext
++		failure   pendingFailure
++		caught    pendingFailure
++		pc        int
++		lastPC    int
++		hasFail   bool
++		hasCaught bool
+ 	}
+ )
+ 
++// leasedStream routes every Close of a subscribed stream through its
++// registration. However many views wrap the stream (the stream value, its
++// iterator), it closes once and the registration is removed with it.
++type leasedStream struct {
++	runtime.Stream
++	lease runtime.Lease
++}
++
++func (s leasedStream) Close() error {
++	return s.lease.Release()
++}
++
++// acquireStream registers a stream the VM subscribed to and returns the view
++// that the VM hands to the stream value.
++func (s *execState) acquireStream(stream runtime.Stream) (runtime.Stream, error) {
++	lease, err := s.run.scope.Own(stream)
++	if err != nil {
++		return nil, errors.Join(err, stream.Close())
++	}
++
++	return leasedStream{Stream: stream, lease: lease}, nil
++}
++
++func (c *runContext) Value(key any) any {
++	if key == runtime.ScopeKey() {
++		return &c.scope
++	}
++
++	return c.Context.Value(key)
++}
++
+ func (s *execState) init(program *bytecode.Program) {
+ 	s.program = program
+ 	s.catchByPC = buildCatchByPC(len(program.Bytecode), program.CatchTable)
+@@ -61,9 +103,7 @@ func (s *execState) startRun(env *Environment) error {
+ 	s.startedAt = time.Now()
+ 	s.cells.Reset()
+ 	s.cellHandles = s.cellHandles[:0]
+-	s.owned.Reset()
+-	s.aliases.Reset()
+-	s.deferred.Reset()
++	s.run = nil
+ 	s.pc = 0
+ 	s.lastPC = -1
+ 	s.clearFailure()
+@@ -79,7 +119,6 @@ func (s *execState) endRun() {
+ func (s *execState) endRunWithError() error {
+ 	for {
+ 		s.cleanupCurrentCells()
+-		s.owned.DrainTo(&s.deferred)
+ 
+ 		caller, ok := s.frames.Pop()
+ 		if !ok {
+@@ -89,11 +128,14 @@ func (s *execState) endRunWithError() error {
+ 		s.windows.Release(s.registers)
+ 		s.registers = caller.CallerRegisters
+ 		s.cellHandles = caller.CellHandles
+-		s.owned = caller.OwnedResources
+-		s.aliases = caller.Aliases
+ 	}
+ 
+-	err := s.deferred.CloseAll()
++	var err error
++
++	if s.run != nil {
++		err = s.run.scope.Close()
++	}
++
+ 	s.resetRunStorage()
+ 
+ 	return err
+@@ -108,27 +150,10 @@ func (s *execState) finishRunInto(root runtime.Value, result *Result) *Result {
+ 
+ 	s.cleanupCurrentCells()
+ 
+-	if s.owned.Empty() && s.deferred.Empty() {
+-		s.resetRunStorage()
+-		return result
+-	}
+-
+-	var resultOwned mem.OwnedResources
+-
+-	if key, closer, ok := mem.ResourceKeyOf(root); ok && s.owned.ExtractByKey(key) {
+-		resultOwned.TrackResolved(key, closer)
+-	}
+-
+-	if !s.owned.Empty() {
+-		s.owned.DrainTo(&s.deferred)
+-	}
+-
+-	if !resultOwned.Empty() {
+-		result.adoptOwned(&resultOwned)
+-	}
+-
+-	if !s.deferred.Empty() {
+-		result.adoptDeferred(&s.deferred)
++	if s.run != nil {
++		// The scope stays open until the result is closed, so that whatever
++		// materializes the result may still register and release.
++		result.scope = &s.run.scope
+ 	}
+ 
+ 	s.resetRunStorage()
+@@ -140,9 +165,8 @@ func (s *execState) resetRunStorage() {
+ 	s.cells.Reset()
+ 	s.cellHandles = s.cellHandles[:0]
+ 
+-	s.owned.Reset()
+-	s.aliases.Reset()
+-	s.deferred.Reset()
++	s.run = nil
++	s.prepared = nil
+ 	s.registers.Reset()
+ 	s.scratch.Reset()
+ 
+@@ -462,12 +486,9 @@ func (s *execState) unwindToProtected() bool {
+ 		}
+ 
+ 		s.cleanupCurrentCells()
+-		s.owned.DrainTo(&s.deferred)
+ 		s.windows.Release(s.registers)
+ 		s.registers = frame.CallerRegisters
+ 		s.cellHandles = frame.CellHandles
+-		s.owned = frame.OwnedResources
+-		s.aliases = frame.Aliases
+ 	}
+ 
+ 	frame, ok := s.frames.Pop()
+@@ -476,12 +497,9 @@ func (s *execState) unwindToProtected() bool {
+ 	}
+ 
+ 	s.cleanupCurrentCells()
+-	s.owned.DrainTo(&s.deferred)
+ 	s.windows.Release(s.registers)
+ 	s.registers = frame.CallerRegisters
+ 	s.cellHandles = frame.CellHandles
+-	s.owned = frame.OwnedResources
+-	s.aliases = frame.Aliases
+ 
+ 	if frame.ReturnDest.IsRegister() {
+ 		s.writeBorrowedRegister(frame.ReturnDest, runtime.None)
+@@ -493,41 +511,21 @@ func (s *execState) unwindToProtected() bool {
+ }
+ 
+ func (s *execState) returnToCaller(retVal runtime.Value) bool {
+-	frame, ok := s.frames.Pop()
+-	if !ok {
++	// The top-level return has no frame to pop. Checking first avoids
++	// building and copying an empty frame on every run.
++	if s.frames.Len() == 0 {
+ 		return false
+ 	}
+ 
+-	var (
+-		retKey    mem.ResourceKey
+-		retCloser io.Closer
+-		retOwned  bool
+-	)
++	frame, _ := s.frames.Pop()
+ 
+ 	s.cleanupCurrentCells()
+ 
+-	if !s.owned.Empty() {
+-		if key, closer, ok := mem.ResourceKeyOf(retVal); ok {
+-			retKey = key
+-			retCloser = closer
+-			retOwned = s.owned.ExtractByKey(key)
+-		}
+-
+-		s.owned.DrainTo(&s.deferred)
+-	}
+-
+ 	s.windows.Release(s.registers)
+ 	s.registers = frame.CallerRegisters
+ 	s.cellHandles = frame.CellHandles
+-	s.owned = frame.OwnedResources
+-	s.aliases = frame.Aliases
+ 	if frame.ReturnDest.IsRegister() {
+ 		s.writeBorrowedRegister(frame.ReturnDest, retVal)
+-
+-		if retOwned {
+-			s.owned.TrackResolved(retKey, retCloser)
+-			s.aliases.Inc(retKey)
+-		}
+ 	}
+ 
+ 	s.pc = frame.ReturnPC
+@@ -551,47 +549,13 @@ func (s *execState) setCallResult(pc int, op bytecode.Opcode, dst bytecode.Opera
+ 	s.raiseRuntimeAt(pc, err, recoverDefault, dst, runtime.None, true)
+ }
+ 
+-// decAliasAndMaybeDiscard decrements the alias count for key and, if no
+-// live register aliases remain, discards the resource from owned resources.
+-// This replaces the old O(n) register scan with an O(1) map lookup.
+-func (s *execState) decAliasAndMaybeDiscard(key mem.ResourceKey, closer io.Closer) {
+-	if s.aliases.Dec(key) > 0 {
+-		return
+-	}
+-
+-	s.owned.DiscardByKey(key, closer, &s.deferred)
+-}
+-
+-// retireOwnership terminally removes VM ownership of val after the value
+-// escapes into an external sink. Any stale register aliases are ignored by
+-// later automatic cleanup.
+-func (s *execState) retireOwnership(val runtime.Value) {
+-	key, _, ok := mem.ResourceKeyOf(val)
+-	if !ok {
+-		return
+-	}
+-
+-	s.owned.ExtractByKey(key)
+-	s.aliases.Delete(key)
+-}
+-
+ func (s *execState) cleanupCurrentCells() {
+ 	if len(s.cellHandles) == 0 {
+ 		return
+ 	}
+ 
+ 	for _, handle := range s.cellHandles {
+-		val, ok := s.cells.Delete(handle)
+-		if !ok {
+-			continue
+-		}
+-
+-		key, closer, ok := mem.ResourceKeyOf(val)
+-		if !ok || !s.owned.OwnsKey(key) {
+-			continue
+-		}
+-
+-		s.decAliasAndMaybeDiscard(key, closer)
++		s.cells.Delete(handle)
+ 	}
+ 
+ 	s.cellHandles = s.cellHandles[:0]
+@@ -618,46 +582,8 @@ func (s *execState) cellHandleOf(op bytecode.Operand) (mem.CellHandle, bool) {
+ 	return handle, ok
+ }
+ 
+-func (s *execState) aliasOwnedValue(dst bytecode.Operand, val runtime.Value, key mem.ResourceKey) runtime.Value {
+-	if !dst.IsRegister() {
+-		return val
+-	}
+-
+-	prev := s.registers[dst]
+-
+-	if !mem.CanTrackValue(prev) {
+-		s.registers[dst] = val
+-		s.aliases.Inc(key)
+-
+-		return val
+-	}
+-
+-	prevKey, prevCloser, ok := mem.ResourceKeyOf(prev)
+-	if !ok || !s.owned.OwnsKey(prevKey) {
+-		s.registers[dst] = val
+-		s.aliases.Inc(key)
+-
+-		return val
+-	}
+-
+-	if prevKey != key {
+-		s.decAliasAndMaybeDiscard(prevKey, prevCloser)
+-	}
+-
+-	s.registers[dst] = val
+-	s.aliases.Inc(key)
+-
+-	return val
+-}
+-
+ func (s *execState) makeCell(dst bytecode.Operand, val runtime.Value) runtime.Value {
+-	val = normalizeValue(val)
+-
+-	if key, _, ok := mem.ResourceKeyOf(val); ok && s.owned.OwnsKey(key) {
+-		s.aliases.Inc(key)
+-	}
+-
+-	handle := s.cells.New(val)
++	handle := s.cells.New(normalizeValue(val))
+ 	s.cellHandles = append(s.cellHandles, handle)
+ 
+ 	return s.writeBorrowedRegister(dst, handle)
+@@ -669,243 +595,71 @@ func (s *execState) loadCell(dst bytecode.Operand, handle mem.CellHandle) (runti
+ 		return runtime.None, runtime.Error(runtime.ErrInvalidOperation, "invalid cell handle")
+ 	}
+ 
+-	val = normalizeValue(val)
+-	key, _, ok := mem.ResourceKeyOf(val)
+-	if !ok || !s.owned.OwnsKey(key) {
+-		return s.writeBorrowedRegister(dst, val), nil
+-	}
+-
+-	return s.aliasOwnedValue(dst, val, key), nil
++	return s.writeBorrowedRegister(dst, normalizeValue(val)), nil
+ }
+ 
+ func (s *execState) storeCell(handle mem.CellHandle, val runtime.Value) error {
+-	oldVal, ok := s.cells.Get(handle)
+-	if !ok {
+-		return runtime.Error(runtime.ErrInvalidOperation, "invalid cell handle")
+-	}
+-
+-	val = normalizeValue(val)
+-	oldKey, oldCloser, oldTrackable := mem.ResourceKeyOf(oldVal)
+-	oldOwned := oldTrackable && s.owned.OwnsKey(oldKey)
+-	newKey, _, newTrackable := mem.ResourceKeyOf(val)
+-	newOwned := newTrackable && s.owned.OwnsKey(newKey)
+-
+-	if oldOwned && (!newOwned || oldKey != newKey) {
+-		s.decAliasAndMaybeDiscard(oldKey, oldCloser)
+-	}
+-
+-	if !s.cells.Set(handle, val) {
++	if !s.cells.Set(handle, normalizeValue(val)) {
+ 		return runtime.Error(runtime.ErrInvalidOperation, "invalid cell handle")
+ 	}
+ 
+-	if newOwned && (!oldOwned || oldKey != newKey) {
+-		s.aliases.Inc(newKey)
+-	}
+-
+ 	return nil
+ }
+ 
+-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-// Register Write Discipline
+-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-//
+-// These are the ONLY legal ways to mutate register state.
+-// Direct reg[i] = v assignments are forbidden outside these helpers.
+-//
+-// Each helper encodes ownership semantics and ensures correct cleanup:
++// Register writes (OWN.X1 prototype P2).
+ //
+-//   writeBorrowedRegister(dst, val)   - Write a borrowed/untracked value
+-//   writeProducedRegister(dst, val)   - Write a produced/owned value
+-//   copyRegister(dst, src)            - Copy register value (ownership follows value)
+-//   clearRegister(dst)                - Clear register to None
+-//
+-// Hot path optimization:
+-//   - Most register writes don't involve closers
+-//   - Check if old value is owned FIRST (cheap map lookup)
+-//   - Only scan for aliases when overwriting an owned closer
+-//   - Early return on common non-closer case
+-//
+-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-
+-// writeBorrowedRegister writes a borrowed (not owned) value to a register.
+-// Use this for values that are:
+-//   - constants
+-//   - parameters
+-//   - computed values that don't need tracking (numbers, strings, bools)
+-//   - values from other registers (borrowed references)
+-//
+-// Fast path: obvious scalar values cannot participate in ownership, so we can
+-// overwrite them without probing ownership state.
++// Registers carry no ownership and the VM never inspects values for
++// closability, except at the sites where the VM itself acquires a resource.
++
++// writeBorrowedRegister writes val to a register.
+ func (s *execState) writeBorrowedRegister(dst bytecode.Operand, val runtime.Value) runtime.Value {
+ 	val = normalizeValue(val)
+ 
+-	if !dst.IsRegister() {
+-		return val
+-	}
+-
+-	prev := s.registers[dst]
+-
+-	if !mem.CanTrackValue(prev) {
++	if dst.IsRegister() {
+ 		s.registers[dst] = val
+-		return val
+ 	}
+ 
+-	prevKey, prevCloser, ok := mem.ResourceKeyOf(prev)
+-	if !ok || !s.owned.OwnsKey(prevKey) {
+-		s.registers[dst] = val
+-
+-		return val
+-	}
+-
+-	newKey, _, newOK := mem.ResourceKeyOf(val)
+-
+-	if !newOK || prevKey != newKey {
+-		s.decAliasAndMaybeDiscard(prevKey, prevCloser)
+-	}
+-
+-	s.registers[dst] = val
+-
+ 	return val
+ }
+ 
+-// writeProducedRegister writes a produced (owned) value to a register.
+-// Use this for values that are:
+-//   - newly allocated objects (arrays, objects, iterators)
+-//   - returned from host functions
+-//   - created by VM instructions (streams, collectors, etc.)
+-//
+-// The value will be tracked for ownership and cleanup when it resolves to a
+-// closable resource.
++// writeProducedRegister writes a value returned by a host function or a
++// query. The acquirer registered any resource behind it, so this is a plain
++// write.
+ func (s *execState) writeProducedRegister(dst bytecode.Operand, val runtime.Value) runtime.Value {
+-	val = normalizeValue(val)
+-	newKey, newCloser, newOK := mem.ResourceKeyOf(val)
+-
+-	if !dst.IsRegister() {
+-		if newOK {
+-			s.owned.TrackResolved(newKey, newCloser)
+-		}
+-
+-		return val
+-	}
+-
+-	prev := s.registers[dst]
+-
+-	if !mem.CanTrackValue(prev) {
+-		s.registers[dst] = val
+-
+-		if newOK {
+-			s.owned.TrackResolved(newKey, newCloser)
+-			s.aliases.Inc(newKey)
+-		}
+-
+-		return val
+-	}
+-
+-	prevKey, prevCloser, ok := mem.ResourceKeyOf(prev)
+-
+-	if !ok || !s.owned.OwnsKey(prevKey) {
+-		s.registers[dst] = val
+-
+-		if newOK {
+-			s.owned.TrackResolved(newKey, newCloser)
+-			s.aliases.Inc(newKey)
+-		}
+-
+-		return val
+-	}
+-
+-	if !newOK || prevKey != newKey {
+-		s.decAliasAndMaybeDiscard(prevKey, prevCloser)
+-	}
+-
+-	s.registers[dst] = val
++	return s.writeBorrowedRegister(dst, val)
++}
+ 
+-	if newOK {
+-		s.owned.TrackResolved(newKey, newCloser)
+-		s.aliases.Inc(newKey)
++// writeAcquiredRegister writes a value the VM itself acquired (an iterator or
++// a stream) and registers it with the run scope when it is closable.
++func (s *execState) writeAcquiredRegister(dst bytecode.Operand, val runtime.Value) runtime.Value {
++	if closer, ok := val.(io.Closer); ok && s.run != nil {
++		// The scope is open for as long as the run executes.
++		_, _ = s.run.scope.Own(closer)
+ 	}
+ 
+-	return val
++	return s.writeBorrowedRegister(dst, val)
+ }
+ 
+-// copyRegister moves a value from one register to another, transferring ownership if any.
+-// Use this for explicit register moves (OpMove) where:
+-//   - source register will be overwritten or cleared soon
+-//   - you want to avoid aliasing complexity
+-//
+-// This is semantically a copy, but ownership stays with the value, not the slot.
+-// If the copied value is an owned closer, its alias count is incremented.
++// copyRegister copies a register value.
+ func (s *execState) copyRegister(dst, src bytecode.Operand) runtime.Value {
+ 	if !src.IsRegister() {
+ 		return s.writeBorrowedRegister(dst, runtime.None)
+ 	}
+ 
+-	if !dst.IsRegister() {
+-		return s.registers[src]
+-	}
+-
+ 	val := s.registers[src]
+-	if !mem.CanTrackValue(val) {
+-		return s.writeBorrowedRegister(dst, val)
+-	}
+-
+-	prev := s.registers[dst]
+-	valKey, _, valTrackable := mem.ResourceKeyOf(val)
+-	valOwned := valTrackable && s.owned.OwnsKey(valKey)
+-
+-	if !mem.CanTrackValue(prev) {
+-		s.registers[dst] = val
+-
+-		if valOwned {
+-			s.aliases.Inc(valKey)
+-		}
+-
+-		return val
+-	}
+ 
+-	prevKey, prevCloser, ok := mem.ResourceKeyOf(prev)
+-
+-	if !ok || !s.owned.OwnsKey(prevKey) {
++	if dst.IsRegister() {
+ 		s.registers[dst] = val
+-		if valOwned {
+-			s.aliases.Inc(valKey)
+-		}
+-
+-		return val
+-	}
+-
+-	if !valOwned || prevKey != valKey {
+-		s.decAliasAndMaybeDiscard(prevKey, prevCloser)
+-	}
+-
+-	s.registers[dst] = val
+-
+-	if valOwned {
+-		s.aliases.Inc(valKey)
+ 	}
+ 
+ 	return val
+ }
+ 
+-// clearRegister clears a register, setting it to None and discarding any owned value.
+-// Use this for explicit register cleanup when you don't need to set a new value.
++// clearRegister sets a register to None.
+ func (s *execState) clearRegister(dst bytecode.Operand) {
+-	if !dst.IsRegister() {
+-		return
+-	}
+-
+-	prev := s.registers[dst]
+-
+-	if !mem.CanTrackValue(prev) {
++	if dst.IsRegister() {
+ 		s.registers[dst] = runtime.None
+-		return
+-	}
+-
+-	if key, closer, ok := mem.ResourceKeyOf(prev); ok && s.owned.OwnsKey(key) {
+-		s.decAliasAndMaybeDiscard(key, closer)
+ 	}
+-
+-	s.registers[dst] = runtime.None
+ }
+ 
+ func (s *execState) udfByID(id bytecode.FunctionID) (*bytecode.UDF, error) {
+diff --git a/pkg/vm/vm.go b/pkg/vm/vm.go
+index ba5e807e..7e6286fc 100644
+--- a/pkg/vm/vm.go
++++ b/pkg/vm/vm.go
+@@ -78,12 +78,22 @@ func (vm *VM) Run(ctx context.Context, env *Environment) (*Result, error) {
+ 		return nil, runtime.Error(runtime.ErrInvalidOperation, "vm is closed")
+ 	}
+ 
+-	bench := vm.config.testing.Benchmark
++	result := vm.config.testing.Benchmark
+ 
+-	if bench != nil && !bench.closed {
++	if result != nil && !result.closed {
+ 		return nil, runtime.Error(runtime.ErrInvalidOperation, "benchmark result must be closed before next run")
+ 	}
+ 
++	// The result exists before the run, because it carries the run's context
++	// and cleanup scope. A reused result gets its scope reopened.
++	if result == nil {
++		result = &Result{closed: true, root: runtime.None}
++	} else {
++		result.run.scope.Reopen()
++	}
++
++	vm.state.prepared = &result.run
++
+ 	switch vm.config.panicPolicy {
+ 	case PanicPropagate:
+ 		defer func() {
+@@ -95,28 +105,28 @@ func (vm *VM) Run(ctx context.Context, env *Environment) (*Result, error) {
+ 
+ 		root, err := vm.runUnchecked(ctx, env)
+ 		if err != nil {
+-			vm.state.endRun()
+-			return nil, err
++			return nil, vm.failRun(err)
+ 		}
+ 
+-		if bench != nil {
+-			return vm.state.finishRunInto(root, bench), nil
+-		}
+-
+-		return vm.state.finishRun(root), nil
++		return vm.state.finishRunInto(root, result), nil
+ 	default:
+ 		root, err := vm.runRecovered(ctx, env)
+ 		if err != nil {
+-			vm.state.endRun()
+-			return nil, err
++			return nil, vm.failRun(err)
+ 		}
+ 
+-		if bench != nil {
+-			return vm.state.finishRunInto(root, bench), nil
+-		}
++		return vm.state.finishRunInto(root, result), nil
++	}
++}
+ 
+-		return vm.state.finishRun(root), nil
++// failRun releases the failed run's resources. The run error is returned
++// unchanged unless cleanup also failed, in which case both are reported.
++func (vm *VM) failRun(err error) error {
++	if cleanupErr := vm.state.endRunWithError(); cleanupErr != nil {
++		return errors.Join(err, cleanupErr)
+ 	}
++
++	return err
+ }
+ 
+ // Close permanently releases the VM's execution state. Closed VMs must not be reused.
+@@ -201,8 +211,28 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 		if err := warmup(vm, env); err != nil {
+ 			return nil, sourcePointContinue, err
+ 		}
++
++		run := state.prepared
++		state.prepared = nil
++
++		if run == nil {
++			run = &runContext{}
++		}
++
++		run.Context = ctx
++		state.run = run
++	} else if state.run == nil {
++		// A debug execution starts its run outside this function. It gets
++		// its context and scope here, on its first step.
++		state.run = &runContext{Context: ctx}
++	} else {
++		// A resumed debug execution continues under the context of the
++		// command that resumed it.
++		state.run.Context = ctx
+ 	}
+ 
++	ctx = state.run
++
+ 	instructions := vm.plan.instructions
+ 	constants := vm.program.Constants
+ 	aggregatePlans := vm.program.Metadata.AggregatePlans
+@@ -215,7 +245,7 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 	paramSlots := state.scratch.Params
+ 	// The VM owns query cancellation at explicit execution safepoints. Code
+ 	// between safepoints is atomic unless an invoked operation honors ctx.
+-	cancellation := newExecutionCancellation(ctx)
++	cancellation := newExecutionCancellation(state.run.Context)
+ 
+ 	for state.pc < len(instructions) {
+ 		pc := state.pc
+@@ -738,7 +768,6 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 				break
+ 			}
+ 
+-			state.retireOwnership(reg[src1])
+ 		case bytecode.OpPushKV:
+ 			tr := reg[dst].(runtime.KeyWritable)
+ 
+@@ -748,8 +777,6 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 				break
+ 			}
+ 
+-			state.retireOwnership(reg[src1])
+-			state.retireOwnership(reg[src2])
+ 		case bytecode.OpCounterInc:
+ 			collector, ok := reg[dst].(*data.CounterCollector)
+ 			if !ok {
+@@ -766,7 +793,6 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 		case bytecode.OpArrayPush:
+ 			ds := reg[dst].(*runtime.Array)
+ 			_ = ds.Append(ctx, reg[src1])
+-			state.retireOwnership(reg[src1])
+ 		case bytecode.OpArraySpread:
+ 			destination, ok := reg[dst].(*runtime.Array)
+ 			if !ok {
+@@ -810,7 +836,6 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 				break
+ 			}
+ 
+-			state.retireOwnership(reg[src1])
+ 		case bytecode.OpAggregateGroupUpdate:
+ 			collector, ok := reg[dst].(*data.GroupedAggregateCollector)
+ 			if !ok {
+@@ -828,8 +853,6 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 				break
+ 			}
+ 
+-			state.retireOwnership(reg[src1])
+-			state.retireOwnership(reg[src2])
+ 		case bytecode.OpObjectSet:
+ 			key := runtime.ToString(reg[src1])
+ 			value := reg[src2]
+@@ -837,7 +860,6 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 
+ 			if ok {
+ 				_ = obj.Set(ctx, key, value)
+-				state.retireOwnership(value)
+ 
+ 				continue
+ 			}
+@@ -849,8 +871,6 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 					break
+ 				}
+ 
+-				state.retireOwnership(value)
+-
+ 				continue
+ 			}
+ 
+@@ -863,7 +883,6 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 
+ 			if obj, ok := objVal.(*data.FastObject); ok {
+ 				vm.objectSetConstCached(inst, obj, key, value)
+-				state.retireOwnership(value)
+ 
+ 				continue
+ 			}
+@@ -876,8 +895,6 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 					break
+ 				}
+ 
+-				state.retireOwnership(value)
+-
+ 				continue
+ 			}
+ 
+@@ -909,7 +926,6 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 				break
+ 			}
+ 
+-			state.retireOwnership(value)
+ 		case bytecode.OpSetIndexConst:
+ 			target := reg[dst]
+ 			index := constants[src1.Constant()]
+@@ -921,7 +937,6 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 				break
+ 			}
+ 
+-			state.retireOwnership(value)
+ 		case bytecode.OpSetKey:
+ 			target := reg[dst]
+ 			key := reg[src1]
+@@ -933,7 +948,6 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 				break
+ 			}
+ 
+-			state.retireOwnership(value)
+ 		case bytecode.OpSetKeyConst:
+ 			target := reg[dst]
+ 			key := constants[src1.Constant()]
+@@ -941,7 +955,6 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 
+ 			if obj, ok := target.(*data.FastObject); ok {
+ 				vm.objectSetConstCached(inst, obj, runtime.ToString(key), value)
+-				state.retireOwnership(value)
+ 
+ 				continue
+ 			}
+@@ -952,7 +965,6 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 				break
+ 			}
+ 
+-			state.retireOwnership(value)
+ 		case bytecode.OpSetProperty:
+ 			target := reg[dst]
+ 			prop := reg[src1]
+@@ -964,7 +976,6 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 				break
+ 			}
+ 
+-			state.retireOwnership(value)
+ 		case bytecode.OpSetPropertyConst:
+ 			target := reg[dst]
+ 			prop := constants[src1.Constant()]
+@@ -973,7 +984,6 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 			if obj, ok := target.(*data.FastObject); ok {
+ 				if key, ok := prop.(runtime.String); ok {
+ 					vm.objectSetConstCached(inst, obj, key, value)
+-					state.retireOwnership(value)
+ 
+ 					continue
+ 				}
+@@ -985,7 +995,6 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 				break
+ 			}
+ 
+-			state.retireOwnership(value)
+ 		case bytecode.OpDeleteKey:
+ 			target := reg[dst]
+ 			key := reg[src1]
+@@ -1022,7 +1031,7 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 				iterator, err := iterable.Iterate(ctx)
+ 
+ 				if err == nil {
+-					state.writeProducedRegister(dst, data.WrapIterator(iterator))
++					state.writeAcquiredRegister(dst, data.WrapIterator(iterator))
+ 
+ 					continue
+ 				}
+@@ -1144,7 +1153,14 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 				break
+ 			}
+ 
+-			state.writeProducedRegister(dst, data.NewStreamValue(stream))
++			stream, err = state.acquireStream(stream)
++			if err != nil {
++				state.raiseRuntimeAt(pc, err, recoverDefault, bytecode.NoopOperand, nil, false)
++				break
++			}
++
++			// The registration is the stream's; its views are plain values.
++			state.writeBorrowedRegister(dst, data.NewStreamValue(stream))
+ 		case bytecode.OpStreamGroup:
+ 			streams, err := subscribeStreamGroup(ctx, reg[dst], reg[src1], reg[src2])
+ 			if err != nil {
+@@ -1152,7 +1168,7 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 				break
+ 			}
+ 
+-			state.writeProducedRegister(dst, data.NewStreamGroupValue(streams))
++			state.writeAcquiredRegister(dst, data.NewStreamGroupValue(streams))
+ 		case bytecode.OpStreamIter:
+ 			stream := reg[src1].(data.StreamIterable)
+ 
+@@ -1176,7 +1192,7 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 				timeout = t
+ 			}
+ 
+-			state.writeProducedRegister(dst, stream.Iterate(timeout))
++			state.writeBorrowedRegister(dst, stream.Iterate(timeout))
+ 		case bytecode.OpStreamGroupArmDone:
+ 			if err := cancellation.Check(); err != nil {
+ 				return nil, sourcePointContinue, err
+@@ -1436,19 +1452,20 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 			}
+ 
+ 			val := reg[dst]
+-			if key, _, ok := mem.ResourceKeyOf(val); ok {
+-				state.aliases.Delete(key)
+-			}
+ 
+-			closer, ok := state.owned.Release(val)
+-			if !ok {
+-				closer, ok = val.(io.Closer)
+-			}
++			closer, ok := val.(io.Closer)
+ 
+ 			state.writeBorrowedRegister(dst, runtime.None)
+ 
+ 			if ok {
+-				closeErr := closer.Close()
++				released, closeErr := false, error(nil)
++				if state.run != nil {
++					released, closeErr = state.run.scope.ReleaseCloser(closer)
++				}
++
++				if !released {
++					closeErr = closer.Close()
++				}
+ 
+ 				if closeErr != nil {
+ 					state.raiseRuntimeAt(pc, closeErr, recoverDefault, bytecode.NoopOperand, nil, false)

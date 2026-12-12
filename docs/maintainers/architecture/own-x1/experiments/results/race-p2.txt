@@ -1,0 +1,3 @@
+# Race detector on P2 run scope, acquisition-site registration
+cleanup matrix               pass, data races reported: 0
+scope unit tests             pass, data races reported: 0

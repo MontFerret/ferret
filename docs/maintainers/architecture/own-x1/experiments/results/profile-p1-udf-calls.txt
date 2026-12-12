@@ -1,0 +1,60 @@
+# CPU profile of BenchmarkFree/vm/udf-calls on P1 run scope, type-inferred registration
+# samples inside the benchmarked call: 2.35s
+# of those, inside register-write helpers and lifetime code: 0.07s (3.0%)
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x1/experiments/workloads
+cpu: Apple M2 Max
+BenchmarkFree/vm/udf-calls-12         	    1178	   3249319 ns/op	  899873 B/op	   29256 allocs/op
+File: p1-workloads.test
+Type: cpu
+Duration: 4.47s, Total samples = 3.93s (87.96%)
+Showing nodes accounting for 3.51s, 89.31% of 3.93s total
+Dropped 111 nodes (cum <= 0.02s)
+Showing top 45 nodes out of 134
+      flat  flat%   sum%        cum   cum%
+     0.91s 23.16% 23.16%      2.35s 59.80%  github.com/MontFerret/ferret/v2/pkg/vm.(*VM).runCore
+     0.25s  6.36% 29.52%      0.25s  6.36%  runtime.kevent
+     0.23s  5.85% 35.37%      0.30s  7.63%  runtime.tryDeferToSpanScan
+     0.21s  5.34% 40.71%      0.37s  9.41%  runtime.mallocgcTinySC2
+     0.17s  4.33% 45.04%      0.17s  4.33%  runtime.madvise
+     0.17s  4.33% 49.36%      0.17s  4.33%  runtime.usleep
+     0.15s  3.82% 53.18%      0.15s  3.82%  runtime.pthread_kill
+     0.14s  3.56% 56.74%      0.14s  3.56%  runtime.pthread_cond_wait
+     0.12s  3.05% 59.80%      0.28s  7.12%  github.com/MontFerret/ferret/v2/pkg/vm.(*execState).returnToCaller
+     0.09s  2.29% 62.09%      0.18s  4.58%  runtime.scanObjectsSmall
+     0.07s  1.78% 63.87%      0.28s  7.12%  github.com/MontFerret/ferret/v2/pkg/vm.callUdf
+     0.07s  1.78% 65.65%      0.07s  1.78%  runtime.pthread_cond_signal
+     0.06s  1.53% 67.18%      0.21s  5.34%  github.com/MontFerret/ferret/v2/pkg/vm.(*execState).enterUdfCall
+     0.06s  1.53% 68.70%      0.06s  1.53%  runtime.alignDown (inline)
+     0.06s  1.53% 70.23%      0.06s  1.53%  runtime.asyncPreempt
+     0.06s  1.53% 71.76%      0.06s  1.53%  runtime.releasem (inline)
+     0.05s  1.27% 73.03%      0.44s 11.20%  runtime.convT64
+     0.04s  1.02% 74.05%      0.04s  1.02%  github.com/MontFerret/ferret/v2/pkg/bytecode.FunctionID.InRange (inline)
+     0.04s  1.02% 75.06%      0.05s  1.27%  github.com/MontFerret/ferret/v2/pkg/vm/internal/frame.(*CallStack).Pop (inline)
+     0.04s  1.02% 76.08%      0.07s  1.78%  github.com/MontFerret/ferret/v2/pkg/vm/internal/frame.(*CallStack).Push (inline)
+     0.04s  1.02% 77.10%      0.04s  1.02%  runtime.typePointers.nextFast (inline)
+     0.03s  0.76% 77.86%      0.12s  3.05%  github.com/MontFerret/ferret/v2/pkg/runtime.(*Array).Append
+     0.03s  0.76% 78.63%      0.09s  2.29%  github.com/MontFerret/ferret/v2/pkg/vm/internal/mem.(*WindowPool).Release (inline)
+     0.03s  0.76% 79.39%      0.05s  1.27%  runtime.findObject
+     0.03s  0.76% 80.15%      0.03s  0.76%  runtime.memmove
+     0.03s  0.76% 80.92%      0.17s  4.33%  runtime.scanObject
+     0.02s  0.51% 81.42%      0.02s  0.51%  github.com/MontFerret/ferret/v2/pkg/runtime.addInts
+     0.02s  0.51% 81.93%      0.02s  0.51%  github.com/MontFerret/ferret/v2/pkg/runtime.classifyNativeNumber (inline)
+     0.02s  0.51% 82.44%      0.05s  1.27%  github.com/MontFerret/ferret/v2/pkg/vm.(*execState).setOrRaiseDefault
+     0.02s  0.51% 82.95%      0.05s  1.27%  github.com/MontFerret/ferret/v2/pkg/vm.(*execState).writeBorrowedRegister (partial-inline)
+     0.02s  0.51% 83.46%      0.02s  0.51%  github.com/MontFerret/ferret/v2/pkg/vm/internal/mem.(*WindowPool).Acquire (inline)
+     0.02s  0.51% 83.97%      0.05s  1.27%  github.com/MontFerret/ferret/v2/pkg/vm/internal/mem.fillWithNone (inline)
+     0.02s  0.51% 84.48%      0.02s  0.51%  runtime.(*spanSet).pop
+     0.02s  0.51% 84.99%      0.02s  0.51%  runtime.alignUp (inline)
+     0.02s  0.51% 85.50%      0.27s  6.87%  runtime.findRunnable
+     0.02s  0.51% 86.01%      0.02s  0.51%  runtime.gcWriteBarrier2
+     0.02s  0.51% 86.51%      0.02s  0.51%  runtime.greyobject
+     0.02s  0.51% 87.02%      0.03s  0.76%  runtime.mallocgcTinySlowPath
+     0.02s  0.51% 87.53%      0.05s  1.27%  runtime.runqgrab
+     0.02s  0.51% 88.04%      0.08s  2.04%  runtime.stealWork
+     0.01s  0.25% 88.30%      0.10s  2.54%  gcWriteBarrier
+     0.01s  0.25% 88.55%      0.21s  5.34%  github.com/MontFerret/ferret/v2/pkg/runtime.Add
+     0.01s  0.25% 88.80%      0.18s  4.58%  github.com/MontFerret/ferret/v2/pkg/runtime.addNumbers
+     0.01s  0.25% 89.06%      0.02s  0.51%  github.com/MontFerret/ferret/v2/pkg/vm.(*execState).copyRegister
+     0.01s  0.25% 89.31%      0.14s  3.56%  github.com/MontFerret/ferret/v2/pkg/vm/internal/data.(*DataSet).Append

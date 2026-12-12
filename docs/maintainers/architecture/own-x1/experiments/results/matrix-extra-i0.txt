@@ -1,0 +1,9 @@
+close-order | parent-and-child  | engine | distinct orders in 200 runs: 2 | most common: p,c (181) | parent released first: 181
+close-order | parent-and-child  | vm     | distinct orders in 200 runs: 2 | most common: p,c (170) | parent released first: 170
+close-order | three-independent | engine | distinct orders in 200 runs: 3 | most common: a,b,c (147)
+close-order | three-independent | vm     | distinct orders in 200 runs: 3 | most common: a,b,c (154)
+close-order | five-in-a-loop    | engine | distinct orders in 200 runs: 5 | most common: r1,r2,r3,r4,r5 (103)
+close-order | five-in-a-loop    | vm     | distinct orders in 200 runs: 5 | most common: r1,r2,r3,r4,r5 (96)
+cleanup-latency | 200 resources, native call observes cancellation | last release after the deadline: median 2.11ms, max 2.15ms | left open: 0
+cleanup-latency | 1 resource, native call ignores cancellation for 150ms | last release after the deadline: median 119.35ms, max 122ms | left open: 0
+cleanup-latency | 1 resource, cancelled inside a scalar loop | last release after the deadline: median 2.03ms, max 8.38ms | left open: 0

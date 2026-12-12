@@ -1,0 +1,12 @@
+date: 2026-12-12
+baseline: e11ab2346763e0e873b0bea35af2b45122571aee
+go: go1.27.4
+os/arch: darwin/arm64
+logical cpus: 12
+sysctl -n machdep.cpu.brand_string: Apple M2 Max
+sysctl -n hw.perflevel0.physicalcpu: 8
+sysctl -n hw.perflevel1.physicalcpu: 4
+sysctl -n hw.memsize: 103079215104
+sysctl -n vm.loadavg: { 3.53 3.01 2.57 }
+sw_vers -productVersion: 26.7.3
+uname -sr: Darwin 25.6.0
