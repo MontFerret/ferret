@@ -1,0 +1,15 @@
+e48730424a7c1466c81b4fb34c826180b9c65be3 Fix WAITFOR operand diagnostic ownership (#1114)
+e11ab2346763e0e873b0bea35af2b45122571aee Support independent benchmark baselines for hosted runner cohorts (#1130)
+6c656a22056df37da4103596ba31510b4801c0f6 Reject non-finite floats in JSON encoding (#1187)
+dbd33875a8588b5f17cf185a7295cb94066c4168 Trace runtime acquisition boundaries and HTML lifetimes (OWN.R3c)
+6d933b9d9e317ec254e50341006ac656678b4f6b OWN.X1: compare published implementations and propose explicit resource lifetimes [skip ci]
+a85c9530e2868ebe4bdf988d6c270102ad9e3a83 Qualify resource lifetime architectures in integrated FQL experiments [skip ci]
+a2a0860cea0aec1d92f0e7b704aba87663e0bdd6 Add OWN.X1 final recommendation, migration analysis and maintainer decisions
+281c49c996467968961f163693d415c55792fe04 Synthesize Ferret resource lifetimes and plan isolated reconstruction (OWN.X2) [skip ci]
+7c55ff6e88a837d1c81d235ecfb587c65c23dd71 Research runtime invocation costs and retained contexts [skip ci]
+runtime dc7b1183dd41dcb2e5c6e4fd616b8b15fbac16f2
+sdk 2b2b99c72fe7b9e917a2fda35aaa14b19fe47346
+encoding 0c845f51763976bd79d03e1db9d1238fe1bb1642
+stdlib dcd5eef0446b1bfbcccd7af8d0d573d39237a3bf
+vm/call_host.go e5b8a6beff61969fb95acd8be6d8f78de0b392a6
+vm/result.go 9b3b1c68c1e9a281f96247fa6e6bc60863282ba8
