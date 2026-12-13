@@ -1,0 +1,35 @@
+    counters_test.go:59: workload (one execution)            lookups    walks  locks
+    counters_test.go:76: const                                     0        0      0
+    counters_test.go:76: short-native-call                         0        0      0
+    counters_test.go:76: short-native-loop                         0        0      0
+    counters_test.go:76: short-host-traversal                      1        0      0
+    counters_test.go:76: native-fixed1-128                         0        0      0
+    counters_test.go:76: native-fixed2-128                         0        0      0
+    counters_test.go:76: native-variadic-128                       0        0      0
+    counters_test.go:76: getter-128                                0        0      0
+    counters_test.go:76: capability-index-128                      0        0      0
+    counters_test.go:76: capability-length-128                     0        0      0
+    counters_test.go:76: native-iteration-128                      0        0      0
+    counters_test.go:76: native-short-traversals-128               0        0      0
+    counters_test.go:76: host-long-traversal-128                   1        0      0
+    counters_test.go:76: host-short-traversals-128               128        0      0
+    counters_test.go:76: nested-native-11x11                       0        0      0
+    counters_test.go:76: nested-host-11x11                        12        0      0
+    counters_test.go:76: sort-short-traversals-128                 0        0      0
+    counters_test.go:76: collect-short-traversals-128              0        0      0
+    counters_test.go:76: object-literal-traversals-128             0        0      0
+    counters_test.go:76: loop-result-traversals-128                0        0      0
+    counters_test.go:76: count-native-128                          0        0      0
+    counters_test.go:76: count-host-128                          128        0      0
+    counters_test.go:76: to-array-host-128                       128        0      0
+    counters_test.go:76: reverse-native-128                        0        0      0
+    counters_test.go:76: reverse-host-128                        128        0      0
+    counters_test.go:97: published-native/d=0                      0        0      0
+    counters_test.go:97: private-vm-traversal/d=0                128        0      0
+    counters_test.go:97: published-native/d=128                  128        0    388
+    counters_test.go:97: private-vm-traversal/d=128              256        0    900
+--- PASS: TestOwnershipWorkPerExecution (0.17s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2d/experiments/bench	0.479s
+
+exit: 0

@@ -1,0 +1,12 @@
+--- PASS: TestRepresentationSizes (0.00s)
+--- PASS: TestAllocationBudget (0.00s)
+--- PASS: TestRetainedExpiredScopeRefusesBeforeOpen (0.00s)
+--- PASS: TestChurnLeavesNoBookkeeping (0.06s)
+--- PASS: TestExpiredExecutionContextRetainsNoLedger (0.00s)
+--- PASS: TestExpiredExecutionContextDoesNotRetainLiveResult (0.00s)
+--- PASS: TestEndedScopeContextRetainsNoLedger (0.00s)
+--- PASS: TestSettledGrantRetainsNothing (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2d/experiments/own	0.268s
+
+exit: 0

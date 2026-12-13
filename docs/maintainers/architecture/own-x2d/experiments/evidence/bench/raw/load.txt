@@ -1,0 +1,16 @@
+round 1: load averages: 2.27 7.61 14.50
+round 2: load averages: 1.72 5.22 12.36
+round 3: load averages: 1.84 3.84 10.64
+round 4: load averages: 3.77 3.97 9.56
+round 5: load averages: 3.77 3.78 8.54
+round 6: load averages: 2.13 3.20 7.52
+round 7: load averages: 3.05 2.97 6.71
+round 8: load averages: 5.91 4.28 6.61
+round 9: load averages: 3.67 4.07 6.14
+round 10: load averages: 3.81 4.03 5.78
+round 11: load averages: 3.65 3.85 5.41
+round 12: load averages: 2.70 3.47 5.00
+round 13: load averages: 2.15 2.94 4.53
+round 14: load averages: 2.08 2.61 4.13
+round 15: load averages: 1.71 2.26 3.74
+round 16: load averages: 2.30 2.17 3.44

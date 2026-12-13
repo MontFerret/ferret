@@ -1,0 +1,458 @@
+    counterexamples_test.go:56: opens 3, want 2: [open:cursor open:late open:after-scope]
+    counterexamples_test.go:56: open at return 3, want 1: [open:cursor open:late open:after-scope]
+    counterexamples_test.go:56: want "release:cursor" before "open:late": [open:cursor open:late open:after-scope]
+    counterexamples_test.go:63: context of an ended traversal: got <nil>, want ErrExpired
+    counterexamples_test.go:56: opens 3, want 2: [open:cursor open:late open:after-scope]
+    counterexamples_test.go:56: open at return 3, want 1: [open:cursor open:late open:after-scope]
+    counterexamples_test.go:56: want "release:cursor" before "open:late": [open:cursor open:late open:after-scope]
+    counterexamples_test.go:63: context of an ended traversal: got <nil>, want ErrExpired
+    counterexamples_test.go:56: opens 3, want 2: [open:cursor open:late open:after-scope]
+    counterexamples_test.go:56: open at return 3, want 1: [open:cursor open:late open:after-scope]
+    counterexamples_test.go:56: want "release:cursor" before "open:late": [open:cursor open:late open:after-scope]
+    counterexamples_test.go:63: context of an ended traversal: got <nil>, want ErrExpired
+--- FAIL: TestCX01RetainedContextWithinExecution (0.29s)
+    --- FAIL: TestCX01RetainedContextWithinExecution/none (0.27s)
+    --- FAIL: TestCX01RetainedContextWithinExecution/basic (0.01s)
+    --- FAIL: TestCX01RetainedContextWithinExecution/full (0.01s)
+--- PASS: TestCX03DerivationAndCancellationBypass (0.00s)
+--- PASS: TestCX04LimitRefusalIsRecoverable (0.15s)
+    --- PASS: TestCX04LimitRefusalIsRecoverable/caught_refusal (0.14s)
+        --- PASS: TestCX04LimitRefusalIsRecoverable/caught_refusal/none (0.11s)
+        --- PASS: TestCX04LimitRefusalIsRecoverable/caught_refusal/basic (0.02s)
+        --- PASS: TestCX04LimitRefusalIsRecoverable/caught_refusal/full (0.02s)
+--- PASS: TestCX05BorrowedOutlivesResult (0.12s)
+--- PASS: TestCX06CancelledTraversal (0.07s)
+    --- PASS: TestCX06CancelledTraversal/none (0.05s)
+    --- PASS: TestCX06CancelledTraversal/basic (0.01s)
+    --- PASS: TestCX06CancelledTraversal/full (0.01s)
+--- PASS: TestCX08IndependentResults (0.02s)
+--- PASS: TestCX12ThirdPartyInterface (0.12s)
+    --- PASS: TestCX12ThirdPartyInterface/none (0.08s)
+    --- PASS: TestCX12ThirdPartyInterface/basic (0.01s)
+    --- PASS: TestCX12ThirdPartyInterface/full (0.01s)
+    qual_test.go:178: open at return 1, want 0: [open:cursor]
+    qual_test.go:178: open at return 1, want 0: [open:cursor]
+    qual_test.go:178: open at return 1, want 0: [open:cursor]
+    qual_test.go:178: open at return 1, want 0: [open:cursor probe:after]
+    qual_test.go:178: want "release:cursor" before "probe:after": [open:cursor probe:after]
+    qual_test.go:178: open at return 1, want 0: [open:cursor probe:after]
+    qual_test.go:178: want "release:cursor" before "probe:after": [open:cursor probe:after]
+    qual_test.go:178: open at return 1, want 0: [open:cursor probe:after]
+    qual_test.go:178: want "release:cursor" before "probe:after": [open:cursor probe:after]
+    qual_test.go:178: open at return 1, want 0: [open:cursor probe:after]
+    qual_test.go:178: want "release:cursor" before "probe:after": [open:cursor probe:after]
+    qual_test.go:178: open at return 1, want 0: [open:cursor probe:after]
+    qual_test.go:178: want "release:cursor" before "probe:after": [open:cursor probe:after]
+    qual_test.go:178: open at return 1, want 0: [open:cursor probe:after]
+    qual_test.go:178: want "release:cursor" before "probe:after": [open:cursor probe:after]
+    qual_test.go:178: open at return 3, want 0: [open:outer open:inner open:inner probe:after]
+    qual_test.go:178: want "release:inner" before "probe:after": [open:outer open:inner open:inner probe:after]
+    qual_test.go:178: want "release:outer" before "probe:after": [open:outer open:inner open:inner probe:after]
+    qual_test.go:178: open at return 3, want 0: [open:outer open:inner open:inner probe:after]
+    qual_test.go:178: want "release:inner" before "probe:after": [open:outer open:inner open:inner probe:after]
+    qual_test.go:178: want "release:outer" before "probe:after": [open:outer open:inner open:inner probe:after]
+    qual_test.go:178: open at return 3, want 0: [open:outer open:inner open:inner probe:after]
+    qual_test.go:178: want "release:inner" before "probe:after": [open:outer open:inner open:inner probe:after]
+    qual_test.go:178: want "release:outer" before "probe:after": [open:outer open:inner open:inner probe:after]
+    qual_test.go:178: open at return 3, want 0: [open:outer open:inner probe:body open:inner probe:body]
+    qual_test.go:178: want "release:inner" before "probe:body": [open:outer open:inner probe:body open:inner probe:body]
+    qual_test.go:178: want "probe:body" before "release:outer": [open:outer open:inner probe:body open:inner probe:body]
+    qual_test.go:178: open at return 3, want 0: [open:outer open:inner probe:body open:inner probe:body]
+    qual_test.go:178: want "release:inner" before "probe:body": [open:outer open:inner probe:body open:inner probe:body]
+    qual_test.go:178: want "probe:body" before "release:outer": [open:outer open:inner probe:body open:inner probe:body]
+    qual_test.go:178: open at return 3, want 0: [open:outer open:inner probe:body open:inner probe:body]
+    qual_test.go:178: want "release:inner" before "probe:body": [open:outer open:inner probe:body open:inner probe:body]
+    qual_test.go:178: want "probe:body" before "release:outer": [open:outer open:inner probe:body open:inner probe:body]
+    qual_test.go:178: open at return 1, want 0: [open:cursor probe:after]
+    qual_test.go:178: want "open:cursor" before "release:cursor": [open:cursor probe:after]
+    qual_test.go:178: want "release:cursor" before "probe:after": [open:cursor probe:after]
+    qual_test.go:178: open at return 1, want 0: [open:cursor probe:after]
+    qual_test.go:178: want "open:cursor" before "release:cursor": [open:cursor probe:after]
+    qual_test.go:178: want "release:cursor" before "probe:after": [open:cursor probe:after]
+    qual_test.go:178: open at return 1, want 0: [open:cursor probe:after]
+    qual_test.go:178: want "open:cursor" before "release:cursor": [open:cursor probe:after]
+    qual_test.go:178: want "release:cursor" before "probe:after": [open:cursor probe:after]
+    qual_test.go:178: open at return 3, want 2: [open:cursor open:row1 open:row2 probe:after]
+    qual_test.go:178: want "release:cursor" before "probe:after": [open:cursor open:row1 open:row2 probe:after]
+    qual_test.go:178: open at return 3, want 2: [open:cursor open:row1 open:row2 probe:after]
+    qual_test.go:178: want "release:cursor" before "probe:after": [open:cursor open:row1 open:row2 probe:after]
+    qual_test.go:178: open at return 3, want 2: [open:cursor open:row1 open:row2 probe:after]
+    qual_test.go:178: want "release:cursor" before "probe:after": [open:cursor open:row1 open:row2 probe:after]
+    qual_test.go:178: open at return 1, want 0: [open:cursor probe:after]
+    qual_test.go:178: want "release:cursor" before "probe:after": [open:cursor probe:after]
+    qual_test.go:178: open at return 1, want 0: [open:cursor probe:after]
+    qual_test.go:178: want "release:cursor" before "probe:after": [open:cursor probe:after]
+    qual_test.go:178: open at return 1, want 0: [open:cursor probe:after]
+    qual_test.go:178: want "release:cursor" before "probe:after": [open:cursor probe:after]
+    qual_test.go:178: open at return 1, want 0: [open:cursor probe:after]
+    qual_test.go:178: want "release:cursor" before "probe:after": [open:cursor probe:after]
+    qual_test.go:178: open at return 1, want 0: [open:cursor probe:after]
+    qual_test.go:178: want "release:cursor" before "probe:after": [open:cursor probe:after]
+    qual_test.go:178: open at return 1, want 0: [open:cursor probe:after]
+    qual_test.go:178: want "release:cursor" before "probe:after": [open:cursor probe:after]
+    qual_test.go:178: open at return 1, want 0: [open:cursor probe:after]
+    qual_test.go:178: want "release:cursor" before "probe:after": [open:cursor probe:after]
+    qual_test.go:178: open at return 1, want 0: [open:cursor probe:after]
+    qual_test.go:178: want "release:cursor" before "probe:after": [open:cursor probe:after]
+    qual_test.go:178: open at return 1, want 0: [open:cursor probe:after]
+    qual_test.go:178: want "release:cursor" before "probe:after": [open:cursor probe:after]
+--- FAIL: TestTraversalPrivateLifetime (0.83s)
+    --- FAIL: TestTraversalPrivateLifetime/exhaustion (0.03s)
+        --- FAIL: TestTraversalPrivateLifetime/exhaustion/none (0.01s)
+        --- FAIL: TestTraversalPrivateLifetime/exhaustion/basic (0.01s)
+        --- FAIL: TestTraversalPrivateLifetime/exhaustion/full (0.01s)
+    --- FAIL: TestTraversalPrivateLifetime/early_exit (0.11s)
+        --- FAIL: TestTraversalPrivateLifetime/early_exit/none (0.07s)
+        --- FAIL: TestTraversalPrivateLifetime/early_exit/basic (0.02s)
+        --- FAIL: TestTraversalPrivateLifetime/early_exit/full (0.02s)
+    --- PASS: TestTraversalPrivateLifetime/read_failure (0.01s)
+        --- PASS: TestTraversalPrivateLifetime/read_failure/none (0.00s)
+        --- PASS: TestTraversalPrivateLifetime/read_failure/basic (0.00s)
+        --- PASS: TestTraversalPrivateLifetime/read_failure/full (0.00s)
+    --- PASS: TestTraversalPrivateLifetime/body_failure (0.03s)
+        --- PASS: TestTraversalPrivateLifetime/body_failure/none (0.01s)
+        --- PASS: TestTraversalPrivateLifetime/body_failure/basic (0.01s)
+        --- PASS: TestTraversalPrivateLifetime/body_failure/full (0.01s)
+    --- PASS: TestTraversalPrivateLifetime/body_panic (0.03s)
+        --- PASS: TestTraversalPrivateLifetime/body_panic/none (0.01s)
+        --- PASS: TestTraversalPrivateLifetime/body_panic/basic (0.01s)
+        --- PASS: TestTraversalPrivateLifetime/body_panic/full (0.01s)
+    --- FAIL: TestTraversalPrivateLifetime/settles_before_subsequent_work (0.05s)
+        --- FAIL: TestTraversalPrivateLifetime/settles_before_subsequent_work/none (0.02s)
+        --- FAIL: TestTraversalPrivateLifetime/settles_before_subsequent_work/basic (0.02s)
+        --- FAIL: TestTraversalPrivateLifetime/settles_before_subsequent_work/full (0.02s)
+    --- FAIL: TestTraversalPrivateLifetime/nested (0.09s)
+        --- FAIL: TestTraversalPrivateLifetime/nested/none (0.07s)
+        --- FAIL: TestTraversalPrivateLifetime/nested/basic (0.01s)
+        --- FAIL: TestTraversalPrivateLifetime/nested/full (0.01s)
+    --- FAIL: TestTraversalPrivateLifetime/nested_releases_inner_before_the_outer_continues (0.03s)
+        --- FAIL: TestTraversalPrivateLifetime/nested_releases_inner_before_the_outer_continues/none (0.01s)
+        --- FAIL: TestTraversalPrivateLifetime/nested_releases_inner_before_the_outer_continues/basic (0.01s)
+        --- FAIL: TestTraversalPrivateLifetime/nested_releases_inner_before_the_outer_continues/full (0.01s)
+    --- FAIL: TestTraversalPrivateLifetime/lazy_cursor_opened_after_Iterate_returned (0.07s)
+        --- FAIL: TestTraversalPrivateLifetime/lazy_cursor_opened_after_Iterate_returned/none (0.02s)
+        --- FAIL: TestTraversalPrivateLifetime/lazy_cursor_opened_after_Iterate_returned/basic (0.02s)
+        --- FAIL: TestTraversalPrivateLifetime/lazy_cursor_opened_after_Iterate_returned/full (0.02s)
+    --- FAIL: TestTraversalPrivateLifetime/independently_acquired_rows_outlive_their_cursor (0.10s)
+        --- FAIL: TestTraversalPrivateLifetime/independently_acquired_rows_outlive_their_cursor/none (0.07s)
+        --- FAIL: TestTraversalPrivateLifetime/independently_acquired_rows_outlive_their_cursor/basic (0.02s)
+        --- FAIL: TestTraversalPrivateLifetime/independently_acquired_rows_outlive_their_cursor/full (0.02s)
+    --- PASS: TestTraversalPrivateLifetime/borrowed_source (0.03s)
+        --- PASS: TestTraversalPrivateLifetime/borrowed_source/none (0.01s)
+        --- PASS: TestTraversalPrivateLifetime/borrowed_source/basic (0.01s)
+        --- PASS: TestTraversalPrivateLifetime/borrowed_source/full (0.01s)
+    --- FAIL: TestTraversalPrivateLifetime/COUNT_falls_back_to_a_scoped_traversal (0.07s)
+        --- FAIL: TestTraversalPrivateLifetime/COUNT_falls_back_to_a_scoped_traversal/none (0.04s)
+        --- FAIL: TestTraversalPrivateLifetime/COUNT_falls_back_to_a_scoped_traversal/basic (0.02s)
+        --- FAIL: TestTraversalPrivateLifetime/COUNT_falls_back_to_a_scoped_traversal/full (0.02s)
+    --- FAIL: TestTraversalPrivateLifetime/collection_conversion (0.06s)
+        --- FAIL: TestTraversalPrivateLifetime/collection_conversion/none (0.02s)
+        --- FAIL: TestTraversalPrivateLifetime/collection_conversion/basic (0.02s)
+        --- FAIL: TestTraversalPrivateLifetime/collection_conversion/full (0.02s)
+    --- FAIL: TestTraversalPrivateLifetime/SDK_decode_traversal (0.06s)
+        --- FAIL: TestTraversalPrivateLifetime/SDK_decode_traversal/none (0.02s)
+        --- FAIL: TestTraversalPrivateLifetime/SDK_decode_traversal/basic (0.02s)
+        --- FAIL: TestTraversalPrivateLifetime/SDK_decode_traversal/full (0.02s)
+    --- PASS: TestTraversalPrivateLifetime/LENGTH_with_provider-local_temporary_work (0.06s)
+        --- PASS: TestTraversalPrivateLifetime/LENGTH_with_provider-local_temporary_work/none (0.02s)
+        --- PASS: TestTraversalPrivateLifetime/LENGTH_with_provider-local_temporary_work/basic (0.02s)
+        --- PASS: TestTraversalPrivateLifetime/LENGTH_with_provider-local_temporary_work/full (0.02s)
+    qual_test.go:178: open at return 1, want 0: [open:cursor probe:after]
+    qual_test.go:178: want "release:cursor" before "probe:after": [open:cursor probe:after]
+    qual_test.go:178: open at return 1, want 0: [open:cursor probe:after]
+    qual_test.go:178: want "release:cursor" before "probe:after": [open:cursor probe:after]
+    qual_test.go:178: open at return 1, want 0: [open:cursor probe:after]
+    qual_test.go:178: want "release:cursor" before "probe:after": [open:cursor probe:after]
+    qual_test.go:178: open at return 1, want 0: [open:cursor probe:after]
+    qual_test.go:178: want "release:cursor" before "probe:after": [open:cursor probe:after]
+    qual_test.go:178: open at return 1, want 0: [open:cursor probe:after]
+    qual_test.go:178: want "release:cursor" before "probe:after": [open:cursor probe:after]
+    qual_test.go:178: open at return 1, want 0: [open:cursor probe:after]
+    qual_test.go:178: want "release:cursor" before "probe:after": [open:cursor probe:after]
+    qual_test.go:178: open at return 2, want 0: [open:outer open:inner probe:after]
+    qual_test.go:178: want "release:inner" before "release:outer": [open:outer open:inner probe:after]
+    qual_test.go:178: want "release:outer" before "probe:after": [open:outer open:inner probe:after]
+    qual_test.go:178: open at return 2, want 0: [open:outer open:inner probe:after]
+    qual_test.go:178: want "release:inner" before "release:outer": [open:outer open:inner probe:after]
+    qual_test.go:178: want "release:outer" before "probe:after": [open:outer open:inner probe:after]
+    qual_test.go:178: open at return 2, want 0: [open:outer open:inner probe:after]
+    qual_test.go:178: want "release:inner" before "release:outer": [open:outer open:inner probe:after]
+    qual_test.go:178: want "release:outer" before "probe:after": [open:outer open:inner probe:after]
+    qual_test.go:178: open at return 3, want 0: [open:outer open:inner probe:body open:inner probe:body]
+    qual_test.go:178: want "release:inner" before "probe:body": [open:outer open:inner probe:body open:inner probe:body]
+    qual_test.go:178: want "probe:body" before "release:outer": [open:outer open:inner probe:body open:inner probe:body]
+    qual_test.go:178: open at return 3, want 0: [open:outer open:inner probe:body open:inner probe:body]
+    qual_test.go:178: want "release:inner" before "probe:body": [open:outer open:inner probe:body open:inner probe:body]
+    qual_test.go:178: want "probe:body" before "release:outer": [open:outer open:inner probe:body open:inner probe:body]
+    qual_test.go:178: open at return 3, want 0: [open:outer open:inner probe:body open:inner probe:body]
+    qual_test.go:178: want "release:inner" before "probe:body": [open:outer open:inner probe:body open:inner probe:body]
+    qual_test.go:178: want "probe:body" before "release:outer": [open:outer open:inner probe:body open:inner probe:body]
+--- FAIL: TestCaughtTraversalFailureSettlesExitedGuards (0.27s)
+    --- FAIL: TestCaughtTraversalFailureSettlesExitedGuards/inline_protected_subquery (0.07s)
+        --- FAIL: TestCaughtTraversalFailureSettlesExitedGuards/inline_protected_subquery/none (0.04s)
+        --- FAIL: TestCaughtTraversalFailureSettlesExitedGuards/inline_protected_subquery/basic (0.02s)
+        --- FAIL: TestCaughtTraversalFailureSettlesExitedGuards/inline_protected_subquery/full (0.02s)
+    --- FAIL: TestCaughtTraversalFailureSettlesExitedGuards/protected_call_across_frames (0.06s)
+        --- FAIL: TestCaughtTraversalFailureSettlesExitedGuards/protected_call_across_frames/none (0.03s)
+        --- FAIL: TestCaughtTraversalFailureSettlesExitedGuards/protected_call_across_frames/basic (0.02s)
+        --- FAIL: TestCaughtTraversalFailureSettlesExitedGuards/protected_call_across_frames/full (0.02s)
+    --- FAIL: TestCaughtTraversalFailureSettlesExitedGuards/nested_traversals_across_frames (0.06s)
+        --- FAIL: TestCaughtTraversalFailureSettlesExitedGuards/nested_traversals_across_frames/none (0.04s)
+        --- FAIL: TestCaughtTraversalFailureSettlesExitedGuards/nested_traversals_across_frames/basic (0.01s)
+        --- FAIL: TestCaughtTraversalFailureSettlesExitedGuards/nested_traversals_across_frames/full (0.01s)
+    --- FAIL: TestCaughtTraversalFailureSettlesExitedGuards/enclosing_traversal_survives_the_caught_inner_failure (0.03s)
+        --- FAIL: TestCaughtTraversalFailureSettlesExitedGuards/enclosing_traversal_survives_the_caught_inner_failure/none (0.01s)
+        --- FAIL: TestCaughtTraversalFailureSettlesExitedGuards/enclosing_traversal_survives_the_caught_inner_failure/basic (0.01s)
+        --- FAIL: TestCaughtTraversalFailureSettlesExitedGuards/enclosing_traversal_survives_the_caught_inner_failure/full (0.01s)
+    --- PASS: TestCaughtTraversalFailureSettlesExitedGuards/private_work_of_a_caught_native_failure (0.06s)
+        --- PASS: TestCaughtTraversalFailureSettlesExitedGuards/private_work_of_a_caught_native_failure/none (0.02s)
+        --- PASS: TestCaughtTraversalFailureSettlesExitedGuards/private_work_of_a_caught_native_failure/basic (0.02s)
+        --- PASS: TestCaughtTraversalFailureSettlesExitedGuards/private_work_of_a_caught_native_failure/full (0.02s)
+    qual_test.go:178: open at return 1, want 0: [open:cursor]
+    qual_test.go:178: open at return 1, want 0: [open:cursor]
+    qual_test.go:178: open at return 1, want 0: [open:cursor]
+    qual_test.go:178: open at return 1, want 0: [open:cursor]
+    qual_test.go:178: open at return 1, want 0: [open:cursor]
+    qual_test.go:178: open at return 1, want 0: [open:cursor]
+    qual_test.go:178: open at return 1, want 0: [open:cursor]
+    qual_test.go:178: open at return 1, want 0: [open:cursor]
+    qual_test.go:178: open at return 1, want 0: [open:cursor]
+    qual_test.go:178: open at return 1, want 0: [open:cursor]
+    qual_test.go:178: open at return 1, want 0: [open:cursor]
+    qual_test.go:178: open at return 1, want 0: [open:cursor]
+    qual_test.go:178: open at return 1, want 0: [open:cursor]
+    qual_test.go:178: open at return 1, want 0: [open:cursor]
+    qual_test.go:178: open at return 1, want 0: [open:cursor]
+    qual_test.go:178: open at return 1, want 0: [open:destination append:1 append:2 probe:after]
+    qual_test.go:178: want "release:destination" before "probe:after": [open:destination append:1 append:2 probe:after]
+    qual_test.go:178: open at return 1, want 0: [open:destination append:1 append:2 probe:after]
+    qual_test.go:178: want "release:destination" before "probe:after": [open:destination append:1 append:2 probe:after]
+    qual_test.go:178: open at return 1, want 0: [open:destination append:1 append:2 probe:after]
+    qual_test.go:178: want "release:destination" before "probe:after": [open:destination append:1 append:2 probe:after]
+--- FAIL: TestSingleReleaseAuthority (0.42s)
+    --- PASS: TestSingleReleaseAuthority/borrowed_closable_self-iterator_in_FOR (0.01s)
+        --- PASS: TestSingleReleaseAuthority/borrowed_closable_self-iterator_in_FOR/none (0.00s)
+        --- PASS: TestSingleReleaseAuthority/borrowed_closable_self-iterator_in_FOR/basic (0.00s)
+        --- PASS: TestSingleReleaseAuthority/borrowed_closable_self-iterator_in_FOR/full (0.00s)
+    --- PASS: TestSingleReleaseAuthority/borrowed_closable_self-iterator_in_COUNT (0.02s)
+        --- PASS: TestSingleReleaseAuthority/borrowed_closable_self-iterator_in_COUNT/none (0.01s)
+        --- PASS: TestSingleReleaseAuthority/borrowed_closable_self-iterator_in_COUNT/basic (0.01s)
+        --- PASS: TestSingleReleaseAuthority/borrowed_closable_self-iterator_in_COUNT/full (0.01s)
+    --- PASS: TestSingleReleaseAuthority/borrowed_closable_self-iterator_in_TO_ARRAY (0.02s)
+        --- PASS: TestSingleReleaseAuthority/borrowed_closable_self-iterator_in_TO_ARRAY/none (0.01s)
+        --- PASS: TestSingleReleaseAuthority/borrowed_closable_self-iterator_in_TO_ARRAY/basic (0.01s)
+        --- PASS: TestSingleReleaseAuthority/borrowed_closable_self-iterator_in_TO_ARRAY/full (0.01s)
+    --- PASS: TestSingleReleaseAuthority/borrowed_closable_self-iterator_in_SDK_decode (0.02s)
+        --- PASS: TestSingleReleaseAuthority/borrowed_closable_self-iterator_in_SDK_decode/none (0.01s)
+        --- PASS: TestSingleReleaseAuthority/borrowed_closable_self-iterator_in_SDK_decode/basic (0.01s)
+        --- PASS: TestSingleReleaseAuthority/borrowed_closable_self-iterator_in_SDK_decode/full (0.01s)
+    --- PASS: TestSingleReleaseAuthority/borrowed_closable_self-iterator_as_result (0.01s)
+        --- PASS: TestSingleReleaseAuthority/borrowed_closable_self-iterator_as_result/none (0.00s)
+        --- PASS: TestSingleReleaseAuthority/borrowed_closable_self-iterator_as_result/basic (0.00s)
+        --- PASS: TestSingleReleaseAuthority/borrowed_closable_self-iterator_as_result/full (0.00s)
+    --- FAIL: TestSingleReleaseAuthority/fresh_closer-shaped_cursor_in_FOR (0.03s)
+        --- FAIL: TestSingleReleaseAuthority/fresh_closer-shaped_cursor_in_FOR/none (0.01s)
+        --- FAIL: TestSingleReleaseAuthority/fresh_closer-shaped_cursor_in_FOR/basic (0.01s)
+        --- FAIL: TestSingleReleaseAuthority/fresh_closer-shaped_cursor_in_FOR/full (0.01s)
+    --- FAIL: TestSingleReleaseAuthority/fresh_closer-shaped_cursor_in_COUNT (0.02s)
+        --- FAIL: TestSingleReleaseAuthority/fresh_closer-shaped_cursor_in_COUNT/none (0.01s)
+        --- FAIL: TestSingleReleaseAuthority/fresh_closer-shaped_cursor_in_COUNT/basic (0.01s)
+        --- FAIL: TestSingleReleaseAuthority/fresh_closer-shaped_cursor_in_COUNT/full (0.01s)
+    --- FAIL: TestSingleReleaseAuthority/fresh_closer-shaped_cursor_in_TO_ARRAY (0.02s)
+        --- FAIL: TestSingleReleaseAuthority/fresh_closer-shaped_cursor_in_TO_ARRAY/none (0.01s)
+        --- FAIL: TestSingleReleaseAuthority/fresh_closer-shaped_cursor_in_TO_ARRAY/basic (0.01s)
+        --- FAIL: TestSingleReleaseAuthority/fresh_closer-shaped_cursor_in_TO_ARRAY/full (0.01s)
+    --- FAIL: TestSingleReleaseAuthority/fresh_closer-shaped_cursor_in_SDK_decode (0.02s)
+        --- FAIL: TestSingleReleaseAuthority/fresh_closer-shaped_cursor_in_SDK_decode/none (0.01s)
+        --- FAIL: TestSingleReleaseAuthority/fresh_closer-shaped_cursor_in_SDK_decode/basic (0.01s)
+        --- FAIL: TestSingleReleaseAuthority/fresh_closer-shaped_cursor_in_SDK_decode/full (0.01s)
+    --- FAIL: TestSingleReleaseAuthority/fresh_closer-shaped_cursor,_early_exit (0.03s)
+        --- FAIL: TestSingleReleaseAuthority/fresh_closer-shaped_cursor,_early_exit/none (0.01s)
+        --- FAIL: TestSingleReleaseAuthority/fresh_closer-shaped_cursor,_early_exit/basic (0.01s)
+        --- FAIL: TestSingleReleaseAuthority/fresh_closer-shaped_cursor,_early_exit/full (0.01s)
+    --- PASS: TestSingleReleaseAuthority/registered_resource (0.01s)
+        --- PASS: TestSingleReleaseAuthority/registered_resource/none (0.00s)
+        --- PASS: TestSingleReleaseAuthority/registered_resource/basic (0.01s)
+        --- PASS: TestSingleReleaseAuthority/registered_resource/full (0.00s)
+    --- PASS: TestSingleReleaseAuthority/wrapper_aliases (0.05s)
+        --- PASS: TestSingleReleaseAuthority/wrapper_aliases/none (0.03s)
+        --- PASS: TestSingleReleaseAuthority/wrapper_aliases/basic (0.01s)
+        --- PASS: TestSingleReleaseAuthority/wrapper_aliases/full (0.01s)
+    --- PASS: TestSingleReleaseAuthority/independent_checkouts_of_one_backend (0.01s)
+        --- PASS: TestSingleReleaseAuthority/independent_checkouts_of_one_backend/none (0.01s)
+        --- PASS: TestSingleReleaseAuthority/independent_checkouts_of_one_backend/basic (0.00s)
+        --- PASS: TestSingleReleaseAuthority/independent_checkouts_of_one_backend/full (0.00s)
+    --- PASS: TestSingleReleaseAuthority/borrowed_application_resource (0.01s)
+        --- PASS: TestSingleReleaseAuthority/borrowed_application_resource/none (0.00s)
+        --- PASS: TestSingleReleaseAuthority/borrowed_application_resource/basic (0.00s)
+        --- PASS: TestSingleReleaseAuthority/borrowed_application_resource/full (0.00s)
+    --- FAIL: TestSingleReleaseAuthority/closer-shaped_destination_that_failed (0.07s)
+        --- FAIL: TestSingleReleaseAuthority/closer-shaped_destination_that_failed/none (0.02s)
+        --- FAIL: TestSingleReleaseAuthority/closer-shaped_destination_that_failed/basic (0.02s)
+        --- FAIL: TestSingleReleaseAuthority/closer-shaped_destination_that_failed/full (0.02s)
+    --- PASS: TestSingleReleaseAuthority/closer-shaped_destination_that_succeeded (0.06s)
+        --- PASS: TestSingleReleaseAuthority/closer-shaped_destination_that_succeeded/none (0.04s)
+        --- PASS: TestSingleReleaseAuthority/closer-shaped_destination_that_succeeded/basic (0.01s)
+        --- PASS: TestSingleReleaseAuthority/closer-shaped_destination_that_succeeded/full (0.01s)
+--- PASS: TestPublication (0.20s)
+    --- PASS: TestPublication/returned (0.01s)
+        --- PASS: TestPublication/returned/none (0.00s)
+        --- PASS: TestPublication/returned/basic (0.00s)
+        --- PASS: TestPublication/returned/full (0.00s)
+    --- PASS: TestPublication/not_in_the_result_graph (0.03s)
+        --- PASS: TestPublication/not_in_the_result_graph/none (0.01s)
+        --- PASS: TestPublication/not_in_the_result_graph/basic (0.01s)
+        --- PASS: TestPublication/not_in_the_result_graph/full (0.01s)
+    --- PASS: TestPublication/capability_getter (0.01s)
+        --- PASS: TestPublication/capability_getter/none (0.00s)
+        --- PASS: TestPublication/capability_getter/basic (0.00s)
+        --- PASS: TestPublication/capability_getter/full (0.00s)
+    --- PASS: TestPublication/failed_execution (0.03s)
+        --- PASS: TestPublication/failed_execution/none (0.01s)
+        --- PASS: TestPublication/failed_execution/basic (0.01s)
+        --- PASS: TestPublication/failed_execution/full (0.01s)
+    --- PASS: TestPublication/panicking_execution (0.03s)
+        --- PASS: TestPublication/panicking_execution/none (0.01s)
+        --- PASS: TestPublication/panicking_execution/basic (0.01s)
+        --- PASS: TestPublication/panicking_execution/full (0.01s)
+    --- PASS: TestPublication/published_then_setter_failed (0.02s)
+        --- PASS: TestPublication/published_then_setter_failed/none (0.01s)
+        --- PASS: TestPublication/published_then_setter_failed/basic (0.00s)
+        --- PASS: TestPublication/published_then_setter_failed/full (0.00s)
+    --- PASS: TestPublication/survives_a_caught_setter_failure (0.03s)
+        --- PASS: TestPublication/survives_a_caught_setter_failure/none (0.01s)
+        --- PASS: TestPublication/survives_a_caught_setter_failure/basic (0.01s)
+        --- PASS: TestPublication/survives_a_caught_setter_failure/full (0.01s)
+    --- PASS: TestPublication/survives_a_caught_callback_failure (0.05s)
+        --- PASS: TestPublication/survives_a_caught_callback_failure/none (0.02s)
+        --- PASS: TestPublication/survives_a_caught_callback_failure/basic (0.02s)
+        --- PASS: TestPublication/survives_a_caught_callback_failure/full (0.02s)
+--- PASS: TestIndependentLease (0.13s)
+    --- PASS: TestIndependentLease/early_release (0.06s)
+        --- PASS: TestIndependentLease/early_release/none (0.02s)
+        --- PASS: TestIndependentLease/early_release/basic (0.02s)
+        --- PASS: TestIndependentLease/early_release/full (0.02s)
+    --- PASS: TestIndependentLease/kept_until_disposal (0.01s)
+        --- PASS: TestIndependentLease/kept_until_disposal/none (0.00s)
+        --- PASS: TestIndependentLease/kept_until_disposal/basic (0.00s)
+        --- PASS: TestIndependentLease/kept_until_disposal/full (0.00s)
+    --- PASS: TestIndependentLease/slot_returns_at_early_release (0.05s)
+        --- PASS: TestIndependentLease/slot_returns_at_early_release/none (0.02s)
+        --- PASS: TestIndependentLease/slot_returns_at_early_release/basic (0.02s)
+        --- PASS: TestIndependentLease/slot_returns_at_early_release/full (0.02s)
+    qual_test.go:178: open at return 1, want 0: [open:destination append:1 append:2 probe:after]
+    qual_test.go:178: want "append:2" before "release:destination": [open:destination append:1 append:2 probe:after]
+    qual_test.go:178: want "release:destination" before "probe:after": [open:destination append:1 append:2 probe:after]
+    qual_test.go:178: open at return 1, want 0: [open:destination append:1 append:2 probe:after]
+    qual_test.go:178: want "append:2" before "release:destination": [open:destination append:1 append:2 probe:after]
+    qual_test.go:178: want "release:destination" before "probe:after": [open:destination append:1 append:2 probe:after]
+    qual_test.go:178: open at return 1, want 0: [open:destination append:1 append:2 probe:after]
+    qual_test.go:178: want "append:2" before "release:destination": [open:destination append:1 append:2 probe:after]
+    qual_test.go:178: want "release:destination" before "probe:after": [open:destination append:1 append:2 probe:after]
+    qual_test.go:178: open at return 1, want 0: [open:destination append:1 append:2 probe:after]
+    qual_test.go:178: want "append:2" before "release:destination": [open:destination append:1 append:2 probe:after]
+    qual_test.go:178: want "release:destination" before "probe:after": [open:destination append:1 append:2 probe:after]
+    qual_test.go:178: open at return 1, want 0: [open:destination append:1 append:2 probe:after]
+    qual_test.go:178: want "append:2" before "release:destination": [open:destination append:1 append:2 probe:after]
+    qual_test.go:178: want "release:destination" before "probe:after": [open:destination append:1 append:2 probe:after]
+    qual_test.go:178: open at return 1, want 0: [open:destination append:1 append:2 probe:after]
+    qual_test.go:178: want "append:2" before "release:destination": [open:destination append:1 append:2 probe:after]
+    qual_test.go:178: want "release:destination" before "probe:after": [open:destination append:1 append:2 probe:after]
+    qual_test.go:178: open at return 1, want 0: [open:destination set:1 set:2 probe:after]
+    qual_test.go:178: want "set:2" before "release:destination": [open:destination set:1 set:2 probe:after]
+    qual_test.go:178: want "release:destination" before "probe:after": [open:destination set:1 set:2 probe:after]
+    qual_test.go:178: open at return 1, want 0: [open:destination set:1 set:2 probe:after]
+    qual_test.go:178: want "set:2" before "release:destination": [open:destination set:1 set:2 probe:after]
+    qual_test.go:178: want "release:destination" before "probe:after": [open:destination set:1 set:2 probe:after]
+    qual_test.go:178: open at return 1, want 0: [open:destination set:1 set:2 probe:after]
+    qual_test.go:178: want "set:2" before "release:destination": [open:destination set:1 set:2 probe:after]
+    qual_test.go:178: want "release:destination" before "probe:after": [open:destination set:1 set:2 probe:after]
+--- FAIL: TestExternalDestination (0.48s)
+    --- PASS: TestExternalDestination/success_publishes (0.06s)
+        --- PASS: TestExternalDestination/success_publishes/none (0.02s)
+        --- PASS: TestExternalDestination/success_publishes/basic (0.02s)
+        --- PASS: TestExternalDestination/success_publishes/full (0.02s)
+    --- FAIL: TestExternalDestination/failed_population_rolls_back_promptly (0.07s)
+        --- FAIL: TestExternalDestination/failed_population_rolls_back_promptly/none (0.02s)
+        --- FAIL: TestExternalDestination/failed_population_rolls_back_promptly/basic (0.02s)
+        --- FAIL: TestExternalDestination/failed_population_rolls_back_promptly/full (0.03s)
+    --- PASS: TestExternalDestination/failed_population,_uncaught (0.03s)
+        --- PASS: TestExternalDestination/failed_population,_uncaught/none (0.01s)
+        --- PASS: TestExternalDestination/failed_population,_uncaught/basic (0.01s)
+        --- PASS: TestExternalDestination/failed_population,_uncaught/full (0.01s)
+    --- PASS: TestExternalDestination/panicking_population (0.03s)
+        --- PASS: TestExternalDestination/panicking_population/none (0.01s)
+        --- PASS: TestExternalDestination/panicking_population/basic (0.01s)
+        --- PASS: TestExternalDestination/panicking_population/full (0.01s)
+    --- PASS: TestExternalDestination/native_destination_needs_no_scope (0.08s)
+        --- PASS: TestExternalDestination/native_destination_needs_no_scope/none (0.05s)
+        --- PASS: TestExternalDestination/native_destination_needs_no_scope/basic (0.01s)
+        --- PASS: TestExternalDestination/native_destination_needs_no_scope/full (0.01s)
+    --- PASS: TestExternalDestination/SHUFFLE_success_publishes (0.04s)
+        --- PASS: TestExternalDestination/SHUFFLE_success_publishes/none (0.01s)
+        --- PASS: TestExternalDestination/SHUFFLE_success_publishes/basic (0.01s)
+        --- PASS: TestExternalDestination/SHUFFLE_success_publishes/full (0.01s)
+    --- FAIL: TestExternalDestination/SHUFFLE_failed_population_rolls_back_promptly (0.03s)
+        --- FAIL: TestExternalDestination/SHUFFLE_failed_population_rolls_back_promptly/none (0.01s)
+        --- FAIL: TestExternalDestination/SHUFFLE_failed_population_rolls_back_promptly/basic (0.01s)
+        --- FAIL: TestExternalDestination/SHUFFLE_failed_population_rolls_back_promptly/full (0.01s)
+    --- PASS: TestExternalDestination/MERGE_success_publishes (0.06s)
+        --- PASS: TestExternalDestination/MERGE_success_publishes/none (0.02s)
+        --- PASS: TestExternalDestination/MERGE_success_publishes/basic (0.02s)
+        --- PASS: TestExternalDestination/MERGE_success_publishes/full (0.02s)
+    --- FAIL: TestExternalDestination/MERGE_failed_population_rolls_back_promptly (0.07s)
+        --- FAIL: TestExternalDestination/MERGE_failed_population_rolls_back_promptly/none (0.02s)
+        --- FAIL: TestExternalDestination/MERGE_failed_population_rolls_back_promptly/basic (0.02s)
+        --- FAIL: TestExternalDestination/MERGE_failed_population_rolls_back_promptly/full (0.02s)
+    qual_test.go:448: got <nil>, want the original and the cleanup error
+    qual_test.go:448: got <nil>, want the original and the cleanup error
+    qual_test.go:448: got <nil>, want the original and the cleanup error
+--- FAIL: TestCleanupFailureDuringCaughtUnwindFailsTheRun (0.05s)
+    --- FAIL: TestCleanupFailureDuringCaughtUnwindFailsTheRun/none (0.02s)
+    --- FAIL: TestCleanupFailureDuringCaughtUnwindFailsTheRun/basic (0.02s)
+    --- FAIL: TestCleanupFailureDuringCaughtUnwindFailsTheRun/full (0.02s)
+--- PASS: TestResultCloseDuringConversionCanBeRepeated (0.01s)
+    qual_test.go:538: open at return 2, want 1: [open:cursor open:other probe:after]
+    qual_test.go:538: want "release:cursor" before "probe:after": [open:cursor open:other probe:after]
+    qual_test.go:538: open at return 2, want 1: [open:cursor open:other probe:after]
+    qual_test.go:538: want "release:cursor" before "probe:after": [open:cursor open:other probe:after]
+    qual_test.go:538: open at return 2, want 1: [open:cursor open:other probe:after]
+    qual_test.go:538: want "release:cursor" before "probe:after": [open:cursor open:other probe:after]
+--- FAIL: TestConcurrentUnrelatedAcquisitionDuringIterate (0.03s)
+    --- FAIL: TestConcurrentUnrelatedAcquisitionDuringIterate/none (0.01s)
+    --- FAIL: TestConcurrentUnrelatedAcquisitionDuringIterate/basic (0.01s)
+    --- FAIL: TestConcurrentUnrelatedAcquisitionDuringIterate/full (0.01s)
+--- PASS: TestAdmissionLimit (0.05s)
+    --- PASS: TestAdmissionLimit/RETURN_[OPEN("a"),_OPEN("b")] (0.01s)
+        --- PASS: TestAdmissionLimit/RETURN_[OPEN("a"),_OPEN("b")]/none (0.00s)
+        --- PASS: TestAdmissionLimit/RETURN_[OPEN("a"),_OPEN("b")]/basic (0.00s)
+        --- PASS: TestAdmissionLimit/RETURN_[OPEN("a"),_OPEN("b")]/full (0.00s)
+    --- PASS: TestAdmissionLimit/RETURN_[OPEN("a"),_PROVIDER().connection] (0.01s)
+        --- PASS: TestAdmissionLimit/RETURN_[OPEN("a"),_PROVIDER().connection]/none (0.00s)
+        --- PASS: TestAdmissionLimit/RETURN_[OPEN("a"),_PROVIDER().connection]/basic (0.00s)
+        --- PASS: TestAdmissionLimit/RETURN_[OPEN("a"),_PROVIDER().connection]/full (0.00s)
+    --- PASS: TestAdmissionLimit/RETURN_[OPEN("a"),_LENGTH(PROVIDER())] (0.01s)
+        --- PASS: TestAdmissionLimit/RETURN_[OPEN("a"),_LENGTH(PROVIDER())]/none (0.01s)
+        --- PASS: TestAdmissionLimit/RETURN_[OPEN("a"),_LENGTH(PROVIDER())]/basic (0.00s)
+        --- PASS: TestAdmissionLimit/RETURN_[OPEN("a"),_LENGTH(PROVIDER())]/full (0.00s)
+    --- PASS: TestAdmissionLimit/RETURN_[OPEN("a"),_COUNT(TABLE(2))] (0.01s)
+        --- PASS: TestAdmissionLimit/RETURN_[OPEN("a"),_COUNT(TABLE(2))]/none (0.01s)
+        --- PASS: TestAdmissionLimit/RETURN_[OPEN("a"),_COUNT(TABLE(2))]/basic (0.00s)
+        --- PASS: TestAdmissionLimit/RETURN_[OPEN("a"),_COUNT(TABLE(2))]/full (0.00s)
+    --- PASS: TestAdmissionLimit/RETURN_[OPEN("a"),_REVERSE(EXT_LIST(2))] (0.01s)
+        --- PASS: TestAdmissionLimit/RETURN_[OPEN("a"),_REVERSE(EXT_LIST(2))]/none (0.00s)
+        --- PASS: TestAdmissionLimit/RETURN_[OPEN("a"),_REVERSE(EXT_LIST(2))]/basic (0.00s)
+        --- PASS: TestAdmissionLimit/RETURN_[OPEN("a"),_REVERSE(EXT_LIST(2))]/full (0.00s)
+--- PASS: TestStaleContextAfterVMReuse (0.01s)
+    --- PASS: TestStaleContextAfterVMReuse/none (0.00s)
+    --- PASS: TestStaleContextAfterVMReuse/basic (0.00s)
+    --- PASS: TestStaleContextAfterVMReuse/full (0.00s)
+--- PASS: TestResultConversionKeepsOriginalPolicy (0.00s)
+--- PASS: TestBlockedFactoryAtVMTerminal (0.03s)
+    qual_test.go:825: traversal under a standalone owner: [open:checkout open:cursor]
+--- FAIL: TestUnmanagedAndStandalone (0.00s)
+FAIL
+FAIL	github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2d/experiments/qual	3.619s
+FAIL
+
+exit: exit status 1

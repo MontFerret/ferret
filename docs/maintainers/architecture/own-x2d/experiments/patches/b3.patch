@@ -1,0 +1,4902 @@
+diff --git a/pkg/vm/call_udf.go b/pkg/vm/call_udf.go
+index d966302..9b3589f 100644
+--- a/pkg/vm/call_udf.go
++++ b/pkg/vm/call_udf.go
+@@ -6,7 +6,6 @@ import (
+ 	"github.com/MontFerret/ferret/v2/pkg/bytecode"
+ 	"github.com/MontFerret/ferret/v2/pkg/runtime"
+ 	"github.com/MontFerret/ferret/v2/pkg/vm/internal/frame"
+-	"github.com/MontFerret/ferret/v2/pkg/vm/internal/mem"
+ )
+ 
+ func copyUdfArgsToUdfRegisters(dst, src []runtime.Value, start, count int) {
+@@ -102,10 +101,6 @@ func tailCallUdf(s *execState, desc *callDescriptor, udf *bytecode.UDF) error {
+ 	}
+ 
+ 	if cap(reg) >= udf.Registers {
+-		var ownedArgs mem.OwnedResources
+-		s.owned.ExtractMany(args, &ownedArgs)
+-		s.owned.DrainTo(&s.deferred)
+-
+ 		reg = reg[:udf.Registers]
+ 		for i := range reg {
+ 			reg[i] = runtime.None
+@@ -116,30 +111,12 @@ func tailCallUdf(s *execState, desc *callDescriptor, udf *bytecode.UDF) error {
+ 		}
+ 
+ 		s.registers = reg
+-		s.owned = ownedArgs
+ 	} else {
+ 		newRegs := s.windows.Acquire(udf.Registers)
+ 		copyUdfArgsToUdfRegisters(newRegs, reg, argStart, copyCount)
+ 
+-		var ownedArgs mem.OwnedResources
+-		s.owned.ExtractMany(args, &ownedArgs)
+-		s.owned.DrainTo(&s.deferred)
+-
+ 		s.windows.Release(reg)
+ 		s.registers = newRegs
+-		s.owned = ownedArgs
+-	}
+-
+-	// Rebuild alias counts from surviving owned args.
+-	// Must iterate args (not owned) because multiple args may alias
+-	// the same closer, and each register slot needs its own count.
+-	s.aliases.Reset()
+-
+-	for _, arg := range args {
+-		key, _, ok := mem.ResourceKeyOf(arg)
+-		if ok && s.owned.OwnsKey(key) {
+-			s.aliases.Inc(key)
+-		}
+ 	}
+ 
+ 	s.pc = udf.Entry
+@@ -158,16 +135,12 @@ func (s *execState) enterUdfCall(desc *callDescriptor, udf *bytecode.UDF) {
+ 		ReturnDest:       desc.Dst,
+ 		CallerRegisters:  s.registers,
+ 		CellHandles:      callerCells,
+-		OwnedResources:   s.owned,
+-		Aliases:          s.aliases,
+ 		RecoveryBoundary: desc.RecoveryBoundary,
+ 		FnID:             desc.ID,
+ 		FnName:           desc.DisplayName,
+ 		CallSitePC:       desc.CallSitePC,
+ 		HasCallSite:      true,
+ 	})
+-	s.owned = mem.OwnedResources{}
+-	s.aliases = mem.AliasTracker{}
+ 	// Use the unused tail of the backing slice while the caller is suspended.
+ 	// The saved prefix remains intact even if the callee needs to grow its slice.
+ 	s.cellHandles = callerCells[len(callerCells):]
+diff --git a/pkg/vm/debug_close_test.go b/pkg/vm/debug_close_test.go
+index 44ec5ae..3fc0788 100644
+--- a/pkg/vm/debug_close_test.go
++++ b/pkg/vm/debug_close_test.go
+@@ -1,3 +1,5 @@
++//go:build !ownx2d_stripped
++
+ package vm
+ 
+ import (
+diff --git a/pkg/vm/internal/frame/frame.go b/pkg/vm/internal/frame/frame.go
+index fb627a9..7878625 100644
+--- a/pkg/vm/internal/frame/frame.go
++++ b/pkg/vm/internal/frame/frame.go
+@@ -8,8 +8,6 @@ import (
+ 
+ // CallFrame captures the caller state needed to resume execution after a UDF call.
+ type CallFrame struct {
+-	OwnedResources   mem.OwnedResources
+-	Aliases          mem.AliasTracker
+ 	CellHandles      []mem.CellHandle
+ 	FnName           string
+ 	CallerRegisters  []runtime.Value
+diff --git a/pkg/vm/internal/mem/alias_tracker.go b/pkg/vm/internal/mem/alias_tracker.go
+deleted file mode 100644
+index 7487e45..0000000
+--- a/pkg/vm/internal/mem/alias_tracker.go
++++ /dev/null
+@@ -1,69 +0,0 @@
+-package mem
+-
+-// AliasTracker maintains per-resource reference counts for register slots.
+-// It answers "how many live registers point at this resource?" in O(1),
+-// replacing the O(registers) scan in hasLiveRegisterAliasExcept.
+-//
+-// Keys are ResourceKey values derived via ResourceKeyOf. Callers must resolve
+-// the key before calling Inc/Dec/Count.
+-type AliasTracker struct {
+-	counts map[ResourceKey]int
+-}
+-
+-// Inc increments the alias count for key.
+-func (t *AliasTracker) Inc(key ResourceKey) {
+-	if t.counts == nil {
+-		t.counts = make(map[ResourceKey]int)
+-	}
+-
+-	t.counts[key]++
+-}
+-
+-// Dec decrements the alias count for key and returns the new count.
+-// If the count reaches zero the entry is removed. Returns 0 if the
+-// key was not tracked.
+-func (t *AliasTracker) Dec(key ResourceKey) int {
+-	if t.counts == nil {
+-		return 0
+-	}
+-
+-	n, ok := t.counts[key]
+-	if !ok {
+-		return 0
+-	}
+-
+-	n--
+-	if n <= 0 {
+-		delete(t.counts, key)
+-		return 0
+-	}
+-
+-	t.counts[key] = n
+-
+-	return n
+-}
+-
+-// Count returns the current alias count for key.
+-func (t *AliasTracker) Count(key ResourceKey) int {
+-	if t.counts == nil {
+-		return 0
+-	}
+-
+-	return t.counts[key]
+-}
+-
+-// Delete removes all alias tracking for key.
+-func (t *AliasTracker) Delete(key ResourceKey) {
+-	if t.counts == nil {
+-		return
+-	}
+-
+-	delete(t.counts, key)
+-}
+-
+-// Reset clears all tracked aliases while retaining backing storage for reuse.
+-func (t *AliasTracker) Reset() {
+-	if t.counts != nil {
+-		clear(t.counts)
+-	}
+-}
+diff --git a/pkg/vm/internal/mem/alias_tracker_test.go b/pkg/vm/internal/mem/alias_tracker_test.go
+index 1191787..fc92338 100644
+--- a/pkg/vm/internal/mem/alias_tracker_test.go
++++ b/pkg/vm/internal/mem/alias_tracker_test.go
+@@ -1,3 +1,5 @@
++//go:build !ownx2d_stripped
++
+ package mem
+ 
+ import (
+diff --git a/pkg/vm/internal/mem/deferred_closers.go b/pkg/vm/internal/mem/deferred_closers.go
+deleted file mode 100644
+index 1d57e80..0000000
+--- a/pkg/vm/internal/mem/deferred_closers.go
++++ /dev/null
+@@ -1,50 +0,0 @@
+-package mem
+-
+-import (
+-	"io"
+-
+-	"github.com/MontFerret/ferret/v2/pkg/runtime"
+-)
+-
+-// DeferredClosers tracks discarded direct closers until a result or failed run
+-// drains them.
+-type DeferredClosers struct {
+-	set CloserSet
+-}
+-
+-func (d *DeferredClosers) Add(val runtime.Value) {
+-	closer, ok := val.(io.Closer)
+-	if !ok {
+-		return
+-	}
+-
+-	d.AddCloser(closer)
+-}
+-
+-func (d *DeferredClosers) AddCloser(closer io.Closer) {
+-	d.set.Add(closer)
+-}
+-
+-func (d *DeferredClosers) Merge(other *DeferredClosers) {
+-	if other == nil {
+-		return
+-	}
+-
+-	d.set.Merge(&other.set)
+-}
+-
+-func (d *DeferredClosers) CloseAll() error {
+-	return d.set.CloseAll()
+-}
+-
+-func (d *DeferredClosers) ForEach(fn func(io.Closer)) {
+-	d.set.ForEach(fn)
+-}
+-
+-func (d *DeferredClosers) Reset() {
+-	d.set.Reset()
+-}
+-
+-func (d *DeferredClosers) Empty() bool {
+-	return d.set.Len() == 0
+-}
+diff --git a/pkg/vm/internal/mem/owned_resources.go b/pkg/vm/internal/mem/owned_resources.go
+deleted file mode 100644
+index e87bd12..0000000
+--- a/pkg/vm/internal/mem/owned_resources.go
++++ /dev/null
+@@ -1,221 +0,0 @@
+-package mem
+-
+-import (
+-	"io"
+-
+-	"github.com/MontFerret/ferret/v2/pkg/runtime"
+-)
+-
+-// OwnedResources tracks only direct register-held closers for a single frame.
+-// Ownership is per resource, not per register slot: duplicate aliases in the
+-// same frame still map to a single owned closer. The VM is responsible for
+-// deciding when the last live register alias disappears before calling Discard.
+-// OwnedResources ignores values that cannot be tracked safely and is not a
+-// general runtime lifetime manager.
+-type OwnedResources struct {
+-	closers map[ResourceKey]io.Closer
+-}
+-
+-func (o *OwnedResources) Track(val runtime.Value) {
+-	key, closer, ok := ResourceKeyOf(val)
+-	if !ok {
+-		return
+-	}
+-
+-	o.TrackResolved(key, closer)
+-}
+-
+-func (o *OwnedResources) TrackResolved(key ResourceKey, closer io.Closer) {
+-	if closer == nil {
+-		return
+-	}
+-
+-	if o.closers == nil {
+-		o.closers = make(map[ResourceKey]io.Closer)
+-	}
+-
+-	o.closers[key] = closer
+-}
+-
+-func (o *OwnedResources) Owns(val runtime.Value) bool {
+-	key, _, ok := ResourceKeyOf(val)
+-	if !ok {
+-		return false
+-	}
+-
+-	return o.OwnsKey(key)
+-}
+-
+-func (o *OwnedResources) OwnsKey(key ResourceKey) bool {
+-	if o.closers == nil {
+-		return false
+-	}
+-
+-	_, exists := o.closers[key]
+-	return exists
+-}
+-
+-// Extract removes all ownership tracking for val from the current frame without
+-// scheduling the closer for deferred cleanup. Use it when a value survives
+-// frame teardown, for example as a return value or final result root.
+-func (o *OwnedResources) Extract(val runtime.Value) bool {
+-	key, _, ok := ResourceKeyOf(val)
+-	if !ok {
+-		return false
+-	}
+-
+-	return o.ExtractByKey(key)
+-}
+-
+-func (o *OwnedResources) ExtractByKey(key ResourceKey) bool {
+-	if o.closers == nil {
+-		return false
+-	}
+-
+-	if _, exists := o.closers[key]; !exists {
+-		return false
+-	}
+-
+-	delete(o.closers, key)
+-
+-	return true
+-}
+-
+-// ExtractMany removes ownership tracking for the provided surviving values from
+-// the current frame and reassigns the matching owned closers to dst. Duplicate
+-// values transfer ownership only once per resource, while dead aliases in the
+-// retiring frame are dropped instead of being deferred.
+-func (o *OwnedResources) ExtractMany(values []runtime.Value, dst *OwnedResources) {
+-	if o.closers == nil || len(values) == 0 {
+-		return
+-	}
+-
+-	survivors := make(map[ResourceKey]io.Closer)
+-
+-	for _, val := range values {
+-		key, _, ok := ResourceKeyOf(val)
+-		if !ok {
+-			continue
+-		}
+-
+-		closer, exists := o.closers[key]
+-		if !exists {
+-			continue
+-		}
+-
+-		survivors[key] = closer
+-	}
+-
+-	if len(survivors) == 0 {
+-		return
+-	}
+-
+-	if dst != nil && dst.closers == nil {
+-		dst.closers = make(map[ResourceKey]io.Closer)
+-	}
+-
+-	for key, closer := range survivors {
+-		delete(o.closers, key)
+-
+-		if dst != nil {
+-			dst.closers[key] = closer
+-		}
+-	}
+-}
+-
+-func (o *OwnedResources) Discard(val runtime.Value, deferred *DeferredClosers) {
+-	key, _, ok := ResourceKeyOf(val)
+-	if !ok || o.closers == nil {
+-		return
+-	}
+-
+-	closer, exists := o.closers[key]
+-	if !exists {
+-		return
+-	}
+-
+-	delete(o.closers, key)
+-
+-	if deferred != nil {
+-		deferred.AddCloser(closer)
+-	}
+-}
+-
+-func (o *OwnedResources) DrainTo(deferred *DeferredClosers) {
+-	if o.closers == nil {
+-		return
+-	}
+-
+-	if deferred != nil {
+-		for _, closer := range o.closers {
+-			deferred.AddCloser(closer)
+-		}
+-	}
+-
+-	clear(o.closers)
+-}
+-
+-func (o *OwnedResources) Release(val runtime.Value) (io.Closer, bool) {
+-	key, _, ok := ResourceKeyOf(val)
+-	if !ok || o.closers == nil {
+-		return nil, false
+-	}
+-
+-	closer, exists := o.closers[key]
+-	if !exists {
+-		return nil, false
+-	}
+-
+-	// Release is terminal for explicit close, not a generic ref-count decrement:
+-	// once one alias is closed, the closer is retired from ownership tracking so
+-	// stale aliases cannot close it again during later cleanup.
+-	delete(o.closers, key)
+-
+-	return closer, true
+-}
+-
+-// DiscardByKey removes ownership of a resource by its pre-resolved key and
+-// schedules the closer for deferred cleanup. Unlike Discard, this avoids a
+-// redundant ResourceKeyOf call when the caller already holds the key.
+-func (o *OwnedResources) DiscardByKey(key ResourceKey, closer io.Closer, deferred *DeferredClosers) {
+-	if o.closers == nil {
+-		return
+-	}
+-
+-	if _, exists := o.closers[key]; !exists {
+-		return
+-	}
+-
+-	delete(o.closers, key)
+-
+-	if deferred != nil {
+-		deferred.AddCloser(closer)
+-	}
+-}
+-
+-func (o *OwnedResources) CloseAll() {
+-	deferred := DeferredClosers{}
+-	o.DrainTo(&deferred)
+-	_ = deferred.CloseAll()
+-}
+-
+-func (o *OwnedResources) Empty() bool {
+-	return len(o.closers) == 0
+-}
+-
+-// Reset clears all tracked ownership while retaining backing storage for reuse.
+-func (o *OwnedResources) Reset() {
+-	if o.closers != nil {
+-		clear(o.closers)
+-	}
+-}
+-
+-func (o *OwnedResources) ForEach(fn func(io.Closer)) {
+-	if fn == nil {
+-		return
+-	}
+-
+-	for _, closer := range o.closers {
+-		fn(closer)
+-	}
+-}
+diff --git a/pkg/vm/internal/mem/owned_resources_test.go b/pkg/vm/internal/mem/owned_resources_test.go
+index 37479a6..354148f 100644
+--- a/pkg/vm/internal/mem/owned_resources_test.go
++++ b/pkg/vm/internal/mem/owned_resources_test.go
+@@ -1,3 +1,5 @@
++//go:build !ownx2d_stripped
++
+ package mem
+ 
+ import (
+diff --git a/pkg/vm/internal/mem/resource_key.go b/pkg/vm/internal/mem/resource_key.go
+index 730ffc4..944e162 100644
+--- a/pkg/vm/internal/mem/resource_key.go
++++ b/pkg/vm/internal/mem/resource_key.go
+@@ -7,77 +7,18 @@ import (
+ 	"github.com/MontFerret/ferret/v2/pkg/runtime"
+ )
+ 
+-type (
+-	// ResourceKey is the canonical identity used in all ownership-tracking maps.
+-	// Exactly one field is non-zero:
+-	//   - ID is set (non-zero) when the value implements runtime.Resource.
+-	//     Two values with the same ResourceID share this key regardless of which
+-	//     Go object holds them, satisfying the stable-identity dedup contract.
+-	//   - Closer is set (non-nil) for plain comparable io.Closer values; identity
+-	//     is the interface value itself (compatibility path).
+-	//
+-	// ResourceKey is a comparable struct and is safe to use as a map key.
+-	ResourceKey struct {
+-		Closer io.Closer
+-		ID     uint64
+-	}
+-
+-	// Untracked is implemented by internal VM scaffolding values that never
+-	// participate in resource ownership tracking even if they are produced by the
+-	// VM and shuffled through registers.
+-	Untracked interface {
+-		VMUntracked()
+-	}
+-)
+-
+-// CanTrackValue cheaply rejects values that are known to never participate in
+-// direct VM ownership tracking. It is intentionally conservative: returning
+-// true only means the caller should fall back to the full interface checks in
+-// ResourceKeyOf.
+-func CanTrackValue(val runtime.Value) bool {
+-	if val == nil || val == runtime.None {
+-		return false
+-	}
+-
+-	switch val.(type) {
+-	case runtime.Boolean, runtime.Int, runtime.Float, runtime.Duration, runtime.String, *runtime.Array, *runtime.Object:
+-		return false
+-	default:
+-		_, ok := val.(Untracked)
+-
+-		return !ok
+-	}
+-}
+-
+-// ResourceKeyOf derives the ownership key and associated closer from val.
+-//
+-// Primary path (runtime.Resource): returns ResourceKey{ID: val.ResourceID()}
+-// and the resource as the closer. Two values with the same ResourceID produce
+-// equal keys.
+-//
+-// Compatibility path (plain comparable io.Closer): returns
+-// ResourceKey{Closer: val} and the closer. Identity is the interface value.
+-// Plain non-comparable closers must implement runtime.Resource if they need VM
+-// ownership tracking.
++// ResourceKey is the canonical identity used for CloserSet deduplication.
++// Exactly one field is non-zero:
++//   - ID is set (non-zero) when the value implements runtime.Resource.
++//     Two values with the same ResourceID share this key regardless of which
++//     Go object holds them, satisfying the stable-identity dedup contract.
++//   - Closer is set (non-nil) for plain comparable io.Closer values; identity
++//     is the interface value itself (compatibility path).
+ //
+-// Returns (zero, nil, false) if val does not implement io.Closer or cannot be
+-// tracked safely.
+-func ResourceKeyOf(val runtime.Value) (ResourceKey, io.Closer, bool) {
+-	if !CanTrackValue(val) {
+-		return ResourceKey{}, nil, false
+-	}
+-
+-	closer, ok := val.(io.Closer)
+-	if !ok || closer == nil {
+-		return ResourceKey{}, nil, false
+-	}
+-
+-	key, ok := closerResourceKey(closer)
+-	if !ok {
+-		return ResourceKey{}, nil, false
+-	}
+-
+-	return key, closer, true
++// ResourceKey is a comparable struct and is safe to use as a map key.
++type ResourceKey struct {
++	Closer io.Closer
++	ID     uint64
+ }
+ 
+ func closerResourceKey(closer io.Closer) (ResourceKey, bool) {
+diff --git a/pkg/vm/internal/mem/resource_key_test.go b/pkg/vm/internal/mem/resource_key_test.go
+index fe0f3f3..726539b 100644
+--- a/pkg/vm/internal/mem/resource_key_test.go
++++ b/pkg/vm/internal/mem/resource_key_test.go
+@@ -1,3 +1,5 @@
++//go:build !ownx2d_stripped
++
+ package mem
+ 
+ import (
+diff --git a/pkg/vm/pool_test.go b/pkg/vm/pool_test.go
+index 3f0efad..81e1048 100644
+--- a/pkg/vm/pool_test.go
++++ b/pkg/vm/pool_test.go
+@@ -161,206 +161,6 @@ func TestPoolAcquireReleasesCapacityAfterOptionFailure(t *testing.T) {
+ 	}
+ }
+ 
+-func TestPoolReleaseIgnoresDuplicateReleaseOfIdleVM(t *testing.T) {
+-	t.Parallel()
+-
+-	pool := NewPoolWithLimits(newPoolTestProgram(), 1, 1)
+-	instance, err := pool.Acquire()
+-	if err != nil {
+-		t.Fatalf("expected acquire to succeed, got: %v", err)
+-	}
+-
+-	closer := newTrackingCloser("retained")
+-	instance.state.owned.Track(closer)
+-
+-	pool.Release(instance)
+-	pool.Release(instance)
+-
+-	if got := closer.closed; got != 0 {
+-		t.Fatalf("expected duplicate release not to close retained VM, got %d closes", got)
+-	}
+-
+-	reused, err := pool.Acquire()
+-	if err != nil {
+-		t.Fatalf("expected retained VM to be reused, got: %v", err)
+-	}
+-
+-	if reused != instance {
+-		t.Fatal("expected duplicate release not to replace the retained VM")
+-	}
+-
+-	_, err = pool.Acquire()
+-	if !errors.Is(err, ErrPoolExhausted) {
+-		t.Fatalf("expected duplicate release not to free extra capacity, got: %v", err)
+-	}
+-
+-	pool.Release(reused)
+-}
+-
+-func TestPoolReleaseOfManuallyClosedVMIgnoresDuplicates(t *testing.T) {
+-	t.Parallel()
+-
+-	pool := NewPoolWithLimits(newPoolTestProgram(), 1, 1)
+-	instance, err := pool.Acquire()
+-	if err != nil {
+-		t.Fatalf("expected acquire to succeed, got: %v", err)
+-	}
+-
+-	closer := newTrackingCloser("manual-close")
+-	instance.state.owned.Track(closer)
+-
+-	if err := instance.Close(); err != nil {
+-		t.Fatalf("expected manual close to succeed, got: %v", err)
+-	}
+-
+-	if got := closer.closed; got != 1 {
+-		t.Fatalf("expected manual close to close VM once, got %d", got)
+-	}
+-
+-	pool.Release(instance)
+-	pool.Release(instance)
+-
+-	if got := closer.closed; got != 1 {
+-		t.Fatalf("expected duplicate release not to re-close VM, got %d", got)
+-	}
+-
+-	replacement, err := pool.Acquire()
+-	if err != nil {
+-		t.Fatalf("expected capacity to be freed after releasing closed VM, got: %v", err)
+-	}
+-
+-	_, err = pool.Acquire()
+-	if !errors.Is(err, ErrPoolExhausted) {
+-		t.Fatalf("expected duplicate release not to free extra capacity, got: %v", err)
+-	}
+-
+-	pool.Release(replacement)
+-}
+-
+-func TestPoolDuplicateReleaseOfClosedVMDoesNotBypassTotalCapacity(t *testing.T) {
+-	t.Parallel()
+-
+-	pool := NewPoolWithLimits(newPoolTestProgram(), 0, 1)
+-	first, err := pool.Acquire()
+-	if err != nil {
+-		t.Fatalf("expected first acquire to succeed, got: %v", err)
+-	}
+-
+-	closer := newTrackingCloser("dropped")
+-	first.state.owned.Track(closer)
+-
+-	pool.Release(first)
+-
+-	if got := closer.closed; got != 1 {
+-		t.Fatalf("expected zero-idle release to close VM once, got %d", got)
+-	}
+-
+-	second, err := pool.Acquire()
+-	if err != nil {
+-		t.Fatalf("expected capacity to be available after first release, got: %v", err)
+-	}
+-
+-	pool.Release(first)
+-
+-	if got := closer.closed; got != 1 {
+-		t.Fatalf("expected duplicate release not to re-close VM, got %d", got)
+-	}
+-
+-	_, err = pool.Acquire()
+-	if !errors.Is(err, ErrPoolExhausted) {
+-		t.Fatalf("expected duplicate release not to bypass total capacity, got: %v", err)
+-	}
+-
+-	pool.Release(second)
+-}
+-
+-func TestPoolReleaseWhenIdleIsFullClosesDroppedVMAndFreesCapacity(t *testing.T) {
+-	t.Parallel()
+-
+-	pool := NewPoolWithLimits(newPoolTestProgram(), 1, 2)
+-	first, err := pool.Acquire()
+-	if err != nil {
+-		t.Fatalf("expected first acquire to succeed, got: %v", err)
+-	}
+-
+-	second, err := pool.Acquire()
+-	if err != nil {
+-		t.Fatalf("expected second acquire to succeed, got: %v", err)
+-	}
+-
+-	closer := newTrackingCloser("dropped")
+-	second.state.owned.Track(closer)
+-
+-	pool.Release(first)
+-	pool.Release(second)
+-
+-	if got, want := closer.closed, 1; got != want {
+-		t.Fatalf("expected dropped VM to be closed once, got %d", got)
+-	}
+-
+-	reused, err := pool.Acquire()
+-	if err != nil {
+-		t.Fatalf("expected idle VM to be reused, got: %v", err)
+-	}
+-
+-	fresh, err := pool.Acquire()
+-	if err != nil {
+-		t.Fatalf("expected freed total capacity to allow another acquire, got: %v", err)
+-	}
+-
+-	if fresh == second {
+-		t.Fatal("expected dropped VM not to be reused after close")
+-	}
+-
+-	pool.Release(reused)
+-	pool.Release(fresh)
+-}
+-
+-func TestPoolCloseClosesRetainedIdleVMs(t *testing.T) {
+-	t.Parallel()
+-
+-	pool := NewPool(newPoolTestProgram(), 1)
+-	instance, err := pool.Acquire()
+-	if err != nil {
+-		t.Fatalf("expected acquire to succeed, got: %v", err)
+-	}
+-
+-	closer := newTrackingCloser("idle")
+-	instance.state.owned.Track(closer)
+-	pool.Release(instance)
+-
+-	if err := pool.Close(); err != nil {
+-		t.Fatalf("expected pool close to succeed, got: %v", err)
+-	}
+-
+-	if got, want := closer.closed, 1; got != want {
+-		t.Fatalf("expected idle VM close on pool shutdown, got %d", got)
+-	}
+-}
+-
+-func TestPoolReleaseAfterCloseClosesBorrowedVM(t *testing.T) {
+-	t.Parallel()
+-
+-	pool := NewPool(newPoolTestProgram(), 1)
+-	instance, err := pool.Acquire()
+-	if err != nil {
+-		t.Fatalf("expected acquire to succeed, got: %v", err)
+-	}
+-
+-	closer := newTrackingCloser("borrowed")
+-	instance.state.owned.Track(closer)
+-
+-	if err := pool.Close(); err != nil {
+-		t.Fatalf("expected pool close to succeed, got: %v", err)
+-	}
+-
+-	pool.Release(instance)
+-
+-	if got, want := closer.closed, 1; got != want {
+-		t.Fatalf("expected borrowed VM to close when returned after pool shutdown, got %d", got)
+-	}
+-}
+-
+ func TestPoolCloseRejectsAcquireAndIgnoresRelease(t *testing.T) {
+ 	t.Parallel()
+ 
+diff --git a/pkg/vm/result.go b/pkg/vm/result.go
+index 9b3b1c6..2372136 100644
+--- a/pkg/vm/result.go
++++ b/pkg/vm/result.go
+@@ -110,26 +110,6 @@ func (r *Result) AdoptCloser(closer io.Closer) {
+ 	r.set.Add(closer)
+ }
+ 
+-func (r *Result) adoptOwned(owned *mem.OwnedResources) {
+-	if owned == nil || owned.Empty() {
+-		return
+-	}
+-
+-	owned.ForEach(func(closer io.Closer) {
+-		r.set.Add(closer)
+-	})
+-}
+-
+-func (r *Result) adoptDeferred(deferred *mem.DeferredClosers) {
+-	if deferred == nil || deferred.Empty() {
+-		return
+-	}
+-
+-	deferred.ForEach(func(closer io.Closer) {
+-		r.set.Add(closer)
+-	})
+-}
+-
+ func (r *Result) Close() error {
+ 	if r == nil || r.closed {
+ 		return nil
+diff --git a/pkg/vm/state.go b/pkg/vm/state.go
+index 2f6a0ab..72dbdf4 100644
+--- a/pkg/vm/state.go
++++ b/pkg/vm/state.go
+@@ -2,7 +2,6 @@ package vm
+ 
+ import (
+ 	"errors"
+-	"io"
+ 	"time"
+ 
+ 	"github.com/MontFerret/ferret/v2/pkg/bytecode"
+@@ -35,9 +34,6 @@ type (
+ 		registers   mem.RegisterFile
+ 		cells       mem.CellStore
+ 		cellHandles []mem.CellHandle
+-		owned       mem.OwnedResources
+-		aliases     mem.AliasTracker
+-		deferred    mem.DeferredClosers
+ 		failure     pendingFailure
+ 		caught      pendingFailure
+ 		pc          int
+@@ -61,9 +57,6 @@ func (s *execState) startRun(env *Environment) error {
+ 	s.startedAt = time.Now()
+ 	s.cells.Reset()
+ 	s.cellHandles = s.cellHandles[:0]
+-	s.owned.Reset()
+-	s.aliases.Reset()
+-	s.deferred.Reset()
+ 	s.pc = 0
+ 	s.lastPC = -1
+ 	s.clearFailure()
+@@ -79,7 +72,6 @@ func (s *execState) endRun() {
+ func (s *execState) endRunWithError() error {
+ 	for {
+ 		s.cleanupCurrentCells()
+-		s.owned.DrainTo(&s.deferred)
+ 
+ 		caller, ok := s.frames.Pop()
+ 		if !ok {
+@@ -89,14 +81,11 @@ func (s *execState) endRunWithError() error {
+ 		s.windows.Release(s.registers)
+ 		s.registers = caller.CallerRegisters
+ 		s.cellHandles = caller.CellHandles
+-		s.owned = caller.OwnedResources
+-		s.aliases = caller.Aliases
+ 	}
+ 
+-	err := s.deferred.CloseAll()
+ 	s.resetRunStorage()
+ 
+-	return err
++	return nil
+ }
+ 
+ func (s *execState) finishRun(root runtime.Value) *Result {
+@@ -107,30 +96,6 @@ func (s *execState) finishRunInto(root runtime.Value, result *Result) *Result {
+ 	result.reset(root)
+ 
+ 	s.cleanupCurrentCells()
+-
+-	if s.owned.Empty() && s.deferred.Empty() {
+-		s.resetRunStorage()
+-		return result
+-	}
+-
+-	var resultOwned mem.OwnedResources
+-
+-	if key, closer, ok := mem.ResourceKeyOf(root); ok && s.owned.ExtractByKey(key) {
+-		resultOwned.TrackResolved(key, closer)
+-	}
+-
+-	if !s.owned.Empty() {
+-		s.owned.DrainTo(&s.deferred)
+-	}
+-
+-	if !resultOwned.Empty() {
+-		result.adoptOwned(&resultOwned)
+-	}
+-
+-	if !s.deferred.Empty() {
+-		result.adoptDeferred(&s.deferred)
+-	}
+-
+ 	s.resetRunStorage()
+ 
+ 	return result
+@@ -140,9 +105,6 @@ func (s *execState) resetRunStorage() {
+ 	s.cells.Reset()
+ 	s.cellHandles = s.cellHandles[:0]
+ 
+-	s.owned.Reset()
+-	s.aliases.Reset()
+-	s.deferred.Reset()
+ 	s.registers.Reset()
+ 	s.scratch.Reset()
+ 
+@@ -418,16 +380,6 @@ func (s *execState) setOrRaiseDefault(pc int, dst bytecode.Operand, val runtime.
+ 	s.raiseRuntimeAt(pc, err, recoverDefault, dst, runtime.None, true)
+ }
+ 
+-func (s *execState) setProducedOrRaiseDefault(pc int, dst bytecode.Operand, val runtime.Value, err error) {
+-	if err == nil {
+-		s.writeProducedRegister(dst, val)
+-
+-		return
+-	}
+-
+-	s.raiseRuntimeAt(pc, err, recoverDefault, dst, runtime.None, true)
+-}
+-
+ func (s *execState) setOrOptional(pc int, dst bytecode.Operand, val runtime.Value, err error, optional bool) {
+ 	if err == nil {
+ 		s.writeBorrowedRegister(dst, val)
+@@ -462,12 +414,9 @@ func (s *execState) unwindToProtected() bool {
+ 		}
+ 
+ 		s.cleanupCurrentCells()
+-		s.owned.DrainTo(&s.deferred)
+ 		s.windows.Release(s.registers)
+ 		s.registers = frame.CallerRegisters
+ 		s.cellHandles = frame.CellHandles
+-		s.owned = frame.OwnedResources
+-		s.aliases = frame.Aliases
+ 	}
+ 
+ 	frame, ok := s.frames.Pop()
+@@ -476,12 +425,9 @@ func (s *execState) unwindToProtected() bool {
+ 	}
+ 
+ 	s.cleanupCurrentCells()
+-	s.owned.DrainTo(&s.deferred)
+ 	s.windows.Release(s.registers)
+ 	s.registers = frame.CallerRegisters
+ 	s.cellHandles = frame.CellHandles
+-	s.owned = frame.OwnedResources
+-	s.aliases = frame.Aliases
+ 
+ 	if frame.ReturnDest.IsRegister() {
+ 		s.writeBorrowedRegister(frame.ReturnDest, runtime.None)
+@@ -498,36 +444,13 @@ func (s *execState) returnToCaller(retVal runtime.Value) bool {
+ 		return false
+ 	}
+ 
+-	var (
+-		retKey    mem.ResourceKey
+-		retCloser io.Closer
+-		retOwned  bool
+-	)
+-
+ 	s.cleanupCurrentCells()
+ 
+-	if !s.owned.Empty() {
+-		if key, closer, ok := mem.ResourceKeyOf(retVal); ok {
+-			retKey = key
+-			retCloser = closer
+-			retOwned = s.owned.ExtractByKey(key)
+-		}
+-
+-		s.owned.DrainTo(&s.deferred)
+-	}
+-
+ 	s.windows.Release(s.registers)
+ 	s.registers = frame.CallerRegisters
+ 	s.cellHandles = frame.CellHandles
+-	s.owned = frame.OwnedResources
+-	s.aliases = frame.Aliases
+ 	if frame.ReturnDest.IsRegister() {
+ 		s.writeBorrowedRegister(frame.ReturnDest, retVal)
+-
+-		if retOwned {
+-			s.owned.TrackResolved(retKey, retCloser)
+-			s.aliases.Inc(retKey)
+-		}
+ 	}
+ 
+ 	s.pc = frame.ReturnPC
+@@ -537,7 +460,7 @@ func (s *execState) returnToCaller(retVal runtime.Value) bool {
+ 
+ func (s *execState) setCallResult(pc int, op bytecode.Opcode, dst bytecode.Operand, out runtime.Value, err error) {
+ 	if err == nil {
+-		s.writeProducedRegister(dst, out)
++		s.writeBorrowedRegister(dst, out)
+ 
+ 		return
+ 	}
+@@ -551,47 +474,13 @@ func (s *execState) setCallResult(pc int, op bytecode.Opcode, dst bytecode.Opera
+ 	s.raiseRuntimeAt(pc, err, recoverDefault, dst, runtime.None, true)
+ }
+ 
+-// decAliasAndMaybeDiscard decrements the alias count for key and, if no
+-// live register aliases remain, discards the resource from owned resources.
+-// This replaces the old O(n) register scan with an O(1) map lookup.
+-func (s *execState) decAliasAndMaybeDiscard(key mem.ResourceKey, closer io.Closer) {
+-	if s.aliases.Dec(key) > 0 {
+-		return
+-	}
+-
+-	s.owned.DiscardByKey(key, closer, &s.deferred)
+-}
+-
+-// retireOwnership terminally removes VM ownership of val after the value
+-// escapes into an external sink. Any stale register aliases are ignored by
+-// later automatic cleanup.
+-func (s *execState) retireOwnership(val runtime.Value) {
+-	key, _, ok := mem.ResourceKeyOf(val)
+-	if !ok {
+-		return
+-	}
+-
+-	s.owned.ExtractByKey(key)
+-	s.aliases.Delete(key)
+-}
+-
+ func (s *execState) cleanupCurrentCells() {
+ 	if len(s.cellHandles) == 0 {
+ 		return
+ 	}
+ 
+ 	for _, handle := range s.cellHandles {
+-		val, ok := s.cells.Delete(handle)
+-		if !ok {
+-			continue
+-		}
+-
+-		key, closer, ok := mem.ResourceKeyOf(val)
+-		if !ok || !s.owned.OwnsKey(key) {
+-			continue
+-		}
+-
+-		s.decAliasAndMaybeDiscard(key, closer)
++		s.cells.Delete(handle)
+ 	}
+ 
+ 	s.cellHandles = s.cellHandles[:0]
+@@ -618,45 +507,9 @@ func (s *execState) cellHandleOf(op bytecode.Operand) (mem.CellHandle, bool) {
+ 	return handle, ok
+ }
+ 
+-func (s *execState) aliasOwnedValue(dst bytecode.Operand, val runtime.Value, key mem.ResourceKey) runtime.Value {
+-	if !dst.IsRegister() {
+-		return val
+-	}
+-
+-	prev := s.registers[dst]
+-
+-	if !mem.CanTrackValue(prev) {
+-		s.registers[dst] = val
+-		s.aliases.Inc(key)
+-
+-		return val
+-	}
+-
+-	prevKey, prevCloser, ok := mem.ResourceKeyOf(prev)
+-	if !ok || !s.owned.OwnsKey(prevKey) {
+-		s.registers[dst] = val
+-		s.aliases.Inc(key)
+-
+-		return val
+-	}
+-
+-	if prevKey != key {
+-		s.decAliasAndMaybeDiscard(prevKey, prevCloser)
+-	}
+-
+-	s.registers[dst] = val
+-	s.aliases.Inc(key)
+-
+-	return val
+-}
+-
+ func (s *execState) makeCell(dst bytecode.Operand, val runtime.Value) runtime.Value {
+ 	val = normalizeValue(val)
+ 
+-	if key, _, ok := mem.ResourceKeyOf(val); ok && s.owned.OwnsKey(key) {
+-		s.aliases.Inc(key)
+-	}
+-
+ 	handle := s.cells.New(val)
+ 	s.cellHandles = append(s.cellHandles, handle)
+ 
+@@ -669,245 +522,29 @@ func (s *execState) loadCell(dst bytecode.Operand, handle mem.CellHandle) (runti
+ 		return runtime.None, runtime.Error(runtime.ErrInvalidOperation, "invalid cell handle")
+ 	}
+ 
+-	val = normalizeValue(val)
+-	key, _, ok := mem.ResourceKeyOf(val)
+-	if !ok || !s.owned.OwnsKey(key) {
+-		return s.writeBorrowedRegister(dst, val), nil
+-	}
+-
+-	return s.aliasOwnedValue(dst, val, key), nil
++	return s.writeBorrowedRegister(dst, val), nil
+ }
+ 
+ func (s *execState) storeCell(handle mem.CellHandle, val runtime.Value) error {
+-	oldVal, ok := s.cells.Get(handle)
+-	if !ok {
++	if !s.cells.Set(handle, normalizeValue(val)) {
+ 		return runtime.Error(runtime.ErrInvalidOperation, "invalid cell handle")
+ 	}
+ 
+-	val = normalizeValue(val)
+-	oldKey, oldCloser, oldTrackable := mem.ResourceKeyOf(oldVal)
+-	oldOwned := oldTrackable && s.owned.OwnsKey(oldKey)
+-	newKey, _, newTrackable := mem.ResourceKeyOf(val)
+-	newOwned := newTrackable && s.owned.OwnsKey(newKey)
+-
+-	if oldOwned && (!newOwned || oldKey != newKey) {
+-		s.decAliasAndMaybeDiscard(oldKey, oldCloser)
+-	}
+-
+-	if !s.cells.Set(handle, val) {
+-		return runtime.Error(runtime.ErrInvalidOperation, "invalid cell handle")
+-	}
+-
+-	if newOwned && (!oldOwned || oldKey != newKey) {
+-		s.aliases.Inc(newKey)
+-	}
+-
+ 	return nil
+ }
+ 
+-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-// Register Write Discipline
+-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-//
+-// These are the ONLY legal ways to mutate register state.
+-// Direct reg[i] = v assignments are forbidden outside these helpers.
+-//
+-// Each helper encodes ownership semantics and ensures correct cleanup:
+-//
+-//   writeBorrowedRegister(dst, val)   - Write a borrowed/untracked value
+-//   writeProducedRegister(dst, val)   - Write a produced/owned value
+-//   copyRegister(dst, src)            - Copy register value (ownership follows value)
+-//   clearRegister(dst)                - Clear register to None
+-//
+-// Hot path optimization:
+-//   - Most register writes don't involve closers
+-//   - Check if old value is owned FIRST (cheap map lookup)
+-//   - Only scan for aliases when overwriting an owned closer
+-//   - Early return on common non-closer case
+-//
+-// ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+-
+-// writeBorrowedRegister writes a borrowed (not owned) value to a register.
+-// Use this for values that are:
+-//   - constants
+-//   - parameters
+-//   - computed values that don't need tracking (numbers, strings, bools)
+-//   - values from other registers (borrowed references)
+-//
+-// Fast path: obvious scalar values cannot participate in ownership, so we can
+-// overwrite them without probing ownership state.
++// writeBorrowedRegister writes val to dst when dst addresses a register.
++// OWNX2D B3 control build: plain write, no ownership tracking.
+ func (s *execState) writeBorrowedRegister(dst bytecode.Operand, val runtime.Value) runtime.Value {
+ 	val = normalizeValue(val)
+ 
+-	if !dst.IsRegister() {
+-		return val
+-	}
+-
+-	prev := s.registers[dst]
+-
+-	if !mem.CanTrackValue(prev) {
+-		s.registers[dst] = val
+-		return val
+-	}
+-
+-	prevKey, prevCloser, ok := mem.ResourceKeyOf(prev)
+-	if !ok || !s.owned.OwnsKey(prevKey) {
+-		s.registers[dst] = val
+-
+-		return val
+-	}
+-
+-	newKey, _, newOK := mem.ResourceKeyOf(val)
+-
+-	if !newOK || prevKey != newKey {
+-		s.decAliasAndMaybeDiscard(prevKey, prevCloser)
+-	}
+-
+-	s.registers[dst] = val
+-
+-	return val
+-}
+-
+-// writeProducedRegister writes a produced (owned) value to a register.
+-// Use this for values that are:
+-//   - newly allocated objects (arrays, objects, iterators)
+-//   - returned from host functions
+-//   - created by VM instructions (streams, collectors, etc.)
+-//
+-// The value will be tracked for ownership and cleanup when it resolves to a
+-// closable resource.
+-func (s *execState) writeProducedRegister(dst bytecode.Operand, val runtime.Value) runtime.Value {
+-	val = normalizeValue(val)
+-	newKey, newCloser, newOK := mem.ResourceKeyOf(val)
+-
+-	if !dst.IsRegister() {
+-		if newOK {
+-			s.owned.TrackResolved(newKey, newCloser)
+-		}
+-
+-		return val
+-	}
+-
+-	prev := s.registers[dst]
+-
+-	if !mem.CanTrackValue(prev) {
+-		s.registers[dst] = val
+-
+-		if newOK {
+-			s.owned.TrackResolved(newKey, newCloser)
+-			s.aliases.Inc(newKey)
+-		}
+-
+-		return val
+-	}
+-
+-	prevKey, prevCloser, ok := mem.ResourceKeyOf(prev)
+-
+-	if !ok || !s.owned.OwnsKey(prevKey) {
+-		s.registers[dst] = val
+-
+-		if newOK {
+-			s.owned.TrackResolved(newKey, newCloser)
+-			s.aliases.Inc(newKey)
+-		}
+-
+-		return val
+-	}
+-
+-	if !newOK || prevKey != newKey {
+-		s.decAliasAndMaybeDiscard(prevKey, prevCloser)
+-	}
+-
+-	s.registers[dst] = val
+-
+-	if newOK {
+-		s.owned.TrackResolved(newKey, newCloser)
+-		s.aliases.Inc(newKey)
+-	}
+-
+-	return val
+-}
+-
+-// copyRegister moves a value from one register to another, transferring ownership if any.
+-// Use this for explicit register moves (OpMove) where:
+-//   - source register will be overwritten or cleared soon
+-//   - you want to avoid aliasing complexity
+-//
+-// This is semantically a copy, but ownership stays with the value, not the slot.
+-// If the copied value is an owned closer, its alias count is incremented.
+-func (s *execState) copyRegister(dst, src bytecode.Operand) runtime.Value {
+-	if !src.IsRegister() {
+-		return s.writeBorrowedRegister(dst, runtime.None)
+-	}
+-
+-	if !dst.IsRegister() {
+-		return s.registers[src]
+-	}
+-
+-	val := s.registers[src]
+-	if !mem.CanTrackValue(val) {
+-		return s.writeBorrowedRegister(dst, val)
+-	}
+-
+-	prev := s.registers[dst]
+-	valKey, _, valTrackable := mem.ResourceKeyOf(val)
+-	valOwned := valTrackable && s.owned.OwnsKey(valKey)
+-
+-	if !mem.CanTrackValue(prev) {
+-		s.registers[dst] = val
+-
+-		if valOwned {
+-			s.aliases.Inc(valKey)
+-		}
+-
+-		return val
+-	}
+-
+-	prevKey, prevCloser, ok := mem.ResourceKeyOf(prev)
+-
+-	if !ok || !s.owned.OwnsKey(prevKey) {
++	if dst.IsRegister() {
+ 		s.registers[dst] = val
+-		if valOwned {
+-			s.aliases.Inc(valKey)
+-		}
+-
+-		return val
+-	}
+-
+-	if !valOwned || prevKey != valKey {
+-		s.decAliasAndMaybeDiscard(prevKey, prevCloser)
+-	}
+-
+-	s.registers[dst] = val
+-
+-	if valOwned {
+-		s.aliases.Inc(valKey)
+ 	}
+ 
+ 	return val
+ }
+ 
+-// clearRegister clears a register, setting it to None and discarding any owned value.
+-// Use this for explicit register cleanup when you don't need to set a new value.
+-func (s *execState) clearRegister(dst bytecode.Operand) {
+-	if !dst.IsRegister() {
+-		return
+-	}
+-
+-	prev := s.registers[dst]
+-
+-	if !mem.CanTrackValue(prev) {
+-		s.registers[dst] = runtime.None
+-		return
+-	}
+-
+-	if key, closer, ok := mem.ResourceKeyOf(prev); ok && s.owned.OwnsKey(key) {
+-		s.decAliasAndMaybeDiscard(key, closer)
+-	}
+-
+-	s.registers[dst] = runtime.None
+-}
+-
+ func (s *execState) udfByID(id bytecode.FunctionID) (*bytecode.UDF, error) {
+ 	if s.program == nil || !id.InRange(len(s.program.Functions.UserDefined)) {
+ 		return nil, ErrUnresolvedFunction
+diff --git a/pkg/vm/tail_call_bench_test.go b/pkg/vm/tail_call_bench_test.go
+index cb478bd..e2d804e 100644
+--- a/pkg/vm/tail_call_bench_test.go
++++ b/pkg/vm/tail_call_bench_test.go
+@@ -1,3 +1,5 @@
++//go:build !ownx2d_stripped
++
+ package vm
+ 
+ import (
+diff --git a/pkg/vm/tail_call_lifecycle_fixture_test.go b/pkg/vm/tail_call_lifecycle_fixture_test.go
+index b1ec68e..d1f5bd1 100644
+--- a/pkg/vm/tail_call_lifecycle_fixture_test.go
++++ b/pkg/vm/tail_call_lifecycle_fixture_test.go
+@@ -9,8 +9,6 @@ import (
+ 	"github.com/MontFerret/ferret/v2/pkg/bytecode"
+ 	"github.com/MontFerret/ferret/v2/pkg/compiler"
+ 	"github.com/MontFerret/ferret/v2/pkg/runtime"
+-	"github.com/MontFerret/ferret/v2/pkg/source"
+-	"github.com/MontFerret/ferret/v2/pkg/vm/internal/mem"
+ )
+ 
+ type (
+@@ -46,63 +44,6 @@ type (
+ 	}
+ )
+ 
+-func newTailCallLifecycleFixture(t *testing.T, level compiler.OptimizationLevel, grow bool, main string) *tailCallLifecycleFixture {
+-	t.Helper()
+-
+-	program, err := mustNewCompiler(t, compiler.WithOptimizationLevel(level)).Compile(t.Context(), source.NewAnonymous(tailCallLifecycleQuery(grow, main)))
+-	if err != nil {
+-		t.Fatal(err)
+-	}
+-
+-	fixture := &tailCallLifecycleFixture{
+-		t:        t,
+-		instance: mustNewVM(t, program),
+-		borrowed: newTrackingCloser("borrowed"),
+-		level:    level,
+-		grow:     grow,
+-	}
+-	fixture.candidate = assertTailCallCandidate(t, fixture.instance, level, "forward", "leaf", true)
+-	for id, udf := range program.Functions.UserDefined {
+-		if udf.DisplayName == "forward" {
+-			fixture.forwardID = bytecode.FunctionID(id)
+-		}
+-	}
+-
+-	fixture.env = mustNewEnvironment(t,
+-		WithParam("borrowed", fixture.borrowed),
+-		WithFunction("OPEN", fixture.open),
+-		WithFunction("SNAPSHOT", fixture.snapshot),
+-		WithFunction("ENTRY", fixture.entry),
+-		WithFunction("CHECK_SURVIVOR", fixture.checkSurvivor),
+-		WithFunction("STEP", fixture.step),
+-		WithFunction("AFTER_STEP", fixture.afterStep),
+-		WithFunction("CHECK_RECOVERY", fixture.checkRecovery),
+-		WithFunction("VALUE", func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
+-			if len(args) != 1 {
+-				t.Fatalf("VALUE argument count = %d, want 1", len(args))
+-			}
+-
+-			return args[0], nil
+-		}),
+-		WithFunction("PAD", func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
+-			if len(args) != 32 {
+-				t.Fatalf("wide host argument count = %d, want 32", len(args))
+-			}
+-
+-			for i, value := range args {
+-				if value != runtime.NewInt(i) {
+-					t.Fatalf("wide host argument %d = %v, want %d", i, value, i)
+-				}
+-			}
+-
+-			return runtime.None, nil
+-		}),
+-	)
+-	t.Cleanup(func() { _ = fixture.instance.Close() })
+-
+-	return fixture
+-}
+-
+ func (r *tailCallLifecycleResource) Close() error {
+ 	r.closed++
+ 
+@@ -132,140 +73,6 @@ func (f *tailCallLifecycleFixture) open(context.Context, ...runtime.Value) (runt
+ 	return resource, nil
+ }
+ 
+-func (f *tailCallLifecycleFixture) snapshot(context.Context, ...runtime.Value) (runtime.Value, error) {
+-	f.snapshots++
+-	if len(f.resources) != 2*f.snapshots {
+-		f.t.Fatalf("resources before candidate = %d, want %d", len(f.resources), 2*f.snapshots)
+-	}
+-
+-	state := &f.instance.state
+-	resource := f.resources[len(f.resources)-2]
+-	if state.frames.CurrentFunctionID() != f.forwardID || !state.owned.Owns(resource) {
+-		f.t.Fatal("forward must own its produced resource before the candidate call")
+-	}
+-
+-	if state.owned.Owns(f.borrowed) || f.hasDeferred(f.borrowed) {
+-		f.t.Fatal("forward adopted the borrowed host parameter")
+-	}
+-
+-	f.window = &state.registers[0]
+-	f.capacity = cap(state.registers)
+-	f.depth = state.frames.Len()
+-	leafRegisters := f.instance.program.Functions.UserDefined[f.candidate.ID].Registers
+-	if (f.capacity < leafRegisters) != f.grow {
+-		f.t.Fatalf("candidate window capacity = %d, leaf registers = %d; growth = %v, want %v", f.capacity, leafRegisters, f.capacity < leafRegisters, f.grow)
+-	}
+-
+-	return runtime.None, nil
+-}
+-
+-func (f *tailCallLifecycleFixture) entry(context.Context, ...runtime.Value) (runtime.Value, error) {
+-	f.entries++
+-	if f.snapshots != f.entries {
+-		f.t.Fatal("leaf entry did not execute the snapshotted candidate")
+-	}
+-
+-	state := &f.instance.state
+-	resource, discarded := f.resources[len(f.resources)-2], f.resources[len(f.resources)-1]
+-	wantDepth := f.depth
+-	if f.level == compiler.None {
+-		wantDepth++
+-	}
+-
+-	if state.frames.Len() != wantDepth || state.frames.CurrentFunctionID() != f.candidate.ID || state.frames.Top().CallSitePC != f.candidate.CallSitePC {
+-		f.t.Fatal("leaf entry did not preserve the expected candidate frame structure")
+-	}
+-
+-	wantBoundary := -1
+-	if len(f.boundaries) > 0 {
+-		if f.entries > len(f.boundaries) {
+-			f.t.Fatal("unexpected leaf entry after recovery")
+-		}
+-
+-		wantBoundary = f.boundaries[f.entries-1]
+-	}
+-
+-	if got := state.frames.NearestRecoveryBoundary(); got != wantBoundary {
+-		f.t.Fatalf("leaf recovery boundary = %d, want %d", got, wantBoundary)
+-	}
+-
+-	if state.registers[1] != resource || state.registers[2] != resource || state.registers[3] != f.borrowed {
+-		f.t.Fatal("leaf argument identities changed")
+-	}
+-
+-	if resource.closed != 0 || discarded.closed != 0 || f.borrowed.closed != 0 {
+-		f.t.Fatal("leaf arguments or discarded resource closed before their owner settled")
+-	}
+-
+-	key, _, ok := mem.ResourceKeyOf(resource)
+-	if !ok {
+-		f.t.Fatal("resource fixture is not trackable")
+-	}
+-
+-	// ENTRY takes no arguments, so no host-argument moves have added aliases
+-	// before these checks. UDF parameter registers remain pinned under Full.
+-	if got := f.aliasCount(state.registers, key); got != 2 {
+-		f.t.Fatalf("direct leaf argument aliases = %d, want 2", got)
+-	}
+-
+-	if f.level == compiler.None {
+-		if state.owned.Owns(resource) || state.aliases.Count(key) != 0 || !state.frames.Top().OwnedResources.Owns(resource) || f.hasDeferred(resource) {
+-			f.t.Fatal("ordinary leaf call must borrow the resource from its live forward frame")
+-		}
+-	} else {
+-		if (&state.registers[0] != f.window) != f.grow {
+-			f.t.Fatalf("tail replacement installed a new register window = %v, want %v", &state.registers[0] != f.window, f.grow)
+-		}
+-
+-		if !state.owned.Owns(resource) || state.aliases.Count(key) != 2 || f.hasDeferred(resource) {
+-			f.t.Fatal("tail replacement must transfer ownership and both argument aliases into leaf")
+-		}
+-
+-		if state.owned.Owns(discarded) || !f.hasDeferred(discarded) {
+-			f.t.Fatal("discarded forward resource must follow deferred cleanup after replacement")
+-		}
+-	}
+-
+-	if state.owned.Owns(f.borrowed) || f.hasDeferred(f.borrowed) {
+-		f.t.Fatal("tail replacement adopted the borrowed host parameter")
+-	}
+-
+-	// The first parameter has no later source-level use. Clear its actual
+-	// register through the normal ownership path, then let FQL use and return b.
+-	state.clearRegister(bytecode.NewRegister(1))
+-	if state.registers[2] != resource || resource.closed != 0 || f.aliasCount(state.registers, key) != 1 {
+-		f.t.Fatal("clearing one argument alias invalidated the surviving alias")
+-	}
+-
+-	if f.level != compiler.None && (!state.owned.Owns(resource) || state.aliases.Count(key) != 1 || f.hasDeferred(resource)) {
+-		f.t.Fatal("leaf lost ownership while its second argument alias remained live")
+-	}
+-
+-	if f.entryAction != nil {
+-		f.entryAction()
+-	}
+-
+-	return runtime.None, nil
+-}
+-
+-func (f *tailCallLifecycleFixture) checkSurvivor(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
+-	f.survivors++
+-	resource := f.resources[len(f.resources)-2]
+-	if len(args) != 2 || args[0] != resource || args[1] != f.borrowed || resource.closed != 0 || f.borrowed.closed != 0 {
+-		f.t.Fatal("FQL could not use the surviving resource and borrowed parameter")
+-	}
+-
+-	if f.level != compiler.None {
+-		state := &f.instance.state
+-		key, _, _ := mem.ResourceKeyOf(resource)
+-		if !state.owned.Owns(resource) || state.aliases.Count(key) != f.aliasCount(state.registers, key) || f.hasDeferred(resource) {
+-			f.t.Fatal("surviving resource escaped active leaf ownership")
+-		}
+-	}
+-
+-	return runtime.None, nil
+-}
+-
+ func (f *tailCallLifecycleFixture) step(ctx context.Context, _ ...runtime.Value) (runtime.Value, error) {
+ 	f.actions++
+ 	if f.action != nil {
+@@ -281,22 +88,6 @@ func (f *tailCallLifecycleFixture) afterStep(context.Context, ...runtime.Value)
+ 	return runtime.None, nil
+ }
+ 
+-func (f *tailCallLifecycleFixture) checkRecovery(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
+-	f.recoveries++
+-	state := &f.instance.state
+-	if len(args) != 1 || args[0] != runtime.None || f.entries != 1 || state.frames.Len() != 0 || state.frames.NearestRecoveryBoundary() != -1 || state.hasFail {
+-		f.t.Fatal("outer recovery did not resume in main with its fallback and cleared boundary")
+-	}
+-
+-	for _, resource := range f.resources {
+-		if resource.closed != 0 || !f.hasDeferred(resource) {
+-			f.t.Fatal("recovered frame resources must remain deferred until result closure")
+-		}
+-	}
+-
+-	return runtime.None, nil
+-}
+-
+ func (f *tailCallLifecycleFixture) assertProgress(entries, survivors, actions, afterActions int) {
+ 	f.t.Helper()
+ 
+@@ -305,28 +96,6 @@ func (f *tailCallLifecycleFixture) assertProgress(entries, survivors, actions, a
+ 	}
+ }
+ 
+-func (f *tailCallLifecycleFixture) assertSettled() {
+-	f.t.Helper()
+-
+-	state := &f.instance.state
+-	if state.frames.Len() != 0 || state.frames.NearestRecoveryBoundary() != -1 || !state.owned.Empty() || !state.deferred.Empty() || state.env != nil || state.hasFail || state.hasCaught || len(state.cellHandles) != 0 {
+-		f.t.Fatal("run left stale frames, ownership, recovery, or execution state")
+-	}
+-
+-	for _, value := range state.registers {
+-		if value != runtime.None {
+-			f.t.Fatal("settled register window retained an execution value")
+-		}
+-	}
+-
+-	for _, resource := range f.resources {
+-		key, _, _ := mem.ResourceKeyOf(resource)
+-		if state.aliases.Count(key) != 0 {
+-			f.t.Fatal("run left stale resource alias counts")
+-		}
+-	}
+-}
+-
+ func (f *tailCallLifecycleFixture) assertResult(result *Result, start int) {
+ 	f.t.Helper()
+ 
+@@ -371,23 +140,3 @@ func (f *tailCallLifecycleFixture) closeVM() {
+ 		}
+ 	}
+ }
+-
+-func (f *tailCallLifecycleFixture) hasDeferred(value io.Closer) bool {
+-	found := false
+-	f.instance.state.deferred.ForEach(func(closer io.Closer) {
+-		found = found || closer == value
+-	})
+-
+-	return found
+-}
+-
+-func (f *tailCallLifecycleFixture) aliasCount(registers []runtime.Value, key mem.ResourceKey) int {
+-	count := 0
+-	for _, value := range registers {
+-		if aliasKey, _, ok := mem.ResourceKeyOf(value); ok && aliasKey == key {
+-			count++
+-		}
+-	}
+-
+-	return count
+-}
+diff --git a/pkg/vm/tail_call_test.go b/pkg/vm/tail_call_test.go
+index 12a9775..571364b 100644
+--- a/pkg/vm/tail_call_test.go
++++ b/pkg/vm/tail_call_test.go
+@@ -238,197 +238,6 @@ return forward(OPEN())`
+ 	}
+ }
+ 
+-func TestTailCallEliminationTransfersFrameOwnedResourceAliases(t *testing.T) {
+-	cases := []struct {
+-		name        string
+-		grow        bool
+-		failCleanup bool
+-	}{
+-		{name: "reused window"},
+-		{name: "grown window", grow: true},
+-		{name: "cleanup error", failCleanup: true},
+-	}
+-
+-	for _, tc := range cases {
+-		for _, level := range []compiler.OptimizationLevel{compiler.None, compiler.Basic, compiler.Full} {
+-			t.Run(tc.name+"/"+level.String(), func(t *testing.T) {
+-				fixture := newTailCallLifecycleFixture(t, level, tc.grow, "return forward(@borrowed)")
+-				if tc.failCleanup {
+-					fixture.closeErr = errors.New("resource cleanup failed")
+-				}
+-
+-				result := mustRunResult(t, fixture.instance, fixture.env)
+-				t.Cleanup(func() { _ = result.Close() })
+-				fixture.assertProgress(1, 1, 1, 1)
+-				fixture.assertSettled()
+-				fixture.assertResult(result, 0)
+-				fixture.assertResourceCloses(0, 0)
+-
+-				// Successful execution transfers responsibility to Result. Closing
+-				// the VM must not shorten either returned or discarded lifetimes.
+-				fixture.closeVM()
+-				fixture.assertResourceCloses(0, 0)
+-
+-				if err := result.Close(); !errors.Is(err, fixture.closeErr) {
+-					t.Fatalf("result cleanup error = %v, want %v", err, fixture.closeErr)
+-				}
+-
+-				if err := result.Close(); err != nil {
+-					t.Fatalf("repeated result close = %v", err)
+-				}
+-
+-				fixture.assertResourceCloses(0, 1)
+-			})
+-		}
+-	}
+-}
+-
+-func TestTailCallEliminationFrameOwnedResourcesOnFailure(t *testing.T) {
+-	for _, failCleanup := range []bool{false, true} {
+-		name := "execution error"
+-		if failCleanup {
+-			name = "execution and cleanup errors"
+-		}
+-
+-		for _, level := range []compiler.OptimizationLevel{compiler.None, compiler.Basic, compiler.Full} {
+-			t.Run(name+"/"+level.String(), func(t *testing.T) {
+-				fixture := newTailCallLifecycleFixture(t, level, true, "return forward(@borrowed)")
+-				stop := errors.New("tail callee failed")
+-				fixture.action = func(context.Context) error { return stop }
+-				if failCleanup {
+-					fixture.closeErr = errors.New("resource cleanup failed")
+-				}
+-
+-				result, err := fixture.instance.Run(t.Context(), fixture.env)
+-				if result != nil || !errors.Is(err, stop) {
+-					t.Fatalf("run = %v, %v; want nil result and execution error", result, err)
+-				}
+-
+-				// Raw VM failure cleanup preserves the execution error rather than
+-				// adding cleanup errors or retaining them for a later VM.Close.
+-				if fixture.closeErr != nil && errors.Is(err, fixture.closeErr) {
+-					t.Fatalf("cleanup error changed execution error reporting: %v", err)
+-				}
+-
+-				fixture.assertProgress(1, 1, 1, 0)
+-				fixture.assertSettled()
+-				fixture.assertResourceCloses(0, 1)
+-				fixture.closeVM()
+-				fixture.assertResourceCloses(0, 1)
+-			})
+-		}
+-	}
+-}
+-
+-func TestTailCallEliminationFrameOwnedResourcesAcrossOuterRecovery(t *testing.T) {
+-	const main = `let recovered = forward(@borrowed) on error return none
+-CHECK_RECOVERY(recovered)
+-return forward(@borrowed)`
+-	for _, level := range []compiler.OptimizationLevel{compiler.None, compiler.Basic, compiler.Full} {
+-		t.Run(level.String(), func(t *testing.T) {
+-			fixture := newTailCallLifecycleFixture(t, level, false, main)
+-			fixture.boundaries = []int{0, -1}
+-			stop := errors.New("first tail callee failed")
+-			fixture.action = func(context.Context) error {
+-				if fixture.actions == 1 {
+-					return stop
+-				}
+-
+-				return nil
+-			}
+-
+-			result := mustRunResult(t, fixture.instance, fixture.env)
+-			t.Cleanup(func() { _ = result.Close() })
+-			fixture.assertProgress(2, 2, 2, 1)
+-			if fixture.recoveries != 1 {
+-				t.Fatalf("recovery callbacks = %d, want 1", fixture.recoveries)
+-			}
+-
+-			fixture.assertSettled()
+-			fixture.assertResult(result, 0)
+-			fixture.assertResourceCloses(0, 0)
+-			if err := result.Close(); err != nil {
+-				t.Fatal(err)
+-			}
+-
+-			fixture.assertResourceCloses(0, 1)
+-			fixture.closeVM()
+-			fixture.assertResourceCloses(0, 1)
+-		})
+-	}
+-}
+-
+-func TestTailCallEliminationFrameOwnedResourcesOnCancellationAndReuse(t *testing.T) {
+-	for _, level := range []compiler.OptimizationLevel{compiler.None, compiler.Basic, compiler.Full} {
+-		t.Run(level.String(), func(t *testing.T) {
+-			fixture := newTailCallLifecycleFixture(t, level, false, "return forward(@borrowed)")
+-			ctx, cancel := context.WithCancel(t.Context())
+-			defer cancel()
+-
+-			fixture.entryAction = func() {
+-				if fixture.entries == 1 {
+-					cancel()
+-				}
+-			}
+-
+-			result, err := fixture.instance.Run(ctx, fixture.env)
+-			if result != nil || !errors.Is(err, context.Canceled) {
+-				t.Fatalf("canceled run = %v, %v", result, err)
+-			}
+-
+-			// ENTRY cancels after proving replacement and transfer. The next
+-			// host call is an existing safepoint and must not run.
+-			fixture.assertProgress(1, 0, 0, 0)
+-			fixture.assertSettled()
+-			fixture.assertResourceCloses(0, 1)
+-
+-			firstRunResources := len(fixture.resources)
+-			result = mustRunResult(t, fixture.instance, fixture.env)
+-			t.Cleanup(func() { _ = result.Close() })
+-			fixture.assertProgress(2, 1, 1, 1)
+-			fixture.assertSettled()
+-			fixture.assertResult(result, firstRunResources)
+-			fixture.assertResourceCloses(firstRunResources, 0)
+-			if err := result.Close(); err != nil {
+-				t.Fatal(err)
+-			}
+-
+-			fixture.assertResourceCloses(0, 1)
+-			fixture.closeVM()
+-			fixture.assertResourceCloses(0, 1)
+-		})
+-	}
+-}
+-
+-func TestTailCallEliminationReusesWindowAcrossRuns(t *testing.T) {
+-	for _, level := range []compiler.OptimizationLevel{compiler.None, compiler.Basic, compiler.Full} {
+-		t.Run(level.String(), func(t *testing.T) {
+-			fixture := newTailCallLifecycleFixture(t, level, false, "return forward(@borrowed)")
+-			var window *runtime.Value
+-			for run := range 3 {
+-				start := len(fixture.resources)
+-				result := mustRunResult(t, fixture.instance, fixture.env)
+-				t.Cleanup(func() { _ = result.Close() })
+-				fixture.assertSettled()
+-				fixture.assertResult(result, start)
+-				if run == 0 {
+-					window = fixture.window
+-				} else if fixture.window != window {
+-					t.Fatal("repeated execution allocated another forward window after tail-call reuse")
+-				}
+-
+-				if err := result.Close(); err != nil {
+-					t.Fatal(err)
+-				}
+-				fixture.assertResourceCloses(0, 1)
+-			}
+-			fixture.assertProgress(3, 3, 3, 3)
+-			fixture.closeVM()
+-			fixture.assertResourceCloses(0, 1)
+-		})
+-	}
+-}
+-
+ func tailCallLifecycleQuery(grow bool, main string) string {
+ 	// Context-aware host calls keep all 32 arguments live, including when
+ 	// register coalescing runs. Runtime assertions still verify the actual path.
+diff --git a/pkg/vm/vm.go b/pkg/vm/vm.go
+index ba5e807..3a2f435 100644
+--- a/pkg/vm/vm.go
++++ b/pkg/vm/vm.go
+@@ -260,7 +260,7 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 				return nil, sourcePointContinue, err
+ 			}
+ 
+-			state.writeBorrowedRegister(bytecode.NoopOperand, retVal)
++			state.registers[bytecode.NoopOperand] = normalizeValue(retVal)
+ 			return state.registers[bytecode.NoopOperand], sourcePointContinue, nil
+ 		case bytecode.OpJump:
+ 			if cancellation.done != nil && inst.isBackedge(pc) {
+@@ -590,7 +590,7 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 		case bytecode.OpMove:
+ 			reg[dst] = reg[src1]
+ 		case bytecode.OpMoveTracked:
+-			state.copyRegister(dst, src1)
++			reg[dst] = reg[src1]
+ 		case bytecode.OpLoadNone:
+ 			reg[dst] = runtime.None
+ 		case bytecode.OpLoadBool:
+@@ -600,7 +600,7 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 		case bytecode.OpLoadConst:
+ 			reg[dst] = constants[src1.Constant()]
+ 		case bytecode.OpLoadParam:
+-			state.writeBorrowedRegister(dst, paramSlots[int(src1)-1])
++			reg[dst] = paramSlots[int(src1)-1]
+ 		case bytecode.OpMakeCell:
+ 			state.makeCell(dst, state.valueOf(constants, src1))
+ 		case bytecode.OpLoadCell:
+@@ -737,8 +737,6 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 
+ 				break
+ 			}
+-
+-			state.retireOwnership(reg[src1])
+ 		case bytecode.OpPushKV:
+ 			tr := reg[dst].(runtime.KeyWritable)
+ 
+@@ -747,9 +745,6 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 
+ 				break
+ 			}
+-
+-			state.retireOwnership(reg[src1])
+-			state.retireOwnership(reg[src2])
+ 		case bytecode.OpCounterInc:
+ 			collector, ok := reg[dst].(*data.CounterCollector)
+ 			if !ok {
+@@ -766,7 +761,6 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 		case bytecode.OpArrayPush:
+ 			ds := reg[dst].(*runtime.Array)
+ 			_ = ds.Append(ctx, reg[src1])
+-			state.retireOwnership(reg[src1])
+ 		case bytecode.OpArraySpread:
+ 			destination, ok := reg[dst].(*runtime.Array)
+ 			if !ok {
+@@ -809,8 +803,6 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 
+ 				break
+ 			}
+-
+-			state.retireOwnership(reg[src1])
+ 		case bytecode.OpAggregateGroupUpdate:
+ 			collector, ok := reg[dst].(*data.GroupedAggregateCollector)
+ 			if !ok {
+@@ -827,9 +819,6 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 
+ 				break
+ 			}
+-
+-			state.retireOwnership(reg[src1])
+-			state.retireOwnership(reg[src2])
+ 		case bytecode.OpObjectSet:
+ 			key := runtime.ToString(reg[src1])
+ 			value := reg[src2]
+@@ -837,7 +826,6 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 
+ 			if ok {
+ 				_ = obj.Set(ctx, key, value)
+-				state.retireOwnership(value)
+ 
+ 				continue
+ 			}
+@@ -849,8 +837,6 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 					break
+ 				}
+ 
+-				state.retireOwnership(value)
+-
+ 				continue
+ 			}
+ 
+@@ -863,7 +849,6 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 
+ 			if obj, ok := objVal.(*data.FastObject); ok {
+ 				vm.objectSetConstCached(inst, obj, key, value)
+-				state.retireOwnership(value)
+ 
+ 				continue
+ 			}
+@@ -876,8 +861,6 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 					break
+ 				}
+ 
+-				state.retireOwnership(value)
+-
+ 				continue
+ 			}
+ 
+@@ -908,8 +891,6 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 
+ 				break
+ 			}
+-
+-			state.retireOwnership(value)
+ 		case bytecode.OpSetIndexConst:
+ 			target := reg[dst]
+ 			index := constants[src1.Constant()]
+@@ -920,8 +901,6 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 
+ 				break
+ 			}
+-
+-			state.retireOwnership(value)
+ 		case bytecode.OpSetKey:
+ 			target := reg[dst]
+ 			key := reg[src1]
+@@ -932,8 +911,6 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 
+ 				break
+ 			}
+-
+-			state.retireOwnership(value)
+ 		case bytecode.OpSetKeyConst:
+ 			target := reg[dst]
+ 			key := constants[src1.Constant()]
+@@ -941,7 +918,6 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 
+ 			if obj, ok := target.(*data.FastObject); ok {
+ 				vm.objectSetConstCached(inst, obj, runtime.ToString(key), value)
+-				state.retireOwnership(value)
+ 
+ 				continue
+ 			}
+@@ -951,8 +927,6 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 
+ 				break
+ 			}
+-
+-			state.retireOwnership(value)
+ 		case bytecode.OpSetProperty:
+ 			target := reg[dst]
+ 			prop := reg[src1]
+@@ -963,8 +937,6 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 
+ 				break
+ 			}
+-
+-			state.retireOwnership(value)
+ 		case bytecode.OpSetPropertyConst:
+ 			target := reg[dst]
+ 			prop := constants[src1.Constant()]
+@@ -973,7 +945,6 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 			if obj, ok := target.(*data.FastObject); ok {
+ 				if key, ok := prop.(runtime.String); ok {
+ 					vm.objectSetConstCached(inst, obj, key, value)
+-					state.retireOwnership(value)
+ 
+ 					continue
+ 				}
+@@ -984,8 +955,6 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 
+ 				break
+ 			}
+-
+-			state.retireOwnership(value)
+ 		case bytecode.OpDeleteKey:
+ 			target := reg[dst]
+ 			key := reg[src1]
+@@ -1022,7 +991,7 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 				iterator, err := iterable.Iterate(ctx)
+ 
+ 				if err == nil {
+-					state.writeProducedRegister(dst, data.WrapIterator(iterator))
++					reg[dst] = data.WrapIterator(iterator)
+ 
+ 					continue
+ 				}
+@@ -1063,7 +1032,7 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 						}
+ 					}
+ 
+-					state.writeBorrowedRegister(src2, runtime.False)
++					reg[src2] = runtime.False
+ 					state.pc = int(dst)
+ 
+ 					continue
+@@ -1076,7 +1045,7 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 						}
+ 					}
+ 
+-					state.writeBorrowedRegister(src2, runtime.True)
++					reg[src2] = runtime.True
+ 					state.pc = int(dst)
+ 
+ 					continue
+@@ -1087,20 +1056,20 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 				break
+ 			}
+ 
+-			state.writeBorrowedRegister(src2, runtime.False)
++			reg[src2] = runtime.False
+ 		case bytecode.OpIterValue:
+ 			iterator := reg[src1].(data.IteratorState)
+-			state.writeBorrowedRegister(dst, iterator.Value())
++			reg[dst] = normalizeValue(iterator.Value())
+ 		case bytecode.OpIterKey:
+ 			iterator := reg[src1].(data.IteratorState)
+-			state.writeBorrowedRegister(dst, iterator.Key())
++			reg[dst] = normalizeValue(iterator.Key())
+ 		case bytecode.OpIterSkip:
+ 			iterState := runtime.ToIntSafe(ctx, reg[src1])
+ 			threshold := runtime.ToIntSafe(ctx, reg[src2])
+ 
+ 			if iterState < threshold {
+ 				iterState++
+-				state.writeBorrowedRegister(src1, iterState)
++				reg[src1] = iterState
+ 				if cancellation.done != nil && inst.isBackedge(pc) {
+ 					if err := cancellation.checkReady(); err != nil {
+ 						return nil, sourcePointContinue, err
+@@ -1115,7 +1084,7 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 
+ 			if iterState < threshold {
+ 				iterState++
+-				state.writeBorrowedRegister(src1, iterState)
++				reg[src1] = iterState
+ 			} else {
+ 				if cancellation.done != nil && inst.isBackedge(pc) {
+ 					if err := cancellation.checkReady(); err != nil {
+@@ -1144,7 +1113,7 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 				break
+ 			}
+ 
+-			state.writeProducedRegister(dst, data.NewStreamValue(stream))
++			reg[dst] = data.NewStreamValue(stream)
+ 		case bytecode.OpStreamGroup:
+ 			streams, err := subscribeStreamGroup(ctx, reg[dst], reg[src1], reg[src2])
+ 			if err != nil {
+@@ -1152,7 +1121,7 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 				break
+ 			}
+ 
+-			state.writeProducedRegister(dst, data.NewStreamGroupValue(streams))
++			reg[dst] = data.NewStreamGroupValue(streams)
+ 		case bytecode.OpStreamIter:
+ 			stream := reg[src1].(data.StreamIterable)
+ 
+@@ -1176,7 +1145,7 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 				timeout = t
+ 			}
+ 
+-			state.writeProducedRegister(dst, stream.Iterate(timeout))
++			reg[dst] = stream.Iterate(timeout)
+ 		case bytecode.OpStreamGroupArmDone:
+ 			if err := cancellation.Check(); err != nil {
+ 				return nil, sourcePointContinue, err
+@@ -1197,7 +1166,7 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 			descriptor := readOperandValue(reg, constants, src2)
+ 
+ 			out, err := applyQuery(ctx, src, descriptor)
+-			state.setProducedOrRaiseDefault(pc, dst, out, err)
++			state.setOrRaiseDefault(pc, dst, out, err)
+ 		case bytecode.OpQueryExists:
+ 			src := readOperandValue(reg, constants, src1)
+ 			descriptor := readOperandValue(reg, constants, src2)
+@@ -1215,9 +1184,9 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 			descriptor := readOperandValue(reg, constants, src2)
+ 
+ 			out, err := applyQueryOne(ctx, src, descriptor)
+-			state.setProducedOrRaiseDefault(pc, dst, out, err)
++			state.setOrRaiseDefault(pc, dst, out, err)
+ 		case bytecode.OpDataSet:
+-			state.writeBorrowedRegister(dst, data.NewDataSet(src1 == 1))
++			reg[dst] = data.NewDataSet(src1 == 1)
+ 		case bytecode.OpDataSetCollector:
+ 			collectorType := bytecode.CollectorType(src1)
+ 
+@@ -1237,9 +1206,9 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 				plan := aggregatePlans[planIdx]
+ 
+ 				if collectorType == bytecode.CollectorTypeAggregate {
+-					state.writeProducedRegister(dst, data.NewAggregateCollector(plan))
++					reg[dst] = data.NewAggregateCollector(plan)
+ 				} else {
+-					state.writeProducedRegister(dst, data.NewGroupedAggregateCollector(plan))
++					reg[dst] = data.NewGroupedAggregateCollector(plan)
+ 				}
+ 
+ 				continue
+@@ -1253,14 +1222,14 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 				break
+ 			}
+ 
+-			state.writeProducedRegister(dst, collector)
++			reg[dst] = collector
+ 		case bytecode.OpDataSetSorter:
+-			state.writeProducedRegister(dst, data.NewSorter(runtime.SortDirection(src1)))
++			reg[dst] = data.NewSorter(runtime.SortDirection(src1))
+ 		case bytecode.OpDataSetMultiSorter:
+ 			encoded := src1.Register()
+ 			count := src2.Register()
+ 
+-			state.writeProducedRegister(dst, data.NewMultiSorter(runtime.DecodeSortDirections(encoded, count)))
++			reg[dst] = data.NewMultiSorter(runtime.DecodeSortDirections(encoded, count))
+ 		case bytecode.OpFlatten:
+ 			depth := src2.Register()
+ 
+@@ -1429,23 +1398,16 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 			)
+ 			state.raiseRuntimeAt(pc, callErr, recoverDefault, dst, runtime.ZeroInt, true)
+ 		case bytecode.OpType:
+-			state.writeBorrowedRegister(dst, runtime.NewString(runtime.TypeName(runtime.TypeOf(reg[src1]))))
++			reg[dst] = runtime.NewString(runtime.TypeName(runtime.TypeOf(reg[src1])))
+ 		case bytecode.OpClose:
+ 			if err := cancellation.Check(); err != nil {
+ 				return nil, sourcePointContinue, err
+ 			}
+ 
+ 			val := reg[dst]
+-			if key, _, ok := mem.ResourceKeyOf(val); ok {
+-				state.aliases.Delete(key)
+-			}
++			closer, ok := val.(io.Closer)
+ 
+-			closer, ok := state.owned.Release(val)
+-			if !ok {
+-				closer, ok = val.(io.Closer)
+-			}
+-
+-			state.writeBorrowedRegister(dst, runtime.None)
++			reg[dst] = runtime.None
+ 
+ 			if ok {
+ 				closeErr := closer.Close()
+@@ -1478,9 +1440,9 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
+ 				break
+ 			}
+ 
+-			state.writeBorrowedRegister(dst, runtime.NewFloat(src.Float64()))
++			reg[dst] = runtime.NewFloat(src.Float64())
+ 		case bytecode.OpElapsed:
+-			state.writeBorrowedRegister(dst, state.elapsed())
++			reg[dst] = state.elapsed()
+ 		default:
+ 			return nil, sourcePointContinue, runtime.Errorf(runtime.ErrUnexpected, "unknown opcode %d at pc %d", op, pc)
+ 		}
+diff --git a/pkg/vm/vm_cell_lifecycle_test.go b/pkg/vm/vm_cell_lifecycle_test.go
+index f520e59..f2e34f7 100644
+--- a/pkg/vm/vm_cell_lifecycle_test.go
++++ b/pkg/vm/vm_cell_lifecycle_test.go
+@@ -1,3 +1,5 @@
++//go:build !ownx2d_stripped
++
+ package vm
+ 
+ import (
+diff --git a/pkg/vm/vm_lifecycle_test.go b/pkg/vm/vm_lifecycle_test.go
+index 805789d..0186047 100644
+--- a/pkg/vm/vm_lifecycle_test.go
++++ b/pkg/vm/vm_lifecycle_test.go
+@@ -8,226 +8,12 @@ import (
+ 
+ 	"github.com/MontFerret/ferret/v2/pkg/bytecode"
+ 	"github.com/MontFerret/ferret/v2/pkg/runtime"
+-	"github.com/MontFerret/ferret/v2/pkg/vm/internal/frame"
+-	"github.com/MontFerret/ferret/v2/pkg/vm/internal/mem"
+ )
+ 
+ // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ // Alias Behavior Tests
+ // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ 
+-func TestLifecycle_SameCloserInMultipleRegisters(t *testing.T) {
+-	instance := mustNewVM(t, &bytecode.Program{
+-		ISAVersion: bytecode.Version,
+-		Registers:  3,
+-	})
+-
+-	state := mustAcquireRunState(t, instance)
+-	defer state.endRun()
+-
+-	shared := newTrackingCloser("shared")
+-
+-	// Store same closer in multiple registers
+-	state.writeProducedRegister(bytecode.NewRegister(0), shared)
+-	state.copyRegister(bytecode.NewRegister(1), bytecode.NewRegister(0))
+-	state.copyRegister(bytecode.NewRegister(2), bytecode.NewRegister(0))
+-
+-	if !state.owned.Owns(shared) {
+-		t.Fatal("expected VM to own shared closer")
+-	}
+-
+-	// Clear one alias - closer should remain alive
+-	state.clearRegister(bytecode.NewRegister(0))
+-
+-	if !state.owned.Owns(shared) {
+-		t.Fatal("expected VM to still own closer after clearing one of three aliases")
+-	}
+-
+-	if got := countDeferredClosers(&state.deferred); got != 0 {
+-		t.Fatalf("expected no deferred cleanup with live aliases, got %d", got)
+-	}
+-
+-	if got := shared.closed; got != 0 {
+-		t.Fatalf("expected closer to remain open with live aliases, got %d closes", got)
+-	}
+-
+-	// Clear second alias
+-	state.clearRegister(bytecode.NewRegister(1))
+-
+-	if !state.owned.Owns(shared) {
+-		t.Fatal("expected VM to still own closer after clearing two of three aliases")
+-	}
+-
+-	// Clear final alias - should trigger deferred cleanup
+-	state.clearRegister(bytecode.NewRegister(2))
+-
+-	if state.owned.Owns(shared) {
+-		t.Fatal("expected ownership to end after clearing final alias")
+-	}
+-
+-	if got := countDeferredClosers(&state.deferred); got != 1 {
+-		t.Fatalf("expected deferred cleanup after clearing final alias, got %d", got)
+-	}
+-
+-	if got := shared.closed; got != 0 {
+-		t.Fatalf("expected closer to remain deferred until explicit cleanup, got %d closes", got)
+-	}
+-}
+-
+-func TestLifecycle_OverwriteOneAliasKeepsOthersAlive(t *testing.T) {
+-	instance := mustNewVM(t, &bytecode.Program{
+-		ISAVersion: bytecode.Version,
+-		Registers:  3,
+-	})
+-
+-	state := mustAcquireRunState(t, instance)
+-	defer state.endRun()
+-
+-	shared := newTrackingCloser("shared")
+-	replacement := newTrackingCloser("replacement")
+-
+-	// Create multiple aliases
+-	state.writeProducedRegister(bytecode.NewRegister(0), shared)
+-	state.copyRegister(bytecode.NewRegister(1), bytecode.NewRegister(0))
+-	state.copyRegister(bytecode.NewRegister(2), bytecode.NewRegister(0))
+-
+-	// Overwrite one alias with different value
+-	state.writeProducedRegister(bytecode.NewRegister(1), replacement)
+-
+-	if !state.owned.Owns(shared) {
+-		t.Fatal("expected shared closer to remain owned after overwriting one alias")
+-	}
+-
+-	if !state.owned.Owns(replacement) {
+-		t.Fatal("expected replacement closer to be owned")
+-	}
+-
+-	if got := shared.closed; got != 0 {
+-		t.Fatalf("expected shared closer to remain open, got %d closes", got)
+-	}
+-
+-	if got := countDeferredClosers(&state.deferred); got != 0 {
+-		t.Fatalf("expected no deferred cleanup with live aliases, got %d", got)
+-	}
+-}
+-
+-func TestLifecycle_OverwriteLastAliasTriggersDeferred(t *testing.T) {
+-	instance := mustNewVM(t, &bytecode.Program{
+-		ISAVersion: bytecode.Version,
+-		Registers:  2,
+-	})
+-
+-	state := mustAcquireRunState(t, instance)
+-	defer state.endRun()
+-
+-	original := newTrackingCloser("original")
+-	replacement := newTrackingCloser("replacement")
+-
+-	// Single alias
+-	state.writeProducedRegister(bytecode.NewRegister(0), original)
+-
+-	// Overwrite it
+-	state.writeProducedRegister(bytecode.NewRegister(1), replacement)
+-	state.writeBorrowedRegister(bytecode.NewRegister(0), runtime.None)
+-
+-	if state.owned.Owns(original) {
+-		t.Fatal("expected original closer ownership to end after overwriting final alias")
+-	}
+-
+-	if got := countDeferredClosers(&state.deferred); got != 1 {
+-		t.Fatalf("expected deferred cleanup for original, got %d", got)
+-	}
+-
+-	if got := original.closed; got != 0 {
+-		t.Fatalf("expected original to be deferred not closed, got %d closes", got)
+-	}
+-}
+-
+-func TestLifecycle_AliasesAcrossFrameBoundaries(t *testing.T) {
+-	instance := mustNewVM(t, &bytecode.Program{
+-		ISAVersion: bytecode.Version,
+-		Registers:  3,
+-	})
+-
+-	state := mustAcquireRunState(t, instance)
+-
+-	callerResource := newTrackingCloser("caller-owned")
+-	calleeResource := newTrackingCloser("callee-owned")
+-
+-	// Caller frame owns one resource
+-	callerRegs := mem.NewRegisterFile(2)
+-	callerRegs[0] = callerResource
+-	callerOwned := mem.OwnedResources{}
+-	callerOwned.Track(callerResource)
+-	callerAliases := mem.AliasTracker{}
+-	if key, _, ok := mem.ResourceKeyOf(callerResource); ok {
+-		callerAliases.Inc(key)
+-	}
+-
+-	// Callee frame has passed-in arg (not owned) and its own resource
+-	state.registers[0] = callerResource // borrowed arg
+-	state.writeProducedRegister(bytecode.NewRegister(1), calleeResource)
+-	state.writeProducedRegister(bytecode.NewRegister(2), calleeResource)
+-
+-	state.frames.Push(frame.CallFrame{
+-		ReturnPC:        10,
+-		ReturnDest:      bytecode.NewRegister(1),
+-		CallerRegisters: callerRegs,
+-		OwnedResources:  callerOwned,
+-		Aliases:         callerAliases,
+-	})
+-
+-	// Clear one of callee's resource aliases
+-	state.clearRegister(bytecode.NewRegister(1))
+-
+-	// Callee still owns its resource (has another alias)
+-	if !state.owned.Owns(calleeResource) {
+-		t.Fatal("expected callee frame to still own its resource (has another alias)")
+-	}
+-
+-	// Clear second alias
+-	state.clearRegister(bytecode.NewRegister(2))
+-
+-	// Callee loses ownership of its resource
+-	if state.owned.Owns(calleeResource) {
+-		t.Fatal("expected callee frame ownership to end after clearing final alias")
+-	}
+-
+-	if got := countDeferredClosers(&state.deferred); got != 1 {
+-		t.Fatalf("expected deferred cleanup for callee resource, got %d", got)
+-	}
+-
+-	// Return to caller
+-	if ok := state.returnToCaller(runtime.True); !ok {
+-		t.Fatal("expected return to caller to succeed")
+-	}
+-
+-	// Caller still owns its resource
+-	if !state.owned.Owns(callerResource) {
+-		t.Fatal("expected caller to still own its resource after callee return")
+-	}
+-
+-	// Callee's resource should be deferred but not yet closed
+-	if got := calleeResource.closed; got != 0 {
+-		t.Fatalf("expected callee resource to be deferred not closed, got %d closes", got)
+-	}
+-
+-	if got := callerResource.closed; got != 0 {
+-		t.Fatalf("expected caller resource to remain open, got %d closes", got)
+-	}
+-
+-	// Deferred cleanup happens at endRun
+-	state.endRun()
+-
+-	if got := calleeResource.closed; got != 1 {
+-		t.Fatalf("expected callee resource to close at run end, got %d closes", got)
+-	}
+-
+-	if got := callerResource.closed; got != 1 {
+-		t.Fatalf("expected caller resource to close at run end, got %d closes", got)
+-	}
+-}
+-
+ // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ // Explicit Close Tests
+ // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+@@ -274,57 +60,6 @@ func TestLifecycle_ExplicitCloseOneAliasLeavesOtherStale(t *testing.T) {
+ 	}
+ }
+ 
+-func TestLifecycle_ExplicitCloseRemovesOwnership(t *testing.T) {
+-	instance := mustNewVM(t, &bytecode.Program{
+-		ISAVersion: bytecode.Version,
+-		Registers:  2,
+-	})
+-
+-	state := mustAcquireRunState(t, instance)
+-	defer state.endRun()
+-
+-	closer := newTrackingCloser("explicit")
+-
+-	state.writeProducedRegister(bytecode.NewRegister(0), closer)
+-	state.copyRegister(bytecode.NewRegister(1), bytecode.NewRegister(0))
+-
+-	if !state.owned.Owns(closer) {
+-		t.Fatal("expected VM to own closer before explicit close")
+-	}
+-
+-	// Simulate OpClose
+-	released, ok := state.owned.Release(closer)
+-	if !ok {
+-		t.Fatal("expected release to succeed")
+-	}
+-
+-	if err := released.Close(); err != nil {
+-		t.Fatalf("expected explicit close to succeed, got %v", err)
+-	}
+-
+-	if got := closer.closed; got != 1 {
+-		t.Fatalf("expected closer to close once, got %d", got)
+-	}
+-
+-	// Ownership is removed
+-	if state.owned.Owns(closer) {
+-		t.Fatal("expected ownership to be removed after explicit close")
+-	}
+-
+-	// Clearing stale aliases should not schedule deferred cleanup
+-	state.clearRegister(bytecode.NewRegister(0))
+-	state.clearRegister(bytecode.NewRegister(1))
+-
+-	if got := countDeferredClosers(&state.deferred); got != 0 {
+-		t.Fatalf("expected no deferred cleanup for already-closed resource, got %d", got)
+-	}
+-
+-	// No second close
+-	if got := closer.closed; got != 1 {
+-		t.Fatalf("expected closer to remain closed exactly once, got %d", got)
+-	}
+-}
+-
+ // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ // Param Borrowing Tests
+ // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+@@ -500,52 +235,6 @@ func TestLifecycle_ReturnedOwnedResourceClosedByResultClose(t *testing.T) {
+ 	}
+ }
+ 
+-func TestLifecycle_TransferWithMultipleAliases(t *testing.T) {
+-	instance := mustNewVM(t, &bytecode.Program{
+-		ISAVersion: bytecode.Version,
+-		Registers:  3,
+-	})
+-
+-	state := mustAcquireRunState(t, instance)
+-
+-	shared := newTrackingCloser("shared")
+-
+-	// Create multiple aliases in callee
+-	activeRegs := mem.NewRegisterFile(3)
+-	activeRegs[0] = shared
+-	activeRegs[1] = shared
+-	activeRegs[2] = shared
+-	state.registers = activeRegs
+-	state.owned.Track(shared)
+-
+-	state.frames.Push(frame.CallFrame{
+-		ReturnPC:        5,
+-		ReturnDest:      bytecode.NewRegister(0),
+-		CallerRegisters: mem.NewRegisterFile(1),
+-	})
+-
+-	// Return one alias
+-	if ok := state.returnToCaller(shared); !ok {
+-		t.Fatal("expected return to caller to succeed")
+-	}
+-
+-	// Transferred to caller, should not be closed during cleanup
+-	if got := shared.closed; got != 0 {
+-		t.Fatalf("expected transferred resource to remain open, got %d closes", got)
+-	}
+-
+-	if !state.owned.Owns(shared) {
+-		t.Fatal("expected caller to own transferred resource")
+-	}
+-
+-	// End run should close it
+-	state.endRun()
+-
+-	if got := shared.closed; got != 1 {
+-		t.Fatalf("expected end run cleanup to close transferred resource once, got %d closes", got)
+-	}
+-}
+-
+ func TestLifecycle_ArrayPushDoesNotDeferTransferredResourceToResult(t *testing.T) {
+ 	program := &bytecode.Program{
+ 		ISAVersion: bytecode.Version,
+@@ -756,39 +445,6 @@ func TestLifecycle_NoLeakedOwnershipAfterError(t *testing.T) {
+ 	}
+ }
+ 
+-func TestLifecycle_ErrorDuringFrameReturnCleansUpCallee(t *testing.T) {
+-	instance := mustNewVM(t, &bytecode.Program{
+-		ISAVersion: bytecode.Version,
+-		Registers:  2,
+-	})
+-
+-	state := mustAcquireRunState(t, instance)
+-
+-	calleeOwned := newTrackingCloser("callee-owned")
+-
+-	// Callee has owned resource
+-	activeRegs := mem.NewRegisterFile(1)
+-	activeRegs[0] = calleeOwned
+-	state.registers = activeRegs
+-	state.owned.Track(calleeOwned)
+-
+-	state.frames.Push(frame.CallFrame{
+-		ReturnPC:        10,
+-		ReturnDest:      bytecode.NewRegister(0),
+-		CallerRegisters: mem.NewRegisterFile(2),
+-	})
+-
+-	// Simulate error before return
+-	state.raiseRuntime(errors.New("error before return"), recoverDefault, bytecode.NoopOperand, nil, false)
+-
+-	// End run should clean up callee resources
+-	state.endRun()
+-
+-	if got := calleeOwned.closed; got != 1 {
+-		t.Fatalf("expected error path cleanup to close callee resource once, got %d closes", got)
+-	}
+-}
+-
+ // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ // Materialize Interaction Tests
+ // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+diff --git a/pkg/vm/vm_test.go b/pkg/vm/vm_test.go
+index e098ca0..800ae40 100644
+--- a/pkg/vm/vm_test.go
++++ b/pkg/vm/vm_test.go
+@@ -3,7 +3,6 @@ package vm
+ import (
+ 	"context"
+ 	"errors"
+-	"io"
+ 	"strings"
+ 	"testing"
+ 
+@@ -14,7 +13,6 @@ import (
+ 	"github.com/MontFerret/ferret/v2/pkg/vm/internal/data"
+ 	rtdiagnostics "github.com/MontFerret/ferret/v2/pkg/vm/internal/diagnostics"
+ 	"github.com/MontFerret/ferret/v2/pkg/vm/internal/frame"
+-	"github.com/MontFerret/ferret/v2/pkg/vm/internal/mem"
+ 	"github.com/MontFerret/ferret/v2/pkg/vm/test"
+ )
+ 
+@@ -73,19 +71,6 @@ func mustResultRootAndClose(t *testing.T, result *Result) runtime.Value {
+ 	return root
+ }
+ 
+-func countDeferredClosers(deferred *mem.DeferredClosers) int {
+-	if deferred == nil {
+-		return 0
+-	}
+-
+-	count := 0
+-	deferred.ForEach(func(io.Closer) {
+-		count++
+-	})
+-
+-	return count
+-}
+-
+ func assertUnresolvedFunctionError(t *testing.T, err error) *RuntimeError {
+ 	t.Helper()
+ 
+@@ -347,26 +332,6 @@ func TestVMRunAfterCloseReturnsInvalidOperation(t *testing.T) {
+ 	}
+ }
+ 
+-func TestVMCloseClosesTrackedOwnedResources(t *testing.T) {
+-	instance := mustNewVM(t, newTestProgram(
+-		1,
+-		nil,
+-		bytecode.NewInstruction(bytecode.OpLoadZero, bytecode.NewRegister(0)),
+-		bytecode.NewInstruction(bytecode.OpReturn, bytecode.NewRegister(0)),
+-	))
+-
+-	closer := newTrackingCloser("owned")
+-	instance.state.owned.Track(closer)
+-
+-	if err := instance.Close(); err != nil {
+-		t.Fatalf("expected close to succeed, got: %v", err)
+-	}
+-
+-	if got, want := closer.closed, 1; got != want {
+-		t.Fatalf("expected close to release owned resources once, got %d", got)
+-	}
+-}
+-
+ func TestResultMaterializeIsOneShot(t *testing.T) {
+ 	result := newResult(runtime.NewInt(7))
+ 
+@@ -1080,99 +1045,6 @@ func TestUnwindToProtected_ReclaimsDiscardedFrameRegisters(t *testing.T) {
+ 	}
+ }
+ 
+-func TestUnwindToProtected_ClosesOwnedResourcesOfUnwoundFramesOnly(t *testing.T) {
+-	instance := mustNewVM(t, &bytecode.Program{
+-		ISAVersion: bytecode.Version,
+-		Registers:  1,
+-		Functions: bytecode.Functions{
+-			UserDefined: []bytecode.UDF{
+-				{Registers: 6},
+-			},
+-		},
+-	})
+-
+-	protectedOwned := newTrackingCloser("protected")
+-	aboveOwned1 := newTrackingCloser("above-1")
+-	aboveOwned2 := newTrackingCloser("above-2")
+-	activeOwned := newTrackingCloser("active")
+-
+-	lowerRegs := mem.NewRegisterFile(2)
+-	protectedRegs := mem.NewRegisterFile(3)
+-	aboveRegs1 := mem.NewRegisterFile(4)
+-	aboveRegs2 := mem.NewRegisterFile(5)
+-	activeRegs := mem.NewRegisterFile(6)
+-	protectedRegs[0] = protectedOwned
+-	aboveRegs1[0] = aboveOwned1
+-	aboveRegs2[0] = aboveOwned2
+-	activeRegs[0] = activeOwned
+-
+-	protectedResources := mem.OwnedResources{}
+-	protectedResources.Track(protectedOwned)
+-	aboveResources1 := mem.OwnedResources{}
+-	aboveResources1.Track(aboveOwned1)
+-	aboveResources2 := mem.OwnedResources{}
+-	aboveResources2.Track(aboveOwned2)
+-
+-	state := mustAcquireRunState(t, instance)
+-	defer state.endRun()
+-
+-	state.registers = activeRegs
+-	state.owned.Track(activeOwned)
+-	state.frames.Push(frame.CallFrame{
+-		ReturnPC:         10,
+-		ReturnDest:       bytecode.NewRegister(0),
+-		CallerRegisters:  lowerRegs,
+-		RecoveryBoundary: false,
+-	})
+-	state.frames.Push(frame.CallFrame{
+-		ReturnPC:         20,
+-		ReturnDest:       bytecode.NewRegister(1),
+-		CallerRegisters:  protectedRegs,
+-		OwnedResources:   protectedResources,
+-		RecoveryBoundary: true,
+-	})
+-	state.frames.Push(frame.CallFrame{
+-		ReturnPC:        30,
+-		ReturnDest:      bytecode.NewRegister(0),
+-		CallerRegisters: aboveRegs1,
+-		OwnedResources:  aboveResources1,
+-	})
+-	state.frames.Push(frame.CallFrame{
+-		ReturnPC:        40,
+-		ReturnDest:      bytecode.NewRegister(0),
+-		CallerRegisters: aboveRegs2,
+-		OwnedResources:  aboveResources2,
+-	})
+-
+-	if ok := state.unwindToProtected(); !ok {
+-		t.Fatal("expected protected unwind to succeed")
+-	}
+-
+-	if got := activeOwned.closed; got != 0 {
+-		t.Fatalf("expected active frame resource to remain deferred until run end, got %d closes", got)
+-	}
+-
+-	if got := aboveOwned2.closed; got != 0 {
+-		t.Fatalf("expected top unwound frame resource to remain deferred until run end, got %d closes", got)
+-	}
+-
+-	if got := aboveOwned1.closed; got != 0 {
+-		t.Fatalf("expected second unwound frame resource to remain deferred until run end, got %d closes", got)
+-	}
+-
+-	if got := protectedOwned.closed; got != 0 {
+-		t.Fatalf("expected protected caller resource to remain open, got %d closes", got)
+-	}
+-
+-	if !state.owned.Owns(protectedOwned) {
+-		t.Fatal("expected protected caller ownership to remain active after unwind")
+-	}
+-
+-	if got, want := countDeferredClosers(&state.deferred), 3; got != want {
+-		t.Fatalf("expected deferred queue size %d after unwind, got %d", want, got)
+-	}
+-}
+-
+ func TestSetCallResult_RaisesPendingFailureBeforeResolution(t *testing.T) {
+ 	instance := mustNewVM(t, &bytecode.Program{
+ 		ISAVersion: bytecode.Version,
+@@ -1502,213 +1374,6 @@ func TestSetOrOptional_NotFoundContinuesWithNone(t *testing.T) {
+ 	}
+ }
+ 
+-func TestReturnToCaller_ClosesDiscardedOwnedValuesButPreservesBorrowedArgs(t *testing.T) {
+-	instance := mustNewVM(t, &bytecode.Program{
+-		ISAVersion: bytecode.Version,
+-		Registers:  2,
+-	})
+-
+-	state := mustAcquireRunState(t, instance)
+-	defer state.endRun()
+-
+-	borrowed := newTrackingCloser("borrowed")
+-	produced := newTrackingCloser("produced")
+-
+-	callerRegs := mem.NewRegisterFile(2)
+-	callerRegs[0] = borrowed
+-	callerOwned := mem.OwnedResources{}
+-	callerOwned.Track(borrowed)
+-
+-	activeRegs := mem.NewRegisterFile(3)
+-	activeRegs[1] = borrowed
+-	activeRegs[2] = produced
+-	state.registers = activeRegs
+-	state.owned.Track(produced)
+-
+-	state.frames.Push(frame.CallFrame{
+-		ReturnPC:        7,
+-		ReturnDest:      bytecode.NewRegister(1),
+-		CallerRegisters: callerRegs,
+-		OwnedResources:  callerOwned,
+-	})
+-
+-	if ok := state.returnToCaller(runtime.True); !ok {
+-		t.Fatal("expected return to caller to succeed")
+-	}
+-
+-	if got := produced.closed; got != 0 {
+-		t.Fatalf("expected produced callee value to remain deferred until run end, got %d closes", got)
+-	}
+-
+-	if got := borrowed.closed; got != 0 {
+-		t.Fatalf("expected borrowed argument to remain open, got %d closes", got)
+-	}
+-
+-	if !state.owned.Owns(borrowed) {
+-		t.Fatal("expected caller to keep ownership of borrowed argument")
+-	}
+-
+-	if got, want := countDeferredClosers(&state.deferred), 1; got != want {
+-		t.Fatalf("expected deferred queue size %d after return, got %d", want, got)
+-	}
+-
+-	if got := state.registers[1]; got != runtime.True {
+-		t.Fatalf("expected return destination to receive caller result, got %v", got)
+-	}
+-}
+-
+-func TestReturnToCaller_TransfersReturnedOwnedCloserToCaller(t *testing.T) {
+-	instance := mustNewVM(t, &bytecode.Program{
+-		ISAVersion: bytecode.Version,
+-		Registers:  2,
+-	})
+-
+-	state := mustAcquireRunState(t, instance)
+-
+-	returned := newTrackingCloser("returned")
+-	activeRegs := mem.NewRegisterFile(1)
+-	activeRegs[0] = returned
+-	state.registers = activeRegs
+-	state.owned.Track(returned)
+-
+-	state.frames.Push(frame.CallFrame{
+-		ReturnPC:        9,
+-		ReturnDest:      bytecode.NewRegister(1),
+-		CallerRegisters: mem.NewRegisterFile(2),
+-	})
+-
+-	if ok := state.returnToCaller(returned); !ok {
+-		t.Fatal("expected return to caller to succeed")
+-	}
+-
+-	if got := returned.closed; got != 0 {
+-		t.Fatalf("expected returned closer to remain open after transfer, got %d closes", got)
+-	}
+-
+-	if !state.owned.Owns(returned) {
+-		t.Fatal("expected caller to own transferred return value")
+-	}
+-
+-	if got := state.registers[1]; got != returned {
+-		t.Fatalf("expected caller return destination to receive returned value, got %v", got)
+-	}
+-
+-	state.endRun()
+-
+-	if got := returned.closed; got != 1 {
+-		t.Fatalf("expected root cleanup to close transferred return value once, got %d", got)
+-	}
+-}
+-
+-func TestReturnToCaller_KeepsOwnershipWhileCallerAliasRemains(t *testing.T) {
+-	instance := mustNewVM(t, &bytecode.Program{
+-		ISAVersion: bytecode.Version,
+-		Registers:  2,
+-	})
+-
+-	state := mustAcquireRunState(t, instance)
+-	defer state.endRun()
+-
+-	shared := newTrackingCloser("shared")
+-
+-	callerRegs := mem.NewRegisterFile(2)
+-	callerRegs[0] = shared
+-	callerOwned := mem.OwnedResources{}
+-	callerOwned.Track(shared)
+-	callerAliases := mem.AliasTracker{}
+-	if key, _, ok := mem.ResourceKeyOf(shared); ok {
+-		callerAliases.Inc(key)
+-	}
+-
+-	activeRegs := mem.NewRegisterFile(1)
+-	activeRegs[0] = shared
+-	state.registers = activeRegs
+-	state.owned.Track(shared)
+-
+-	state.frames.Push(frame.CallFrame{
+-		ReturnPC:        11,
+-		ReturnDest:      bytecode.NewRegister(1),
+-		CallerRegisters: callerRegs,
+-		OwnedResources:  callerOwned,
+-		Aliases:         callerAliases,
+-	})
+-
+-	if ok := state.returnToCaller(shared); !ok {
+-		t.Fatal("expected return to caller to succeed")
+-	}
+-
+-	state.writeBorrowedRegister(bytecode.NewRegister(1), runtime.None)
+-
+-	if !state.owned.Owns(shared) {
+-		t.Fatal("expected first caller alias to remain owned after clearing return slot")
+-	}
+-
+-	if got := countDeferredClosers(&state.deferred); got != 0 {
+-		t.Fatalf("expected no deferred closers after clearing one of two aliases, got %d", got)
+-	}
+-
+-	state.writeBorrowedRegister(bytecode.NewRegister(0), runtime.None)
+-
+-	if state.owned.Owns(shared) {
+-		t.Fatal("expected ownership to end after clearing the final caller alias")
+-	}
+-
+-	if got, want := countDeferredClosers(&state.deferred), 1; got != want {
+-		t.Fatalf("expected deferred queue size %d after clearing final alias, got %d", want, got)
+-	}
+-
+-	if got := shared.closed; got != 0 {
+-		t.Fatalf("expected closer to remain deferred until cleanup, got %d closes", got)
+-	}
+-}
+-
+-func TestReturnToCaller_MatchingDestinationDoesNotNeedExtraTracking(t *testing.T) {
+-	instance := mustNewVM(t, &bytecode.Program{
+-		ISAVersion: bytecode.Version,
+-		Registers:  2,
+-	})
+-
+-	state := mustAcquireRunState(t, instance)
+-	defer state.endRun()
+-
+-	shared := newTrackingCloser("shared")
+-
+-	callerRegs := mem.NewRegisterFile(2)
+-	callerRegs[1] = shared
+-	callerOwned := mem.OwnedResources{}
+-	callerOwned.Track(shared)
+-
+-	activeRegs := mem.NewRegisterFile(1)
+-	activeRegs[0] = shared
+-	state.registers = activeRegs
+-	state.owned.Track(shared)
+-
+-	state.frames.Push(frame.CallFrame{
+-		ReturnPC:        13,
+-		ReturnDest:      bytecode.NewRegister(1),
+-		CallerRegisters: callerRegs,
+-		OwnedResources:  callerOwned,
+-	})
+-
+-	if ok := state.returnToCaller(shared); !ok {
+-		t.Fatal("expected return to caller to succeed")
+-	}
+-
+-	state.writeBorrowedRegister(bytecode.NewRegister(1), runtime.None)
+-
+-	if state.owned.Owns(shared) {
+-		t.Fatal("expected matching return destination not to require extra ownership tracking")
+-	}
+-
+-	if got, want := countDeferredClosers(&state.deferred), 1; got != want {
+-		t.Fatalf("expected deferred queue size %d after clearing the only caller alias, got %d", want, got)
+-	}
+-
+-	if got := shared.closed; got != 0 {
+-		t.Fatalf("expected closer to remain deferred until cleanup, got %d closes", got)
+-	}
+-}
+-
+ func TestSetOrOptional_NullDereferenceContinuesWithNone(t *testing.T) {
+ 	instance := mustNewVM(t, &bytecode.Program{
+ 		ISAVersion: bytecode.Version,
+@@ -2024,255 +1689,6 @@ func TestTailCallUdf_ReusedWindowResetsNonArgSlotsToNone(t *testing.T) {
+ 	}
+ }
+ 
+-func TestTailCallUdf_ReusedWindowTransfersOwnedArgsAndClosesDiscardedValues(t *testing.T) {
+-	instance := mustNewVM(t, &bytecode.Program{
+-		ISAVersion: bytecode.Version,
+-		Registers:  8,
+-		Bytecode: []bytecode.Instruction{
+-			bytecode.NewInstruction(bytecode.OpReturn, bytecode.NewRegister(0)),
+-		},
+-		Functions: bytecode.Functions{
+-			UserDefined: []bytecode.UDF{
+-				{
+-					Name:        "F",
+-					DisplayName: "f",
+-					Entry:       0,
+-					Registers:   6,
+-					Params:      2,
+-				},
+-			},
+-		},
+-	})
+-
+-	state := mustAcquireRunState(t, instance)
+-	defer state.endRun()
+-
+-	discarded := newTrackingCloser("discarded")
+-	ownedArg := newTrackingCloser("owned-arg")
+-	borrowedArg := newTrackingCloser("borrowed-arg")
+-
+-	reg := state.registers
+-	reg[0] = discarded
+-	reg[3] = ownedArg
+-	reg[4] = borrowedArg
+-	state.owned.Track(discarded)
+-	state.owned.Track(ownedArg)
+-
+-	state.frames.Push(frame.CallFrame{
+-		ReturnPC:        99,
+-		ReturnDest:      bytecode.NewRegister(0),
+-		CallerRegisters: mem.NewRegisterFile(2),
+-	})
+-
+-	desc := &callDescriptor{
+-		DisplayName: "f",
+-		Dst:         bytecode.NewRegister(1),
+-		ID:          0,
+-		ArgStart:    3,
+-		ArgCount:    2,
+-		CallSitePC:  4,
+-	}
+-	if err := tailCallUdf(state, desc, &instance.program.Functions.UserDefined[0]); err != nil {
+-		t.Fatalf("unexpected tail call error: %v", err)
+-	}
+-
+-	if got := discarded.closed; got != 0 {
+-		t.Fatalf("expected discarded value to remain deferred until run end, got %d closes", got)
+-	}
+-
+-	if got := ownedArg.closed; got != 0 {
+-		t.Fatalf("expected owned argument to remain open after transfer, got %d closes", got)
+-	}
+-
+-	if got := borrowedArg.closed; got != 0 {
+-		t.Fatalf("expected borrowed argument to remain open, got %d closes", got)
+-	}
+-
+-	if !state.owned.Owns(ownedArg) {
+-		t.Fatal("expected tail call to transfer ownership of direct argument")
+-	}
+-
+-	if state.owned.Owns(borrowedArg) {
+-		t.Fatal("did not expect borrowed argument to become owned")
+-	}
+-
+-	if got := state.registers[1]; got != ownedArg {
+-		t.Fatalf("unexpected transferred argument in first slot: got %v", got)
+-	}
+-
+-	if got := state.registers[2]; got != borrowedArg {
+-		t.Fatalf("unexpected borrowed argument in second slot: got %v", got)
+-	}
+-
+-	if got, want := countDeferredClosers(&state.deferred), 1; got != want {
+-		t.Fatalf("expected deferred queue size %d after reused-window tail call, got %d", want, got)
+-	}
+-}
+-
+-func TestTailCallUdf_FreshWindowTransfersOwnedArgsAndClosesDiscardedValues(t *testing.T) {
+-	instance := mustNewVM(t, &bytecode.Program{
+-		ISAVersion: bytecode.Version,
+-		Registers:  4,
+-		Bytecode: []bytecode.Instruction{
+-			bytecode.NewInstruction(bytecode.OpReturn, bytecode.NewRegister(0)),
+-		},
+-		Functions: bytecode.Functions{
+-			UserDefined: []bytecode.UDF{
+-				{
+-					Name:        "F",
+-					DisplayName: "f",
+-					Entry:       0,
+-					Registers:   6,
+-					Params:      2,
+-				},
+-			},
+-		},
+-	})
+-
+-	state := mustAcquireRunState(t, instance)
+-	defer state.endRun()
+-
+-	discarded := newTrackingCloser("discarded")
+-	ownedArg := newTrackingCloser("owned-arg")
+-	borrowedArg := newTrackingCloser("borrowed-arg")
+-
+-	reg := mem.NewRegisterFile(4)
+-	reg[0] = discarded
+-	reg[2] = ownedArg
+-	reg[3] = borrowedArg
+-	state.registers = reg
+-	state.owned.Track(discarded)
+-	state.owned.Track(ownedArg)
+-
+-	state.frames.Push(frame.CallFrame{
+-		ReturnPC:        99,
+-		ReturnDest:      bytecode.NewRegister(0),
+-		CallerRegisters: mem.NewRegisterFile(2),
+-	})
+-
+-	oldPtr := &reg[0]
+-	desc := &callDescriptor{
+-		DisplayName: "f",
+-		Dst:         bytecode.NewRegister(1),
+-		ID:          0,
+-		ArgStart:    2,
+-		ArgCount:    2,
+-		CallSitePC:  4,
+-	}
+-	if err := tailCallUdf(state, desc, &instance.program.Functions.UserDefined[0]); err != nil {
+-		t.Fatalf("unexpected tail call error: %v", err)
+-	}
+-
+-	if got := discarded.closed; got != 0 {
+-		t.Fatalf("expected discarded value to remain deferred until run end, got %d closes", got)
+-	}
+-
+-	if got := ownedArg.closed; got != 0 {
+-		t.Fatalf("expected owned argument to remain open after transfer, got %d closes", got)
+-	}
+-
+-	if got := borrowedArg.closed; got != 0 {
+-		t.Fatalf("expected borrowed argument to remain open, got %d closes", got)
+-	}
+-
+-	if !state.owned.Owns(ownedArg) {
+-		t.Fatal("expected tail call to transfer ownership of direct argument")
+-	}
+-
+-	if state.owned.Owns(borrowedArg) {
+-		t.Fatal("did not expect borrowed argument to become owned")
+-	}
+-
+-	if &state.registers[0] == oldPtr {
+-		t.Fatal("expected fresh-window tail call to install a new register window")
+-	}
+-
+-	if got := state.registers[1]; got != ownedArg {
+-		t.Fatalf("unexpected transferred argument in first slot: got %v", got)
+-	}
+-
+-	if got := state.registers[2]; got != borrowedArg {
+-		t.Fatalf("unexpected borrowed argument in second slot: got %v", got)
+-	}
+-
+-	if got, want := countDeferredClosers(&state.deferred), 1; got != want {
+-		t.Fatalf("expected deferred queue size %d after fresh-window tail call, got %d", want, got)
+-	}
+-}
+-
+-func TestTailCallUdf_DuplicateOwnedArgsStayLiveUntilLastAliasClears(t *testing.T) {
+-	instance := mustNewVM(t, &bytecode.Program{
+-		ISAVersion: bytecode.Version,
+-		Registers:  8,
+-		Bytecode: []bytecode.Instruction{
+-			bytecode.NewInstruction(bytecode.OpReturn, bytecode.NewRegister(0)),
+-		},
+-		Functions: bytecode.Functions{
+-			UserDefined: []bytecode.UDF{
+-				{
+-					Name:        "F",
+-					DisplayName: "f",
+-					Entry:       0,
+-					Registers:   6,
+-					Params:      2,
+-				},
+-			},
+-		},
+-	})
+-
+-	state := mustAcquireRunState(t, instance)
+-	defer state.endRun()
+-
+-	shared := newTrackingCloser("shared")
+-
+-	reg := state.registers
+-	reg[3] = shared
+-	reg[4] = shared
+-	state.owned.Track(shared)
+-
+-	state.frames.Push(frame.CallFrame{
+-		ReturnPC:        99,
+-		ReturnDest:      bytecode.NewRegister(0),
+-		CallerRegisters: mem.NewRegisterFile(2),
+-	})
+-
+-	desc := &callDescriptor{
+-		DisplayName: "f",
+-		Dst:         bytecode.NewRegister(1),
+-		ID:          0,
+-		ArgStart:    3,
+-		ArgCount:    2,
+-		CallSitePC:  4,
+-	}
+-	if err := tailCallUdf(state, desc, &instance.program.Functions.UserDefined[0]); err != nil {
+-		t.Fatalf("unexpected tail call error: %v", err)
+-	}
+-
+-	state.writeBorrowedRegister(bytecode.NewRegister(1), runtime.None)
+-
+-	if !state.owned.Owns(shared) {
+-		t.Fatal("expected closer to remain owned after clearing one transferred alias")
+-	}
+-
+-	if got := countDeferredClosers(&state.deferred); got != 0 {
+-		t.Fatalf("expected no deferred closers after clearing one of two aliases, got %d", got)
+-	}
+-
+-	state.writeBorrowedRegister(bytecode.NewRegister(2), runtime.None)
+-
+-	if state.owned.Owns(shared) {
+-		t.Fatal("expected ownership to end after clearing the final transferred alias")
+-	}
+-
+-	if got, want := countDeferredClosers(&state.deferred), 1; got != want {
+-		t.Fatalf("expected deferred queue size %d after clearing final alias, got %d", want, got)
+-	}
+-
+-	if got := shared.closed; got != 0 {
+-		t.Fatalf("expected closer to remain deferred until cleanup, got %d closes", got)
+-	}
+-}
+-
+ func TestOpClose_DoesNotDoubleCloseTrackedValueAtRunEnd(t *testing.T) {
+ 	program := &bytecode.Program{
+ 		ISAVersion: bytecode.Version,
+diff --git a/pkg/vm/zz_ownx2d_excluded_test.go b/pkg/vm/zz_ownx2d_excluded_test.go
+new file mode 100644
+index 0000000..c6768d1
+--- /dev/null
++++ b/pkg/vm/zz_ownx2d_excluded_test.go
+@@ -0,0 +1,1653 @@
++//go:build !ownx2d_stripped
++
++package vm
++
++import (
++	"context"
++	"errors"
++	"io"
++	"testing"
++
++	"github.com/MontFerret/ferret/v2/pkg/bytecode"
++	"github.com/MontFerret/ferret/v2/pkg/compiler"
++	"github.com/MontFerret/ferret/v2/pkg/runtime"
++	"github.com/MontFerret/ferret/v2/pkg/source"
++	"github.com/MontFerret/ferret/v2/pkg/vm/internal/frame"
++	"github.com/MontFerret/ferret/v2/pkg/vm/internal/mem"
++)
++
++// ---- moved from pool_test.go ----
++
++func TestPoolReleaseIgnoresDuplicateReleaseOfIdleVM(t *testing.T) {
++	t.Parallel()
++
++	pool := NewPoolWithLimits(newPoolTestProgram(), 1, 1)
++	instance, err := pool.Acquire()
++	if err != nil {
++		t.Fatalf("expected acquire to succeed, got: %v", err)
++	}
++
++	closer := newTrackingCloser("retained")
++	instance.state.owned.Track(closer)
++
++	pool.Release(instance)
++	pool.Release(instance)
++
++	if got := closer.closed; got != 0 {
++		t.Fatalf("expected duplicate release not to close retained VM, got %d closes", got)
++	}
++
++	reused, err := pool.Acquire()
++	if err != nil {
++		t.Fatalf("expected retained VM to be reused, got: %v", err)
++	}
++
++	if reused != instance {
++		t.Fatal("expected duplicate release not to replace the retained VM")
++	}
++
++	_, err = pool.Acquire()
++	if !errors.Is(err, ErrPoolExhausted) {
++		t.Fatalf("expected duplicate release not to free extra capacity, got: %v", err)
++	}
++
++	pool.Release(reused)
++}
++
++// ---- moved from pool_test.go ----
++
++func TestPoolReleaseOfManuallyClosedVMIgnoresDuplicates(t *testing.T) {
++	t.Parallel()
++
++	pool := NewPoolWithLimits(newPoolTestProgram(), 1, 1)
++	instance, err := pool.Acquire()
++	if err != nil {
++		t.Fatalf("expected acquire to succeed, got: %v", err)
++	}
++
++	closer := newTrackingCloser("manual-close")
++	instance.state.owned.Track(closer)
++
++	if err := instance.Close(); err != nil {
++		t.Fatalf("expected manual close to succeed, got: %v", err)
++	}
++
++	if got := closer.closed; got != 1 {
++		t.Fatalf("expected manual close to close VM once, got %d", got)
++	}
++
++	pool.Release(instance)
++	pool.Release(instance)
++
++	if got := closer.closed; got != 1 {
++		t.Fatalf("expected duplicate release not to re-close VM, got %d", got)
++	}
++
++	replacement, err := pool.Acquire()
++	if err != nil {
++		t.Fatalf("expected capacity to be freed after releasing closed VM, got: %v", err)
++	}
++
++	_, err = pool.Acquire()
++	if !errors.Is(err, ErrPoolExhausted) {
++		t.Fatalf("expected duplicate release not to free extra capacity, got: %v", err)
++	}
++
++	pool.Release(replacement)
++}
++
++// ---- moved from pool_test.go ----
++
++func TestPoolDuplicateReleaseOfClosedVMDoesNotBypassTotalCapacity(t *testing.T) {
++	t.Parallel()
++
++	pool := NewPoolWithLimits(newPoolTestProgram(), 0, 1)
++	first, err := pool.Acquire()
++	if err != nil {
++		t.Fatalf("expected first acquire to succeed, got: %v", err)
++	}
++
++	closer := newTrackingCloser("dropped")
++	first.state.owned.Track(closer)
++
++	pool.Release(first)
++
++	if got := closer.closed; got != 1 {
++		t.Fatalf("expected zero-idle release to close VM once, got %d", got)
++	}
++
++	second, err := pool.Acquire()
++	if err != nil {
++		t.Fatalf("expected capacity to be available after first release, got: %v", err)
++	}
++
++	pool.Release(first)
++
++	if got := closer.closed; got != 1 {
++		t.Fatalf("expected duplicate release not to re-close VM, got %d", got)
++	}
++
++	_, err = pool.Acquire()
++	if !errors.Is(err, ErrPoolExhausted) {
++		t.Fatalf("expected duplicate release not to bypass total capacity, got: %v", err)
++	}
++
++	pool.Release(second)
++}
++
++// ---- moved from pool_test.go ----
++
++func TestPoolReleaseWhenIdleIsFullClosesDroppedVMAndFreesCapacity(t *testing.T) {
++	t.Parallel()
++
++	pool := NewPoolWithLimits(newPoolTestProgram(), 1, 2)
++	first, err := pool.Acquire()
++	if err != nil {
++		t.Fatalf("expected first acquire to succeed, got: %v", err)
++	}
++
++	second, err := pool.Acquire()
++	if err != nil {
++		t.Fatalf("expected second acquire to succeed, got: %v", err)
++	}
++
++	closer := newTrackingCloser("dropped")
++	second.state.owned.Track(closer)
++
++	pool.Release(first)
++	pool.Release(second)
++
++	if got, want := closer.closed, 1; got != want {
++		t.Fatalf("expected dropped VM to be closed once, got %d", got)
++	}
++
++	reused, err := pool.Acquire()
++	if err != nil {
++		t.Fatalf("expected idle VM to be reused, got: %v", err)
++	}
++
++	fresh, err := pool.Acquire()
++	if err != nil {
++		t.Fatalf("expected freed total capacity to allow another acquire, got: %v", err)
++	}
++
++	if fresh == second {
++		t.Fatal("expected dropped VM not to be reused after close")
++	}
++
++	pool.Release(reused)
++	pool.Release(fresh)
++}
++
++// ---- moved from pool_test.go ----
++
++func TestPoolCloseClosesRetainedIdleVMs(t *testing.T) {
++	t.Parallel()
++
++	pool := NewPool(newPoolTestProgram(), 1)
++	instance, err := pool.Acquire()
++	if err != nil {
++		t.Fatalf("expected acquire to succeed, got: %v", err)
++	}
++
++	closer := newTrackingCloser("idle")
++	instance.state.owned.Track(closer)
++	pool.Release(instance)
++
++	if err := pool.Close(); err != nil {
++		t.Fatalf("expected pool close to succeed, got: %v", err)
++	}
++
++	if got, want := closer.closed, 1; got != want {
++		t.Fatalf("expected idle VM close on pool shutdown, got %d", got)
++	}
++}
++
++// ---- moved from pool_test.go ----
++
++func TestPoolReleaseAfterCloseClosesBorrowedVM(t *testing.T) {
++	t.Parallel()
++
++	pool := NewPool(newPoolTestProgram(), 1)
++	instance, err := pool.Acquire()
++	if err != nil {
++		t.Fatalf("expected acquire to succeed, got: %v", err)
++	}
++
++	closer := newTrackingCloser("borrowed")
++	instance.state.owned.Track(closer)
++
++	if err := pool.Close(); err != nil {
++		t.Fatalf("expected pool close to succeed, got: %v", err)
++	}
++
++	pool.Release(instance)
++
++	if got, want := closer.closed, 1; got != want {
++		t.Fatalf("expected borrowed VM to close when returned after pool shutdown, got %d", got)
++	}
++}
++
++// ---- moved from tail_call_lifecycle_fixture_test.go ----
++
++func (f *tailCallLifecycleFixture) snapshot(context.Context, ...runtime.Value) (runtime.Value, error) {
++	f.snapshots++
++	if len(f.resources) != 2*f.snapshots {
++		f.t.Fatalf("resources before candidate = %d, want %d", len(f.resources), 2*f.snapshots)
++	}
++
++	state := &f.instance.state
++	resource := f.resources[len(f.resources)-2]
++	if state.frames.CurrentFunctionID() != f.forwardID || !state.owned.Owns(resource) {
++		f.t.Fatal("forward must own its produced resource before the candidate call")
++	}
++
++	if state.owned.Owns(f.borrowed) || f.hasDeferred(f.borrowed) {
++		f.t.Fatal("forward adopted the borrowed host parameter")
++	}
++
++	f.window = &state.registers[0]
++	f.capacity = cap(state.registers)
++	f.depth = state.frames.Len()
++	leafRegisters := f.instance.program.Functions.UserDefined[f.candidate.ID].Registers
++	if (f.capacity < leafRegisters) != f.grow {
++		f.t.Fatalf("candidate window capacity = %d, leaf registers = %d; growth = %v, want %v", f.capacity, leafRegisters, f.capacity < leafRegisters, f.grow)
++	}
++
++	return runtime.None, nil
++}
++
++// ---- moved from tail_call_lifecycle_fixture_test.go ----
++
++func (f *tailCallLifecycleFixture) entry(context.Context, ...runtime.Value) (runtime.Value, error) {
++	f.entries++
++	if f.snapshots != f.entries {
++		f.t.Fatal("leaf entry did not execute the snapshotted candidate")
++	}
++
++	state := &f.instance.state
++	resource, discarded := f.resources[len(f.resources)-2], f.resources[len(f.resources)-1]
++	wantDepth := f.depth
++	if f.level == compiler.None {
++		wantDepth++
++	}
++
++	if state.frames.Len() != wantDepth || state.frames.CurrentFunctionID() != f.candidate.ID || state.frames.Top().CallSitePC != f.candidate.CallSitePC {
++		f.t.Fatal("leaf entry did not preserve the expected candidate frame structure")
++	}
++
++	wantBoundary := -1
++	if len(f.boundaries) > 0 {
++		if f.entries > len(f.boundaries) {
++			f.t.Fatal("unexpected leaf entry after recovery")
++		}
++
++		wantBoundary = f.boundaries[f.entries-1]
++	}
++
++	if got := state.frames.NearestRecoveryBoundary(); got != wantBoundary {
++		f.t.Fatalf("leaf recovery boundary = %d, want %d", got, wantBoundary)
++	}
++
++	if state.registers[1] != resource || state.registers[2] != resource || state.registers[3] != f.borrowed {
++		f.t.Fatal("leaf argument identities changed")
++	}
++
++	if resource.closed != 0 || discarded.closed != 0 || f.borrowed.closed != 0 {
++		f.t.Fatal("leaf arguments or discarded resource closed before their owner settled")
++	}
++
++	key, _, ok := mem.ResourceKeyOf(resource)
++	if !ok {
++		f.t.Fatal("resource fixture is not trackable")
++	}
++
++	// ENTRY takes no arguments, so no host-argument moves have added aliases
++	// before these checks. UDF parameter registers remain pinned under Full.
++	if got := f.aliasCount(state.registers, key); got != 2 {
++		f.t.Fatalf("direct leaf argument aliases = %d, want 2", got)
++	}
++
++	if f.level == compiler.None {
++		if state.owned.Owns(resource) || state.aliases.Count(key) != 0 || !state.frames.Top().OwnedResources.Owns(resource) || f.hasDeferred(resource) {
++			f.t.Fatal("ordinary leaf call must borrow the resource from its live forward frame")
++		}
++	} else {
++		if (&state.registers[0] != f.window) != f.grow {
++			f.t.Fatalf("tail replacement installed a new register window = %v, want %v", &state.registers[0] != f.window, f.grow)
++		}
++
++		if !state.owned.Owns(resource) || state.aliases.Count(key) != 2 || f.hasDeferred(resource) {
++			f.t.Fatal("tail replacement must transfer ownership and both argument aliases into leaf")
++		}
++
++		if state.owned.Owns(discarded) || !f.hasDeferred(discarded) {
++			f.t.Fatal("discarded forward resource must follow deferred cleanup after replacement")
++		}
++	}
++
++	if state.owned.Owns(f.borrowed) || f.hasDeferred(f.borrowed) {
++		f.t.Fatal("tail replacement adopted the borrowed host parameter")
++	}
++
++	// The first parameter has no later source-level use. Clear its actual
++	// register through the normal ownership path, then let FQL use and return b.
++	state.clearRegister(bytecode.NewRegister(1))
++	if state.registers[2] != resource || resource.closed != 0 || f.aliasCount(state.registers, key) != 1 {
++		f.t.Fatal("clearing one argument alias invalidated the surviving alias")
++	}
++
++	if f.level != compiler.None && (!state.owned.Owns(resource) || state.aliases.Count(key) != 1 || f.hasDeferred(resource)) {
++		f.t.Fatal("leaf lost ownership while its second argument alias remained live")
++	}
++
++	if f.entryAction != nil {
++		f.entryAction()
++	}
++
++	return runtime.None, nil
++}
++
++// ---- moved from tail_call_lifecycle_fixture_test.go ----
++
++func (f *tailCallLifecycleFixture) checkSurvivor(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
++	f.survivors++
++	resource := f.resources[len(f.resources)-2]
++	if len(args) != 2 || args[0] != resource || args[1] != f.borrowed || resource.closed != 0 || f.borrowed.closed != 0 {
++		f.t.Fatal("FQL could not use the surviving resource and borrowed parameter")
++	}
++
++	if f.level != compiler.None {
++		state := &f.instance.state
++		key, _, _ := mem.ResourceKeyOf(resource)
++		if !state.owned.Owns(resource) || state.aliases.Count(key) != f.aliasCount(state.registers, key) || f.hasDeferred(resource) {
++			f.t.Fatal("surviving resource escaped active leaf ownership")
++		}
++	}
++
++	return runtime.None, nil
++}
++
++// ---- moved from tail_call_lifecycle_fixture_test.go ----
++
++func (f *tailCallLifecycleFixture) assertSettled() {
++	f.t.Helper()
++
++	state := &f.instance.state
++	if state.frames.Len() != 0 || state.frames.NearestRecoveryBoundary() != -1 || !state.owned.Empty() || !state.deferred.Empty() || state.env != nil || state.hasFail || state.hasCaught || len(state.cellHandles) != 0 {
++		f.t.Fatal("run left stale frames, ownership, recovery, or execution state")
++	}
++
++	for _, value := range state.registers {
++		if value != runtime.None {
++			f.t.Fatal("settled register window retained an execution value")
++		}
++	}
++
++	for _, resource := range f.resources {
++		key, _, _ := mem.ResourceKeyOf(resource)
++		if state.aliases.Count(key) != 0 {
++			f.t.Fatal("run left stale resource alias counts")
++		}
++	}
++}
++
++// ---- moved from tail_call_lifecycle_fixture_test.go ----
++
++func (f *tailCallLifecycleFixture) hasDeferred(value io.Closer) bool {
++	found := false
++	f.instance.state.deferred.ForEach(func(closer io.Closer) {
++		found = found || closer == value
++	})
++
++	return found
++}
++
++// ---- moved from tail_call_lifecycle_fixture_test.go ----
++
++func (f *tailCallLifecycleFixture) aliasCount(registers []runtime.Value, key mem.ResourceKey) int {
++	count := 0
++	for _, value := range registers {
++		if aliasKey, _, ok := mem.ResourceKeyOf(value); ok && aliasKey == key {
++			count++
++		}
++	}
++
++	return count
++}
++
++// ---- moved from vm_lifecycle_test.go ----
++
++func TestLifecycle_SameCloserInMultipleRegisters(t *testing.T) {
++	instance := mustNewVM(t, &bytecode.Program{
++		ISAVersion: bytecode.Version,
++		Registers:  3,
++	})
++
++	state := mustAcquireRunState(t, instance)
++	defer state.endRun()
++
++	shared := newTrackingCloser("shared")
++
++	// Store same closer in multiple registers
++	state.writeProducedRegister(bytecode.NewRegister(0), shared)
++	state.copyRegister(bytecode.NewRegister(1), bytecode.NewRegister(0))
++	state.copyRegister(bytecode.NewRegister(2), bytecode.NewRegister(0))
++
++	if !state.owned.Owns(shared) {
++		t.Fatal("expected VM to own shared closer")
++	}
++
++	// Clear one alias - closer should remain alive
++	state.clearRegister(bytecode.NewRegister(0))
++
++	if !state.owned.Owns(shared) {
++		t.Fatal("expected VM to still own closer after clearing one of three aliases")
++	}
++
++	if got := countDeferredClosers(&state.deferred); got != 0 {
++		t.Fatalf("expected no deferred cleanup with live aliases, got %d", got)
++	}
++
++	if got := shared.closed; got != 0 {
++		t.Fatalf("expected closer to remain open with live aliases, got %d closes", got)
++	}
++
++	// Clear second alias
++	state.clearRegister(bytecode.NewRegister(1))
++
++	if !state.owned.Owns(shared) {
++		t.Fatal("expected VM to still own closer after clearing two of three aliases")
++	}
++
++	// Clear final alias - should trigger deferred cleanup
++	state.clearRegister(bytecode.NewRegister(2))
++
++	if state.owned.Owns(shared) {
++		t.Fatal("expected ownership to end after clearing final alias")
++	}
++
++	if got := countDeferredClosers(&state.deferred); got != 1 {
++		t.Fatalf("expected deferred cleanup after clearing final alias, got %d", got)
++	}
++
++	if got := shared.closed; got != 0 {
++		t.Fatalf("expected closer to remain deferred until explicit cleanup, got %d closes", got)
++	}
++}
++
++// ---- moved from vm_lifecycle_test.go ----
++
++func TestLifecycle_OverwriteOneAliasKeepsOthersAlive(t *testing.T) {
++	instance := mustNewVM(t, &bytecode.Program{
++		ISAVersion: bytecode.Version,
++		Registers:  3,
++	})
++
++	state := mustAcquireRunState(t, instance)
++	defer state.endRun()
++
++	shared := newTrackingCloser("shared")
++	replacement := newTrackingCloser("replacement")
++
++	// Create multiple aliases
++	state.writeProducedRegister(bytecode.NewRegister(0), shared)
++	state.copyRegister(bytecode.NewRegister(1), bytecode.NewRegister(0))
++	state.copyRegister(bytecode.NewRegister(2), bytecode.NewRegister(0))
++
++	// Overwrite one alias with different value
++	state.writeProducedRegister(bytecode.NewRegister(1), replacement)
++
++	if !state.owned.Owns(shared) {
++		t.Fatal("expected shared closer to remain owned after overwriting one alias")
++	}
++
++	if !state.owned.Owns(replacement) {
++		t.Fatal("expected replacement closer to be owned")
++	}
++
++	if got := shared.closed; got != 0 {
++		t.Fatalf("expected shared closer to remain open, got %d closes", got)
++	}
++
++	if got := countDeferredClosers(&state.deferred); got != 0 {
++		t.Fatalf("expected no deferred cleanup with live aliases, got %d", got)
++	}
++}
++
++// ---- moved from vm_lifecycle_test.go ----
++
++func TestLifecycle_OverwriteLastAliasTriggersDeferred(t *testing.T) {
++	instance := mustNewVM(t, &bytecode.Program{
++		ISAVersion: bytecode.Version,
++		Registers:  2,
++	})
++
++	state := mustAcquireRunState(t, instance)
++	defer state.endRun()
++
++	original := newTrackingCloser("original")
++	replacement := newTrackingCloser("replacement")
++
++	// Single alias
++	state.writeProducedRegister(bytecode.NewRegister(0), original)
++
++	// Overwrite it
++	state.writeProducedRegister(bytecode.NewRegister(1), replacement)
++	state.writeBorrowedRegister(bytecode.NewRegister(0), runtime.None)
++
++	if state.owned.Owns(original) {
++		t.Fatal("expected original closer ownership to end after overwriting final alias")
++	}
++
++	if got := countDeferredClosers(&state.deferred); got != 1 {
++		t.Fatalf("expected deferred cleanup for original, got %d", got)
++	}
++
++	if got := original.closed; got != 0 {
++		t.Fatalf("expected original to be deferred not closed, got %d closes", got)
++	}
++}
++
++// ---- moved from vm_lifecycle_test.go ----
++
++func TestLifecycle_AliasesAcrossFrameBoundaries(t *testing.T) {
++	instance := mustNewVM(t, &bytecode.Program{
++		ISAVersion: bytecode.Version,
++		Registers:  3,
++	})
++
++	state := mustAcquireRunState(t, instance)
++
++	callerResource := newTrackingCloser("caller-owned")
++	calleeResource := newTrackingCloser("callee-owned")
++
++	// Caller frame owns one resource
++	callerRegs := mem.NewRegisterFile(2)
++	callerRegs[0] = callerResource
++	callerOwned := mem.OwnedResources{}
++	callerOwned.Track(callerResource)
++	callerAliases := mem.AliasTracker{}
++	if key, _, ok := mem.ResourceKeyOf(callerResource); ok {
++		callerAliases.Inc(key)
++	}
++
++	// Callee frame has passed-in arg (not owned) and its own resource
++	state.registers[0] = callerResource // borrowed arg
++	state.writeProducedRegister(bytecode.NewRegister(1), calleeResource)
++	state.writeProducedRegister(bytecode.NewRegister(2), calleeResource)
++
++	state.frames.Push(frame.CallFrame{
++		ReturnPC:        10,
++		ReturnDest:      bytecode.NewRegister(1),
++		CallerRegisters: callerRegs,
++		OwnedResources:  callerOwned,
++		Aliases:         callerAliases,
++	})
++
++	// Clear one of callee's resource aliases
++	state.clearRegister(bytecode.NewRegister(1))
++
++	// Callee still owns its resource (has another alias)
++	if !state.owned.Owns(calleeResource) {
++		t.Fatal("expected callee frame to still own its resource (has another alias)")
++	}
++
++	// Clear second alias
++	state.clearRegister(bytecode.NewRegister(2))
++
++	// Callee loses ownership of its resource
++	if state.owned.Owns(calleeResource) {
++		t.Fatal("expected callee frame ownership to end after clearing final alias")
++	}
++
++	if got := countDeferredClosers(&state.deferred); got != 1 {
++		t.Fatalf("expected deferred cleanup for callee resource, got %d", got)
++	}
++
++	// Return to caller
++	if ok := state.returnToCaller(runtime.True); !ok {
++		t.Fatal("expected return to caller to succeed")
++	}
++
++	// Caller still owns its resource
++	if !state.owned.Owns(callerResource) {
++		t.Fatal("expected caller to still own its resource after callee return")
++	}
++
++	// Callee's resource should be deferred but not yet closed
++	if got := calleeResource.closed; got != 0 {
++		t.Fatalf("expected callee resource to be deferred not closed, got %d closes", got)
++	}
++
++	if got := callerResource.closed; got != 0 {
++		t.Fatalf("expected caller resource to remain open, got %d closes", got)
++	}
++
++	// Deferred cleanup happens at endRun
++	state.endRun()
++
++	if got := calleeResource.closed; got != 1 {
++		t.Fatalf("expected callee resource to close at run end, got %d closes", got)
++	}
++
++	if got := callerResource.closed; got != 1 {
++		t.Fatalf("expected caller resource to close at run end, got %d closes", got)
++	}
++}
++
++// ---- moved from vm_lifecycle_test.go ----
++
++func TestLifecycle_ExplicitCloseRemovesOwnership(t *testing.T) {
++	instance := mustNewVM(t, &bytecode.Program{
++		ISAVersion: bytecode.Version,
++		Registers:  2,
++	})
++
++	state := mustAcquireRunState(t, instance)
++	defer state.endRun()
++
++	closer := newTrackingCloser("explicit")
++
++	state.writeProducedRegister(bytecode.NewRegister(0), closer)
++	state.copyRegister(bytecode.NewRegister(1), bytecode.NewRegister(0))
++
++	if !state.owned.Owns(closer) {
++		t.Fatal("expected VM to own closer before explicit close")
++	}
++
++	// Simulate OpClose
++	released, ok := state.owned.Release(closer)
++	if !ok {
++		t.Fatal("expected release to succeed")
++	}
++
++	if err := released.Close(); err != nil {
++		t.Fatalf("expected explicit close to succeed, got %v", err)
++	}
++
++	if got := closer.closed; got != 1 {
++		t.Fatalf("expected closer to close once, got %d", got)
++	}
++
++	// Ownership is removed
++	if state.owned.Owns(closer) {
++		t.Fatal("expected ownership to be removed after explicit close")
++	}
++
++	// Clearing stale aliases should not schedule deferred cleanup
++	state.clearRegister(bytecode.NewRegister(0))
++	state.clearRegister(bytecode.NewRegister(1))
++
++	if got := countDeferredClosers(&state.deferred); got != 0 {
++		t.Fatalf("expected no deferred cleanup for already-closed resource, got %d", got)
++	}
++
++	// No second close
++	if got := closer.closed; got != 1 {
++		t.Fatalf("expected closer to remain closed exactly once, got %d", got)
++	}
++}
++
++// ---- moved from vm_lifecycle_test.go ----
++
++func TestLifecycle_TransferWithMultipleAliases(t *testing.T) {
++	instance := mustNewVM(t, &bytecode.Program{
++		ISAVersion: bytecode.Version,
++		Registers:  3,
++	})
++
++	state := mustAcquireRunState(t, instance)
++
++	shared := newTrackingCloser("shared")
++
++	// Create multiple aliases in callee
++	activeRegs := mem.NewRegisterFile(3)
++	activeRegs[0] = shared
++	activeRegs[1] = shared
++	activeRegs[2] = shared
++	state.registers = activeRegs
++	state.owned.Track(shared)
++
++	state.frames.Push(frame.CallFrame{
++		ReturnPC:        5,
++		ReturnDest:      bytecode.NewRegister(0),
++		CallerRegisters: mem.NewRegisterFile(1),
++	})
++
++	// Return one alias
++	if ok := state.returnToCaller(shared); !ok {
++		t.Fatal("expected return to caller to succeed")
++	}
++
++	// Transferred to caller, should not be closed during cleanup
++	if got := shared.closed; got != 0 {
++		t.Fatalf("expected transferred resource to remain open, got %d closes", got)
++	}
++
++	if !state.owned.Owns(shared) {
++		t.Fatal("expected caller to own transferred resource")
++	}
++
++	// End run should close it
++	state.endRun()
++
++	if got := shared.closed; got != 1 {
++		t.Fatalf("expected end run cleanup to close transferred resource once, got %d closes", got)
++	}
++}
++
++// ---- moved from vm_lifecycle_test.go ----
++
++func TestLifecycle_ErrorDuringFrameReturnCleansUpCallee(t *testing.T) {
++	instance := mustNewVM(t, &bytecode.Program{
++		ISAVersion: bytecode.Version,
++		Registers:  2,
++	})
++
++	state := mustAcquireRunState(t, instance)
++
++	calleeOwned := newTrackingCloser("callee-owned")
++
++	// Callee has owned resource
++	activeRegs := mem.NewRegisterFile(1)
++	activeRegs[0] = calleeOwned
++	state.registers = activeRegs
++	state.owned.Track(calleeOwned)
++
++	state.frames.Push(frame.CallFrame{
++		ReturnPC:        10,
++		ReturnDest:      bytecode.NewRegister(0),
++		CallerRegisters: mem.NewRegisterFile(2),
++	})
++
++	// Simulate error before return
++	state.raiseRuntime(errors.New("error before return"), recoverDefault, bytecode.NoopOperand, nil, false)
++
++	// End run should clean up callee resources
++	state.endRun()
++
++	if got := calleeOwned.closed; got != 1 {
++		t.Fatalf("expected error path cleanup to close callee resource once, got %d closes", got)
++	}
++}
++
++// ---- moved from vm_test.go ----
++
++func countDeferredClosers(deferred *mem.DeferredClosers) int {
++	if deferred == nil {
++		return 0
++	}
++
++	count := 0
++	deferred.ForEach(func(io.Closer) {
++		count++
++	})
++
++	return count
++}
++
++// ---- moved from vm_test.go ----
++
++func TestVMCloseClosesTrackedOwnedResources(t *testing.T) {
++	instance := mustNewVM(t, newTestProgram(
++		1,
++		nil,
++		bytecode.NewInstruction(bytecode.OpLoadZero, bytecode.NewRegister(0)),
++		bytecode.NewInstruction(bytecode.OpReturn, bytecode.NewRegister(0)),
++	))
++
++	closer := newTrackingCloser("owned")
++	instance.state.owned.Track(closer)
++
++	if err := instance.Close(); err != nil {
++		t.Fatalf("expected close to succeed, got: %v", err)
++	}
++
++	if got, want := closer.closed, 1; got != want {
++		t.Fatalf("expected close to release owned resources once, got %d", got)
++	}
++}
++
++// ---- moved from vm_test.go ----
++
++func TestUnwindToProtected_ClosesOwnedResourcesOfUnwoundFramesOnly(t *testing.T) {
++	instance := mustNewVM(t, &bytecode.Program{
++		ISAVersion: bytecode.Version,
++		Registers:  1,
++		Functions: bytecode.Functions{
++			UserDefined: []bytecode.UDF{
++				{Registers: 6},
++			},
++		},
++	})
++
++	protectedOwned := newTrackingCloser("protected")
++	aboveOwned1 := newTrackingCloser("above-1")
++	aboveOwned2 := newTrackingCloser("above-2")
++	activeOwned := newTrackingCloser("active")
++
++	lowerRegs := mem.NewRegisterFile(2)
++	protectedRegs := mem.NewRegisterFile(3)
++	aboveRegs1 := mem.NewRegisterFile(4)
++	aboveRegs2 := mem.NewRegisterFile(5)
++	activeRegs := mem.NewRegisterFile(6)
++	protectedRegs[0] = protectedOwned
++	aboveRegs1[0] = aboveOwned1
++	aboveRegs2[0] = aboveOwned2
++	activeRegs[0] = activeOwned
++
++	protectedResources := mem.OwnedResources{}
++	protectedResources.Track(protectedOwned)
++	aboveResources1 := mem.OwnedResources{}
++	aboveResources1.Track(aboveOwned1)
++	aboveResources2 := mem.OwnedResources{}
++	aboveResources2.Track(aboveOwned2)
++
++	state := mustAcquireRunState(t, instance)
++	defer state.endRun()
++
++	state.registers = activeRegs
++	state.owned.Track(activeOwned)
++	state.frames.Push(frame.CallFrame{
++		ReturnPC:         10,
++		ReturnDest:       bytecode.NewRegister(0),
++		CallerRegisters:  lowerRegs,
++		RecoveryBoundary: false,
++	})
++	state.frames.Push(frame.CallFrame{
++		ReturnPC:         20,
++		ReturnDest:       bytecode.NewRegister(1),
++		CallerRegisters:  protectedRegs,
++		OwnedResources:   protectedResources,
++		RecoveryBoundary: true,
++	})
++	state.frames.Push(frame.CallFrame{
++		ReturnPC:        30,
++		ReturnDest:      bytecode.NewRegister(0),
++		CallerRegisters: aboveRegs1,
++		OwnedResources:  aboveResources1,
++	})
++	state.frames.Push(frame.CallFrame{
++		ReturnPC:        40,
++		ReturnDest:      bytecode.NewRegister(0),
++		CallerRegisters: aboveRegs2,
++		OwnedResources:  aboveResources2,
++	})
++
++	if ok := state.unwindToProtected(); !ok {
++		t.Fatal("expected protected unwind to succeed")
++	}
++
++	if got := activeOwned.closed; got != 0 {
++		t.Fatalf("expected active frame resource to remain deferred until run end, got %d closes", got)
++	}
++
++	if got := aboveOwned2.closed; got != 0 {
++		t.Fatalf("expected top unwound frame resource to remain deferred until run end, got %d closes", got)
++	}
++
++	if got := aboveOwned1.closed; got != 0 {
++		t.Fatalf("expected second unwound frame resource to remain deferred until run end, got %d closes", got)
++	}
++
++	if got := protectedOwned.closed; got != 0 {
++		t.Fatalf("expected protected caller resource to remain open, got %d closes", got)
++	}
++
++	if !state.owned.Owns(protectedOwned) {
++		t.Fatal("expected protected caller ownership to remain active after unwind")
++	}
++
++	if got, want := countDeferredClosers(&state.deferred), 3; got != want {
++		t.Fatalf("expected deferred queue size %d after unwind, got %d", want, got)
++	}
++}
++
++// ---- moved from vm_test.go ----
++
++func TestReturnToCaller_ClosesDiscardedOwnedValuesButPreservesBorrowedArgs(t *testing.T) {
++	instance := mustNewVM(t, &bytecode.Program{
++		ISAVersion: bytecode.Version,
++		Registers:  2,
++	})
++
++	state := mustAcquireRunState(t, instance)
++	defer state.endRun()
++
++	borrowed := newTrackingCloser("borrowed")
++	produced := newTrackingCloser("produced")
++
++	callerRegs := mem.NewRegisterFile(2)
++	callerRegs[0] = borrowed
++	callerOwned := mem.OwnedResources{}
++	callerOwned.Track(borrowed)
++
++	activeRegs := mem.NewRegisterFile(3)
++	activeRegs[1] = borrowed
++	activeRegs[2] = produced
++	state.registers = activeRegs
++	state.owned.Track(produced)
++
++	state.frames.Push(frame.CallFrame{
++		ReturnPC:        7,
++		ReturnDest:      bytecode.NewRegister(1),
++		CallerRegisters: callerRegs,
++		OwnedResources:  callerOwned,
++	})
++
++	if ok := state.returnToCaller(runtime.True); !ok {
++		t.Fatal("expected return to caller to succeed")
++	}
++
++	if got := produced.closed; got != 0 {
++		t.Fatalf("expected produced callee value to remain deferred until run end, got %d closes", got)
++	}
++
++	if got := borrowed.closed; got != 0 {
++		t.Fatalf("expected borrowed argument to remain open, got %d closes", got)
++	}
++
++	if !state.owned.Owns(borrowed) {
++		t.Fatal("expected caller to keep ownership of borrowed argument")
++	}
++
++	if got, want := countDeferredClosers(&state.deferred), 1; got != want {
++		t.Fatalf("expected deferred queue size %d after return, got %d", want, got)
++	}
++
++	if got := state.registers[1]; got != runtime.True {
++		t.Fatalf("expected return destination to receive caller result, got %v", got)
++	}
++}
++
++// ---- moved from vm_test.go ----
++
++func TestReturnToCaller_TransfersReturnedOwnedCloserToCaller(t *testing.T) {
++	instance := mustNewVM(t, &bytecode.Program{
++		ISAVersion: bytecode.Version,
++		Registers:  2,
++	})
++
++	state := mustAcquireRunState(t, instance)
++
++	returned := newTrackingCloser("returned")
++	activeRegs := mem.NewRegisterFile(1)
++	activeRegs[0] = returned
++	state.registers = activeRegs
++	state.owned.Track(returned)
++
++	state.frames.Push(frame.CallFrame{
++		ReturnPC:        9,
++		ReturnDest:      bytecode.NewRegister(1),
++		CallerRegisters: mem.NewRegisterFile(2),
++	})
++
++	if ok := state.returnToCaller(returned); !ok {
++		t.Fatal("expected return to caller to succeed")
++	}
++
++	if got := returned.closed; got != 0 {
++		t.Fatalf("expected returned closer to remain open after transfer, got %d closes", got)
++	}
++
++	if !state.owned.Owns(returned) {
++		t.Fatal("expected caller to own transferred return value")
++	}
++
++	if got := state.registers[1]; got != returned {
++		t.Fatalf("expected caller return destination to receive returned value, got %v", got)
++	}
++
++	state.endRun()
++
++	if got := returned.closed; got != 1 {
++		t.Fatalf("expected root cleanup to close transferred return value once, got %d", got)
++	}
++}
++
++// ---- moved from vm_test.go ----
++
++func TestReturnToCaller_KeepsOwnershipWhileCallerAliasRemains(t *testing.T) {
++	instance := mustNewVM(t, &bytecode.Program{
++		ISAVersion: bytecode.Version,
++		Registers:  2,
++	})
++
++	state := mustAcquireRunState(t, instance)
++	defer state.endRun()
++
++	shared := newTrackingCloser("shared")
++
++	callerRegs := mem.NewRegisterFile(2)
++	callerRegs[0] = shared
++	callerOwned := mem.OwnedResources{}
++	callerOwned.Track(shared)
++	callerAliases := mem.AliasTracker{}
++	if key, _, ok := mem.ResourceKeyOf(shared); ok {
++		callerAliases.Inc(key)
++	}
++
++	activeRegs := mem.NewRegisterFile(1)
++	activeRegs[0] = shared
++	state.registers = activeRegs
++	state.owned.Track(shared)
++
++	state.frames.Push(frame.CallFrame{
++		ReturnPC:        11,
++		ReturnDest:      bytecode.NewRegister(1),
++		CallerRegisters: callerRegs,
++		OwnedResources:  callerOwned,
++		Aliases:         callerAliases,
++	})
++
++	if ok := state.returnToCaller(shared); !ok {
++		t.Fatal("expected return to caller to succeed")
++	}
++
++	state.writeBorrowedRegister(bytecode.NewRegister(1), runtime.None)
++
++	if !state.owned.Owns(shared) {
++		t.Fatal("expected first caller alias to remain owned after clearing return slot")
++	}
++
++	if got := countDeferredClosers(&state.deferred); got != 0 {
++		t.Fatalf("expected no deferred closers after clearing one of two aliases, got %d", got)
++	}
++
++	state.writeBorrowedRegister(bytecode.NewRegister(0), runtime.None)
++
++	if state.owned.Owns(shared) {
++		t.Fatal("expected ownership to end after clearing the final caller alias")
++	}
++
++	if got, want := countDeferredClosers(&state.deferred), 1; got != want {
++		t.Fatalf("expected deferred queue size %d after clearing final alias, got %d", want, got)
++	}
++
++	if got := shared.closed; got != 0 {
++		t.Fatalf("expected closer to remain deferred until cleanup, got %d closes", got)
++	}
++}
++
++// ---- moved from vm_test.go ----
++
++func TestReturnToCaller_MatchingDestinationDoesNotNeedExtraTracking(t *testing.T) {
++	instance := mustNewVM(t, &bytecode.Program{
++		ISAVersion: bytecode.Version,
++		Registers:  2,
++	})
++
++	state := mustAcquireRunState(t, instance)
++	defer state.endRun()
++
++	shared := newTrackingCloser("shared")
++
++	callerRegs := mem.NewRegisterFile(2)
++	callerRegs[1] = shared
++	callerOwned := mem.OwnedResources{}
++	callerOwned.Track(shared)
++
++	activeRegs := mem.NewRegisterFile(1)
++	activeRegs[0] = shared
++	state.registers = activeRegs
++	state.owned.Track(shared)
++
++	state.frames.Push(frame.CallFrame{
++		ReturnPC:        13,
++		ReturnDest:      bytecode.NewRegister(1),
++		CallerRegisters: callerRegs,
++		OwnedResources:  callerOwned,
++	})
++
++	if ok := state.returnToCaller(shared); !ok {
++		t.Fatal("expected return to caller to succeed")
++	}
++
++	state.writeBorrowedRegister(bytecode.NewRegister(1), runtime.None)
++
++	if state.owned.Owns(shared) {
++		t.Fatal("expected matching return destination not to require extra ownership tracking")
++	}
++
++	if got, want := countDeferredClosers(&state.deferred), 1; got != want {
++		t.Fatalf("expected deferred queue size %d after clearing the only caller alias, got %d", want, got)
++	}
++
++	if got := shared.closed; got != 0 {
++		t.Fatalf("expected closer to remain deferred until cleanup, got %d closes", got)
++	}
++}
++
++// ---- moved from vm_test.go ----
++
++func TestTailCallUdf_ReusedWindowTransfersOwnedArgsAndClosesDiscardedValues(t *testing.T) {
++	instance := mustNewVM(t, &bytecode.Program{
++		ISAVersion: bytecode.Version,
++		Registers:  8,
++		Bytecode: []bytecode.Instruction{
++			bytecode.NewInstruction(bytecode.OpReturn, bytecode.NewRegister(0)),
++		},
++		Functions: bytecode.Functions{
++			UserDefined: []bytecode.UDF{
++				{
++					Name:        "F",
++					DisplayName: "f",
++					Entry:       0,
++					Registers:   6,
++					Params:      2,
++				},
++			},
++		},
++	})
++
++	state := mustAcquireRunState(t, instance)
++	defer state.endRun()
++
++	discarded := newTrackingCloser("discarded")
++	ownedArg := newTrackingCloser("owned-arg")
++	borrowedArg := newTrackingCloser("borrowed-arg")
++
++	reg := state.registers
++	reg[0] = discarded
++	reg[3] = ownedArg
++	reg[4] = borrowedArg
++	state.owned.Track(discarded)
++	state.owned.Track(ownedArg)
++
++	state.frames.Push(frame.CallFrame{
++		ReturnPC:        99,
++		ReturnDest:      bytecode.NewRegister(0),
++		CallerRegisters: mem.NewRegisterFile(2),
++	})
++
++	desc := &callDescriptor{
++		DisplayName: "f",
++		Dst:         bytecode.NewRegister(1),
++		ID:          0,
++		ArgStart:    3,
++		ArgCount:    2,
++		CallSitePC:  4,
++	}
++	if err := tailCallUdf(state, desc, &instance.program.Functions.UserDefined[0]); err != nil {
++		t.Fatalf("unexpected tail call error: %v", err)
++	}
++
++	if got := discarded.closed; got != 0 {
++		t.Fatalf("expected discarded value to remain deferred until run end, got %d closes", got)
++	}
++
++	if got := ownedArg.closed; got != 0 {
++		t.Fatalf("expected owned argument to remain open after transfer, got %d closes", got)
++	}
++
++	if got := borrowedArg.closed; got != 0 {
++		t.Fatalf("expected borrowed argument to remain open, got %d closes", got)
++	}
++
++	if !state.owned.Owns(ownedArg) {
++		t.Fatal("expected tail call to transfer ownership of direct argument")
++	}
++
++	if state.owned.Owns(borrowedArg) {
++		t.Fatal("did not expect borrowed argument to become owned")
++	}
++
++	if got := state.registers[1]; got != ownedArg {
++		t.Fatalf("unexpected transferred argument in first slot: got %v", got)
++	}
++
++	if got := state.registers[2]; got != borrowedArg {
++		t.Fatalf("unexpected borrowed argument in second slot: got %v", got)
++	}
++
++	if got, want := countDeferredClosers(&state.deferred), 1; got != want {
++		t.Fatalf("expected deferred queue size %d after reused-window tail call, got %d", want, got)
++	}
++}
++
++// ---- moved from vm_test.go ----
++
++func TestTailCallUdf_FreshWindowTransfersOwnedArgsAndClosesDiscardedValues(t *testing.T) {
++	instance := mustNewVM(t, &bytecode.Program{
++		ISAVersion: bytecode.Version,
++		Registers:  4,
++		Bytecode: []bytecode.Instruction{
++			bytecode.NewInstruction(bytecode.OpReturn, bytecode.NewRegister(0)),
++		},
++		Functions: bytecode.Functions{
++			UserDefined: []bytecode.UDF{
++				{
++					Name:        "F",
++					DisplayName: "f",
++					Entry:       0,
++					Registers:   6,
++					Params:      2,
++				},
++			},
++		},
++	})
++
++	state := mustAcquireRunState(t, instance)
++	defer state.endRun()
++
++	discarded := newTrackingCloser("discarded")
++	ownedArg := newTrackingCloser("owned-arg")
++	borrowedArg := newTrackingCloser("borrowed-arg")
++
++	reg := mem.NewRegisterFile(4)
++	reg[0] = discarded
++	reg[2] = ownedArg
++	reg[3] = borrowedArg
++	state.registers = reg
++	state.owned.Track(discarded)
++	state.owned.Track(ownedArg)
++
++	state.frames.Push(frame.CallFrame{
++		ReturnPC:        99,
++		ReturnDest:      bytecode.NewRegister(0),
++		CallerRegisters: mem.NewRegisterFile(2),
++	})
++
++	oldPtr := &reg[0]
++	desc := &callDescriptor{
++		DisplayName: "f",
++		Dst:         bytecode.NewRegister(1),
++		ID:          0,
++		ArgStart:    2,
++		ArgCount:    2,
++		CallSitePC:  4,
++	}
++	if err := tailCallUdf(state, desc, &instance.program.Functions.UserDefined[0]); err != nil {
++		t.Fatalf("unexpected tail call error: %v", err)
++	}
++
++	if got := discarded.closed; got != 0 {
++		t.Fatalf("expected discarded value to remain deferred until run end, got %d closes", got)
++	}
++
++	if got := ownedArg.closed; got != 0 {
++		t.Fatalf("expected owned argument to remain open after transfer, got %d closes", got)
++	}
++
++	if got := borrowedArg.closed; got != 0 {
++		t.Fatalf("expected borrowed argument to remain open, got %d closes", got)
++	}
++
++	if !state.owned.Owns(ownedArg) {
++		t.Fatal("expected tail call to transfer ownership of direct argument")
++	}
++
++	if state.owned.Owns(borrowedArg) {
++		t.Fatal("did not expect borrowed argument to become owned")
++	}
++
++	if &state.registers[0] == oldPtr {
++		t.Fatal("expected fresh-window tail call to install a new register window")
++	}
++
++	if got := state.registers[1]; got != ownedArg {
++		t.Fatalf("unexpected transferred argument in first slot: got %v", got)
++	}
++
++	if got := state.registers[2]; got != borrowedArg {
++		t.Fatalf("unexpected borrowed argument in second slot: got %v", got)
++	}
++
++	if got, want := countDeferredClosers(&state.deferred), 1; got != want {
++		t.Fatalf("expected deferred queue size %d after fresh-window tail call, got %d", want, got)
++	}
++}
++
++// ---- moved from vm_test.go ----
++
++func TestTailCallUdf_DuplicateOwnedArgsStayLiveUntilLastAliasClears(t *testing.T) {
++	instance := mustNewVM(t, &bytecode.Program{
++		ISAVersion: bytecode.Version,
++		Registers:  8,
++		Bytecode: []bytecode.Instruction{
++			bytecode.NewInstruction(bytecode.OpReturn, bytecode.NewRegister(0)),
++		},
++		Functions: bytecode.Functions{
++			UserDefined: []bytecode.UDF{
++				{
++					Name:        "F",
++					DisplayName: "f",
++					Entry:       0,
++					Registers:   6,
++					Params:      2,
++				},
++			},
++		},
++	})
++
++	state := mustAcquireRunState(t, instance)
++	defer state.endRun()
++
++	shared := newTrackingCloser("shared")
++
++	reg := state.registers
++	reg[3] = shared
++	reg[4] = shared
++	state.owned.Track(shared)
++
++	state.frames.Push(frame.CallFrame{
++		ReturnPC:        99,
++		ReturnDest:      bytecode.NewRegister(0),
++		CallerRegisters: mem.NewRegisterFile(2),
++	})
++
++	desc := &callDescriptor{
++		DisplayName: "f",
++		Dst:         bytecode.NewRegister(1),
++		ID:          0,
++		ArgStart:    3,
++		ArgCount:    2,
++		CallSitePC:  4,
++	}
++	if err := tailCallUdf(state, desc, &instance.program.Functions.UserDefined[0]); err != nil {
++		t.Fatalf("unexpected tail call error: %v", err)
++	}
++
++	state.writeBorrowedRegister(bytecode.NewRegister(1), runtime.None)
++
++	if !state.owned.Owns(shared) {
++		t.Fatal("expected closer to remain owned after clearing one transferred alias")
++	}
++
++	if got := countDeferredClosers(&state.deferred); got != 0 {
++		t.Fatalf("expected no deferred closers after clearing one of two aliases, got %d", got)
++	}
++
++	state.writeBorrowedRegister(bytecode.NewRegister(2), runtime.None)
++
++	if state.owned.Owns(shared) {
++		t.Fatal("expected ownership to end after clearing the final transferred alias")
++	}
++
++	if got, want := countDeferredClosers(&state.deferred), 1; got != want {
++		t.Fatalf("expected deferred queue size %d after clearing final alias, got %d", want, got)
++	}
++
++	if got := shared.closed; got != 0 {
++		t.Fatalf("expected closer to remain deferred until cleanup, got %d closes", got)
++	}
++}
++
++// ---- moved from tail_call_test.go ----
++
++func TestTailCallEliminationTransfersFrameOwnedResourceAliases(t *testing.T) {
++	cases := []struct {
++		name        string
++		grow        bool
++		failCleanup bool
++	}{
++		{name: "reused window"},
++		{name: "grown window", grow: true},
++		{name: "cleanup error", failCleanup: true},
++	}
++
++	for _, tc := range cases {
++		for _, level := range []compiler.OptimizationLevel{compiler.None, compiler.Basic, compiler.Full} {
++			t.Run(tc.name+"/"+level.String(), func(t *testing.T) {
++				fixture := newTailCallLifecycleFixture(t, level, tc.grow, "return forward(@borrowed)")
++				if tc.failCleanup {
++					fixture.closeErr = errors.New("resource cleanup failed")
++				}
++
++				result := mustRunResult(t, fixture.instance, fixture.env)
++				t.Cleanup(func() { _ = result.Close() })
++				fixture.assertProgress(1, 1, 1, 1)
++				fixture.assertSettled()
++				fixture.assertResult(result, 0)
++				fixture.assertResourceCloses(0, 0)
++
++				// Successful execution transfers responsibility to Result. Closing
++				// the VM must not shorten either returned or discarded lifetimes.
++				fixture.closeVM()
++				fixture.assertResourceCloses(0, 0)
++
++				if err := result.Close(); !errors.Is(err, fixture.closeErr) {
++					t.Fatalf("result cleanup error = %v, want %v", err, fixture.closeErr)
++				}
++
++				if err := result.Close(); err != nil {
++					t.Fatalf("repeated result close = %v", err)
++				}
++
++				fixture.assertResourceCloses(0, 1)
++			})
++		}
++	}
++}
++
++// ---- moved from tail_call_test.go ----
++
++func TestTailCallEliminationFrameOwnedResourcesOnFailure(t *testing.T) {
++	for _, failCleanup := range []bool{false, true} {
++		name := "execution error"
++		if failCleanup {
++			name = "execution and cleanup errors"
++		}
++
++		for _, level := range []compiler.OptimizationLevel{compiler.None, compiler.Basic, compiler.Full} {
++			t.Run(name+"/"+level.String(), func(t *testing.T) {
++				fixture := newTailCallLifecycleFixture(t, level, true, "return forward(@borrowed)")
++				stop := errors.New("tail callee failed")
++				fixture.action = func(context.Context) error { return stop }
++				if failCleanup {
++					fixture.closeErr = errors.New("resource cleanup failed")
++				}
++
++				result, err := fixture.instance.Run(t.Context(), fixture.env)
++				if result != nil || !errors.Is(err, stop) {
++					t.Fatalf("run = %v, %v; want nil result and execution error", result, err)
++				}
++
++				// Raw VM failure cleanup preserves the execution error rather than
++				// adding cleanup errors or retaining them for a later VM.Close.
++				if fixture.closeErr != nil && errors.Is(err, fixture.closeErr) {
++					t.Fatalf("cleanup error changed execution error reporting: %v", err)
++				}
++
++				fixture.assertProgress(1, 1, 1, 0)
++				fixture.assertSettled()
++				fixture.assertResourceCloses(0, 1)
++				fixture.closeVM()
++				fixture.assertResourceCloses(0, 1)
++			})
++		}
++	}
++}
++
++// ---- moved from tail_call_test.go ----
++
++func TestTailCallEliminationFrameOwnedResourcesAcrossOuterRecovery(t *testing.T) {
++	const main = `let recovered = forward(@borrowed) on error return none
++CHECK_RECOVERY(recovered)
++return forward(@borrowed)`
++	for _, level := range []compiler.OptimizationLevel{compiler.None, compiler.Basic, compiler.Full} {
++		t.Run(level.String(), func(t *testing.T) {
++			fixture := newTailCallLifecycleFixture(t, level, false, main)
++			fixture.boundaries = []int{0, -1}
++			stop := errors.New("first tail callee failed")
++			fixture.action = func(context.Context) error {
++				if fixture.actions == 1 {
++					return stop
++				}
++
++				return nil
++			}
++
++			result := mustRunResult(t, fixture.instance, fixture.env)
++			t.Cleanup(func() { _ = result.Close() })
++			fixture.assertProgress(2, 2, 2, 1)
++			if fixture.recoveries != 1 {
++				t.Fatalf("recovery callbacks = %d, want 1", fixture.recoveries)
++			}
++
++			fixture.assertSettled()
++			fixture.assertResult(result, 0)
++			fixture.assertResourceCloses(0, 0)
++			if err := result.Close(); err != nil {
++				t.Fatal(err)
++			}
++
++			fixture.assertResourceCloses(0, 1)
++			fixture.closeVM()
++			fixture.assertResourceCloses(0, 1)
++		})
++	}
++}
++
++// ---- moved from tail_call_test.go ----
++
++func TestTailCallEliminationFrameOwnedResourcesOnCancellationAndReuse(t *testing.T) {
++	for _, level := range []compiler.OptimizationLevel{compiler.None, compiler.Basic, compiler.Full} {
++		t.Run(level.String(), func(t *testing.T) {
++			fixture := newTailCallLifecycleFixture(t, level, false, "return forward(@borrowed)")
++			ctx, cancel := context.WithCancel(t.Context())
++			defer cancel()
++
++			fixture.entryAction = func() {
++				if fixture.entries == 1 {
++					cancel()
++				}
++			}
++
++			result, err := fixture.instance.Run(ctx, fixture.env)
++			if result != nil || !errors.Is(err, context.Canceled) {
++				t.Fatalf("canceled run = %v, %v", result, err)
++			}
++
++			// ENTRY cancels after proving replacement and transfer. The next
++			// host call is an existing safepoint and must not run.
++			fixture.assertProgress(1, 0, 0, 0)
++			fixture.assertSettled()
++			fixture.assertResourceCloses(0, 1)
++
++			firstRunResources := len(fixture.resources)
++			result = mustRunResult(t, fixture.instance, fixture.env)
++			t.Cleanup(func() { _ = result.Close() })
++			fixture.assertProgress(2, 1, 1, 1)
++			fixture.assertSettled()
++			fixture.assertResult(result, firstRunResources)
++			fixture.assertResourceCloses(firstRunResources, 0)
++			if err := result.Close(); err != nil {
++				t.Fatal(err)
++			}
++
++			fixture.assertResourceCloses(0, 1)
++			fixture.closeVM()
++			fixture.assertResourceCloses(0, 1)
++		})
++	}
++}
++
++// ---- moved from tail_call_test.go ----
++
++func TestTailCallEliminationReusesWindowAcrossRuns(t *testing.T) {
++	for _, level := range []compiler.OptimizationLevel{compiler.None, compiler.Basic, compiler.Full} {
++		t.Run(level.String(), func(t *testing.T) {
++			fixture := newTailCallLifecycleFixture(t, level, false, "return forward(@borrowed)")
++			var window *runtime.Value
++			for run := range 3 {
++				start := len(fixture.resources)
++				result := mustRunResult(t, fixture.instance, fixture.env)
++				t.Cleanup(func() { _ = result.Close() })
++				fixture.assertSettled()
++				fixture.assertResult(result, start)
++				if run == 0 {
++					window = fixture.window
++				} else if fixture.window != window {
++					t.Fatal("repeated execution allocated another forward window after tail-call reuse")
++				}
++
++				if err := result.Close(); err != nil {
++					t.Fatal(err)
++				}
++				fixture.assertResourceCloses(0, 1)
++			}
++			fixture.assertProgress(3, 3, 3, 3)
++			fixture.closeVM()
++			fixture.assertResourceCloses(0, 1)
++		})
++	}
++}
++
++// ---- moved from tail_call_lifecycle_fixture_test.go ----
++
++func newTailCallLifecycleFixture(t *testing.T, level compiler.OptimizationLevel, grow bool, main string) *tailCallLifecycleFixture {
++	t.Helper()
++
++	program, err := mustNewCompiler(t, compiler.WithOptimizationLevel(level)).Compile(t.Context(), source.NewAnonymous(tailCallLifecycleQuery(grow, main)))
++	if err != nil {
++		t.Fatal(err)
++	}
++
++	fixture := &tailCallLifecycleFixture{
++		t:        t,
++		instance: mustNewVM(t, program),
++		borrowed: newTrackingCloser("borrowed"),
++		level:    level,
++		grow:     grow,
++	}
++	fixture.candidate = assertTailCallCandidate(t, fixture.instance, level, "forward", "leaf", true)
++	for id, udf := range program.Functions.UserDefined {
++		if udf.DisplayName == "forward" {
++			fixture.forwardID = bytecode.FunctionID(id)
++		}
++	}
++
++	fixture.env = mustNewEnvironment(t,
++		WithParam("borrowed", fixture.borrowed),
++		WithFunction("OPEN", fixture.open),
++		WithFunction("SNAPSHOT", fixture.snapshot),
++		WithFunction("ENTRY", fixture.entry),
++		WithFunction("CHECK_SURVIVOR", fixture.checkSurvivor),
++		WithFunction("STEP", fixture.step),
++		WithFunction("AFTER_STEP", fixture.afterStep),
++		WithFunction("CHECK_RECOVERY", fixture.checkRecovery),
++		WithFunction("VALUE", func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
++			if len(args) != 1 {
++				t.Fatalf("VALUE argument count = %d, want 1", len(args))
++			}
++
++			return args[0], nil
++		}),
++		WithFunction("PAD", func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
++			if len(args) != 32 {
++				t.Fatalf("wide host argument count = %d, want 32", len(args))
++			}
++
++			for i, value := range args {
++				if value != runtime.NewInt(i) {
++					t.Fatalf("wide host argument %d = %v, want %d", i, value, i)
++				}
++			}
++
++			return runtime.None, nil
++		}),
++	)
++	t.Cleanup(func() { _ = fixture.instance.Close() })
++
++	return fixture
++}
++
++// ---- moved from tail_call_lifecycle_fixture_test.go ----
++
++func (f *tailCallLifecycleFixture) checkRecovery(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
++	f.recoveries++
++	state := &f.instance.state
++	if len(args) != 1 || args[0] != runtime.None || f.entries != 1 || state.frames.Len() != 0 || state.frames.NearestRecoveryBoundary() != -1 || state.hasFail {
++		f.t.Fatal("outer recovery did not resume in main with its fallback and cleared boundary")
++	}
++
++	for _, resource := range f.resources {
++		if resource.closed != 0 || !f.hasDeferred(resource) {
++			f.t.Fatal("recovered frame resources must remain deferred until result closure")
++		}
++	}
++
++	return runtime.None, nil
++}
