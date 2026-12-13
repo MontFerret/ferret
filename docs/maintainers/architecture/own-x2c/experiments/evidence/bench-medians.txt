@@ -1,0 +1,67 @@
+medians of 16 fresh-process samples (150ms each), GOMAXPROCS=2 GOGC=100
+ns/op | B/op | allocs/op per cohort; delta is the cohort's ns/op against base
+
+benchmark                                            base                       base-dup                           patched-b2                         patched-b1                         patched-b1e
+Density/k=000/A-execution                            4751.0 | 232 | 6          -                                 -                                 -                                 -
+Density/k=000/B1-scope                               4748.0 | 232 | 6          -                                 -                                 -                                 -
+Density/k=000/B2-marks                               5162.0 | 232 | 6          -                                 -                                 -                                 -
+Density/k=000/C1-invocation                          7798.5 | 6376 | 134       -                                 -                                 -                                 -
+Density/k=000/C2-arena                               7124.5 | 6680 | 9         -                                 -                                 -                                 -
+Density/k=000/X2T-typed                              4756.0 | 232 | 6          -                                 -                                 -                                 -
+Density/k=000/control                                4591.0 | 184 | 5          -                                 -                                 -                                 -
+Density/k=001/A-execution                            4990.5 | 472 | 9          -                                 -                                 -                                 -
+Density/k=001/B1-scope                               5097.0 | 584 | 10         -                                 -                                 -                                 -
+Density/k=001/B2-marks                               5424.0 | 536 | 10         -                                 -                                 -                                 -
+Density/k=001/C1-invocation                          8045.5 | 6616 | 137       -                                 -                                 -                                 -
+Density/k=001/C2-arena                               7413.5 | 6920 | 12        -                                 -                                 -                                 -
+Density/k=001/X2T-typed                              4987.5 | 472 | 9          -                                 -                                 -                                 -
+Density/k=016/A-execution                            7051.5 | 1432 | 24        -                                 -                                 -                                 -
+Density/k=016/B1-scope                               8523.0 | 3224 | 40        -                                 -                                 -                                 -
+Density/k=016/B2-marks                               8063.0 | 2456 | 40        -                                 -                                 -                                 -
+Density/k=016/C1-invocation                          10431.5 | 7576 | 152      -                                 -                                 -                                 -
+Density/k=016/C2-arena                               9672.5 | 7880 | 27        -                                 -                                 -                                 -
+Density/k=016/X2T-typed                              7015.0 | 1432 | 24        -                                 -                                 -                                 -
+Density/k=128/A-execution                            21934.5 | 8600 | 136      -                                 -                                 -                                 -
+Density/k=128/B1-scope                               33283.0 | 22936 | 264     -                                 -                                 -                                 -
+Density/k=128/B2-marks                               27444.5 | 16792 | 264     -                                 -                                 -                                 -
+Density/k=128/C1-invocation                          26766.5 | 14744 | 264     -                                 -                                 -                                 -
+Density/k=128/C2-arena                               25979.0 | 15048 | 139     -                                 -                                 -                                 -
+Density/k=128/X2T-typed                              21398.5 | 8600 | 136      -                                 -                                 -                                 -
+Micro/acquire-release/depth=1                        105.8 | 64 | 1            -                                 -                                 -                                 -
+Micro/acquire-release/depth=16                       275.8 | 64 | 1            -                                 -                                 -                                 -
+Micro/acquire-release/depth=6                        160.9 | 64 | 1            -                                 -                                 -                                 -
+Micro/acquire-release/typed                          104.2 | 64 | 1            -                                 -                                 -                                 -
+Micro/execution/begin-acquire-drain                  180.1 | 240 | 3           -                                 -                                 -                                 -
+Micro/execution/begin-seal                           25.0 | 48 | 1             -                                 -                                 -                                 -
+Micro/execution/withvalue-alternative                23.8 | 52 | 2             -                                 -                                 -                                 -
+Micro/invocation/c1-derived                          20.1 | 48 | 1             -                                 -                                 -                                 -
+Micro/invocation/c2-arena                            15.5 | 50 | 0             -                                 -                                 -                                 -
+Micro/lookup/depth=1                                 3.5 | 0 | 0               -                                 -                                 -                                 -
+Micro/lookup/depth=16                                19.1 | 0 | 0              -                                 -                                 -                                 -
+Micro/lookup/depth=6                                 10.3 | 0 | 0              -                                 -                                 -                                 -
+Micro/pass-existing-context                          0.9 | 0 | 0               -                                 -                                 -                                 -
+Micro/refusal/expired                                7.1 | 0 | 0               -                                 -                                 -                                 -
+Micro/refusal/unmanaged                              3.8 | 0 | 0               -                                 -                                 -                                 -
+Micro/scope/b1-derived/empty                         39.8 | 112 | 1            -                                 -                                 -                                 -
+Micro/scope/b1-derived/one                           194.7 | 176 | 2           -                                 -                                 -                                 -
+Micro/scope/b2-marks/empty                           5.6 | 0 | 0               -                                 -                                 -                                 -
+Micro/scope/b2-marks/one                             162.2 | 128 | 2           -                                 -                                 -                                 -
+Ordinary/capability-128/execution-context            7616.0 | 3312 | 263       -                                 -                                 -                                 -
+Ordinary/capability-128/plain-context                7564.5 | 3264 | 262       -                                 -                                 -                                 -
+Ordinary/compound-count-128/execution-context        845.8 | 168 | 5           -                                 -                                 -                                 -
+Ordinary/compound-count-128/plain-context            799.5 | 120 | 4           -                                 -                                 -                                 -
+Ordinary/native-128/execution-context                4641.0 | 232 | 6          -                                 -                                 -                                 -
+Ordinary/native-128/plain-context                    4593.5 | 184 | 5          -                                 -                                 -                                 -
+Program/acquire-1                                    -                                 -                                 409.7 | 384 | 7           410.4 | 384 | 7           410.6 | 384 | 7
+Program/acquire-128-of-128                           -                                 -                                 23902.0 | 9624 | 264      24070.5 | 9768 | 265      23901.0 | 9736 | 265
+Program/acquire-16-of-128                            -                                 -                                 12324.5 | 1560 | 40       12587.0 | 1704 | 41       12405.0 | 1672 | 41
+Program/capability-128                               7579.5 | 3264 | 262       7565.0 | 3264 | 262 (-0.2%)       7847.0 | 3312 | 263 (+3.5%)       8311.5 | 3456 | 264 (+9.7%)       7907.0 | 3424 | 264 (+4.3%)
+Program/count-lent-128                               798.0 | 120 | 4           799.2 | 120 | 4 (+0.1%)           854.5 | 168 | 5 (+7.1%)           852.7 | 168 | 5 (+6.9%)           849.8 | 168 | 5 (+6.5%)
+Program/fresh-cursor-8                               -                                 -                                 872.8 | 544 | 10          889.3 | 592 | 10          906.0 | 592 | 10
+Program/fresh-cursors-16x8                           -                                 -                                 10403.5 | 4120 | 88       10849.5 | 5032 | 89       11086.0 | 5000 | 89
+Program/loop-128                                     5079.0 | 4432 | 10        5088.5 | 4432 | 10 (+0.2%)        5131.5 | 4480 | 11 (+1.0%)        5332.5 | 4624 | 12 (+5.0%)        5187.0 | 4592 | 12 (+2.1%)
+Program/native-128                                   4601.5 | 184 | 5          4604.0 | 184 | 5 (+0.1%)          4577.0 | 232 | 6 (-0.5%)          4770.0 | 376 | 7 (+3.7%)          4634.5 | 344 | 7 (+0.7%)
+Program/nested-16x8                                  7278.0 | 5968 | 58        7253.5 | 5968 | 58 (-0.3%)        7377.5 | 6016 | 59 (+1.4%)        10101.5 | 8464 | 76 (+38.8%)      8094.5 | 7920 | 76 (+11.2%)
+Program/return-constant                              91.8 | 64 | 1             90.7 | 64 | 1 (-1.1%)             140.6 | 112 | 2 (+53.3%)          140.8 | 112 | 2 (+53.4%)          140.6 | 112 | 2 (+53.3%)
+Program/reverse-lent-128                             3206.0 | 8136 | 12        3187.0 | 8136 | 12 (-0.6%)        3265.5 | 8184 | 13 (+1.9%)        3279.5 | 8184 | 13 (+2.3%)        3285.0 | 8184 | 13 (+2.5%)
+Program/to-array-lent-128                            2337.0 | 5808 | 10        2327.5 | 5808 | 10 (-0.4%)        2382.5 | 5856 | 11 (+1.9%)        2386.0 | 5856 | 11 (+2.1%)        2377.5 | 5856 | 11 (+1.7%)

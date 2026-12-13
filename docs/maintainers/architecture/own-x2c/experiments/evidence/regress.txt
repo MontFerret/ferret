@@ -1,0 +1,88 @@
+## base
+$ go test -count=1 ./pkg/vm/... ./pkg/runtime/... ./pkg/sdk/... ./pkg/engine/... ./pkg/stdlib/... ./test/integration/vm/...
+ok  	github.com/MontFerret/ferret/v2/pkg/vm
+ok  	github.com/MontFerret/ferret/v2/pkg/vm/internal/data
+ok  	github.com/MontFerret/ferret/v2/pkg/vm/internal/diagnostics
+ok  	github.com/MontFerret/ferret/v2/pkg/vm/internal/frame
+ok  	github.com/MontFerret/ferret/v2/pkg/vm/internal/mem
+ok  	github.com/MontFerret/ferret/v2/pkg/vm/test
+ok  	github.com/MontFerret/ferret/v2/pkg/runtime
+ok  	github.com/MontFerret/ferret/v2/pkg/sdk
+ok  	github.com/MontFerret/ferret/v2/pkg/sdk/sdktest
+ok  	github.com/MontFerret/ferret/v2/pkg/engine
+ok  	github.com/MontFerret/ferret/v2/pkg/engine/internal/bootstrap
+ok  	github.com/MontFerret/ferret/v2/pkg/engine/internal/host
+ok  	github.com/MontFerret/ferret/v2/pkg/engine/internal/resource
+ok  	github.com/MontFerret/ferret/v2/pkg/engine/internal/session
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/arrays
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/collections
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/crypto
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/datetime
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/encoding
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/io
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/io/fs
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/io/net
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/io/net/http
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/math
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/objects
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/path
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/random
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/strings
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/testing
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/types
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/utils
+ok  	github.com/MontFerret/ferret/v2/test/integration/vm
+result: pass
+
+## patched
+$ go test -count=1 ./pkg/vm/... ./pkg/runtime/... ./pkg/sdk/... ./pkg/engine/... ./pkg/stdlib/... ./test/integration/vm/...
+ok  	github.com/MontFerret/ferret/v2/pkg/vm
+ok  	github.com/MontFerret/ferret/v2/pkg/vm/internal/data
+ok  	github.com/MontFerret/ferret/v2/pkg/vm/internal/diagnostics
+ok  	github.com/MontFerret/ferret/v2/pkg/vm/internal/frame
+ok  	github.com/MontFerret/ferret/v2/pkg/vm/internal/mem
+ok  	github.com/MontFerret/ferret/v2/pkg/vm/test
+ok  	github.com/MontFerret/ferret/v2/pkg/runtime
+ok  	github.com/MontFerret/ferret/v2/pkg/sdk
+ok  	github.com/MontFerret/ferret/v2/pkg/sdk/sdktest
+ok  	github.com/MontFerret/ferret/v2/pkg/engine
+ok  	github.com/MontFerret/ferret/v2/pkg/engine/internal/bootstrap
+ok  	github.com/MontFerret/ferret/v2/pkg/engine/internal/host
+ok  	github.com/MontFerret/ferret/v2/pkg/engine/internal/resource
+ok  	github.com/MontFerret/ferret/v2/pkg/engine/internal/session
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/arrays
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/collections
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/crypto
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/datetime
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/encoding
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/io
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/io/fs
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/io/net
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/io/net/http
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/math
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/objects
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/path
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/random
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/strings
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/testing
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/types
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/utils
+--- FAIL: TestStdlibCompletesBeforeVMCancellationBoundary (0.13s)
+    --- FAIL: TestStdlibCompletesBeforeVMCancellationBoundary/none/return (0.12s)
+        stdlib_cancellation_test.go:48: stdlib did not complete: 0, iterator context changed, visits 0, closes 0
+    --- FAIL: TestStdlibCompletesBeforeVMCancellationBoundary/none/next_call (0.00s)
+        stdlib_cancellation_test.go:48: stdlib did not complete: 0, iterator context changed, visits 0, closes 0
+    --- FAIL: TestStdlibCompletesBeforeVMCancellationBoundary/basic/return (0.00s)
+        stdlib_cancellation_test.go:48: stdlib did not complete: 0, iterator context changed, visits 0, closes 0
+    --- FAIL: TestStdlibCompletesBeforeVMCancellationBoundary/basic/next_call (0.00s)
+        stdlib_cancellation_test.go:48: stdlib did not complete: 0, iterator context changed, visits 0, closes 0
+    --- FAIL: TestStdlibCompletesBeforeVMCancellationBoundary/full/return (0.00s)
+        stdlib_cancellation_test.go:48: stdlib did not complete: 0, iterator context changed, visits 0, closes 0
+    --- FAIL: TestStdlibCompletesBeforeVMCancellationBoundary/full/next_call (0.00s)
+        stdlib_cancellation_test.go:48: stdlib did not complete: 0, iterator context changed, visits 0, closes 0
+FAIL
+FAIL	github.com/MontFerret/ferret/v2/test/integration/vm	12.547s
+FAIL
+result: exit status 1

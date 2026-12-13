@@ -1,0 +1,208 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/bench
+cpu: Apple M2 Max
+BenchmarkProgram/return-constant-2         	 1986027	        89.68 ns/op	      64 B/op	       1 allocs/op
+BenchmarkProgram/native-128-2              	   39019	      4624 ns/op	     184 B/op	       5 allocs/op
+BenchmarkProgram/capability-128-2          	   23611	      7561 ns/op	    3264 B/op	     262 allocs/op
+BenchmarkProgram/loop-128-2                	   35552	      5043 ns/op	    4432 B/op	      10 allocs/op
+BenchmarkProgram/nested-16x8-2             	   24660	      7262 ns/op	    5968 B/op	      58 allocs/op
+BenchmarkProgram/count-lent-128-2          	  215600	       803.9 ns/op	     120 B/op	       4 allocs/op
+BenchmarkProgram/to-array-lent-128-2       	   76060	      2328 ns/op	    5808 B/op	      10 allocs/op
+BenchmarkProgram/reverse-lent-128-2        	   56869	      3188 ns/op	    8136 B/op	      12 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/bench
+cpu: Apple M2 Max
+BenchmarkProgram/return-constant-2         	 1997420	        89.85 ns/op	      64 B/op	       1 allocs/op
+BenchmarkProgram/native-128-2              	   39547	      4600 ns/op	     184 B/op	       5 allocs/op
+BenchmarkProgram/capability-128-2          	   23614	      7570 ns/op	    3264 B/op	     262 allocs/op
+BenchmarkProgram/loop-128-2                	   34894	      5207 ns/op	    4432 B/op	      10 allocs/op
+BenchmarkProgram/nested-16x8-2             	   24673	      7250 ns/op	    5968 B/op	      58 allocs/op
+BenchmarkProgram/count-lent-128-2          	  216621	       802.5 ns/op	     120 B/op	       4 allocs/op
+BenchmarkProgram/to-array-lent-128-2       	   74752	      2312 ns/op	    5808 B/op	      10 allocs/op
+BenchmarkProgram/reverse-lent-128-2        	   55447	      3208 ns/op	    8136 B/op	      12 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/bench
+cpu: Apple M2 Max
+BenchmarkProgram/return-constant-2         	 1954839	        90.88 ns/op	      64 B/op	       1 allocs/op
+BenchmarkProgram/native-128-2              	   39439	      4614 ns/op	     184 B/op	       5 allocs/op
+BenchmarkProgram/capability-128-2          	   23662	      7565 ns/op	    3264 B/op	     262 allocs/op
+BenchmarkProgram/loop-128-2                	   35260	      5090 ns/op	    4432 B/op	      10 allocs/op
+BenchmarkProgram/nested-16x8-2             	   24742	      7244 ns/op	    5968 B/op	      58 allocs/op
+BenchmarkProgram/count-lent-128-2          	  214951	       802.2 ns/op	     120 B/op	       4 allocs/op
+BenchmarkProgram/to-array-lent-128-2       	   75418	      2332 ns/op	    5808 B/op	      10 allocs/op
+BenchmarkProgram/reverse-lent-128-2        	   53647	      3164 ns/op	    8136 B/op	      12 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/bench
+cpu: Apple M2 Max
+BenchmarkProgram/return-constant-2         	 1978689	        89.77 ns/op	      64 B/op	       1 allocs/op
+BenchmarkProgram/native-128-2              	   39488	      4605 ns/op	     184 B/op	       5 allocs/op
+BenchmarkProgram/capability-128-2          	   23493	      7575 ns/op	    3264 B/op	     262 allocs/op
+BenchmarkProgram/loop-128-2                	   34976	      5117 ns/op	    4432 B/op	      10 allocs/op
+BenchmarkProgram/nested-16x8-2             	   24716	      7249 ns/op	    5968 B/op	      58 allocs/op
+BenchmarkProgram/count-lent-128-2          	  214135	       807.3 ns/op	     120 B/op	       4 allocs/op
+BenchmarkProgram/to-array-lent-128-2       	   75916	      2311 ns/op	    5808 B/op	      10 allocs/op
+BenchmarkProgram/reverse-lent-128-2        	   55702	      3204 ns/op	    8136 B/op	      12 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/bench
+cpu: Apple M2 Max
+BenchmarkProgram/return-constant-2         	 1954485	        90.94 ns/op	      64 B/op	       1 allocs/op
+BenchmarkProgram/native-128-2              	   39565	      4606 ns/op	     184 B/op	       5 allocs/op
+BenchmarkProgram/capability-128-2          	   23554	      7573 ns/op	    3264 B/op	     262 allocs/op
+BenchmarkProgram/loop-128-2                	   35458	      5102 ns/op	    4432 B/op	      10 allocs/op
+BenchmarkProgram/nested-16x8-2             	   23397	      7255 ns/op	    5968 B/op	      58 allocs/op
+BenchmarkProgram/count-lent-128-2          	  216877	       799.2 ns/op	     120 B/op	       4 allocs/op
+BenchmarkProgram/to-array-lent-128-2       	   74550	      2321 ns/op	    5808 B/op	      10 allocs/op
+BenchmarkProgram/reverse-lent-128-2        	   54726	      3159 ns/op	    8136 B/op	      12 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/bench
+cpu: Apple M2 Max
+BenchmarkProgram/return-constant-2         	 1853812	        88.93 ns/op	      64 B/op	       1 allocs/op
+BenchmarkProgram/native-128-2              	   39130	      4587 ns/op	     184 B/op	       5 allocs/op
+BenchmarkProgram/capability-128-2          	   23679	      7572 ns/op	    3264 B/op	     262 allocs/op
+BenchmarkProgram/loop-128-2                	   35494	      5046 ns/op	    4432 B/op	      10 allocs/op
+BenchmarkProgram/nested-16x8-2             	   24787	      7252 ns/op	    5968 B/op	      58 allocs/op
+BenchmarkProgram/count-lent-128-2          	  218121	       791.5 ns/op	     120 B/op	       4 allocs/op
+BenchmarkProgram/to-array-lent-128-2       	   76299	      2330 ns/op	    5808 B/op	      10 allocs/op
+BenchmarkProgram/reverse-lent-128-2        	   56785	      3154 ns/op	    8136 B/op	      12 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/bench
+cpu: Apple M2 Max
+BenchmarkProgram/return-constant-2         	 1982487	        90.77 ns/op	      64 B/op	       1 allocs/op
+BenchmarkProgram/native-128-2              	   38977	      4604 ns/op	     184 B/op	       5 allocs/op
+BenchmarkProgram/capability-128-2          	   23647	      7566 ns/op	    3264 B/op	     262 allocs/op
+BenchmarkProgram/loop-128-2                	   35269	      5115 ns/op	    4432 B/op	      10 allocs/op
+BenchmarkProgram/nested-16x8-2             	   24740	      7227 ns/op	    5968 B/op	      58 allocs/op
+BenchmarkProgram/count-lent-128-2          	  218388	       797.2 ns/op	     120 B/op	       4 allocs/op
+BenchmarkProgram/to-array-lent-128-2       	   74497	      2316 ns/op	    5808 B/op	      10 allocs/op
+BenchmarkProgram/reverse-lent-128-2        	   57154	      3182 ns/op	    8136 B/op	      12 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/bench
+cpu: Apple M2 Max
+BenchmarkProgram/return-constant-2         	 1968177	        91.87 ns/op	      64 B/op	       1 allocs/op
+BenchmarkProgram/native-128-2              	   39559	      4597 ns/op	     184 B/op	       5 allocs/op
+BenchmarkProgram/capability-128-2          	   23716	      7552 ns/op	    3264 B/op	     262 allocs/op
+BenchmarkProgram/loop-128-2                	   35277	      5056 ns/op	    4432 B/op	      10 allocs/op
+BenchmarkProgram/nested-16x8-2             	   24753	      7277 ns/op	    5968 B/op	      58 allocs/op
+BenchmarkProgram/count-lent-128-2          	  217717	       794.0 ns/op	     120 B/op	       4 allocs/op
+BenchmarkProgram/to-array-lent-128-2       	   75186	      2333 ns/op	    5808 B/op	      10 allocs/op
+BenchmarkProgram/reverse-lent-128-2        	   56848	      3187 ns/op	    8136 B/op	      12 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/bench
+cpu: Apple M2 Max
+BenchmarkProgram/return-constant-2         	 1952217	        90.97 ns/op	      64 B/op	       1 allocs/op
+BenchmarkProgram/native-128-2              	   39475	      4613 ns/op	     184 B/op	       5 allocs/op
+BenchmarkProgram/capability-128-2          	   23544	      7550 ns/op	    3264 B/op	     262 allocs/op
+BenchmarkProgram/loop-128-2                	   35648	      5056 ns/op	    4432 B/op	      10 allocs/op
+BenchmarkProgram/nested-16x8-2             	   24638	      7265 ns/op	    5968 B/op	      58 allocs/op
+BenchmarkProgram/count-lent-128-2          	  216007	       794.4 ns/op	     120 B/op	       4 allocs/op
+BenchmarkProgram/to-array-lent-128-2       	   75998	      2341 ns/op	    5808 B/op	      10 allocs/op
+BenchmarkProgram/reverse-lent-128-2        	   55879	      3177 ns/op	    8136 B/op	      12 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/bench
+cpu: Apple M2 Max
+BenchmarkProgram/return-constant-2         	 1953255	        90.72 ns/op	      64 B/op	       1 allocs/op
+BenchmarkProgram/native-128-2              	   39356	      4594 ns/op	     184 B/op	       5 allocs/op
+BenchmarkProgram/capability-128-2          	   23458	      7574 ns/op	    3264 B/op	     262 allocs/op
+BenchmarkProgram/loop-128-2                	   35242	      5088 ns/op	    4432 B/op	      10 allocs/op
+BenchmarkProgram/nested-16x8-2             	   24675	      7257 ns/op	    5968 B/op	      58 allocs/op
+BenchmarkProgram/count-lent-128-2          	  216061	       799.1 ns/op	     120 B/op	       4 allocs/op
+BenchmarkProgram/to-array-lent-128-2       	   74804	      2320 ns/op	    5808 B/op	      10 allocs/op
+BenchmarkProgram/reverse-lent-128-2        	   55993	      3197 ns/op	    8136 B/op	      12 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/bench
+cpu: Apple M2 Max
+BenchmarkProgram/return-constant-2         	 1974412	        91.26 ns/op	      64 B/op	       1 allocs/op
+BenchmarkProgram/native-128-2              	   39064	      4607 ns/op	     184 B/op	       5 allocs/op
+BenchmarkProgram/capability-128-2          	   23535	      7602 ns/op	    3264 B/op	     262 allocs/op
+BenchmarkProgram/loop-128-2                	   35450	      5066 ns/op	    4432 B/op	      10 allocs/op
+BenchmarkProgram/nested-16x8-2             	   24675	      7244 ns/op	    5968 B/op	      58 allocs/op
+BenchmarkProgram/count-lent-128-2          	  215581	       805.3 ns/op	     120 B/op	       4 allocs/op
+BenchmarkProgram/to-array-lent-128-2       	   75363	      2347 ns/op	    5808 B/op	      10 allocs/op
+BenchmarkProgram/reverse-lent-128-2        	   53894	      3231 ns/op	    8136 B/op	      12 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/bench
+cpu: Apple M2 Max
+BenchmarkProgram/return-constant-2         	 1966885	        90.71 ns/op	      64 B/op	       1 allocs/op
+BenchmarkProgram/native-128-2              	   39476	      4604 ns/op	     184 B/op	       5 allocs/op
+BenchmarkProgram/capability-128-2          	   23662	      7557 ns/op	    3264 B/op	     262 allocs/op
+BenchmarkProgram/loop-128-2                	   35290	      5106 ns/op	    4432 B/op	      10 allocs/op
+BenchmarkProgram/nested-16x8-2             	   24481	      7276 ns/op	    5968 B/op	      58 allocs/op
+BenchmarkProgram/count-lent-128-2          	  214596	       799.2 ns/op	     120 B/op	       4 allocs/op
+BenchmarkProgram/to-array-lent-128-2       	   75487	      2315 ns/op	    5808 B/op	      10 allocs/op
+BenchmarkProgram/reverse-lent-128-2        	   54992	      3188 ns/op	    8136 B/op	      12 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/bench
+cpu: Apple M2 Max
+BenchmarkProgram/return-constant-2         	 1987509	        90.00 ns/op	      64 B/op	       1 allocs/op
+BenchmarkProgram/native-128-2              	   39152	      4578 ns/op	     184 B/op	       5 allocs/op
+BenchmarkProgram/capability-128-2          	   23690	      7565 ns/op	    3264 B/op	     262 allocs/op
+BenchmarkProgram/loop-128-2                	   35353	      5089 ns/op	    4432 B/op	      10 allocs/op
+BenchmarkProgram/nested-16x8-2             	   24758	      7276 ns/op	    5968 B/op	      58 allocs/op
+BenchmarkProgram/count-lent-128-2          	  214425	       799.8 ns/op	     120 B/op	       4 allocs/op
+BenchmarkProgram/to-array-lent-128-2       	   74934	      2334 ns/op	    5808 B/op	      10 allocs/op
+BenchmarkProgram/reverse-lent-128-2        	   55239	      3194 ns/op	    8136 B/op	      12 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/bench
+cpu: Apple M2 Max
+BenchmarkProgram/return-constant-2         	 1963700	        91.35 ns/op	      64 B/op	       1 allocs/op
+BenchmarkProgram/native-128-2              	   39613	      4592 ns/op	     184 B/op	       5 allocs/op
+BenchmarkProgram/capability-128-2          	   23742	      7561 ns/op	    3264 B/op	     262 allocs/op
+BenchmarkProgram/loop-128-2                	   35718	      5061 ns/op	    4432 B/op	      10 allocs/op
+BenchmarkProgram/nested-16x8-2             	   24729	      7245 ns/op	    5968 B/op	      58 allocs/op
+BenchmarkProgram/count-lent-128-2          	  214566	       790.0 ns/op	     120 B/op	       4 allocs/op
+BenchmarkProgram/to-array-lent-128-2       	   75392	      2327 ns/op	    5808 B/op	      10 allocs/op
+BenchmarkProgram/reverse-lent-128-2        	   55670	      3182 ns/op	    8136 B/op	      12 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/bench
+cpu: Apple M2 Max
+BenchmarkProgram/return-constant-2         	 1970077	        91.29 ns/op	      64 B/op	       1 allocs/op
+BenchmarkProgram/native-128-2              	   38976	      4619 ns/op	     184 B/op	       5 allocs/op
+BenchmarkProgram/capability-128-2          	   23655	      7542 ns/op	    3264 B/op	     262 allocs/op
+BenchmarkProgram/loop-128-2                	   35329	      5066 ns/op	    4432 B/op	      10 allocs/op
+BenchmarkProgram/nested-16x8-2             	   24909	      7240 ns/op	    5968 B/op	      58 allocs/op
+BenchmarkProgram/count-lent-128-2          	  214801	       796.7 ns/op	     120 B/op	       4 allocs/op
+BenchmarkProgram/to-array-lent-128-2       	   73137	      2322 ns/op	    5808 B/op	      10 allocs/op
+BenchmarkProgram/reverse-lent-128-2        	   55470	      3181 ns/op	    8136 B/op	      12 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/bench
+cpu: Apple M2 Max
+BenchmarkProgram/return-constant-2         	 1980540	        90.66 ns/op	      64 B/op	       1 allocs/op
+BenchmarkProgram/native-128-2              	   39060	      4600 ns/op	     184 B/op	       5 allocs/op
+BenchmarkProgram/capability-128-2          	   23488	      7498 ns/op	    3264 B/op	     262 allocs/op
+BenchmarkProgram/loop-128-2                	   34750	      5093 ns/op	    4432 B/op	      10 allocs/op
+BenchmarkProgram/nested-16x8-2             	   24669	      7258 ns/op	    5968 B/op	      58 allocs/op
+BenchmarkProgram/count-lent-128-2          	  216706	       789.3 ns/op	     120 B/op	       4 allocs/op
+BenchmarkProgram/to-array-lent-128-2       	   75982	      2354 ns/op	    5808 B/op	      10 allocs/op
+BenchmarkProgram/reverse-lent-128-2        	   56810	      3187 ns/op	    8136 B/op	      12 allocs/op
+PASS
