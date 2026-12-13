@@ -1,0 +1,15 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/engine
+cpu: Apple M2 Max
+BenchmarkSessionRun/no_hook-2         	  144124	      1190 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkSessionRun/no_hook-2         	  149846	      1171 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkSessionRun/no_hook-2         	  123997	      1400 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkSessionRun/after_success-2   	  146036	      1186 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkSessionRun/after_success-2   	  149757	      1178 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkSessionRun/after_success-2   	  151033	      1185 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkSessionRun/after_failure-2   	  128017	      1398 ns/op	    1584 B/op	      29 allocs/op
+BenchmarkSessionRun/after_failure-2   	  128263	      1393 ns/op	    1584 B/op	      29 allocs/op
+BenchmarkSessionRun/after_failure-2   	  129121	      1400 ns/op	    1584 B/op	      29 allocs/op
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/engine	1.996s

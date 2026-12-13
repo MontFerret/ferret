@@ -1,0 +1,14 @@
+=== RUN   TestCX12Catalog
+--- PASS: TestCX12Catalog (0.19s)
+=== RUN   TestOrdinary
+--- PASS: TestOrdinary (0.17s)
+=== RUN   TestCX12Catalog
+--- PASS: TestCX12Catalog (0.00s)
+=== RUN   TestOrdinary
+--- PASS: TestOrdinary (0.01s)
+=== RUN   TestCX12Catalog
+--- PASS: TestCX12Catalog (0.01s)
+=== RUN   TestOrdinary
+--- PASS: TestOrdinary (0.01s)
+PASS
+ok  	example.org/partner	1.753s

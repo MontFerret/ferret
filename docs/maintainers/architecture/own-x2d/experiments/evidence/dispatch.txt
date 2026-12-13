@@ -1,0 +1,576 @@
+round 1 arm 1 B0 2026-12-13T15:46:43Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   14786	      8073 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get128-2           	   10000	     10497 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/nested-2           	   16784	      7106 ns/op	    5328 B/op	      42 allocs/op
+PASS
+round 1 arm 2 B1s 2026-12-13T15:46:43Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   17121	      6995 ns/op	    4536 B/op	      12 allocs/op
+BenchmarkVM/get128-2           	   14156	      8478 ns/op	    6560 B/op	     139 allocs/op
+BenchmarkVM/nested-2           	   19165	      6266 ns/op	    5408 B/op	      43 allocs/op
+PASS
+round 1 arm 3 B4 2026-12-13T15:46:43Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   16758	      7140 ns/op	    4616 B/op	      12 allocs/op
+BenchmarkVM/get128-2           	   13920	      8585 ns/op	    6640 B/op	     139 allocs/op
+BenchmarkVM/nested-2           	   16137	      7407 ns/op	    6768 B/op	      43 allocs/op
+PASS
+round 1 arm 4 dup 2026-12-13T15:46:44Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   14731	      8111 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get128-2           	   10000	     10705 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/nested-2           	   16788	      7121 ns/op	    5328 B/op	      42 allocs/op
+PASS
+round 2 arm 1 dup 2026-12-13T15:46:44Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   14780	      8113 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get128-2           	   10000	     10811 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/nested-2           	   16407	      7264 ns/op	    5328 B/op	      42 allocs/op
+PASS
+round 2 arm 2 B4 2026-12-13T15:46:45Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   16621	      7219 ns/op	    4616 B/op	      12 allocs/op
+BenchmarkVM/get128-2           	   13642	      8788 ns/op	    6640 B/op	     139 allocs/op
+BenchmarkVM/nested-2           	   15795	      7573 ns/op	    6768 B/op	      43 allocs/op
+PASS
+round 2 arm 3 B1s 2026-12-13T15:46:45Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   16935	      7080 ns/op	    4536 B/op	      12 allocs/op
+BenchmarkVM/get128-2           	   13876	      8624 ns/op	    6560 B/op	     139 allocs/op
+BenchmarkVM/nested-2           	   18792	      6354 ns/op	    5408 B/op	      43 allocs/op
+PASS
+round 2 arm 4 B0 2026-12-13T15:46:45Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   14671	      8200 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get128-2           	   10000	     10706 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/nested-2           	   16616	      7259 ns/op	    5328 B/op	      42 allocs/op
+PASS
+round 3 arm 1 B1s 2026-12-13T15:46:46Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   16962	      7220 ns/op	    4536 B/op	      12 allocs/op
+BenchmarkVM/get128-2           	   14064	      8506 ns/op	    6560 B/op	     139 allocs/op
+BenchmarkVM/nested-2           	   18644	      6440 ns/op	    5408 B/op	      43 allocs/op
+PASS
+round 3 arm 2 B4 2026-12-13T15:46:46Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   10000	     12415 ns/op	    4616 B/op	      12 allocs/op
+BenchmarkVM/get128-2           	   13548	      8827 ns/op	    6640 B/op	     139 allocs/op
+BenchmarkVM/nested-2           	   14908	      8044 ns/op	    6768 B/op	      43 allocs/op
+PASS
+round 3 arm 3 dup 2026-12-13T15:46:47Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   14242	      9601 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get128-2           	    6650	     23490 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/nested-2           	    6610	     19011 ns/op	    5328 B/op	      42 allocs/op
+PASS
+round 3 arm 4 B0 2026-12-13T15:46:47Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	    5995	     18862 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get128-2           	   10000	     26738 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/nested-2           	    6292	     18857 ns/op	    5328 B/op	      42 allocs/op
+PASS
+round 4 arm 1 B0 2026-12-13T15:46:48Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	    4720	     24216 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get128-2           	    6961	     22822 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/nested-2           	    7488	     19521 ns/op	    5328 B/op	      42 allocs/op
+PASS
+round 4 arm 2 dup 2026-12-13T15:46:48Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   10000	     12501 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get128-2           	    6619	     16796 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/nested-2           	   14962	      7892 ns/op	    5328 B/op	      42 allocs/op
+PASS
+round 4 arm 3 B4 2026-12-13T15:46:49Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   15084	      7989 ns/op	    4616 B/op	      12 allocs/op
+BenchmarkVM/get128-2           	   12016	     10124 ns/op	    6640 B/op	     139 allocs/op
+BenchmarkVM/nested-2           	   13674	      8650 ns/op	    6768 B/op	      43 allocs/op
+PASS
+round 4 arm 4 B1s 2026-12-13T15:46:49Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   15610	      7615 ns/op	    4536 B/op	      12 allocs/op
+BenchmarkVM/get128-2           	   13824	      8678 ns/op	    6560 B/op	     139 allocs/op
+BenchmarkVM/nested-2           	   18538	      6405 ns/op	    5408 B/op	      43 allocs/op
+PASS
+round 5 arm 1 B4 2026-12-13T15:46:50Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   16186	      7459 ns/op	    4616 B/op	      12 allocs/op
+BenchmarkVM/get128-2           	   13509	      8855 ns/op	    6640 B/op	     139 allocs/op
+BenchmarkVM/nested-2           	   15544	      7653 ns/op	    6768 B/op	      43 allocs/op
+PASS
+round 5 arm 2 dup 2026-12-13T15:46:50Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   14473	      8311 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get128-2           	   10000	     11091 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/nested-2           	   16088	      7407 ns/op	    5328 B/op	      42 allocs/op
+PASS
+round 5 arm 3 B0 2026-12-13T15:46:51Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   14209	      8456 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get128-2           	   10000	     11868 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/nested-2           	   15567	      7567 ns/op	    5328 B/op	      42 allocs/op
+PASS
+round 5 arm 4 B1s 2026-12-13T15:46:51Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   15964	      7476 ns/op	    4536 B/op	      12 allocs/op
+BenchmarkVM/get128-2           	   12648	      9372 ns/op	    6560 B/op	     139 allocs/op
+BenchmarkVM/nested-2           	   17551	      7090 ns/op	    5408 B/op	      43 allocs/op
+PASS
+round 6 arm 1 B1s 2026-12-13T15:46:51Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   15853	      7985 ns/op	    4536 B/op	      12 allocs/op
+BenchmarkVM/get128-2           	   10000	     12296 ns/op	    6560 B/op	     139 allocs/op
+BenchmarkVM/nested-2           	   17086	      6871 ns/op	    5408 B/op	      43 allocs/op
+PASS
+round 6 arm 2 B0 2026-12-13T15:46:52Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   10000	     12095 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get128-2           	   10000	     12036 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/nested-2           	   15580	      7687 ns/op	    5328 B/op	      42 allocs/op
+PASS
+round 6 arm 3 dup 2026-12-13T15:46:52Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   12674	      9324 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get128-2           	    3176	     36108 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/nested-2           	   12774	      9658 ns/op	    5328 B/op	      42 allocs/op
+PASS
+round 6 arm 4 B4 2026-12-13T15:46:53Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	    9129	     12835 ns/op	    4616 B/op	      12 allocs/op
+BenchmarkVM/get128-2           	    6559	     21681 ns/op	    6640 B/op	     139 allocs/op
+BenchmarkVM/nested-2           	   15472	      8018 ns/op	    6768 B/op	      43 allocs/op
+PASS
+round 7 arm 1 dup 2026-12-13T15:46:53Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   13974	      8572 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get128-2           	   10000	     11748 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/nested-2           	   14679	      7910 ns/op	    5328 B/op	      42 allocs/op
+PASS
+round 7 arm 2 B0 2026-12-13T15:46:54Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   14376	      8352 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get128-2           	   10000	     11225 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/nested-2           	   15603	      7822 ns/op	    5328 B/op	      42 allocs/op
+PASS
+round 7 arm 3 B1s 2026-12-13T15:46:54Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   16042	      8179 ns/op	    4536 B/op	      12 allocs/op
+BenchmarkVM/get128-2           	   13238	      9099 ns/op	    6560 B/op	     139 allocs/op
+BenchmarkVM/nested-2           	   16455	      7182 ns/op	    5408 B/op	      43 allocs/op
+PASS
+round 7 arm 4 B4 2026-12-13T15:46:55Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   15180	      8064 ns/op	    4616 B/op	      12 allocs/op
+BenchmarkVM/get128-2           	   10000	     10420 ns/op	    6640 B/op	     139 allocs/op
+BenchmarkVM/nested-2           	   12694	     10367 ns/op	    6768 B/op	      43 allocs/op
+PASS
+round 8 arm 1 B4 2026-12-13T15:46:55Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   10148	     12170 ns/op	    4616 B/op	      12 allocs/op
+BenchmarkVM/get128-2           	   10000	     17835 ns/op	    6640 B/op	     139 allocs/op
+BenchmarkVM/nested-2           	   10000	     20579 ns/op	    6768 B/op	      43 allocs/op
+PASS
+round 8 arm 2 B1s 2026-12-13T15:46:56Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	    7281	     17548 ns/op	    4536 B/op	      12 allocs/op
+BenchmarkVM/get128-2           	    6272	     20446 ns/op	    6560 B/op	     139 allocs/op
+BenchmarkVM/nested-2           	   10000	     17514 ns/op	    5408 B/op	      43 allocs/op
+PASS
+round 8 arm 3 B0 2026-12-13T15:46:56Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	    5946	     22597 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get128-2           	    9176	     27218 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/nested-2           	    5972	     18728 ns/op	    5328 B/op	      42 allocs/op
+PASS
+round 8 arm 4 dup 2026-12-13T15:46:57Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   12513	      9540 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get128-2           	   10000	     13132 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/nested-2           	   12844	      9033 ns/op	    5328 B/op	      42 allocs/op
+PASS
+round 9 arm 1 B0 2026-12-13T15:46:57Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   12559	      9467 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get128-2           	   10000	     11945 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/nested-2           	   13790	      8536 ns/op	    5328 B/op	      42 allocs/op
+PASS
+round 9 arm 2 B1s 2026-12-13T15:46:58Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   13485	      9122 ns/op	    4536 B/op	      12 allocs/op
+BenchmarkVM/get128-2           	   10000	     11633 ns/op	    6560 B/op	     139 allocs/op
+BenchmarkVM/nested-2           	   13148	      8234 ns/op	    5408 B/op	      43 allocs/op
+PASS
+round 9 arm 3 B4 2026-12-13T15:46:58Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   10000	     13487 ns/op	    4616 B/op	      12 allocs/op
+BenchmarkVM/get128-2           	    9907	     11923 ns/op	    6640 B/op	     139 allocs/op
+BenchmarkVM/nested-2           	   12085	      9868 ns/op	    6768 B/op	      43 allocs/op
+PASS
+round 9 arm 4 dup 2026-12-13T15:46:59Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   10000	     10304 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get128-2           	   10000	     15688 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/nested-2           	   10000	     10238 ns/op	    5328 B/op	      42 allocs/op
+PASS
+round 10 arm 1 dup 2026-12-13T15:46:59Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   13210	      8931 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get128-2           	   10000	     11497 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/nested-2           	   10000	     17161 ns/op	    5328 B/op	      42 allocs/op
+PASS
+round 10 arm 2 B4 2026-12-13T15:47:00Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   10070	     11070 ns/op	    4616 B/op	      12 allocs/op
+BenchmarkVM/get128-2           	    9571	     14953 ns/op	    6640 B/op	     139 allocs/op
+BenchmarkVM/nested-2           	   10000	     12248 ns/op	    6768 B/op	      43 allocs/op
+PASS
+round 10 arm 3 B1s 2026-12-13T15:47:00Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   10000	     11152 ns/op	    4536 B/op	      12 allocs/op
+BenchmarkVM/get128-2           	   10000	     15851 ns/op	    6560 B/op	     139 allocs/op
+BenchmarkVM/nested-2           	   18412	      6507 ns/op	    5408 B/op	      43 allocs/op
+PASS
+round 10 arm 4 B0 2026-12-13T15:47:01Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   13642	      8774 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get128-2           	   10000	     11387 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/nested-2           	   14665	      8072 ns/op	    5328 B/op	      42 allocs/op
+PASS
+round 11 arm 1 B1s 2026-12-13T15:47:01Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   14202	      9101 ns/op	    4536 B/op	      12 allocs/op
+BenchmarkVM/get128-2           	   12212	      9782 ns/op	    6560 B/op	     139 allocs/op
+BenchmarkVM/nested-2           	   16288	      7280 ns/op	    5408 B/op	      43 allocs/op
+PASS
+round 11 arm 2 B4 2026-12-13T15:47:02Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   14821	      7989 ns/op	    4616 B/op	      12 allocs/op
+BenchmarkVM/get128-2           	   12242	     10074 ns/op	    6640 B/op	     139 allocs/op
+BenchmarkVM/nested-2           	   10000	     11151 ns/op	    6768 B/op	      43 allocs/op
+PASS
+round 11 arm 3 dup 2026-12-13T15:47:02Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	    5689	     24732 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get128-2           	    4485	     22339 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/nested-2           	   10000	     16196 ns/op	    5328 B/op	      42 allocs/op
+PASS
+round 11 arm 4 B0 2026-12-13T15:47:03Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	    5840	     20714 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get128-2           	    4299	     29009 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/nested-2           	    5109	     23372 ns/op	    5328 B/op	      42 allocs/op
+PASS
+round 12 arm 1 B0 2026-12-13T15:47:03Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   13782	      8801 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get128-2           	    5282	     20544 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/nested-2           	    9254	     13042 ns/op	    5328 B/op	      42 allocs/op
+PASS
+round 12 arm 2 dup 2026-12-13T15:47:04Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	    8150	     14062 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get128-2           	    7545	     27895 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/nested-2           	    6346	     19340 ns/op	    5328 B/op	      42 allocs/op
+PASS
+round 12 arm 3 B4 2026-12-13T15:47:04Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   10000	     21040 ns/op	    4616 B/op	      12 allocs/op
+BenchmarkVM/get128-2           	    5797	     21214 ns/op	    6640 B/op	     139 allocs/op
+BenchmarkVM/nested-2           	    7938	     13571 ns/op	    6768 B/op	      43 allocs/op
+PASS
+round 12 arm 4 B1s 2026-12-13T15:47:05Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	    6938	     20780 ns/op	    4536 B/op	      12 allocs/op
+BenchmarkVM/get128-2           	    6326	     22191 ns/op	    6560 B/op	     139 allocs/op
+BenchmarkVM/nested-2           	    8841	     15887 ns/op	    5408 B/op	      43 allocs/op
+PASS
+round 13 arm 1 B4 2026-12-13T15:47:05Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	    6951	     16531 ns/op	    4616 B/op	      12 allocs/op
+BenchmarkVM/get128-2           	    6904	     16229 ns/op	    6640 B/op	     139 allocs/op
+BenchmarkVM/nested-2           	   10000	     14148 ns/op	    6768 B/op	      43 allocs/op
+PASS
+round 13 arm 2 dup 2026-12-13T15:47:06Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	    7578	     14520 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get128-2           	    6898	     16826 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/nested-2           	    9483	     13277 ns/op	    5328 B/op	      42 allocs/op
+PASS
+round 13 arm 3 B0 2026-12-13T15:47:06Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	    8011	     17752 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get128-2           	   10000	     23779 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/nested-2           	    9987	     12098 ns/op	    5328 B/op	      42 allocs/op
+PASS
+round 13 arm 4 B1s 2026-12-13T15:47:07Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   10000	     10804 ns/op	    4536 B/op	      12 allocs/op
+BenchmarkVM/get128-2           	    8985	     12821 ns/op	    6560 B/op	     139 allocs/op
+BenchmarkVM/nested-2           	   10000	     10830 ns/op	    5408 B/op	      43 allocs/op
+PASS
+round 14 arm 1 B1s 2026-12-13T15:47:07Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   10000	     15309 ns/op	    4536 B/op	      12 allocs/op
+BenchmarkVM/get128-2           	   10000	     14023 ns/op	    6560 B/op	     139 allocs/op
+BenchmarkVM/nested-2           	    9088	     12395 ns/op	    5408 B/op	      43 allocs/op
+PASS
+round 14 arm 2 B0 2026-12-13T15:47:08Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   10000	     11622 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get128-2           	   10000	     18934 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/nested-2           	    8440	     14423 ns/op	    5328 B/op	      42 allocs/op
+PASS
+round 14 arm 3 dup 2026-12-13T15:47:09Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   10270	     11932 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get128-2           	    6103	     19133 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/nested-2           	   10137	     11262 ns/op	    5328 B/op	      42 allocs/op
+PASS
+round 14 arm 4 B4 2026-12-13T15:47:09Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   10000	     13188 ns/op	    4616 B/op	      12 allocs/op
+BenchmarkVM/get128-2           	    8025	     16331 ns/op	    6640 B/op	     139 allocs/op
+BenchmarkVM/nested-2           	    9014	     15019 ns/op	    6768 B/op	      43 allocs/op
+PASS
+round 15 arm 1 dup 2026-12-13T15:47:09Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   10000	     14196 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get128-2           	   10000	     20352 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/nested-2           	    7224	     15171 ns/op	    5328 B/op	      42 allocs/op
+PASS
+round 15 arm 2 B0 2026-12-13T15:47:10Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   10000	     15555 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get128-2           	    7501	     16779 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/nested-2           	    9714	     11147 ns/op	    5328 B/op	      42 allocs/op
+PASS
+round 15 arm 3 B1s 2026-12-13T15:47:11Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   10000	     10887 ns/op	    4536 B/op	      12 allocs/op
+BenchmarkVM/get128-2           	   10000	     13863 ns/op	    6560 B/op	     139 allocs/op
+BenchmarkVM/nested-2           	   10000	     10246 ns/op	    5408 B/op	      43 allocs/op
+PASS
+round 15 arm 4 B4 2026-12-13T15:47:11Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   12157	     10292 ns/op	    4616 B/op	      12 allocs/op
+BenchmarkVM/get128-2           	   10000	     12731 ns/op	    6640 B/op	     139 allocs/op
+BenchmarkVM/nested-2           	   12818	      9777 ns/op	    6768 B/op	      43 allocs/op
+PASS
+round 16 arm 1 B4 2026-12-13T15:47:11Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   10000	     13305 ns/op	    4616 B/op	      12 allocs/op
+BenchmarkVM/get128-2           	   10000	     12590 ns/op	    6640 B/op	     139 allocs/op
+BenchmarkVM/nested-2           	   10000	     11040 ns/op	    6768 B/op	      43 allocs/op
+PASS
+round 16 arm 2 B1s 2026-12-13T15:47:12Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   12650	      9350 ns/op	    4536 B/op	      12 allocs/op
+BenchmarkVM/get128-2           	   10000	     11622 ns/op	    6560 B/op	     139 allocs/op
+BenchmarkVM/nested-2           	   12009	      9390 ns/op	    5408 B/op	      43 allocs/op
+PASS
+round 16 arm 3 B0 2026-12-13T15:47:12Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	    9150	     11208 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get128-2           	   10000	     14668 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/nested-2           	   10893	     10131 ns/op	    5328 B/op	      42 allocs/op
+PASS
+round 16 arm 4 dup 2026-12-13T15:47:13Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkVM/fixed128-2         	   10000	     10601 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get128-2           	    9733	     13374 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/nested-2           	   10000	     10088 ns/op	    5328 B/op	      42 allocs/op
+PASS

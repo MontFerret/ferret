@@ -1,0 +1,8 @@
+build workload ns/op ops/s bytes/op allocs/op
+B1s Managed/reverse 93.850 10655301 136.0 3.0
+B1s Managed/scan 75.255 13288154 88.0 2.0
+B4 Managed/reverse 156.700 6381621 216.0 4.0
+B4 Managed/scan 130.500 7662835 168.0 3.0
+pair workload delta_ns delta_pct delta_B delta_alloc up/nonzero p holm review
+B4/B1s Managed/reverse +61.715 +66.76 +80.0 +1.0 16/16 1.5259e-05 3.0518e-05 signal
+B4/B1s Managed/scan +54.820 +73.60 +80.0 +1.0 16/16 1.5259e-05 3.0518e-05 signal
