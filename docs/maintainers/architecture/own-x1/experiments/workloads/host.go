@@ -110,13 +110,13 @@ func (s *Stats) Register(fns runtime.FunctionDefs) {
 	var ids atomic.Uint64
 
 	fns.A1().
-		Add("NOOP", func(_ context.Context, arg runtime.Value) (runtime.Value, error) {
+		Add("NOOP", func(_ callContext, arg runtime.Value) (runtime.Value, error) {
 			return arg, nil
 		}).
-		Add("TOKEN", func(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
+		Add("TOKEN", func(ctx callContext, arg runtime.Value) (runtime.Value, error) {
 			return &token{n: runtime.ToIntSafe(ctx, arg)}, nil
 		}).
-		Add("OPEN", func(ctx context.Context, _ runtime.Value) (runtime.Value, error) {
+		Add("OPEN", func(ctx callContext, _ runtime.Value) (runtime.Value, error) {
 			s.Opened.Add(1)
 
 			h := &handle{stats: s, id: ids.Add(1)}
@@ -124,7 +124,7 @@ func (s *Stats) Register(fns runtime.FunctionDefs) {
 
 			return h, nil
 		}).
-		Add("USE", func(_ context.Context, arg runtime.Value) (runtime.Value, error) {
+		Add("USE", func(_ callContext, arg runtime.Value) (runtime.Value, error) {
 			h, ok := arg.(*handle)
 			if !ok {
 				return runtime.None, runtime.Error(runtime.ErrInvalidArgument, "not a handle")
@@ -136,7 +136,7 @@ func (s *Stats) Register(fns runtime.FunctionDefs) {
 
 			return runtime.Int(h.id & 1), nil
 		}).
-		Add("RELEASE", func(_ context.Context, arg runtime.Value) (runtime.Value, error) {
+		Add("RELEASE", func(_ callContext, arg runtime.Value) (runtime.Value, error) {
 			h, ok := arg.(*handle)
 			if !ok {
 				return runtime.None, runtime.Error(runtime.ErrInvalidArgument, "not a handle")
@@ -148,7 +148,7 @@ func (s *Stats) Register(fns runtime.FunctionDefs) {
 
 			return runtime.None, h.Close()
 		}).
-		Add("CURSOR", func(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
+		Add("CURSOR", func(ctx callContext, arg runtime.Value) (runtime.Value, error) {
 			return &cursor{stats: s, size: runtime.ToIntSafe(ctx, arg)}, nil
 		})
 }

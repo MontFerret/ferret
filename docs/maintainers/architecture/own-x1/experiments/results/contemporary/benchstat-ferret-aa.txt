@@ -1,0 +1,980 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/engine
+cpu: Apple M2 Max
+                                                                    │ bench-ferret-i0.txt │     bench-ferret-i0-again.txt      │
+                                                                    │       sec/op        │    sec/op     vs base              │
+DebugSessionVariablePage/array/100-12                                       2.058µ ±   4%   2.099µ ±  7%       ~ (p=0.476 n=7)
+DebugSessionVariablePage/array/10000-12                                     2.178µ ±  34%   2.129µ ±  5%       ~ (p=0.710 n=7)
+DebugSessionVariablePage/array/1000000-12                                   1.875µ ±   6%   1.870µ ±  5%       ~ (p=0.620 n=7)
+DebugSessionVariablePage/dataset/100-12                                     2.064µ ±   5%   2.158µ ±  6%       ~ (p=0.128 n=7)
+DebugSessionVariablePage/dataset/10000-12                                   2.104µ ±   7%   2.122µ ±  5%       ~ (p=0.644 n=7)
+DebugSessionVariablePage/dataset/1000000-12                                 1.823µ ±   4%   1.837µ ±  4%       ~ (p=0.301 n=7)
+DebugSessionRepeatedSourcePoints-12                                         62.40µ ±   9%   62.24µ ±  8%       ~ (p=0.594 n=7)
+DebugSessionBreakpointChecks/Empty-12                                       19.01µ ±   4%   19.76µ ±  6%       ~ (p=0.128 n=7)
+DebugSessionBreakpointChecks/Populated-12                                   19.69µ ±   4%   20.24µ ±  7%       ~ (p=0.318 n=7)
+DebugSessionBreakpointChecks/FrequentHits-12                                64.34µ ±   6%   65.53µ ±  7%       ~ (p=0.318 n=7)
+DebugSessionPausedCallerFrameInspection-12                                  203.9n ±   9%   199.2n ±  5%       ~ (p=0.902 n=7)
+DebugSessionCancellationCleanup-12                                          5.593µ ±   7%   5.546µ ±  8%       ~ (p=0.710 n=7)
+EngineFSRootLifecycle-12                                                    369.6µ ±  27%   370.9µ ±  4%       ~ (p=1.000 n=7)
+EngineCompilePlan/ordinary-12                                               39.04µ ±  85%   40.86µ ± 11%       ~ (p=0.259 n=7)
+EngineCompilePlan/debug-12                                                  26.32µ ±  20%   27.48µ ±  8%       ~ (p=0.620 n=7)
+EngineLoadPlan-12                                                           4.333µ ± 108%   4.526µ ±  7%       ~ (p=0.710 n=7)
+BufferedOutput/32/Collect-12                                                304.3n ±  10%   304.9n ±  8%       ~ (p=0.902 n=7)
+BufferedOutput/32/Discard-12                                                329.5n ±  10%   320.6n ±  9%       ~ (p=0.318 n=7)
+BufferedOutput/32/Writer-12                                                 330.1n ±  42%   331.0n ±  4%       ~ (p=0.535 n=7)
+BufferedOutput/65536/Collect-12                                             306.2n ±  98%   314.9n ±  7%       ~ (p=0.644 n=7)
+BufferedOutput/65536/Discard-12                                             309.2n ±   8%   330.0n ±  7%       ~ (p=0.209 n=7)
+BufferedOutput/65536/Writer-12                                              1.299µ ±  14%   1.337µ ±  8%       ~ (p=0.456 n=7)
+BufferedOutput/1048576/Collect-12                                           275.1n ±  15%   291.2n ±  7%       ~ (p=0.620 n=7)
+BufferedOutput/1048576/Discard-12                                           308.6n ±  12%   294.5n ±  8%       ~ (p=0.902 n=7)
+BufferedOutput/1048576/Writer-12                                            19.45µ ±  15%   19.53µ ±  9%       ~ (p=0.902 n=7)
+SessionCodecIterable/application/json/scalars-12                            49.24µ ±  12%   48.18µ ± 11%       ~ (p=0.383 n=7)
+SessionCodecIterable/application/json/resources-12                          312.6µ ±   7%   316.8µ ±  4%       ~ (p=0.902 n=7)
+SessionCodecIterable/application/json/containers/depth_1-12                 580.3µ ±   5%   562.4µ ±  8%       ~ (p=0.710 n=7)
+SessionCodecIterable/application/json/containers/depth_8-12                 2.067m ±   4%   2.115m ±  6%       ~ (p=0.318 n=7)
+SessionCodecIterable/application/json/containers/depth_32-12                7.685m ±   6%   7.793m ±  7%       ~ (p=0.620 n=7)
+SessionCodecIterable/application/vnd.msgpack/scalars-12                     50.60µ ±   4%   49.09µ ±  6%       ~ (p=0.383 n=7)
+SessionCodecIterable/application/vnd.msgpack/resources-12                   294.1µ ±   6%   289.3µ ±  7%       ~ (p=0.383 n=7)
+SessionCodecIterable/application/vnd.msgpack/containers/depth_1-12          503.9µ ±   8%   482.8µ ±  6%       ~ (p=0.165 n=7)
+SessionCodecIterable/application/vnd.msgpack/containers/depth_8-12          1.954m ±   7%   1.924m ±  4%       ~ (p=0.902 n=7)
+SessionCodecIterable/application/vnd.msgpack/containers/depth_32-12         6.625m ±   5%   6.775m ±  8%       ~ (p=1.000 n=7)
+PlanNewSession-12                                                           293.8n ±   7%   302.5n ±  8%       ~ (p=0.456 n=7)
+PlanNewSessionWithSessionFSRoot-12                                          11.66µ ±   8%   12.08µ ± 11%       ~ (p=0.259 n=7)
+PlanNewDebugSession-12                                                      2.063µ ±  10%   2.210µ ± 92%       ~ (p=0.073 n=7)
+PlanNewDebugSessionWithSessionFSRoot-12                                     14.12µ ±  13%   15.52µ ± 10%       ~ (p=0.128 n=7)
+NewSessionOptions/default-12                                                7.750n ±   3%   7.786n ±  1%       ~ (p=0.128 n=7)
+NewSessionOptions/configured-12                                             479.8n ± 104%   482.1n ±  7%       ~ (p=0.620 n=7)
+SessionRun/no_hook-12                                                       1.231µ ±   5%   1.299µ ±  9%       ~ (p=0.073 n=7)
+SessionRun/after_success-12                                                 1.240µ ±   8%   1.281µ ±  7%       ~ (p=0.097 n=7)
+SessionRun/after_failure-12                                                 1.455µ ±   8%   1.475µ ±  9%       ~ (p=0.301 n=7)
+geomean                                                                     8.178µ          8.291µ        +1.39%
+
+                                                                    │ bench-ferret-i0.txt │      bench-ferret-i0-again.txt       │
+                                                                    │        B/op         │     B/op      vs base                │
+DebugSessionVariablePage/array/100-12                                      3.016Ki ± 0%     3.016Ki ± 0%       ~ (p=1.000 n=7) ¹
+DebugSessionVariablePage/array/10000-12                                    3.047Ki ± 0%     3.047Ki ± 0%       ~ (p=1.000 n=7) ¹
+DebugSessionVariablePage/array/1000000-12                                  3.094Ki ± 0%     3.094Ki ± 0%       ~ (p=1.000 n=7) ¹
+DebugSessionVariablePage/dataset/100-12                                    3.016Ki ± 0%     3.016Ki ± 0%       ~ (p=1.000 n=7) ¹
+DebugSessionVariablePage/dataset/10000-12                                  3.047Ki ± 0%     3.047Ki ± 0%       ~ (p=1.000 n=7) ¹
+DebugSessionVariablePage/dataset/1000000-12                                3.094Ki ± 0%     3.094Ki ± 0%       ~ (p=1.000 n=7) ¹
+DebugSessionRepeatedSourcePoints-12                                        65.88Ki ± 0%     65.88Ki ± 0%       ~ (p=0.387 n=7)
+DebugSessionBreakpointChecks/Empty-12                                      13.23Ki ± 0%     13.23Ki ± 0%       ~ (p=1.000 n=7) ¹
+DebugSessionBreakpointChecks/Populated-12                                  13.74Ki ± 0%     13.74Ki ± 0%       ~ (p=1.000 n=7)
+DebugSessionBreakpointChecks/FrequentHits-12                               67.69Ki ± 0%     67.69Ki ± 0%       ~ (p=1.000 n=7)
+DebugSessionPausedCallerFrameInspection-12                                   208.0 ± 0%       208.0 ± 0%       ~ (p=1.000 n=7) ¹
+DebugSessionCancellationCleanup-12                                         8.618Ki ± 0%     8.616Ki ± 0%       ~ (p=0.725 n=7)
+EngineFSRootLifecycle-12                                                   189.0Ki ± 0%     189.0Ki ± 0%       ~ (p=0.706 n=7)
+EngineCompilePlan/ordinary-12                                              35.15Ki ± 6%     35.21Ki ± 1%       ~ (p=0.165 n=7)
+EngineCompilePlan/debug-12                                                 22.26Ki ± 0%     22.26Ki ± 0%       ~ (p=1.000 n=7)
+EngineLoadPlan-12                                                          2.962Ki ± 0%     2.962Ki ± 0%       ~ (p=1.000 n=7) ¹
+BufferedOutput/32/Collect-12                                                 400.0 ± 0%       400.0 ± 0%       ~ (p=1.000 n=7) ¹
+BufferedOutput/32/Discard-12                                                 400.0 ± 0%       400.0 ± 0%       ~ (p=1.000 n=7) ¹
+BufferedOutput/32/Writer-12                                                  400.0 ± 0%       400.0 ± 0%       ~ (p=1.000 n=7) ¹
+BufferedOutput/65536/Collect-12                                              400.0 ± 0%       400.0 ± 0%       ~ (p=1.000 n=7) ¹
+BufferedOutput/65536/Discard-12                                              400.0 ± 0%       400.0 ± 0%       ~ (p=1.000 n=7) ¹
+BufferedOutput/65536/Writer-12                                               400.0 ± 0%       400.0 ± 0%       ~ (p=1.000 n=7) ¹
+BufferedOutput/1048576/Collect-12                                            400.0 ± 0%       400.0 ± 0%       ~ (p=1.000 n=7) ¹
+BufferedOutput/1048576/Discard-12                                            400.0 ± 0%       400.0 ± 0%       ~ (p=1.000 n=7) ¹
+BufferedOutput/1048576/Writer-12                                             593.0 ± 8%       593.0 ± 2%       ~ (p=0.931 n=7)
+SessionCodecIterable/application/json/scalars-12                           15.34Ki ± 0%     15.34Ki ± 0%       ~ (p=0.462 n=7)
+SessionCodecIterable/application/json/resources-12                         294.6Ki ± 0%     294.6Ki ± 0%       ~ (p=0.925 n=7)
+SessionCodecIterable/application/json/containers/depth_1-12                399.0Ki ± 0%     399.0Ki ± 0%       ~ (p=0.401 n=7)
+SessionCodecIterable/application/json/containers/depth_8-12                1.017Mi ± 0%     1.017Mi ± 0%       ~ (p=0.318 n=7)
+SessionCodecIterable/application/json/containers/depth_32-12               3.296Mi ± 0%     3.296Mi ± 0%       ~ (p=0.535 n=7)
+SessionCodecIterable/application/vnd.msgpack/scalars-12                    73.75Ki ± 0%     73.75Ki ± 0%       ~ (p=0.712 n=7)
+SessionCodecIterable/application/vnd.msgpack/resources-12                  425.1Ki ± 0%     425.1Ki ± 0%       ~ (p=0.732 n=7)
+SessionCodecIterable/application/vnd.msgpack/containers/depth_1-12         505.4Ki ± 0%     505.4Ki ± 0%       ~ (p=1.000 n=7)
+SessionCodecIterable/application/vnd.msgpack/containers/depth_8-12         1.152Mi ± 0%     1.152Mi ± 0%       ~ (p=0.222 n=7)
+SessionCodecIterable/application/vnd.msgpack/containers/depth_32-12        3.408Mi ± 0%     3.408Mi ± 0%       ~ (p=0.830 n=7)
+PlanNewSession-12                                                            464.0 ± 0%       464.0 ± 0%       ~ (p=1.000 n=7) ¹
+PlanNewSessionWithSessionFSRoot-12                                           952.0 ± 0%       952.0 ± 0%       ~ (p=1.000 n=7) ¹
+PlanNewDebugSession-12                                                     4.289Ki ± 0%     4.289Ki ± 0%       ~ (p=1.000 n=7) ¹
+PlanNewDebugSessionWithSessionFSRoot-12                                    4.766Ki ± 0%     4.766Ki ± 0%       ~ (p=1.000 n=7) ¹
+NewSessionOptions/default-12                                                 0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+NewSessionOptions/configured-12                                              712.0 ± 0%       712.0 ± 0%       ~ (p=1.000 n=7) ¹
+SessionRun/no_hook-12                                                      1.430Ki ± 0%     1.430Ki ± 0%       ~ (p=1.000 n=7) ¹
+SessionRun/after_success-12                                                1.430Ki ± 0%     1.430Ki ± 0%       ~ (p=1.000 n=7) ¹
+SessionRun/after_failure-12                                                1.548Ki ± 0%     1.548Ki ± 0%       ~ (p=1.000 n=7)
+geomean                                                                                 ²                 +0.00%               ²
+¹ all samples are equal
+² summaries must be >0 to compute geomean
+
+                                                                    │ bench-ferret-i0.txt │      bench-ferret-i0-again.txt      │
+                                                                    │      allocs/op      │  allocs/op   vs base                │
+DebugSessionVariablePage/array/100-12                                        5.000 ± 0%      5.000 ± 0%       ~ (p=1.000 n=7) ¹
+DebugSessionVariablePage/array/10000-12                                      5.000 ± 0%      5.000 ± 0%       ~ (p=1.000 n=7) ¹
+DebugSessionVariablePage/array/1000000-12                                    5.000 ± 0%      5.000 ± 0%       ~ (p=1.000 n=7) ¹
+DebugSessionVariablePage/dataset/100-12                                      5.000 ± 0%      5.000 ± 0%       ~ (p=1.000 n=7) ¹
+DebugSessionVariablePage/dataset/10000-12                                    5.000 ± 0%      5.000 ± 0%       ~ (p=1.000 n=7) ¹
+DebugSessionVariablePage/dataset/1000000-12                                  5.000 ± 0%      5.000 ± 0%       ~ (p=1.000 n=7) ¹
+DebugSessionRepeatedSourcePoints-12                                          987.0 ± 0%      987.0 ± 0%       ~ (p=1.000 n=7) ¹
+DebugSessionBreakpointChecks/Empty-12                                        87.00 ± 0%      87.00 ± 0%       ~ (p=1.000 n=7) ¹
+DebugSessionBreakpointChecks/Populated-12                                    92.00 ± 0%      92.00 ± 0%       ~ (p=1.000 n=7) ¹
+DebugSessionBreakpointChecks/FrequentHits-12                                1.092k ± 0%     1.092k ± 0%       ~ (p=1.000 n=7) ¹
+DebugSessionPausedCallerFrameInspection-12                                   3.000 ± 0%      3.000 ± 0%       ~ (p=1.000 n=7) ¹
+DebugSessionCancellationCleanup-12                                           85.00 ± 0%      85.00 ± 0%       ~ (p=1.000 n=7) ¹
+EngineFSRootLifecycle-12                                                     786.0 ± 0%      786.0 ± 0%       ~ (p=1.000 n=7) ¹
+EngineCompilePlan/ordinary-12                                                592.0 ± 5%      593.0 ± 1%       ~ (p=0.154 n=7)
+EngineCompilePlan/debug-12                                                   337.0 ± 0%      337.0 ± 0%       ~ (p=1.000 n=7) ¹
+EngineLoadPlan-12                                                            60.00 ± 0%      60.00 ± 0%       ~ (p=1.000 n=7) ¹
+BufferedOutput/32/Collect-12                                                 5.000 ± 0%      5.000 ± 0%       ~ (p=1.000 n=7) ¹
+BufferedOutput/32/Discard-12                                                 5.000 ± 0%      5.000 ± 0%       ~ (p=1.000 n=7) ¹
+BufferedOutput/32/Writer-12                                                  5.000 ± 0%      5.000 ± 0%       ~ (p=1.000 n=7) ¹
+BufferedOutput/65536/Collect-12                                              5.000 ± 0%      5.000 ± 0%       ~ (p=1.000 n=7) ¹
+BufferedOutput/65536/Discard-12                                              5.000 ± 0%      5.000 ± 0%       ~ (p=1.000 n=7) ¹
+BufferedOutput/65536/Writer-12                                               5.000 ± 0%      5.000 ± 0%       ~ (p=1.000 n=7) ¹
+BufferedOutput/1048576/Collect-12                                            5.000 ± 0%      5.000 ± 0%       ~ (p=1.000 n=7) ¹
+BufferedOutput/1048576/Discard-12                                            5.000 ± 0%      5.000 ± 0%       ~ (p=1.000 n=7) ¹
+BufferedOutput/1048576/Writer-12                                             5.000 ± 0%      5.000 ± 0%       ~ (p=1.000 n=7) ¹
+SessionCodecIterable/application/json/scalars-12                             801.0 ± 0%      801.0 ± 0%       ~ (p=1.000 n=7) ¹
+SessionCodecIterable/application/json/resources-12                          3.909k ± 0%     3.909k ± 0%       ~ (p=1.000 n=7) ¹
+SessionCodecIterable/application/json/containers/depth_1-12                 6.985k ± 0%     6.985k ± 0%       ~ (p=1.000 n=7) ¹
+SessionCodecIterable/application/json/containers/depth_8-12                 28.50k ± 0%     28.50k ± 0%       ~ (p=1.000 n=7)
+SessionCodecIterable/application/json/containers/depth_32-12                102.2k ± 0%     102.2k ± 0%       ~ (p=1.000 n=7)
+SessionCodecIterable/application/vnd.msgpack/scalars-12                      814.0 ± 0%      814.0 ± 0%       ~ (p=1.000 n=7) ¹
+SessionCodecIterable/application/vnd.msgpack/resources-12                   3.921k ± 0%     3.921k ± 0%       ~ (p=1.000 n=7) ¹
+SessionCodecIterable/application/vnd.msgpack/containers/depth_1-12          5.974k ± 0%     5.974k ± 0%       ~ (p=1.000 n=7)
+SessionCodecIterable/application/vnd.msgpack/containers/depth_8-12          20.32k ± 0%     20.32k ± 0%       ~ (p=1.000 n=7) ¹
+SessionCodecIterable/application/vnd.msgpack/containers/depth_32-12         69.48k ± 0%     69.48k ± 0%       ~ (p=0.266 n=7)
+PlanNewSession-12                                                            8.000 ± 0%      8.000 ± 0%       ~ (p=1.000 n=7) ¹
+PlanNewSessionWithSessionFSRoot-12                                           19.00 ± 0%      19.00 ± 0%       ~ (p=1.000 n=7) ¹
+PlanNewDebugSession-12                                                       39.00 ± 0%      39.00 ± 0%       ~ (p=1.000 n=7) ¹
+PlanNewDebugSessionWithSessionFSRoot-12                                      50.00 ± 0%      50.00 ± 0%       ~ (p=1.000 n=7) ¹
+NewSessionOptions/default-12                                                 0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+NewSessionOptions/configured-12                                              14.00 ± 0%      14.00 ± 0%       ~ (p=1.000 n=7) ¹
+SessionRun/no_hook-12                                                        25.00 ± 0%      25.00 ± 0%       ~ (p=1.000 n=7) ¹
+SessionRun/after_success-12                                                  25.00 ± 0%      25.00 ± 0%       ~ (p=1.000 n=7) ¹
+SessionRun/after_failure-12                                                  29.00 ± 0%      29.00 ± 0%       ~ (p=1.000 n=7) ¹
+geomean                                                                                 ²                +0.00%               ²
+¹ all samples are equal
+² summaries must be >0 to compute geomean
+
+                                  │ bench-ferret-i0.txt │      bench-ferret-i0-again.txt      │
+                                  │         B/s         │      B/s       vs base              │
+BufferedOutput/32/Collect-12              100.3Mi ±  9%   100.1Mi ±  7%       ~ (p=0.902 n=7)
+BufferedOutput/32/Discard-12              92.60Mi ± 11%   95.19Mi ± 10%       ~ (p=0.334 n=7)
+BufferedOutput/32/Writer-12               92.46Mi ± 30%   92.21Mi ±  4%       ~ (p=0.535 n=7)
+BufferedOutput/65536/Collect-12           199.4Gi ± 49%   193.8Gi ±  8%       ~ (p=0.620 n=7)
+BufferedOutput/65536/Discard-12           197.4Gi ±  8%   185.0Gi ±  7%       ~ (p=0.209 n=7)
+BufferedOutput/65536/Writer-12            47.00Gi ± 17%   45.65Gi ±  8%       ~ (p=0.456 n=7)
+BufferedOutput/1048576/Collect-12         3.466Ti ± 13%   3.275Ti ±  8%       ~ (p=0.620 n=7)
+BufferedOutput/1048576/Discard-12         3.090Ti ± 14%   3.238Ti ±  7%       ~ (p=0.902 n=7)
+BufferedOutput/1048576/Writer-12          50.22Gi ± 18%   50.01Gi ± 10%       ~ (p=0.902 n=7)
+geomean                                   21.11Gi         20.85Gi        -1.25%
+
+pkg: github.com/MontFerret/ferret/v2/pkg/engine/internal/session
+                                                                   │ bench-ferret-i0.txt │     bench-ferret-i0-again.txt      │
+                                                                   │       sec/op        │    sec/op     vs base              │
+CodecAdoption/application/json/resources/absent-12                           22.65µ ± 3%   22.59µ ±  5%       ~ (p=0.805 n=7)
+CodecAdoption/application/json/resources/noop-12                             24.54µ ± 3%   24.68µ ±  3%       ~ (p=0.318 n=7)
+CodecAdoption/application/json/resources/result-12                           152.8µ ± 8%   164.9µ ±  5%  +7.90% (p=0.011 n=7)
+CodecAdoption/application/json/containers_depth_8/absent-12                  182.0µ ± 2%   185.3µ ±  3%       ~ (p=0.053 n=7)
+CodecAdoption/application/json/containers_depth_8/noop-12                    194.7µ ± 2%   198.1µ ±  1%  +1.75% (p=0.038 n=7)
+CodecAdoption/application/json/containers_depth_8/result-12                  632.0µ ± 3%   645.0µ ±  6%       ~ (p=0.535 n=7)
+CodecAdoption/application/vnd.msgpack/resources/absent-12                    43.50µ ± 6%   44.42µ ±  7%       ~ (p=0.318 n=7)
+CodecAdoption/application/vnd.msgpack/resources/noop-12                      45.32µ ± 6%   46.62µ ±  6%       ~ (p=0.318 n=7)
+CodecAdoption/application/vnd.msgpack/resources/result-12                    178.4µ ± 6%   180.4µ ±  5%       ~ (p=0.902 n=7)
+CodecAdoption/application/vnd.msgpack/containers_depth_8/absent-12           182.1µ ± 2%   182.3µ ±  3%       ~ (p=0.902 n=7)
+CodecAdoption/application/vnd.msgpack/containers_depth_8/noop-12             194.0µ ± 3%   193.7µ ±  4%       ~ (p=1.000 n=7)
+CodecAdoption/application/vnd.msgpack/containers_depth_8/result-12           566.2µ ± 3%   567.0µ ± 57%       ~ (p=0.710 n=7)
+geomean                                                                      124.1µ        126.2µ        +1.64%
+
+                                                                   │ bench-ferret-i0.txt │     bench-ferret-i0-again.txt      │
+                                                                   │        B/op         │     B/op      vs base              │
+CodecAdoption/application/json/resources/absent-12                          8.099Ki ± 0%   8.099Ki ± 0%       ~ (p=1.000 n=7)
+CodecAdoption/application/json/resources/noop-12                            8.121Ki ± 0%   8.121Ki ± 0%       ~ (p=1.000 n=7)
+CodecAdoption/application/json/resources/result-12                          223.3Ki ± 0%   223.3Ki ± 0%       ~ (p=0.708 n=7)
+CodecAdoption/application/json/containers_depth_8/absent-12                 8.099Ki ± 0%   8.099Ki ± 0%       ~ (p=0.731 n=7)
+CodecAdoption/application/json/containers_depth_8/noop-12                   8.122Ki ± 0%   8.123Ki ± 0%       ~ (p=0.592 n=7)
+CodecAdoption/application/json/containers_depth_8/result-12                 223.6Ki ± 0%   223.6Ki ± 0%       ~ (p=0.775 n=7)
+CodecAdoption/application/vnd.msgpack/resources/absent-12                   66.51Ki ± 0%   66.52Ki ± 0%       ~ (p=0.627 n=7)
+CodecAdoption/application/vnd.msgpack/resources/noop-12                     66.54Ki ± 0%   66.54Ki ± 0%       ~ (p=1.000 n=7)
+CodecAdoption/application/vnd.msgpack/resources/result-12                   281.7Ki ± 0%   281.7Ki ± 0%       ~ (p=0.061 n=7)
+CodecAdoption/application/vnd.msgpack/containers_depth_8/absent-12          66.52Ki ± 0%   66.52Ki ± 0%       ~ (p=0.369 n=7)
+CodecAdoption/application/vnd.msgpack/containers_depth_8/noop-12            66.54Ki ± 0%   66.54Ki ± 0%       ~ (p=0.731 n=7)
+CodecAdoption/application/vnd.msgpack/containers_depth_8/result-12          282.0Ki ± 0%   282.0Ki ± 0%       ~ (p=0.474 n=7)
+geomean                                                                     51.35Ki        51.35Ki       +0.00%
+
+                                                                   │ bench-ferret-i0.txt │      bench-ferret-i0-again.txt      │
+                                                                   │      allocs/op      │  allocs/op   vs base                │
+CodecAdoption/application/json/resources/absent-12                           1.026k ± 0%   1.026k ± 0%       ~ (p=1.000 n=7) ¹
+CodecAdoption/application/json/resources/noop-12                             1.027k ± 0%   1.027k ± 0%       ~ (p=1.000 n=7) ¹
+CodecAdoption/application/json/resources/result-12                           1.064k ± 0%   1.064k ± 0%       ~ (p=1.000 n=7) ¹
+CodecAdoption/application/json/containers_depth_8/absent-12                  1.026k ± 0%   1.026k ± 0%       ~ (p=1.000 n=7) ¹
+CodecAdoption/application/json/containers_depth_8/noop-12                    1.027k ± 0%   1.027k ± 0%       ~ (p=1.000 n=7) ¹
+CodecAdoption/application/json/containers_depth_8/result-12                  1.067k ± 0%   1.067k ± 0%       ~ (p=1.000 n=7) ¹
+CodecAdoption/application/vnd.msgpack/resources/absent-12                    1.039k ± 0%   1.039k ± 0%       ~ (p=1.000 n=7) ¹
+CodecAdoption/application/vnd.msgpack/resources/noop-12                      1.040k ± 0%   1.040k ± 0%       ~ (p=1.000 n=7) ¹
+CodecAdoption/application/vnd.msgpack/resources/result-12                    1.077k ± 0%   1.077k ± 0%       ~ (p=1.000 n=7) ¹
+CodecAdoption/application/vnd.msgpack/containers_depth_8/absent-12           1.039k ± 0%   1.039k ± 0%       ~ (p=1.000 n=7) ¹
+CodecAdoption/application/vnd.msgpack/containers_depth_8/noop-12             1.040k ± 0%   1.040k ± 0%       ~ (p=1.000 n=7) ¹
+CodecAdoption/application/vnd.msgpack/containers_depth_8/result-12           1.080k ± 0%   1.080k ± 0%       ~ (p=1.000 n=7) ¹
+geomean                                                                      1.046k        1.046k       +0.00%
+¹ all samples are equal
+
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+                                                                 │ bench-ferret-i0.txt │     bench-ferret-i0-again.txt      │
+                                                                 │       sec/op        │    sec/op     vs base              │
+CancellationSafepoint/StraightLine/Background-12                          2.600µ ±  1%   2.600µ ±  4%       ~ (p=0.831 n=7)
+CancellationSafepoint/StraightLine/Cancelable-12                          2.608µ ±  2%   2.583µ ±  3%       ~ (p=0.272 n=7)
+CancellationSafepoint/Backedge/Background-12                              39.28µ ±  3%   39.40µ ±  4%       ~ (p=0.902 n=7)
+CancellationSafepoint/Backedge/Cancelable-12                              48.02µ ±  2%   48.10µ ±  4%       ~ (p=1.000 n=7)
+CancellationSafepoint/SourcePointEveryInstruction/Background-12           4.918µ ±  3%   4.879µ ±  4%       ~ (p=0.710 n=7)
+CancellationSafepoint/SourcePointEveryInstruction/Cancelable-12           4.859µ ±  3%   4.852µ ±  3%       ~ (p=0.929 n=7)
+CancellationSafepoint/SourcePointStatementInterval/Background-12          2.706µ ±  4%   2.723µ ± 57%       ~ (p=0.456 n=7)
+CancellationSafepoint/SourcePointStatementInterval/Cancelable-12          2.730µ ±  3%   2.719µ ±  3%       ~ (p=0.805 n=7)
+CancellationSafepoint/UDFCallLoop/Background-12                           13.60µ ±  6%   13.37µ ±  4%       ~ (p=0.165 n=7)
+CancellationSafepoint/UDFCallLoop/Cancelable-12                           14.42µ ±  5%   14.13µ ±  4%       ~ (p=0.456 n=7)
+CancellationSafepoint/RecursiveUDF/Background-12                          1.851µ ±  4%   1.846µ ±  4%       ~ (p=0.364 n=7)
+CancellationSafepoint/RecursiveUDF/Cancelable-12                          1.945µ ±  3%   1.930µ ±  2%       ~ (p=0.557 n=7)
+CancellationSafepoint/TailRecursiveUDF/Background-12                      6.880µ ±  4%   6.849µ ±  2%       ~ (p=0.383 n=7)
+CancellationSafepoint/TailRecursiveUDF/Cancelable-12                      7.276µ ±  2%   7.316µ ±  3%       ~ (p=0.710 n=7)
+CancellationSafepoint/IteratorLoop/Background-12                          28.86µ ±  4%   28.91µ ±  2%       ~ (p=0.710 n=7)
+CancellationSafepoint/IteratorLoop/Cancelable-12                          35.12µ ±  4%   35.24µ ±  2%       ~ (p=0.273 n=7)
+CancellationSafepoint/HostCallSequence/Background-12                      1.143µ ±  6%   1.145µ ± 10%       ~ (p=0.645 n=7)
+CancellationSafepoint/HostCallSequence/Cancelable-12                      1.357µ ±  1%   1.359µ ±  2%       ~ (p=0.833 n=7)
+CancellationSafepoint/ReleaseCompiled/Background-12                       4.618µ ±  3%   4.648µ ±  8%       ~ (p=0.383 n=7)
+CancellationSafepoint/ReleaseCompiled/Cancelable-12                       5.443µ ±  7%   5.444µ ±  3%       ~ (p=0.710 n=7)
+CancellationSafepoint/DebugCompiled/Background-12                         4.895µ ±  3%   4.872µ ±  3%       ~ (p=0.831 n=7)
+CancellationSafepoint/DebugCompiled/Cancelable-12                         5.657µ ±  2%   5.737µ ±  2%       ~ (p=0.454 n=7)
+DebugSourcePointDispatch-12                                               7.588n ±  4%   7.645n ±  2%       ~ (p=0.902 n=7)
+DebugBufferedPage/array/100/fixed-12                                      469.0n ±  8%   478.3n ±  5%       ~ (p=0.402 n=7)
+DebugBufferedPage/array/100/tail-12                                       473.3n ±  6%   473.2n ±  5%       ~ (p=0.620 n=7)
+DebugBufferedPage/array/10000/fixed-12                                    466.3n ±  7%   465.5n ±  6%       ~ (p=1.000 n=7)
+DebugBufferedPage/array/10000/tail-12                                     525.6n ±  6%   536.2n ±  3%       ~ (p=0.805 n=7)
+DebugBufferedPage/array/1000000/fixed-12                                  340.9n ±  4%   336.6n ±  4%       ~ (p=0.535 n=7)
+DebugBufferedPage/array/1000000/tail-12                                   415.9n ±  8%   411.4n ±  3%       ~ (p=0.383 n=7)
+DebugBufferedPage/dataset/100/fixed-12                                    489.9n ±  4%   492.0n ±  8%       ~ (p=0.902 n=7)
+DebugBufferedPage/dataset/100/tail-12                                     489.9n ±  6%   492.4n ±  8%       ~ (p=0.710 n=7)
+DebugBufferedPage/dataset/10000/fixed-12                                  486.8n ±  6%   479.2n ±  6%       ~ (p=0.535 n=7)
+DebugBufferedPage/dataset/10000/tail-12                                   539.9n ±  4%   535.2n ±  5%       ~ (p=0.383 n=7)
+DebugBufferedPage/dataset/1000000/fixed-12                                351.0n ±  3%   352.0n ±  7%       ~ (p=0.620 n=7)
+DebugBufferedPage/dataset/1000000/tail-12                                 421.7n ±  3%   418.0n ±  2%       ~ (p=0.383 n=7)
+DebugValueAccessDescribeBuiltin-12                                        19.79n ±  8%   20.10n ±  6%       ~ (p=0.874 n=7)
+DebugValueAccessDescribeCustom-12                                         16.87n ±  2%   16.69n ±  1%       ~ (p=0.159 n=7)
+ElapsedOpcode-12                                                          89.06n ±  3%   88.50n ±  2%       ~ (p=0.165 n=7)
+IntegerWidthVMArrayHints/flatten-12                                       1.236µ ±  6%   1.239µ ±  8%       ~ (p=0.710 n=7)
+IntegerWidthVMArrayHints/distinct-12                                      4.543µ ±  3%   4.530µ ±  3%       ~ (p=0.620 n=7)
+RandOpcode-12                                                             118.9n ±  3%   119.0n ±  1%       ~ (p=1.000 n=7)
+TailCallEliminationExecution/Chain/none-12                                27.96µ ±  3%   27.79µ ±  5%       ~ (p=1.000 n=7)
+TailCallEliminationExecution/Chain/basic-12                               24.48µ ±  2%   24.60µ ±  2%       ~ (p=0.535 n=7)
+TailCallEliminationExecution/Chain/full-12                                21.62µ ±  3%   21.61µ ±  2%       ~ (p=0.805 n=7)
+TailCallEliminationExecution/Recursive/none-12                            20.10µ ±  4%   20.35µ ±  3%       ~ (p=0.535 n=7)
+TailCallEliminationExecution/Recursive/basic-12                           17.86µ ±  5%   17.87µ ± 69%       ~ (p=0.456 n=7)
+TailCallEliminationExecution/Recursive/full-12                            18.04µ ±  4%   18.60µ ±  3%  +3.06% (p=0.017 n=7)
+TailCallEliminationExecution/OwnedAliases/Reuse/none-12                   2.970µ ±  6%   3.089µ ± 17%       ~ (p=0.097 n=7)
+TailCallEliminationExecution/OwnedAliases/Reuse/basic-12                  3.437µ ±  5%   3.537µ ±  8%       ~ (p=0.550 n=7)
+TailCallEliminationExecution/OwnedAliases/Reuse/full-12                   3.307µ ± 10%   3.563µ ±  6%  +7.74% (p=0.034 n=7)
+TailCallEliminationExecution/OwnedAliases/Growth/none-12                  2.962µ ±  6%   3.026µ ±  7%       ~ (p=0.209 n=7)
+TailCallEliminationExecution/OwnedAliases/Growth/basic-12                 3.554µ ±  7%   3.538µ ±  8%       ~ (p=0.710 n=7)
+TailCallEliminationExecution/OwnedAliases/Growth/full-12                  3.459µ ±  5%   3.517µ ±  5%       ~ (p=0.165 n=7)
+WarmupBindHostCall_ArityMismatchSparseRegistry-12                         1.626µ ±  9%   1.684µ ± 10%       ~ (p=0.383 n=7)
+geomean                                                                   2.087µ         2.096µ        +0.40%
+
+                                                                 │ bench-ferret-i0.txt │      bench-ferret-i0-again.txt       │
+                                                                 │        B/op         │     B/op      vs base                │
+CancellationSafepoint/StraightLine/Background-12                        0.000 ±   0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+CancellationSafepoint/StraightLine/Cancelable-12                        0.000 ±   0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+CancellationSafepoint/Backedge/Background-12                          6.008Ki ±   0%     6.008Ki ± 0%       ~ (p=0.462 n=7)
+CancellationSafepoint/Backedge/Cancelable-12                          6.008Ki ±   0%     6.008Ki ± 0%       ~ (p=1.000 n=7)
+CancellationSafepoint/SourcePointEveryInstruction/Background-12         0.000 ±   0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+CancellationSafepoint/SourcePointEveryInstruction/Cancelable-12         0.000 ±   0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+CancellationSafepoint/SourcePointStatementInterval/Background-12        0.000 ±   0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+CancellationSafepoint/SourcePointStatementInterval/Cancelable-12        0.000 ±   0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+CancellationSafepoint/UDFCallLoop/Background-12                       4.266Ki ±   0%     4.266Ki ± 0%       ~ (p=1.000 n=7) ¹
+CancellationSafepoint/UDFCallLoop/Cancelable-12                       4.266Ki ±   0%     4.266Ki ± 0%       ~ (p=1.000 n=7) ¹
+CancellationSafepoint/RecursiveUDF/Background-12                        88.00 ±   0%       88.00 ± 0%       ~ (p=1.000 n=7) ¹
+CancellationSafepoint/RecursiveUDF/Cancelable-12                        88.00 ±   0%       88.00 ± 0%       ~ (p=1.000 n=7) ¹
+CancellationSafepoint/TailRecursiveUDF/Background-12                    1.000 ±   0%       1.000 ± 0%       ~ (p=1.000 n=7) ¹
+CancellationSafepoint/TailRecursiveUDF/Cancelable-12                    1.000 ± 100%       1.000 ± 0%       ~ (p=1.000 n=7)
+CancellationSafepoint/IteratorLoop/Background-12                      12.10Ki ±   0%     12.10Ki ± 0%       ~ (p=1.000 n=7)
+CancellationSafepoint/IteratorLoop/Cancelable-12                      12.10Ki ±   0%     12.10Ki ± 0%       ~ (p=1.000 n=7)
+CancellationSafepoint/HostCallSequence/Background-12                    24.00 ±   0%       24.00 ± 0%       ~ (p=1.000 n=7) ¹
+CancellationSafepoint/HostCallSequence/Cancelable-12                    24.00 ±   0%       24.00 ± 0%       ~ (p=1.000 n=7) ¹
+CancellationSafepoint/ReleaseCompiled/Background-12                     104.0 ±   0%       104.0 ± 0%       ~ (p=1.000 n=7) ¹
+CancellationSafepoint/ReleaseCompiled/Cancelable-12                     104.0 ±   0%       104.0 ± 0%       ~ (p=1.000 n=7) ¹
+CancellationSafepoint/DebugCompiled/Background-12                       104.0 ±   0%       104.0 ± 0%       ~ (p=1.000 n=7) ¹
+CancellationSafepoint/DebugCompiled/Cancelable-12                       104.0 ±   0%       104.0 ± 0%       ~ (p=1.000 n=7) ¹
+DebugSourcePointDispatch-12                                             0.000 ±   0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+DebugBufferedPage/array/100/fixed-12                                  1.172Ki ±   0%     1.172Ki ± 0%       ~ (p=1.000 n=7) ¹
+DebugBufferedPage/array/100/tail-12                                   1.172Ki ±   0%     1.172Ki ± 0%       ~ (p=1.000 n=7) ¹
+DebugBufferedPage/array/10000/fixed-12                                1.172Ki ±   0%     1.172Ki ± 0%       ~ (p=1.000 n=7) ¹
+DebugBufferedPage/array/10000/tail-12                                 1.203Ki ±   0%     1.203Ki ± 0%       ~ (p=1.000 n=7) ¹
+DebugBufferedPage/array/1000000/fixed-12                              1.172Ki ±   0%     1.172Ki ± 0%       ~ (p=1.000 n=7) ¹
+DebugBufferedPage/array/1000000/tail-12                               1.250Ki ±   0%     1.250Ki ± 0%       ~ (p=1.000 n=7) ¹
+DebugBufferedPage/dataset/100/fixed-12                                1.172Ki ±   0%     1.172Ki ± 0%       ~ (p=1.000 n=7) ¹
+DebugBufferedPage/dataset/100/tail-12                                 1.172Ki ±   0%     1.172Ki ± 0%       ~ (p=1.000 n=7) ¹
+DebugBufferedPage/dataset/10000/fixed-12                              1.172Ki ±   0%     1.172Ki ± 0%       ~ (p=1.000 n=7) ¹
+DebugBufferedPage/dataset/10000/tail-12                               1.203Ki ±   0%     1.203Ki ± 0%       ~ (p=1.000 n=7) ¹
+DebugBufferedPage/dataset/1000000/fixed-12                            1.172Ki ±   0%     1.172Ki ± 0%       ~ (p=1.000 n=7) ¹
+DebugBufferedPage/dataset/1000000/tail-12                             1.250Ki ±   0%     1.250Ki ± 0%       ~ (p=1.000 n=7) ¹
+DebugValueAccessDescribeBuiltin-12                                      16.00 ±   0%       16.00 ± 0%       ~ (p=1.000 n=7) ¹
+DebugValueAccessDescribeCustom-12                                       0.000 ±   0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+ElapsedOpcode-12                                                        0.000 ±   0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+IntegerWidthVMArrayHints/flatten-12                                   4.875Ki ±   0%     4.875Ki ± 0%       ~ (p=1.000 n=7) ¹
+IntegerWidthVMArrayHints/distinct-12                                  8.781Ki ±   0%     8.781Ki ± 0%       ~ (p=1.000 n=7) ¹
+RandOpcode-12                                                           8.000 ±   0%       8.000 ± 0%       ~ (p=1.000 n=7) ¹
+TailCallEliminationExecution/Chain/none-12                            4.602Ki ±   0%     4.602Ki ± 0%       ~ (p=1.000 n=7) ¹
+TailCallEliminationExecution/Chain/basic-12                           4.602Ki ±   0%     4.602Ki ± 0%       ~ (p=1.000 n=7) ¹
+TailCallEliminationExecution/Chain/full-12                            4.602Ki ±   0%     4.602Ki ± 0%       ~ (p=1.000 n=7) ¹
+TailCallEliminationExecution/Recursive/none-12                        4.057Ki ±   0%     4.059Ki ± 0%       ~ (p=0.071 n=7)
+TailCallEliminationExecution/Recursive/basic-12                       4.039Ki ±   0%     4.039Ki ± 0%       ~ (p=1.000 n=7) ¹
+TailCallEliminationExecution/Recursive/full-12                        4.039Ki ±   0%     4.039Ki ± 0%       ~ (p=1.000 n=7) ¹
+TailCallEliminationExecution/OwnedAliases/Reuse/none-12               1.711Ki ±   0%     1.711Ki ± 0%       ~ (p=1.000 n=7) ¹
+TailCallEliminationExecution/OwnedAliases/Reuse/basic-12              2.102Ki ±   0%     2.102Ki ± 0%       ~ (p=1.000 n=7) ¹
+TailCallEliminationExecution/OwnedAliases/Reuse/full-12               2.102Ki ±   0%     2.102Ki ± 0%       ~ (p=1.000 n=7) ¹
+TailCallEliminationExecution/OwnedAliases/Growth/none-12              1.711Ki ±   0%     1.711Ki ± 0%       ~ (p=1.000 n=7) ¹
+TailCallEliminationExecution/OwnedAliases/Growth/basic-12             2.102Ki ±   0%     2.102Ki ± 0%       ~ (p=1.000 n=7) ¹
+TailCallEliminationExecution/OwnedAliases/Growth/full-12              2.102Ki ±   0%     2.102Ki ± 0%       ~ (p=1.000 n=7) ¹
+WarmupBindHostCall_ArityMismatchSparseRegistry-12                     2.321Ki ±   0%     2.321Ki ± 0%       ~ (p=1.000 n=7) ¹
+geomean                                                                              ²                 +0.00%               ²
+¹ all samples are equal
+² summaries must be >0 to compute geomean
+
+                                                                 │ bench-ferret-i0.txt │      bench-ferret-i0-again.txt      │
+                                                                 │      allocs/op      │  allocs/op   vs base                │
+CancellationSafepoint/StraightLine/Background-12                          0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+CancellationSafepoint/StraightLine/Cancelable-12                          0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+CancellationSafepoint/Backedge/Background-12                              769.0 ± 0%      769.0 ± 0%       ~ (p=1.000 n=7) ¹
+CancellationSafepoint/Backedge/Cancelable-12                              769.0 ± 0%      769.0 ± 0%       ~ (p=1.000 n=7) ¹
+CancellationSafepoint/SourcePointEveryInstruction/Background-12           0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+CancellationSafepoint/SourcePointEveryInstruction/Cancelable-12           0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+CancellationSafepoint/SourcePointStatementInterval/Background-12          0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+CancellationSafepoint/SourcePointStatementInterval/Cancelable-12          0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+CancellationSafepoint/UDFCallLoop/Background-12                           9.000 ± 0%      9.000 ± 0%       ~ (p=1.000 n=7) ¹
+CancellationSafepoint/UDFCallLoop/Cancelable-12                           9.000 ± 0%      9.000 ± 0%       ~ (p=1.000 n=7) ¹
+CancellationSafepoint/RecursiveUDF/Background-12                          11.00 ± 0%      11.00 ± 0%       ~ (p=1.000 n=7) ¹
+CancellationSafepoint/RecursiveUDF/Cancelable-12                          11.00 ± 0%      11.00 ± 0%       ~ (p=1.000 n=7) ¹
+CancellationSafepoint/TailRecursiveUDF/Background-12                      0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+CancellationSafepoint/TailRecursiveUDF/Cancelable-12                      0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+CancellationSafepoint/IteratorLoop/Background-12                         1.540k ± 0%     1.540k ± 0%       ~ (p=1.000 n=7) ¹
+CancellationSafepoint/IteratorLoop/Cancelable-12                         1.540k ± 0%     1.540k ± 0%       ~ (p=1.000 n=7) ¹
+CancellationSafepoint/HostCallSequence/Background-12                      1.000 ± 0%      1.000 ± 0%       ~ (p=1.000 n=7) ¹
+CancellationSafepoint/HostCallSequence/Cancelable-12                      1.000 ± 0%      1.000 ± 0%       ~ (p=1.000 n=7) ¹
+CancellationSafepoint/ReleaseCompiled/Background-12                       4.000 ± 0%      4.000 ± 0%       ~ (p=1.000 n=7) ¹
+CancellationSafepoint/ReleaseCompiled/Cancelable-12                       4.000 ± 0%      4.000 ± 0%       ~ (p=1.000 n=7) ¹
+CancellationSafepoint/DebugCompiled/Background-12                         4.000 ± 0%      4.000 ± 0%       ~ (p=1.000 n=7) ¹
+CancellationSafepoint/DebugCompiled/Cancelable-12                         4.000 ± 0%      4.000 ± 0%       ~ (p=1.000 n=7) ¹
+DebugSourcePointDispatch-12                                               0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+DebugBufferedPage/array/100/fixed-12                                      2.000 ± 0%      2.000 ± 0%       ~ (p=1.000 n=7) ¹
+DebugBufferedPage/array/100/tail-12                                       2.000 ± 0%      2.000 ± 0%       ~ (p=1.000 n=7) ¹
+DebugBufferedPage/array/10000/fixed-12                                    2.000 ± 0%      2.000 ± 0%       ~ (p=1.000 n=7) ¹
+DebugBufferedPage/array/10000/tail-12                                     2.000 ± 0%      2.000 ± 0%       ~ (p=1.000 n=7) ¹
+DebugBufferedPage/array/1000000/fixed-12                                  2.000 ± 0%      2.000 ± 0%       ~ (p=1.000 n=7) ¹
+DebugBufferedPage/array/1000000/tail-12                                   2.000 ± 0%      2.000 ± 0%       ~ (p=1.000 n=7) ¹
+DebugBufferedPage/dataset/100/fixed-12                                    2.000 ± 0%      2.000 ± 0%       ~ (p=1.000 n=7) ¹
+DebugBufferedPage/dataset/100/tail-12                                     2.000 ± 0%      2.000 ± 0%       ~ (p=1.000 n=7) ¹
+DebugBufferedPage/dataset/10000/fixed-12                                  2.000 ± 0%      2.000 ± 0%       ~ (p=1.000 n=7) ¹
+DebugBufferedPage/dataset/10000/tail-12                                   2.000 ± 0%      2.000 ± 0%       ~ (p=1.000 n=7) ¹
+DebugBufferedPage/dataset/1000000/fixed-12                                2.000 ± 0%      2.000 ± 0%       ~ (p=1.000 n=7) ¹
+DebugBufferedPage/dataset/1000000/tail-12                                 2.000 ± 0%      2.000 ± 0%       ~ (p=1.000 n=7) ¹
+DebugValueAccessDescribeBuiltin-12                                        1.000 ± 0%      1.000 ± 0%       ~ (p=1.000 n=7) ¹
+DebugValueAccessDescribeCustom-12                                         0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+ElapsedOpcode-12                                                          0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+IntegerWidthVMArrayHints/flatten-12                                       5.000 ± 0%      5.000 ± 0%       ~ (p=1.000 n=7) ¹
+IntegerWidthVMArrayHints/distinct-12                                      8.000 ± 0%      8.000 ± 0%       ~ (p=1.000 n=7) ¹
+RandOpcode-12                                                             1.000 ± 0%      1.000 ± 0%       ~ (p=1.000 n=7) ¹
+TailCallEliminationExecution/Chain/none-12                                52.00 ± 0%      52.00 ± 0%       ~ (p=1.000 n=7) ¹
+TailCallEliminationExecution/Chain/basic-12                               52.00 ± 0%      52.00 ± 0%       ~ (p=1.000 n=7) ¹
+TailCallEliminationExecution/Chain/full-12                                52.00 ± 0%      52.00 ± 0%       ~ (p=1.000 n=7) ¹
+TailCallEliminationExecution/Recursive/none-12                            258.0 ± 0%      258.0 ± 0%       ~ (p=1.000 n=7) ¹
+TailCallEliminationExecution/Recursive/basic-12                           258.0 ± 0%      258.0 ± 0%       ~ (p=1.000 n=7) ¹
+TailCallEliminationExecution/Recursive/full-12                            258.0 ± 0%      258.0 ± 0%       ~ (p=1.000 n=7) ¹
+TailCallEliminationExecution/OwnedAliases/Reuse/none-12                   42.00 ± 0%      42.00 ± 0%       ~ (p=1.000 n=7) ¹
+TailCallEliminationExecution/OwnedAliases/Reuse/basic-12                  44.00 ± 0%      44.00 ± 0%       ~ (p=1.000 n=7) ¹
+TailCallEliminationExecution/OwnedAliases/Reuse/full-12                   44.00 ± 0%      44.00 ± 0%       ~ (p=1.000 n=7) ¹
+TailCallEliminationExecution/OwnedAliases/Growth/none-12                  42.00 ± 0%      42.00 ± 0%       ~ (p=1.000 n=7) ¹
+TailCallEliminationExecution/OwnedAliases/Growth/basic-12                 44.00 ± 0%      44.00 ± 0%       ~ (p=1.000 n=7) ¹
+TailCallEliminationExecution/OwnedAliases/Growth/full-12                  44.00 ± 0%      44.00 ± 0%       ~ (p=1.000 n=7) ¹
+WarmupBindHostCall_ArityMismatchSparseRegistry-12                         37.00 ± 0%      37.00 ± 0%       ~ (p=1.000 n=7) ¹
+geomean                                                                              ²                +0.00%               ²
+¹ all samples are equal
+² summaries must be >0 to compute geomean
+
+pkg: github.com/MontFerret/ferret/v2/test/benchmarks
+                                                │ bench-ferret-i0.txt │      bench-ferret-i0-again.txt       │
+                                                │       sec/op        │     sec/op      vs base              │
+AddNumeric_Full-12                                      58.67µ ±   4%    61.10µ ± 120%       ~ (p=0.128 n=7)
+AddConstNumericWithParam_Full-12                        64.29µ ±   3%    66.93µ ±   8%       ~ (p=0.053 n=7)
+AddConstString_Full-12                                  92.14µ ±   5%    93.63µ ±  93%       ~ (p=0.259 n=7)
+AddConstStringWithParam_Full-12                         95.08µ ±  10%   100.40µ ±  77%       ~ (p=0.383 n=7)
+TemplateLiteralSimple_Full-12                           114.6µ ± 102%    119.7µ ±  11%       ~ (p=0.259 n=7)
+TemplateLiteralNumeric_Full-12                          129.8µ ±   5%    133.1µ ±  10%  +2.53% (p=0.026 n=7)
+DurationAdd_Full-12                                     76.16µ ±   2%    76.66µ ±   9%       ~ (p=1.000 n=7)
+DurationLiteral_Full-12                                 50.43µ ±   4%    49.49µ ±   4%       ~ (p=0.318 n=7)
+DurationExplicitAdd_Full-12                             356.0µ ±   4%    360.5µ ±   6%       ~ (p=0.318 n=7)
+DurationExplicitCompare_Full-12                         100.2µ ±   4%    102.6µ ±   5%       ~ (p=0.128 n=7)
+DurationStrictCompare_Full-12                           70.73µ ±   2%    70.37µ ±   4%       ~ (p=0.805 n=7)
+NumericEquality_Full-12                                 70.59µ ±  46%    70.42µ ±   4%       ~ (p=1.000 n=7)
+DurationExplicitEquality_Full-12                        345.9µ ±  27%    338.7µ ±   5%       ~ (p=0.456 n=7)
+DurationStrictEquality_Full-12                          69.36µ ±   9%    68.11µ ±   4%       ~ (p=0.128 n=7)
+EqualityJumpConst_Full-12                               66.57µ ±   6%    64.28µ ±   8%       ~ (p=0.620 n=7)
+EqualityJumpRegister_Full-12                            71.08µ ±   4%    70.85µ ±   4%       ~ (p=0.209 n=7)
+QuantifiedComparison_Full-12                            182.2µ ±   6%    180.2µ ±   4%       ~ (p=0.620 n=7)
+DateTimeAdd_Full-12                                     104.3µ ±  10%    106.5µ ±   5%       ~ (p=0.902 n=7)
+DateTimeConversion_Full-12                              116.1µ ±   7%    117.7µ ±   4%       ~ (p=0.805 n=7)
+DateTimeEpochConversion_Full-12                         283.6µ ±   9%    287.5µ ±  12%       ~ (p=0.902 n=7)
+BareArrayQuestion_Full-12                               198.9n ±   4%    200.3n ±   4%       ~ (p=1.000 n=7)
+BareLocalArrayQuestion_Full-12                          263.8n ±   6%    269.2n ±   6%       ~ (p=0.805 n=7)
+CoalescePresent_Full-12                                 141.6n ±   3%    141.6n ±   3%       ~ (p=0.978 n=7)
+CoalesceFallback_Full-12                                145.6n ±   3%    146.1n ±   3%       ~ (p=0.977 n=7)
+GlobalCollectAggregate_Full-12                          2.333µ ±   8%    2.220µ ±   8%       ~ (p=0.620 n=7)
+GlobalCollectAggregateLarge_Full-12                     1.157m ±   2%    1.156m ±   4%       ~ (p=0.710 n=7)
+GlobalCollectAggregateLargeInto_Full-12                 1.588m ±   7%    1.591m ±   6%       ~ (p=1.000 n=7)
+GroupedCollectAggregateLarge_Full-12                    3.096m ±   2%    3.123m ±   5%       ~ (p=0.902 n=7)
+GenericGroupedCollectAggregate_Full-12                  3.892m ±   4%    3.906m ±   6%       ~ (p=1.000 n=7)
+GenericGlobalCollectAggregate_Full-12                   2.987m ±   3%    2.995m ±   1%       ~ (p=0.456 n=7)
+CollectProjection_AllVars_Full-12                       50.36µ ±   5%    50.72µ ±   8%       ~ (p=1.000 n=7)
+CollectProjection_SingleGroup_Full-12                   1.341m ±  59%    1.356m ±   8%       ~ (p=0.805 n=7)
+CollectProjection_Keep_Full-12                          43.35µ ±   8%    42.43µ ±   6%       ~ (p=0.805 n=7)
+CollectProjection_Custom_Full-12                        43.00µ ±   8%    41.98µ ±   7%       ~ (p=0.620 n=7)
+CollectProjection_Count_Full-12                         4.951µ ±   5%    5.091µ ±   2%       ~ (p=0.456 n=7)
+CollectProjection_DirectIdentity/None-12                57.02µ ±  12%    60.89µ ±   8%       ~ (p=0.209 n=7)
+CollectProjection_DirectIdentity/Full-12                55.60µ ±  17%    61.53µ ±   9%       ~ (p=0.073 n=7)
+ConcatChainMixed_Full-12                                169.4µ ±  12%    179.2µ ±   5%       ~ (p=0.165 n=7)
+ConstPropagation_Full-12                                769.9n ±   5%    804.7n ±   5%       ~ (p=0.073 n=7)
+LetDestructuring_Full-12                                396.9n ±   6%    392.1n ±   6%       ~ (p=1.000 n=7)
+LetManualExtraction_Full-12                             404.9n ±   6%    414.4n ±   7%       ~ (p=0.456 n=7)
+VarDestructuring_Full-12                                244.1n ±   4%    248.6n ±   6%       ~ (p=0.128 n=7)
+VarManualExtraction_Full-12                             241.4n ±   4%    243.8n ±   5%       ~ (p=0.383 n=7)
+ForDestructuring_Full-12                                958.0n ±   9%   1028.0n ±   8%       ~ (p=0.165 n=7)
+ForManualExtraction_Full-12                             941.0n ±   5%   1004.0n ±   9%       ~ (p=0.053 n=7)
+LetIgnoredSubtree_Full-12                               141.3n ±   3%    141.7n ±   2%       ~ (p=0.402 n=7)
+LetDirectIgnore_Full-12                                 141.8n ±   3%    141.1n ±   2%       ~ (p=0.620 n=7)
+DirectMutation_BindingNumeric_Full-12                   98.46n ±   3%    98.73n ±   2%       ~ (p=0.971 n=7)
+DirectMutation_ObjectProperty_Full-12                   226.7n ±  13%    233.4n ±   2%       ~ (p=0.197 n=7)
+DirectMutation_DynamicKey_Full-12                       191.7n ±   5%    195.1n ±   3%       ~ (p=0.334 n=7)
+DirectMutation_ArrayIndex_Full-12                       184.8n ±   6%    187.0n ±   3%       ~ (p=0.175 n=7)
+DirectMutation_NestedAugmented_Full-12                  361.0n ± 126%    375.6n ±   4%       ~ (p=0.073 n=7)
+DirectMutation_SafeNoop_Full-12                         102.0n ±   3%    101.9n ±   3%       ~ (p=1.000 n=7)
+DirectMutation_SafePresent_Full-12                      298.3n ±   6%    300.6n ±   4%       ~ (p=0.053 n=7)
+DirectMutation_UDFCapturedRoot_Full-12                  267.2n ±   5%    270.4n ±   3%       ~ (p=0.259 n=7)
+DirectMutation_DeleteProperty_Full-12                   202.7n ±   6%    206.2n ±   2%       ~ (p=0.456 n=7)
+DirectMutation_DeleteDynamicKey_Full-12                 204.9n ±  17%    207.6n ±   3%       ~ (p=0.620 n=7)
+DirectMutation_DeleteArrayIndex_Full-12                 185.1n ± 110%    188.2n ±   4%       ~ (p=1.000 n=7)
+DirectMutation_DeleteSafeNoop_Full-12                   101.1n ±   4%    101.2n ±   2%       ~ (p=0.902 n=7)
+DispatchLongStatement_Full-12                           268.1n ±   4%    269.2n ±   3%       ~ (p=0.902 n=7)
+DispatchShorthandStatement_Full-12                      264.8n ±   4%    268.7n ±   3%       ~ (p=0.805 n=7)
+SuppressedHostCall_Full-12                              138.1n ±   5%    142.7n ±   4%       ~ (p=0.209 n=7)
+RetriedHostCall_Full-12                                 841.6n ±   5%    832.3n ±   4%       ~ (p=0.710 n=7)
+RetriedHostCallFallback_Full-12                         887.5n ±   5%    882.8n ±   3%       ~ (p=0.902 n=7)
+WaitForTimeoutReturnNone_Full-12                        1.002m ±   0%    1.001m ±   0%       ~ (p=0.929 n=7)
+GroupedForRetry_Full-12                                 849.0n ±   7%    839.3n ±   5%       ~ (p=0.710 n=7)
+WaitForEventRetry_Full-12                               1.912µ ± 126%    1.968µ ±   5%       ~ (p=0.620 n=7)
+ForResultDiscarded_Full-12                              518.3µ ±   5%    532.6µ ±   4%       ~ (p=0.165 n=7)
+ForResultReturnless_Full-12                             519.5µ ±   4%    527.4µ ±   4%       ~ (p=0.456 n=7)
+ForResultRequired_Full-12                               692.8µ ±   4%    708.9µ ±   3%       ~ (p=0.128 n=7)
+ForNestedResultDiscarded_Full-12                        394.8µ ±   2%    398.3µ ±   3%       ~ (p=0.259 n=7)
+ForNestedResultReturnless_Full-12                       397.4µ ±   4%    398.2µ ±   3%       ~ (p=0.902 n=7)
+ForNestedResultRequired_Full-12                         614.5µ ±   8%    627.1µ ±   5%       ~ (p=0.456 n=7)
+ForSort_Full-12                                         1.722µ ±   5%    1.725µ ±   4%       ~ (p=0.456 n=7)
+SortCollectMutableCapture_Full-12                       76.63µ ±   5%    77.99µ ±   2%       ~ (p=0.073 n=7)
+ForWhileVar_Full-12                                     5.953µ ±   5%    5.976µ ±   3%       ~ (p=0.364 n=7)
+FunctionCall_Full-12                                    146.3n ±   3%    148.8n ±   3%       ~ (p=0.302 n=7)
+FunctionCall0_Full-12                                   125.5n ±   4%    125.0n ±   2%       ~ (p=0.829 n=7)
+FunctionCall0Fallback_Full-12                           126.6n ±   4%    125.5n ±   2%       ~ (p=0.620 n=7)
+FunctionCall1_Full-12                                   127.3n ±   4%    128.0n ±   4%       ~ (p=0.259 n=7)
+FunctionCall1Fallback_Full-12                           138.7n ±   4%    139.4n ±  44%       ~ (p=0.710 n=7)
+FunctionCall2_Full-12                                   130.5n ±   4%    132.7n ±  11%       ~ (p=0.073 n=7)
+FunctionCall2Fallback_Full-12                           143.9n ±   4%    145.7n ±   4%       ~ (p=0.301 n=7)
+FunctionCall3_Full-12                                   135.0n ±   5%    133.5n ±   2%       ~ (p=0.902 n=7)
+FunctionCall3Fallback_Full-12                           156.8n ±   4%    154.3n ±   5%       ~ (p=0.710 n=7)
+FunctionCall4_Full-12                                   138.3n ±   5%    137.5n ±  70%       ~ (p=0.620 n=7)
+FunctionCall4Fallback_Full-12                           162.7n ±   5%    159.9n ±   5%       ~ (p=0.274 n=7)
+ArrayLiterals_Full-12                                   169.8n ±   6%    170.0n ±   5%       ~ (p=0.902 n=7)
+ArraySpread_Full-12                                     283.4n ±   4%    290.6n ±   6%       ~ (p=0.620 n=7)
+ArraySpreadHostList_Full-12                             272.4n ±   5%    271.9n ±   5%       ~ (p=0.902 n=7)
+ArraySpreadHostSnapshot_Full-12                         190.9n ±   6%    195.2n ±  83%       ~ (p=0.318 n=7)
+ObjectLiterals_Full-12                                  238.2n ±   8%    245.9n ±   4%       ~ (p=0.456 n=7)
+ObjectSpread_Full-12                                    616.1n ±   8%    628.9n ±   6%       ~ (p=0.620 n=7)
+ObjectSpreadHostMap_Full-12                             527.2n ±   6%    521.2n ±   4%       ~ (p=1.000 n=7)
+ObjectSpreadHostSnapshot_Full-12                        492.2n ±   6%    481.8n ±   5%       ~ (p=0.620 n=7)
+ObjectComputedLiterals_Full-12                          208.0n ±   4%    207.6n ±   3%       ~ (p=1.000 n=7)
+Loop_Constants_Full-12                                  5.000µ ±   4%    4.974µ ±   5%       ~ (p=0.710 n=7)
+Match_Scrutinee_Full-12                                 144.2n ±   3%    144.4n ±   3%       ~ (p=0.778 n=7)
+Match_Guard_Full-12                                     193.9n ±   3%    194.0n ±   6%       ~ (p=0.902 n=7)
+Match_ObjectPattern_Full-12                             193.1n ±   3%    194.8n ±   4%       ~ (p=0.456 n=7)
+Match_LoopMix_Full-12                                   79.33µ ±   4%    78.29µ ±   6%       ~ (p=0.805 n=7)
+Match_ConstScrutinee_Full-12                            95.35n ±   2%    96.79n ±  49%       ~ (p=0.456 n=7)
+Match_MergePureLiteralResults_Full-12                   142.9n ±   2%    144.0n ±   2%       ~ (p=0.535 n=7)
+OptionalMemberAccess_Short_Full-12                      106.1n ±   2%    106.4n ±   3%       ~ (p=0.435 n=7)
+OptionalMemberAccess_Short2_Full-12                     127.3n ±   6%    128.5n ±   4%       ~ (p=0.535 n=7)
+OptionalMemberAccess_Long_Full-12                       107.6n ±   5%    107.1n ±   3%       ~ (p=0.685 n=7)
+OptionalUnknownMemberAccess_Short_Full-12               128.0n ±   3%    129.0n ±   4%       ~ (p=0.259 n=7)
+OptionalUnknownMemberAccess_Long_Full-12                128.1n ±   4%    128.6n ±  56%       ~ (p=0.209 n=7)
+MemberAccess_Short_Full-12                              153.8n ±   4%    157.9n ±   4%       ~ (p=0.318 n=7)
+MemberAccess_Long_Full-12                               409.8n ±   7%    412.8n ±   6%       ~ (p=0.456 n=7)
+UnknownMemberAccess_Short_Full-12                       149.3n ±   4%    150.4n ±   3%       ~ (p=0.268 n=7)
+UnknownMemberAccess_Long_Full-12                        227.8n ±   5%    224.7n ±   3%       ~ (p=0.972 n=7)
+ParamLoop_Short_Full-12                                 48.80µ ±   5%    48.23µ ±   6%       ~ (p=0.902 n=7)
+ParamLoop_UDF_Full-12                                   84.12µ ±   3%    85.21µ ±  34%       ~ (p=0.620 n=7)
+QueryableModifiers_Full-12                              552.3n ±   4%    541.0n ±   4%       ~ (p=0.620 n=7)
+QueryableConfigured_Full-12                             337.2n ±   3%    337.6n ±   7%       ~ (p=0.710 n=7)
+Regexp_Loop_Full-12                                     1.437µ ±  10%    1.424µ ±   6%       ~ (p=0.301 n=7)
+ReturnDistinct_Full-12                                  1.041µ ±   5%    1.009µ ±   5%       ~ (p=0.090 n=7)
+LoopDistinct_Full-12                                    1.501µ ±   4%    1.479µ ±   4%       ~ (p=0.080 n=7)
+Unique_Full-12                                          891.1n ±   4%    876.2n ±   5%       ~ (p=0.710 n=7)
+UnionDistinct_Full-12                                  1008.0n ±   4%    997.2n ±   6%       ~ (p=0.927 n=7)
+CountDistinct_Full-12                                   753.1n ±   4%    759.5n ±   5%       ~ (p=0.620 n=7)
+StdlibTrimDefault_Full-12                               148.3n ±   2%    147.4n ±   4%       ~ (p=0.710 n=7)
+StdlibTrimChars_Full-12                                 154.9n ±   4%    153.4n ±   5%       ~ (p=0.805 n=7)
+UdfCalls/UDF/TopLevel/A0/None-12                        138.2n ±   3%    138.9n ±   3%       ~ (p=0.805 n=7)
+UdfCalls/UDF/TopLevel/A0/Basic-12                       137.4n ±   4%    138.5n ±   4%       ~ (p=0.738 n=7)
+UdfCalls/UDF/TopLevel/A0/Full-12                        138.6n ±   4%    140.1n ±   2%       ~ (p=0.511 n=7)
+UdfCalls/UDF/Nested/A0/None-12                          179.8n ±   3%    182.0n ±   2%       ~ (p=0.645 n=7)
+UdfCalls/UDF/Nested/A0/Basic-12                         156.8n ±   3%    156.7n ±   6%       ~ (p=0.805 n=7)
+UdfCalls/UDF/Nested/A0/Full-12                          157.9n ±   4%    157.8n ±   5%       ~ (p=0.927 n=7)
+UdfCalls/UDF/TopLevel/A1/None-12                        141.3n ±   3%    142.5n ±   2%       ~ (p=0.972 n=7)
+UdfCalls/UDF/TopLevel/A1/Basic-12                       141.7n ±   4%    141.2n ±   2%       ~ (p=0.737 n=7)
+UdfCalls/UDF/TopLevel/A1/Full-12                        141.0n ±   4%    143.2n ±   3%       ~ (p=0.456 n=7)
+UdfCalls/UDF/Nested/A1/None-12                          194.6n ±   2%    193.9n ±   4%       ~ (p=0.737 n=7)
+UdfCalls/UDF/Nested/A1/Basic-12                         170.4n ±   5%    172.9n ±   4%       ~ (p=0.600 n=7)
+UdfCalls/UDF/Nested/A1/Full-12                          173.8n ±   5%    171.8n ±   3%       ~ (p=0.710 n=7)
+UdfCalls/UDF/TopLevel/A2/None-12                        144.5n ±   3%    145.0n ±   2%       ~ (p=0.737 n=7)
+UdfCalls/UDF/TopLevel/A2/Basic-12                       145.6n ±   3%    143.9n ±   3%       ~ (p=0.710 n=7)
+UdfCalls/UDF/TopLevel/A2/Full-12                        144.9n ±   1%    145.5n ±   3%       ~ (p=0.596 n=7)
+UdfCalls/UDF/Nested/A2/None-12                          200.5n ±   2%    198.6n ±   3%       ~ (p=0.259 n=7)
+UdfCalls/UDF/Nested/A2/Basic-12                         182.2n ±   3%    184.6n ±  51%       ~ (p=0.805 n=7)
+UdfCalls/UDF/Nested/A2/Full-12                          182.0n ±   2%    183.6n ±   3%       ~ (p=0.365 n=7)
+UdfCalls/UDF/TopLevel/A3/None-12                        147.1n ±   3%    151.2n ±   7%       ~ (p=0.136 n=7)
+UdfCalls/UDF/TopLevel/A3/Basic-12                       148.3n ±   2%    147.3n ±   3%       ~ (p=0.558 n=7)
+UdfCalls/UDF/TopLevel/A3/Full-12                        147.2n ±   3%    148.9n ±   2%       ~ (p=0.646 n=7)
+UdfCalls/UDF/Nested/A3/None-12                          205.8n ±   1%    206.8n ±   8%       ~ (p=0.334 n=7)
+UdfCalls/UDF/Nested/A3/Basic-12                         192.5n ±   2%    193.3n ±   3%       ~ (p=0.403 n=7)
+UdfCalls/UDF/Nested/A3/Full-12                          194.4n ±  58%    192.7n ±   4%       ~ (p=1.000 n=7)
+UdfCalls/UDF/TopLevel/A4/None-12                        151.3n ±   2%    151.9n ±   2%       ~ (p=0.879 n=7)
+UdfCalls/UDF/TopLevel/A4/Basic-12                       151.5n ±   2%    150.5n ±   3%       ~ (p=0.557 n=7)
+UdfCalls/UDF/TopLevel/A4/Full-12                        151.3n ±   2%    152.1n ±   6%       ~ (p=1.000 n=7)
+UdfCalls/UDF/Nested/A4/None-12                          216.0n ±  48%    215.5n ±   8%       ~ (p=0.620 n=7)
+UdfCalls/UDF/Nested/A4/Basic-12                         200.6n ±   3%    203.4n ±   3%       ~ (p=0.837 n=7)
+UdfCalls/UDF/Nested/A4/Full-12                          202.4n ±   2%    201.4n ±   2%       ~ (p=0.476 n=7)
+UdfCalls/UDF/TopLevel/A6/None-12                        158.2n ±   2%    159.1n ±   3%       ~ (p=0.805 n=7)
+UdfCalls/UDF/TopLevel/A6/Basic-12                       158.5n ±   2%    157.8n ±   3%       ~ (p=1.000 n=7)
+UdfCalls/UDF/TopLevel/A6/Full-12                        158.0n ±   1%    158.0n ±   3%       ~ (p=0.642 n=7)
+UdfCalls/UDF/Nested/A6/None-12                          230.0n ±   2%    230.5n ±   4%       ~ (p=0.805 n=7)
+UdfCalls/UDF/Nested/A6/Basic-12                         223.4n ±   1%    223.7n ±   3%       ~ (p=1.000 n=7)
+UdfCalls/UDF/Nested/A6/Full-12                          222.3n ±   3%    223.7n ±   3%       ~ (p=0.710 n=7)
+UdfCalls_HostBaseline/Host/TopLevel/A0/None-12          123.5n ±   3%    121.2n ±   6%       ~ (p=0.456 n=7)
+UdfCalls_HostBaseline/Host/TopLevel/A0/Basic-12         122.5n ±  21%    121.8n ±   3%       ~ (p=0.436 n=7)
+UdfCalls_HostBaseline/Host/TopLevel/A0/Full-12          122.6n ±   4%    122.2n ±   4%       ~ (p=0.466 n=7)
+UdfCalls_HostBaseline/Host/TopLevel/A1/None-12          124.2n ±   2%    126.0n ±   4%       ~ (p=0.535 n=7)
+UdfCalls_HostBaseline/Host/TopLevel/A1/Basic-12         125.4n ±   5%    126.4n ±   3%       ~ (p=0.259 n=7)
+UdfCalls_HostBaseline/Host/TopLevel/A1/Full-12          125.0n ±   2%    125.0n ±   4%       ~ (p=0.737 n=7)
+UdfCalls_HostBaseline/Host/TopLevel/A2/None-12          127.4n ±   3%    127.9n ±   3%       ~ (p=0.710 n=7)
+UdfCalls_HostBaseline/Host/TopLevel/A2/Basic-12         129.2n ±   3%    129.4n ±   3%       ~ (p=0.402 n=7)
+UdfCalls_HostBaseline/Host/TopLevel/A2/Full-12          129.9n ±   2%    130.5n ±   4%       ~ (p=0.364 n=7)
+UdfCalls_HostBaseline/Host/TopLevel/A3/None-12          131.0n ±   3%    133.4n ±   2%       ~ (p=0.058 n=7)
+UdfCalls_HostBaseline/Host/TopLevel/A3/Basic-12         131.9n ±   2%    132.1n ±   3%       ~ (p=0.406 n=7)
+UdfCalls_HostBaseline/Host/TopLevel/A3/Full-12          131.4n ±   3%    131.9n ±   2%       ~ (p=0.510 n=7)
+UdfCalls_HostBaseline/Host/TopLevel/A4/None-12          134.5n ±   2%    135.1n ±   2%       ~ (p=0.874 n=7)
+UdfCalls_HostBaseline/Host/TopLevel/A4/Basic-12         134.9n ±   3%    135.8n ±  12%       ~ (p=0.383 n=7)
+UdfCalls_HostBaseline/Host/TopLevel/A4/Full-12          135.7n ±   2%    135.7n ±   4%       ~ (p=0.591 n=7)
+UdfCalls_HostBaseline/Host/TopLevel/A6/None-12          148.6n ±   2%    148.7n ±   2%       ~ (p=0.735 n=7)
+UdfCalls_HostBaseline/Host/TopLevel/A6/Basic-12         147.6n ±   3%    148.0n ±   3%       ~ (p=0.273 n=7)
+UdfCalls_HostBaseline/Host/TopLevel/A6/Full-12          148.2n ±   1%    147.6n ±   3%       ~ (p=0.780 n=7)
+UdfCalls_TransitiveCapture_Full-12                      82.41µ ±   3%    82.97µ ±   2%       ~ (p=0.805 n=7)
+UdfCalls_DirectFor_Full-12                              31.27µ ±   4%    31.65µ ±   2%       ~ (p=0.318 n=7)
+UdfCalls_FallthroughFor_Full-12                         22.84µ ±   2%    23.12µ ±   2%       ~ (p=0.620 n=7)
+UdfCalls_ExplicitWrapperFor_Full-12                     31.25µ ±   3%    31.75µ ±   5%       ~ (p=0.456 n=7)
+VarCapture_SingleCell_Full-12                           101.4µ ±   2%    102.7µ ±   2%       ~ (p=0.318 n=7)
+VarCapture_MultiCell_Full-12                            320.0µ ±   2%    318.8µ ±   2%       ~ (p=1.000 n=7)
+WaitForValuePresent_Full-12                             134.3n ± 122%    135.5n ±   2%       ~ (p=0.874 n=7)
+WaitForEventPresent_Full-12                             934.1n ±   3%    969.1n ±   5%       ~ (p=0.073 n=7)
+WaitForValueAnyPresent_Full-12                          142.2n ±   0%    142.0n ±   6%       ~ (p=0.882 n=7)
+WaitForValueAllPresent_Full-12                          203.5n ±   2%    204.0n ±   2%       ~ (p=0.902 n=7)
+WaitForEventAnyPresent_Full-12                          8.036µ ±   5%    7.871µ ±  28%       ~ (p=0.620 n=7)
+WaitForEventAllPresent_Full-12                          8.969µ ±   7%    8.845µ ±  12%       ~ (p=1.000 n=7)
+geomean                                                 1.300µ           1.308µ         +0.64%
+
+                                                │ bench-ferret-i0.txt │      bench-ferret-i0-again.txt       │
+                                                │        B/op         │     B/op      vs base                │
+AddNumeric_Full-12                                     45.90Ki ± 0%     45.90Ki ± 0%       ~ (p=1.000 n=7)
+AddConstNumericWithParam_Full-12                       45.90Ki ± 0%     45.90Ki ± 0%       ~ (p=0.462 n=7)
+AddConstString_Full-12                                 69.34Ki ± 0%     69.34Ki ± 0%       ~ (p=0.192 n=7)
+AddConstStringWithParam_Full-12                        69.34Ki ± 0%     69.34Ki ± 0%       ~ (p=0.731 n=7)
+TemplateLiteralSimple_Full-12                          77.15Ki ± 0%     77.15Ki ± 0%       ~ (p=1.000 n=7)
+TemplateLiteralNumeric_Full-12                         68.67Ki ± 0%     68.67Ki ± 0%       ~ (p=1.000 n=7)
+DurationAdd_Full-12                                    53.71Ki ± 0%     53.71Ki ± 0%       ~ (p=1.000 n=7) ¹
+DurationLiteral_Full-12                                45.90Ki ± 0%     45.90Ki ± 0%       ~ (p=1.000 n=7) ¹
+DurationExplicitAdd_Full-12                            272.5Ki ± 0%     272.5Ki ± 0%       ~ (p=0.237 n=7)
+DurationExplicitCompare_Full-12                        53.73Ki ± 0%     53.73Ki ± 0%       ~ (p=1.000 n=7) ¹
+DurationStrictCompare_Full-12                          45.90Ki ± 0%     45.90Ki ± 0%       ~ (p=1.000 n=7)
+NumericEquality_Full-12                                45.90Ki ± 0%     45.90Ki ± 0%       ~ (p=1.000 n=7) ¹
+DurationExplicitEquality_Full-12                       264.7Ki ± 0%     264.7Ki ± 0%       ~ (p=0.633 n=7)
+DurationStrictEquality_Full-12                         45.90Ki ± 0%     45.90Ki ± 0%       ~ (p=1.000 n=7) ¹
+EqualityJumpConst_Full-12                              45.90Ki ± 0%     45.90Ki ± 0%       ~ (p=1.000 n=7) ¹
+EqualityJumpRegister_Full-12                           45.90Ki ± 0%     45.90Ki ± 0%       ~ (p=1.000 n=7) ¹
+QuantifiedComparison_Full-12                           98.84Ki ± 0%     98.84Ki ± 0%       ~ (p=1.000 n=7)
+DateTimeAdd_Full-12                                    69.34Ki ± 0%     69.34Ki ± 0%       ~ (p=1.000 n=7) ¹
+DateTimeConversion_Full-12                             69.36Ki ± 0%     69.36Ki ± 0%       ~ (p=1.000 n=7) ¹
+DateTimeEpochConversion_Full-12                        233.4Ki ± 0%     233.4Ki ± 0%       ~ (p=0.592 n=7)
+BareArrayQuestion_Full-12                                72.00 ± 0%       72.00 ± 0%       ~ (p=1.000 n=7) ¹
+BareLocalArrayQuestion_Full-12                           152.0 ± 0%       152.0 ± 0%       ~ (p=1.000 n=7) ¹
+CoalescePresent_Full-12                                  0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+CoalesceFallback_Full-12                                 0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+GlobalCollectAggregate_Full-12                         1.789Ki ± 0%     1.789Ki ± 0%       ~ (p=1.000 n=7) ¹
+GlobalCollectAggregateLarge_Full-12                    153.5Ki ± 0%     153.5Ki ± 0%       ~ (p=0.192 n=7)
+GlobalCollectAggregateLargeInto_Full-12                1.548Mi ± 0%     1.548Mi ± 0%       ~ (p=0.986 n=7)
+GroupedCollectAggregateLarge_Full-12                   253.5Ki ± 0%     253.5Ki ± 0%       ~ (p=0.530 n=7)
+GenericGroupedCollectAggregate_Full-12                 1.975Mi ± 0%     1.975Mi ± 0%       ~ (p=0.963 n=7)
+GenericGlobalCollectAggregate_Full-12                  2.055Mi ± 0%     2.055Mi ± 0%       ~ (p=0.362 n=7)
+CollectProjection_AllVars_Full-12                      43.09Ki ± 0%     43.09Ki ± 0%       ~ (p=1.000 n=7) ¹
+CollectProjection_SingleGroup_Full-12                  1.547Mi ± 0%     1.547Mi ± 0%       ~ (p=0.513 n=7)
+CollectProjection_Keep_Full-12                         33.71Ki ± 0%     33.71Ki ± 0%       ~ (p=0.592 n=7)
+CollectProjection_Custom_Full-12                       33.71Ki ± 0%     33.71Ki ± 0%       ~ (p=0.462 n=7)
+CollectProjection_Count_Full-12                          480.0 ± 0%       480.0 ± 0%       ~ (p=1.000 n=7) ¹
+CollectProjection_DirectIdentity/None-12               79.29Ki ± 0%     79.29Ki ± 0%       ~ (p=0.559 n=7)
+CollectProjection_DirectIdentity/Full-12               79.29Ki ± 0%     79.29Ki ± 0%       ~ (p=0.462 n=7)
+ConcatChainMixed_Full-12                               155.3Ki ± 0%     155.3Ki ± 0%       ~ (p=1.000 n=7)
+ConstPropagation_Full-12                                 560.0 ± 0%       560.0 ± 0%       ~ (p=1.000 n=7) ¹
+LetDestructuring_Full-12                                 264.0 ± 0%       264.0 ± 0%       ~ (p=1.000 n=7) ¹
+LetManualExtraction_Full-12                              280.0 ± 0%       280.0 ± 0%       ~ (p=1.000 n=7) ¹
+VarDestructuring_Full-12                                 112.0 ± 0%       112.0 ± 0%       ~ (p=1.000 n=7) ¹
+VarManualExtraction_Full-12                              112.0 ± 0%       112.0 ± 0%       ~ (p=1.000 n=7) ¹
+ForDestructuring_Full-12                                 912.0 ± 0%       912.0 ± 0%       ~ (p=1.000 n=7) ¹
+ForManualExtraction_Full-12                              912.0 ± 0%       912.0 ± 0%       ~ (p=1.000 n=7) ¹
+LetIgnoredSubtree_Full-12                                0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+LetDirectIgnore_Full-12                                  0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+DirectMutation_BindingNumeric_Full-12                    0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+DirectMutation_ObjectProperty_Full-12                    112.0 ± 0%       112.0 ± 0%       ~ (p=1.000 n=7) ¹
+DirectMutation_DynamicKey_Full-12                        80.00 ± 0%       80.00 ± 0%       ~ (p=1.000 n=7) ¹
+DirectMutation_ArrayIndex_Full-12                        72.00 ± 0%       72.00 ± 0%       ~ (p=1.000 n=7) ¹
+DirectMutation_NestedAugmented_Full-12                   232.0 ± 0%       232.0 ± 0%       ~ (p=1.000 n=7) ¹
+DirectMutation_SafeNoop_Full-12                          0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+DirectMutation_SafePresent_Full-12                       192.0 ± 0%       192.0 ± 0%       ~ (p=1.000 n=7) ¹
+DirectMutation_UDFCapturedRoot_Full-12                   112.0 ± 0%       112.0 ± 0%       ~ (p=1.000 n=7) ¹
+DirectMutation_DeleteProperty_Full-12                    112.0 ± 0%       112.0 ± 0%       ~ (p=1.000 n=7) ¹
+DirectMutation_DeleteDynamicKey_Full-12                  112.0 ± 0%       112.0 ± 0%       ~ (p=1.000 n=7) ¹
+DirectMutation_DeleteArrayIndex_Full-12                  72.00 ± 0%       72.00 ± 0%       ~ (p=1.000 n=7) ¹
+DirectMutation_DeleteSafeNoop_Full-12                    0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+DispatchLongStatement_Full-12                            144.0 ± 0%       144.0 ± 0%       ~ (p=1.000 n=7) ¹
+DispatchShorthandStatement_Full-12                       144.0 ± 0%       144.0 ± 0%       ~ (p=1.000 n=7) ¹
+SuppressedHostCall_Full-12                               24.00 ± 0%       24.00 ± 0%       ~ (p=1.000 n=7) ¹
+RetriedHostCall_Full-12                                  552.0 ± 0%       552.0 ± 0%       ~ (p=1.000 n=7) ¹
+RetriedHostCallFallback_Full-12                          568.0 ± 0%       568.0 ± 0%       ~ (p=1.000 n=7) ¹
+WaitForTimeoutReturnNone_Full-12                       830.7Ki ± 3%     831.1Ki ± 2%       ~ (p=1.000 n=7)
+GroupedForRetry_Full-12                                  904.0 ± 0%       904.0 ± 0%       ~ (p=1.000 n=7) ¹
+WaitForEventRetry_Full-12                              1.242Ki ± 0%     1.242Ki ± 0%       ~ (p=1.000 n=7) ¹
+ForResultDiscarded_Full-12                             229.5Ki ± 0%     229.5Ki ± 0%       ~ (p=1.000 n=7) ¹
+ForResultReturnless_Full-12                            229.5Ki ± 0%     229.5Ki ± 0%       ~ (p=1.000 n=7)
+ForResultRequired_Full-12                              879.7Ki ± 0%     879.7Ki ± 0%       ~ (p=1.000 n=7)
+ForNestedResultDiscarded_Full-12                       79.05Ki ± 0%     79.05Ki ± 0%       ~ (p=1.000 n=7) ¹
+ForNestedResultReturnless_Full-12                      79.05Ki ± 0%     79.05Ki ± 0%       ~ (p=1.000 n=7) ¹
+ForNestedResultRequired_Full-12                        500.4Ki ± 0%     500.4Ki ± 0%       ~ (p=1.000 n=7) ¹
+ForSort_Full-12                                        1.086Ki ± 0%     1.086Ki ± 0%       ~ (p=1.000 n=7) ¹
+SortCollectMutableCapture_Full-12                      20.78Ki ± 0%     20.78Ki ± 0%       ~ (p=0.540 n=7)
+ForWhileVar_Full-12                                    4.172Ki ± 0%     4.172Ki ± 0%       ~ (p=1.000 n=7) ¹
+FunctionCall_Full-12                                     24.00 ± 0%       24.00 ± 0%       ~ (p=1.000 n=7) ¹
+FunctionCall0_Full-12                                    24.00 ± 0%       24.00 ± 0%       ~ (p=1.000 n=7) ¹
+FunctionCall0Fallback_Full-12                            24.00 ± 0%       24.00 ± 0%       ~ (p=1.000 n=7) ¹
+FunctionCall1_Full-12                                    24.00 ± 0%       24.00 ± 0%       ~ (p=1.000 n=7) ¹
+FunctionCall1Fallback_Full-12                            40.00 ± 0%       40.00 ± 0%       ~ (p=1.000 n=7) ¹
+FunctionCall2_Full-12                                    24.00 ± 0%       24.00 ± 0%       ~ (p=1.000 n=7) ¹
+FunctionCall2Fallback_Full-12                            56.00 ± 0%       56.00 ± 0%       ~ (p=1.000 n=7) ¹
+FunctionCall3_Full-12                                    24.00 ± 0%       24.00 ± 0%       ~ (p=1.000 n=7) ¹
+FunctionCall3Fallback_Full-12                            72.00 ± 0%       72.00 ± 0%       ~ (p=1.000 n=7) ¹
+FunctionCall4_Full-12                                    24.00 ± 0%       24.00 ± 0%       ~ (p=1.000 n=7) ¹
+FunctionCall4Fallback_Full-12                            88.00 ± 0%       88.00 ± 0%       ~ (p=1.000 n=7) ¹
+ArrayLiterals_Full-12                                    88.00 ± 0%       88.00 ± 0%       ~ (p=1.000 n=7) ¹
+ArraySpread_Full-12                                      232.0 ± 0%       232.0 ± 0%       ~ (p=1.000 n=7) ¹
+ArraySpreadHostList_Full-12                              184.0 ± 0%       184.0 ± 0%       ~ (p=1.000 n=7) ¹
+ArraySpreadHostSnapshot_Full-12                          128.0 ± 0%       128.0 ± 0%       ~ (p=1.000 n=7) ¹
+ObjectLiterals_Full-12                                   224.0 ± 0%       224.0 ± 0%       ~ (p=1.000 n=7) ¹
+ObjectSpread_Full-12                                     544.0 ± 0%       544.0 ± 0%       ~ (p=1.000 n=7) ¹
+ObjectSpreadHostMap_Full-12                              328.0 ± 0%       328.0 ± 0%       ~ (p=1.000 n=7) ¹
+ObjectSpreadHostSnapshot_Full-12                         312.0 ± 0%       312.0 ± 0%       ~ (p=1.000 n=7) ¹
+ObjectComputedLiterals_Full-12                           160.0 ± 0%       160.0 ± 0%       ~ (p=1.000 n=7) ¹
+Loop_Constants_Full-12                                 4.344Ki ± 0%     4.344Ki ± 0%       ~ (p=1.000 n=7) ¹
+Match_Scrutinee_Full-12                                  0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+Match_Guard_Full-12                                      0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+Match_ObjectPattern_Full-12                              32.00 ± 0%       32.00 ± 0%       ~ (p=1.000 n=7) ¹
+Match_LoopMix_Full-12                                  64.24Ki ± 0%     64.24Ki ± 0%       ~ (p=1.000 n=7) ¹
+Match_ConstScrutinee_Full-12                             0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+Match_MergePureLiteralResults_Full-12                    0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+OptionalMemberAccess_Short_Full-12                       0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+OptionalMemberAccess_Short2_Full-12                      64.00 ± 0%       64.00 ± 0%       ~ (p=1.000 n=7) ¹
+OptionalMemberAccess_Long_Full-12                        0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+OptionalUnknownMemberAccess_Short_Full-12                0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+OptionalUnknownMemberAccess_Long_Full-12                 0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+MemberAccess_Short_Full-12                               80.00 ± 0%       80.00 ± 0%       ~ (p=1.000 n=7) ¹
+MemberAccess_Long_Full-12                                368.0 ± 0%       368.0 ± 0%       ~ (p=1.000 n=7) ¹
+UnknownMemberAccess_Short_Full-12                        16.00 ± 0%       16.00 ± 0%       ~ (p=1.000 n=7) ¹
+UnknownMemberAccess_Long_Full-12                         48.00 ± 0%       48.00 ± 0%       ~ (p=1.000 n=7) ¹
+ParamLoop_Short_Full-12                                45.90Ki ± 0%     45.90Ki ± 0%       ~ (p=1.000 n=7) ¹
+ParamLoop_UDF_Full-12                                  45.90Ki ± 0%     45.90Ki ± 0%       ~ (p=1.000 n=7) ¹
+QueryableModifiers_Full-12                               352.0 ± 0%       352.0 ± 0%       ~ (p=1.000 n=7) ¹
+QueryableConfigured_Full-12                              248.0 ± 0%       248.0 ± 0%       ~ (p=1.000 n=7) ¹
+Regexp_Loop_Full-12                                    1.002Ki ± 0%     1.002Ki ± 0%       ~ (p=1.000 n=7)
+ReturnDistinct_Full-12                                 1.555Ki ± 0%     1.555Ki ± 0%       ~ (p=1.000 n=7) ¹
+LoopDistinct_Full-12                                     936.0 ± 0%       936.0 ± 0%       ~ (p=1.000 n=7) ¹
+Unique_Full-12                                           880.0 ± 0%       880.0 ± 0%       ~ (p=1.000 n=7) ¹
+UnionDistinct_Full-12                                    968.0 ± 0%       968.0 ± 0%       ~ (p=1.000 n=7) ¹
+CountDistinct_Full-12                                    328.0 ± 0%       328.0 ± 0%       ~ (p=1.000 n=7) ¹
+StdlibTrimDefault_Full-12                                40.00 ± 0%       40.00 ± 0%       ~ (p=1.000 n=7) ¹
+StdlibTrimChars_Full-12                                  40.00 ± 0%       40.00 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/TopLevel/A0/None-12                         0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/TopLevel/A0/Basic-12                        0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/TopLevel/A0/Full-12                         0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/Nested/A0/None-12                           0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/Nested/A0/Basic-12                          0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/Nested/A0/Full-12                           0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/TopLevel/A1/None-12                         0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/TopLevel/A1/Basic-12                        0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/TopLevel/A1/Full-12                         0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/Nested/A1/None-12                           0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/Nested/A1/Basic-12                          0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/Nested/A1/Full-12                           0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/TopLevel/A2/None-12                         0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/TopLevel/A2/Basic-12                        0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/TopLevel/A2/Full-12                         0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/Nested/A2/None-12                           0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/Nested/A2/Basic-12                          0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/Nested/A2/Full-12                           0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/TopLevel/A3/None-12                         0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/TopLevel/A3/Basic-12                        0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/TopLevel/A3/Full-12                         0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/Nested/A3/None-12                           0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/Nested/A3/Basic-12                          0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/Nested/A3/Full-12                           0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/TopLevel/A4/None-12                         0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/TopLevel/A4/Basic-12                        0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/TopLevel/A4/Full-12                         0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/Nested/A4/None-12                           0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/Nested/A4/Basic-12                          0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/Nested/A4/Full-12                           0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/TopLevel/A6/None-12                         0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/TopLevel/A6/Basic-12                        0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/TopLevel/A6/Full-12                         0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/Nested/A6/None-12                           0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/Nested/A6/Basic-12                          0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/Nested/A6/Full-12                           0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_HostBaseline/Host/TopLevel/A0/None-12           24.00 ± 0%       24.00 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_HostBaseline/Host/TopLevel/A0/Basic-12          24.00 ± 0%       24.00 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_HostBaseline/Host/TopLevel/A0/Full-12           24.00 ± 0%       24.00 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_HostBaseline/Host/TopLevel/A1/None-12           24.00 ± 0%       24.00 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_HostBaseline/Host/TopLevel/A1/Basic-12          24.00 ± 0%       24.00 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_HostBaseline/Host/TopLevel/A1/Full-12           24.00 ± 0%       24.00 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_HostBaseline/Host/TopLevel/A2/None-12           24.00 ± 0%       24.00 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_HostBaseline/Host/TopLevel/A2/Basic-12          24.00 ± 0%       24.00 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_HostBaseline/Host/TopLevel/A2/Full-12           24.00 ± 0%       24.00 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_HostBaseline/Host/TopLevel/A3/None-12           24.00 ± 0%       24.00 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_HostBaseline/Host/TopLevel/A3/Basic-12          24.00 ± 0%       24.00 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_HostBaseline/Host/TopLevel/A3/Full-12           24.00 ± 0%       24.00 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_HostBaseline/Host/TopLevel/A4/None-12           24.00 ± 0%       24.00 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_HostBaseline/Host/TopLevel/A4/Basic-12          24.00 ± 0%       24.00 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_HostBaseline/Host/TopLevel/A4/Full-12           24.00 ± 0%       24.00 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_HostBaseline/Host/TopLevel/A6/None-12           24.00 ± 0%       24.00 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_HostBaseline/Host/TopLevel/A6/Basic-12          24.00 ± 0%       24.00 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_HostBaseline/Host/TopLevel/A6/Full-12           24.00 ± 0%       24.00 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_TransitiveCapture_Full-12                     24.01Ki ± 0%     24.01Ki ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_DirectFor_Full-12                             25.00Ki ± 0%     25.00Ki ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_FallthroughFor_Full-12                        6.828Ki ± 0%     6.828Ki ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_ExplicitWrapperFor_Full-12                    25.00Ki ± 0%     25.00Ki ± 0%       ~ (p=1.000 n=7) ¹
+VarCapture_SingleCell_Full-12                          25.87Ki ± 0%     25.87Ki ± 0%       ~ (p=1.000 n=7) ¹
+VarCapture_MultiCell_Full-12                           48.72Ki ± 0%     48.72Ki ± 0%       ~ (p=1.000 n=7) ¹
+WaitForValuePresent_Full-12                              0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+WaitForEventPresent_Full-12                              592.0 ± 0%       592.0 ± 0%       ~ (p=1.000 n=7) ¹
+WaitForValueAnyPresent_Full-12                           0.000 ± 0%       0.000 ± 0%       ~ (p=1.000 n=7) ¹
+WaitForValueAllPresent_Full-12                           56.00 ± 0%       56.00 ± 0%       ~ (p=1.000 n=7) ¹
+WaitForEventAnyPresent_Full-12                         3.188Ki ± 0%     3.188Ki ± 0%       ~ (p=0.353 n=7)
+WaitForEventAllPresent_Full-12                         3.332Ki ± 0%     3.333Ki ± 0%       ~ (p=0.193 n=7)
+geomean                                                             ²                 +0.00%               ²
+¹ all samples are equal
+² summaries must be >0 to compute geomean
+
+                                                │ bench-ferret-i0.txt │      bench-ferret-i0-again.txt      │
+                                                │      allocs/op      │  allocs/op   vs base                │
+AddNumeric_Full-12                                      1.501k ± 0%     1.501k ± 0%       ~ (p=1.000 n=7) ¹
+AddConstNumericWithParam_Full-12                        1.501k ± 0%     1.501k ± 0%       ~ (p=1.000 n=7) ¹
+AddConstString_Full-12                                  3.501k ± 0%     3.501k ± 0%       ~ (p=1.000 n=7) ¹
+AddConstStringWithParam_Full-12                         3.501k ± 0%     3.501k ± 0%       ~ (p=1.000 n=7) ¹
+TemplateLiteralSimple_Full-12                           3.501k ± 0%     3.501k ± 0%       ~ (p=1.000 n=7) ¹
+TemplateLiteralNumeric_Full-12                          3.501k ± 0%     3.501k ± 0%       ~ (p=1.000 n=7) ¹
+DurationAdd_Full-12                                     2.501k ± 0%     2.501k ± 0%       ~ (p=1.000 n=7) ¹
+DurationLiteral_Full-12                                 1.501k ± 0%     1.501k ± 0%       ~ (p=1.000 n=7) ¹
+DurationExplicitAdd_Full-12                             17.50k ± 0%     17.50k ± 0%       ~ (p=1.000 n=7) ¹
+DurationExplicitCompare_Full-12                         2.502k ± 0%     2.502k ± 0%       ~ (p=1.000 n=7) ¹
+DurationStrictCompare_Full-12                           1.501k ± 0%     1.501k ± 0%       ~ (p=1.000 n=7) ¹
+NumericEquality_Full-12                                 1.501k ± 0%     1.501k ± 0%       ~ (p=1.000 n=7) ¹
+DurationExplicitEquality_Full-12                        16.50k ± 0%     16.50k ± 0%       ~ (p=1.000 n=7) ¹
+DurationStrictEquality_Full-12                          1.501k ± 0%     1.501k ± 0%       ~ (p=1.000 n=7) ¹
+EqualityJumpConst_Full-12                               1.501k ± 0%     1.501k ± 0%       ~ (p=1.000 n=7) ¹
+EqualityJumpRegister_Full-12                            1.501k ± 0%     1.501k ± 0%       ~ (p=1.000 n=7) ¹
+QuantifiedComparison_Full-12                            3.501k ± 0%     3.501k ± 0%       ~ (p=1.000 n=7) ¹
+DateTimeAdd_Full-12                                     2.501k ± 0%     2.501k ± 0%       ~ (p=1.000 n=7) ¹
+DateTimeConversion_Full-12                              2.502k ± 0%     2.502k ± 0%       ~ (p=1.000 n=7) ¹
+DateTimeEpochConversion_Full-12                         13.50k ± 0%     13.50k ± 0%       ~ (p=1.000 n=7) ¹
+BareArrayQuestion_Full-12                                2.000 ± 0%      2.000 ± 0%       ~ (p=1.000 n=7) ¹
+BareLocalArrayQuestion_Full-12                           2.000 ± 0%      2.000 ± 0%       ~ (p=1.000 n=7) ¹
+CoalescePresent_Full-12                                  0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+CoalesceFallback_Full-12                                 0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+GlobalCollectAggregate_Full-12                           49.00 ± 0%      49.00 ± 0%       ~ (p=1.000 n=7) ¹
+GlobalCollectAggregateLarge_Full-12                     19.51k ± 0%     19.51k ± 0%       ~ (p=1.000 n=7) ¹
+GlobalCollectAggregateLargeInto_Full-12                 39.52k ± 0%     39.52k ± 0%       ~ (p=1.000 n=7) ¹
+GroupedCollectAggregateLarge_Full-12                    21.42k ± 0%     21.42k ± 0%       ~ (p=0.462 n=7)
+GenericGroupedCollectAggregate_Full-12                  63.64k ± 0%     63.64k ± 0%       ~ (p=0.559 n=7)
+GenericGlobalCollectAggregate_Full-12                   19.57k ± 0%     19.57k ± 0%       ~ (p=1.000 n=7) ¹
+CollectProjection_AllVars_Full-12                        854.0 ± 0%      854.0 ± 0%       ~ (p=1.000 n=7) ¹
+CollectProjection_SingleGroup_Full-12                   39.52k ± 0%     39.52k ± 0%       ~ (p=1.000 n=7) ¹
+CollectProjection_Keep_Full-12                           654.0 ± 0%      654.0 ± 0%       ~ (p=1.000 n=7) ¹
+CollectProjection_Custom_Full-12                         654.0 ± 0%      654.0 ± 0%       ~ (p=1.000 n=7) ¹
+CollectProjection_Count_Full-12                          10.00 ± 0%      10.00 ± 0%       ~ (p=1.000 n=7) ¹
+CollectProjection_DirectIdentity/None-12                1.234k ± 0%     1.234k ± 0%       ~ (p=1.000 n=7) ¹
+CollectProjection_DirectIdentity/Full-12                1.234k ± 0%     1.234k ± 0%       ~ (p=1.000 n=7) ¹
+ConcatChainMixed_Full-12                                4.501k ± 0%     4.501k ± 0%       ~ (p=1.000 n=7) ¹
+ConstPropagation_Full-12                                 7.000 ± 0%      7.000 ± 0%       ~ (p=1.000 n=7) ¹
+LetDestructuring_Full-12                                 7.000 ± 0%      7.000 ± 0%       ~ (p=1.000 n=7) ¹
+LetManualExtraction_Full-12                              8.000 ± 0%      8.000 ± 0%       ~ (p=1.000 n=7) ¹
+VarDestructuring_Full-12                                 3.000 ± 0%      3.000 ± 0%       ~ (p=1.000 n=7) ¹
+VarManualExtraction_Full-12                              3.000 ± 0%      3.000 ± 0%       ~ (p=1.000 n=7) ¹
+ForDestructuring_Full-12                                 19.00 ± 0%      19.00 ± 0%       ~ (p=1.000 n=7) ¹
+ForManualExtraction_Full-12                              19.00 ± 0%      19.00 ± 0%       ~ (p=1.000 n=7) ¹
+LetIgnoredSubtree_Full-12                                0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+LetDirectIgnore_Full-12                                  0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+DirectMutation_BindingNumeric_Full-12                    0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+DirectMutation_ObjectProperty_Full-12                    3.000 ± 0%      3.000 ± 0%       ~ (p=1.000 n=7) ¹
+DirectMutation_DynamicKey_Full-12                        2.000 ± 0%      2.000 ± 0%       ~ (p=1.000 n=7) ¹
+DirectMutation_ArrayIndex_Full-12                        2.000 ± 0%      2.000 ± 0%       ~ (p=1.000 n=7) ¹
+DirectMutation_NestedAugmented_Full-12                   8.000 ± 0%      8.000 ± 0%       ~ (p=1.000 n=7) ¹
+DirectMutation_SafeNoop_Full-12                          0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+DirectMutation_SafePresent_Full-12                       6.000 ± 0%      6.000 ± 0%       ~ (p=1.000 n=7) ¹
+DirectMutation_UDFCapturedRoot_Full-12                   4.000 ± 0%      4.000 ± 0%       ~ (p=1.000 n=7) ¹
+DirectMutation_DeleteProperty_Full-12                    3.000 ± 0%      3.000 ± 0%       ~ (p=1.000 n=7) ¹
+DirectMutation_DeleteDynamicKey_Full-12                  3.000 ± 0%      3.000 ± 0%       ~ (p=1.000 n=7) ¹
+DirectMutation_DeleteArrayIndex_Full-12                  2.000 ± 0%      2.000 ± 0%       ~ (p=1.000 n=7) ¹
+DirectMutation_DeleteSafeNoop_Full-12                    0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+DispatchLongStatement_Full-12                            5.000 ± 0%      5.000 ± 0%       ~ (p=1.000 n=7) ¹
+DispatchShorthandStatement_Full-12                       5.000 ± 0%      5.000 ± 0%       ~ (p=1.000 n=7) ¹
+SuppressedHostCall_Full-12                               1.000 ± 0%      1.000 ± 0%       ~ (p=1.000 n=7) ¹
+RetriedHostCall_Full-12                                  9.000 ± 0%      9.000 ± 0%       ~ (p=1.000 n=7) ¹
+RetriedHostCallFallback_Full-12                          10.00 ± 0%      10.00 ± 0%       ~ (p=1.000 n=7) ¹
+WaitForTimeoutReturnNone_Full-12                        16.11k ± 3%     16.12k ± 2%       ~ (p=1.000 n=7)
+GroupedForRetry_Full-12                                  16.00 ± 0%      16.00 ± 0%       ~ (p=1.000 n=7) ¹
+WaitForEventRetry_Full-12                                25.00 ± 0%      25.00 ± 0%       ~ (p=1.000 n=7) ¹
+ForResultDiscarded_Full-12                              29.36k ± 0%     29.36k ± 0%       ~ (p=1.000 n=7) ¹
+ForResultReturnless_Full-12                             29.36k ± 0%     29.36k ± 0%       ~ (p=1.000 n=7) ¹
+ForResultRequired_Full-12                               29.38k ± 0%     29.38k ± 0%       ~ (p=1.000 n=7) ¹
+ForNestedResultDiscarded_Full-12                        9.210k ± 0%     9.210k ± 0%       ~ (p=1.000 n=7) ¹
+ForNestedResultReturnless_Full-12                       9.210k ± 0%     9.210k ± 0%       ~ (p=1.000 n=7) ¹
+ForNestedResultRequired_Full-12                         9.816k ± 0%     9.816k ± 0%       ~ (p=1.000 n=7) ¹
+ForSort_Full-12                                          34.00 ± 0%      34.00 ± 0%       ~ (p=1.000 n=7) ¹
+SortCollectMutableCapture_Full-12                        607.0 ± 0%      607.0 ± 0%       ~ (p=1.000 n=7) ¹
+ForWhileVar_Full-12                                      6.000 ± 0%      6.000 ± 0%       ~ (p=1.000 n=7) ¹
+FunctionCall_Full-12                                     1.000 ± 0%      1.000 ± 0%       ~ (p=1.000 n=7) ¹
+FunctionCall0_Full-12                                    1.000 ± 0%      1.000 ± 0%       ~ (p=1.000 n=7) ¹
+FunctionCall0Fallback_Full-12                            1.000 ± 0%      1.000 ± 0%       ~ (p=1.000 n=7) ¹
+FunctionCall1_Full-12                                    1.000 ± 0%      1.000 ± 0%       ~ (p=1.000 n=7) ¹
+FunctionCall1Fallback_Full-12                            2.000 ± 0%      2.000 ± 0%       ~ (p=1.000 n=7) ¹
+FunctionCall2_Full-12                                    1.000 ± 0%      1.000 ± 0%       ~ (p=1.000 n=7) ¹
+FunctionCall2Fallback_Full-12                            2.000 ± 0%      2.000 ± 0%       ~ (p=1.000 n=7) ¹
+FunctionCall3_Full-12                                    1.000 ± 0%      1.000 ± 0%       ~ (p=1.000 n=7) ¹
+FunctionCall3Fallback_Full-12                            2.000 ± 0%      2.000 ± 0%       ~ (p=1.000 n=7) ¹
+FunctionCall4_Full-12                                    1.000 ± 0%      1.000 ± 0%       ~ (p=1.000 n=7) ¹
+FunctionCall4Fallback_Full-12                            2.000 ± 0%      2.000 ± 0%       ~ (p=1.000 n=7) ¹
+ArrayLiterals_Full-12                                    2.000 ± 0%      2.000 ± 0%       ~ (p=1.000 n=7) ¹
+ArraySpread_Full-12                                      7.000 ± 0%      7.000 ± 0%       ~ (p=1.000 n=7) ¹
+ArraySpreadHostList_Full-12                              6.000 ± 0%      6.000 ± 0%       ~ (p=1.000 n=7) ¹
+ArraySpreadHostSnapshot_Full-12                          4.000 ± 0%      4.000 ± 0%       ~ (p=1.000 n=7) ¹
+ObjectLiterals_Full-12                                   5.000 ± 0%      5.000 ± 0%       ~ (p=1.000 n=7) ¹
+ObjectSpread_Full-12                                     17.00 ± 0%      17.00 ± 0%       ~ (p=1.000 n=7) ¹
+ObjectSpreadHostMap_Full-12                              11.00 ± 0%      11.00 ± 0%       ~ (p=1.000 n=7) ¹
+ObjectSpreadHostSnapshot_Full-12                         10.00 ± 0%      10.00 ± 0%       ~ (p=1.000 n=7) ¹
+ObjectComputedLiterals_Full-12                           4.000 ± 0%      4.000 ± 0%       ~ (p=1.000 n=7) ¹
+Loop_Constants_Full-12                                   11.00 ± 0%      11.00 ± 0%       ~ (p=1.000 n=7) ¹
+Match_Scrutinee_Full-12                                  0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+Match_Guard_Full-12                                      0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+Match_ObjectPattern_Full-12                              2.000 ± 0%      2.000 ± 0%       ~ (p=1.000 n=7) ¹
+Match_LoopMix_Full-12                                    780.0 ± 0%      780.0 ± 0%       ~ (p=1.000 n=7) ¹
+Match_ConstScrutinee_Full-12                             0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+Match_MergePureLiteralResults_Full-12                    0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+OptionalMemberAccess_Short_Full-12                       0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+OptionalMemberAccess_Short2_Full-12                      1.000 ± 0%      1.000 ± 0%       ~ (p=1.000 n=7) ¹
+OptionalMemberAccess_Long_Full-12                        0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+OptionalUnknownMemberAccess_Short_Full-12                0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+OptionalUnknownMemberAccess_Long_Full-12                 0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+MemberAccess_Short_Full-12                               2.000 ± 0%      2.000 ± 0%       ~ (p=1.000 n=7) ¹
+MemberAccess_Long_Full-12                                11.00 ± 0%      11.00 ± 0%       ~ (p=1.000 n=7) ¹
+UnknownMemberAccess_Short_Full-12                        1.000 ± 0%      1.000 ± 0%       ~ (p=1.000 n=7) ¹
+UnknownMemberAccess_Long_Full-12                         3.000 ± 0%      3.000 ± 0%       ~ (p=1.000 n=7) ¹
+ParamLoop_Short_Full-12                                 1.501k ± 0%     1.501k ± 0%       ~ (p=1.000 n=7) ¹
+ParamLoop_UDF_Full-12                                   1.501k ± 0%     1.501k ± 0%       ~ (p=1.000 n=7) ¹
+QueryableModifiers_Full-12                               9.000 ± 0%      9.000 ± 0%       ~ (p=1.000 n=7) ¹
+QueryableConfigured_Full-12                              6.000 ± 0%      6.000 ± 0%       ~ (p=1.000 n=7) ¹
+Regexp_Loop_Full-12                                      26.00 ± 0%      26.00 ± 0%       ~ (p=1.000 n=7) ¹
+ReturnDistinct_Full-12                                   10.00 ± 0%      10.00 ± 0%       ~ (p=1.000 n=7) ¹
+LoopDistinct_Full-12                                     10.00 ± 0%      10.00 ± 0%       ~ (p=1.000 n=7) ¹
+Unique_Full-12                                           9.000 ± 0%      9.000 ± 0%       ~ (p=1.000 n=7) ¹
+UnionDistinct_Full-12                                    13.00 ± 0%      13.00 ± 0%       ~ (p=1.000 n=7) ¹
+CountDistinct_Full-12                                    4.000 ± 0%      4.000 ± 0%       ~ (p=1.000 n=7) ¹
+StdlibTrimDefault_Full-12                                2.000 ± 0%      2.000 ± 0%       ~ (p=1.000 n=7) ¹
+StdlibTrimChars_Full-12                                  2.000 ± 0%      2.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/TopLevel/A0/None-12                         0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/TopLevel/A0/Basic-12                        0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/TopLevel/A0/Full-12                         0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/Nested/A0/None-12                           0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/Nested/A0/Basic-12                          0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/Nested/A0/Full-12                           0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/TopLevel/A1/None-12                         0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/TopLevel/A1/Basic-12                        0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/TopLevel/A1/Full-12                         0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/Nested/A1/None-12                           0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/Nested/A1/Basic-12                          0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/Nested/A1/Full-12                           0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/TopLevel/A2/None-12                         0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/TopLevel/A2/Basic-12                        0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/TopLevel/A2/Full-12                         0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/Nested/A2/None-12                           0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/Nested/A2/Basic-12                          0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/Nested/A2/Full-12                           0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/TopLevel/A3/None-12                         0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/TopLevel/A3/Basic-12                        0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/TopLevel/A3/Full-12                         0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/Nested/A3/None-12                           0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/Nested/A3/Basic-12                          0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/Nested/A3/Full-12                           0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/TopLevel/A4/None-12                         0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/TopLevel/A4/Basic-12                        0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/TopLevel/A4/Full-12                         0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/Nested/A4/None-12                           0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/Nested/A4/Basic-12                          0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/Nested/A4/Full-12                           0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/TopLevel/A6/None-12                         0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/TopLevel/A6/Basic-12                        0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/TopLevel/A6/Full-12                         0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/Nested/A6/None-12                           0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/Nested/A6/Basic-12                          0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls/UDF/Nested/A6/Full-12                           0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_HostBaseline/Host/TopLevel/A0/None-12           1.000 ± 0%      1.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_HostBaseline/Host/TopLevel/A0/Basic-12          1.000 ± 0%      1.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_HostBaseline/Host/TopLevel/A0/Full-12           1.000 ± 0%      1.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_HostBaseline/Host/TopLevel/A1/None-12           1.000 ± 0%      1.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_HostBaseline/Host/TopLevel/A1/Basic-12          1.000 ± 0%      1.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_HostBaseline/Host/TopLevel/A1/Full-12           1.000 ± 0%      1.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_HostBaseline/Host/TopLevel/A2/None-12           1.000 ± 0%      1.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_HostBaseline/Host/TopLevel/A2/Basic-12          1.000 ± 0%      1.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_HostBaseline/Host/TopLevel/A2/Full-12           1.000 ± 0%      1.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_HostBaseline/Host/TopLevel/A3/None-12           1.000 ± 0%      1.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_HostBaseline/Host/TopLevel/A3/Basic-12          1.000 ± 0%      1.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_HostBaseline/Host/TopLevel/A3/Full-12           1.000 ± 0%      1.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_HostBaseline/Host/TopLevel/A4/None-12           1.000 ± 0%      1.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_HostBaseline/Host/TopLevel/A4/Basic-12          1.000 ± 0%      1.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_HostBaseline/Host/TopLevel/A4/Full-12           1.000 ± 0%      1.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_HostBaseline/Host/TopLevel/A6/None-12           1.000 ± 0%      1.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_HostBaseline/Host/TopLevel/A6/Basic-12          1.000 ± 0%      1.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_HostBaseline/Host/TopLevel/A6/Full-12           1.000 ± 0%      1.000 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_TransitiveCapture_Full-12                       746.0 ± 0%      746.0 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_DirectFor_Full-12                               873.0 ± 0%      873.0 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_FallthroughFor_Full-12                          865.0 ± 0%      865.0 ± 0%       ~ (p=1.000 n=7) ¹
+UdfCalls_ExplicitWrapperFor_Full-12                      873.0 ± 0%      873.0 ± 0%       ~ (p=1.000 n=7) ¹
+VarCapture_SingleCell_Full-12                            980.0 ± 0%      980.0 ± 0%       ~ (p=1.000 n=7) ¹
+VarCapture_MultiCell_Full-12                            3.883k ± 0%     3.883k ± 0%       ~ (p=1.000 n=7) ¹
+WaitForValuePresent_Full-12                              0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+WaitForEventPresent_Full-12                              11.00 ± 0%      11.00 ± 0%       ~ (p=1.000 n=7) ¹
+WaitForValueAnyPresent_Full-12                           0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=7) ¹
+WaitForValueAllPresent_Full-12                           2.000 ± 0%      2.000 ± 0%       ~ (p=1.000 n=7) ¹
+WaitForEventAnyPresent_Full-12                           51.00 ± 0%      51.00 ± 0%       ~ (p=1.000 n=7) ¹
+WaitForEventAllPresent_Full-12                           54.00 ± 0%      54.00 ± 0%       ~ (p=1.000 n=7) ¹
+geomean                                                             ²                +0.00%               ²
+¹ all samples are equal
+² summaries must be >0 to compute geomean

@@ -56,6 +56,10 @@ const (
 
 	// baseline is the last revision before the ownership series.
 	baseline = "e11ab2346763e0e873b0bea35af2b45122571aee"
+
+	// contemporary is the tip of main that the comparison was made against.
+	// It was added after the independent assessment was committed.
+	contemporary = "6c656a22056df37da4103596ba31510b4801c0f6"
 )
 
 type (
@@ -130,6 +134,33 @@ var implementations = []implementation{
 		rev:     baseline,
 		patches: []string{"i0-guard.patch"},
 	},
+	{
+		// The contemporary implementation, unmodified. Host functions return
+		// resources and register nothing, as on the baseline.
+		name:  "i3",
+		label: "I3 contemporary main " + contemporary[:8],
+		rev:   contemporary,
+		tags:  "ownx1_i3",
+	},
+	{
+		// Added for the reconstruction report: P2 with the fixes that hold
+		// under any model. The P2 patches are the ones of the first commit.
+		name:    "rc",
+		label:   "RC reconstruction candidate, P2 with model-independent fixes",
+		rev:     baseline,
+		tags:    "ownx1_explicit",
+		patches: []string{"p2-core.patch", "pruned-tests.patch", "p2-tests.patch", "rc-fixes.patch"},
+	},
+	{
+		// Added for the reconstruction report: the production part of P2
+		// carried onto the contemporary revision. The tests of that revision
+		// are not adapted, so only the experiments run against this build.
+		name:    "p2m",
+		label:   "P2m prototype P2 carried onto contemporary main",
+		rev:     contemporary,
+		tags:    "ownx1_i3,ownx1_explicit",
+		patches: []string{"p2m-core.patch"},
+	},
 }
 
 // ferretBenchPackages are the baseline's own benchmark packages.
@@ -138,6 +169,13 @@ var ferretBenchPackages = []string{
 	"pkg/vm",
 	"pkg/engine",
 	"pkg/engine/internal/session",
+}
+
+// ownershipBenchPackages hold the contemporary revision's own benchmarks of
+// its ownership mechanism. They exist only at that revision.
+var ownershipBenchPackages = []string{
+	"pkg/internal/ownership",
+	"pkg/internal/invocation",
 }
 
 func main() {
@@ -245,7 +283,7 @@ func run() error {
 	case "profile":
 		return r.profile()
 	default:
-		return fmt.Errorf("unknown command %q (setup, matrix, ferret-tests, retention, race, profile, gc, bench <workloads|ferret|micro>, env)", command)
+		return fmt.Errorf("unknown command %q (setup, matrix, ferret-tests, retention, race, profile, gc, bench <workloads|ferret|micro|scope|ownership>, env)", command)
 	}
 }
 
@@ -360,7 +398,7 @@ func (r *runner) matrix() error {
 			"OWNX1_DEBUG_OUT=" + filepath.Join(r.outDir, "matrix-debug-"+impl.name+".txt"),
 		}
 
-		args := r.experimentArgs(impl, "./matrix/", "-run", "TestMatrix|TestCloseOrder|TestCleanupLatency|TestIdentityReleaseHazard", "-count=1", "-v")
+		args := r.experimentArgs(impl, "./matrix/", "-run", "TestMatrix|TestCloseOrder|TestCleanupLatency|TestIdentityReleaseHazard|TestContemporary|TestOperation", "-count=1", "-v")
 
 		out, err := output(r.expDir, env, "go", args...)
 		if err != nil {
@@ -586,20 +624,59 @@ func (r *runner) bench(suite string) error {
 
 			variants = append(variants, variant{name: impl.name, binaries: []binary{{path: path, dir: filepath.Join(r.expDir, "workloads")}}})
 		}
-	case "ferret":
+	case "scope":
+		// The prototype's scope, for the builds that have one.
+		for _, impl := range r.impls {
+			path := filepath.Join(bin, impl.name+"-scope.test")
+			if err := build(impl, r.expDir, r.experimentArgs(impl, "./scope/"), path); err != nil {
+				return err
+			}
+
+			variants = append(variants, variant{name: impl.name, binaries: []binary{{path: path, dir: filepath.Join(r.expDir, "scope")}}})
+		}
+	case "ferret", "ownership":
+		packages := ferretBenchPackages
+		if suite == "ownership" {
+			packages = ownershipBenchPackages
+		}
+
+		// A package whose tests do not compile on a build has no benchmarks
+		// there. It is recorded and left out for that build, and the other
+		// packages still run. The forward-port needs this: its patch deletes
+		// internals that two packages test from the inside.
+		var unbuilt []string
+
 		for _, impl := range r.impls {
 			v := variant{name: impl.name}
 
-			for _, pkg := range ferretBenchPackages {
+			for _, pkg := range packages {
 				path := filepath.Join(bin, impl.name+"-"+strings.ReplaceAll(pkg, "/", "_")+".test")
 				if err := build(impl, r.checkout(impl), []string{"test", "./" + pkg}, path); err != nil {
-					return err
+					unbuilt = append(unbuilt, impl.name+"\t"+pkg+"\t"+firstCompileError(err.Error()))
+
+					continue
 				}
 
 				v.binaries = append(v.binaries, binary{path: path, dir: filepath.Join(r.checkout(impl), pkg)})
 			}
 
+			if len(v.binaries) == 0 {
+				return fmt.Errorf("%s: no package of the %s suite builds", impl.name, suite)
+			}
+
 			variants = append(variants, v)
+		}
+
+		if len(unbuilt) > 0 {
+			text := "# Packages whose tests do not compile on a build; they have no samples for it\n" +
+				"# build\tpackage\tfirst compile error\n" + strings.Join(unbuilt, "\n") + "\n"
+
+			path := filepath.Join(r.outDir, fmt.Sprintf("bench-%s-unbuilt.txt", suite))
+			if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
+				return err
+			}
+
+			fmt.Printf("%d packages do not build and are left out\n", len(unbuilt))
 		}
 	case "micro":
 		path := filepath.Join(bin, "micro.test")
@@ -609,7 +686,7 @@ func (r *runner) bench(suite string) error {
 
 		variants = append(variants, variant{name: "all", binaries: []binary{{path: path, dir: filepath.Join(r.expDir, "micro")}}})
 	default:
-		return fmt.Errorf("unknown suite %q (workloads, ferret, micro)", suite)
+		return fmt.Errorf("unknown suite %q (workloads, ferret, micro, scope, ownership)", suite)
 	}
 
 	if len(variants) > 1 && variants[0].name == "i0" {
@@ -986,6 +1063,21 @@ func output(dir string, env []string, name string, args ...string) (string, erro
 	}
 
 	return string(out), nil
+}
+
+// firstCompileError returns the first line of a failed build that names a
+// source position, or the first line when there is none. Positions are
+// relative to the module, so the line carries no local path.
+func firstCompileError(text string) string {
+	lines := strings.Split(strings.TrimSpace(text), "\n")
+
+	for _, line := range lines {
+		if strings.Contains(line, ".go:") && !strings.HasPrefix(line, "go ") {
+			return strings.TrimSpace(line)
+		}
+	}
+
+	return "the test binary does not build"
 }
 
 // benchLines keeps the lines benchstat reads.

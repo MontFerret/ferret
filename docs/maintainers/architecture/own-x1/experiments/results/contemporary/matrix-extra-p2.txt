@@ -1,0 +1,22 @@
+close-order | parent-and-child  | engine | distinct orders in 200 runs: 1 | most common: c,p (200) | parent released first: 0
+close-order | parent-and-child  | vm     | distinct orders in 200 runs: 1 | most common: c,p (200) | parent released first: 0
+close-order | three-independent | engine | distinct orders in 200 runs: 1 | most common: c,b,a (200)
+close-order | three-independent | vm     | distinct orders in 200 runs: 1 | most common: c,b,a (200)
+close-order | five-in-a-loop    | engine | distinct orders in 200 runs: 1 | most common: r5,r4,r3,r2,r1 (200)
+close-order | five-in-a-loop    | vm     | distinct orders in 200 runs: 1 | most common: r5,r4,r3,r2,r1 (200)
+cleanup-latency | 200 resources, native call observes cancellation | last release after the deadline: median 1.08ms, max 1.21ms | left open: 0
+cleanup-latency | 1 resource, native call ignores cancellation for 150ms | last release after the deadline: median 116.75ms, max 120.34ms | left open: 0
+cleanup-latency | 1 resource, cancelled inside a scalar loop | last release after the deadline: median 1.03ms, max 7.26ms | left open: 0
+identity release of a struct closer with a non-comparable field: panicked=false scope-left-locked=false
+operation | OP1  | ForEach over a cursor it opened, to the end | no error; cursor closed once
+operation | OP2  | ForEach whose callback returns an error | error returned; cursor closed once
+operation | OP3  | ForEach whose callback panics | panic reached the caller; cursor left open
+operation | OP4  | ForEach over a cursor whose Close panics | panic reached the caller; cursor closed once
+operation | OP9  | ToList over a cursor it opened, to the end | no error; cursor left open
+operation | OP10 | one closer adopted twice by a live result, then the result closes | no error; resource closed 2 times
+operation | OP5  | FOR over an iterator the host keeps, handed out with its Close method | run succeeded; the host's iterator closed once
+operation | OP6  | FOR over an iterator the host keeps, handed out as a view without Close | run succeeded; the host's iterator left open
+operation | OP13 | FOR over a resource that is its own iterator | run succeeded; the resource closed 2 times
+operation | OP14 | TO_ARRAY of a resource that is its own iterator | run succeeded; the resource closed once
+operation | OP15 | COUNT of a resource that is its own iterator | run succeeded; the resource closed 2 times
+operation | OP16 | FOR over the same resource behind a handle whose Close goes through its registration | run succeeded; the resource closed once
