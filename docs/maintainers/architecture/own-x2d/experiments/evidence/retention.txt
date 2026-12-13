@@ -1,0 +1,37 @@
+=== RUN   TestCX11Retention
+    owners_test.go:321: positive held=8388800 dropped=48 live=true
+    owners_test.go:321: parent held=8388768 dropped=32 live=true
+    owners_test.go:321: execution held=96 dropped=16 live=false
+    owners_test.go:321: scope held=176 dropped=16 live=false
+    owners_test.go:321: grant held=64 dropped=16 live=false
+--- PASS: TestCX11Retention (0.01s)
+=== RUN   TestCX11Retention
+    owners_test.go:321: positive held=8388800 dropped=16 live=true
+    owners_test.go:321: parent held=8388752 dropped=16 live=true
+    owners_test.go:321: execution held=96 dropped=16 live=false
+    owners_test.go:321: scope held=176 dropped=16 live=false
+    owners_test.go:321: grant held=64 dropped=16 live=false
+--- PASS: TestCX11Retention (0.01s)
+=== RUN   TestCX11Retention
+    owners_test.go:321: positive held=8388800 dropped=16 live=true
+    owners_test.go:321: parent held=8388864 dropped=128 live=true
+    owners_test.go:321: execution held=96 dropped=16 live=false
+    owners_test.go:321: scope held=176 dropped=16 live=false
+    owners_test.go:321: grant held=64 dropped=16 live=false
+--- PASS: TestCX11Retention (0.01s)
+=== RUN   TestCX11Retention
+    owners_test.go:321: positive held=8388800 dropped=16 live=true
+    owners_test.go:321: parent held=8388752 dropped=16 live=true
+    owners_test.go:321: execution held=5416 dropped=5336 live=false
+    owners_test.go:321: scope held=176 dropped=16 live=false
+    owners_test.go:321: grant held=64 dropped=16 live=false
+--- PASS: TestCX11Retention (0.01s)
+=== RUN   TestCX11Retention
+    owners_test.go:321: positive held=8388800 dropped=16 live=true
+    owners_test.go:321: parent held=8388752 dropped=16 live=true
+    owners_test.go:321: execution held=96 dropped=16 live=false
+    owners_test.go:321: scope held=176 dropped=16 live=false
+    owners_test.go:321: grant held=64 dropped=16 live=false
+--- PASS: TestCX11Retention (0.01s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/xqualification	0.856s

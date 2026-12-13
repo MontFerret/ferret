@@ -1,0 +1,1 @@
+The Go source transforms in main.go, scopes.go and migration.go are the replay patches. Anchors are checked against the pinned input. The corresponding testdata directories supply complete replacement or additional files. No historical test pruning patch is applied.

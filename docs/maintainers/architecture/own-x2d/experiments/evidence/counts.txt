@@ -1,0 +1,17 @@
+case callbacks lookups locks atomic-claims
+=== RUN   TestCounters
+fixed 1 1 7 0
+fixed 16 1 7 0
+fixed 128 1 7 0
+var 1 1 7 0
+var 16 1 7 0
+var 128 1 7 0
+get 1 1 7 0
+get 16 1 7 0
+get 128 1 7 0
+open 1 2 10 2
+open 16 17 55 32
+open 128 129 391 256
+--- PASS: TestCounters (0.11s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/xmeasure	0.431s

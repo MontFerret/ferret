@@ -1,0 +1,256 @@
+round 1 arm 1 B1s 2026-12-13T15:46:34Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkManaged/scan-2         	 1572642	        77.97 ns/op	      88 B/op	       2 allocs/op
+BenchmarkManaged/reverse-2      	 1000000	       100.0 ns/op	     136 B/op	       3 allocs/op
+PASS
+round 1 arm 2 B4 2026-12-13T15:46:34Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkManaged/scan-2         	  914691	       127.8 ns/op	     168 B/op	       3 allocs/op
+BenchmarkManaged/reverse-2      	  901238	       160.4 ns/op	     216 B/op	       4 allocs/op
+PASS
+round 2 arm 1 B4 2026-12-13T15:46:35Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkManaged/scan-2         	  918426	       131.5 ns/op	     168 B/op	       3 allocs/op
+BenchmarkManaged/reverse-2      	  879334	       170.7 ns/op	     216 B/op	       4 allocs/op
+PASS
+round 2 arm 2 B1s 2026-12-13T15:46:35Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkManaged/scan-2         	 1595113	        75.01 ns/op	      88 B/op	       2 allocs/op
+BenchmarkManaged/reverse-2      	 1252282	        96.33 ns/op	     136 B/op	       3 allocs/op
+PASS
+round 3 arm 1 B4 2026-12-13T15:46:35Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkManaged/scan-2         	  928612	       131.5 ns/op	     168 B/op	       3 allocs/op
+BenchmarkManaged/reverse-2      	  885608	       160.4 ns/op	     216 B/op	       4 allocs/op
+PASS
+round 3 arm 2 B1s 2026-12-13T15:46:35Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkManaged/scan-2         	 1627485	        74.60 ns/op	      88 B/op	       2 allocs/op
+BenchmarkManaged/reverse-2      	 1466776	        85.78 ns/op	     136 B/op	       3 allocs/op
+PASS
+round 4 arm 1 B1s 2026-12-13T15:46:36Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkManaged/scan-2         	 1576135	        75.97 ns/op	      88 B/op	       2 allocs/op
+BenchmarkManaged/reverse-2      	 1000000	       101.6 ns/op	     136 B/op	       3 allocs/op
+PASS
+round 4 arm 2 B4 2026-12-13T15:46:36Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkManaged/scan-2         	  906572	       128.5 ns/op	     168 B/op	       3 allocs/op
+BenchmarkManaged/reverse-2      	  904153	       155.8 ns/op	     216 B/op	       4 allocs/op
+PASS
+round 5 arm 1 B1s 2026-12-13T15:46:36Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkManaged/scan-2         	 1596823	        75.58 ns/op	      88 B/op	       2 allocs/op
+BenchmarkManaged/reverse-2      	 1248482	        96.04 ns/op	     136 B/op	       3 allocs/op
+PASS
+round 5 arm 2 B4 2026-12-13T15:46:36Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkManaged/scan-2         	  934063	       131.3 ns/op	     168 B/op	       3 allocs/op
+BenchmarkManaged/reverse-2      	  890206	       156.4 ns/op	     216 B/op	       4 allocs/op
+PASS
+round 6 arm 1 B4 2026-12-13T15:46:37Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkManaged/scan-2         	  920068	       132.4 ns/op	     168 B/op	       3 allocs/op
+BenchmarkManaged/reverse-2      	  860445	       157.0 ns/op	     216 B/op	       4 allocs/op
+PASS
+round 6 arm 2 B1s 2026-12-13T15:46:37Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkManaged/scan-2         	 1636161	        74.04 ns/op	      88 B/op	       2 allocs/op
+BenchmarkManaged/reverse-2      	 1321790	        91.09 ns/op	     136 B/op	       3 allocs/op
+PASS
+round 7 arm 1 B4 2026-12-13T15:46:37Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkManaged/scan-2         	  928522	       129.5 ns/op	     168 B/op	       3 allocs/op
+BenchmarkManaged/reverse-2      	  903670	       154.2 ns/op	     216 B/op	       4 allocs/op
+PASS
+round 7 arm 2 B1s 2026-12-13T15:46:37Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkManaged/scan-2         	 1574647	        76.12 ns/op	      88 B/op	       2 allocs/op
+BenchmarkManaged/reverse-2      	 1279206	        93.45 ns/op	     136 B/op	       3 allocs/op
+PASS
+round 8 arm 1 B1s 2026-12-13T15:46:38Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkManaged/scan-2         	 1572763	        76.40 ns/op	      88 B/op	       2 allocs/op
+BenchmarkManaged/reverse-2      	 1333165	        92.60 ns/op	     136 B/op	       3 allocs/op
+PASS
+round 8 arm 2 B4 2026-12-13T15:46:38Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkManaged/scan-2         	  920156	       130.4 ns/op	     168 B/op	       3 allocs/op
+BenchmarkManaged/reverse-2      	  912489	       160.5 ns/op	     216 B/op	       4 allocs/op
+PASS
+round 9 arm 1 B1s 2026-12-13T15:46:38Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkManaged/scan-2         	 1613311	        73.24 ns/op	      88 B/op	       2 allocs/op
+BenchmarkManaged/reverse-2      	 1000000	       100.8 ns/op	     136 B/op	       3 allocs/op
+PASS
+round 9 arm 2 B4 2026-12-13T15:46:38Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkManaged/scan-2         	  932098	       130.6 ns/op	     168 B/op	       3 allocs/op
+BenchmarkManaged/reverse-2      	  928851	       159.2 ns/op	     216 B/op	       4 allocs/op
+PASS
+round 10 arm 1 B4 2026-12-13T15:46:39Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkManaged/scan-2         	  883652	       129.3 ns/op	     168 B/op	       3 allocs/op
+BenchmarkManaged/reverse-2      	  906800	       155.9 ns/op	     216 B/op	       4 allocs/op
+PASS
+round 10 arm 2 B1s 2026-12-13T15:46:39Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkManaged/scan-2         	 1563825	        74.78 ns/op	      88 B/op	       2 allocs/op
+BenchmarkManaged/reverse-2      	 1286770	        94.41 ns/op	     136 B/op	       3 allocs/op
+PASS
+round 11 arm 1 B4 2026-12-13T15:46:39Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkManaged/scan-2         	  928194	       132.4 ns/op	     168 B/op	       3 allocs/op
+BenchmarkManaged/reverse-2      	  907972	       151.6 ns/op	     216 B/op	       4 allocs/op
+PASS
+round 11 arm 2 B1s 2026-12-13T15:46:39Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkManaged/scan-2         	 1520971	        78.30 ns/op	      88 B/op	       2 allocs/op
+BenchmarkManaged/reverse-2      	 1369213	        89.98 ns/op	     136 B/op	       3 allocs/op
+PASS
+round 12 arm 1 B1s 2026-12-13T15:46:40Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkManaged/scan-2         	 1568595	        75.96 ns/op	      88 B/op	       2 allocs/op
+BenchmarkManaged/reverse-2      	 1340118	        89.53 ns/op	     136 B/op	       3 allocs/op
+PASS
+round 12 arm 2 B4 2026-12-13T15:46:40Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkManaged/scan-2         	  919657	       128.5 ns/op	     168 B/op	       3 allocs/op
+BenchmarkManaged/reverse-2      	  903188	       144.1 ns/op	     216 B/op	       4 allocs/op
+PASS
+round 13 arm 1 B1s 2026-12-13T15:46:40Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkManaged/scan-2         	 1585654	        75.46 ns/op	      88 B/op	       2 allocs/op
+BenchmarkManaged/reverse-2      	 1275224	        94.29 ns/op	     136 B/op	       3 allocs/op
+PASS
+round 13 arm 2 B4 2026-12-13T15:46:40Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkManaged/scan-2         	  924320	       130.9 ns/op	     168 B/op	       3 allocs/op
+BenchmarkManaged/reverse-2      	  803257	       156.1 ns/op	     216 B/op	       4 allocs/op
+PASS
+round 14 arm 1 B4 2026-12-13T15:46:41Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkManaged/scan-2         	  898539	       131.0 ns/op	     168 B/op	       3 allocs/op
+BenchmarkManaged/reverse-2      	  888147	       160.6 ns/op	     216 B/op	       4 allocs/op
+PASS
+round 14 arm 2 B1s 2026-12-13T15:46:41Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkManaged/scan-2         	 1600867	        75.05 ns/op	      88 B/op	       2 allocs/op
+BenchmarkManaged/reverse-2      	 1290636	        91.91 ns/op	     136 B/op	       3 allocs/op
+PASS
+round 15 arm 1 B4 2026-12-13T15:46:41Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkManaged/scan-2         	  935004	       127.8 ns/op	     168 B/op	       3 allocs/op
+BenchmarkManaged/reverse-2      	  887136	       158.3 ns/op	     216 B/op	       4 allocs/op
+PASS
+round 15 arm 2 B1s 2026-12-13T15:46:42Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkManaged/scan-2         	 1639806	        73.52 ns/op	      88 B/op	       2 allocs/op
+BenchmarkManaged/reverse-2      	 1277947	        94.25 ns/op	     136 B/op	       3 allocs/op
+PASS
+round 16 arm 1 B1s 2026-12-13T15:46:42Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkManaged/scan-2         	 1685151	        70.68 ns/op	      88 B/op	       2 allocs/op
+BenchmarkManaged/reverse-2      	 1456317	        82.31 ns/op	     136 B/op	       3 allocs/op
+PASS
+round 16 arm 2 B4 2026-12-13T15:46:42Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/xmeasure
+cpu: Apple M2 Max
+BenchmarkManaged/scan-2         	  919774	       125.8 ns/op	     168 B/op	       3 allocs/op
+BenchmarkManaged/reverse-2      	  941452	       155.5 ns/op	     216 B/op	       4 allocs/op
+PASS
