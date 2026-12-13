@@ -1,0 +1,30 @@
+# A variant of the reconstruction candidate that was built, measured and withdrawn.
+# Written by hand from the runner's output; the variant's patch was replaced by
+# the final rc-fixes.patch and its result files were overwritten by the final run.
+#
+# The variant: an iterator that is the source itself (Iterate returned its
+# receiver) was treated as not opened by the traversal. runtime.ForEach did not
+# close it, and the VM's FOR loop did not register it. The final candidate
+# applies that rule only in the conversions, which never closed anything on the
+# baseline.
+#
+# What it fixed (operation probes):
+OP13 | FOR over a resource that is its own iterator   | closed once (2 times on every other build)
+OP15 | COUNT of a resource that is its own iterator   | closed once (2 times on every other build)
+#
+# What it broke (Ferret's own tests on the variant):
+# packages ok: 77, failing: 7, failing top-level tests: 45
+# The final candidate and P2: packages ok: 78, failing: 6, failing top-level tests: 38
+# The seven additional tests, all in pkg/stdlib/random, with their first message:
+TestRandomCollectionCancellationOwnership | collection_test.go:282: completion: result *random.borrowedValue, error <nil>, traversals 1, closes 0
+TestRandomCollectionTraversalErrors | collection_test.go:210: incorrect traversal or borrowed-resource cleanup
+TestRandomCollectionValues | collection_test.go:105: traversals 1, iterator closes 0, source closes 0
+TestReservoirCompletesAfterCancellationDuringDraw | choice_test.go:86: cancellation: result 3, error <nil>, draws 2, closes 0
+TestShuffleCancellationAfterHostOperations | shuffle_test.go:158: shuffle did not finish materialization and iteration cleanup
+TestShuffleDestinationFailures | shuffle_test.go:83: traversals 1, iterator closes 0, factory rollbacks 0
+TestShufflePreservesTraversalAndBothCleanupErrors | shuffle_test.go:204: joined failure lost: result *runtime.none, error source traversal failed
+#
+# Why: the fixture of those tests is a cursor whose Iterate returns the cursor
+# itself, and the tests assert that the traversal closes it exactly once. The
+# baseline pins that behaviour, and the contemporary revision keeps it for
+# producers that declare nothing. The variant contradicts it, so it was withdrawn.

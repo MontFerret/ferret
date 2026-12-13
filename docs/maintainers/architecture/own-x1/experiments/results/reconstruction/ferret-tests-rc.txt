@@ -1,0 +1,47 @@
+# Ferret test suite on RC reconstruction candidate, P2 with model-independent fixes
+# packages ok: 78, failing: 6, failing top-level tests: 38
+# columns: test | first message
+FAIL	github.com/MontFerret/ferret/v2/pkg/engine	2.612s
+FAIL	github.com/MontFerret/ferret/v2/pkg/engine/internal/session	2.567s
+FAIL	github.com/MontFerret/ferret/v2/pkg/vm	2.203s
+FAIL	github.com/MontFerret/ferret/v2/test/integration/vm	13.948s
+FAIL	github.com/MontFerret/ferret/v2/test/spec/exec	6.721s
+FAIL	github.com/MontFerret/ferret/v2/uapi	1.459s
+TestAfterRunFailureReleasesProducedResource | session_test.go:525: err=after run hooks: after hook resource closes=0
+TestCollectScopeSortHiddenResources | vm_collect_scope_test.go:167: resource 1 closed 0 times, want once
+TestDebugTerminationRetainsResourceCleanupFailures | debug_session_cleanup_test.go:120: termination lost causes: &{Error:context canceled Output:<nil> Reason:terminated HitBreakpointIDs:[] Location:{Location:{Position:{Line:5 Column:1} SourceName:anonym…
+TestDiscardedAndReturnlessForCloseReturnedResources | vm_body_completion_test.go:568: resource close count = 0, want 3
+TestExecutionAssertionControls | controls_test.go:366: child GOMAXPROCS=12
+TestFailedRunClosesDiscardedDeferredClosers | vm_test.go:656: expected failed run teardown to close discarded closer once, got 0 closes
+TestLifecycle_CalleeCellsPreserveCallerHandles | vm_cell_lifecycle_test.go:62: close counts = 0, 0, 0, want one each
+TestLifecycle_LoadParamOverwritesOwnedRegisterWithoutOwningParam | vm_lifecycle_test.go:156: expected overwritten owned value to close once, got 0 closes
+TestLifecycle_NoLeakedOwnershipAfterError | vm_lifecycle_test.go:444: expected clean second run to close resource once, got 0 closes
+TestLifecycle_ReturnedOwnedResourceClosedByResultClose | vm_lifecycle_test.go:234: expected Result.Close() to close returned resource once, got 0 closes
+TestLifecycle_RuntimeErrorAfterOwnedResourceCreation | vm_lifecycle_test.go:395: expected run-end cleanup to close resource once, got 0 closes
+TestMaterializationPreservesCallerContext | output_context_test.go:71: hook calls=0, want 1
+TestMaterializeCanceledRootRetainsDiscoveredResources | output_discovery_test.go:82: result cleanup lost descendant failure: <nil>
+TestMissingOutputCodecFailsAtEncodingAndPreservesCleanup | output_contract_test.go:169: callbacks=1 query calls=1 result closes=0, want 1 each
+TestRunPanicClosesMaterializedResultAndTemporaryResources | session_output_hooks_test.go:149: panic cleanup: result=0 session=1 plan=1
+TestRunResultKeepsReturnedDirectCloserAliveUntilClose | vm_test.go:480: expected result close to release returned direct closer once, got 0 closes
+TestRun_BenchmarkResultModeReusesHandleAfterClose | vm_test.go:537: expected first closer to close once, got 0
+TestSessionAfterRunFailurePreservesOutputAndResourceOwnership | session_output_hooks_test.go:62: Run retained its materialized VM result
+TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook | output_discovery_test.go:119: abandoned resources: first=first added=added
+TestSessionCodecAdoptsCanceledCyclicYield | output_discovery_test.go:175: cleanup: leaves=(0,0) iterator=1 marshals=(0,0)
+TestSessionCodecAdoptsHookMutationsAndDeepStoredResources | output_discovery_test.go:243: cleanup: first=0 added=0 host=(reads=0 closes=0)
+TestSessionCodecAdoptsHostAcquisitionsBeforeChildHook | output_discovery_test.go:317: cleanup: leaf=0 key=0 iterator=0 marshals=0
+TestSessionCodecAdoptsResourcesAppendedBySuccessfulChildHook | output_discovery_test.go:434: mutation cleanup: first=0 added=0 marshals=0
+TestSessionCustomCodecRetainsOwnershipHook | output_discovery_test.go:48: hook order or result cleanup changed: visits=[[leaf] leaf] closes=0
+TestSessionMsgpackAdoptsMutatedBufferedContainerOnFailure | output_discovery_test.go:385: buffer cleanup: first=0 added=0 iterator=1
+TestSessionMsgpackCollectedResourcesSurviveChildHookFailure | output_iterator_cancellation_test.go:280: child hook settlement: content=&{{application/vnd.msgpack 0 false} [146]} err=child hook failed children=(0,0) marshals=(0,0) iterator=1
+TestSessionMsgpackEarlyAdoptionDoesNotReadHostCollections | output_iterator_cancellation_test.go:207: host collection ownership: content=<nil> err=context canceled lazy=(reads 0, closes 0) list=(reads 0, closes 0) leaf=(closes 0, marshals 0)
+TestSessionMsgpackEarlyAdoptionPreservesHookAndCleanupOrder | output_iterator_cancellation_test.go:375: hook and cleanup order: got [pre root pre array pre first post first pre second post second post array close iterator post root], want [pre root pre array pre…
+TestSessionMsgpackEarlyAdoptionRescansMutatedYieldedContainer | output_iterator_cancellation_test.go:243: mutated container ownership: content=<nil> err=context canceled children=(0,0)
+TestSessionMsgpackOutputAdoptsValueAtCancellationCheckpoint | output_iterator_cancellation_test.go:174: checkpoint cleanup: content=<nil> err=context canceled
+TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure | output_iterator_cancellation_test.go:95: result cleanup: iterator=1 children=(0,0) marshals=(0,0)
+TestSessionMsgpackOutputClosesYieldedResourcesWhenIteratorCloseFails | output_iterator_test.go:109: result cleanup: iterator=1 yielded=(0,0)
+TestSessionOutputClosesSelfIteratorOnce | output_iterator_test.go:42: result cleanup: iterator=0 leaf=0
+TestSessionRunClosesNestedLiveValuesDiscoveredDuringEncoding | output_test.go:140: expected nested live value to be closed after materialization, got 0 closes
+TestSessionRunClosesResultWhenRequestedCodecIsMissing | output_test.go:83: expected missing-codec path to close encountered result resources once, got 0 closes
+TestSessionRunReturnsOutputWhenResultCleanupFails | output_test.go:106: expected cleanup failure to be returned, got <nil>
+TestStdlibCompletesBeforeVMCancellationBoundary | stdlib_cancellation_test.go:48: stdlib did not complete: 0, iterator context changed, visits 0, closes 0
+TestTailCallEliminationPreservesResourceAliases | tail_call_test.go:235: resources must close exactly once
