@@ -1,0 +1,4 @@
+# github.com/MontFerret/ferret/v2/pkg/internal/lifetime
+pkg/internal/lifetime/boundary.go:8:2: "log" imported and not used
+FAIL	github.com/MontFerret/ferret/v2/pkg/x2e/unchanged [build failed]
+FAIL

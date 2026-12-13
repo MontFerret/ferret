@@ -1,0 +1,13 @@
+=== RUN   TestForwardCancellation
+=== RUN   TestForwardCancellation/before
+=== RUN   TestForwardCancellation/commit
+=== RUN   TestForwardCancellation/during-masked
+    projection_test.go:91: masked forwarding admission: <nil> [open:cursor open:wrong]
+    projection_test.go:95: context canceled true [open:cursor open:wrong release:cursor]
+--- FAIL: TestForwardCancellation (0.00s)
+    --- PASS: TestForwardCancellation/before (0.00s)
+    --- PASS: TestForwardCancellation/commit (0.00s)
+    --- FAIL: TestForwardCancellation/during-masked (0.00s)
+FAIL
+FAIL	github.com/MontFerret/ferret/v2/pkg/x2e/qual	0.578s
+FAIL

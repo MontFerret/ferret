@@ -1,0 +1,174 @@
+B0 executable 154e918457bd5ca5700bb6959c2b40b139eef340cf4cb8d790a04b4710790690 size 21477778
+=== RUN   TestOrdinary
+    common_test.go:88: data.Iterator bytes 48
+--- PASS: TestOrdinary (0.00s)
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	       2	       812.5 ns/op	      64 B/op	       1 allocs/op
+BenchmarkRun/fixed1-2           	       2	       917.0 ns/op	      88 B/op	       2 allocs/op
+BenchmarkRun/fixed128-2         	       2	     11229 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkRun/get1-2             	       2	       666.5 ns/op	      80 B/op	       2 allocs/op
+BenchmarkRun/get128-2           	       2	     22625 ns/op	    6504 B/op	     138 allocs/op
+BenchmarkRun/native-2           	       2	      4646 ns/op	     464 B/op	       7 allocs/op
+BenchmarkRun/nested-2           	       2	     17646 ns/op	    5376 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	       2	     16480 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	       2	       520.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	       2	       416.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	       2	      3542 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	       2	     13854 ns/op	      56 B/op	       2 allocs/op
+PASS
+B1s executable e8f178a61ab4174d0782e0d731aafc9207024615c25a30c9cb586e821b419f2e size 21461730
+=== RUN   TestOrdinary
+    common_test.go:88: data.Iterator bytes 48
+--- PASS: TestOrdinary (0.00s)
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	       2	      3062 ns/op	     144 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	       2	       916.5 ns/op	     168 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	       2	     10583 ns/op	    4536 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	       2	      2125 ns/op	     160 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	       2	     26396 ns/op	    6560 B/op	     139 allocs/op
+BenchmarkRun/native-2           	       2	      2521 ns/op	     544 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	       2	     40479 ns/op	    5432 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	       2	     34562 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	       2	      2271 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	       2	      2334 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	       2	      6416 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	       2	      6979 ns/op	      56 B/op	       2 allocs/op
+PASS
+B4 executable 0206a301d5d99f84657ebcb087091b4f128fe8e5eeef1164bdee7b7b4e0654f6 size 21608402
+=== RUN   TestOrdinary
+    common_test.go:88: data.Iterator bytes 48
+--- PASS: TestOrdinary (0.00s)
+=== RUN   TestPhysical
+    private_test.go:182: eager {opened:1 live:0 peak:1 attempts:1 reads:2 writes:0}
+    private_test.go:182: unopened {opened:0 live:0 peak:0 attempts:0 reads:0 writes:0}
+    private_test.go:182: lazy {opened:1 live:0 peak:1 attempts:1 reads:2 writes:0}
+    private_test.go:182: reads8 {opened:1 live:0 peak:1 attempts:1 reads:8 writes:0}
+    private_test.go:182: reads128 {opened:1 live:0 peak:1 attempts:1 reads:128 writes:0}
+    private_test.go:182: forward {opened:1 live:0 peak:1 attempts:1 reads:2 writes:0}
+    private_test.go:189: stage fail=false before disposal {opened:2 live:1 peak:2 attempts:1 reads:0 writes:2}
+    private_test.go:189: stage fail=true before disposal {opened:2 live:0 peak:2 attempts:2 reads:0 writes:2}
+--- PASS: TestPhysical (0.00s)
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	       2	       687.5 ns/op	     144 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	       2	       604.5 ns/op	     168 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	       2	      9396 ns/op	    4640 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	       2	      1625 ns/op	     160 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	       2	     21125 ns/op	    6640 B/op	     139 allocs/op
+BenchmarkRun/native-2           	       2	      3688 ns/op	     624 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	       2	     10271 ns/op	    6768 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	       2	      7542 ns/op	      88 B/op	       2 allocs/op
+BenchmarkOp/measured-2          	       2	       604.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	       2	      2417 ns/op	      80 B/op	       1 allocs/op
+BenchmarkOp/hostList-2          	       2	      2604 ns/op	     160 B/op	       5 allocs/op
+BenchmarkOp/nativeList-2        	       2	      1730 ns/op	     136 B/op	       3 allocs/op
+BenchmarkPrivate/eager-2        	       2	     13438 ns/op	     224 B/op	       5 allocs/op
+BenchmarkPrivate/unopened-2     	       2	       437.5 ns/op	     128 B/op	       2 allocs/op
+BenchmarkPrivate/lazy-2         	       2	      8521 ns/op	     224 B/op	       5 allocs/op
+BenchmarkPrivate/reads8-2       	       2	      2020 ns/op	     224 B/op	       5 allocs/op
+BenchmarkPrivate/reads128-2     	       2	      2188 ns/op	     224 B/op	       5 allocs/op
+BenchmarkPrivate/forward-2      	       2	      1770 ns/op	     240 B/op	       6 allocs/op
+BenchmarkPrivate/stage-2        	       2	      4480 ns/op	     448 B/op	      13 allocs/op
+BenchmarkPrivate/rollback-2     	       2	      8625 ns/op	     448 B/op	      13 allocs/op
+PASS
+F-S3 executable c289a14333402b18df82e69577df700099dc6b90f4683ae8478c19ea6baa9d61 size 21646882
+=== RUN   TestOrdinary
+    common_test.go:88: data.Iterator bytes 48
+--- PASS: TestOrdinary (0.00s)
+=== RUN   TestPhysical
+    private_test.go:182: eager {opened:1 live:0 peak:1 attempts:1 reads:2 writes:0}
+    private_test.go:182: unopened {opened:0 live:0 peak:0 attempts:0 reads:0 writes:0}
+    private_test.go:182: lazy {opened:1 live:0 peak:1 attempts:1 reads:2 writes:0}
+    private_test.go:182: reads8 {opened:1 live:0 peak:1 attempts:1 reads:8 writes:0}
+    private_test.go:182: reads128 {opened:1 live:0 peak:1 attempts:1 reads:128 writes:0}
+    private_test.go:182: forward {opened:1 live:0 peak:1 attempts:1 reads:2 writes:0}
+    private_test.go:189: stage fail=false before disposal {opened:2 live:1 peak:2 attempts:1 reads:0 writes:2}
+    private_test.go:189: stage fail=true before disposal {opened:2 live:0 peak:2 attempts:2 reads:0 writes:2}
+--- PASS: TestPhysical (0.00s)
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	       2	       771.0 ns/op	     128 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	       2	       875.0 ns/op	     152 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	       2	      9229 ns/op	    4544 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	       2	       583.0 ns/op	     144 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	       2	     19646 ns/op	    6568 B/op	     139 allocs/op
+BenchmarkRun/native-2           	       2	      1375 ns/op	     528 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	       2	     17500 ns/op	    6184 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	       2	     19604 ns/op	      56 B/op	       2 allocs/op
+BenchmarkOp/measured-2          	       2	       458.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	       2	      2938 ns/op	      80 B/op	       1 allocs/op
+BenchmarkOp/hostList-2          	       2	      2729 ns/op	     128 B/op	       5 allocs/op
+BenchmarkOp/nativeList-2        	       2	      9708 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	       2	     10812 ns/op	     320 B/op	       6 allocs/op
+BenchmarkPrivate/unopened-2     	       2	      1854 ns/op	      96 B/op	       2 allocs/op
+BenchmarkPrivate/lazy-2         	       2	      4062 ns/op	     320 B/op	       6 allocs/op
+BenchmarkPrivate/reads8-2       	       2	      3250 ns/op	     320 B/op	       6 allocs/op
+BenchmarkPrivate/reads128-2     	       2	      6270 ns/op	     320 B/op	       6 allocs/op
+BenchmarkPrivate/forward-2      	       2	      3396 ns/op	     336 B/op	       7 allocs/op
+BenchmarkPrivate/stage-2        	       2	     12292 ns/op	     592 B/op	      15 allocs/op
+BenchmarkPrivate/rollback-2     	       2	      3542 ns/op	     592 B/op	      15 allocs/op
+PASS
+X2e executable 53bdb78ef40b440b7d12561276164e1e298ff8b821263e8051dd1fe6425f63d4 size 21673890
+=== RUN   TestOrdinary
+    common_test.go:88: data.Iterator bytes 48
+--- PASS: TestOrdinary (0.00s)
+=== RUN   TestPhysical
+    private_test.go:182: eager {opened:1 live:0 peak:1 attempts:1 reads:2 writes:0}
+    private_test.go:182: unopened {opened:0 live:0 peak:0 attempts:0 reads:0 writes:0}
+    private_test.go:182: lazy {opened:1 live:0 peak:1 attempts:1 reads:2 writes:0}
+    private_test.go:182: reads8 {opened:1 live:0 peak:1 attempts:1 reads:8 writes:0}
+    private_test.go:182: reads128 {opened:1 live:0 peak:1 attempts:1 reads:128 writes:0}
+    private_test.go:182: forward {opened:1 live:0 peak:1 attempts:1 reads:2 writes:0}
+    private_test.go:189: stage fail=false before disposal {opened:2 live:1 peak:2 attempts:1 reads:0 writes:2}
+    private_test.go:189: stage fail=true before disposal {opened:2 live:0 peak:2 attempts:2 reads:0 writes:2}
+--- PASS: TestPhysical (0.00s)
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	       2	       687.5 ns/op	     176 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	       2	       646.0 ns/op	     200 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	       2	     10000 ns/op	    4568 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	       2	       979.5 ns/op	     192 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	       2	     21021 ns/op	    6592 B/op	     139 allocs/op
+BenchmarkRun/native-2           	       2	      2750 ns/op	     576 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	       2	     14625 ns/op	    5440 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	       2	      5792 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	       2	       521.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	       2	       562.5 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	       2	      5000 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	       2	      4604 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	       2	     16062 ns/op	     384 B/op	      11 allocs/op
+BenchmarkPrivate/unopened-2     	       2	      2375 ns/op	     264 B/op	       8 allocs/op
+BenchmarkPrivate/lazy-2         	       2	      2812 ns/op	     448 B/op	      13 allocs/op
+BenchmarkPrivate/reads8-2       	       2	      2771 ns/op	     448 B/op	      13 allocs/op
+BenchmarkPrivate/reads128-2     	       2	      2812 ns/op	     448 B/op	      13 allocs/op
+BenchmarkPrivate/forward-2      	       2	     11750 ns/op	     544 B/op	      18 allocs/op
+BenchmarkPrivate/stage-2        	       2	      5292 ns/op	     664 B/op	      19 allocs/op
+BenchmarkPrivate/rollback-2     	       2	      3042 ns/op	     664 B/op	      19 allocs/op
+PASS
+panic: p.first = s
+
+goroutine 1 [running]:
+main.instrument({0x774413dfc0f0?, 0xe?})
+	/private/tmp/own-x2e.IeeyZjp0/src/experiments/cmd/measure/instrument.go:22 +0x29c
+main.prepare({0x102df2bc7, 0x5})
+	/private/tmp/own-x2e.IeeyZjp0/src/experiments/cmd/measure/main.go:75 +0x4e4
+main.main()
+	/private/tmp/own-x2e.IeeyZjp0/src/experiments/cmd/measure/main.go:100 +0x820
+exit status 2
