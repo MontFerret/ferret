@@ -1,0 +1,19 @@
+go version go1.27.4 darwin/arm64
+arm64
+darwin
+1
+local
+
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+cpu: Apple M2 Max
+git version 2.56.1
+GOWORK=off GOGC=100 GOMAXPROCS=2
+Sun Dec 13 21:31:01 UTC 2026
+16:31  5 users, load averages: 3.35 3.80 3.62
+Sun Dec 13 21:34:33 UTC 2026
+16:34  5 users, load averages: 2.64 3.59 3.59
+real 211.79
+user 267.15
+sys 6.46
