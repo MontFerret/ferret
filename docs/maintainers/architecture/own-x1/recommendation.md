@@ -472,3 +472,168 @@ more.
 | Inference cannot be repaired | Reasoned, supported by the failures that remain in `P1` and in `PT` with every module migrated |
 | The transition path works | Each step measured on its own (`P1`, `PT` in both states, `P2`); a mixture of migrated and unmigrated modules in one run is reasoned |
 | Module migration is small | Estimated from reading the `contrib` checkout; not attempted |
+
+## Post-comparison
+
+> Added after the comparison with the contemporary implementation
+> ([comparison.md](comparison.md)) and after the study of rebuilding from the
+> baseline ([reconstruction.md](reconstruction.md)). Everything above this
+> heading is the independent assessment and is unchanged.
+
+### The recommendation after the comparison
+
+It stands. Ferret needs a cleanup list per execution, and no more than that.
+
+The contemporary work was read only after the sections above were committed.
+Its staged mechanism is the same model: a ledger per execution, filled where a
+resource is acquired, drained in reverse order after the result is
+materialized, with no tracking of values. Two derivations that did not know
+of each other reached one answer. That is the strongest support this research
+can give it.
+
+What differs is the contract around the list. The December design adds a
+budget that is enforced before a factory runs, revocation of admission when a
+host call returns, identity by handle, declarations for lent iterators, and a
+typed call context. This research found no code in Ferret or in `contrib`
+that needs them, and recommends the smaller contract. It did not read the
+specification. Which contract Ferret wants is the maintainers' decision
+([decisions.md](decisions.md#1-which-contract)).
+
+### Where the current architecture is superior
+
+In these respects `main` is better than the proposal above. The final
+recommendation takes each of them.
+
+| `main` has | The proposal above | Now |
+| --- | --- | --- |
+| A traversal that releases the iterator it opened on every exit, including a panic | Left `ForEach` and the conversions as they were, with the baseline's leak | Amendment 1 |
+| A debugger that closes its result when its last event cannot be converted | Recorded the defect and did not fix it | Amendment 2 |
+| A result that closes an adopted closer once, however often it is adopted | Closes it once per adoption, which is a regression against the baseline | Amendment 3 |
+| A resource value in the SDK whose `Close` goes through its registration, so that a second close cannot happen | Left the handle to each module; scenario `C1` | Amendment 4 |
+| An acquisition function that takes a factory and writes the failure path once | Asked every author to write it | Amendment 4 |
+| A cleanup error that keeps a panic's value and stack | An error that names the panic | Amendment 5 |
+| A way for a producer to declare that an iterator is lent | A convention: lend a view that has no `Close` | Optional; [decisions.md](decisions.md#6-lending) |
+
+In three further respects `main` gives a stronger guarantee, which this
+research does not recommend adopting without a stated need: a limit on live
+resources per execution, refusal of a registration after its host call has
+returned, and authority that is carried by the type of the context.
+
+`main` is not superior in what it does today. Its executions still run the
+baseline's tracking, with the baseline's defects, and they are slower than
+the baseline. The new mechanism refuses under the engine.
+[comparison.md](comparison.md#measurements) has the numbers.
+
+### Amendments
+
+1. **A traversal releases what it opened.** `runtime.ForEach` releases its
+   iterator on every exit, including a panic in its callback. The conversions
+   `ToList`, `ToMap`, `ToInt` and `ToFloat` release an iterator they opened,
+   unless it is the source itself. A release that panics becomes an error.
+2. **The debugger closes its result on every path**, including a failure to
+   convert the final event.
+3. **A result registers an adopted closer once.** `Result.AdoptValue` and
+   `Result.AdoptCloser` recognise a pointer they already hold.
+4. **The SDK offers the two helpers that remove the common mistakes.** One is
+   a function that takes a factory, registers what it returns, and releases
+   it if registration fails. The other is a resource value whose `Close`
+   releases through its lease. The mechanism needs neither. Both were
+   optional above and are recommended now.
+5. **A panic in a closer is reported with its value and its stack.**
+
+Amendments 1 to 3 are built and measured in `RC`, a patch of 96 added lines
+on top of `P2`
+([reconstruction.md](reconstruction.md#what-the-prototype-was-missing)).
+Amendments 4 and 5 are not built.
+
+### The final specification
+
+The sections above apply as written, with these changes.
+
+| Aspect | Final recommendation |
+| --- | --- |
+| Lifetime model | Unchanged: three kinds of owner; the execution's scope settles after the result is materialized |
+| Abstractions | `Own`, `Lease.Release`, `Lease.Forget`, `Scope`. Added: a registration that recognises a closer it already holds, used by results; the two SDK helpers of amendment 4 |
+| VM integration | The five places above, on every way into the VM. Added: the debugger's guard |
+| Native contract | The table above. Added: an operation that opens an iterator for its own use releases it. An iterator handed out with `Close` is the consumer's to close; a lender hands out a view without it, or declares the loan if that interface is kept |
+| Creation and cleanup | Unchanged |
+| Result lifetime | Unchanged. A closer adopted twice is closed once |
+| Errors, cancellation, panics | Unchanged. Added: the panic's value and stack in the cleanup error |
+| API changes | Additions only; no existing signature changes. If the December `CallContext`, `Adopt` and `sdk.Acquire` are kept, they become front ends of the same scope |
+| Expected performance | On executions that open nothing: 9% to 10% less time than the baseline on this research's workloads and 6% to 7% less on Ferret's own benchmarks; against `main`, 10% to 11% less on both. On workloads that open resources: 29% less than the baseline. With amendments 1 to 3 built (`RC`) the figures are the same within half a percent. Measured on one machine in two sessions: [comparison.md](comparison.md#measurements) and [reconstruction.md](reconstruction.md#matched-measurements) |
+| Migration | Feasible from the baseline and from `main`; [migration.md](migration.md) |
+
+Amendment 4 as a sketch over the API above. It is not built.
+
+```go
+// Acquire runs open, registers what it returns with the execution, and
+// releases it if registration fails.
+func Acquire[T io.Closer](ctx context.Context, open func() (T, error)) (*Resource[T], error) {
+    res, err := open()
+    if err != nil {
+        return nil, err
+    }
+
+    lease, err := runtime.Own(ctx, res)
+    if err != nil {
+        return nil, errors.Join(err, res.Close())
+    }
+
+    return &Resource[T]{Value: res, lease: lease}, nil
+}
+
+// Resource stands for an acquired resource. Closing it, from the query or
+// from Go, goes through the registration, so the resource is closed once.
+type Resource[T io.Closer] struct {
+    Value T
+    lease runtime.Lease
+}
+
+func (r *Resource[T]) Close() error { return r.lease.Release() }
+```
+
+### Limits added by the comparison
+
+- **A registered resource that is its own iterator is closed twice** by `FOR`
+  and by `COUNT`: once by the traversal and once at settlement. Every build
+  does this, including the baseline and `main` (`OP13`, `OP15`). A closer
+  that tolerates a second call is unaffected, and so is a handle that closes
+  through its lease (`OP16`). A rule that would prevent it contradicts
+  behaviour that Ferret's tests pin; it was built and withdrawn.
+- **The conversions in `RC` follow a rule that `main` does not.** `main`
+  leaves a cursor open when its producer declares nothing. `RC` releases it
+  unless it is the source itself. Ferret's tests pass with either. A module
+  that relies on a conversion leaving its cursor open would see the
+  difference.
+- **The proposal has no limit on live resources, and it accepts a
+  registration from a worker that outlived its host call** until the
+  execution settles. The December design refuses both. Neither was shown to
+  matter in the code that was examined.
+
+### What Ferret should not build, after the comparison
+
+The list above stands, and nothing in the December ledger contradicts it: the
+ledger follows no values either. The comparison adds four items. Each is a
+recommendation and not a finding of fact, because each may answer a
+requirement that this research did not read.
+
+- A second mechanism beside the first for longer than a transition needs.
+  That is the state of `main` today.
+- A permit that is issued and revoked on every host call. By the revision's
+  own benchmark it costs 35 ns and two allocations per call. It prevents one
+  thing: a registration by a worker that outlived its call.
+- A budget enforced through reservations. If a limit is wanted, a counter in
+  the scope gives it.
+- A new parameter type on every host function, when a value in the context
+  can carry the same authority.
+
+### Confidence after the comparison
+
+| Claim | Basis |
+| --- | --- |
+| The model is right | Independent convergence with the December design |
+| The scope fixes the baseline's defects on `main` as well | Demonstrated: `P2m`, 147 of 149 scenario runs |
+| The proposal is faster than the baseline and than `main` on executions that open nothing | Measured twice, each time in one session with all of them. Workloads that open nothing: 9.0% and 9.5% less time than the baseline, where `main` takes 1.7% and 1.3% more. Ferret's own benchmarks: 6.7% and 6.2% less, where `main` takes 3.5% and 4.7% more |
+| The amendments close the gaps that the comparison found | Demonstrated for 1 to 3 in `RC`; 4 and 5 are reasoned |
+| The December extensions are not needed | Not established. No use for them was found in Ferret or in `contrib`, and the specification was not read |
+| The connected December design would cost more per host call | Projected from its own benchmark. The step that connects it does not exist at the contemporary revision |

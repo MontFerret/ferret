@@ -179,3 +179,73 @@ repeated.
 | Registration from anywhere works. | From anywhere that holds a context of the execution, until settlement. |
 | An execution that opens nothing pays nothing for the scope. | It pays two atomic operations and a context of the runtime's own: 2 to 7 ns more than `P1`, which has no scope, and nothing measurable against the baseline. |
 | The matrix covers the ways into the runtime. | It covers three. It covered two until Ferret's own tests failed on the third. |
+
+## Post-comparison
+
+> Added after the comparison with the contemporary implementation and the
+> study of rebuilding from the baseline. Everything above this heading is
+> unchanged. This is a second review, with `main` and the probes written
+> while reading it as additional attackers.
+
+### Attacks that succeed, added
+
+| | Attack | What happens | Basis | Falls to |
+| --- | --- | --- | --- | --- |
+| S14 | A helper opens an iterator for its own use, and its callback panics. | The iterator is never released. The baseline behaves the same; `main` does not. | Demonstrated: `OP3` | Fixed in `RC` |
+| S15 | A conversion opens an iterator and returns normally. | The iterator is never released, as on the baseline. | Demonstrated: `OP9` | Fixed in `RC` |
+| S16 | An embedder asks a live result to adopt the same closer twice. | It is closed twice. The baseline closes it once. | Demonstrated: `OP10` | Fixed in `RC` |
+| S17 | A registered resource is its own iterator, and a `FOR` loop or `COUNT` traverses it. | It is closed twice: by the traversal and at settlement. The baseline and `main` do the same. | Demonstrated: `OP13`, `OP15` | Module author: a `Close` that tolerates a second call, or a handle that closes through its lease (`OP16`). No build prevents it |
+| S18 | The old tracker is replaced on `main` before the December API is connected. | A resource made through the December SDK is registered nowhere and stays open. | Demonstrated: `M3` on `P2m` | Whoever sequences that route |
+| S19 | A module relies on a conversion leaving its cursor open. | `RC` closes the cursor; the baseline and `main` leave it. | Reasoned; no such module was found, and `contrib` was not searched for one | Maintainers: which rule the conversions follow |
+| S20 | A worker outlives its host call and registers afterwards. | Accepted until the execution settles. The staged December design refuses. | Demonstrated for the December side: `MS5` | Maintainers: whether late registration is wanted |
+| S21 | A query opens resources without bound. | Nothing stops it. The staged December design has a budget. | Demonstrated for the December side: `MS4` | Maintainers: whether a limit is wanted |
+
+### Attacks on the comparison
+
+| Attack | Answer |
+| --- | --- |
+| It sets a prototype against a migration that is not finished. | True. The cleanup matrix compares two revisions, not two designs, and [comparison.md](comparison.md#confounders-and-limits) says so. The staged design is described from its code and exercised through its own test scope. |
+| The December API was probed in a test scope, not in an execution. | True. No execution on `main` uses it. What it does when connected is not known here. |
+| The mechanism benchmarks compare different work. | True. The ledger's figures include a budget and a reservation that the scope does not have. The table is labelled as what each design charges, not as a race. |
+| The low-level workloads flatter `main`. | True, and found late. They run under `context.Background()`, for which `main` avoids an allocation. Ferret's own benchmarks do not, and show 10% to 19% on small programs that call a host function where the workloads show 6.5%. Both are reported. |
+| Part of `main`'s slowdown may be code layout. | For one of the four groups of slower benchmarks, yes: straight-line programs whose instruction was not changed. It is reported as not established. The other groups have a cause that was read from the code. |
+| "Appears unnecessary" was judged without the specification. | True. Every such item is a statement about what the code and the modules show a need for, and the decision is left to the maintainers. |
+| The author of the proposal wrote the comparison. | True. The comparison lists ten respects in which `main` is better and five amendments taken from it. Someone who knows the December design should check the tables against it. |
+| `RC` scores the same 147 as `P2`, so its fixes show only in probes written afterwards. | True. The matrix had no scenario for them, which is itself a finding. The probes run on every build, including the baseline. |
+| The two sessions disagree about the size of `main`'s slowdown. | True: 1.7% and 1.2% on the workloads, 3.5% and 4.7% on Ferret's benchmarks. They agree on its direction, on the benchmarks most affected and on the one cause that was established. Both are reported and neither is preferred. |
+| The fixes in `RC` are not free. | Not shown either way. On the workloads six of 54 are 0.6% to 2.3% slower than on `P2`, and no cause was found. On Ferret's 265 benchmarks none is slower and five are faster. |
+| `P2m` is not as fast as `P2`. | True. It keeps the call context that `main` allocates per execution. 34 small programs that call a host function are 2.5% to 15% slower on it than on the baseline, where `P2` is faster than the baseline on the same programs. |
+
+### Defects found in the prototypes after the first commit
+
+| | Defect | Status |
+| --- | --- | --- |
+| D14 | A result registered a closer once per adoption, so a closer adopted twice was closed twice (`OP10`). The baseline's result recognised it. | Fixed in `RC`. Open in `P2` and `P2m` |
+| D15 | `ForEach` and the conversions were left as on the baseline, with its leak (`OP3`, `OP9`). | Fixed in `RC` |
+| D16 | The first version of `RC` left an iterator that is the source itself to the holder of the source, in every traversal. Seven of Ferret's tests failed: they pin that a traversal closes such a cursor. | Withdrawn. `RC` applies the rule only in the conversions. Record: [rc-identity-rule-withdrawn.txt](experiments/results/reconstruction/rc-identity-rule-withdrawn.txt) |
+| D17 | `P2m` leaves a resource made through the December SDK open (`M3`). | Open. The bridge from the December API to the scope is not built |
+| D18 | The scope's benchmark called a test helper inside the timed loop. `FixedPeak8` read 1,054 ns instead of 266 ns. | Fixed and run again before any figure was reported |
+
+### Claims narrowed by the comparison
+
+| Earlier claim | Now |
+| --- | --- |
+| `P11` is a defect of the baseline's debugger that no build fixes. | `main` fixes it, and so does `RC`. |
+| No build breaks a scenario that an earlier one passes. | True of the 149 scenario runs. Outside them `P2` breaks one case that the baseline passes (`OP10`). |
+| A second `Close` after a direct close by the module cannot be prevented (`C1`). | Not by a bare `Own`. A handle that closes through its lease prevents it, as the December SDK's resource value does. |
+| The matrix covers the twelve situations of the brief. | For resources that host functions return. It did not cover iterators that helpers open; the operation probes do. |
+| A closer that panics is reported. | It is. The December error also keeps the panic's value and stack, and the proposal's does not yet. |
+
+### Not verified, added
+
+- **The connected December design.** It does not exist at the contemporary
+  revision.
+- **The in-place route beyond its first step.** The bridge from
+  `CallContext.Adopt` and `sdk.Acquire` to the scope was not built.
+- **`contrib` against either design.** Its modules were read, not built.
+- **The specification and the research behind the December work.** Not read,
+  by design.
+- **Branches other than `main`.** Not examined.
+- **`P2m` on the benchmarks of `pkg/vm`, and Ferret's tests on `P2m` one by
+  one.** The package's tests do not compile on it, and its 31 failing tests
+  were read from their first messages only.

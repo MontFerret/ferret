@@ -974,3 +974,106 @@ To run a single scenario build by hand, for example the matrix on `P2`:
 ```bash
 OWNX1_IMPL=p2 go test -modfile=DIR/mods/p2.mod -tags ownx1_explicit ./matrix/ -run TestMatrix -v
 ```
+
+## Post-comparison
+
+> Added after the independent assessment was committed. This section lists
+> the builds, experiments and commands that were added for the comparison
+> with the contemporary revision and for the study of rebuilding from the
+> baseline. Their results are reported in [comparison.md](comparison.md) and
+> [reconstruction.md](reconstruction.md), not here. Nothing above this
+> heading was changed.
+
+### Added builds
+
+| Build | What it is |
+| --- | --- |
+| `I3` | The contemporary revision `6c656a22`, unpatched |
+| `RC` | Reconstruction candidate: `P2` on the baseline, plus [`rc-fixes.patch`](experiments/patches/rc-fixes.patch) |
+| `P2m` | The production part of `P2` made again for the contemporary revision: [`p2m-core.patch`](experiments/patches/p2m-core.patch) |
+
+The prototype patches of the first commit are unchanged. `RC` applies them
+and then its own patch.
+
+### Added experiments
+
+| Experiment | Source | Runs on |
+| --- | --- | --- |
+| Probes of the contemporary acquisition API, `M1` to `M3` and `MS1` to `MS13`, and of declared cursors, `OP7`, `OP8`, `OP11`, `OP12` | [`matrix/contemporary_test.go`](experiments/matrix/contemporary_test.go) | `I3`, `P2m` |
+| Probes of operations that open or borrow an iterator, `OP1` to `OP6`, `OP9`, `OP10`, `OP13` to `OP16` | [`matrix/operation_test.go`](experiments/matrix/operation_test.go) | Every build |
+| The scope, benchmarked in the shape of the contemporary ledger's benchmarks | [`scope`](experiments/scope) | Builds that have the scope |
+| The contemporary revision's own benchmarks of its ledger and call contexts | `pkg/internal/ownership` and `pkg/runtime` at that revision | `I3` |
+
+### Changes to the runner and the harness
+
+- `-out DIR` selects where results are written. The results of the first
+  commit stay in `results/`. Everything added later is in
+  `results/contemporary/` and `results/reconstruction/`.
+- Two benchmark suites were added: `bench scope` and `bench ownership`.
+- The `matrix` command also runs the probes above and writes them to
+  `matrix-extra-*.txt`, beside the release-order and latency lines.
+- The first parameter of the experiments' host functions is now a type alias
+  that the build tag `ownx1_i3` selects. On every build of the first commit
+  it is `context.Context`, as before.
+- `bench ferret` no longer stops when a package's tests do not compile on a
+  build. It records the package in `bench-ferret-unbuilt.txt` and leaves it
+  out for that build. `P2m` needs this: its patch deletes internals that the
+  tests of `pkg/vm` and `pkg/engine/internal/session` reach into, and those
+  tests were not adapted.
+
+### What went wrong in this phase
+
+- **The Ferret benchmark run has seven rounds, not eight.** Unrelated work
+  loaded the machine during the eighth. The load gate discarded four blocks
+  and then waited; the run was stopped by hand. The eighth-round blocks that
+  had been kept for three of the four series are stored apart in
+  [`bench-ferret-round8-partial.txt`](experiments/results/contemporary/bench-ferret-round8-partial.txt)
+  and are in no analysis. Because the runner was stopped, it wrote no gate
+  summary; [`bench-ferret-gate.txt`](experiments/results/contemporary/bench-ferret-gate.txt)
+  was written by hand from its log.
+- **The scope's benchmark was wrong at first.** It called a test helper
+  inside the timed loop, and one figure was four times too high. It was
+  corrected and run again; only the second run is stored.
+- **A first version of `RC` was withdrawn.** It changed which iterators a
+  traversal closes and failed seven more of Ferret's tests. Its record is
+  [`rc-identity-rule-withdrawn.txt`](experiments/results/reconstruction/rc-identity-rule-withdrawn.txt).
+  The files `matrix-*-rc.txt`, `race-rc.txt`, `retention-rc.txt` and
+  `ferret-tests-rc.txt` are from the final version.
+- **The probes of the December test scope were renamed after they ran.**
+  They were first labelled `S1` to `S13`, which are also the numbers of
+  attacks in [counterexamples.md](counterexamples.md). They are now `MS1` to
+  `MS13`. The matrix was run again for `I3` and `P2m` with the new labels,
+  three hours after the first run, and the stored `matrix-*-i3.txt` and
+  `matrix-*-p2m.txt` are from that second run. Every verdict is the same in
+  both runs. The release orders of `I3` differ between them, as they differ
+  between any two runs of that build.
+- **The low-level workloads run under `context.Background()`.** The
+  contemporary revision avoids one allocation per execution under exactly
+  that context, so these workloads understate its cost for small programs
+  that call a host function. Ferret's own benchmarks do not have this
+  property. [comparison.md](comparison.md#ferrets-own-benchmarks) reports
+  both.
+
+### Commands
+
+`DIR` is the scratch directory, as above.
+
+| Step | Command | Writes |
+| --- | --- | --- |
+| Export, patch, build | `go run ./cmd/ownx1 -work DIR -impls i3,rc,p2m setup` | |
+| Matrix and probes, comparison | `go run ./cmd/ownx1 -work DIR -out results/contemporary -impls i0,p2,i3 matrix` | `results/contemporary/matrix-*.txt` |
+| Matrix and probes, reconstruction | `go run ./cmd/ownx1 -work DIR -out results/reconstruction -impls p1,pt,rc,p2m matrix` | `results/reconstruction/matrix-*.txt` |
+| Retained heap | `go run ./cmd/ownx1 -work DIR -out OUT -impls IMPLS retention` | `retention-*.txt` |
+| Race detector | `go run ./cmd/ownx1 -work DIR -out OUT -impls IMPLS race` | `race-*.txt` |
+| Ferret's tests | `go run ./cmd/ownx1 -work DIR -out results/reconstruction -impls rc,i3,p2m ferret-tests` | `ferret-tests-*.txt` |
+| The ledger's own benchmarks | `go run ./cmd/ownx1 -work DIR -out results/contemporary -max-load 7 -impls i3 -rounds 10 -benchtime 200ms bench ownership` | `bench-ownership-i3.txt` |
+| The scope's benchmarks | `go run ./cmd/ownx1 -work DIR -out results/contemporary -max-load 7 -impls p2 -rounds 10 -benchtime 200ms bench scope` | `bench-scope-p2.txt` |
+| Workloads, comparison | `go run ./cmd/ownx1 -work DIR -out results/contemporary -max-load 7 -impls i0,p2,i3 -rounds 10 -benchtime 200ms bench workloads` | `bench-workloads-*.txt` |
+| Ferret's benchmarks, comparison | `go run ./cmd/ownx1 -work DIR -out results/contemporary -max-load 7 -impls i0,p2,i3 -rounds 8 -benchtime 100ms -skip '^BenchmarkCompiler\|_(None\|Basic)$' bench ferret` | `bench-ferret-*.txt` |
+| Workloads, reconstruction | `go run ./cmd/ownx1 -work DIR -out results/reconstruction -max-load 7 -impls i0,p2,rc,i3,p2m -rounds 10 -benchtime 200ms bench workloads` | `bench-workloads-*.txt` |
+| Ferret's benchmarks, reconstruction | `go run ./cmd/ownx1 -work DIR -out results/reconstruction -max-load 7 -impls i0,p2,rc,i3,p2m -rounds 8 -benchtime 100ms -skip '^BenchmarkCompiler\|_(None\|Basic)$' bench ferret` | `bench-ferret-*.txt` |
+
+`benchstat` output for each set is stored beside it as `benchstat-*.txt`.
+The environment is the one in
+[`environment.txt`](experiments/results/environment.txt): the same machine
+and toolchain, on the same day.
