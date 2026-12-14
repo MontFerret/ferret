@@ -1,0 +1,1320 @@
+=== RUN   TestUnenteredScope
+--- PASS: TestUnenteredScope (0.00s)
+=== RUN   TestEnterNestsUnderEnclosing
+--- PASS: TestEnterNestsUnderEnclosing (0.00s)
+=== RUN   TestEnterKeepsDestinationRule
+--- PASS: TestEnterKeepsDestinationRule (0.00s)
+=== RUN   TestScopeLayout
+    layout_test.go:14: Root 48 Boundary 48 node 48 account 88 record 48
+--- PASS: TestScopeLayout (0.00s)
+=== RUN   TestIdleEndWins
+--- PASS: TestIdleEndWins (0.00s)
+=== RUN   TestAdmittedWins
+--- PASS: TestAdmittedWins (0.00s)
+=== RUN   TestFirstUseRacesEnd
+    race_test.go:112: starts=1 releases=1
+--- PASS: TestFirstUseRacesEnd (0.01s)
+=== RUN   TestScopeEarlyRelease
+--- PASS: TestScopeEarlyRelease (0.00s)
+=== RUN   TestSiblingUnlink
+--- PASS: TestSiblingUnlink (0.00s)
+=== RUN   TestRootTerminalsShareOneDrain
+--- PASS: TestRootTerminalsShareOneDrain (0.00s)
+=== RUN   TestScopeFirstAdmission
+--- PASS: TestScopeFirstAdmission (0.00s)
+=== RUN   TestRootSealWins
+=== RUN   TestRootSealWins/stop-detach
+=== RUN   TestRootSealWins/detach
+=== RUN   TestRootSealWins/end
+--- PASS: TestRootSealWins (0.00s)
+    --- PASS: TestRootSealWins/stop-detach (0.00s)
+    --- PASS: TestRootSealWins/detach (0.00s)
+    --- PASS: TestRootSealWins/end (0.00s)
+=== RUN   TestStopSealsIdleRoot
+--- PASS: TestStopSealsIdleRoot (0.00s)
+=== RUN   TestRootAdmissionWins
+=== RUN   TestRootAdmissionWins/stop-detach
+=== RUN   TestRootAdmissionWins/detach
+=== RUN   TestRootAdmissionWins/end
+--- PASS: TestRootAdmissionWins (0.00s)
+    --- PASS: TestRootAdmissionWins/stop-detach (0.00s)
+    --- PASS: TestRootAdmissionWins/detach (0.00s)
+    --- PASS: TestRootAdmissionWins/end (0.00s)
+=== RUN   TestFirstAcquisitionRacesTerminal
+    seal_test.go:249: admitted=2715 committed=2639 of 3000
+--- PASS: TestFirstAcquisitionRacesTerminal (0.43s)
+=== RUN   TestFirstTransferOrders
+=== RUN   TestFirstTransferOrders/seal/end
+=== RUN   TestFirstTransferOrders/transfer/end
+=== RUN   TestFirstTransferOrders/seal/stop-detach
+=== RUN   TestFirstTransferOrders/transfer/stop-detach
+=== RUN   TestFirstTransferOrders/seal/detach
+=== RUN   TestFirstTransferOrders/transfer/detach
+--- PASS: TestFirstTransferOrders (0.00s)
+    --- PASS: TestFirstTransferOrders/seal/end (0.00s)
+    --- PASS: TestFirstTransferOrders/transfer/end (0.00s)
+    --- PASS: TestFirstTransferOrders/seal/stop-detach (0.00s)
+    --- PASS: TestFirstTransferOrders/transfer/stop-detach (0.00s)
+    --- PASS: TestFirstTransferOrders/seal/detach (0.00s)
+    --- PASS: TestFirstTransferOrders/transfer/detach (0.00s)
+=== RUN   TestFirstTransferRacesTerminal
+    seal_test.go:354: accepted=2680 of 3000
+--- PASS: TestFirstTransferRacesTerminal (0.43s)
+=== RUN   TestIdleTerminalsHandOffOnce
+--- PASS: TestIdleTerminalsHandOffOnce (0.02s)
+=== RUN   TestResumedAccountIsEngaged
+--- PASS: TestResumedAccountIsEngaged (0.00s)
+=== RUN   TestRefusedAdmissionEngages
+--- PASS: TestRefusedAdmissionEngages (0.00s)
+=== RUN   TestDisposalDetachesOnce
+--- PASS: TestDisposalDetachesOnce (0.00s)
+=== RUN   TestUnenteredScope
+--- PASS: TestUnenteredScope (0.00s)
+=== RUN   TestEnterNestsUnderEnclosing
+--- PASS: TestEnterNestsUnderEnclosing (0.00s)
+=== RUN   TestEnterKeepsDestinationRule
+--- PASS: TestEnterKeepsDestinationRule (0.00s)
+=== RUN   TestScopeLayout
+    layout_test.go:14: Root 48 Boundary 48 node 48 account 88 record 48
+--- PASS: TestScopeLayout (0.00s)
+=== RUN   TestIdleEndWins
+--- PASS: TestIdleEndWins (0.00s)
+=== RUN   TestAdmittedWins
+--- PASS: TestAdmittedWins (0.00s)
+=== RUN   TestFirstUseRacesEnd
+    race_test.go:112: starts=14 releases=14
+--- PASS: TestFirstUseRacesEnd (0.01s)
+=== RUN   TestScopeEarlyRelease
+--- PASS: TestScopeEarlyRelease (0.00s)
+=== RUN   TestSiblingUnlink
+--- PASS: TestSiblingUnlink (0.00s)
+=== RUN   TestRootTerminalsShareOneDrain
+--- PASS: TestRootTerminalsShareOneDrain (0.00s)
+=== RUN   TestScopeFirstAdmission
+--- PASS: TestScopeFirstAdmission (0.00s)
+=== RUN   TestRootSealWins
+=== RUN   TestRootSealWins/stop-detach
+=== RUN   TestRootSealWins/detach
+=== RUN   TestRootSealWins/end
+--- PASS: TestRootSealWins (0.00s)
+    --- PASS: TestRootSealWins/stop-detach (0.00s)
+    --- PASS: TestRootSealWins/detach (0.00s)
+    --- PASS: TestRootSealWins/end (0.00s)
+=== RUN   TestStopSealsIdleRoot
+--- PASS: TestStopSealsIdleRoot (0.00s)
+=== RUN   TestRootAdmissionWins
+=== RUN   TestRootAdmissionWins/stop-detach
+=== RUN   TestRootAdmissionWins/detach
+=== RUN   TestRootAdmissionWins/end
+--- PASS: TestRootAdmissionWins (0.00s)
+    --- PASS: TestRootAdmissionWins/stop-detach (0.00s)
+    --- PASS: TestRootAdmissionWins/detach (0.00s)
+    --- PASS: TestRootAdmissionWins/end (0.00s)
+=== RUN   TestFirstAcquisitionRacesTerminal
+    seal_test.go:249: admitted=2634 committed=2504 of 3000
+--- PASS: TestFirstAcquisitionRacesTerminal (0.45s)
+=== RUN   TestFirstTransferOrders
+=== RUN   TestFirstTransferOrders/seal/stop-detach
+=== RUN   TestFirstTransferOrders/transfer/stop-detach
+=== RUN   TestFirstTransferOrders/seal/detach
+=== RUN   TestFirstTransferOrders/transfer/detach
+=== RUN   TestFirstTransferOrders/seal/end
+=== RUN   TestFirstTransferOrders/transfer/end
+--- PASS: TestFirstTransferOrders (0.00s)
+    --- PASS: TestFirstTransferOrders/seal/stop-detach (0.00s)
+    --- PASS: TestFirstTransferOrders/transfer/stop-detach (0.00s)
+    --- PASS: TestFirstTransferOrders/seal/detach (0.00s)
+    --- PASS: TestFirstTransferOrders/transfer/detach (0.00s)
+    --- PASS: TestFirstTransferOrders/seal/end (0.00s)
+    --- PASS: TestFirstTransferOrders/transfer/end (0.00s)
+=== RUN   TestFirstTransferRacesTerminal
+    seal_test.go:354: accepted=2633 of 3000
+--- PASS: TestFirstTransferRacesTerminal (0.43s)
+=== RUN   TestIdleTerminalsHandOffOnce
+--- PASS: TestIdleTerminalsHandOffOnce (0.02s)
+=== RUN   TestResumedAccountIsEngaged
+--- PASS: TestResumedAccountIsEngaged (0.00s)
+=== RUN   TestRefusedAdmissionEngages
+--- PASS: TestRefusedAdmissionEngages (0.00s)
+=== RUN   TestDisposalDetachesOnce
+--- PASS: TestDisposalDetachesOnce (0.00s)
+=== RUN   TestUnenteredScope
+--- PASS: TestUnenteredScope (0.00s)
+=== RUN   TestEnterNestsUnderEnclosing
+--- PASS: TestEnterNestsUnderEnclosing (0.00s)
+=== RUN   TestEnterKeepsDestinationRule
+--- PASS: TestEnterKeepsDestinationRule (0.00s)
+=== RUN   TestScopeLayout
+    layout_test.go:14: Root 48 Boundary 48 node 48 account 88 record 48
+--- PASS: TestScopeLayout (0.00s)
+=== RUN   TestIdleEndWins
+--- PASS: TestIdleEndWins (0.00s)
+=== RUN   TestAdmittedWins
+--- PASS: TestAdmittedWins (0.00s)
+=== RUN   TestFirstUseRacesEnd
+    race_test.go:112: starts=16 releases=16
+--- PASS: TestFirstUseRacesEnd (0.01s)
+=== RUN   TestScopeEarlyRelease
+--- PASS: TestScopeEarlyRelease (0.00s)
+=== RUN   TestSiblingUnlink
+--- PASS: TestSiblingUnlink (0.00s)
+=== RUN   TestRootTerminalsShareOneDrain
+--- PASS: TestRootTerminalsShareOneDrain (0.00s)
+=== RUN   TestScopeFirstAdmission
+--- PASS: TestScopeFirstAdmission (0.00s)
+=== RUN   TestRootSealWins
+=== RUN   TestRootSealWins/stop-detach
+=== RUN   TestRootSealWins/detach
+=== RUN   TestRootSealWins/end
+--- PASS: TestRootSealWins (0.00s)
+    --- PASS: TestRootSealWins/stop-detach (0.00s)
+    --- PASS: TestRootSealWins/detach (0.00s)
+    --- PASS: TestRootSealWins/end (0.00s)
+=== RUN   TestStopSealsIdleRoot
+--- PASS: TestStopSealsIdleRoot (0.00s)
+=== RUN   TestRootAdmissionWins
+=== RUN   TestRootAdmissionWins/stop-detach
+=== RUN   TestRootAdmissionWins/detach
+=== RUN   TestRootAdmissionWins/end
+--- PASS: TestRootAdmissionWins (0.00s)
+    --- PASS: TestRootAdmissionWins/stop-detach (0.00s)
+    --- PASS: TestRootAdmissionWins/detach (0.00s)
+    --- PASS: TestRootAdmissionWins/end (0.00s)
+=== RUN   TestFirstAcquisitionRacesTerminal
+    seal_test.go:249: admitted=2682 committed=2571 of 3000
+--- PASS: TestFirstAcquisitionRacesTerminal (0.43s)
+=== RUN   TestFirstTransferOrders
+=== RUN   TestFirstTransferOrders/seal/detach
+=== RUN   TestFirstTransferOrders/transfer/detach
+=== RUN   TestFirstTransferOrders/seal/end
+=== RUN   TestFirstTransferOrders/transfer/end
+=== RUN   TestFirstTransferOrders/seal/stop-detach
+=== RUN   TestFirstTransferOrders/transfer/stop-detach
+--- PASS: TestFirstTransferOrders (0.00s)
+    --- PASS: TestFirstTransferOrders/seal/detach (0.00s)
+    --- PASS: TestFirstTransferOrders/transfer/detach (0.00s)
+    --- PASS: TestFirstTransferOrders/seal/end (0.00s)
+    --- PASS: TestFirstTransferOrders/transfer/end (0.00s)
+    --- PASS: TestFirstTransferOrders/seal/stop-detach (0.00s)
+    --- PASS: TestFirstTransferOrders/transfer/stop-detach (0.00s)
+=== RUN   TestFirstTransferRacesTerminal
+    seal_test.go:354: accepted=2632 of 3000
+--- PASS: TestFirstTransferRacesTerminal (0.44s)
+=== RUN   TestIdleTerminalsHandOffOnce
+--- PASS: TestIdleTerminalsHandOffOnce (0.03s)
+=== RUN   TestResumedAccountIsEngaged
+--- PASS: TestResumedAccountIsEngaged (0.00s)
+=== RUN   TestRefusedAdmissionEngages
+--- PASS: TestRefusedAdmissionEngages (0.00s)
+=== RUN   TestDisposalDetachesOnce
+--- PASS: TestDisposalDetachesOnce (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/lifetime	3.916s
+=== RUN   TestReviewNestedTerminalOrder
+=== RUN   TestReviewNestedTerminalOrder/abort
+=== RUN   TestReviewNestedTerminalOrder/handoff
+=== RUN   TestReviewNestedTerminalOrder/enclosing-end
+--- PASS: TestReviewNestedTerminalOrder (0.00s)
+    --- PASS: TestReviewNestedTerminalOrder/abort (0.00s)
+    --- PASS: TestReviewNestedTerminalOrder/handoff (0.00s)
+    --- PASS: TestReviewNestedTerminalOrder/enclosing-end (0.00s)
+=== RUN   TestReviewRecoveredInitialization
+=== RUN   TestReviewRecoveredInitialization/ForEach
+=== RUN   TestReviewRecoveredInitialization/Reverse
+--- PASS: TestReviewRecoveredInitialization (0.00s)
+    --- PASS: TestReviewRecoveredInitialization/ForEach (0.00s)
+    --- PASS: TestReviewRecoveredInitialization/Reverse (0.00s)
+=== RUN   TestReviewReleaseDuringDependentFactory
+--- PASS: TestReviewReleaseDuringDependentFactory (0.00s)
+=== RUN   TestReviewRetainedGrantAfterHandoff
+--- PASS: TestReviewRetainedGrantAfterHandoff (0.14s)
+=== RUN   TestReviewEngineOutput
+=== RUN   TestReviewEngineOutput/acquired
+=== RUN   TestReviewEngineOutput/borrowed
+--- PASS: TestReviewEngineOutput (0.01s)
+    --- PASS: TestReviewEngineOutput/acquired (0.01s)
+    --- PASS: TestReviewEngineOutput/borrowed (0.00s)
+=== RUN   TestReviewMixedConversion
+--- PASS: TestReviewMixedConversion (0.00s)
+=== RUN   TestReviewCancelledPromotion
+=== RUN   TestReviewCancelledPromotion/publish
+=== RUN   TestReviewCancelledPromotion/commit
+--- PASS: TestReviewCancelledPromotion (0.00s)
+    --- PASS: TestReviewCancelledPromotion/publish (0.00s)
+    --- PASS: TestReviewCancelledPromotion/commit (0.00s)
+=== RUN   TestX2eSettlementRight
+=== RUN   TestX2eSettlementRight/borrow-before-return/lazy=false
+=== RUN   TestX2eSettlementRight/borrow-during-use/lazy=false
+=== RUN   TestX2eSettlementRight/opaque-forward/lazy=false
+=== RUN   TestX2eSettlementRight/borrow-before-return/lazy=true
+=== RUN   TestX2eSettlementRight/borrow-during-use/lazy=true
+=== RUN   TestX2eSettlementRight/opaque-forward/lazy=true
+--- PASS: TestX2eSettlementRight (0.00s)
+    --- PASS: TestX2eSettlementRight/borrow-before-return/lazy=false (0.00s)
+    --- PASS: TestX2eSettlementRight/borrow-during-use/lazy=false (0.00s)
+    --- PASS: TestX2eSettlementRight/opaque-forward/lazy=false (0.00s)
+    --- PASS: TestX2eSettlementRight/borrow-before-return/lazy=true (0.00s)
+    --- PASS: TestX2eSettlementRight/borrow-during-use/lazy=true (0.00s)
+    --- PASS: TestX2eSettlementRight/opaque-forward/lazy=true (0.00s)
+=== RUN   TestReviewNestedTerminalOrder
+=== RUN   TestReviewNestedTerminalOrder/abort
+=== RUN   TestReviewNestedTerminalOrder/handoff
+=== RUN   TestReviewNestedTerminalOrder/enclosing-end
+--- PASS: TestReviewNestedTerminalOrder (0.00s)
+    --- PASS: TestReviewNestedTerminalOrder/abort (0.00s)
+    --- PASS: TestReviewNestedTerminalOrder/handoff (0.00s)
+    --- PASS: TestReviewNestedTerminalOrder/enclosing-end (0.00s)
+=== RUN   TestReviewRecoveredInitialization
+=== RUN   TestReviewRecoveredInitialization/ForEach
+=== RUN   TestReviewRecoveredInitialization/Reverse
+--- PASS: TestReviewRecoveredInitialization (0.00s)
+    --- PASS: TestReviewRecoveredInitialization/ForEach (0.00s)
+    --- PASS: TestReviewRecoveredInitialization/Reverse (0.00s)
+=== RUN   TestReviewReleaseDuringDependentFactory
+--- PASS: TestReviewReleaseDuringDependentFactory (0.00s)
+=== RUN   TestReviewRetainedGrantAfterHandoff
+--- PASS: TestReviewRetainedGrantAfterHandoff (0.00s)
+=== RUN   TestReviewEngineOutput
+=== RUN   TestReviewEngineOutput/acquired
+=== RUN   TestReviewEngineOutput/borrowed
+--- PASS: TestReviewEngineOutput (0.00s)
+    --- PASS: TestReviewEngineOutput/acquired (0.00s)
+    --- PASS: TestReviewEngineOutput/borrowed (0.00s)
+=== RUN   TestReviewMixedConversion
+--- PASS: TestReviewMixedConversion (0.00s)
+=== RUN   TestReviewCancelledPromotion
+=== RUN   TestReviewCancelledPromotion/publish
+=== RUN   TestReviewCancelledPromotion/commit
+--- PASS: TestReviewCancelledPromotion (0.00s)
+    --- PASS: TestReviewCancelledPromotion/publish (0.00s)
+    --- PASS: TestReviewCancelledPromotion/commit (0.00s)
+=== RUN   TestX2eSettlementRight
+=== RUN   TestX2eSettlementRight/borrow-before-return/lazy=false
+=== RUN   TestX2eSettlementRight/borrow-during-use/lazy=false
+=== RUN   TestX2eSettlementRight/opaque-forward/lazy=false
+=== RUN   TestX2eSettlementRight/borrow-before-return/lazy=true
+=== RUN   TestX2eSettlementRight/borrow-during-use/lazy=true
+=== RUN   TestX2eSettlementRight/opaque-forward/lazy=true
+--- PASS: TestX2eSettlementRight (0.00s)
+    --- PASS: TestX2eSettlementRight/borrow-before-return/lazy=false (0.00s)
+    --- PASS: TestX2eSettlementRight/borrow-during-use/lazy=false (0.00s)
+    --- PASS: TestX2eSettlementRight/opaque-forward/lazy=false (0.00s)
+    --- PASS: TestX2eSettlementRight/borrow-before-return/lazy=true (0.00s)
+    --- PASS: TestX2eSettlementRight/borrow-during-use/lazy=true (0.00s)
+    --- PASS: TestX2eSettlementRight/opaque-forward/lazy=true (0.00s)
+=== RUN   TestReviewNestedTerminalOrder
+=== RUN   TestReviewNestedTerminalOrder/abort
+=== RUN   TestReviewNestedTerminalOrder/handoff
+=== RUN   TestReviewNestedTerminalOrder/enclosing-end
+--- PASS: TestReviewNestedTerminalOrder (0.00s)
+    --- PASS: TestReviewNestedTerminalOrder/abort (0.00s)
+    --- PASS: TestReviewNestedTerminalOrder/handoff (0.00s)
+    --- PASS: TestReviewNestedTerminalOrder/enclosing-end (0.00s)
+=== RUN   TestReviewRecoveredInitialization
+=== RUN   TestReviewRecoveredInitialization/ForEach
+=== RUN   TestReviewRecoveredInitialization/Reverse
+--- PASS: TestReviewRecoveredInitialization (0.00s)
+    --- PASS: TestReviewRecoveredInitialization/ForEach (0.00s)
+    --- PASS: TestReviewRecoveredInitialization/Reverse (0.00s)
+=== RUN   TestReviewReleaseDuringDependentFactory
+--- PASS: TestReviewReleaseDuringDependentFactory (0.00s)
+=== RUN   TestReviewRetainedGrantAfterHandoff
+--- PASS: TestReviewRetainedGrantAfterHandoff (0.00s)
+=== RUN   TestReviewEngineOutput
+=== RUN   TestReviewEngineOutput/acquired
+=== RUN   TestReviewEngineOutput/borrowed
+--- PASS: TestReviewEngineOutput (0.00s)
+    --- PASS: TestReviewEngineOutput/acquired (0.00s)
+    --- PASS: TestReviewEngineOutput/borrowed (0.00s)
+=== RUN   TestReviewMixedConversion
+--- PASS: TestReviewMixedConversion (0.00s)
+=== RUN   TestReviewCancelledPromotion
+=== RUN   TestReviewCancelledPromotion/publish
+=== RUN   TestReviewCancelledPromotion/commit
+--- PASS: TestReviewCancelledPromotion (0.00s)
+    --- PASS: TestReviewCancelledPromotion/publish (0.00s)
+    --- PASS: TestReviewCancelledPromotion/commit (0.00s)
+=== RUN   TestX2eSettlementRight
+=== RUN   TestX2eSettlementRight/borrow-before-return/lazy=false
+=== RUN   TestX2eSettlementRight/borrow-during-use/lazy=false
+=== RUN   TestX2eSettlementRight/opaque-forward/lazy=false
+=== RUN   TestX2eSettlementRight/borrow-before-return/lazy=true
+=== RUN   TestX2eSettlementRight/borrow-during-use/lazy=true
+=== RUN   TestX2eSettlementRight/opaque-forward/lazy=true
+--- PASS: TestX2eSettlementRight (0.00s)
+    --- PASS: TestX2eSettlementRight/borrow-before-return/lazy=false (0.00s)
+    --- PASS: TestX2eSettlementRight/borrow-during-use/lazy=false (0.00s)
+    --- PASS: TestX2eSettlementRight/opaque-forward/lazy=false (0.00s)
+    --- PASS: TestX2eSettlementRight/borrow-before-return/lazy=true (0.00s)
+    --- PASS: TestX2eSettlementRight/borrow-during-use/lazy=true (0.00s)
+    --- PASS: TestX2eSettlementRight/opaque-forward/lazy=true (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/review	1.519s
+=== RUN   TestFinalRequest
+=== RUN   TestFinalRequest/false
+=== RUN   TestFinalRequest/true
+--- PASS: TestFinalRequest (0.00s)
+    --- PASS: TestFinalRequest/false (0.00s)
+    --- PASS: TestFinalRequest/true (0.00s)
+=== RUN   TestInitError
+=== RUN   TestInitError/New
+=== RUN   TestInitError/Iterate
+--- PASS: TestInitError (0.00s)
+    --- PASS: TestInitError/New (0.00s)
+    --- PASS: TestInitError/Iterate (0.00s)
+=== RUN   TestLazyRequest
+--- PASS: TestLazyRequest (0.00s)
+=== RUN   TestMixedAttempts
+=== RUN   TestMixedAttempts/value/ok
+=== RUN   TestMixedAttempts/value/error
+=== RUN   TestMixedAttempts/value/panic
+=== RUN   TestMixedAttempts/context/ok
+=== RUN   TestMixedAttempts/context/error
+=== RUN   TestMixedAttempts/context/panic
+--- PASS: TestMixedAttempts (0.08s)
+    --- PASS: TestMixedAttempts/value/ok (0.08s)
+    --- PASS: TestMixedAttempts/value/error (0.00s)
+    --- PASS: TestMixedAttempts/value/panic (0.00s)
+    --- PASS: TestMixedAttempts/context/ok (0.00s)
+    --- PASS: TestMixedAttempts/context/error (0.00s)
+    --- PASS: TestMixedAttempts/context/panic (0.00s)
+=== RUN   TestCatchPreservesCleanup
+=== RUN   TestCatchPreservesCleanup/none
+=== RUN   TestCatchPreservesCleanup/basic
+=== RUN   TestCatchPreservesCleanup/full
+--- PASS: TestCatchPreservesCleanup (0.08s)
+    --- PASS: TestCatchPreservesCleanup/none (0.08s)
+    --- PASS: TestCatchPreservesCleanup/basic (0.00s)
+    --- PASS: TestCatchPreservesCleanup/full (0.00s)
+=== RUN   TestIndependentRootProgress
+--- PASS: TestIndependentRootProgress (0.00s)
+=== RUN   TestBypass
+--- PASS: TestBypass (0.00s)
+=== RUN   TestBorrowedForEachIter
+--- PASS: TestBorrowedForEachIter (0.00s)
+=== RUN   TestResultProtectedDuringConversion
+--- PASS: TestResultProtectedDuringConversion (0.03s)
+=== RUN   TestNestedResume
+=== RUN   TestNestedResume/none
+=== RUN   TestNestedResume/basic
+=== RUN   TestNestedResume/full
+--- PASS: TestNestedResume (0.13s)
+    --- PASS: TestNestedResume/none (0.11s)
+    --- PASS: TestNestedResume/basic (0.01s)
+    --- PASS: TestNestedResume/full (0.01s)
+=== RUN   TestFirstConversionPublication
+=== RUN   TestFirstConversionPublication/transfer=false
+=== RUN   TestFirstConversionPublication/transfer=true
+--- PASS: TestFirstConversionPublication (0.00s)
+    --- PASS: TestFirstConversionPublication/transfer=false (0.00s)
+    --- PASS: TestFirstConversionPublication/transfer=true (0.00s)
+=== RUN   TestTerminalBeforeCompletion
+--- PASS: TestTerminalBeforeCompletion (0.00s)
+=== RUN   TestEmbeddingRefusal
+--- PASS: TestEmbeddingRefusal (0.00s)
+=== RUN   TestEmbeddingPanic
+--- PASS: TestEmbeddingPanic (0.00s)
+=== RUN   TestCX04CX05Getter
+=== RUN   TestCX04CX05Getter/none
+=== RUN   TestCX04CX05Getter/basic
+=== RUN   TestCX04CX05Getter/full
+--- PASS: TestCX04CX05Getter (0.09s)
+    --- PASS: TestCX04CX05Getter/none (0.09s)
+    --- PASS: TestCX04CX05Getter/basic (0.00s)
+    --- PASS: TestCX04CX05Getter/full (0.00s)
+=== RUN   TestPhysicalPeak
+    indirect_test.go:94: opens=0 peak=0 ledger_peak=0 remaining=0
+    indirect_test.go:94: opens=1 peak=1 ledger_peak=1 remaining=0
+    indirect_test.go:94: opens=16 peak=16 ledger_peak=16 remaining=0
+    indirect_test.go:94: opens=128 peak=128 ledger_peak=128 remaining=0
+--- PASS: TestPhysicalPeak (0.00s)
+=== RUN   TestCX03NestedCancellation
+--- PASS: TestCX03NestedCancellation (0.00s)
+=== RUN   TestCX04AdmissionAndClaims
+--- PASS: TestCX04AdmissionAndClaims (0.00s)
+=== RUN   TestCX10PendingSettlement
+=== RUN   TestCX10PendingSettlement/handoff/factory-rollback
+=== RUN   TestCX10PendingSettlement/handoff/release
+=== RUN   TestCX10PendingSettlement/handoff/scope
+=== RUN   TestCX10PendingSettlement/dispose/factory-rollback
+=== RUN   TestCX10PendingSettlement/dispose/release
+=== RUN   TestCX10PendingSettlement/dispose/scope
+--- PASS: TestCX10PendingSettlement (0.00s)
+    --- PASS: TestCX10PendingSettlement/handoff/factory-rollback (0.00s)
+    --- PASS: TestCX10PendingSettlement/handoff/release (0.00s)
+    --- PASS: TestCX10PendingSettlement/handoff/scope (0.00s)
+    --- PASS: TestCX10PendingSettlement/dispose/factory-rollback (0.00s)
+    --- PASS: TestCX10PendingSettlement/dispose/release (0.00s)
+    --- PASS: TestCX10PendingSettlement/dispose/scope (0.00s)
+=== RUN   TestRollbackAndFaultOrder
+--- PASS: TestRollbackAndFaultOrder (0.00s)
+=== RUN   TestVMRetainedGuard
+--- PASS: TestVMRetainedGuard (0.00s)
+=== RUN   TestExplicitTraversalErrors
+--- PASS: TestExplicitTraversalErrors (0.00s)
+=== RUN   TestTailCustody
+=== RUN   TestTailCustody/none
+=== RUN   TestTailCustody/basic
+=== RUN   TestTailCustody/full
+--- PASS: TestTailCustody (0.05s)
+    --- PASS: TestTailCustody/none (0.04s)
+    --- PASS: TestTailCustody/basic (0.00s)
+    --- PASS: TestTailCustody/full (0.00s)
+=== RUN   TestCX05CX06ConsumerMatrix
+=== RUN   TestCX05CX06ConsumerMatrix/foreach/borrowed
+=== RUN   TestCX05CX06ConsumerMatrix/foreach/self
+=== RUN   TestCX05CX06ConsumerMatrix/foreach/fresh
+=== RUN   TestCX05CX06ConsumerMatrix/foreach/lazy
+=== RUN   TestCX05CX06ConsumerMatrix/foreach/alias
+=== RUN   TestCX05CX06ConsumerMatrix/foreach/create
+=== RUN   TestCX05CX06ConsumerMatrix/foreach/read
+=== RUN   TestCX05CX06ConsumerMatrix/foreach/panic
+=== RUN   TestCX05CX06ConsumerMatrix/count/borrowed
+=== RUN   TestCX05CX06ConsumerMatrix/count/self
+=== RUN   TestCX05CX06ConsumerMatrix/count/fresh
+=== RUN   TestCX05CX06ConsumerMatrix/count/lazy
+=== RUN   TestCX05CX06ConsumerMatrix/count/alias
+=== RUN   TestCX05CX06ConsumerMatrix/count/create
+=== RUN   TestCX05CX06ConsumerMatrix/count/read
+=== RUN   TestCX05CX06ConsumerMatrix/count/panic
+=== RUN   TestCX05CX06ConsumerMatrix/list/borrowed
+=== RUN   TestCX05CX06ConsumerMatrix/list/self
+=== RUN   TestCX05CX06ConsumerMatrix/list/fresh
+=== RUN   TestCX05CX06ConsumerMatrix/list/lazy
+=== RUN   TestCX05CX06ConsumerMatrix/list/alias
+=== RUN   TestCX05CX06ConsumerMatrix/list/create
+=== RUN   TestCX05CX06ConsumerMatrix/list/read
+=== RUN   TestCX05CX06ConsumerMatrix/list/panic
+=== RUN   TestCX05CX06ConsumerMatrix/map/borrowed
+=== RUN   TestCX05CX06ConsumerMatrix/map/self
+=== RUN   TestCX05CX06ConsumerMatrix/map/fresh
+=== RUN   TestCX05CX06ConsumerMatrix/map/lazy
+=== RUN   TestCX05CX06ConsumerMatrix/map/alias
+=== RUN   TestCX05CX06ConsumerMatrix/map/create
+=== RUN   TestCX05CX06ConsumerMatrix/map/read
+=== RUN   TestCX05CX06ConsumerMatrix/map/panic
+=== RUN   TestCX05CX06ConsumerMatrix/decode/borrowed
+=== RUN   TestCX05CX06ConsumerMatrix/decode/self
+=== RUN   TestCX05CX06ConsumerMatrix/decode/fresh
+=== RUN   TestCX05CX06ConsumerMatrix/decode/lazy
+=== RUN   TestCX05CX06ConsumerMatrix/decode/alias
+=== RUN   TestCX05CX06ConsumerMatrix/decode/create
+=== RUN   TestCX05CX06ConsumerMatrix/decode/read
+=== RUN   TestCX05CX06ConsumerMatrix/decode/panic
+=== RUN   TestCX05CX06ConsumerMatrix/json/borrowed
+=== RUN   TestCX05CX06ConsumerMatrix/json/self
+=== RUN   TestCX05CX06ConsumerMatrix/json/fresh
+=== RUN   TestCX05CX06ConsumerMatrix/json/lazy
+=== RUN   TestCX05CX06ConsumerMatrix/json/alias
+=== RUN   TestCX05CX06ConsumerMatrix/json/create
+=== RUN   TestCX05CX06ConsumerMatrix/json/read
+=== RUN   TestCX05CX06ConsumerMatrix/json/panic
+=== RUN   TestCX05CX06ConsumerMatrix/msgpack/borrowed
+=== RUN   TestCX05CX06ConsumerMatrix/msgpack/self
+=== RUN   TestCX05CX06ConsumerMatrix/msgpack/fresh
+=== RUN   TestCX05CX06ConsumerMatrix/msgpack/lazy
+=== RUN   TestCX05CX06ConsumerMatrix/msgpack/alias
+=== RUN   TestCX05CX06ConsumerMatrix/msgpack/create
+=== RUN   TestCX05CX06ConsumerMatrix/msgpack/read
+=== RUN   TestCX05CX06ConsumerMatrix/msgpack/panic
+--- PASS: TestCX05CX06ConsumerMatrix (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/foreach/borrowed (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/foreach/self (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/foreach/fresh (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/foreach/lazy (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/foreach/alias (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/foreach/create (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/foreach/read (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/foreach/panic (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/count/borrowed (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/count/self (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/count/fresh (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/count/lazy (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/count/alias (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/count/create (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/count/read (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/count/panic (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/list/borrowed (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/list/self (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/list/fresh (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/list/lazy (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/list/alias (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/list/create (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/list/read (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/list/panic (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/map/borrowed (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/map/self (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/map/fresh (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/map/lazy (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/map/alias (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/map/create (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/map/read (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/map/panic (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/decode/borrowed (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/decode/self (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/decode/fresh (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/decode/lazy (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/decode/alias (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/decode/create (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/decode/read (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/decode/panic (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/json/borrowed (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/json/self (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/json/fresh (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/json/lazy (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/json/alias (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/json/create (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/json/read (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/json/panic (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/msgpack/borrowed (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/msgpack/self (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/msgpack/fresh (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/msgpack/lazy (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/msgpack/alias (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/msgpack/create (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/msgpack/read (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/msgpack/panic (0.00s)
+=== RUN   TestUnrelatedAndPublishedRows
+--- PASS: TestUnrelatedAndPublishedRows (0.00s)
+=== RUN   TestDestinationRollback
+=== RUN   TestDestinationRollback/ok
+=== RUN   TestDestinationRollback/at
+=== RUN   TestDestinationRollback/append
+=== RUN   TestDestinationRollback/panic
+=== RUN   TestDestinationRollback/cancel
+--- PASS: TestDestinationRollback (0.00s)
+    --- PASS: TestDestinationRollback/ok (0.00s)
+    --- PASS: TestDestinationRollback/at (0.00s)
+    --- PASS: TestDestinationRollback/append (0.00s)
+    --- PASS: TestDestinationRollback/panic (0.00s)
+    --- PASS: TestDestinationRollback/cancel (0.00s)
+=== RUN   TestCX07PublishBeforeMutation
+--- PASS: TestCX07PublishBeforeMutation (0.00s)
+=== RUN   TestCX01CX02SameRunAndReuse
+--- PASS: TestCX01CX02SameRunAndReuse (0.00s)
+=== RUN   TestCX08Leases
+--- PASS: TestCX08Leases (0.00s)
+=== RUN   TestCX09Conversion
+=== RUN   TestCX09Conversion/first
+=== RUN   TestCX09Conversion/error
+=== RUN   TestCX09Conversion/panic
+=== RUN   TestCX09Conversion/canceled
+=== RUN   TestCX09Conversion/transfer
+--- PASS: TestCX09Conversion (0.00s)
+    --- PASS: TestCX09Conversion/first (0.00s)
+    --- PASS: TestCX09Conversion/error (0.00s)
+    --- PASS: TestCX09Conversion/panic (0.00s)
+    --- PASS: TestCX09Conversion/canceled (0.00s)
+    --- PASS: TestCX09Conversion/transfer (0.00s)
+=== RUN   TestResultConversionBarrier
+--- PASS: TestResultConversionBarrier (0.00s)
+=== RUN   TestVMGuardClock
+=== RUN   TestVMGuardClock/none/normal
+=== RUN   TestVMGuardClock/none/limit
+=== RUN   TestVMGuardClock/none/borrowed
+=== RUN   TestVMGuardClock/none/lazy
+=== RUN   TestVMGuardClock/none/caught
+=== RUN   TestVMGuardClock/none/nested
+=== RUN   TestVMGuardClock/none/failure
+=== RUN   TestVMGuardClock/none/cancel
+=== RUN   TestVMGuardClock/none/panic
+=== RUN   TestVMGuardClock/basic/normal
+=== RUN   TestVMGuardClock/basic/limit
+=== RUN   TestVMGuardClock/basic/borrowed
+=== RUN   TestVMGuardClock/basic/lazy
+=== RUN   TestVMGuardClock/basic/caught
+=== RUN   TestVMGuardClock/basic/nested
+=== RUN   TestVMGuardClock/basic/failure
+=== RUN   TestVMGuardClock/basic/cancel
+=== RUN   TestVMGuardClock/basic/panic
+=== RUN   TestVMGuardClock/full/normal
+=== RUN   TestVMGuardClock/full/limit
+=== RUN   TestVMGuardClock/full/borrowed
+=== RUN   TestVMGuardClock/full/lazy
+=== RUN   TestVMGuardClock/full/caught
+=== RUN   TestVMGuardClock/full/nested
+=== RUN   TestVMGuardClock/full/failure
+=== RUN   TestVMGuardClock/full/cancel
+=== RUN   TestVMGuardClock/full/panic
+--- PASS: TestVMGuardClock (0.08s)
+    --- PASS: TestVMGuardClock/none/normal (0.00s)
+    --- PASS: TestVMGuardClock/none/limit (0.03s)
+    --- PASS: TestVMGuardClock/none/borrowed (0.00s)
+    --- PASS: TestVMGuardClock/none/lazy (0.00s)
+    --- PASS: TestVMGuardClock/none/caught (0.00s)
+    --- PASS: TestVMGuardClock/none/nested (0.02s)
+    --- PASS: TestVMGuardClock/none/failure (0.00s)
+    --- PASS: TestVMGuardClock/none/cancel (0.00s)
+    --- PASS: TestVMGuardClock/none/panic (0.00s)
+    --- PASS: TestVMGuardClock/basic/normal (0.00s)
+    --- PASS: TestVMGuardClock/basic/limit (0.00s)
+    --- PASS: TestVMGuardClock/basic/borrowed (0.00s)
+    --- PASS: TestVMGuardClock/basic/lazy (0.00s)
+    --- PASS: TestVMGuardClock/basic/caught (0.00s)
+    --- PASS: TestVMGuardClock/basic/nested (0.00s)
+    --- PASS: TestVMGuardClock/basic/failure (0.00s)
+    --- PASS: TestVMGuardClock/basic/cancel (0.00s)
+    --- PASS: TestVMGuardClock/basic/panic (0.00s)
+    --- PASS: TestVMGuardClock/full/normal (0.00s)
+    --- PASS: TestVMGuardClock/full/limit (0.00s)
+    --- PASS: TestVMGuardClock/full/borrowed (0.00s)
+    --- PASS: TestVMGuardClock/full/lazy (0.00s)
+    --- PASS: TestVMGuardClock/full/caught (0.00s)
+    --- PASS: TestVMGuardClock/full/nested (0.00s)
+    --- PASS: TestVMGuardClock/full/failure (0.00s)
+    --- PASS: TestVMGuardClock/full/cancel (0.00s)
+    --- PASS: TestVMGuardClock/full/panic (0.00s)
+=== RUN   TestPublicEngine
+--- PASS: TestPublicEngine (0.00s)
+=== RUN   TestOpeningFailureUnwindsGuard
+--- PASS: TestOpeningFailureUnwindsGuard (0.01s)
+=== RUN   TestNestedTraversalIsEnclosed
+--- PASS: TestNestedTraversalIsEnclosed (0.00s)
+=== RUN   TestEmptyRunAuthorityExpires
+--- PASS: TestEmptyRunAuthorityExpires (0.10s)
+=== RUN   TestFinalRequest
+=== RUN   TestFinalRequest/false
+=== RUN   TestFinalRequest/true
+--- PASS: TestFinalRequest (0.00s)
+    --- PASS: TestFinalRequest/false (0.00s)
+    --- PASS: TestFinalRequest/true (0.00s)
+=== RUN   TestInitError
+=== RUN   TestInitError/New
+=== RUN   TestInitError/Iterate
+--- PASS: TestInitError (0.00s)
+    --- PASS: TestInitError/New (0.00s)
+    --- PASS: TestInitError/Iterate (0.00s)
+=== RUN   TestLazyRequest
+--- PASS: TestLazyRequest (0.00s)
+=== RUN   TestMixedAttempts
+=== RUN   TestMixedAttempts/value/ok
+=== RUN   TestMixedAttempts/value/error
+=== RUN   TestMixedAttempts/value/panic
+=== RUN   TestMixedAttempts/context/ok
+=== RUN   TestMixedAttempts/context/error
+=== RUN   TestMixedAttempts/context/panic
+--- PASS: TestMixedAttempts (0.00s)
+    --- PASS: TestMixedAttempts/value/ok (0.00s)
+    --- PASS: TestMixedAttempts/value/error (0.00s)
+    --- PASS: TestMixedAttempts/value/panic (0.00s)
+    --- PASS: TestMixedAttempts/context/ok (0.00s)
+    --- PASS: TestMixedAttempts/context/error (0.00s)
+    --- PASS: TestMixedAttempts/context/panic (0.00s)
+=== RUN   TestCatchPreservesCleanup
+=== RUN   TestCatchPreservesCleanup/none
+=== RUN   TestCatchPreservesCleanup/basic
+=== RUN   TestCatchPreservesCleanup/full
+--- PASS: TestCatchPreservesCleanup (0.00s)
+    --- PASS: TestCatchPreservesCleanup/none (0.00s)
+    --- PASS: TestCatchPreservesCleanup/basic (0.00s)
+    --- PASS: TestCatchPreservesCleanup/full (0.00s)
+=== RUN   TestIndependentRootProgress
+--- PASS: TestIndependentRootProgress (0.00s)
+=== RUN   TestBypass
+--- PASS: TestBypass (0.00s)
+=== RUN   TestBorrowedForEachIter
+--- PASS: TestBorrowedForEachIter (0.00s)
+=== RUN   TestResultProtectedDuringConversion
+--- PASS: TestResultProtectedDuringConversion (0.00s)
+=== RUN   TestNestedResume
+=== RUN   TestNestedResume/none
+=== RUN   TestNestedResume/basic
+=== RUN   TestNestedResume/full
+--- PASS: TestNestedResume (0.03s)
+    --- PASS: TestNestedResume/none (0.01s)
+    --- PASS: TestNestedResume/basic (0.01s)
+    --- PASS: TestNestedResume/full (0.01s)
+=== RUN   TestFirstConversionPublication
+=== RUN   TestFirstConversionPublication/transfer=false
+=== RUN   TestFirstConversionPublication/transfer=true
+--- PASS: TestFirstConversionPublication (0.00s)
+    --- PASS: TestFirstConversionPublication/transfer=false (0.00s)
+    --- PASS: TestFirstConversionPublication/transfer=true (0.00s)
+=== RUN   TestTerminalBeforeCompletion
+--- PASS: TestTerminalBeforeCompletion (0.00s)
+=== RUN   TestEmbeddingRefusal
+--- PASS: TestEmbeddingRefusal (0.00s)
+=== RUN   TestEmbeddingPanic
+--- PASS: TestEmbeddingPanic (0.00s)
+=== RUN   TestCX04CX05Getter
+=== RUN   TestCX04CX05Getter/none
+=== RUN   TestCX04CX05Getter/basic
+=== RUN   TestCX04CX05Getter/full
+--- PASS: TestCX04CX05Getter (0.00s)
+    --- PASS: TestCX04CX05Getter/none (0.00s)
+    --- PASS: TestCX04CX05Getter/basic (0.00s)
+    --- PASS: TestCX04CX05Getter/full (0.00s)
+=== RUN   TestPhysicalPeak
+    indirect_test.go:94: opens=0 peak=0 ledger_peak=0 remaining=0
+    indirect_test.go:94: opens=1 peak=1 ledger_peak=1 remaining=0
+    indirect_test.go:94: opens=16 peak=16 ledger_peak=16 remaining=0
+    indirect_test.go:94: opens=128 peak=128 ledger_peak=128 remaining=0
+--- PASS: TestPhysicalPeak (0.00s)
+=== RUN   TestCX03NestedCancellation
+--- PASS: TestCX03NestedCancellation (0.00s)
+=== RUN   TestCX04AdmissionAndClaims
+--- PASS: TestCX04AdmissionAndClaims (0.00s)
+=== RUN   TestCX10PendingSettlement
+=== RUN   TestCX10PendingSettlement/handoff/factory-rollback
+=== RUN   TestCX10PendingSettlement/handoff/release
+=== RUN   TestCX10PendingSettlement/handoff/scope
+=== RUN   TestCX10PendingSettlement/dispose/factory-rollback
+=== RUN   TestCX10PendingSettlement/dispose/release
+=== RUN   TestCX10PendingSettlement/dispose/scope
+--- PASS: TestCX10PendingSettlement (0.00s)
+    --- PASS: TestCX10PendingSettlement/handoff/factory-rollback (0.00s)
+    --- PASS: TestCX10PendingSettlement/handoff/release (0.00s)
+    --- PASS: TestCX10PendingSettlement/handoff/scope (0.00s)
+    --- PASS: TestCX10PendingSettlement/dispose/factory-rollback (0.00s)
+    --- PASS: TestCX10PendingSettlement/dispose/release (0.00s)
+    --- PASS: TestCX10PendingSettlement/dispose/scope (0.00s)
+=== RUN   TestRollbackAndFaultOrder
+--- PASS: TestRollbackAndFaultOrder (0.00s)
+=== RUN   TestVMRetainedGuard
+--- PASS: TestVMRetainedGuard (0.01s)
+=== RUN   TestExplicitTraversalErrors
+--- PASS: TestExplicitTraversalErrors (0.00s)
+=== RUN   TestTailCustody
+=== RUN   TestTailCustody/none
+=== RUN   TestTailCustody/basic
+=== RUN   TestTailCustody/full
+--- PASS: TestTailCustody (0.01s)
+    --- PASS: TestTailCustody/none (0.00s)
+    --- PASS: TestTailCustody/basic (0.00s)
+    --- PASS: TestTailCustody/full (0.00s)
+=== RUN   TestCX05CX06ConsumerMatrix
+=== RUN   TestCX05CX06ConsumerMatrix/foreach/borrowed
+=== RUN   TestCX05CX06ConsumerMatrix/foreach/self
+=== RUN   TestCX05CX06ConsumerMatrix/foreach/fresh
+=== RUN   TestCX05CX06ConsumerMatrix/foreach/lazy
+=== RUN   TestCX05CX06ConsumerMatrix/foreach/alias
+=== RUN   TestCX05CX06ConsumerMatrix/foreach/create
+=== RUN   TestCX05CX06ConsumerMatrix/foreach/read
+=== RUN   TestCX05CX06ConsumerMatrix/foreach/panic
+=== RUN   TestCX05CX06ConsumerMatrix/count/borrowed
+=== RUN   TestCX05CX06ConsumerMatrix/count/self
+=== RUN   TestCX05CX06ConsumerMatrix/count/fresh
+=== RUN   TestCX05CX06ConsumerMatrix/count/lazy
+=== RUN   TestCX05CX06ConsumerMatrix/count/alias
+=== RUN   TestCX05CX06ConsumerMatrix/count/create
+=== RUN   TestCX05CX06ConsumerMatrix/count/read
+=== RUN   TestCX05CX06ConsumerMatrix/count/panic
+=== RUN   TestCX05CX06ConsumerMatrix/list/borrowed
+=== RUN   TestCX05CX06ConsumerMatrix/list/self
+=== RUN   TestCX05CX06ConsumerMatrix/list/fresh
+=== RUN   TestCX05CX06ConsumerMatrix/list/lazy
+=== RUN   TestCX05CX06ConsumerMatrix/list/alias
+=== RUN   TestCX05CX06ConsumerMatrix/list/create
+=== RUN   TestCX05CX06ConsumerMatrix/list/read
+=== RUN   TestCX05CX06ConsumerMatrix/list/panic
+=== RUN   TestCX05CX06ConsumerMatrix/map/borrowed
+=== RUN   TestCX05CX06ConsumerMatrix/map/self
+=== RUN   TestCX05CX06ConsumerMatrix/map/fresh
+=== RUN   TestCX05CX06ConsumerMatrix/map/lazy
+=== RUN   TestCX05CX06ConsumerMatrix/map/alias
+=== RUN   TestCX05CX06ConsumerMatrix/map/create
+=== RUN   TestCX05CX06ConsumerMatrix/map/read
+=== RUN   TestCX05CX06ConsumerMatrix/map/panic
+=== RUN   TestCX05CX06ConsumerMatrix/decode/borrowed
+=== RUN   TestCX05CX06ConsumerMatrix/decode/self
+=== RUN   TestCX05CX06ConsumerMatrix/decode/fresh
+=== RUN   TestCX05CX06ConsumerMatrix/decode/lazy
+=== RUN   TestCX05CX06ConsumerMatrix/decode/alias
+=== RUN   TestCX05CX06ConsumerMatrix/decode/create
+=== RUN   TestCX05CX06ConsumerMatrix/decode/read
+=== RUN   TestCX05CX06ConsumerMatrix/decode/panic
+=== RUN   TestCX05CX06ConsumerMatrix/json/borrowed
+=== RUN   TestCX05CX06ConsumerMatrix/json/self
+=== RUN   TestCX05CX06ConsumerMatrix/json/fresh
+=== RUN   TestCX05CX06ConsumerMatrix/json/lazy
+=== RUN   TestCX05CX06ConsumerMatrix/json/alias
+=== RUN   TestCX05CX06ConsumerMatrix/json/create
+=== RUN   TestCX05CX06ConsumerMatrix/json/read
+=== RUN   TestCX05CX06ConsumerMatrix/json/panic
+=== RUN   TestCX05CX06ConsumerMatrix/msgpack/borrowed
+=== RUN   TestCX05CX06ConsumerMatrix/msgpack/self
+=== RUN   TestCX05CX06ConsumerMatrix/msgpack/fresh
+=== RUN   TestCX05CX06ConsumerMatrix/msgpack/lazy
+=== RUN   TestCX05CX06ConsumerMatrix/msgpack/alias
+=== RUN   TestCX05CX06ConsumerMatrix/msgpack/create
+=== RUN   TestCX05CX06ConsumerMatrix/msgpack/read
+=== RUN   TestCX05CX06ConsumerMatrix/msgpack/panic
+--- PASS: TestCX05CX06ConsumerMatrix (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/foreach/borrowed (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/foreach/self (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/foreach/fresh (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/foreach/lazy (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/foreach/alias (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/foreach/create (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/foreach/read (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/foreach/panic (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/count/borrowed (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/count/self (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/count/fresh (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/count/lazy (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/count/alias (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/count/create (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/count/read (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/count/panic (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/list/borrowed (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/list/self (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/list/fresh (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/list/lazy (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/list/alias (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/list/create (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/list/read (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/list/panic (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/map/borrowed (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/map/self (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/map/fresh (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/map/lazy (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/map/alias (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/map/create (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/map/read (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/map/panic (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/decode/borrowed (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/decode/self (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/decode/fresh (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/decode/lazy (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/decode/alias (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/decode/create (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/decode/read (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/decode/panic (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/json/borrowed (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/json/self (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/json/fresh (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/json/lazy (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/json/alias (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/json/create (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/json/read (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/json/panic (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/msgpack/borrowed (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/msgpack/self (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/msgpack/fresh (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/msgpack/lazy (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/msgpack/alias (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/msgpack/create (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/msgpack/read (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/msgpack/panic (0.00s)
+=== RUN   TestUnrelatedAndPublishedRows
+--- PASS: TestUnrelatedAndPublishedRows (0.00s)
+=== RUN   TestDestinationRollback
+=== RUN   TestDestinationRollback/ok
+=== RUN   TestDestinationRollback/at
+=== RUN   TestDestinationRollback/append
+=== RUN   TestDestinationRollback/panic
+=== RUN   TestDestinationRollback/cancel
+--- PASS: TestDestinationRollback (0.00s)
+    --- PASS: TestDestinationRollback/ok (0.00s)
+    --- PASS: TestDestinationRollback/at (0.00s)
+    --- PASS: TestDestinationRollback/append (0.00s)
+    --- PASS: TestDestinationRollback/panic (0.00s)
+    --- PASS: TestDestinationRollback/cancel (0.00s)
+=== RUN   TestCX07PublishBeforeMutation
+--- PASS: TestCX07PublishBeforeMutation (0.00s)
+=== RUN   TestCX01CX02SameRunAndReuse
+--- PASS: TestCX01CX02SameRunAndReuse (0.00s)
+=== RUN   TestCX08Leases
+--- PASS: TestCX08Leases (0.00s)
+=== RUN   TestCX09Conversion
+=== RUN   TestCX09Conversion/first
+=== RUN   TestCX09Conversion/error
+=== RUN   TestCX09Conversion/panic
+=== RUN   TestCX09Conversion/canceled
+=== RUN   TestCX09Conversion/transfer
+--- PASS: TestCX09Conversion (0.00s)
+    --- PASS: TestCX09Conversion/first (0.00s)
+    --- PASS: TestCX09Conversion/error (0.00s)
+    --- PASS: TestCX09Conversion/panic (0.00s)
+    --- PASS: TestCX09Conversion/canceled (0.00s)
+    --- PASS: TestCX09Conversion/transfer (0.00s)
+=== RUN   TestResultConversionBarrier
+--- PASS: TestResultConversionBarrier (0.00s)
+=== RUN   TestVMGuardClock
+=== RUN   TestVMGuardClock/none/normal
+=== RUN   TestVMGuardClock/none/limit
+=== RUN   TestVMGuardClock/none/borrowed
+=== RUN   TestVMGuardClock/none/lazy
+=== RUN   TestVMGuardClock/none/caught
+=== RUN   TestVMGuardClock/none/nested
+=== RUN   TestVMGuardClock/none/failure
+=== RUN   TestVMGuardClock/none/cancel
+=== RUN   TestVMGuardClock/none/panic
+=== RUN   TestVMGuardClock/basic/normal
+=== RUN   TestVMGuardClock/basic/limit
+=== RUN   TestVMGuardClock/basic/borrowed
+=== RUN   TestVMGuardClock/basic/lazy
+=== RUN   TestVMGuardClock/basic/caught
+=== RUN   TestVMGuardClock/basic/nested
+=== RUN   TestVMGuardClock/basic/failure
+=== RUN   TestVMGuardClock/basic/cancel
+=== RUN   TestVMGuardClock/basic/panic
+=== RUN   TestVMGuardClock/full/normal
+=== RUN   TestVMGuardClock/full/limit
+=== RUN   TestVMGuardClock/full/borrowed
+=== RUN   TestVMGuardClock/full/lazy
+=== RUN   TestVMGuardClock/full/caught
+=== RUN   TestVMGuardClock/full/nested
+=== RUN   TestVMGuardClock/full/failure
+=== RUN   TestVMGuardClock/full/cancel
+=== RUN   TestVMGuardClock/full/panic
+--- PASS: TestVMGuardClock (0.04s)
+    --- PASS: TestVMGuardClock/none/normal (0.00s)
+    --- PASS: TestVMGuardClock/none/limit (0.00s)
+    --- PASS: TestVMGuardClock/none/borrowed (0.00s)
+    --- PASS: TestVMGuardClock/none/lazy (0.00s)
+    --- PASS: TestVMGuardClock/none/caught (0.00s)
+    --- PASS: TestVMGuardClock/none/nested (0.00s)
+    --- PASS: TestVMGuardClock/none/failure (0.00s)
+    --- PASS: TestVMGuardClock/none/cancel (0.00s)
+    --- PASS: TestVMGuardClock/none/panic (0.00s)
+    --- PASS: TestVMGuardClock/basic/normal (0.00s)
+    --- PASS: TestVMGuardClock/basic/limit (0.00s)
+    --- PASS: TestVMGuardClock/basic/borrowed (0.00s)
+    --- PASS: TestVMGuardClock/basic/lazy (0.00s)
+    --- PASS: TestVMGuardClock/basic/caught (0.00s)
+    --- PASS: TestVMGuardClock/basic/nested (0.00s)
+    --- PASS: TestVMGuardClock/basic/failure (0.00s)
+    --- PASS: TestVMGuardClock/basic/cancel (0.00s)
+    --- PASS: TestVMGuardClock/basic/panic (0.00s)
+    --- PASS: TestVMGuardClock/full/normal (0.00s)
+    --- PASS: TestVMGuardClock/full/limit (0.00s)
+    --- PASS: TestVMGuardClock/full/borrowed (0.00s)
+    --- PASS: TestVMGuardClock/full/lazy (0.00s)
+    --- PASS: TestVMGuardClock/full/caught (0.00s)
+    --- PASS: TestVMGuardClock/full/nested (0.00s)
+    --- PASS: TestVMGuardClock/full/failure (0.00s)
+    --- PASS: TestVMGuardClock/full/cancel (0.00s)
+    --- PASS: TestVMGuardClock/full/panic (0.00s)
+=== RUN   TestPublicEngine
+--- PASS: TestPublicEngine (0.00s)
+=== RUN   TestOpeningFailureUnwindsGuard
+--- PASS: TestOpeningFailureUnwindsGuard (0.00s)
+=== RUN   TestNestedTraversalIsEnclosed
+--- PASS: TestNestedTraversalIsEnclosed (0.00s)
+=== RUN   TestEmptyRunAuthorityExpires
+--- PASS: TestEmptyRunAuthorityExpires (0.01s)
+=== RUN   TestFinalRequest
+=== RUN   TestFinalRequest/false
+=== RUN   TestFinalRequest/true
+--- PASS: TestFinalRequest (0.00s)
+    --- PASS: TestFinalRequest/false (0.00s)
+    --- PASS: TestFinalRequest/true (0.00s)
+=== RUN   TestInitError
+=== RUN   TestInitError/New
+=== RUN   TestInitError/Iterate
+--- PASS: TestInitError (0.00s)
+    --- PASS: TestInitError/New (0.00s)
+    --- PASS: TestInitError/Iterate (0.00s)
+=== RUN   TestLazyRequest
+--- PASS: TestLazyRequest (0.00s)
+=== RUN   TestMixedAttempts
+=== RUN   TestMixedAttempts/value/ok
+=== RUN   TestMixedAttempts/value/error
+=== RUN   TestMixedAttempts/value/panic
+=== RUN   TestMixedAttempts/context/ok
+=== RUN   TestMixedAttempts/context/error
+=== RUN   TestMixedAttempts/context/panic
+--- PASS: TestMixedAttempts (0.00s)
+    --- PASS: TestMixedAttempts/value/ok (0.00s)
+    --- PASS: TestMixedAttempts/value/error (0.00s)
+    --- PASS: TestMixedAttempts/value/panic (0.00s)
+    --- PASS: TestMixedAttempts/context/ok (0.00s)
+    --- PASS: TestMixedAttempts/context/error (0.00s)
+    --- PASS: TestMixedAttempts/context/panic (0.00s)
+=== RUN   TestCatchPreservesCleanup
+=== RUN   TestCatchPreservesCleanup/none
+=== RUN   TestCatchPreservesCleanup/basic
+=== RUN   TestCatchPreservesCleanup/full
+--- PASS: TestCatchPreservesCleanup (0.00s)
+    --- PASS: TestCatchPreservesCleanup/none (0.00s)
+    --- PASS: TestCatchPreservesCleanup/basic (0.00s)
+    --- PASS: TestCatchPreservesCleanup/full (0.00s)
+=== RUN   TestIndependentRootProgress
+--- PASS: TestIndependentRootProgress (0.00s)
+=== RUN   TestBypass
+--- PASS: TestBypass (0.00s)
+=== RUN   TestBorrowedForEachIter
+--- PASS: TestBorrowedForEachIter (0.00s)
+=== RUN   TestResultProtectedDuringConversion
+--- PASS: TestResultProtectedDuringConversion (0.00s)
+=== RUN   TestNestedResume
+=== RUN   TestNestedResume/none
+=== RUN   TestNestedResume/basic
+=== RUN   TestNestedResume/full
+--- PASS: TestNestedResume (0.03s)
+    --- PASS: TestNestedResume/none (0.01s)
+    --- PASS: TestNestedResume/basic (0.01s)
+    --- PASS: TestNestedResume/full (0.01s)
+=== RUN   TestFirstConversionPublication
+=== RUN   TestFirstConversionPublication/transfer=false
+=== RUN   TestFirstConversionPublication/transfer=true
+--- PASS: TestFirstConversionPublication (0.00s)
+    --- PASS: TestFirstConversionPublication/transfer=false (0.00s)
+    --- PASS: TestFirstConversionPublication/transfer=true (0.00s)
+=== RUN   TestTerminalBeforeCompletion
+--- PASS: TestTerminalBeforeCompletion (0.00s)
+=== RUN   TestEmbeddingRefusal
+--- PASS: TestEmbeddingRefusal (0.00s)
+=== RUN   TestEmbeddingPanic
+--- PASS: TestEmbeddingPanic (0.00s)
+=== RUN   TestCX04CX05Getter
+=== RUN   TestCX04CX05Getter/none
+=== RUN   TestCX04CX05Getter/basic
+=== RUN   TestCX04CX05Getter/full
+--- PASS: TestCX04CX05Getter (0.00s)
+    --- PASS: TestCX04CX05Getter/none (0.00s)
+    --- PASS: TestCX04CX05Getter/basic (0.00s)
+    --- PASS: TestCX04CX05Getter/full (0.00s)
+=== RUN   TestPhysicalPeak
+    indirect_test.go:94: opens=0 peak=0 ledger_peak=0 remaining=0
+    indirect_test.go:94: opens=1 peak=1 ledger_peak=1 remaining=0
+    indirect_test.go:94: opens=16 peak=16 ledger_peak=16 remaining=0
+    indirect_test.go:94: opens=128 peak=128 ledger_peak=128 remaining=0
+--- PASS: TestPhysicalPeak (0.00s)
+=== RUN   TestCX03NestedCancellation
+--- PASS: TestCX03NestedCancellation (0.00s)
+=== RUN   TestCX04AdmissionAndClaims
+--- PASS: TestCX04AdmissionAndClaims (0.00s)
+=== RUN   TestCX10PendingSettlement
+=== RUN   TestCX10PendingSettlement/handoff/factory-rollback
+=== RUN   TestCX10PendingSettlement/handoff/release
+=== RUN   TestCX10PendingSettlement/handoff/scope
+=== RUN   TestCX10PendingSettlement/dispose/factory-rollback
+=== RUN   TestCX10PendingSettlement/dispose/release
+=== RUN   TestCX10PendingSettlement/dispose/scope
+--- PASS: TestCX10PendingSettlement (0.00s)
+    --- PASS: TestCX10PendingSettlement/handoff/factory-rollback (0.00s)
+    --- PASS: TestCX10PendingSettlement/handoff/release (0.00s)
+    --- PASS: TestCX10PendingSettlement/handoff/scope (0.00s)
+    --- PASS: TestCX10PendingSettlement/dispose/factory-rollback (0.00s)
+    --- PASS: TestCX10PendingSettlement/dispose/release (0.00s)
+    --- PASS: TestCX10PendingSettlement/dispose/scope (0.00s)
+=== RUN   TestRollbackAndFaultOrder
+--- PASS: TestRollbackAndFaultOrder (0.00s)
+=== RUN   TestVMRetainedGuard
+--- PASS: TestVMRetainedGuard (0.01s)
+=== RUN   TestExplicitTraversalErrors
+--- PASS: TestExplicitTraversalErrors (0.00s)
+=== RUN   TestTailCustody
+=== RUN   TestTailCustody/none
+=== RUN   TestTailCustody/basic
+=== RUN   TestTailCustody/full
+--- PASS: TestTailCustody (0.01s)
+    --- PASS: TestTailCustody/none (0.00s)
+    --- PASS: TestTailCustody/basic (0.00s)
+    --- PASS: TestTailCustody/full (0.00s)
+=== RUN   TestCX05CX06ConsumerMatrix
+=== RUN   TestCX05CX06ConsumerMatrix/foreach/borrowed
+=== RUN   TestCX05CX06ConsumerMatrix/foreach/self
+=== RUN   TestCX05CX06ConsumerMatrix/foreach/fresh
+=== RUN   TestCX05CX06ConsumerMatrix/foreach/lazy
+=== RUN   TestCX05CX06ConsumerMatrix/foreach/alias
+=== RUN   TestCX05CX06ConsumerMatrix/foreach/create
+=== RUN   TestCX05CX06ConsumerMatrix/foreach/read
+=== RUN   TestCX05CX06ConsumerMatrix/foreach/panic
+=== RUN   TestCX05CX06ConsumerMatrix/count/borrowed
+=== RUN   TestCX05CX06ConsumerMatrix/count/self
+=== RUN   TestCX05CX06ConsumerMatrix/count/fresh
+=== RUN   TestCX05CX06ConsumerMatrix/count/lazy
+=== RUN   TestCX05CX06ConsumerMatrix/count/alias
+=== RUN   TestCX05CX06ConsumerMatrix/count/create
+=== RUN   TestCX05CX06ConsumerMatrix/count/read
+=== RUN   TestCX05CX06ConsumerMatrix/count/panic
+=== RUN   TestCX05CX06ConsumerMatrix/list/borrowed
+=== RUN   TestCX05CX06ConsumerMatrix/list/self
+=== RUN   TestCX05CX06ConsumerMatrix/list/fresh
+=== RUN   TestCX05CX06ConsumerMatrix/list/lazy
+=== RUN   TestCX05CX06ConsumerMatrix/list/alias
+=== RUN   TestCX05CX06ConsumerMatrix/list/create
+=== RUN   TestCX05CX06ConsumerMatrix/list/read
+=== RUN   TestCX05CX06ConsumerMatrix/list/panic
+=== RUN   TestCX05CX06ConsumerMatrix/map/borrowed
+=== RUN   TestCX05CX06ConsumerMatrix/map/self
+=== RUN   TestCX05CX06ConsumerMatrix/map/fresh
+=== RUN   TestCX05CX06ConsumerMatrix/map/lazy
+=== RUN   TestCX05CX06ConsumerMatrix/map/alias
+=== RUN   TestCX05CX06ConsumerMatrix/map/create
+=== RUN   TestCX05CX06ConsumerMatrix/map/read
+=== RUN   TestCX05CX06ConsumerMatrix/map/panic
+=== RUN   TestCX05CX06ConsumerMatrix/decode/borrowed
+=== RUN   TestCX05CX06ConsumerMatrix/decode/self
+=== RUN   TestCX05CX06ConsumerMatrix/decode/fresh
+=== RUN   TestCX05CX06ConsumerMatrix/decode/lazy
+=== RUN   TestCX05CX06ConsumerMatrix/decode/alias
+=== RUN   TestCX05CX06ConsumerMatrix/decode/create
+=== RUN   TestCX05CX06ConsumerMatrix/decode/read
+=== RUN   TestCX05CX06ConsumerMatrix/decode/panic
+=== RUN   TestCX05CX06ConsumerMatrix/json/borrowed
+=== RUN   TestCX05CX06ConsumerMatrix/json/self
+=== RUN   TestCX05CX06ConsumerMatrix/json/fresh
+=== RUN   TestCX05CX06ConsumerMatrix/json/lazy
+=== RUN   TestCX05CX06ConsumerMatrix/json/alias
+=== RUN   TestCX05CX06ConsumerMatrix/json/create
+=== RUN   TestCX05CX06ConsumerMatrix/json/read
+=== RUN   TestCX05CX06ConsumerMatrix/json/panic
+=== RUN   TestCX05CX06ConsumerMatrix/msgpack/borrowed
+=== RUN   TestCX05CX06ConsumerMatrix/msgpack/self
+=== RUN   TestCX05CX06ConsumerMatrix/msgpack/fresh
+=== RUN   TestCX05CX06ConsumerMatrix/msgpack/lazy
+=== RUN   TestCX05CX06ConsumerMatrix/msgpack/alias
+=== RUN   TestCX05CX06ConsumerMatrix/msgpack/create
+=== RUN   TestCX05CX06ConsumerMatrix/msgpack/read
+=== RUN   TestCX05CX06ConsumerMatrix/msgpack/panic
+--- PASS: TestCX05CX06ConsumerMatrix (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/foreach/borrowed (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/foreach/self (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/foreach/fresh (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/foreach/lazy (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/foreach/alias (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/foreach/create (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/foreach/read (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/foreach/panic (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/count/borrowed (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/count/self (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/count/fresh (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/count/lazy (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/count/alias (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/count/create (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/count/read (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/count/panic (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/list/borrowed (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/list/self (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/list/fresh (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/list/lazy (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/list/alias (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/list/create (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/list/read (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/list/panic (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/map/borrowed (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/map/self (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/map/fresh (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/map/lazy (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/map/alias (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/map/create (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/map/read (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/map/panic (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/decode/borrowed (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/decode/self (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/decode/fresh (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/decode/lazy (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/decode/alias (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/decode/create (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/decode/read (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/decode/panic (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/json/borrowed (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/json/self (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/json/fresh (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/json/lazy (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/json/alias (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/json/create (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/json/read (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/json/panic (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/msgpack/borrowed (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/msgpack/self (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/msgpack/fresh (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/msgpack/lazy (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/msgpack/alias (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/msgpack/create (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/msgpack/read (0.00s)
+    --- PASS: TestCX05CX06ConsumerMatrix/msgpack/panic (0.00s)
+=== RUN   TestUnrelatedAndPublishedRows
+--- PASS: TestUnrelatedAndPublishedRows (0.00s)
+=== RUN   TestDestinationRollback
+=== RUN   TestDestinationRollback/ok
+=== RUN   TestDestinationRollback/at
+=== RUN   TestDestinationRollback/append
+=== RUN   TestDestinationRollback/panic
+=== RUN   TestDestinationRollback/cancel
+--- PASS: TestDestinationRollback (0.00s)
+    --- PASS: TestDestinationRollback/ok (0.00s)
+    --- PASS: TestDestinationRollback/at (0.00s)
+    --- PASS: TestDestinationRollback/append (0.00s)
+    --- PASS: TestDestinationRollback/panic (0.00s)
+    --- PASS: TestDestinationRollback/cancel (0.00s)
+=== RUN   TestCX07PublishBeforeMutation
+--- PASS: TestCX07PublishBeforeMutation (0.00s)
+=== RUN   TestCX01CX02SameRunAndReuse
+--- PASS: TestCX01CX02SameRunAndReuse (0.00s)
+=== RUN   TestCX08Leases
+--- PASS: TestCX08Leases (0.00s)
+=== RUN   TestCX09Conversion
+=== RUN   TestCX09Conversion/first
+=== RUN   TestCX09Conversion/error
+=== RUN   TestCX09Conversion/panic
+=== RUN   TestCX09Conversion/canceled
+=== RUN   TestCX09Conversion/transfer
+--- PASS: TestCX09Conversion (0.00s)
+    --- PASS: TestCX09Conversion/first (0.00s)
+    --- PASS: TestCX09Conversion/error (0.00s)
+    --- PASS: TestCX09Conversion/panic (0.00s)
+    --- PASS: TestCX09Conversion/canceled (0.00s)
+    --- PASS: TestCX09Conversion/transfer (0.00s)
+=== RUN   TestResultConversionBarrier
+--- PASS: TestResultConversionBarrier (0.00s)
+=== RUN   TestVMGuardClock
+=== RUN   TestVMGuardClock/none/normal
+=== RUN   TestVMGuardClock/none/limit
+=== RUN   TestVMGuardClock/none/borrowed
+=== RUN   TestVMGuardClock/none/lazy
+=== RUN   TestVMGuardClock/none/caught
+=== RUN   TestVMGuardClock/none/nested
+=== RUN   TestVMGuardClock/none/failure
+=== RUN   TestVMGuardClock/none/cancel
+=== RUN   TestVMGuardClock/none/panic
+=== RUN   TestVMGuardClock/basic/normal
+=== RUN   TestVMGuardClock/basic/limit
+=== RUN   TestVMGuardClock/basic/borrowed
+=== RUN   TestVMGuardClock/basic/lazy
+=== RUN   TestVMGuardClock/basic/caught
+=== RUN   TestVMGuardClock/basic/nested
+=== RUN   TestVMGuardClock/basic/failure
+=== RUN   TestVMGuardClock/basic/cancel
+=== RUN   TestVMGuardClock/basic/panic
+=== RUN   TestVMGuardClock/full/normal
+=== RUN   TestVMGuardClock/full/limit
+=== RUN   TestVMGuardClock/full/borrowed
+=== RUN   TestVMGuardClock/full/lazy
+=== RUN   TestVMGuardClock/full/caught
+=== RUN   TestVMGuardClock/full/nested
+=== RUN   TestVMGuardClock/full/failure
+=== RUN   TestVMGuardClock/full/cancel
+=== RUN   TestVMGuardClock/full/panic
+--- PASS: TestVMGuardClock (0.04s)
+    --- PASS: TestVMGuardClock/none/normal (0.00s)
+    --- PASS: TestVMGuardClock/none/limit (0.00s)
+    --- PASS: TestVMGuardClock/none/borrowed (0.00s)
+    --- PASS: TestVMGuardClock/none/lazy (0.00s)
+    --- PASS: TestVMGuardClock/none/caught (0.00s)
+    --- PASS: TestVMGuardClock/none/nested (0.00s)
+    --- PASS: TestVMGuardClock/none/failure (0.00s)
+    --- PASS: TestVMGuardClock/none/cancel (0.00s)
+    --- PASS: TestVMGuardClock/none/panic (0.00s)
+    --- PASS: TestVMGuardClock/basic/normal (0.00s)
+    --- PASS: TestVMGuardClock/basic/limit (0.00s)
+    --- PASS: TestVMGuardClock/basic/borrowed (0.00s)
+    --- PASS: TestVMGuardClock/basic/lazy (0.00s)
+    --- PASS: TestVMGuardClock/basic/caught (0.00s)
+    --- PASS: TestVMGuardClock/basic/nested (0.00s)
+    --- PASS: TestVMGuardClock/basic/failure (0.00s)
+    --- PASS: TestVMGuardClock/basic/cancel (0.00s)
+    --- PASS: TestVMGuardClock/basic/panic (0.00s)
+    --- PASS: TestVMGuardClock/full/normal (0.00s)
+    --- PASS: TestVMGuardClock/full/limit (0.00s)
+    --- PASS: TestVMGuardClock/full/borrowed (0.00s)
+    --- PASS: TestVMGuardClock/full/lazy (0.00s)
+    --- PASS: TestVMGuardClock/full/caught (0.00s)
+    --- PASS: TestVMGuardClock/full/nested (0.00s)
+    --- PASS: TestVMGuardClock/full/failure (0.00s)
+    --- PASS: TestVMGuardClock/full/cancel (0.00s)
+    --- PASS: TestVMGuardClock/full/panic (0.00s)
+=== RUN   TestPublicEngine
+--- PASS: TestPublicEngine (0.00s)
+=== RUN   TestOpeningFailureUnwindsGuard
+--- PASS: TestOpeningFailureUnwindsGuard (0.00s)
+=== RUN   TestNestedTraversalIsEnclosed
+--- PASS: TestNestedTraversalIsEnclosed (0.00s)
+=== RUN   TestEmptyRunAuthorityExpires
+--- PASS: TestEmptyRunAuthorityExpires (0.01s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/xqualification	2.301s

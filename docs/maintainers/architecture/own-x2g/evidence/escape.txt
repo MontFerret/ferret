@@ -1,0 +1,176 @@
+# Escape and inlining decisions for the scope path, go1.27.4 darwin/arm64.
+# Command, in each generated tree: go build -gcflags=<package>=-m=2 <package>, for pkg/internal/lifetime, pkg/runtime and pkg/stdlib/collections.
+# Paths are relative to the tree. Lines are filtered to the functions on the empty-scope and resource-free paths.
+
+## X pkg/internal/lifetime
+pkg/internal/lifetime/acquire.go:12:15: &record{...} escapes to heap in NewGrant:
+pkg/internal/lifetime/acquire.go:69:21: append(q.signals, signal{...}) escapes to heap in (*request).watch:
+pkg/internal/lifetime/acquire.go:73:9: append(q.signals, signal{...}) escapes to heap in (*request).chain:
+pkg/internal/lifetime/acquire.go:75:10: append(q.signals, signal{...}) escapes to heap in (*request).chain:
+pkg/internal/lifetime/acquire.go:79:13: key{} escapes to heap in prepare:
+pkg/internal/lifetime/acquire.go:86:18: key{} escapes to heap in prepare:
+pkg/internal/lifetime/acquire.go:114:17: new(account) escapes to heap in (*request).charge:
+pkg/internal/lifetime/acquire.go:184:13: key{} escapes to heap in Grant.Release:
+pkg/internal/lifetime/boundary.go:78:18: new(account) escapes to heap in init:
+pkg/internal/lifetime/boundary.go:81:6: can inline Begin
+pkg/internal/lifetime/boundary.go:82:7: &Boundary{...} escapes to heap in Begin:
+pkg/internal/lifetime/boundary.go:91:6: can inline BeginResult
+pkg/internal/lifetime/boundary.go:92:12: &Boundary{...} escapes to heap in BeginResult:
+pkg/internal/lifetime/boundary.go:97:6: can inline (*Boundary).Deadline
+pkg/internal/lifetime/boundary.go:98:6: can inline (*Boundary).Done
+pkg/internal/lifetime/boundary.go:99:6: can inline (*Boundary).Err
+pkg/internal/lifetime/boundary.go:100:6: can inline (*Boundary).Value
+pkg/internal/lifetime/boundary.go:106:6: can inline Lookup
+pkg/internal/lifetime/boundary.go:110:23: key{} escapes to heap in Lookup:
+pkg/internal/lifetime/boundary.go:113:6: cannot inline Open: function too complex: cost 117 exceeds budget 80
+pkg/internal/lifetime/boundary.go:114:16: key{} escapes to heap in Open:
+pkg/internal/lifetime/boundary.go:115:11: new(Boundary) escapes to heap in Open:
+pkg/internal/lifetime/boundary.go:121:6: can inline (*Boundary).Init
+pkg/internal/lifetime/boundary.go:127:6: can inline (*Boundary).root
+pkg/internal/lifetime/boundary.go:133:6: can inline (*Boundary).live
+pkg/internal/lifetime/boundary.go:156:9: &node{...} escapes to heap in (*Boundary).activate:
+pkg/internal/lifetime/boundary.go:166:11: new(account) escapes to heap in (*Boundary).ledger:
+pkg/internal/lifetime/boundary.go:184:24: &sync.Cond{...} escapes to heap in (*account).join:
+pkg/internal/lifetime/boundary.go:190:6: cannot inline (*Boundary).Stop: function too complex: cost 170 exceeds budget 80
+pkg/internal/lifetime/boundary.go:200:6: cannot inline (*Boundary).drain: function too complex: cost 869 exceeds budget 80
+pkg/internal/lifetime/boundary.go:207:12: &sync.Cond{...} escapes to heap in (*Boundary).drain:
+pkg/internal/lifetime/boundary.go:215:10: &sync.Cond{...} escapes to heap in (*Boundary).drain:
+pkg/internal/lifetime/boundary.go:218:14: append(errors.e.errs, errors.err) escapes to heap in (*Boundary).drain:
+pkg/internal/lifetime/boundary.go:226:14: append(errors.e.errs, errors.err) escapes to heap in (*Boundary).drain:
+pkg/internal/lifetime/boundary.go:247:6: cannot inline (*Boundary).End: unhandled op DEFER
+pkg/internal/lifetime/boundary.go:253:14: append(errors.e.errs, errors.err) escapes to heap in (*Boundary).End:
+pkg/internal/lifetime/boundary.go:263:6: cannot inline (*Boundary).Finish: call to recover
+pkg/internal/lifetime/boundary.go:270:13: append(errors.e.errs, errors.err) escapes to heap in (*Boundary).Finish:
+pkg/internal/lifetime/boundary.go:272:6: cannot inline (*Boundary).Detach: unhandled op DEFER
+pkg/internal/lifetime/boundary.go:291:14: append(errors.e.errs, errors.err) escapes to heap in Policy.Close:
+pkg/internal/lifetime/boundary.go:320:20: append(errors.e.errs, errors.err) escapes to heap in Join:
+pkg/internal/lifetime/boundary.go:325:20: &errors.errorString{...} escapes to heap in invoke.func1:
+
+## X pkg/runtime ForEach and pkg/stdlib/collections Reverse
+pkg/runtime/iterator.go:26:6: cannot inline ForEach: unhandled op DEFER
+pkg/runtime/iterator.go:35:2: can inline ForEach.deferwrap1
+pkg/runtime/iterator.go:42:6: cannot inline ForEachIter: function too complex: cost 179 exceeds budget 80
+pkg/runtime/iterator.go:66:18: leaking param: err
+pkg/stdlib/collections/reverse.go:19:14: leaking param: ctx
+pkg/stdlib/collections/reverse.go:30:27: ~r0 escapes to heap in Reverse:
+pkg/stdlib/collections/reverse.go:38:18: leaking param: ctx
+pkg/stdlib/collections/reverse.go:52:2: can inline reverseList.deferwrap1
+
+## R pkg/internal/lifetime
+pkg/internal/lifetime/acquire.go:12:15: &record{...} escapes to heap in NewGrant:
+pkg/internal/lifetime/acquire.go:69:21: append(q.signals, signal{...}) escapes to heap in (*request).watch:
+pkg/internal/lifetime/acquire.go:73:9: append(q.signals, signal{...}) escapes to heap in (*request).chain:
+pkg/internal/lifetime/acquire.go:75:10: append(q.signals, signal{...}) escapes to heap in (*request).chain:
+pkg/internal/lifetime/acquire.go:79:13: key{} escapes to heap in prepare:
+pkg/internal/lifetime/acquire.go:86:18: key{} escapes to heap in prepare:
+pkg/internal/lifetime/acquire.go:117:17: new(account) escapes to heap in (*request).charge:
+pkg/internal/lifetime/acquire.go:187:13: key{} escapes to heap in Grant.Release:
+pkg/internal/lifetime/boundary.go:87:18: new(account) escapes to heap in init:
+pkg/internal/lifetime/boundary.go:90:6: can inline Begin
+pkg/internal/lifetime/boundary.go:91:7: &Boundary{...} escapes to heap in Begin:
+pkg/internal/lifetime/boundary.go:101:6: can inline BeginResult
+pkg/internal/lifetime/boundary.go:102:12: &Boundary{...} escapes to heap in BeginResult:
+pkg/internal/lifetime/boundary.go:107:6: can inline (*Boundary).Deadline
+pkg/internal/lifetime/boundary.go:108:6: can inline (*Boundary).Done
+pkg/internal/lifetime/boundary.go:109:6: can inline (*Boundary).Err
+pkg/internal/lifetime/boundary.go:110:6: can inline (*Boundary).Value
+pkg/internal/lifetime/boundary.go:116:6: can inline Lookup
+pkg/internal/lifetime/boundary.go:120:23: key{} escapes to heap in Lookup:
+pkg/internal/lifetime/boundary.go:123:6: cannot inline Open: function too complex: cost 117 exceeds budget 80
+pkg/internal/lifetime/boundary.go:124:16: key{} escapes to heap in Open:
+pkg/internal/lifetime/boundary.go:125:11: new(Boundary) escapes to heap in Open:
+pkg/internal/lifetime/boundary.go:131:6: can inline (*Boundary).Init
+pkg/internal/lifetime/boundary.go:137:6: can inline (*Boundary).root
+pkg/internal/lifetime/boundary.go:143:6: can inline (*Boundary).live
+pkg/internal/lifetime/boundary.go:166:9: &node{...} escapes to heap in (*Boundary).activate:
+pkg/internal/lifetime/boundary.go:177:6: can inline (*Boundary).engage
+pkg/internal/lifetime/boundary.go:183:11: new(account) escapes to heap in (*Boundary).ledger:
+pkg/internal/lifetime/boundary.go:201:24: &sync.Cond{...} escapes to heap in (*account).join:
+pkg/internal/lifetime/boundary.go:208:6: can inline (*Boundary).Stop
+pkg/internal/lifetime/boundary.go:224:6: cannot inline (*Boundary).drain: function too complex: cost 869 exceeds budget 80
+pkg/internal/lifetime/boundary.go:231:12: &sync.Cond{...} escapes to heap in (*Boundary).drain:
+pkg/internal/lifetime/boundary.go:239:10: &sync.Cond{...} escapes to heap in (*Boundary).drain:
+pkg/internal/lifetime/boundary.go:242:14: append(errors.e.errs, errors.err) escapes to heap in (*Boundary).drain:
+pkg/internal/lifetime/boundary.go:250:14: append(errors.e.errs, errors.err) escapes to heap in (*Boundary).drain:
+pkg/internal/lifetime/boundary.go:271:6: cannot inline (*Boundary).End: unhandled op DEFER
+pkg/internal/lifetime/boundary.go:277:14: append(errors.e.errs, errors.err) escapes to heap in (*Boundary).End:
+pkg/internal/lifetime/boundary.go:287:6: cannot inline (*Boundary).Finish: call to recover
+pkg/internal/lifetime/boundary.go:294:13: append(errors.e.errs, errors.err) escapes to heap in (*Boundary).Finish:
+pkg/internal/lifetime/boundary.go:299:6: can inline (*Boundary).empty
+pkg/internal/lifetime/boundary.go:307:6: cannot inline (*Boundary).Detach: function too complex: cost 125 exceeds budget 80
+pkg/internal/lifetime/boundary.go:334:14: append(errors.e.errs, errors.err) escapes to heap in Policy.Close:
+pkg/internal/lifetime/boundary.go:363:20: append(errors.e.errs, errors.err) escapes to heap in Join:
+pkg/internal/lifetime/boundary.go:368:20: &errors.errorString{...} escapes to heap in invoke.func1:
+
+## R pkg/runtime ForEach and pkg/stdlib/collections Reverse
+pkg/runtime/iterator.go:26:6: cannot inline ForEach: unhandled op DEFER
+pkg/runtime/iterator.go:35:2: can inline ForEach.deferwrap1
+pkg/runtime/iterator.go:42:6: cannot inline ForEachIter: function too complex: cost 179 exceeds budget 80
+pkg/runtime/iterator.go:66:18: leaking param: err
+pkg/stdlib/collections/reverse.go:19:14: leaking param: ctx
+pkg/stdlib/collections/reverse.go:30:27: ~r0 escapes to heap in Reverse:
+pkg/stdlib/collections/reverse.go:38:18: leaking param: ctx
+pkg/stdlib/collections/reverse.go:52:2: can inline reverseList.deferwrap1
+
+## G pkg/internal/lifetime
+pkg/internal/lifetime/acquire.go:12:15: &record{...} escapes to heap in NewGrant:
+pkg/internal/lifetime/acquire.go:70:21: append(q.signals, signal{...}) escapes to heap in (*request).watch:
+pkg/internal/lifetime/acquire.go:74:9: append(q.signals, signal{...}) escapes to heap in (*request).chain:
+pkg/internal/lifetime/acquire.go:76:10: append(q.signals, signal{...}) escapes to heap in (*request).chain:
+pkg/internal/lifetime/acquire.go:78:9: append(q.signals, signal{...}) escapes to heap in (*request).chain:
+pkg/internal/lifetime/acquire.go:119:15: new(account) escapes to heap in (*request).charge:
+pkg/internal/lifetime/boundary.go:101:18: new(account) escapes to heap in init:
+pkg/internal/lifetime/boundary.go:104:6: can inline Begin
+pkg/internal/lifetime/boundary.go:105:7: &Root{...} escapes to heap in Begin:
+pkg/internal/lifetime/boundary.go:115:6: can inline BeginResult
+pkg/internal/lifetime/boundary.go:116:12: &Root{...} escapes to heap in BeginResult:
+pkg/internal/lifetime/boundary.go:121:6: can inline (*Root).Deadline
+pkg/internal/lifetime/boundary.go:122:6: can inline (*Root).Done
+pkg/internal/lifetime/boundary.go:123:6: can inline (*Root).Err
+pkg/internal/lifetime/boundary.go:124:6: can inline (*Root).Value
+pkg/internal/lifetime/boundary.go:130:6: can inline (*Boundary).Deadline
+pkg/internal/lifetime/boundary.go:131:6: can inline (*Boundary).Done
+pkg/internal/lifetime/boundary.go:132:6: can inline (*Boundary).Err
+pkg/internal/lifetime/boundary.go:133:6: can inline (*Boundary).Value
+pkg/internal/lifetime/boundary.go:139:6: cannot inline lookup: function too complex: cost 88 exceeds budget 80
+pkg/internal/lifetime/boundary.go:141:28: key{} escapes to heap in lookup:
+pkg/internal/lifetime/boundary.go:150:6: cannot inline Open: function too complex: cost 92 exceeds budget 80
+pkg/internal/lifetime/boundary.go:152:8: &Boundary{...} escapes to heap in Open:
+pkg/internal/lifetime/boundary.go:161:6: cannot inline (*Boundary).Enter: function too complex: cost 100 exceeds budget 80
+pkg/internal/lifetime/boundary.go:174:6: can inline (*Boundary).Entered
+pkg/internal/lifetime/boundary.go:176:6: can inline (*Root).live
+pkg/internal/lifetime/boundary.go:177:6: can inline (*Boundary).live
+pkg/internal/lifetime/boundary.go:180:6: can inline handle.live
+pkg/internal/lifetime/boundary.go:209:9: &node{...} escapes to heap in (*Boundary).activate:
+pkg/internal/lifetime/boundary.go:220:6: can inline (*Root).engage
+pkg/internal/lifetime/boundary.go:226:11: new(account) escapes to heap in (*Root).ledger:
+pkg/internal/lifetime/boundary.go:232:6: can inline handle.add
+pkg/internal/lifetime/boundary.go:248:24: &sync.Cond{...} escapes to heap in (*account).join:
+pkg/internal/lifetime/boundary.go:255:6: can inline (*Root).Stop
+pkg/internal/lifetime/boundary.go:274:9: &sync.Cond{...} escapes to heap in (*node).settle:
+pkg/internal/lifetime/boundary.go:277:13: append(errors.e.errs, errors.err) escapes to heap in (*node).settle:
+pkg/internal/lifetime/boundary.go:285:13: append(errors.e.errs, errors.err) escapes to heap in (*node).settle:
+pkg/internal/lifetime/boundary.go:294:6: cannot inline (*Boundary).drain: function too complex: cost 334 exceeds budget 80
+pkg/internal/lifetime/boundary.go:301:12: &sync.Cond{...} escapes to heap in (*Boundary).drain:
+pkg/internal/lifetime/boundary.go:326:6: cannot inline (*Root).drain: function too complex: cost 280 exceeds budget 80
+pkg/internal/lifetime/boundary.go:333:12: &sync.Cond{...} escapes to heap in (*Root).drain:
+pkg/internal/lifetime/boundary.go:346:6: cannot inline (*Boundary).End: unhandled op DEFER
+pkg/internal/lifetime/boundary.go:362:6: cannot inline (*Root).End: function too complex: cost 208 exceeds budget 80
+pkg/internal/lifetime/boundary.go:367:13: append(errors.e.errs, errors.err) escapes to heap in (*Root).End:
+pkg/internal/lifetime/boundary.go:369:6: cannot inline (*Boundary).Finish: call to recover
+pkg/internal/lifetime/boundary.go:376:13: append(errors.e.errs, errors.err) escapes to heap in (*Boundary).Finish:
+pkg/internal/lifetime/boundary.go:381:6: can inline (*Root).empty
+pkg/internal/lifetime/boundary.go:389:6: cannot inline (*Root).Detach: function too complex: cost 125 exceeds budget 80
+pkg/internal/lifetime/boundary.go:416:14: append(errors.e.errs, errors.err) escapes to heap in Policy.Close:
+pkg/internal/lifetime/boundary.go:444:20: append(errors.e.errs, errors.err) escapes to heap in Join:
+pkg/internal/lifetime/boundary.go:449:20: &errors.errorString{...} escapes to heap in invoke.func1:
+
+## G pkg/runtime ForEach and pkg/stdlib/collections Reverse
+pkg/runtime/iterator.go:26:6: cannot inline ForEach: unhandled op DEFER
+pkg/runtime/iterator.go:35:2: can inline ForEach.deferwrap1
+pkg/runtime/iterator.go:42:6: cannot inline ForEachIter: function too complex: cost 179 exceeds budget 80
+pkg/runtime/iterator.go:66:18: leaking param: err
+pkg/stdlib/collections/reverse.go:19:14: leaking param: ctx
+pkg/stdlib/collections/reverse.go:30:27: ~r0 escapes to heap in Reverse:
+pkg/stdlib/collections/reverse.go:38:18: leaking param: ctx
+pkg/stdlib/collections/reverse.go:52:2: can inline reverseList.deferwrap1
