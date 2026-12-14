@@ -1,0 +1,8 @@
+arm	workload	n	ns_p25	ns_median	ns_p75	B_median	allocs_median
+X	Count/measured8	16	7.897	7.985	8.323	0.0	0.0
+F	Count/measured8	16	7.205	7.296	7.431	0.0	0.0
+dup	Count/measured8	16	7.830	7.907	8.068	0.0	0.0
+
+comparison	workload	n	pct_p25	pct_median	pct_p75	delta_ns	delta_B	delta_allocs	slower
+X/F	Count/measured8	16	7.14	10.40	18.51	0.749	0.0	0.0	15
+X/dup	Count/measured8	16	-1.23	0.80	6.46	0.063	0.0	0.0	10

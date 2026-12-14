@@ -1,0 +1,8 @@
+arm	workload	n	ns_p25	ns_median	ns_p75	B_median	allocs_median
+X	Cursor/lazy8	16	489.100	507.100	512.600	209.0	6.0
+F	Cursor/lazy8	16	475.300	497.450	513.650	225.0	6.0
+dup	Cursor/lazy8	16	476.850	487.700	511.100	209.0	6.0
+
+comparison	workload	n	pct_p25	pct_median	pct_p75	delta_ns	delta_B	delta_allocs	slower
+X/F	Cursor/lazy8	16	-4.17	2.48	6.96	12.150	-16.0	0.0	10
+X/dup	Cursor/lazy8	16	-3.38	3.20	5.65	15.250	0.0	0.0	9

@@ -1,0 +1,8 @@
+arm	workload	n	ns_p25	ns_median	ns_p75	B_median	allocs_median
+X	Engine/reuse	16	2683.500	2704.500	2774.000	1440.0	23.0
+N	Engine/reuse	16	2642.500	2685.000	2726.000	1440.0	23.0
+dup	Engine/reuse	16	2671.500	2707.500	2755.500	1440.0	23.0
+
+comparison	workload	n	pct_p25	pct_median	pct_p75	delta_ns	delta_B	delta_allocs	slower
+X/N	Engine/reuse	16	-1.40	1.25	2.55	33.000	0.0	0.0	10
+X/dup	Engine/reuse	16	-2.12	-1.03	2.55	-28.000	0.0	0.0	6

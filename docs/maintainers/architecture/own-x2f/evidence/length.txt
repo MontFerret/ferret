@@ -1,0 +1,39 @@
+8d1bd1f7d2cbed779d3e4b9970adfb4c85979a8bce0b947062fa53d44abcb48e  F/pkg/stdlib/collections/count.go
+19ede5e48709c7f18cef9806f5233cee2feba23ac9148a8c193f2a12e068f116  F/pkg/x2fbench/ordinary_test.go
+3a10938682313863ca41c95146259635428add734e041214dee11aa1fc81325f  count-F.ops
+count.go:45 CALL github.com/MontFerret/ferret/v2/pkg/runtime.TypeErrorOf(SB)
+invalid_argument_error.go:27 CALL runtime.mallocgcSmallScanNoHeaderSC3(SB)
+invalid_argument_error.go:28 CALL runtime.gcWriteBarrier1(SB)
+count.go:25 CALL runtime.interfaceSwitch(SB)
+iterator.go:27 CALL github.com/MontFerret/ferret/v2/pkg/runtime.forEach(SB)
+count.go:52 CALL runtime.convT64(SB)
+count.go:27 CALL DX
+count.go:29 CALL github.com/MontFerret/ferret/v2/pkg/runtime.Error(SB)
+count.go:36 CALL runtime.convT64(SB)
+count.go:19 CALL runtime.morestack_noctxt.abi0(SB)
+8d1bd1f7d2cbed779d3e4b9970adfb4c85979a8bce0b947062fa53d44abcb48e  X/pkg/stdlib/collections/count.go
+19ede5e48709c7f18cef9806f5233cee2feba23ac9148a8c193f2a12e068f116  X/pkg/x2fbench/ordinary_test.go
+08b53c147d7bfc5e1f2b7b665c7307cafa17cd1786b67797b43a7dd4e998aa62  count-X.ops
+count.go:45 CALL github.com/MontFerret/ferret/v2/pkg/runtime.TypeErrorOf(SB)
+invalid_argument_error.go:27 CALL runtime.mallocgcSmallScanNoHeaderSC3(SB)
+invalid_argument_error.go:28 CALL runtime.gcWriteBarrier1(SB)
+count.go:25 CALL runtime.interfaceSwitch(SB)
+count.go:38 CALL github.com/MontFerret/ferret/v2/pkg/runtime.ForEach(SB)
+count.go:52 CALL runtime.convT64(SB)
+count.go:27 CALL DX
+count.go:29 CALL github.com/MontFerret/ferret/v2/pkg/runtime.Error(SB)
+count.go:36 CALL runtime.convT64(SB)
+count.go:19 CALL runtime.morestack_noctxt.abi0(SB)
+8d1bd1f7d2cbed779d3e4b9970adfb4c85979a8bce0b947062fa53d44abcb48e  N/pkg/stdlib/collections/count.go
+19ede5e48709c7f18cef9806f5233cee2feba23ac9148a8c193f2a12e068f116  N/pkg/x2fbench/ordinary_test.go
+f4ca6e76f1fa875667edc156279c484ecf30a3465b66daca40318eeb775dd805  count-N.ops
+count.go:45 CALL github.com/MontFerret/ferret/v2/pkg/runtime.TypeErrorOf(SB)
+invalid_argument_error.go:27 CALL runtime.mallocgcSmallScanNoHeaderSC3(SB)
+invalid_argument_error.go:28 CALL runtime.gcWriteBarrier1(SB)
+count.go:25 CALL runtime.interfaceSwitch(SB)
+count.go:38 CALL github.com/MontFerret/ferret/v2/pkg/runtime.ForEach(SB)
+count.go:52 CALL runtime.convT64(SB)
+count.go:27 CALL DX
+count.go:29 CALL github.com/MontFerret/ferret/v2/pkg/runtime.Error(SB)
+count.go:36 CALL runtime.convT64(SB)
+count.go:19 CALL runtime.morestack_noctxt.abi0(SB)

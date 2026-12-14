@@ -1,0 +1,17 @@
+alpha 1733 entries f15f56ccafee7f86b31f3bc402aefef9a2bb907f5cfd5624a743a25c60b3eb5a
+=== RUN   TestOrdinary
+--- PASS: TestOrdinary (0.27s)
+PASS
+ok  	example.org/partner	0.278s
+B0 1733 entries f15f56ccafee7f86b31f3bc402aefef9a2bb907f5cfd5624a743a25c60b3eb5a
+=== RUN   TestOrdinary
+--- PASS: TestOrdinary (0.22s)
+PASS
+ok  	example.org/partner	0.226s
+X 1759 entries 1c1621044bf098be4c64078e8f30096393153c0859ab6d407ed08a2bfdc5b3b5
+panic: unexpected change /pkg/vm.Materialize: func github.com/MontFerret/ferret/v2/pkg/vm.Materialize[T any](r *github.com/MontFerret/ferret/v2/pkg/vm.Result, materializer github.com/MontFerret/ferret/v2/pkg/vm.Materializer[T]) (T, error) -> func github.com/MontFerret/ferret/v2/pkg/vm.Materialize[T any](r *github.com/MontFerret/ferret/v2/pkg/vm.Result, fn github.com/MontFerret/ferret/v2/pkg/vm.Materializer[T]) (T, error)
+
+goroutine 1 [running]:
+main.main()
+	/workspace/ferret/docs/maintainers/architecture/own-x2f/cmd/api/main.go:127 +0x1074
+exit status 2
