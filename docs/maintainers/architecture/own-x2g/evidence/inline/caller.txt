@@ -1,0 +1,9 @@
+pkg/x2fbench/x2f_test.go:9:6: cannot inline standalone: function too complex: cost 82 exceeds budget 80
+pkg/x2fbench/x2f_test.go:9:74: inlining call to sdk.Standalone
+pkg/x2fbench/x2f_test.go:9:74: new(lifetime.execution) escapes to heap in standalone:
+pkg/x2fbench/x2f_test.go:9:93: context.backgroundCtx{} escapes to heap in standalone:
+pkg/x2fbench/x2f_test.go:9:74: sdk.root.End escapes to heap in standalone:
+pkg/x2fbench/x2f_test.go:9:74:   flow: ~r1 ← &{storage for sdk.root.End}:
+pkg/x2fbench/x2f_test.go:9:74:     from sdk.root.End (spill) at pkg/x2fbench/x2f_test.go:9:74
+pkg/x2fbench/x2f_test.go:9:74:     from ~r0, ~r1 = sdk.root, sdk.root.End (assign-pair) at pkg/x2fbench/x2f_test.go:9:74
+pkg/x2fbench/x2f_test.go:9:74: sdk.root.End escapes to heap
