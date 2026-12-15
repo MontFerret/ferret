@@ -47,8 +47,10 @@ Selected trial 2 at 2026-12-15T14:08:46Z, sole finalist C. [G-to-C patch](trials
 
 At 14:12:38, [qualification](qualification.md) and [design comparison](design.md) completed. C tree `ee521d64aea70dd5895bfa7d231c4730450cb5f1e26cbabca336fc6012ced04f`. Focus, race, overlay, export and compile checks passed. All 7,743 broader and 133 migrated identities, outcomes and normalized failure causes match. Both broad selections failed with 293 failed leaves. Full generated vet failed identically with 190 diagnostics. Nested tests and vet passed.
 
+At 14:14:30, independent pass 1 started on `fd41891cc0c78733736f70bc1b69820b8e2137e3` against main. At 14:15:05, [fresh builds and untimed audits](evidence/confirmation/build.txt) completed. The frozen 26-file manifest still matches and all shared physical work agrees. The two held queries remain untimed. [Decision gates](confirmation.md).
+
 ## Current checkpoint
 
-C selected and qualified against G. Two attempts, zero consecutive misses, one repair, one infrastructure retry. No independent review, confirmation or follow-up yet.
+Qualification complete, independent pre-freeze review in progress. No further repairs. No confirmation or follow-up yet.
 
-Next action is the independent pre-freeze review.
+Next action is to record the independent review before the decision to freeze.
