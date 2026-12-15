@@ -4,10 +4,17 @@ All times are UTC on 2026-12-15. Original start 13:32:41, exploration ends 17:02
 
 The [host and input record](evidence/reference/host.txt) identifies main, review policy, G, X2f, X2h, the separate wrapper witness and the local kit. The external guard and its single ledger live beside the checkout in the sibling run directory. Read guard status, this file, UTC and existing evidence before resuming. Never reinitialize.
 
-## Checkpoint
+## Completed
 
-- Reference setup. The generator completed. The source inventory was interrupted after G. All eleven saved lines match the pinned prefix. The original output is preserved in [interrupted.txt](evidence/reference/interrupted.txt).
-- No fixture freeze, survey, attempts, consecutive misses, selection, repairs, confirmation, follow-up, review, decision or publication yet. No harness or compile correction used.
-- Next action is to finish source verification with one recorded retry and reproduce focused G behavior.
+| UTC | Event | Evidence |
+|---|---|---|
+| 13:37:49 | Guard initialized with original 13:32:41 start. Kit tests passed. | [Inputs](evidence/reference/host.txt) |
+| 13:38 | X2g tooling tests and vet passed. Generation completed. Source inventory interrupted after G. | [Tests](evidence/reference/tools.txt), [generation](evidence/reference/generate.txt), [partial inventory](evidence/reference/interrupted.txt) |
+| 13:43:12 | Reserved retry 1 of 2 for reference-freeze. All 11 saved lines matched before recovery. The complete source manifest matches the pinned X2g inventory byte for byte. | [Manifest](evidence/reference/sources.txt) |
+| 13:43:21 | 67 focused G tests passed. Root and scope are 48 B each. The separate X2h wrapper overlay passed all three cases. | [Focused events](evidence/reference/focus.jsonl.gz), [wrapper](evidence/reference/witness.txt) |
 
-- Infrastructure recovery 1/2 reserved for interrupted reference-freeze. No second retry of this operation.
+## Current checkpoint
+
+Baseline setup. Survey unspent, 0 attempts and 0 consecutive misses, 0 repairs, 1 infrastructure retry spent. No harness or compile correction. No fixture freeze, finalist, qualification, confirmation, follow-up, review, decision or publication yet.
+
+Next action is to construct and audit the deterministic application corpus.

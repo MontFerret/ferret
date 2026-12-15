@@ -27,3 +27,4 @@ X2h b7e5061206fdb59411c6bc999dab73a7ece15075
 40e85bc96200111df5a6ae6f1e9152bac49be4840ac3f9ae000eb9c7dea74abb  ownx2i-budget.go
 12b934ebc9e2f31de3cd0b53b29bd58ff45614fbe4c7c45cf663ed1250107d0b  Ferret-OWN.X2i-Bounded-Ownership-Optimization.md
 b837524d043e80fd3ebb1465fa4699f59f55d3815b1e011cef81e8ed715178e6  README.md
+Research builds use a separate initially cold GOCACHE, GOPROXY=off and otherwise the same settings.
