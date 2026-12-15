@@ -49,8 +49,10 @@ At 14:12:38, [qualification](qualification.md) and [design comparison](design.md
 
 At 14:14:30, independent pass 1 started on `fd41891cc0c78733736f70bc1b69820b8e2137e3` against main. At 14:15:05, [fresh builds and untimed audits](evidence/confirmation/build.txt) completed. The frozen 26-file manifest still matches and all shared physical work agrees. The two held queries remain untimed. [Decision gates](confirmation.md).
 
+At 14:18:12, [independent pass 1](review.md) cleared C for confirmation. Two wording clarifications made. No functional change. At 14:18:37, froze [identities, host, flags and rules](evidence/confirmation/freeze.txt). All 26 inputs match the original manifest. The selected G and C timing binaries match the screen byte for byte.
+
 ## Current checkpoint
 
-Qualification complete, independent pre-freeze review in progress. No further repairs. No confirmation or follow-up yet.
+Final freeze complete. Slot 2 is the only finalist. Two attempts, zero consecutive misses, one repair, one infrastructure retry and review pass 1 spent. No confirmation or follow-up yet.
 
-Next action is to record the independent review before the decision to freeze.
+Next action is to reserve and run the sole confirmation with a 1,200 s cap.
