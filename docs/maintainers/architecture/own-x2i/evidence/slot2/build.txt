@@ -1,0 +1,472 @@
+host darwin arm64 go1.27.4 logical CPUs 12
+GOMAXPROCS=2
+GOGC=100
+GOWORK=off
+GOTOOLCHAIN=local
+GOFLAGS=
+CGO_ENABLED=1
+GOPROXY=off
+build G audit
+fixture corpus/rows.go e41ad83fa7e7583402ac4885f31a8381103b7edd017c5a386f1ca4faf88ee2ce
+fixture common_test.go a54544670d954e8bb461ecf5a02c1bca34410543a48043d70f8ef466ebe79f81
+fixture ordinary_test.go 19ede5e48709c7f18cef9806f5233cee2feba23ac9148a8c193f2a12e068f116
+fixture x2f_test.go e2855fbcf0c4c356c4b4a7acd1550222571127cc848e2dd01388921d61de44f3
+fixture private_test.go 76e682f7777f32b01f5f05f605be6a64bf4e594beaa0177ce6942e9ae1c6e3da
+fixture candidate_test.go f039b1c0c76580c3bdacb8ca9d9bb01587b94127fca9b6f5987146281b0ef8f5
+fixture app_test.go f1fc8e634e85200af1cf88827e324002e95377f953e8c9889f0af89954b49415
+fixture source_test.go 8be6a96f01de776fac385bd5c606e483561ed991108fd4c81d41c5bc3379e50d
+fixture inputs_test.go a9bf2ad01b24136847d8561d1bb284f2f3459a32f794b6632a0ac73055c1c850
+fixture query_test.go 5c5d8878d14b482bf42b7ffa06f12dbee4d1d363cc10f4cb3035b667df649f90
+fixture memory_test.go df4e1cb1cdeded7446076cbda5c74728a866c9f5bc49aee77ca0f09dbb7f1931
+fixture owned_test.go 137897f4580514ef69fd06f34d884e0083bb80b0a841179b5140d6b333a86d20
+fixture errors_test.go 0eacfa9d17c09c4c82247cbb3344e2e2caa2869204a7d31068f76f4a194b4e75
+fixture work_test.go b913d2743ac6505afd5343541a284fe5d5aebfa5fc0ae6effd921d2bfc30cbf2
+exec go test -c -trimpath -o $scratch/slot2/screen/G-audit.test ./pkg/x2fbench
+binary G audit f6a88c46b3e426cfa1d047559231a3d69384ebd287ad93c73ea3a426b0793f6c
+exec G-audit.test -test.run=^TestAppAudit$ -test.v -test.timeout=120s -test.count=1
+=== RUN   TestAppAudit
+=== RUN   TestAppAudit/scan1
+    work_test.go:16: ownership scan1 {Roots:2 Helpers:1 Guards:0 Embedded:0 Lookups:1 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    work_test.go:16: ownership scan1 {Roots:2 Helpers:1 Guards:0 Embedded:0 Lookups:1 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    app_test.go:53: checked scan1 bytes=7 expectedDigest=fd522a3224b734c66278ebd3d306cb41b97181469959eaf5ccaead2eb7c36659 physical={Iterations:1 Nexts:10001 Reads:10000 Loans:0 Lengths:0 News:0 SourceReads:0 Appends:0 DestinationReads:0 EncodedLists:0 Requests:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0 Failures:0}
+=== RUN   TestAppAudit/scan10
+    work_test.go:16: ownership scan10 {Roots:2 Helpers:10 Guards:0 Embedded:0 Lookups:10 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    work_test.go:16: ownership scan10 {Roots:2 Helpers:10 Guards:0 Embedded:0 Lookups:10 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    app_test.go:53: checked scan10 bytes=7 expectedDigest=fd522a3224b734c66278ebd3d306cb41b97181469959eaf5ccaead2eb7c36659 physical={Iterations:10 Nexts:10010 Reads:10000 Loans:0 Lengths:0 News:0 SourceReads:0 Appends:0 DestinationReads:0 EncodedLists:0 Requests:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0 Failures:0}
+=== RUN   TestAppAudit/scan100
+    work_test.go:16: ownership scan100 {Roots:2 Helpers:100 Guards:0 Embedded:0 Lookups:100 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    work_test.go:16: ownership scan100 {Roots:2 Helpers:100 Guards:0 Embedded:0 Lookups:100 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    app_test.go:53: checked scan100 bytes=7 expectedDigest=fd522a3224b734c66278ebd3d306cb41b97181469959eaf5ccaead2eb7c36659 physical={Iterations:100 Nexts:10100 Reads:10000 Loans:0 Lengths:0 News:0 SourceReads:0 Appends:0 DestinationReads:0 EncodedLists:0 Requests:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0 Failures:0}
+=== RUN   TestAppAudit/scan1000
+    work_test.go:16: ownership scan1000 {Roots:2 Helpers:1000 Guards:0 Embedded:0 Lookups:1000 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    work_test.go:16: ownership scan1000 {Roots:2 Helpers:1000 Guards:0 Embedded:0 Lookups:1000 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    app_test.go:53: checked scan1000 bytes=7 expectedDigest=fd522a3224b734c66278ebd3d306cb41b97181469959eaf5ccaead2eb7c36659 physical={Iterations:1000 Nexts:11000 Reads:10000 Loans:0 Lengths:0 News:0 SourceReads:0 Appends:0 DestinationReads:0 EncodedLists:0 Requests:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0 Failures:0}
+=== RUN   TestAppAudit/stress10000
+    work_test.go:16: ownership stress10000 {Roots:2 Helpers:10000 Guards:0 Embedded:0 Lookups:10000 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    work_test.go:16: ownership stress10000 {Roots:2 Helpers:10000 Guards:0 Embedded:0 Lookups:10000 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    app_test.go:53: checked stress10000 bytes=7 expectedDigest=fd522a3224b734c66278ebd3d306cb41b97181469959eaf5ccaead2eb7c36659 physical={Iterations:10000 Nexts:20000 Reads:10000 Loans:0 Lengths:0 News:0 SourceReads:0 Appends:0 DestinationReads:0 EncodedLists:0 Requests:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0 Failures:0}
+=== RUN   TestAppAudit/borrow1000
+    work_test.go:16: ownership borrow1000 {Roots:2 Helpers:1000 Guards:0 Embedded:0 Lookups:1000 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    work_test.go:16: ownership borrow1000 {Roots:2 Helpers:1000 Guards:0 Embedded:0 Lookups:1000 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    app_test.go:53: checked borrow1000 bytes=7 expectedDigest=fd522a3224b734c66278ebd3d306cb41b97181469959eaf5ccaead2eb7c36659 physical={Iterations:1000 Nexts:11000 Reads:10000 Loans:1000 Lengths:0 News:0 SourceReads:0 Appends:0 DestinationReads:0 EncodedLists:0 Requests:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0 Failures:0}
+=== RUN   TestAppAudit/measured1000
+    work_test.go:16: ownership measured1000 {Roots:2 Helpers:0 Guards:0 Embedded:0 Lookups:0 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    work_test.go:16: ownership measured1000 {Roots:2 Helpers:0 Guards:0 Embedded:0 Lookups:0 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    app_test.go:53: checked measured1000 bytes=7 expectedDigest=fd522a3224b734c66278ebd3d306cb41b97181469959eaf5ccaead2eb7c36659 physical={Iterations:0 Nexts:0 Reads:0 Loans:0 Lengths:1000 News:0 SourceReads:0 Appends:0 DestinationReads:0 EncodedLists:0 Requests:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0 Failures:0}
+=== RUN   TestAppAudit/reverse100
+    work_test.go:16: ownership reverse100 {Roots:2 Helpers:100 Guards:0 Embedded:0 Lookups:100 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    work_test.go:16: ownership reverse100 {Roots:2 Helpers:100 Guards:0 Embedded:0 Lookups:100 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    app_test.go:53: checked reverse100 bytes=49091 expectedDigest=b545a36924c1219ac15de7758a56f58ba071c2f3d3d6637b026306f083529c8e physical={Iterations:0 Nexts:0 Reads:0 Loans:0 Lengths:100 News:100 SourceReads:10000 Appends:10000 DestinationReads:10000 EncodedLists:100 Requests:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0 Failures:0}
+=== RUN   TestAppAudit/reverse1000
+    work_test.go:16: ownership reverse1000 {Roots:2 Helpers:1000 Guards:0 Embedded:0 Lookups:1000 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    work_test.go:16: ownership reverse1000 {Roots:2 Helpers:1000 Guards:0 Embedded:0 Lookups:1000 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    app_test.go:53: checked reverse1000 bytes=50891 expectedDigest=fb37c7f47acb2e6c10502557d1874b8e998bf5f5426a69110a50a2ffef22d6f7 physical={Iterations:0 Nexts:0 Reads:0 Loans:0 Lengths:1000 News:1000 SourceReads:10000 Appends:10000 DestinationReads:10000 EncodedLists:1000 Requests:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0 Failures:0}
+=== RUN   TestAppAudit/project100
+    work_test.go:16: ownership project100 {Roots:2 Helpers:0 Guards:100 Embedded:100 Lookups:100 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    work_test.go:16: ownership project100 {Roots:2 Helpers:0 Guards:100 Embedded:100 Lookups:100 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    app_test.go:53: checked project100 bytes=48891 expectedDigest=a74675bfed3834ac1c3140b2d7fb7d93d90a76608cc08515a5019a1cb2075ff4 physical={Iterations:100 Nexts:10100 Reads:10000 Loans:0 Lengths:0 News:0 SourceReads:0 Appends:0 DestinationReads:0 EncodedLists:0 Requests:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0 Failures:0}
+=== RUN   TestAppAudit/project1000
+    work_test.go:16: ownership project1000 {Roots:2 Helpers:0 Guards:1000 Embedded:1000 Lookups:1000 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    work_test.go:16: ownership project1000 {Roots:2 Helpers:0 Guards:1000 Embedded:1000 Lookups:1000 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    app_test.go:53: checked project1000 bytes=48891 expectedDigest=a74675bfed3834ac1c3140b2d7fb7d93d90a76608cc08515a5019a1cb2075ff4 physical={Iterations:1000 Nexts:11000 Reads:10000 Loans:0 Lengths:0 News:0 SourceReads:0 Appends:0 DestinationReads:0 EncodedLists:0 Requests:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0 Failures:0}
+=== RUN   TestAppAudit/fixed
+    work_test.go:16: ownership fixed {Roots:2 Helpers:0 Guards:0 Embedded:0 Lookups:0 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    work_test.go:47: bytes map[guard:40 result:48 root:48 scope:48 traversal:96]
+    work_test.go:16: ownership fixed {Roots:2 Helpers:0 Guards:0 Embedded:0 Lookups:0 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    work_test.go:47: bytes map[guard:40 result:48 root:48 scope:48 traversal:96]
+    app_test.go:53: checked fixed bytes=2 expectedDigest=4ec9599fc203d176a301536c2e091a19bc852759b255bd6818810a42c5fed14a physical={Iterations:0 Nexts:0 Reads:0 Loans:0 Lengths:0 News:0 SourceReads:0 Appends:0 DestinationReads:0 EncodedLists:0 Requests:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0 Failures:0}
+=== RUN   TestAppAudit/native1000
+    work_test.go:16: ownership native1000 {Roots:2 Helpers:0 Guards:0 Embedded:0 Lookups:0 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    work_test.go:16: ownership native1000 {Roots:2 Helpers:0 Guards:0 Embedded:0 Lookups:0 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    app_test.go:53: checked native1000 bytes=7 expectedDigest=fd522a3224b734c66278ebd3d306cb41b97181469959eaf5ccaead2eb7c36659 physical={Iterations:0 Nexts:0 Reads:0 Loans:0 Lengths:0 News:0 SourceReads:0 Appends:0 DestinationReads:0 EncodedLists:0 Requests:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0 Failures:0}
+=== RUN   TestAppAudit/fresh1000
+    work_test.go:16: ownership fresh1000 {Roots:2 Helpers:1000 Guards:0 Embedded:0 Lookups:1000 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    work_test.go:16: ownership fresh1000 {Roots:2 Helpers:1000 Guards:0 Embedded:0 Lookups:1000 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    app_test.go:53: checked fresh1000 bytes=7 expectedDigest=fd522a3224b734c66278ebd3d306cb41b97181469959eaf5ccaead2eb7c36659 physical={Iterations:1000 Nexts:11000 Reads:10000 Loans:0 Lengths:0 News:0 SourceReads:0 Appends:0 DestinationReads:0 EncodedLists:0 Requests:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0 Failures:0}
+=== RUN   TestAppAudit/raw1000
+    work_test.go:16: ownership raw1000 {Roots:1 Helpers:1000 Guards:0 Embedded:0 Lookups:1000 RootLocks:0 ResultLocks:2 Accounts:0 Nodes:0}
+    work_test.go:16: ownership raw1000 {Roots:1 Helpers:1000 Guards:0 Embedded:0 Lookups:1000 RootLocks:0 ResultLocks:2 Accounts:0 Nodes:0}
+    app_test.go:53: checked raw1000 bytes=7 expectedDigest=fd522a3224b734c66278ebd3d306cb41b97181469959eaf5ccaead2eb7c36659 physical={Iterations:1000 Nexts:11000 Reads:10000 Loans:0 Lengths:0 News:0 SourceReads:0 Appends:0 DestinationReads:0 EncodedLists:0 Requests:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0 Failures:0}
+=== RUN   TestAppAudit/lazy1000
+    work_test.go:16: ownership lazy1000 {Roots:2 Helpers:1000 Guards:0 Embedded:0 Lookups:3000 RootLocks:5003 ResultLocks:3 Accounts:1 Nodes:1000}
+    work_test.go:16: ownership lazy1000 {Roots:2 Helpers:1000 Guards:0 Embedded:0 Lookups:3000 RootLocks:5003 ResultLocks:3 Accounts:1 Nodes:1000}
+    app_test.go:53: checked lazy1000 bytes=7 expectedDigest=fd522a3224b734c66278ebd3d306cb41b97181469959eaf5ccaead2eb7c36659 physical={Iterations:1000 Nexts:11000 Reads:10000 Loans:0 Lengths:0 News:0 SourceReads:0 Appends:0 DestinationReads:0 EncodedLists:0 Requests:1000 Starts:1000 Opens:1000 Peak:1 Live:0 Releases:1000 Failures:0}
+=== RUN   TestAppAudit/refusal
+    work_test.go:16: ownership refusal {Roots:1 Helpers:1 Guards:0 Embedded:0 Lookups:515 RootLocks:1028 ResultLocks:0 Accounts:1 Nodes:1}
+    work_test.go:16: ownership refusal {Roots:1 Helpers:1 Guards:0 Embedded:0 Lookups:515 RootLocks:1028 ResultLocks:0 Accounts:1 Nodes:1}
+    app_test.go:53: checked refusal bytes=0 expectedDigest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 physical={Iterations:1 Nexts:1 Reads:0 Loans:0 Lengths:0 News:0 SourceReads:0 Appends:0 DestinationReads:0 EncodedLists:0 Requests:257 Starts:256 Opens:256 Peak:256 Live:0 Releases:256 Failures:0}
+=== RUN   TestAppAudit/cleanup
+    work_test.go:16: ownership cleanup {Roots:1 Helpers:1 Guards:0 Embedded:0 Lookups:3 RootLocks:7 ResultLocks:0 Accounts:1 Nodes:1}
+    work_test.go:16: ownership cleanup {Roots:1 Helpers:1 Guards:0 Embedded:0 Lookups:3 RootLocks:7 ResultLocks:0 Accounts:1 Nodes:1}
+    app_test.go:53: checked cleanup bytes=0 expectedDigest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 physical={Iterations:1 Nexts:11 Reads:10 Loans:0 Lengths:0 News:0 SourceReads:0 Appends:0 DestinationReads:0 EncodedLists:0 Requests:1 Starts:1 Opens:1 Peak:1 Live:0 Releases:1 Failures:1}
+=== RUN   TestAppAudit/heldShort
+    work_test.go:16: ownership heldShort {Roots:2 Helpers:1000 Guards:0 Embedded:0 Lookups:1000 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    work_test.go:16: ownership heldShort {Roots:2 Helpers:1000 Guards:0 Embedded:0 Lookups:1000 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    app_test.go:53: checked heldShort bytes=6 expectedDigest=006da8cc7b8f067b745abe4cdcf6b32f8e3db03d77b2483bf270e2b458dae593 physical={Iterations:1000 Nexts:5000 Reads:4000 Loans:0 Lengths:0 News:0 SourceReads:0 Appends:0 DestinationReads:0 EncodedLists:0 Requests:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0 Failures:0}
+=== RUN   TestAppAudit/heldProjects
+    work_test.go:16: ownership heldProjects {Roots:2 Helpers:237 Guards:128 Embedded:128 Lookups:877 RootLocks:1283 ResultLocks:3 Accounts:1 Nodes:256}
+    work_test.go:16: ownership heldProjects {Roots:2 Helpers:237 Guards:128 Embedded:128 Lookups:877 RootLocks:1283 ResultLocks:3 Accounts:1 Nodes:256}
+    app_test.go:53: checked heldProjects bytes=4227 expectedDigest=317f7de2c116f8eb791b5198acb8755785b64701aec816d7ccc3f25a47c3936f physical={Iterations:256 Nexts:3328 Reads:3072 Loans:0 Lengths:109 News:109 SourceReads:327 Appends:327 DestinationReads:327 EncodedLists:109 Requests:256 Starts:256 Opens:256 Peak:1 Live:0 Releases:256 Failures:0}
+--- PASS: TestAppAudit (0.14s)
+    --- PASS: TestAppAudit/scan1 (0.05s)
+    --- PASS: TestAppAudit/scan10 (0.00s)
+    --- PASS: TestAppAudit/scan100 (0.00s)
+    --- PASS: TestAppAudit/scan1000 (0.00s)
+    --- PASS: TestAppAudit/stress10000 (0.00s)
+    --- PASS: TestAppAudit/borrow1000 (0.00s)
+    --- PASS: TestAppAudit/measured1000 (0.00s)
+    --- PASS: TestAppAudit/reverse100 (0.00s)
+    --- PASS: TestAppAudit/reverse1000 (0.00s)
+    --- PASS: TestAppAudit/project100 (0.01s)
+    --- PASS: TestAppAudit/project1000 (0.01s)
+    --- PASS: TestAppAudit/fixed (0.01s)
+    --- PASS: TestAppAudit/native1000 (0.00s)
+    --- PASS: TestAppAudit/fresh1000 (0.00s)
+    --- PASS: TestAppAudit/raw1000 (0.00s)
+    --- PASS: TestAppAudit/lazy1000 (0.00s)
+    --- PASS: TestAppAudit/refusal (0.00s)
+    --- PASS: TestAppAudit/cleanup (0.00s)
+    --- PASS: TestAppAudit/heldShort (0.00s)
+    --- PASS: TestAppAudit/heldProjects (0.03s)
+PASS
+exec G-audit.test -test.run=^$ -test.bench=^Benchmark(VM|Engine|Count|Reverse|Cursor|Destination)$/^(constant|fixed1|fixed128|get1|get128|native8|nested17|reuse|fresh|scan8|measured8|borrow8|host2|native2|eagerFirst|never|lazyFirst|lazy8|lazy128|success|failure)$ -test.benchmem -test.benchtime=2x -test.cpu=2 -test.count=1 -test.timeout=120s -test.v
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM
+BenchmarkVM/constant
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkVM/constant-2   	       2	     12396 ns/op	    1820 B/op	      15 allocs/op
+BenchmarkVM/fixed1
+    common_test.go:192: physical per operation {Natives:1 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:1 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkVM/fixed1-2     	       2	      7438 ns/op	    1932 B/op	      17 allocs/op
+BenchmarkVM/fixed128
+    common_test.go:192: physical per operation {Natives:128 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:128 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkVM/fixed128-2   	       2	     17562 ns/op	    6300 B/op	      26 allocs/op
+BenchmarkVM/get1
+    common_test.go:192: physical per operation {Natives:0 Gets:1 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:1 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkVM/get1-2       	       2	      7750 ns/op	    1836 B/op	      16 allocs/op
+BenchmarkVM/get128
+    common_test.go:192: physical per operation {Natives:0 Gets:128 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:128 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkVM/get128-2     	       2	     30646 ns/op	    8260 B/op	     153 allocs/op
+BenchmarkVM/native8
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkVM/native8-2    	       2	     11271 ns/op	    2440 B/op	      23 allocs/op
+BenchmarkVM/nested17
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:16 Nexts:144 Reads:128 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:16 Nexts:144 Reads:128 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkVM/nested17-2   	       2	     16688 ns/op	    7884 B/op	      56 allocs/op
+BenchmarkEngine
+BenchmarkEngine/reuse
+BenchmarkEngine/reuse-2  	       2	      5521 ns/op	    1628 B/op	      25 allocs/op
+BenchmarkEngine/fresh
+BenchmarkEngine/fresh-2  	       2	      4021 ns/op	    3368 B/op	      44 allocs/op
+BenchmarkCount
+BenchmarkCount/scan8
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:9 Reads:8 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:9 Reads:8 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkCount/scan8-2   	       2	     11542 ns/op	    2000 B/op	      17 allocs/op
+BenchmarkCount/measured8
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:1 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:1 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkCount/measured8-2         	       2	      7625 ns/op	    1944 B/op	      15 allocs/op
+BenchmarkCount/borrow8
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:9 Reads:8 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:9 Reads:8 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkCount/borrow8-2           	       2	      8292 ns/op	    1724 B/op	      13 allocs/op
+BenchmarkReverse
+BenchmarkReverse/host2
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:2 Lengths:0 News:1 Mutations:2 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:2 Lengths:0 News:1 Mutations:2 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkReverse/host2-2           	       2	     16458 ns/op	    1788 B/op	      16 allocs/op
+BenchmarkReverse/native2
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkReverse/native2-2         	       2	      7625 ns/op	    1732 B/op	      14 allocs/op
+BenchmarkCursor
+BenchmarkCursor/eagerFirst
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:1 Reads:1 Lengths:0 News:0 Mutations:0 Starts:1 Opens:1 Peak:1 Live:0 Releases:1}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:1 Reads:1 Lengths:0 News:0 Mutations:0 Starts:1 Opens:1 Peak:1 Live:0 Releases:1}
+BenchmarkCursor/eagerFirst-2       	       2	      8479 ns/op	    2148 B/op	      20 allocs/op
+BenchmarkCursor/never
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:1 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:1 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkCursor/never-2            	       2	      8312 ns/op	    2024 B/op	      17 allocs/op
+BenchmarkCursor/lazyFirst
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:1 Reads:1 Lengths:0 News:0 Mutations:0 Starts:1 Opens:1 Peak:1 Live:0 Releases:1}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:1 Reads:1 Lengths:0 News:0 Mutations:0 Starts:1 Opens:1 Peak:1 Live:0 Releases:1}
+BenchmarkCursor/lazyFirst-2        	       2	      7292 ns/op	    2192 B/op	      21 allocs/op
+BenchmarkCursor/lazy8
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:9 Reads:8 Lengths:0 News:0 Mutations:0 Starts:1 Opens:1 Peak:1 Live:0 Releases:1}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:9 Reads:8 Lengths:0 News:0 Mutations:0 Starts:1 Opens:1 Peak:1 Live:0 Releases:1}
+BenchmarkCursor/lazy8-2            	       2	      9792 ns/op	    1924 B/op	      19 allocs/op
+BenchmarkCursor/lazy128
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:129 Reads:128 Lengths:0 News:0 Mutations:0 Starts:1 Opens:1 Peak:1 Live:0 Releases:1}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:129 Reads:128 Lengths:0 News:0 Mutations:0 Starts:1 Opens:1 Peak:1 Live:0 Releases:1}
+BenchmarkCursor/lazy128-2          	       2	      8521 ns/op	    1956 B/op	      19 allocs/op
+BenchmarkDestination
+BenchmarkDestination/success
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:2 Lengths:0 News:1 Mutations:2 Starts:2 Opens:2 Peak:2 Live:0 Releases:2}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:2 Lengths:0 News:1 Mutations:2 Starts:2 Opens:2 Peak:2 Live:0 Releases:2}
+BenchmarkDestination/success-2     	       2	     30166 ns/op	    2424 B/op	      28 allocs/op
+BenchmarkDestination/failure
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:2 Lengths:0 News:1 Mutations:2 Starts:2 Opens:2 Peak:2 Live:0 Releases:2}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:2 Lengths:0 News:1 Mutations:2 Starts:2 Opens:2 Peak:2 Live:0 Releases:2}
+BenchmarkDestination/failure-2     	       2	      8604 ns/op	    2156 B/op	      25 allocs/op
+PASS
+build G timed
+fixture corpus/rows.go e41ad83fa7e7583402ac4885f31a8381103b7edd017c5a386f1ca4faf88ee2ce
+fixture common_test.go a54544670d954e8bb461ecf5a02c1bca34410543a48043d70f8ef466ebe79f81
+fixture ordinary_test.go 19ede5e48709c7f18cef9806f5233cee2feba23ac9148a8c193f2a12e068f116
+fixture x2f_test.go e2855fbcf0c4c356c4b4a7acd1550222571127cc848e2dd01388921d61de44f3
+fixture private_test.go 76e682f7777f32b01f5f05f605be6a64bf4e594beaa0177ce6942e9ae1c6e3da
+fixture candidate_test.go f039b1c0c76580c3bdacb8ca9d9bb01587b94127fca9b6f5987146281b0ef8f5
+fixture app_test.go f1fc8e634e85200af1cf88827e324002e95377f953e8c9889f0af89954b49415
+fixture source_test.go 8be6a96f01de776fac385bd5c606e483561ed991108fd4c81d41c5bc3379e50d
+fixture inputs_test.go a9bf2ad01b24136847d8561d1bb284f2f3459a32f794b6632a0ac73055c1c850
+fixture query_test.go 5c5d8878d14b482bf42b7ffa06f12dbee4d1d363cc10f4cb3035b667df649f90
+fixture memory_test.go df4e1cb1cdeded7446076cbda5c74728a866c9f5bc49aee77ca0f09dbb7f1931
+fixture owned_test.go 137897f4580514ef69fd06f34d884e0083bb80b0a841179b5140d6b333a86d20
+fixture errors_test.go 0eacfa9d17c09c4c82247cbb3344e2e2caa2869204a7d31068f76f4a194b4e75
+fixture work_test.go 6ba05a1142e8650b9c2ff2352b2ceb87820fc746d951dd807e5bfd6479c2066e
+exec go test -c -trimpath -o $scratch/slot2/screen/G-timed.test ./pkg/x2fbench
+binary G timed 150e4e519805143c5609aa7f07e2f8459c1e45d5621747d20ee63d9d3aadce5d
+build C audit
+fixture corpus/rows.go e41ad83fa7e7583402ac4885f31a8381103b7edd017c5a386f1ca4faf88ee2ce
+fixture common_test.go a54544670d954e8bb461ecf5a02c1bca34410543a48043d70f8ef466ebe79f81
+fixture ordinary_test.go 19ede5e48709c7f18cef9806f5233cee2feba23ac9148a8c193f2a12e068f116
+fixture x2f_test.go e2855fbcf0c4c356c4b4a7acd1550222571127cc848e2dd01388921d61de44f3
+fixture private_test.go 76e682f7777f32b01f5f05f605be6a64bf4e594beaa0177ce6942e9ae1c6e3da
+fixture candidate_test.go f039b1c0c76580c3bdacb8ca9d9bb01587b94127fca9b6f5987146281b0ef8f5
+fixture app_test.go f1fc8e634e85200af1cf88827e324002e95377f953e8c9889f0af89954b49415
+fixture source_test.go 8be6a96f01de776fac385bd5c606e483561ed991108fd4c81d41c5bc3379e50d
+fixture inputs_test.go a9bf2ad01b24136847d8561d1bb284f2f3459a32f794b6632a0ac73055c1c850
+fixture query_test.go 5c5d8878d14b482bf42b7ffa06f12dbee4d1d363cc10f4cb3035b667df649f90
+fixture memory_test.go df4e1cb1cdeded7446076cbda5c74728a866c9f5bc49aee77ca0f09dbb7f1931
+fixture owned_test.go 137897f4580514ef69fd06f34d884e0083bb80b0a841179b5140d6b333a86d20
+fixture errors_test.go 0eacfa9d17c09c4c82247cbb3344e2e2caa2869204a7d31068f76f4a194b4e75
+fixture work_test.go b913d2743ac6505afd5343541a284fe5d5aebfa5fc0ae6effd921d2bfc30cbf2
+exec go test -c -trimpath -o $scratch/slot2/screen/C-audit.test ./pkg/x2fbench
+binary C audit 2831b278967eb3e8164e4b05544fbc188689d06d4d559c9dedfad9abf2e43c08
+exec C-audit.test -test.run=^TestAppAudit$ -test.v -test.timeout=120s -test.count=1
+=== RUN   TestAppAudit
+=== RUN   TestAppAudit/scan1
+    work_test.go:16: ownership scan1 {Roots:2 Helpers:1 Guards:0 Embedded:0 Lookups:1 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    work_test.go:16: ownership scan1 {Roots:2 Helpers:1 Guards:0 Embedded:0 Lookups:1 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    app_test.go:53: checked scan1 bytes=7 expectedDigest=fd522a3224b734c66278ebd3d306cb41b97181469959eaf5ccaead2eb7c36659 physical={Iterations:1 Nexts:10001 Reads:10000 Loans:0 Lengths:0 News:0 SourceReads:0 Appends:0 DestinationReads:0 EncodedLists:0 Requests:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0 Failures:0}
+=== RUN   TestAppAudit/scan10
+    work_test.go:16: ownership scan10 {Roots:2 Helpers:10 Guards:0 Embedded:0 Lookups:10 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    work_test.go:16: ownership scan10 {Roots:2 Helpers:10 Guards:0 Embedded:0 Lookups:10 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    app_test.go:53: checked scan10 bytes=7 expectedDigest=fd522a3224b734c66278ebd3d306cb41b97181469959eaf5ccaead2eb7c36659 physical={Iterations:10 Nexts:10010 Reads:10000 Loans:0 Lengths:0 News:0 SourceReads:0 Appends:0 DestinationReads:0 EncodedLists:0 Requests:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0 Failures:0}
+=== RUN   TestAppAudit/scan100
+    work_test.go:16: ownership scan100 {Roots:2 Helpers:100 Guards:0 Embedded:0 Lookups:100 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    work_test.go:16: ownership scan100 {Roots:2 Helpers:100 Guards:0 Embedded:0 Lookups:100 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    app_test.go:53: checked scan100 bytes=7 expectedDigest=fd522a3224b734c66278ebd3d306cb41b97181469959eaf5ccaead2eb7c36659 physical={Iterations:100 Nexts:10100 Reads:10000 Loans:0 Lengths:0 News:0 SourceReads:0 Appends:0 DestinationReads:0 EncodedLists:0 Requests:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0 Failures:0}
+=== RUN   TestAppAudit/scan1000
+    work_test.go:16: ownership scan1000 {Roots:2 Helpers:1000 Guards:0 Embedded:0 Lookups:1000 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    work_test.go:16: ownership scan1000 {Roots:2 Helpers:1000 Guards:0 Embedded:0 Lookups:1000 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    app_test.go:53: checked scan1000 bytes=7 expectedDigest=fd522a3224b734c66278ebd3d306cb41b97181469959eaf5ccaead2eb7c36659 physical={Iterations:1000 Nexts:11000 Reads:10000 Loans:0 Lengths:0 News:0 SourceReads:0 Appends:0 DestinationReads:0 EncodedLists:0 Requests:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0 Failures:0}
+=== RUN   TestAppAudit/stress10000
+    work_test.go:16: ownership stress10000 {Roots:2 Helpers:10000 Guards:0 Embedded:0 Lookups:10000 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    work_test.go:16: ownership stress10000 {Roots:2 Helpers:10000 Guards:0 Embedded:0 Lookups:10000 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    app_test.go:53: checked stress10000 bytes=7 expectedDigest=fd522a3224b734c66278ebd3d306cb41b97181469959eaf5ccaead2eb7c36659 physical={Iterations:10000 Nexts:20000 Reads:10000 Loans:0 Lengths:0 News:0 SourceReads:0 Appends:0 DestinationReads:0 EncodedLists:0 Requests:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0 Failures:0}
+=== RUN   TestAppAudit/borrow1000
+    work_test.go:16: ownership borrow1000 {Roots:2 Helpers:1000 Guards:0 Embedded:0 Lookups:1000 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    work_test.go:16: ownership borrow1000 {Roots:2 Helpers:1000 Guards:0 Embedded:0 Lookups:1000 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    app_test.go:53: checked borrow1000 bytes=7 expectedDigest=fd522a3224b734c66278ebd3d306cb41b97181469959eaf5ccaead2eb7c36659 physical={Iterations:1000 Nexts:11000 Reads:10000 Loans:1000 Lengths:0 News:0 SourceReads:0 Appends:0 DestinationReads:0 EncodedLists:0 Requests:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0 Failures:0}
+=== RUN   TestAppAudit/measured1000
+    work_test.go:16: ownership measured1000 {Roots:2 Helpers:0 Guards:0 Embedded:0 Lookups:0 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    work_test.go:16: ownership measured1000 {Roots:2 Helpers:0 Guards:0 Embedded:0 Lookups:0 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    app_test.go:53: checked measured1000 bytes=7 expectedDigest=fd522a3224b734c66278ebd3d306cb41b97181469959eaf5ccaead2eb7c36659 physical={Iterations:0 Nexts:0 Reads:0 Loans:0 Lengths:1000 News:0 SourceReads:0 Appends:0 DestinationReads:0 EncodedLists:0 Requests:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0 Failures:0}
+=== RUN   TestAppAudit/reverse100
+    work_test.go:16: ownership reverse100 {Roots:2 Helpers:100 Guards:0 Embedded:0 Lookups:100 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    work_test.go:16: ownership reverse100 {Roots:2 Helpers:100 Guards:0 Embedded:0 Lookups:100 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    app_test.go:53: checked reverse100 bytes=49091 expectedDigest=b545a36924c1219ac15de7758a56f58ba071c2f3d3d6637b026306f083529c8e physical={Iterations:0 Nexts:0 Reads:0 Loans:0 Lengths:100 News:100 SourceReads:10000 Appends:10000 DestinationReads:10000 EncodedLists:100 Requests:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0 Failures:0}
+=== RUN   TestAppAudit/reverse1000
+    work_test.go:16: ownership reverse1000 {Roots:2 Helpers:1000 Guards:0 Embedded:0 Lookups:1000 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    work_test.go:16: ownership reverse1000 {Roots:2 Helpers:1000 Guards:0 Embedded:0 Lookups:1000 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    app_test.go:53: checked reverse1000 bytes=50891 expectedDigest=fb37c7f47acb2e6c10502557d1874b8e998bf5f5426a69110a50a2ffef22d6f7 physical={Iterations:0 Nexts:0 Reads:0 Loans:0 Lengths:1000 News:1000 SourceReads:10000 Appends:10000 DestinationReads:10000 EncodedLists:1000 Requests:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0 Failures:0}
+=== RUN   TestAppAudit/project100
+    work_test.go:16: ownership project100 {Roots:2 Helpers:0 Guards:100 Embedded:100 Lookups:100 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    work_test.go:16: ownership project100 {Roots:2 Helpers:0 Guards:100 Embedded:100 Lookups:100 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    app_test.go:53: checked project100 bytes=48891 expectedDigest=a74675bfed3834ac1c3140b2d7fb7d93d90a76608cc08515a5019a1cb2075ff4 physical={Iterations:100 Nexts:10100 Reads:10000 Loans:0 Lengths:0 News:0 SourceReads:0 Appends:0 DestinationReads:0 EncodedLists:0 Requests:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0 Failures:0}
+=== RUN   TestAppAudit/project1000
+    work_test.go:16: ownership project1000 {Roots:2 Helpers:0 Guards:1000 Embedded:1000 Lookups:1000 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    work_test.go:16: ownership project1000 {Roots:2 Helpers:0 Guards:1000 Embedded:1000 Lookups:1000 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    app_test.go:53: checked project1000 bytes=48891 expectedDigest=a74675bfed3834ac1c3140b2d7fb7d93d90a76608cc08515a5019a1cb2075ff4 physical={Iterations:1000 Nexts:11000 Reads:10000 Loans:0 Lengths:0 News:0 SourceReads:0 Appends:0 DestinationReads:0 EncodedLists:0 Requests:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0 Failures:0}
+=== RUN   TestAppAudit/fixed
+    work_test.go:16: ownership fixed {Roots:2 Helpers:0 Guards:0 Embedded:0 Lookups:0 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    work_test.go:47: bytes map[guard:40 result:48 root:48 scope:48 traversal:96]
+    work_test.go:16: ownership fixed {Roots:2 Helpers:0 Guards:0 Embedded:0 Lookups:0 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    work_test.go:47: bytes map[guard:40 result:48 root:48 scope:48 traversal:96]
+    app_test.go:53: checked fixed bytes=2 expectedDigest=4ec9599fc203d176a301536c2e091a19bc852759b255bd6818810a42c5fed14a physical={Iterations:0 Nexts:0 Reads:0 Loans:0 Lengths:0 News:0 SourceReads:0 Appends:0 DestinationReads:0 EncodedLists:0 Requests:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0 Failures:0}
+=== RUN   TestAppAudit/native1000
+    work_test.go:16: ownership native1000 {Roots:2 Helpers:0 Guards:0 Embedded:0 Lookups:0 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    work_test.go:16: ownership native1000 {Roots:2 Helpers:0 Guards:0 Embedded:0 Lookups:0 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    app_test.go:53: checked native1000 bytes=7 expectedDigest=fd522a3224b734c66278ebd3d306cb41b97181469959eaf5ccaead2eb7c36659 physical={Iterations:0 Nexts:0 Reads:0 Loans:0 Lengths:0 News:0 SourceReads:0 Appends:0 DestinationReads:0 EncodedLists:0 Requests:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0 Failures:0}
+=== RUN   TestAppAudit/fresh1000
+    work_test.go:16: ownership fresh1000 {Roots:2 Helpers:1000 Guards:0 Embedded:0 Lookups:1000 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    work_test.go:16: ownership fresh1000 {Roots:2 Helpers:1000 Guards:0 Embedded:0 Lookups:1000 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    app_test.go:53: checked fresh1000 bytes=7 expectedDigest=fd522a3224b734c66278ebd3d306cb41b97181469959eaf5ccaead2eb7c36659 physical={Iterations:1000 Nexts:11000 Reads:10000 Loans:0 Lengths:0 News:0 SourceReads:0 Appends:0 DestinationReads:0 EncodedLists:0 Requests:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0 Failures:0}
+=== RUN   TestAppAudit/raw1000
+    work_test.go:16: ownership raw1000 {Roots:1 Helpers:1000 Guards:0 Embedded:0 Lookups:1000 RootLocks:0 ResultLocks:2 Accounts:0 Nodes:0}
+    work_test.go:16: ownership raw1000 {Roots:1 Helpers:1000 Guards:0 Embedded:0 Lookups:1000 RootLocks:0 ResultLocks:2 Accounts:0 Nodes:0}
+    app_test.go:53: checked raw1000 bytes=7 expectedDigest=fd522a3224b734c66278ebd3d306cb41b97181469959eaf5ccaead2eb7c36659 physical={Iterations:1000 Nexts:11000 Reads:10000 Loans:0 Lengths:0 News:0 SourceReads:0 Appends:0 DestinationReads:0 EncodedLists:0 Requests:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0 Failures:0}
+=== RUN   TestAppAudit/lazy1000
+    work_test.go:16: ownership lazy1000 {Roots:2 Helpers:1000 Guards:0 Embedded:0 Lookups:3000 RootLocks:5003 ResultLocks:3 Accounts:1 Nodes:1}
+    work_test.go:16: ownership lazy1000 {Roots:2 Helpers:1000 Guards:0 Embedded:0 Lookups:3000 RootLocks:5003 ResultLocks:3 Accounts:1 Nodes:1}
+    app_test.go:53: checked lazy1000 bytes=7 expectedDigest=fd522a3224b734c66278ebd3d306cb41b97181469959eaf5ccaead2eb7c36659 physical={Iterations:1000 Nexts:11000 Reads:10000 Loans:0 Lengths:0 News:0 SourceReads:0 Appends:0 DestinationReads:0 EncodedLists:0 Requests:1000 Starts:1000 Opens:1000 Peak:1 Live:0 Releases:1000 Failures:0}
+=== RUN   TestAppAudit/refusal
+    work_test.go:16: ownership refusal {Roots:1 Helpers:1 Guards:0 Embedded:0 Lookups:515 RootLocks:1028 ResultLocks:0 Accounts:1 Nodes:1}
+    work_test.go:16: ownership refusal {Roots:1 Helpers:1 Guards:0 Embedded:0 Lookups:515 RootLocks:1028 ResultLocks:0 Accounts:1 Nodes:1}
+    app_test.go:53: checked refusal bytes=0 expectedDigest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 physical={Iterations:1 Nexts:1 Reads:0 Loans:0 Lengths:0 News:0 SourceReads:0 Appends:0 DestinationReads:0 EncodedLists:0 Requests:257 Starts:256 Opens:256 Peak:256 Live:0 Releases:256 Failures:0}
+=== RUN   TestAppAudit/cleanup
+    work_test.go:16: ownership cleanup {Roots:1 Helpers:1 Guards:0 Embedded:0 Lookups:3 RootLocks:7 ResultLocks:0 Accounts:1 Nodes:1}
+    work_test.go:16: ownership cleanup {Roots:1 Helpers:1 Guards:0 Embedded:0 Lookups:3 RootLocks:7 ResultLocks:0 Accounts:1 Nodes:1}
+    app_test.go:53: checked cleanup bytes=0 expectedDigest=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 physical={Iterations:1 Nexts:11 Reads:10 Loans:0 Lengths:0 News:0 SourceReads:0 Appends:0 DestinationReads:0 EncodedLists:0 Requests:1 Starts:1 Opens:1 Peak:1 Live:0 Releases:1 Failures:1}
+=== RUN   TestAppAudit/heldShort
+    work_test.go:16: ownership heldShort {Roots:2 Helpers:1000 Guards:0 Embedded:0 Lookups:1000 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    work_test.go:16: ownership heldShort {Roots:2 Helpers:1000 Guards:0 Embedded:0 Lookups:1000 RootLocks:0 ResultLocks:3 Accounts:0 Nodes:0}
+    app_test.go:53: checked heldShort bytes=6 expectedDigest=006da8cc7b8f067b745abe4cdcf6b32f8e3db03d77b2483bf270e2b458dae593 physical={Iterations:1000 Nexts:5000 Reads:4000 Loans:0 Lengths:0 News:0 SourceReads:0 Appends:0 DestinationReads:0 EncodedLists:0 Requests:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0 Failures:0}
+=== RUN   TestAppAudit/heldProjects
+    work_test.go:16: ownership heldProjects {Roots:2 Helpers:237 Guards:128 Embedded:128 Lookups:877 RootLocks:1283 ResultLocks:3 Accounts:1 Nodes:1}
+    work_test.go:16: ownership heldProjects {Roots:2 Helpers:237 Guards:128 Embedded:128 Lookups:877 RootLocks:1283 ResultLocks:3 Accounts:1 Nodes:1}
+    app_test.go:53: checked heldProjects bytes=4227 expectedDigest=317f7de2c116f8eb791b5198acb8755785b64701aec816d7ccc3f25a47c3936f physical={Iterations:256 Nexts:3328 Reads:3072 Loans:0 Lengths:109 News:109 SourceReads:327 Appends:327 DestinationReads:327 EncodedLists:109 Requests:256 Starts:256 Opens:256 Peak:1 Live:0 Releases:256 Failures:0}
+--- PASS: TestAppAudit (0.13s)
+    --- PASS: TestAppAudit/scan1 (0.05s)
+    --- PASS: TestAppAudit/scan10 (0.00s)
+    --- PASS: TestAppAudit/scan100 (0.00s)
+    --- PASS: TestAppAudit/scan1000 (0.00s)
+    --- PASS: TestAppAudit/stress10000 (0.00s)
+    --- PASS: TestAppAudit/borrow1000 (0.00s)
+    --- PASS: TestAppAudit/measured1000 (0.00s)
+    --- PASS: TestAppAudit/reverse100 (0.00s)
+    --- PASS: TestAppAudit/reverse1000 (0.00s)
+    --- PASS: TestAppAudit/project100 (0.01s)
+    --- PASS: TestAppAudit/project1000 (0.01s)
+    --- PASS: TestAppAudit/fixed (0.01s)
+    --- PASS: TestAppAudit/native1000 (0.00s)
+    --- PASS: TestAppAudit/fresh1000 (0.00s)
+    --- PASS: TestAppAudit/raw1000 (0.00s)
+    --- PASS: TestAppAudit/lazy1000 (0.00s)
+    --- PASS: TestAppAudit/refusal (0.00s)
+    --- PASS: TestAppAudit/cleanup (0.00s)
+    --- PASS: TestAppAudit/heldShort (0.00s)
+    --- PASS: TestAppAudit/heldProjects (0.03s)
+PASS
+exec C-audit.test -test.run=^$ -test.bench=^Benchmark(VM|Engine|Count|Reverse|Cursor|Destination)$/^(constant|fixed1|fixed128|get1|get128|native8|nested17|reuse|fresh|scan8|measured8|borrow8|host2|native2|eagerFirst|never|lazyFirst|lazy8|lazy128|success|failure)$ -test.benchmem -test.benchtime=2x -test.cpu=2 -test.count=1 -test.timeout=120s -test.v
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM
+BenchmarkVM/constant
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkVM/constant-2   	       2	     12020 ns/op	    1820 B/op	      15 allocs/op
+BenchmarkVM/fixed1
+    common_test.go:192: physical per operation {Natives:1 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:1 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkVM/fixed1-2     	       2	      9188 ns/op	    1844 B/op	      16 allocs/op
+BenchmarkVM/fixed128
+    common_test.go:192: physical per operation {Natives:128 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:128 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkVM/fixed128-2   	       2	     19438 ns/op	    6324 B/op	      26 allocs/op
+BenchmarkVM/get1
+    common_test.go:192: physical per operation {Natives:0 Gets:1 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:1 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkVM/get1-2       	       2	     10146 ns/op	    2056 B/op	      18 allocs/op
+BenchmarkVM/get128
+    common_test.go:192: physical per operation {Natives:0 Gets:128 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:128 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkVM/get128-2     	       2	     30354 ns/op	    8236 B/op	     152 allocs/op
+BenchmarkVM/native8
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkVM/native8-2    	       2	     19604 ns/op	    2284 B/op	      21 allocs/op
+BenchmarkVM/nested17
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:16 Nexts:144 Reads:128 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:16 Nexts:144 Reads:128 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkVM/nested17-2   	       2	     18834 ns/op	    7924 B/op	      57 allocs/op
+BenchmarkEngine
+BenchmarkEngine/reuse
+BenchmarkEngine/reuse-2  	       2	      4792 ns/op	    1628 B/op	      25 allocs/op
+BenchmarkEngine/fresh
+BenchmarkEngine/fresh-2  	       2	      7771 ns/op	    3368 B/op	      44 allocs/op
+BenchmarkCount
+BenchmarkCount/scan8
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:9 Reads:8 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:9 Reads:8 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkCount/scan8-2   	       2	     13896 ns/op	    1900 B/op	      16 allocs/op
+BenchmarkCount/measured8
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:1 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:1 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkCount/measured8-2         	       2	      7604 ns/op	    1944 B/op	      15 allocs/op
+BenchmarkCount/borrow8
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:9 Reads:8 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:9 Reads:8 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkCount/borrow8-2           	       2	      8166 ns/op	    1992 B/op	      16 allocs/op
+BenchmarkReverse
+BenchmarkReverse/host2
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:2 Lengths:0 News:1 Mutations:2 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:2 Lengths:0 News:1 Mutations:2 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkReverse/host2-2           	       2	     17812 ns/op	    1788 B/op	      16 allocs/op
+BenchmarkReverse/native2
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkReverse/native2-2         	       2	     11938 ns/op	    2032 B/op	      17 allocs/op
+BenchmarkCursor
+BenchmarkCursor/eagerFirst
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:1 Reads:1 Lengths:0 News:0 Mutations:0 Starts:1 Opens:1 Peak:1 Live:0 Releases:1}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:1 Reads:1 Lengths:0 News:0 Mutations:0 Starts:1 Opens:1 Peak:1 Live:0 Releases:1}
+BenchmarkCursor/eagerFirst-2       	       2	     10292 ns/op	    2124 B/op	      20 allocs/op
+BenchmarkCursor/never
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:1 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:1 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkCursor/never-2            	       2	      7104 ns/op	    2024 B/op	      17 allocs/op
+BenchmarkCursor/lazyFirst
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:1 Reads:1 Lengths:0 News:0 Mutations:0 Starts:1 Opens:1 Peak:1 Live:0 Releases:1}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:1 Reads:1 Lengths:0 News:0 Mutations:0 Starts:1 Opens:1 Peak:1 Live:0 Releases:1}
+BenchmarkCursor/lazyFirst-2        	       2	      6812 ns/op	    1900 B/op	      18 allocs/op
+BenchmarkCursor/lazy8
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:9 Reads:8 Lengths:0 News:0 Mutations:0 Starts:1 Opens:1 Peak:1 Live:0 Releases:1}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:9 Reads:8 Lengths:0 News:0 Mutations:0 Starts:1 Opens:1 Peak:1 Live:0 Releases:1}
+BenchmarkCursor/lazy8-2            	       2	      7000 ns/op	    2168 B/op	      21 allocs/op
+BenchmarkCursor/lazy128
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:129 Reads:128 Lengths:0 News:0 Mutations:0 Starts:1 Opens:1 Peak:1 Live:0 Releases:1}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:129 Reads:128 Lengths:0 News:0 Mutations:0 Starts:1 Opens:1 Peak:1 Live:0 Releases:1}
+BenchmarkCursor/lazy128-2          	       2	      7312 ns/op	    1932 B/op	      18 allocs/op
+BenchmarkDestination
+BenchmarkDestination/success
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:2 Lengths:0 News:1 Mutations:2 Starts:2 Opens:2 Peak:2 Live:0 Releases:2}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:2 Lengths:0 News:1 Mutations:2 Starts:2 Opens:2 Peak:2 Live:0 Releases:2}
+BenchmarkDestination/success-2     	       2	     18500 ns/op	    2380 B/op	      27 allocs/op
+BenchmarkDestination/failure
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:2 Lengths:0 News:1 Mutations:2 Starts:2 Opens:2 Peak:2 Live:0 Releases:2}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:2 Lengths:0 News:1 Mutations:2 Starts:2 Opens:2 Peak:2 Live:0 Releases:2}
+BenchmarkDestination/failure-2     	       2	      7520 ns/op	    2424 B/op	      28 allocs/op
+PASS
+build C timed
+fixture corpus/rows.go e41ad83fa7e7583402ac4885f31a8381103b7edd017c5a386f1ca4faf88ee2ce
+fixture common_test.go a54544670d954e8bb461ecf5a02c1bca34410543a48043d70f8ef466ebe79f81
+fixture ordinary_test.go 19ede5e48709c7f18cef9806f5233cee2feba23ac9148a8c193f2a12e068f116
+fixture x2f_test.go e2855fbcf0c4c356c4b4a7acd1550222571127cc848e2dd01388921d61de44f3
+fixture private_test.go 76e682f7777f32b01f5f05f605be6a64bf4e594beaa0177ce6942e9ae1c6e3da
+fixture candidate_test.go f039b1c0c76580c3bdacb8ca9d9bb01587b94127fca9b6f5987146281b0ef8f5
+fixture app_test.go f1fc8e634e85200af1cf88827e324002e95377f953e8c9889f0af89954b49415
+fixture source_test.go 8be6a96f01de776fac385bd5c606e483561ed991108fd4c81d41c5bc3379e50d
+fixture inputs_test.go a9bf2ad01b24136847d8561d1bb284f2f3459a32f794b6632a0ac73055c1c850
+fixture query_test.go 5c5d8878d14b482bf42b7ffa06f12dbee4d1d363cc10f4cb3035b667df649f90
+fixture memory_test.go df4e1cb1cdeded7446076cbda5c74728a866c9f5bc49aee77ca0f09dbb7f1931
+fixture owned_test.go 137897f4580514ef69fd06f34d884e0083bb80b0a841179b5140d6b333a86d20
+fixture errors_test.go 0eacfa9d17c09c4c82247cbb3344e2e2caa2869204a7d31068f76f4a194b4e75
+fixture work_test.go 6ba05a1142e8650b9c2ff2352b2ceb87820fc746d951dd807e5bfd6479c2066e
+exec go test -c -trimpath -o $scratch/slot2/screen/C-timed.test ./pkg/x2fbench
+binary C timed 1a9035f4983927b2e44542cb33b6179094e717fa7a125a1735be751e436c66d5

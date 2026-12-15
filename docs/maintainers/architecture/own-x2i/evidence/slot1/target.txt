@@ -1,0 +1,28 @@
+=== RUN   TestUnenteredScope
+--- PASS: TestUnenteredScope (0.00s)
+=== RUN   TestEnterNestsUnderEnclosing
+--- PASS: TestEnterNestsUnderEnclosing (0.00s)
+=== RUN   TestEnterKeepsDestinationRule
+--- PASS: TestEnterKeepsDestinationRule (0.00s)
+=== RUN   TestCompleteScopeLayout
+    footprint_test.go:28: direct 32 wrapped 64
+    footprint_test.go:30: a complete helper allocation left the 48-byte class
+--- FAIL: TestCompleteScopeLayout (0.00s)
+=== RUN   TestScopeLayout
+    layout_test.go:14: Root 48 Boundary 32 node 48 account 88 record 48
+--- PASS: TestScopeLayout (0.00s)
+=== RUN   TestIdleEndWins
+--- PASS: TestIdleEndWins (0.00s)
+=== RUN   TestAdmittedWins
+--- PASS: TestAdmittedWins (0.00s)
+=== RUN   TestWrappedEntry
+=== RUN   TestWrappedEntry/missing
+=== RUN   TestWrappedEntry/root
+=== RUN   TestWrappedEntry/scope
+--- PASS: TestWrappedEntry (0.00s)
+    --- PASS: TestWrappedEntry/missing (0.00s)
+    --- PASS: TestWrappedEntry/root (0.00s)
+    --- PASS: TestWrappedEntry/scope (0.00s)
+FAIL
+FAIL	github.com/MontFerret/ferret/v2/pkg/internal/lifetime	0.272s
+FAIL
