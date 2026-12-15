@@ -1,0 +1,23 @@
+Tue Dec 15 21:33:14 UTC 2026
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+machdep.cpu.brand_string: Apple M2 Max
+hw.memsize: 103079215104
+hw.logicalcpu: 12
+hw.physicalcpu: 12
+vm.loadavg: { 1.22 1.76 3.06 }
+Now drawing from 'Battery Power'
+go version go1.27.4 darwin/arm64
+darwin
+arm64
+v8.0
+1
+local
+
+off
+off
+GOMAXPROCS=2
+GOGC=100
+GOMEMLIMIT=unset
+GODEBUG=unset

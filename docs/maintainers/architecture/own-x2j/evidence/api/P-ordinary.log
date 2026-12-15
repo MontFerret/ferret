@@ -1,0 +1,5 @@
+# command-line-arguments [command-line-arguments.test]
+./ordinary_test.go:14:19: in call to sdk.Bind1, type func(_ context.Context, x "github.com/MontFerret/ferret/v2/pkg/runtime".Int) ("github.com/MontFerret/ferret/v2/pkg/runtime".Int, error) of func(_ context.Context, x r.Int) (r.Int, error) {…} does not match func("github.com/MontFerret/ferret/v2/pkg/runtime".CallContext, A) (R, error) (cannot infer A and R)
+./ordinary_test.go:18:31: in call to sdk.Bind, type func(_ context.Context, x ..."github.com/MontFerret/ferret/v2/pkg/runtime".Int) ("github.com/MontFerret/ferret/v2/pkg/runtime".Int, error) of func(_ context.Context, x ...r.Int) (r.Int, error) {…} does not match func("github.com/MontFerret/ferret/v2/pkg/runtime".CallContext, ...T) (R, error) (cannot infer T and R)
+FAIL	command-line-arguments [build failed]
+FAIL

@@ -1,0 +1,6 @@
+suite.sh G exit 0
+G exit 1
+suite.sh MG exit 0
+MG exit 1
+focus exit 0
+wrapper exit 0

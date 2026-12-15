@@ -1,0 +1,8 @@
+=== RUN   TestGAuthor
+    g_author_test.go:61: unowned=no resource authority compat starts=1 attempts=1 VM starts=1 attempts=1 after fresh=false loan=true opaque=true
+--- PASS: TestGAuthor (0.03s)
+=== RUN   TestGReplacement
+    g_author_test.go:114: accepted 2 transfers + 1 conversion publication, refused 1 transfer, failed conversion=conversion failure, readable before disposal=4, result attempts=1/1/1 source attempts=1
+--- PASS: TestGReplacement (0.00s)
+PASS
+ok  	command-line-arguments	0.315s

@@ -1,0 +1,16 @@
+=== RUN   TestJCodec
+=== RUN   TestJCodec/json
+    x2j_codec-g_test.go:93: starts=1 peak=1 events=[run-open run-close] live=0 loanReads=1 freshReads=1 loanReleases=0 freshReleases=1 bytes=5b226c6f616e222c226672657368225d known=true err=<nil>
+=== RUN   TestJCodec/pack
+    x2j_codec-g_test.go:93: starts=1 peak=1 events=[run-open run-close] live=0 loanReads=1 freshReads=1 loanReleases=0 freshReleases=1 bytes=92a46c6f616ea56672657368 known=true err=<nil>
+=== RUN   TestJCodec/hook
+    x2j_codec-g_test.go:93: starts=2 peak=2 events=[run-open hook-open hook-close run-close] live=0 loanReads=1 freshReads=0 loanReleases=0 freshReleases=1 bytes=5b226c6f616e222c known=false err=decorator fault
+=== RUN   TestJCodec/nan
+    x2j_codec-g_test.go:93: starts=1 peak=1 events=[run-open run-close] live=0 loanReads=1 freshReads=1 loanReleases=0 freshReleases=1 bytes=5b226c6f616e222c226672657368222c known=false err=json: unsupported value: NaN
+--- PASS: TestJCodec (0.04s)
+    --- PASS: TestJCodec/json (0.03s)
+    --- PASS: TestJCodec/pack (0.00s)
+    --- PASS: TestJCodec/hook (0.00s)
+    --- PASS: TestJCodec/nan (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/engine	0.379s

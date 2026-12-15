@@ -1,0 +1,144 @@
+audit P fixedRaw
+=== RUN   TestJAudit
+=== RUN   TestJAudit/fixedRaw
+    bench_test.go:196: MATCH fixedRaw input=e34fc2c58b4cd362aa5584f7bb3d7ed74150e9d2455b5e9f34a3a1eac7e951fa output=4ec9599fc203d176a301536c2e091a19bc852759b255bd6818810a42c5fed14a bytes=18 iterations=0 next=0 reads=0 owned=0 release=0
+--- PASS: TestJAudit (0.03s)
+    --- PASS: TestJAudit/fixedRaw (0.03s)
+PASS
+coverage: 8.7% of statements in github.com/MontFerret/ferret/v2/pkg/vm, github.com/MontFerret/ferret/v2/pkg/stdlib/collections
+audit P fixed
+=== RUN   TestJAudit
+=== RUN   TestJAudit/fixed
+    bench_test.go:196: MATCH fixed input=821dfe8a8fe6f43047a6a8e74459eba52552ac57eac143f00342484d2659b9ad output=4ec9599fc203d176a301536c2e091a19bc852759b255bd6818810a42c5fed14a bytes=18 iterations=0 next=0 reads=0 owned=0 release=0
+--- PASS: TestJAudit (0.02s)
+    --- PASS: TestJAudit/fixed (0.02s)
+PASS
+coverage: 9.9% of statements in github.com/MontFerret/ferret/v2/pkg/vm, github.com/MontFerret/ferret/v2/pkg/stdlib/collections
+audit P native1000
+=== RUN   TestJAudit
+=== RUN   TestJAudit/native1000
+    bench_test.go:196: MATCH native1000 input=22dad085e57665804290a6562b0bb44fe024d632f4ca8fd40aa18e3ed134bea9 output=fd522a3224b734c66278ebd3d306cb41b97181469959eaf5ccaead2eb7c36659 bytes=[10000] iterations=0 next=0 reads=0 owned=0 release=0
+--- PASS: TestJAudit (0.03s)
+    --- PASS: TestJAudit/native1000 (0.03s)
+PASS
+coverage: 16.2% of statements in github.com/MontFerret/ferret/v2/pkg/vm, github.com/MontFerret/ferret/v2/pkg/stdlib/collections
+audit P scan1
+=== RUN   TestJAudit
+=== RUN   TestJAudit/scan1
+    bench_test.go:196: MATCH scan1 input=4f4b7868e9e748abcaf1d4739faa564754b62a4798262d915b6982031749fd8b output=fd522a3224b734c66278ebd3d306cb41b97181469959eaf5ccaead2eb7c36659 bytes=[10000] iterations=1 next=10001 reads=10000 owned=0 release=0
+--- PASS: TestJAudit (0.03s)
+    --- PASS: TestJAudit/scan1 (0.03s)
+PASS
+coverage: 16.5% of statements in github.com/MontFerret/ferret/v2/pkg/vm, github.com/MontFerret/ferret/v2/pkg/stdlib/collections
+audit P scan100
+=== RUN   TestJAudit
+=== RUN   TestJAudit/scan100
+    bench_test.go:196: MATCH scan100 input=5ca5a3517456599a142128a4d9134fcc556694acc777169fe28c9ecb3421141a output=fd522a3224b734c66278ebd3d306cb41b97181469959eaf5ccaead2eb7c36659 bytes=[10000] iterations=100 next=10100 reads=10000 owned=0 release=0
+--- PASS: TestJAudit (0.03s)
+    --- PASS: TestJAudit/scan100 (0.03s)
+PASS
+coverage: 16.6% of statements in github.com/MontFerret/ferret/v2/pkg/vm, github.com/MontFerret/ferret/v2/pkg/stdlib/collections
+audit P scan1000
+=== RUN   TestJAudit
+=== RUN   TestJAudit/scan1000
+    bench_test.go:196: MATCH scan1000 input=07b565ed5f5c7d304eb280343f7e90edad3a3526fc873b1989705dc339b3019f output=fd522a3224b734c66278ebd3d306cb41b97181469959eaf5ccaead2eb7c36659 bytes=[10000] iterations=1000 next=11000 reads=10000 owned=0 release=0
+--- PASS: TestJAudit (0.03s)
+    --- PASS: TestJAudit/scan1000 (0.03s)
+PASS
+coverage: 16.6% of statements in github.com/MontFerret/ferret/v2/pkg/vm, github.com/MontFerret/ferret/v2/pkg/stdlib/collections
+audit G fixedRaw
+=== RUN   TestJAudit
+=== RUN   TestJAudit/fixedRaw
+    bench_test.go:196: MATCH fixedRaw input=e34fc2c58b4cd362aa5584f7bb3d7ed74150e9d2455b5e9f34a3a1eac7e951fa output=4ec9599fc203d176a301536c2e091a19bc852759b255bd6818810a42c5fed14a bytes=18 iterations=0 next=0 reads=0 owned=0 release=0
+--- PASS: TestJAudit (0.04s)
+    --- PASS: TestJAudit/fixedRaw (0.03s)
+PASS
+coverage: 8.8% of statements in github.com/MontFerret/ferret/v2/pkg/vm, github.com/MontFerret/ferret/v2/pkg/stdlib/collections, github.com/MontFerret/ferret/v2/pkg/internal/lifetime
+audit G fixed
+=== RUN   TestJAudit
+=== RUN   TestJAudit/fixed
+    bench_test.go:196: MATCH fixed input=821dfe8a8fe6f43047a6a8e74459eba52552ac57eac143f00342484d2659b9ad output=4ec9599fc203d176a301536c2e091a19bc852759b255bd6818810a42c5fed14a bytes=18 iterations=0 next=0 reads=0 owned=0 release=0
+--- PASS: TestJAudit (0.02s)
+    --- PASS: TestJAudit/fixed (0.02s)
+PASS
+coverage: 10.3% of statements in github.com/MontFerret/ferret/v2/pkg/vm, github.com/MontFerret/ferret/v2/pkg/stdlib/collections, github.com/MontFerret/ferret/v2/pkg/internal/lifetime
+audit G native1000
+=== RUN   TestJAudit
+=== RUN   TestJAudit/native1000
+    bench_test.go:196: MATCH native1000 input=22dad085e57665804290a6562b0bb44fe024d632f4ca8fd40aa18e3ed134bea9 output=fd522a3224b734c66278ebd3d306cb41b97181469959eaf5ccaead2eb7c36659 bytes=[10000] iterations=0 next=0 reads=0 owned=0 release=0
+--- PASS: TestJAudit (0.03s)
+    --- PASS: TestJAudit/native1000 (0.03s)
+PASS
+coverage: 15.5% of statements in github.com/MontFerret/ferret/v2/pkg/vm, github.com/MontFerret/ferret/v2/pkg/stdlib/collections, github.com/MontFerret/ferret/v2/pkg/internal/lifetime
+audit G scan1
+=== RUN   TestJAudit
+=== RUN   TestJAudit/scan1
+    bench_test.go:196: MATCH scan1 input=4f4b7868e9e748abcaf1d4739faa564754b62a4798262d915b6982031749fd8b output=fd522a3224b734c66278ebd3d306cb41b97181469959eaf5ccaead2eb7c36659 bytes=[10000] iterations=1 next=10001 reads=10000 owned=0 release=0
+--- PASS: TestJAudit (0.03s)
+    --- PASS: TestJAudit/scan1 (0.03s)
+PASS
+coverage: 15.9% of statements in github.com/MontFerret/ferret/v2/pkg/vm, github.com/MontFerret/ferret/v2/pkg/stdlib/collections, github.com/MontFerret/ferret/v2/pkg/internal/lifetime
+audit G scan100
+=== RUN   TestJAudit
+=== RUN   TestJAudit/scan100
+    bench_test.go:196: MATCH scan100 input=5ca5a3517456599a142128a4d9134fcc556694acc777169fe28c9ecb3421141a output=fd522a3224b734c66278ebd3d306cb41b97181469959eaf5ccaead2eb7c36659 bytes=[10000] iterations=100 next=10100 reads=10000 owned=0 release=0
+--- PASS: TestJAudit (0.03s)
+    --- PASS: TestJAudit/scan100 (0.03s)
+PASS
+coverage: 15.9% of statements in github.com/MontFerret/ferret/v2/pkg/vm, github.com/MontFerret/ferret/v2/pkg/stdlib/collections, github.com/MontFerret/ferret/v2/pkg/internal/lifetime
+audit G scan1000
+=== RUN   TestJAudit
+=== RUN   TestJAudit/scan1000
+    bench_test.go:196: MATCH scan1000 input=07b565ed5f5c7d304eb280343f7e90edad3a3526fc873b1989705dc339b3019f output=fd522a3224b734c66278ebd3d306cb41b97181469959eaf5ccaead2eb7c36659 bytes=[10000] iterations=1000 next=11000 reads=10000 owned=0 release=0
+--- PASS: TestJAudit (0.03s)
+    --- PASS: TestJAudit/scan1000 (0.03s)
+PASS
+coverage: 15.9% of statements in github.com/MontFerret/ferret/v2/pkg/vm, github.com/MontFerret/ferret/v2/pkg/stdlib/collections, github.com/MontFerret/ferret/v2/pkg/internal/lifetime
+audit NG fixedRaw
+=== RUN   TestJAudit
+=== RUN   TestJAudit/fixedRaw
+    bench_test.go:196: MATCH fixedRaw input=e34fc2c58b4cd362aa5584f7bb3d7ed74150e9d2455b5e9f34a3a1eac7e951fa output=4ec9599fc203d176a301536c2e091a19bc852759b255bd6818810a42c5fed14a bytes=18 iterations=0 next=0 reads=0 owned=0 release=0
+--- PASS: TestJAudit (0.04s)
+    --- PASS: TestJAudit/fixedRaw (0.03s)
+PASS
+coverage: 8.8% of statements in github.com/MontFerret/ferret/v2/pkg/vm, github.com/MontFerret/ferret/v2/pkg/stdlib/collections, github.com/MontFerret/ferret/v2/pkg/internal/lifetime
+audit NG fixed
+=== RUN   TestJAudit
+=== RUN   TestJAudit/fixed
+    bench_test.go:196: MATCH fixed input=821dfe8a8fe6f43047a6a8e74459eba52552ac57eac143f00342484d2659b9ad output=4ec9599fc203d176a301536c2e091a19bc852759b255bd6818810a42c5fed14a bytes=18 iterations=0 next=0 reads=0 owned=0 release=0
+--- PASS: TestJAudit (0.02s)
+    --- PASS: TestJAudit/fixed (0.02s)
+PASS
+coverage: 10.3% of statements in github.com/MontFerret/ferret/v2/pkg/vm, github.com/MontFerret/ferret/v2/pkg/stdlib/collections, github.com/MontFerret/ferret/v2/pkg/internal/lifetime
+audit NG native1000
+=== RUN   TestJAudit
+=== RUN   TestJAudit/native1000
+    bench_test.go:196: MATCH native1000 input=22dad085e57665804290a6562b0bb44fe024d632f4ca8fd40aa18e3ed134bea9 output=fd522a3224b734c66278ebd3d306cb41b97181469959eaf5ccaead2eb7c36659 bytes=[10000] iterations=0 next=0 reads=0 owned=0 release=0
+--- PASS: TestJAudit (0.03s)
+    --- PASS: TestJAudit/native1000 (0.03s)
+PASS
+coverage: 15.5% of statements in github.com/MontFerret/ferret/v2/pkg/vm, github.com/MontFerret/ferret/v2/pkg/stdlib/collections, github.com/MontFerret/ferret/v2/pkg/internal/lifetime
+audit NG scan1
+=== RUN   TestJAudit
+=== RUN   TestJAudit/scan1
+    bench_test.go:196: MATCH scan1 input=4f4b7868e9e748abcaf1d4739faa564754b62a4798262d915b6982031749fd8b output=fd522a3224b734c66278ebd3d306cb41b97181469959eaf5ccaead2eb7c36659 bytes=[10000] iterations=1 next=10001 reads=10000 owned=0 release=0
+--- PASS: TestJAudit (0.03s)
+    --- PASS: TestJAudit/scan1 (0.03s)
+PASS
+coverage: 15.7% of statements in github.com/MontFerret/ferret/v2/pkg/vm, github.com/MontFerret/ferret/v2/pkg/stdlib/collections, github.com/MontFerret/ferret/v2/pkg/internal/lifetime
+audit NG scan100
+=== RUN   TestJAudit
+=== RUN   TestJAudit/scan100
+    bench_test.go:196: MATCH scan100 input=5ca5a3517456599a142128a4d9134fcc556694acc777169fe28c9ecb3421141a output=fd522a3224b734c66278ebd3d306cb41b97181469959eaf5ccaead2eb7c36659 bytes=[10000] iterations=100 next=10100 reads=10000 owned=0 release=0
+--- PASS: TestJAudit (0.03s)
+    --- PASS: TestJAudit/scan100 (0.03s)
+PASS
+coverage: 15.7% of statements in github.com/MontFerret/ferret/v2/pkg/vm, github.com/MontFerret/ferret/v2/pkg/stdlib/collections, github.com/MontFerret/ferret/v2/pkg/internal/lifetime
+audit NG scan1000
+=== RUN   TestJAudit
+=== RUN   TestJAudit/scan1000
+    bench_test.go:196: MATCH scan1000 input=07b565ed5f5c7d304eb280343f7e90edad3a3526fc873b1989705dc339b3019f output=fd522a3224b734c66278ebd3d306cb41b97181469959eaf5ccaead2eb7c36659 bytes=[10000] iterations=1000 next=11000 reads=10000 owned=0 release=0
+--- PASS: TestJAudit (0.03s)
+    --- PASS: TestJAudit/scan1000 (0.03s)
+PASS
+coverage: 15.7% of statements in github.com/MontFerret/ferret/v2/pkg/vm, github.com/MontFerret/ferret/v2/pkg/stdlib/collections, github.com/MontFerret/ferret/v2/pkg/internal/lifetime
