@@ -40,8 +40,13 @@ The [targeted checks](evidence/slot2/target.txt), [race witness](evidence/slot2/
 
 **decisive** at 2026-12-15T14:08:37Z. The only [screen](evidence/slot2/samples.txt) started at 14:04:21. [Paired results](evidence/slot2/summary.tsv) show 7,780 → 6,781 allocations on App/lazy1000 (−12.84%) and 6 → 5 on Cursor/lazy8 (−16.67%) in both invocations. The latter exceeded the neutral prediction because the inherited cursor fixture reuses one account across iterations. All six protected rows have paired p75 ≤ +0.85% in both comparisons. [Separate memory checks](evidence/slot2/memory.txt) show no material post-disposal increase. The added field, reuse rule and one empty retained node are the declared costs. No compile correction. The first decisive screen ends exploration. Proposal 3 remains unattempted.
 
+
+## Qualification
+
+Selected trial 2 at 2026-12-15T14:08:46Z, sole finalist C. [G-to-C patch](trials/2/trial.patch) SHA-256 `89e9b7eb28ec39a74f84c3171cde252d553c3b8299a3142b2fdbac7c843cff28`. No runner-up.
+
 ## Current checkpoint
 
-Search closed. Two slots spent, zero consecutive misses, one repair and one infrastructure retry spent. No confirmation or follow-up.
+Search closed. Two slots spent, zero consecutive misses, one repair and one infrastructure retry spent. Review, confirmation and follow-up unspent.
 
-Next action is to select trial 2 as the only finalist.
+Next action is to qualify G and C with the unchanged inherited tests.
