@@ -20,8 +20,12 @@ The [host and input record](evidence/reference/host.txt) identifies main, review
 
 - 13:52:27. Reserved survey. At 13:53:06 all 864 observations completed within 38.79 s. [Survey analysis](survey.md) and separate 64-query memory diagnostics complete.
 
+## Exploration
+
+The [ranked cards and thresholds](proposals.md) were fixed after the survey and before any candidate probe. Only the three listed mechanisms are eligible, each once.
+
 ## Current checkpoint
 
-Survey complete. 0 attempts and 0 consecutive misses, 0 repairs or harness corrections, 1 infrastructure retry spent. No selection, qualification, confirmation, follow-up, review, decision or publication.
+Survey and shortlist complete. No attempts or consecutive misses, no repairs, harness or compile corrections. 1 infrastructure retry spent. No selection, qualification, confirmation, follow-up, review, decision or publication.
 
-Next action is to freeze the single ranked proposal list, screened rows, holdouts and criteria.
+Next action is to reserve compact-direct-parent before inspecting any candidate-specific detail.
