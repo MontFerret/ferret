@@ -18,8 +18,10 @@ The [host and input record](evidence/reference/host.txt) identifies main, review
 - 13:49:49. [Build and audits](evidence/survey/build.txt) passed for G, NG and B0, including full G validation of the two reserved shapes. No harness correction used.
 - 13:52. The [fixture and tool manifest](evidence/survey/freeze.txt) hashes to `679f16d505b22930931e6334e24b029f23d3d8e05d80490a91448a3096d7d807`. Research tests and vet passed. [Workloads and measurement boundaries](workloads.md) frozen before timing.
 
+- 13:52:27. Reserved survey. At 13:53:06 all 864 observations completed within 38.79 s. [Survey analysis](survey.md) and separate 64-query memory diagnostics complete.
+
 ## Current checkpoint
 
-Ready for the survey. 0 attempts and 0 consecutive misses, 0 repairs, 1 infrastructure retry spent. No finalist, qualification, confirmation, follow-up, review, decision or publication.
+Survey complete. 0 attempts and 0 consecutive misses, 0 repairs or harness corrections, 1 infrastructure retry spent. No selection, qualification, confirmation, follow-up, review, decision or publication.
 
-Next action is to reserve the one survey and run the 16 × 30 ms application matrix with a 300 s cap.
+Next action is to freeze the single ranked proposal list, screened rows, holdouts and criteria.
