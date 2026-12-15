@@ -13,8 +13,13 @@ The [host and input record](evidence/reference/host.txt) identifies main, review
 | 13:43:12 | Reserved retry 1 of 2 for reference-freeze. All 11 saved lines matched before recovery. The complete source manifest matches the pinned X2g inventory byte for byte. | [Manifest](evidence/reference/sources.txt) |
 | 13:43:21 | 67 focused G tests passed. Root and scope are 48 B each. The separate X2h wrapper overlay passed all three cases. | [Focused events](evidence/reference/focus.jsonl.gz), [wrapper](evidence/reference/witness.txt) |
 
+## Survey
+
+- 13:49:49. [Build and audits](evidence/survey/build.txt) passed for G, NG and B0, including full G validation of the two reserved shapes. No harness correction used.
+- 13:52. The [fixture and tool manifest](evidence/survey/freeze.txt) hashes to `679f16d505b22930931e6334e24b029f23d3d8e05d80490a91448a3096d7d807`. Research tests and vet passed. [Workloads and measurement boundaries](workloads.md) frozen before timing.
+
 ## Current checkpoint
 
-Baseline setup. Survey unspent, 0 attempts and 0 consecutive misses, 0 repairs, 1 infrastructure retry spent. No harness or compile correction. No fixture freeze, finalist, qualification, confirmation, follow-up, review, decision or publication yet.
+Ready for the survey. 0 attempts and 0 consecutive misses, 0 repairs, 1 infrastructure retry spent. No finalist, qualification, confirmation, follow-up, review, decision or publication.
 
-Next action is to construct and audit the deterministic application corpus.
+Next action is to reserve the one survey and run the 16 × 30 ms application matrix with a 300 s cap.
