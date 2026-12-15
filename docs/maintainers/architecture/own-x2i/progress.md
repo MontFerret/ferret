@@ -36,8 +36,10 @@ Charged at 2026-12-15T14:01:51Z. Slot closes at 2026-12-15T14:41:51.155744Z. One
 
 At 14:03, charged the only pre-freeze repair for a concrete witness defect. The new witness shared one physical checker across three concurrent resources. That checker requires peak ≤ 1 and exactly one release per instance. Its observed peak of three was correct for the shared checker. Preserve the [original patch](trials/2/before-repair.patch) and [failure](evidence/slot2/before-repair.txt). Give each sibling its own checker without changing the trial implementation or any inherited assertion.
 
+The [targeted checks](evidence/slot2/target.txt), [race witness](evidence/slot2/target-race.txt) and [audit builds](evidence/slot2/build.txt) passed. All 20 outputs and physical counts matched G. [Screen freeze](evidence/slot2/freeze.txt).
+
 ## Current checkpoint
 
-Trial 2 active. One consecutive miss, 1 infrastructure retry and the only repair spent. No screen yet, no candidate selected. No confirmation, follow-up, review, decision or publication.
+Trial 2 active. Repair spent, one infrastructure retry spent. No selection or confirmation.
 
-Next action is to correct the witness and recheck it before this trial's screen.
+Next action is the single screen for the frozen six rows with a 180 s cap. Inspect guard and existing samples before acting.

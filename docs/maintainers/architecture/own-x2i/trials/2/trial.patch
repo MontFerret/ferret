@@ -27,10 +27,10 @@ index eb1959b..d77fac0 100644
 +		p.book.spare = nil
 diff --git a/pkg/internal/lifetime/spare_test.go b/pkg/internal/lifetime/spare_test.go
 new file mode 100644
-index 0000000..d636b16
+index 0000000..866e998
 --- /dev/null
 +++ b/pkg/internal/lifetime/spare_test.go
-@@ -0,0 +1,83 @@
+@@ -0,0 +1,91 @@
 +package lifetime
 +
 +import (
@@ -46,9 +46,9 @@ index 0000000..d636b16
 +func TestSpareAfterJoin(t *testing.T) {
 +	synctest.Test(t, func(t *testing.T) {
 +		r := Begin(context.Background(), Policy{Limit: 4})
-+		w := new(physical)
++		lw, rw, nw := new(physical), new(physical), new(physical)
 +		left, a := Open(r, false)
-+		hold(t, left, w)
++		hold(t, left, lw)
 +		old, s := Open(r, false)
 +		start, finish := make(chan struct{}), make(chan struct{})
 +		injected := errors.New("middle release")
@@ -72,7 +72,7 @@ index 0000000..d636b16
 +		synctest.Wait()
 +
 +		right, b := Open(r, false)
-+		hold(t, right, w)
++		hold(t, right, rw)
 +		if len(second) != 0 || b.n == n || n.b.spare != nil || n.prev != b || n.next != a {
 +			t.Fatal("early return, early reuse or incorrect sibling links")
 +		}
@@ -87,30 +87,38 @@ index 0000000..d636b16
 +		}
 +
 +		next, reused := Open(r, false)
-+		hold(t, next, w)
++		hold(t, next, nw)
 +		if reused == s || reused.n != n || n.b.spare != nil || n.next != b || b.n.next != a {
 +			t.Fatal("expected reuse of bookkeeping alone")
 +		}
 +
-+		if _, _, err := Acquire(old, Private, w.open); err != ErrExpired {
++		expired := new(physical)
++		if _, _, err := Acquire(old, Private, expired.open); err != ErrExpired {
 +			t.Fatal("revived old authority", err)
 +		}
 +
++		expired.want(t, 0, 0)
 +		if grant.Release(next) != ErrClaim || s.End() != nil {
 +			t.Fatal("old authority interfered with the new scope")
 +		}
 +
-+		w.want(t, 3, 0)
++		lw.want(t, 1, 0)
++		rw.want(t, 1, 0)
++		nw.want(t, 1, 0)
 +		if err := reused.End(); err != nil {
 +			t.Fatal(err)
 +		}
 +
-+		w.want(t, 3, 1)
++		lw.want(t, 1, 0)
++		rw.want(t, 1, 0)
++		nw.want(t, 1, 1)
 +		p, err := r.Detach()
 +		if err != nil || p.book == nil || p.book.spare != nil || p.Count() != 0 || p.Close() != nil {
 +			t.Fatal("storage crossed handoff", err)
 +		}
 +
-+		w.want(t, 3, 3)
++		lw.want(t, 1, 1)
++		rw.want(t, 1, 1)
++		nw.want(t, 1, 1)
 +	})
 +}
