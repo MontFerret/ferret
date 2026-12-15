@@ -1,0 +1,7 @@
+Tue Dec 15 14:12:38 UTC 2026
+go version go1.27.4 darwin/arm64
+go test -count=1 -timeout=60s ./...
+ok  	example.org/ownx2i	0.190s
+?   	example.org/ownx2i/internal/corpus	[no test files]
+go vet ./...
+vet passed

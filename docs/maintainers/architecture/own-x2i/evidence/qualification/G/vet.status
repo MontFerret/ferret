@@ -1,0 +1,2 @@
+focused go vet exit 1
+all go vet exit 1

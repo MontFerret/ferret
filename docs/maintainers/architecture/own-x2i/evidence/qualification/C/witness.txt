@@ -1,0 +1,10 @@
+=== RUN   TestWrappedEntry
+=== RUN   TestWrappedEntry/missing
+=== RUN   TestWrappedEntry/root
+=== RUN   TestWrappedEntry/scope
+--- PASS: TestWrappedEntry (0.00s)
+    --- PASS: TestWrappedEntry/missing (0.00s)
+    --- PASS: TestWrappedEntry/root (0.00s)
+    --- PASS: TestWrappedEntry/scope (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/lifetime	0.206s

@@ -45,8 +45,10 @@ The [targeted checks](evidence/slot2/target.txt), [race witness](evidence/slot2/
 
 Selected trial 2 at 2026-12-15T14:08:46Z, sole finalist C. [G-to-C patch](trials/2/trial.patch) SHA-256 `89e9b7eb28ec39a74f84c3171cde252d553c3b8299a3142b2fdbac7c843cff28`. No runner-up.
 
+At 14:12:38, [qualification](qualification.md) and [design comparison](design.md) completed. C tree `ee521d64aea70dd5895bfa7d231c4730450cb5f1e26cbabca336fc6012ced04f`. Focus, race, overlay, export and compile checks passed. All 7,743 broader and 133 migrated identities, outcomes and normalized failure causes match. Both broad selections failed with 293 failed leaves. Full generated vet failed identically with 190 diagnostics. Nested tests and vet passed.
+
 ## Current checkpoint
 
-Search closed. Two slots spent, zero consecutive misses, one repair and one infrastructure retry spent. Review, confirmation and follow-up unspent.
+C selected and qualified against G. Two attempts, zero consecutive misses, one repair, one infrastructure retry. No independent review, confirmation or follow-up yet.
 
-Next action is to qualify G and C with the unchanged inherited tests.
+Next action is the independent pre-freeze review.
