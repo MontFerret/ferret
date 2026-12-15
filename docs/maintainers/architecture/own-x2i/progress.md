@@ -28,8 +28,10 @@ The [ranked cards and thresholds](proposals.md) were fixed after the survey and 
 
 Charged at 2026-12-15T13:58:38Z. Slot closes at 2026-12-15T14:38:38.957524Z. 0 consecutive misses. See the [frozen card](proposals.md) for the target, expected signal, falsifier and cost.
 
+**miss** at 2026-12-15T14:01:41Z. The compact header measured 32 B, but the complete allocation when forwarding an ordinary wrapper measured 64 B against G's 48 B. The unchanged layout test saw only the smaller field. The additional full-object witness failed. The seven other targeted tests, including forwarding and structural nesting, passed. The footprint grew by 16 B on that route and introduced a forwarding case for embedded storage. No timing was eligible. [Patch](trials/1/trial.patch), [separate wrapper adapter](trials/1/wrapper.patch), [failed check](evidence/slot1/target.txt). No compile correction or repair.
+
 ## Current checkpoint
 
-Trial 1 is active, with one survey and one infrastructure retry spent. No screen for this slot yet. No repair, selection, confirmation or follow-up.
+Survey complete. One spent attempt, one consecutive miss. One infrastructure retry spent. No screen, repair, harness correction, finalist, confirmation, follow-up, review, decision or publication.
 
-Next action is to derive and check trial 1 from G.
+Next action is to reserve single-spare-node, the second frozen proposal.
