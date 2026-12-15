@@ -38,8 +38,10 @@ At 14:03, charged the only pre-freeze repair for a concrete witness defect. The 
 
 The [targeted checks](evidence/slot2/target.txt), [race witness](evidence/slot2/target-race.txt) and [audit builds](evidence/slot2/build.txt) passed. All 20 outputs and physical counts matched G. [Screen freeze](evidence/slot2/freeze.txt).
 
+**decisive** at 2026-12-15T14:08:37Z. The only [screen](evidence/slot2/samples.txt) started at 14:04:21. [Paired results](evidence/slot2/summary.tsv) show 7,780 → 6,781 allocations on App/lazy1000 (−12.84%) and 6 → 5 on Cursor/lazy8 (−16.67%) in both invocations. The latter exceeded the neutral prediction because the inherited cursor fixture reuses one account across iterations. All six protected rows have paired p75 ≤ +0.85% in both comparisons. [Separate memory checks](evidence/slot2/memory.txt) show no material post-disposal increase. The added field, reuse rule and one empty retained node are the declared costs. No compile correction. The first decisive screen ends exploration. Proposal 3 remains unattempted.
+
 ## Current checkpoint
 
-Trial 2 active. Repair spent, one infrastructure retry spent. No selection or confirmation.
+Search closed. Two slots spent, zero consecutive misses, one repair and one infrastructure retry spent. No confirmation or follow-up.
 
-Next action is the single screen for the frozen six rows with a 180 s cap. Inspect guard and existing samples before acting.
+Next action is to select trial 2 as the only finalist.
