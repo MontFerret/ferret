@@ -51,8 +51,15 @@ At 14:14:30, independent pass 1 started on `fd41891cc0c78733736f70bc1b69820b8e21
 
 At 14:18:12, [independent pass 1](review.md) cleared C for confirmation. Two wording clarifications made. No functional change. At 14:18:37, froze [identities, host, flags and rules](evidence/confirmation/freeze.txt). All 26 inputs match the original manifest. The selected G and C timing binaries match the screen byte for byte.
 
+
+## Confirmation
+
+Reserved at 2026-12-15T14:19:08Z on freeze commit `1766111ebb1a20a56cafcb55fa285ac46a74d0a4`. One campaign, 16 rounds, 150 ms.
+
+At 14:28:11, [sole campaign](evidence/confirmation/samples.txt) completed in 542.81 s with 80 processes and all 2,928 observations. [Summary](evidence/confirmation/summary.tsv) reproduces from the stored stream. Both invocations saved 999 and 255 allocations per complete query respectively. App/native1000 and App/heldShort each crossed +3% p75 in one invocation. Two unresolved rows make a single decision-changing follow-up impossible. No follow-up authorized. All [measurement digests](evidence/confirmation/digests.txt) retained.
+
 ## Current checkpoint
 
-Final freeze complete. Slot 2 is the only finalist. Two attempts, zero consecutive misses, one repair, one infrastructure retry and review pass 1 spent. No confirmation or follow-up yet.
+Confirmation complete. Search closed, one review pass left. No more timing or repairs. Decision pending final arithmetic and attribution review.
 
-Next action is to reserve and run the sole confirmation with a 1,200 s cap.
+Next action is to submit the full campaign analysis to the same reviewer for pass 2.
