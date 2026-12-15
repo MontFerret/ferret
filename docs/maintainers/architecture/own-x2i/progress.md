@@ -24,8 +24,12 @@ The [host and input record](evidence/reference/host.txt) identifies main, review
 
 The [ranked cards and thresholds](proposals.md) were fixed after the survey and before any candidate probe. Only the three listed mechanisms are eligible, each once.
 
+### Trial 1 · compact-direct-parent
+
+Charged at 2026-12-15T13:58:38Z. Slot closes at 2026-12-15T14:38:38.957524Z. 0 consecutive misses. See the [frozen card](proposals.md) for the target, expected signal, falsifier and cost.
+
 ## Current checkpoint
 
-Survey and shortlist complete. No attempts or consecutive misses, no repairs, harness or compile corrections. 1 infrastructure retry spent. No selection, qualification, confirmation, follow-up, review, decision or publication.
+Trial 1 is active, with one survey and one infrastructure retry spent. No screen for this slot yet. No repair, selection, confirmation or follow-up.
 
-Next action is to reserve compact-direct-parent before inspecting any candidate-specific detail.
+Next action is to derive and check trial 1 from G.
