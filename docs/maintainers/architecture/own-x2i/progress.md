@@ -58,8 +58,12 @@ Reserved at 2026-12-15T14:19:08Z on freeze commit `1766111ebb1a20a56cafcb55fa285
 
 At 14:28:11, [sole campaign](evidence/confirmation/samples.txt) completed in 542.81 s with 80 processes and all 2,928 observations. [Summary](evidence/confirmation/summary.tsv) reproduces from the stored stream. Both invocations saved 999 and 255 allocations per complete query respectively. App/native1000 and App/heldShort each crossed +3% p75 in one invocation. Two unresolved rows make a single decision-changing follow-up impossible. No follow-up authorized. All [measurement digests](evidence/confirmation/digests.txt) retained.
 
+At 14:30:41 independent review pass 2 confirmed the arithmetic and the **INCONCLUSIVE** disposition. G remains the reference. At 2026-12-15T14:30:51Z the external guard sealed research for publication. No further testing of hypotheses or timing.
+
+Final counts are one survey, one frozen shortlist of three, two attempts, one screen, zero consecutive misses at close, one finalist, one confirmation, zero follow-ups, one witness repair, zero compile or harness corrections, one infrastructure retry and both passes of one independent review. The original external ledger has never been restarted.
+
 ## Current checkpoint
 
-Confirmation complete. Search closed, one review pass left. No more timing or repairs. Decision pending final arithmetic and attribution review.
+**INCONCLUSIVE**. [Final results](results.md) and [independent review](review.md) establish the allocation savings and the two unresolved latency gates. Research is closed. The research-only commit is prepared for the draft against main. The publication receipt, including the three final head identities and one CI snapshot, belongs with the PR handoff because it depends on the commit itself.
 
-Next action is to submit the full campaign analysis to the same reviewer for pass 2.
+Next action is draft publication and head verification, then stop.
