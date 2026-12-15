@@ -1,0 +1,116 @@
+diff --git a/pkg/internal/lifetime/boundary.go b/pkg/internal/lifetime/boundary.go
+index eb1959b..d77fac0 100644
+--- a/pkg/internal/lifetime/boundary.go
++++ b/pkg/internal/lifetime/boundary.go
+@@ -58,0 +59 @@ type (
++		spare            *node // unlinked, empty, private to this root under its mutex
+@@ -209 +210,8 @@ func (s *Boundary) activate() bool {
+-		s.n = &node{b: p.b, next: p.first}
++		if n := p.b.spare; n != nil {
++			p.b.spare = nil
++			n.next = p.first
++			s.n = n
++		} else {
++			s.n = &node{b: p.b, next: p.first}
++		}
++
+@@ -320,0 +329,8 @@ func (s *Boundary) drain() (err error) {
++		// settle exhausted pending work, children, records and callbacks.
++		// A joiner waits on the account and retests the old scope's state.
++		// No other activation can take this node until after ended below.
++		if n.b.spare == nil {
++			n.prev, n.next = nil, nil
++			n.b.spare = n
++		}
++
+@@ -407,0 +424 @@ func (r *Root) detach() (Policy, error) {
++		p.book.spare = nil
+diff --git a/pkg/internal/lifetime/spare_test.go b/pkg/internal/lifetime/spare_test.go
+new file mode 100644
+index 0000000..d636b16
+--- /dev/null
++++ b/pkg/internal/lifetime/spare_test.go
+@@ -0,0 +1,83 @@
++package lifetime
++
++import (
++	"context"
++	"errors"
++	"testing"
++	"testing/synctest"
++)
++
++// Hold the middle sibling's release open with a second End waiting. A new
++// sibling may acquire concurrently but cannot take the draining node. Only
++// the empty bookkeeping can be reused after the original scope expires.
++func TestSpareAfterJoin(t *testing.T) {
++	synctest.Test(t, func(t *testing.T) {
++		r := Begin(context.Background(), Policy{Limit: 4})
++		w := new(physical)
++		left, a := Open(r, false)
++		hold(t, left, w)
++		old, s := Open(r, false)
++		start, finish := make(chan struct{}), make(chan struct{})
++		injected := errors.New("middle release")
++		_, grant, err := Acquire(old, Private, func(context.Context) (int, func() error, error) {
++			return 1, func() error {
++				close(start)
++				<-finish
++
++				return injected
++			}, nil
++		})
++		if err != nil {
++			t.Fatal(err)
++		}
++
++		n := s.n
++		first, second := make(chan error, 1), make(chan error, 1)
++		go func() { first <- s.End() }()
++		<-start
++		go func() { second <- s.End() }()
++		synctest.Wait()
++
++		right, b := Open(r, false)
++		hold(t, right, w)
++		if len(second) != 0 || b.n == n || n.b.spare != nil || n.prev != b || n.next != a {
++			t.Fatal("early return, early reuse or incorrect sibling links")
++		}
++
++		close(finish)
++		if e, joined := <-first, <-second; e != injected || joined != nil {
++			t.Fatal(e, joined)
++		}
++
++		if s.n != nil || n.b.spare != n || *n != (node{b: r.n.b}) || grant.d.release != nil || grant.d.local != nil {
++			t.Fatal("detached bookkeeping or grant still holds payload or links")
++		}
++
++		next, reused := Open(r, false)
++		hold(t, next, w)
++		if reused == s || reused.n != n || n.b.spare != nil || n.next != b || b.n.next != a {
++			t.Fatal("expected reuse of bookkeeping alone")
++		}
++
++		if _, _, err := Acquire(old, Private, w.open); err != ErrExpired {
++			t.Fatal("revived old authority", err)
++		}
++
++		if grant.Release(next) != ErrClaim || s.End() != nil {
++			t.Fatal("old authority interfered with the new scope")
++		}
++
++		w.want(t, 3, 0)
++		if err := reused.End(); err != nil {
++			t.Fatal(err)
++		}
++
++		w.want(t, 3, 1)
++		p, err := r.Detach()
++		if err != nil || p.book == nil || p.book.spare != nil || p.Count() != 0 || p.Close() != nil {
++			t.Fatal("storage crossed handoff", err)
++		}
++
++		w.want(t, 3, 3)
++	})
++}

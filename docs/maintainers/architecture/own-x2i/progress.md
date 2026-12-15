@@ -34,8 +34,10 @@ Charged at 2026-12-15T13:58:38Z. Slot closes at 2026-12-15T14:38:38.957524Z. 0 c
 
 Charged at 2026-12-15T14:01:51Z. Slot closes at 2026-12-15T14:41:51.155744Z. One consecutive miss. A second closes exploration. See the [frozen card](proposals.md) for the target, expected signal, falsifier and cost.
 
+At 14:03, charged the only pre-freeze repair for a concrete witness defect. The new witness shared one physical checker across three concurrent resources. That checker requires peak ≤ 1 and exactly one release per instance. Its observed peak of three was correct for the shared checker. Preserve the [original patch](trials/2/before-repair.patch) and [failure](evidence/slot2/before-repair.txt). Give each sibling its own checker without changing the trial implementation or any inherited assertion.
+
 ## Current checkpoint
 
-Trial 2 is active, with one survey and one infrastructure retry spent. No screen for this slot yet. No repair, selection, confirmation or follow-up.
+Trial 2 active. One consecutive miss, 1 infrastructure retry and the only repair spent. No screen yet, no candidate selected. No confirmation, follow-up, review, decision or publication.
 
-Next action is to derive and check trial 2 from G.
+Next action is to correct the witness and recheck it before this trial's screen.
