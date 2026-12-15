@@ -1,0 +1,2046 @@
+host darwin arm64 go1.27.4 logical CPUs 12
+GOMAXPROCS=2
+GOGC=100
+GOWORK=off
+GOTOOLCHAIN=local
+GOFLAGS=
+CGO_ENABLED=1
+arms G H NG dup=H NH
+duration 150ms rounds 16
+binary G 6eb781c204b93824493e695e1bcf536d4c22db0eb8711861a54b467c64e65f43
+binary H f1f9a67782f54d0d9ad69f6c56407a6ab0048201105bbabcacd1f758b797d11e
+binary NG 050d040f48072ff38ccba636220be5828aa5da3d7cd13e3947f0e2d2dc586abe
+binary dup=H f1f9a67782f54d0d9ad69f6c56407a6ab0048201105bbabcacd1f758b797d11e
+binary NH 2c5d34e4ad5893e1072b3c215a950f4d9eedfa1830f84d3ab4caa25cbb469ec1
+load { 2.66 2.81 2.11 }
+round 1 arm 1 G 2026-12-15T00:08:03.016717Z
+exec $scratch/w/G $scratch/w/x2h-G.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1429899	       125.6 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       159.1 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26542	      6779 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1000000	       166.6 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   21574	      8310 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  316376	       546.6 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   26569	      6835 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  169153	      1031 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  133092	      1358 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2486582	        72.14 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	39515564	         4.465 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2848647	        62.94 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2515688	        70.65 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4154696	        43.65 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       211.3 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4196370	        41.87 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  922051	       238.1 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  796386	       268.7 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  271356	       694.2 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  379843	       494.6 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  399580	       471.6 ns/op	     474 B/op	      13 allocs/op
+PASS
+round 1 arm 2 H 2026-12-15T00:08:06.955136Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1423896	       126.7 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       160.3 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   25836	      6904 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1097792	       163.7 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   21949	      8207 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  307692	       540.5 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   26746	      6655 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  170670	      1029 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  134182	      1356 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2550385	        70.89 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40279719	         4.458 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2904339	        61.85 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2571356	        70.58 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4138783	        43.88 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       210.4 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4235347	        42.19 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  920461	       238.2 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  780769	       274.1 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  223485	       830.5 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  369236	       489.0 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  408672	       464.4 ns/op	     474 B/op	      13 allocs/op
+PASS
+round 1 arm 3 NG 2026-12-15T00:08:10.901781Z
+exec $scratch/w/NG $scratch/w/x2h-NG.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2         	 1426746	       125.8 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	 1000000	       160.1 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	   26152	      6815 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	 1000000	       164.1 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	   21669	      8350 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	  313159	       537.6 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	   26907	      6642 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	  166236	      1041 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	  130905	      1411 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	 3406281	        52.22 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	40743956	         4.451 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	 4019306	        58.57 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	 3161090	        55.80 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	 3807706	        47.88 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 1 arm 4 dup=H 2026-12-15T00:08:13.498869Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1323386	       133.1 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       159.9 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26208	      6834 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1000000	       167.5 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   20870	      8464 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  322010	       537.9 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   27004	      6711 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  172941	      1039 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  128584	      1377 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2547451	        70.29 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40690232	         4.419 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2877237	        62.41 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2572656	        69.88 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4145323	        43.57 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       214.8 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 3927489	        43.30 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  907753	       239.7 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  749296	       274.9 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  220752	       831.3 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  376332	       487.8 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  380311	       471.0 ns/op	     474 B/op	      13 allocs/op
+PASS
+round 1 arm 5 NH 2026-12-15T00:08:17.409454Z
+exec $scratch/w/NH $scratch/w/x2h-NH.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2         	 1415262	       126.5 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	 1000000	       161.8 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	   25768	      6938 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	 1000000	       164.0 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	   21639	      8327 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	  325494	       542.4 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	   26499	      6749 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	  167419	      1034 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	  133732	      1363 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	 3307926	        53.87 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	40762410	         4.493 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	 3881456	        46.09 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	 3393966	        51.94 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	 4093603	        43.88 ns/op	      56 B/op	       2 allocs/op
+PASS
+load { 3.05 2.88 2.15 }
+round 2 arm 1 NH 2026-12-15T00:08:19.959539Z
+exec $scratch/w/NH $scratch/w/x2h-NH.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2         	 1410285	       127.6 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	 1000000	       161.2 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	   26300	      6872 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	 1000000	       164.3 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	   21432	      8283 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	  326997	       536.1 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	   26931	      6647 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	  167085	      1035 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	  132506	      1357 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	 3362434	        53.87 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	39131854	         4.470 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	 3936584	        45.77 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	 3492147	        51.06 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	 4101332	        43.87 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 2 arm 2 dup=H 2026-12-15T00:08:22.499154Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1437387	       125.0 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       161.4 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26420	      6818 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1076118	       166.9 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   21223	      8467 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  315717	       533.8 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   26824	      6750 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  168610	      1053 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  128704	      1385 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2515777	        71.21 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	39015931	         4.471 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2914156	        61.95 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2547618	        70.39 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4133508	        43.80 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       211.6 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4308740	        41.66 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  863706	       239.7 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  732662	       275.4 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  225172	       830.7 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  376066	       486.3 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  400608	       466.5 ns/op	     474 B/op	      13 allocs/op
+PASS
+round 2 arm 3 NG 2026-12-15T00:08:26.421906Z
+exec $scratch/w/NG $scratch/w/x2h-NG.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2         	 1432552	       126.0 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	 1000000	       160.2 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	   26340	      6826 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	 1104562	       163.0 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	   21604	      8262 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	  322654	       533.8 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	   26974	      6674 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	  167604	      1035 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	  133912	      1350 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	 3416596	        52.87 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	40463077	         4.485 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	 4015204	        44.89 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	 3506772	        51.30 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	 4121724	        43.72 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 2 arm 4 H 2026-12-15T00:08:28.983356Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1429843	       126.2 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       159.2 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26157	      6863 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1093118	       164.5 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   21718	      8338 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  312284	       535.7 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   26110	      6815 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  170703	      1034 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  133440	      1359 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2558095	        70.66 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40588533	         4.452 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2904837	        61.70 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2471206	        71.12 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4118372	        43.78 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       209.9 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4217422	        42.11 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  906476	       238.4 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  746938	       277.5 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  220038	       838.6 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  389212	       489.5 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  380542	       463.5 ns/op	     474 B/op	      13 allocs/op
+PASS
+round 2 arm 5 G 2026-12-15T00:08:32.911865Z
+exec $scratch/w/G $scratch/w/x2h-G.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1443393	       124.6 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       159.1 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   25884	      6924 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1102027	       163.1 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   21612	      8306 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  297784	       556.7 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   26512	      6701 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  175980	      1026 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  131948	      1348 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2563962	        70.26 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	39105644	         4.445 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2773797	        64.33 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2540830	        70.06 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4104832	        43.58 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       209.2 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4257692	        42.16 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  901633	       239.3 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  790918	       269.7 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  262518	       705.1 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  383917	       490.8 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  405712	       466.3 ns/op	     474 B/op	      13 allocs/op
+PASS
+load { 2.62 2.79 2.13 }
+round 3 arm 1 H 2026-12-15T00:08:36.849151Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1422672	       126.5 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       158.5 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26088	      6824 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1000000	       163.3 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   21889	      8214 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  320421	       534.1 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   26299	      6762 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  173442	      1040 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  127941	      1384 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2550822	        70.43 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40425591	         4.512 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2827124	        62.49 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2557294	        70.33 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4068121	        44.52 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       212.6 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 3964171	        44.11 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  918601	       241.8 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  773209	       292.0 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  221175	       829.2 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  373776	       487.2 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  407766	       460.2 ns/op	     474 B/op	      13 allocs/op
+PASS
+round 3 arm 2 NG 2026-12-15T00:08:40.791026Z
+exec $scratch/w/NG $scratch/w/x2h-NG.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2         	 1431732	       125.3 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	 1000000	       158.4 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	   26622	      6768 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	 1000000	       162.3 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	   21824	      8211 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	  322602	       530.7 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	   26558	      6671 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	  172688	      1023 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	  132936	      1353 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	 3472514	        52.11 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	40114030	         4.430 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	 4039855	        44.65 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	 3510764	        50.54 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	 4113615	        43.50 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 3 arm 3 dup=H 2026-12-15T00:08:43.32489Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1430322	       125.8 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       158.6 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26390	      6833 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  954632	       164.0 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   21813	      8243 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  325251	       532.0 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   26672	      6671 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  176164	      1026 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  133196	      1364 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2551231	        70.54 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40511260	         4.421 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2886424	        61.66 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2554356	        70.08 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4140445	        43.94 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       209.1 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4332937	        41.42 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  910508	       236.6 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  775234	       273.0 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  224703	       826.2 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  368437	       487.2 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  413685	       459.6 ns/op	     474 B/op	      13 allocs/op
+PASS
+round 3 arm 4 NH 2026-12-15T00:08:47.247517Z
+exec $scratch/w/NH $scratch/w/x2h-NH.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2         	 1444118	       124.8 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	 1000000	       158.7 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	   26751	      6742 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	 1104104	       162.7 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	   21975	      8185 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	  334036	       525.9 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	   27194	      6567 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	  175732	      1022 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	  128900	      1358 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	 3392121	        52.99 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	40820565	         4.410 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	 3952243	        45.57 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	 3578258	        50.08 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	 4141456	        43.43 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 3 arm 5 G 2026-12-15T00:08:49.809005Z
+exec $scratch/w/G $scratch/w/x2h-G.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1437963	       125.4 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       158.0 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26924	      6719 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1000000	       167.0 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   21997	      8139 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  327888	       530.7 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   26815	      6656 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  177420	      1019 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  134962	      1348 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2560951	        70.28 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40791277	         4.409 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2873740	        62.65 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2550349	        70.19 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4123612	        43.44 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       209.2 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4264294	        41.94 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  927535	       237.3 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  795828	       266.5 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  271320	       689.2 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  380907	       488.8 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  409824	       462.5 ns/op	     474 B/op	      13 allocs/op
+PASS
+load { 2.48 2.75 2.13 }
+round 4 arm 1 G 2026-12-15T00:08:53.757435Z
+exec $scratch/w/G $scratch/w/x2h-G.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1435678	       125.3 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       158.9 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26662	      6751 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1100353	       163.6 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   21890	      8183 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  328010	       528.8 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   26748	      6695 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  176542	      1025 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  132660	      1356 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2539880	        70.70 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40772409	         4.421 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2878300	        62.71 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2569498	        69.56 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4169404	        43.22 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       209.0 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4272075	        41.73 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  929952	       236.6 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  783800	       267.3 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  271638	       691.9 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  382131	       489.0 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  408981	       465.5 ns/op	     474 B/op	      13 allocs/op
+PASS
+round 4 arm 2 NH 2026-12-15T00:08:57.711894Z
+exec $scratch/w/NH $scratch/w/x2h-NH.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2         	 1444081	       124.8 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	 1000000	       158.4 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	   26335	      6777 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	  937988	       163.6 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	   21330	      8298 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	  322654	       527.7 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	   27181	      6606 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	  173557	      1024 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	  134038	      1354 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	 3383386	        53.45 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	40643522	         4.414 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	 3951828	        45.56 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	 3464007	        51.15 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	 4108873	        43.81 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 4 arm 3 dup=H 2026-12-15T00:09:00.239729Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1441560	       124.9 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       157.9 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26277	      6792 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1000000	       164.5 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   21768	      8216 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  322705	       527.6 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   26970	      6648 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  173702	      1027 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  132518	      1364 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2543510	        70.51 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40280846	         4.413 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2909546	        61.46 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2577501	        69.76 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4157935	        43.22 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       209.1 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4316167	        41.53 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  920950	       237.1 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  780036	       272.6 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  225256	       822.9 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  379575	       488.6 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  390616	       465.2 ns/op	     474 B/op	      13 allocs/op
+PASS
+round 4 arm 4 NG 2026-12-15T00:09:04.159503Z
+exec $scratch/w/NG $scratch/w/x2h-NG.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2         	 1439804	       124.7 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	 1000000	       157.4 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	   26772	      6712 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	 1000000	       161.6 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	   22101	      8151 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	  326374	       525.4 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	   27343	      6560 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	  174717	      1020 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	  132188	      1355 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	 3464824	        51.98 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	40625560	         4.412 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	 4054612	        44.42 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	 3526964	        50.36 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	 4168854	        43.21 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 4 arm 5 H 2026-12-15T00:09:06.697591Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1440687	       125.1 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       157.9 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26568	      6784 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1103929	       163.8 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   22086	      8168 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  332996	       527.8 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   26955	      6654 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  174699	      1020 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  133604	      1349 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2557725	        70.18 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40694822	         4.412 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2930748	        61.26 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2570211	        69.54 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4145797	        43.23 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       209.9 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4284133	        41.48 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  909549	       237.6 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  770272	       274.1 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  225135	       830.7 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  365766	       488.4 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  411612	       464.0 ns/op	     474 B/op	      13 allocs/op
+PASS
+load { 2.33 2.70 2.12 }
+round 5 arm 1 NG 2026-12-15T00:09:10.646184Z
+exec $scratch/w/NG $scratch/w/x2h-NG.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2         	 1447136	       124.4 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	 1000000	       157.9 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	   26576	      6789 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	 1117743	       161.2 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	   21927	      8198 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	  327766	       528.4 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	   27444	      6570 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	  175677	      1027 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	  134684	      1353 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	 3465274	        52.12 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	40401400	         4.415 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	 4050655	        44.44 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	 3531032	        50.42 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	 4131618	        43.55 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 5 arm 2 dup=H 2026-12-15T00:09:13.210628Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1440300	       124.7 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       157.8 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26302	      6810 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1000000	       162.5 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   21784	      8268 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  332511	       527.0 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   27024	      6641 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  176726	      1020 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  133780	      1350 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2570485	        69.96 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40664566	         4.411 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2930138	        61.21 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2562033	        69.71 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4142997	        43.31 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       210.4 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4306099	        41.57 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  921816	       239.8 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  779642	       273.6 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  223585	       826.1 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  377226	       485.8 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  414777	       460.4 ns/op	     474 B/op	      13 allocs/op
+PASS
+round 5 arm 3 NH 2026-12-15T00:09:17.147311Z
+exec $scratch/w/NH $scratch/w/x2h-NH.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2         	 1433734	       125.0 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	 1000000	       158.7 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	   26658	      6740 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	 1112635	       161.6 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	   22072	      8169 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	  332870	       526.0 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	   27090	      6560 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	  176314	      1017 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	  130586	      1346 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	 3376426	        53.10 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	40558041	         4.413 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	 3949880	        45.62 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	 3604832	        49.89 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	 4152372	        43.28 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 5 arm 4 G 2026-12-15T00:09:19.704011Z
+exec $scratch/w/G $scratch/w/x2h-G.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1437512	       125.1 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       157.4 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26697	      6764 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1000000	       162.4 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   21990	      8206 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  318710	       531.4 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   26816	      6663 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  175444	      1017 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  133287	      1346 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2564839	        70.37 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40709014	         4.412 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2892156	        62.16 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2555733	        69.73 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4141417	        43.15 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       209.9 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4276629	        41.62 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  917313	       237.4 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  794890	       267.3 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  271532	       690.3 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  375586	       488.3 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  404286	       465.6 ns/op	     474 B/op	      13 allocs/op
+PASS
+round 5 arm 5 H 2026-12-15T00:09:23.630688Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1433142	       125.8 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       158.5 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26452	      6752 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1000000	       162.3 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   22035	      8163 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  328626	       529.5 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   27099	      6640 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  173394	      1022 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  134172	      1360 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2564036	        69.97 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40745875	         4.418 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2930578	        61.29 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2598907	        69.18 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4158404	        43.15 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       208.5 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4277443	        41.49 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  920892	       236.0 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  782197	       275.1 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  225160	       827.7 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  374161	       485.0 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  407254	       460.3 ns/op	     474 B/op	      13 allocs/op
+PASS
+load { 2.18 2.65 2.12 }
+round 6 arm 1 H 2026-12-15T00:09:27.563735Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1439848	       124.9 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       159.2 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26760	      6771 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1000000	       162.3 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   21840	      8201 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  325124	       528.9 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   26979	      6652 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  175980	      1024 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  133395	      1355 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2566766	        70.11 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	41071669	         4.409 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2924102	        61.49 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2587023	        69.47 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4132629	        44.03 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       209.5 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4308968	        41.46 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  921619	       237.2 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  779234	       272.3 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  223942	       826.3 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  370046	       487.6 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  409466	       460.6 ns/op	     474 B/op	      13 allocs/op
+PASS
+round 6 arm 2 G 2026-12-15T00:09:31.496963Z
+exec $scratch/w/G $scratch/w/x2h-G.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1424910	       125.7 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       158.1 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26407	      6781 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1000000	       163.0 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   21993	      8146 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  328789	       525.2 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   26802	      6681 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  172231	      1023 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  133928	      1347 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2536150	        70.72 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40497589	         4.417 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2858761	        62.50 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2573649	        69.60 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4110703	        43.49 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       209.9 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4275026	        41.91 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  917178	       236.9 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  796826	       266.6 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  269634	       690.2 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  380425	       487.8 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  405420	       461.8 ns/op	     474 B/op	      13 allocs/op
+PASS
+round 6 arm 3 NH 2026-12-15T00:09:35.422424Z
+exec $scratch/w/NH $scratch/w/x2h-NH.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2         	 1436874	       125.4 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	 1000000	       158.7 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	   26328	      6783 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	 1000000	       162.8 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	   21859	      8240 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	  320191	       529.9 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	   26342	      6861 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	  175622	      1021 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	  133190	      1350 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	 3360237	        53.35 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	40659964	         4.414 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	 3942469	        45.62 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	 3533360	        50.00 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	 4193115	        43.20 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 6 arm 4 dup=H 2026-12-15T00:09:37.964014Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1442940	       124.6 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       157.5 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26610	      6776 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1000000	       162.1 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   22052	      8180 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  322690	       526.6 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   27079	      6639 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  175034	      1021 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  132571	      1354 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2577247	        70.04 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40738194	         4.415 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2929291	        61.29 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2578790	        69.59 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4119165	        43.40 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       210.2 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4246334	        43.39 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  897811	       244.0 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  723399	       278.1 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  223339	       833.1 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  375949	       488.0 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  404520	       463.8 ns/op	     474 B/op	      13 allocs/op
+PASS
+round 6 arm 5 NG 2026-12-15T00:09:41.886408Z
+exec $scratch/w/NG $scratch/w/x2h-NG.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2         	 1440519	       124.8 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	 1000000	       159.0 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	   26673	      6704 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	 1000000	       162.3 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	   22032	      8174 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	  325791	       530.7 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	   27398	      6547 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	  175147	      1021 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	  134823	      1345 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	 3460664	        52.14 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	40561862	         4.416 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	 4050662	        44.45 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	 3524030	        50.32 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	 4174646	        43.28 ns/op	      56 B/op	       2 allocs/op
+PASS
+load { 2.06 2.60 2.11 }
+round 7 arm 1 dup=H 2026-12-15T00:09:44.433466Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1438064	       124.8 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       158.8 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26738	      6783 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1104577	       163.0 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   21886	      8236 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  330580	       527.0 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   26960	      6677 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  169610	      1050 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  127651	      1381 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2554459	        70.36 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40606086	         4.415 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2919966	        61.45 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2553780	        70.07 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4126510	        43.76 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       210.2 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4286908	        41.63 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  918015	       236.4 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  775722	       272.8 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  224253	       826.1 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  374810	       486.3 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  413586	       460.5 ns/op	     474 B/op	      13 allocs/op
+PASS
+round 7 arm 2 NH 2026-12-15T00:09:48.38012Z
+exec $scratch/w/NH $scratch/w/x2h-NH.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2         	 1448776	       124.5 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	 1000000	       157.5 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	   26409	      6774 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	 1000000	       161.8 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	   22167	      8150 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	  319278	       526.8 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	   27129	      6581 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	  174254	      1020 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	  134200	      1351 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	 3393193	        53.20 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	40472174	         4.414 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	 3944620	        45.59 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	 3592066	        50.10 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	 4117371	        43.60 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 7 arm 3 G 2026-12-15T00:09:50.917536Z
+exec $scratch/w/G $scratch/w/x2h-G.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1438194	       124.9 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       158.7 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26539	      6780 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1000000	       162.5 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   21906	      8224 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  319087	       531.7 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   27031	      6668 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  174846	      1026 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  134002	      1352 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2548522	        70.46 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40802068	         4.417 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2871081	        62.72 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2583255	        69.54 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4157887	        43.27 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       209.0 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4312022	        41.64 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  915718	       236.6 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  796195	       266.2 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  270175	       689.6 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  377173	       487.6 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  401430	       463.9 ns/op	     474 B/op	      13 allocs/op
+PASS
+round 7 arm 4 H 2026-12-15T00:09:54.843841Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1433203	       125.2 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       158.8 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26497	      6798 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1000000	       161.7 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   21922	      8193 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  324314	       530.0 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   27093	      6629 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  173523	      1028 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  131486	      1356 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2567918	        70.43 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40553857	         4.415 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2942774	        61.25 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2568734	        69.59 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4140246	        43.46 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       209.0 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4326415	        41.61 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  919833	       236.7 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  761730	       271.8 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  224388	       825.8 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  379756	       485.8 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  413484	       460.7 ns/op	     474 B/op	      13 allocs/op
+PASS
+round 7 arm 5 NG 2026-12-15T00:09:58.768159Z
+exec $scratch/w/NG $scratch/w/x2h-NG.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2         	 1437222	       124.9 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	 1000000	       158.4 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	   26552	      6783 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	  971025	       161.9 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	   21878	      8197 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	  341296	       528.6 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	   27166	      6613 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	  175791	      1021 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	  134042	      1372 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	 3424236	        52.13 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	40534076	         4.413 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	 4051532	        44.43 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	 3592634	        50.34 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	 4157851	        43.18 ns/op	      56 B/op	       2 allocs/op
+PASS
+load { 1.90 2.53 2.09 }
+round 8 arm 1 NG 2026-12-15T00:10:01.319814Z
+exec $scratch/w/NG $scratch/w/x2h-NG.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2         	 1431910	       125.1 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	 1000000	       157.3 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	   26458	      6779 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	 1000000	       162.4 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	   22069	      8187 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	  328686	       528.6 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	   27402	      6580 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	  175137	      1018 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	  133495	      1348 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	 3457692	        52.17 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	40527222	         4.415 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	 4051102	        44.45 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	 3495931	        50.46 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	 4174836	        43.32 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 8 arm 2 H 2026-12-15T00:10:03.860364Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1440110	       125.0 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       158.9 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26271	      6841 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1110860	       162.3 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   21776	      8224 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  330930	       525.0 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   27159	      6623 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  177014	      1022 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  130149	      1360 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2565871	        70.21 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40646202	         4.415 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2919496	        61.52 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2584700	        69.05 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4154348	        43.16 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       207.2 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4361041	        40.72 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  928134	       235.9 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  774234	       271.8 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  224116	       825.6 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  375968	       485.6 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  412843	       459.1 ns/op	     474 B/op	      13 allocs/op
+PASS
+round 8 arm 3 G 2026-12-15T00:10:07.800405Z
+exec $scratch/w/G $scratch/w/x2h-G.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1444311	       124.7 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       157.6 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26361	      6800 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1103059	       162.9 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   22040	      8204 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  323815	       530.5 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   26844	      6672 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  176521	      1018 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  133713	      1352 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2553636	        70.41 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40600736	         4.412 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2886561	        62.30 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2570714	        69.43 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4182244	        43.21 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       209.6 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4255880	        41.84 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  925370	       237.5 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  785296	       266.8 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  270841	       689.3 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  375592	       486.5 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  407893	       462.8 ns/op	     474 B/op	      13 allocs/op
+PASS
+round 8 arm 4 NH 2026-12-15T00:10:11.747026Z
+exec $scratch/w/NH $scratch/w/x2h-NH.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2         	 1408848	       126.7 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	 1000000	       158.2 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	   26744	      6713 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	 1108231	       162.5 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	   21628	      8281 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	  322996	       534.0 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	   26709	      6632 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	  175994	      1020 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	  133798	      1353 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	 3391612	        53.09 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	40738572	         4.412 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	 3930284	        45.65 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	 3564226	        51.48 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	 4080414	        43.73 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 8 arm 5 dup=H 2026-12-15T00:10:14.309451Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1424204	       126.1 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       158.3 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26556	      6774 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1000000	       164.5 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   21477	      8366 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  318278	       537.1 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   26685	      6686 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  174000	      1027 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  133495	      1361 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2554021	        70.26 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40562995	         4.413 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2912899	        61.51 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2554968	        70.48 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4125778	        43.66 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       209.4 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4238622	        41.84 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  921973	       237.1 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  778308	       272.9 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  224274	       825.7 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  379876	       487.5 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  408274	       462.4 ns/op	     474 B/op	      13 allocs/op
+PASS
+load { 1.92 2.50 2.09 }
+round 9 arm 1 NH 2026-12-15T00:10:18.243387Z
+exec $scratch/w/NH $scratch/w/x2h-NH.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2         	 1444922	       125.2 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	 1000000	       158.3 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	   26502	      6887 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	 1000000	       165.2 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	   21739	      8222 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	  326407	       528.8 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	   27436	      6573 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	  174312	      1025 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	  133066	      1355 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	 3390253	        53.11 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	40548156	         4.414 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	 3925587	        45.66 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	 3576366	        50.21 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	 4120072	        43.47 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 9 arm 2 G 2026-12-15T00:10:20.792507Z
+exec $scratch/w/G $scratch/w/x2h-G.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1432971	       125.5 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       158.0 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26624	      6750 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1000000	       164.3 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   22058	      8174 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  324966	       527.9 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   26958	      6676 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  173251	      1016 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  134733	      1348 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2549774	        70.60 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40653848	         4.413 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2875394	        62.35 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2582996	        69.33 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4177718	        43.15 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       211.4 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4190386	        42.15 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  911353	       236.6 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  799658	       266.9 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  270931	       689.5 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  365785	       487.6 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  404595	       465.4 ns/op	     474 B/op	      13 allocs/op
+PASS
+round 9 arm 3 H 2026-12-15T00:10:24.71888Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1436560	       125.5 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       158.1 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   25950	      6839 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1000000	       162.1 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   22033	      8157 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  326466	       530.5 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   27013	      6624 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  174258	      1024 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  134397	      1350 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2552925	        70.32 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40634347	         4.412 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2926798	        61.33 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2554226	        70.37 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4133725	        43.34 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       208.1 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4362283	        41.10 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  912007	       239.6 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  774026	       274.1 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  224214	       828.7 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  376138	       484.9 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  412000	       460.8 ns/op	     474 B/op	      13 allocs/op
+PASS
+round 9 arm 4 NG 2026-12-15T00:10:28.645745Z
+exec $scratch/w/NG $scratch/w/x2h-NG.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2         	 1443303	       124.7 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	 1000000	       157.6 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	   26641	      6759 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	 1000000	       162.0 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	   22086	      8168 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	  329307	       528.4 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	   27207	      6561 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	  175452	      1022 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	  135591	      1352 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	 3442414	        52.35 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	39219957	         4.442 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	 4046664	        44.44 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	 3382404	        51.49 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	 4118568	        43.67 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 9 arm 5 dup=H 2026-12-15T00:10:31.184697Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1444155	       124.9 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       158.4 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26582	      6787 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1000000	       162.5 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   22038	      8158 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  321952	       532.3 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   26964	      6655 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  173635	      1024 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  134181	      1354 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2544411	        70.92 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40510886	         4.436 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2831238	        62.21 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2533852	        70.00 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4153294	        43.30 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       209.9 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4228284	        41.76 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  914613	       238.6 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  769490	       272.7 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  224580	       827.0 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  369859	       487.9 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  401206	       463.0 ns/op	     474 B/op	      13 allocs/op
+PASS
+load { 1.86 2.46 2.08 }
+round 10 arm 1 dup=H 2026-12-15T00:10:35.101889Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1432513	       125.6 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       157.9 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26312	      6760 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1000000	       162.6 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   21942	      8195 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  325899	       527.0 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   26956	      6645 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  175166	      1028 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  134164	      1351 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2565291	        70.00 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40658440	         4.412 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2924473	        61.24 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2572267	        69.54 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4149412	        43.33 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       208.4 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4358533	        41.27 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  919363	       236.6 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  776223	       273.4 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  223807	       826.8 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  360501	       485.9 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  411216	       458.3 ns/op	     474 B/op	      13 allocs/op
+PASS
+round 10 arm 2 NG 2026-12-15T00:10:39.018981Z
+exec $scratch/w/NG $scratch/w/x2h-NG.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2         	 1440290	       125.4 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	 1000000	       165.1 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	   26167	      6809 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	 1110882	       162.0 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	   22159	      8180 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	  323650	       533.3 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	   27310	      6594 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	  174644	      1027 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	  135201	      1353 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	 3468093	        52.05 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	40666854	         4.412 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	 4051977	        44.43 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	 3546139	        50.18 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	 4179549	        43.25 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 10 arm 3 H 2026-12-15T00:10:41.592592Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1443244	       125.0 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       158.7 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26516	      6764 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1000000	       162.5 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   21996	      8193 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  321127	       528.8 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   27141	      6627 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  173457	      1019 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  134580	      1346 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2556640	        70.46 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40695973	         4.412 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2937242	        63.92 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2579948	        69.68 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4118616	        43.32 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       208.4 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4341559	        41.44 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  915699	       235.8 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  774442	       274.0 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  223070	       824.4 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  374557	       487.9 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  410746	       462.3 ns/op	     474 B/op	      13 allocs/op
+PASS
+round 10 arm 4 G 2026-12-15T00:10:45.521801Z
+exec $scratch/w/G $scratch/w/x2h-G.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1442536	       124.7 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       157.9 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26558	      6796 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1106018	       162.7 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   21979	      8162 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  331610	       528.4 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   26986	      6652 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  178262	      1014 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  131084	      1346 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2562240	        70.34 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40575184	         4.413 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2877546	        62.57 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2554155	        70.07 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4181095	        43.50 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       209.5 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4272142	        41.72 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  927535	       237.0 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  796371	       266.8 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  271651	       690.8 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  386065	       486.1 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  409789	       463.6 ns/op	     474 B/op	      13 allocs/op
+PASS
+round 10 arm 5 NH 2026-12-15T00:10:49.480298Z
+exec $scratch/w/NH $scratch/w/x2h-NH.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2         	 1439667	       125.0 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	 1000000	       157.7 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	   26421	      6759 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	 1000000	       162.2 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	   21852	      8195 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	  324513	       527.8 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	   27044	      6607 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	  174273	      1023 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	  133174	      1353 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	 3397347	        53.22 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	40767793	         4.411 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	 3948099	        45.56 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	 3580461	        50.07 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	 4124742	        43.34 ns/op	      56 B/op	       2 allocs/op
+PASS
+load { 1.82 2.41 2.07 }
+round 11 arm 1 G 2026-12-15T00:10:52.022244Z
+exec $scratch/w/G $scratch/w/x2h-G.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1454263	       123.5 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       156.1 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26247	      6884 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1115282	       161.3 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   21975	      8156 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  334204	       523.6 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   26641	      6687 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  175549	      1024 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  134743	      1354 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2547078	        70.41 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40720914	         4.414 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2873986	        62.28 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2573960	        69.58 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4172368	        43.18 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       208.3 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4292557	        41.61 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  924380	       237.0 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  799230	       266.6 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  271082	       691.0 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  372682	       489.0 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  410590	       463.8 ns/op	     474 B/op	      13 allocs/op
+PASS
+round 11 arm 2 H 2026-12-15T00:10:55.972358Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1438227	       125.2 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       157.6 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26349	      6789 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1000000	       162.2 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   22045	      8171 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  330945	       528.0 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   27004	      6659 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  176194	      1026 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  134995	      1351 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2564106	        70.12 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40811698	         4.430 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2881432	        61.61 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2575890	        69.80 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4171228	        43.50 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       208.8 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4353306	        41.29 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  914149	       237.2 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  783162	       273.0 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  224106	       827.3 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  375142	       486.1 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  413404	       462.0 ns/op	     474 B/op	      13 allocs/op
+PASS
+round 11 arm 3 NG 2026-12-15T00:10:59.911755Z
+exec $scratch/w/NG $scratch/w/x2h-NG.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2         	 1433649	       126.0 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	 1000000	       158.8 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	   26764	      6740 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	 1000000	       163.7 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	   21932	      8181 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	  327895	       524.3 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	   27277	      6576 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	  173898	      1024 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	  132368	      1353 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	 3477946	        51.87 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	40712090	         4.415 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	 4051548	        44.75 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	 3540086	        50.31 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	 4144242	        43.26 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 11 arm 4 dup=H 2026-12-15T00:11:02.456977Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1438144	       125.0 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       157.8 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26326	      6813 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1000000	       162.7 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   21866	      8208 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  319800	       529.7 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   27025	      6632 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  174034	      1023 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  135304	      1354 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2565783	        70.21 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40410080	         4.414 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2940823	        61.31 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2568980	        69.55 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4165372	        43.25 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       207.3 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4309840	        41.60 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  917878	       235.9 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  765170	       272.4 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  224328	       822.6 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  374418	       485.9 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  407776	       460.5 ns/op	     474 B/op	      13 allocs/op
+PASS
+round 11 arm 5 NH 2026-12-15T00:11:06.373838Z
+exec $scratch/w/NH $scratch/w/x2h-NH.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2         	 1439101	       125.0 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	 1000000	       159.0 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	   26386	      6822 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	 1106277	       162.3 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	   22023	      8202 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	  331776	       528.4 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	   27130	      6570 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	  176888	      1016 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	  133820	      1348 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	 3378142	        53.25 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	40820185	         4.414 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	 3949023	        45.57 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	 3570840	        50.20 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	 4105578	        43.41 ns/op	      56 B/op	       2 allocs/op
+PASS
+load { 1.71 2.36 2.06 }
+round 12 arm 1 NH 2026-12-15T00:11:08.940905Z
+exec $scratch/w/NH $scratch/w/x2h-NH.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2         	 1435412	       124.9 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	 1000000	       158.4 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	   26658	      6768 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	 1000000	       162.2 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	   22076	      8166 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	  323077	       528.8 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	   27324	      6583 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	  174685	      1021 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	  134616	      1351 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	 3399957	        53.03 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	40534833	         4.415 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	 3952435	        45.58 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	 3518410	        50.39 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	 4138984	        43.58 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 12 arm 2 dup=H 2026-12-15T00:11:11.483064Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1438162	       125.0 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       159.0 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26746	      6725 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1000000	       162.0 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   21993	      8181 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  324681	       528.7 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   27078	      6640 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  175414	      1021 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  135123	      1353 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2563659	        70.49 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40319572	         4.413 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2922998	        61.38 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2582965	        69.44 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4158223	        43.43 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       209.2 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4293290	        41.82 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  919970	       237.6 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  774734	       274.3 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  224690	       827.2 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  378993	       487.5 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  411252	       463.0 ns/op	     474 B/op	      13 allocs/op
+PASS
+round 12 arm 3 NG 2026-12-15T00:11:15.419599Z
+exec $scratch/w/NG $scratch/w/x2h-NG.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2         	 1426809	       126.0 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	 1000000	       159.0 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	   26667	      6783 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	 1107688	       163.0 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	   21788	      8208 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	  328866	       529.2 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	   27330	      6586 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	  174212	      1028 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	  133650	      1355 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	 3469664	        52.02 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	40589293	         4.413 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	 4045162	        44.45 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	 3514855	        50.53 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	 4143892	        43.40 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 12 arm 4 H 2026-12-15T00:11:17.984717Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1436119	       125.1 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       158.1 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26217	      6819 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1000000	       162.8 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   22052	      8223 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  319914	       529.0 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   26920	      6662 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  173953	      1023 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  133698	      1360 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2559800	        70.13 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40372702	         4.413 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2912151	        61.61 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2547426	        70.40 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4142196	        43.59 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       208.8 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4345629	        41.41 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  923412	       236.5 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  762105	       273.0 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  225115	       825.3 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  382682	       486.5 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  413310	       459.9 ns/op	     474 B/op	      13 allocs/op
+PASS
+round 12 arm 5 G 2026-12-15T00:11:21.912713Z
+exec $scratch/w/G $scratch/w/x2h-G.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1445114	       124.3 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       157.8 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26558	      6762 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1000000	       162.8 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   22034	      8173 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  322320	       529.5 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   26860	      6699 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  175274	      1024 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  135435	      1347 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2557232	        70.27 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40807849	         4.413 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2890800	        62.19 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2594850	        69.31 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4159496	        43.25 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       210.3 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4305386	        41.72 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  909780	       236.3 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  799569	       269.1 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  269314	       690.3 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  374979	       488.4 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  411025	       462.6 ns/op	     474 B/op	      13 allocs/op
+PASS
+load { 1.71 2.32 2.05 }
+round 13 arm 1 H 2026-12-15T00:11:25.849767Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1435402	       125.5 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       158.4 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26871	      6738 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1000000	       164.1 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   22034	      8200 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  321684	       532.2 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   26490	      6693 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  174200	      1022 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  133771	      1348 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2557880	        70.27 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40452464	         4.414 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2911690	        61.53 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2561439	        70.37 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4162642	        43.48 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       208.4 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4296664	        41.65 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  925014	       236.3 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  765020	       273.2 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  223798	       825.2 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  380720	       487.5 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  416428	       458.7 ns/op	     474 B/op	      13 allocs/op
+PASS
+round 13 arm 2 NG 2026-12-15T00:11:29.778947Z
+exec $scratch/w/NG $scratch/w/x2h-NG.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2         	 1430125	       125.5 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	 1000000	       157.5 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	   26487	      6764 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	 1108483	       162.2 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	   21979	      8244 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	  326310	       541.5 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	   27121	      6579 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	  173641	      1021 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	  135732	      1346 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	 3461343	        52.13 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	40616769	         4.415 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	 4044674	        44.47 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	 3552224	        50.31 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	 4204837	        42.99 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 13 arm 3 dup=H 2026-12-15T00:11:32.34564Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1414383	       127.6 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       158.5 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26742	      6727 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1000000	       163.5 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   21781	      8223 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  316191	       527.6 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   26946	      6639 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  172190	      1029 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  133474	      1356 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2562620	        70.16 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40714770	         4.413 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2900689	        61.79 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2569288	        69.91 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4145020	        43.57 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       208.8 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4308319	        41.64 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  923550	       237.3 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  773846	       273.2 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  224949	       826.6 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  375285	       486.1 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  409416	       460.9 ns/op	     474 B/op	      13 allocs/op
+PASS
+round 13 arm 4 NH 2026-12-15T00:11:36.270422Z
+exec $scratch/w/NH $scratch/w/x2h-NH.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2         	 1429794	       125.7 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	 1000000	       158.3 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	   26518	      6751 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	 1000000	       163.0 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	   21877	      8189 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	  320118	       532.6 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	   27050	      6589 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	  174327	      1026 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	  133824	      1348 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	 3390085	        53.04 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	40378734	         4.414 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	 3951592	        45.59 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	 3542643	        50.33 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	 4142990	        43.50 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 13 arm 5 G 2026-12-15T00:11:38.808356Z
+exec $scratch/w/G $scratch/w/x2h-G.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1448133	       124.2 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       158.5 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26370	      6799 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1000000	       162.6 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   21976	      8190 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  323268	       526.9 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   26871	      6662 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  173059	      1027 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  134446	      1344 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2549152	        70.49 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40739724	         4.413 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2885599	        63.30 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2465906	        72.61 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4007048	        44.88 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       212.7 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4225752	        41.90 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  929350	       236.2 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  798432	       266.1 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  271155	       685.9 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  369789	       486.8 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  408579	       461.8 ns/op	     474 B/op	      13 allocs/op
+PASS
+load { 1.79 2.30 2.05 }
+round 14 arm 1 G 2026-12-15T00:11:42.741669Z
+exec $scratch/w/G $scratch/w/x2h-G.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1439442	       124.9 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       160.2 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26353	      6830 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1000000	       163.1 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   22040	      8207 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  330373	       525.7 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   26556	      6708 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  175735	      1018 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  131845	      1344 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2559912	        70.29 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40625560	         4.412 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2893424	        62.16 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2599852	        68.93 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4196157	        42.86 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       207.4 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4330786	        41.11 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  916107	       235.4 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  789776	       266.3 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  270415	       690.3 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  376752	       486.0 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  411122	       463.5 ns/op	     474 B/op	      13 allocs/op
+PASS
+round 14 arm 2 NH 2026-12-15T00:11:46.66631Z
+exec $scratch/w/NH $scratch/w/x2h-NH.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2         	 1447370	       124.3 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	 1000000	       158.6 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	   26743	      6759 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	 1111736	       162.1 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	   22064	      8139 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	  336547	       526.7 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	   27417	      6590 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	  176852	      1026 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	  128451	      1360 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	 3364320	        53.25 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	40811310	         4.412 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	 3946848	        45.58 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	 3593288	        49.96 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	 4155948	        43.28 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 14 arm 3 dup=H 2026-12-15T00:11:49.23183Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1429100	       126.1 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       158.8 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26611	      6772 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1000000	       161.9 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   22113	      8159 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  341776	       525.6 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   27086	      6658 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  171470	      1025 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  130304	      1350 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2559303	        70.17 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40521146	         4.415 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2935485	        61.54 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2554645	        69.62 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4144099	        43.17 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       209.2 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4369819	        41.28 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  914710	       236.9 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  766540	       272.3 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  224710	       827.4 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  383304	       485.7 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  416706	       459.5 ns/op	     474 B/op	      13 allocs/op
+PASS
+round 14 arm 4 NG 2026-12-15T00:11:53.163382Z
+exec $scratch/w/NG $scratch/w/x2h-NG.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2         	 1430468	       126.2 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	 1000000	       157.9 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	   26790	      6729 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	 1000000	       161.6 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	   21970	      8141 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	  326799	       528.4 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	   27259	      6552 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	  172228	      1025 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	  134410	      1353 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	 3472861	        52.01 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	40717845	         4.415 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	 4049644	        44.44 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	 3543990	        50.45 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	 4145152	        43.40 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 14 arm 5 H 2026-12-15T00:11:55.705359Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1447052	       124.5 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       158.0 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26587	      6780 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1112836	       162.2 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   22155	      8135 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  328459	       529.7 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   26799	      6673 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  173805	      1026 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  131005	      1357 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2546787	        70.50 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40575193	         4.412 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2920394	        61.51 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2583081	        69.40 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4152068	        43.44 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       208.6 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4330266	        41.27 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  925806	       236.6 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  769998	       274.6 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  224239	       827.7 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  372554	       488.4 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  403677	       462.1 ns/op	     474 B/op	      13 allocs/op
+PASS
+load { 1.89 2.30 2.05 }
+round 15 arm 1 NG 2026-12-15T00:11:59.647762Z
+exec $scratch/w/NG $scratch/w/x2h-NG.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2         	 1442197	       125.3 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	 1000000	       158.2 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	   26630	      6788 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	 1000000	       162.6 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	   21805	      8238 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	  317964	       528.7 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	   27333	      6540 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	  174326	      1040 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	  132469	      1368 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	 3459481	        52.09 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	40351587	         4.413 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	 4059314	        44.41 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	 3511706	        51.14 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	 4083951	        43.54 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 15 arm 2 dup=H 2026-12-15T00:12:02.190386Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1433448	       125.4 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       159.0 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26517	      6770 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1000000	       162.4 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   21920	      8177 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  330421	       528.4 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   26780	      6676 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  175095	      1026 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  133260	      1350 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2559286	        70.15 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40683325	         4.416 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2905972	        61.63 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2565558	        70.02 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4129422	        43.75 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       208.8 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4333711	        41.54 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  922484	       237.2 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  775806	       273.1 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  225333	       826.3 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  379729	       485.4 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  409606	       460.5 ns/op	     474 B/op	      13 allocs/op
+PASS
+round 15 arm 3 NH 2026-12-15T00:12:06.124252Z
+exec $scratch/w/NH $scratch/w/x2h-NH.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2         	 1449110	       124.2 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	 1000000	       158.4 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	   26485	      6782 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	 1000000	       162.2 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	   21836	      8231 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	  329367	       531.9 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	   26970	      6619 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	  174648	      1020 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	  133670	      1355 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	 3402836	        53.05 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	40647349	         4.415 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	 3946502	        45.70 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	 3492294	        50.52 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	 4143475	        43.42 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 15 arm 4 G 2026-12-15T00:12:08.667714Z
+exec $scratch/w/G $scratch/w/x2h-G.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1446037	       124.4 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       158.1 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26538	      6815 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1106530	       163.1 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   21966	      8178 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  333804	       525.8 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   26940	      6667 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  175634	      1025 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  129063	      1357 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2553586	        70.48 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40773176	         4.413 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2864164	        62.47 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2584984	        69.31 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4202281	        43.07 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       209.8 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4269284	        41.58 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  925885	       235.6 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  806254	       265.9 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  269329	       691.0 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  381915	       487.9 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  411314	       465.0 ns/op	     474 B/op	      13 allocs/op
+PASS
+round 15 arm 5 H 2026-12-15T00:12:12.621102Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1436698	       125.3 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       158.5 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26421	      6770 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1000000	       162.4 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   21925	      8219 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  324134	       528.7 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   27022	      6639 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  172896	      1024 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  133753	      1352 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2550235	        70.32 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40588533	         4.414 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2912055	        61.69 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2538471	        70.15 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4104883	        43.86 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       210.2 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4270394	        41.71 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  910604	       237.7 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  778405	       273.2 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  224762	       826.5 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  375570	       485.3 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  409299	       459.7 ns/op	     474 B/op	      13 allocs/op
+PASS
+load { 1.77 2.25 2.04 }
+round 16 arm 1 H 2026-12-15T00:12:16.546356Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1439421	       125.2 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       159.4 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26301	      6821 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1000000	       163.1 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   22010	      8157 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  321019	       527.1 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   27040	      6635 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  174073	      1022 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  133759	      1353 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2553777	        70.25 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40560336	         4.413 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2927092	        61.33 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2571973	        69.64 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4152352	        43.19 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       207.6 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4360249	        41.37 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  921835	       236.4 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  784612	       271.7 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  225493	       825.5 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  376417	       485.3 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  412126	       458.8 ns/op	     474 B/op	      13 allocs/op
+PASS
+round 16 arm 2 G 2026-12-15T00:12:20.474405Z
+exec $scratch/w/G $scratch/w/x2h-G.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1443560	       124.5 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       158.0 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26266	      6824 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  929191	       163.2 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   22084	      8176 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  330433	       530.9 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   26949	      6655 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  176185	      1013 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  130898	      1353 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2539482	        70.71 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40682562	         4.414 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2879296	        62.52 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2562225	        69.62 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4171208	        43.21 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       209.3 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4339488	        41.46 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  928712	       236.0 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  808306	       264.8 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  269967	       689.9 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  375188	       488.2 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  406239	       466.6 ns/op	     474 B/op	      13 allocs/op
+PASS
+round 16 arm 3 NH 2026-12-15T00:12:24.399184Z
+exec $scratch/w/NH $scratch/w/x2h-NH.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2         	 1443030	       124.6 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	 1000000	       157.9 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	   26486	      6776 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	 1000000	       162.6 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	   21721	      8236 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	  323163	       532.1 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	   27427	      6571 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	  175129	      1024 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	  131398	      1359 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	 3382599	        53.32 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	40779338	         4.412 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	 3942493	        45.63 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	 3510841	        50.42 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	 4144759	        43.48 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 16 arm 4 dup=H 2026-12-15T00:12:26.941228Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	 1421467	       126.5 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	 1000000	       158.5 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	   26622	      6769 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	 1000000	       161.6 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	   21938	      8200 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	  320253	       528.6 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	   26786	      6654 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	  174364	      1020 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	  133388	      1351 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	 2567875	        70.16 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	40755488	         4.413 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	 2944801	        61.45 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	 2569346	        69.84 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 4128830	        43.31 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	 1000000	       209.0 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 4290778	        41.73 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  901051	       236.5 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  778322	       272.5 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	  224420	       823.8 ns/op	     193 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	  376956	       489.2 ns/op	     474 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	  410256	       459.9 ns/op	     474 B/op	      13 allocs/op
+PASS
+round 16 arm 5 NG 2026-12-15T00:12:30.862599Z
+exec $scratch/w/NG $scratch/w/x2h-NG.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=150ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2         	 1444921	       124.5 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	 1000000	       158.2 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	   26161	      6824 ns/op	    4488 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	 1000000	       161.5 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	   22110	      8155 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	  330891	       527.9 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	   27573	      6566 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	  173943	      1022 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	  134144	      1353 ns/op	    1872 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	 3456178	        52.19 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	40687923	         4.412 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	 3998622	        44.60 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	 3509966	        50.62 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	 4103600	        43.38 ns/op	      56 B/op	       2 allocs/op
+PASS

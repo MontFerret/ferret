@@ -1,0 +1,9 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	    1000	      6880 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkCount/scan8-2         	    1000	        77.83 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/borrow8-2       	    1000	        52.33 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	    1000	        53.00 ns/op	      64 B/op	       3 allocs/op
+PASS
