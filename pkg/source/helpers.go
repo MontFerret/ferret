@@ -29,13 +29,18 @@ func SkipHorizontalWhitespaceForward(content string, offset int) int {
 	return offset
 }
 
+// computeVisualOffset converts a 1-based byte column in line to a display column.
+// Each rune takes one cell and tabs advance to the next multiple of four.
 func computeVisualOffset(line string, column int) int {
-	runes := []rune(line)
 	offset := 0
 	tabWidth := 4
 
-	for i := 0; i < column-1 && i < len(runes); i++ {
-		if runes[i] == '\t' {
+	for i, r := range line {
+		if i >= column-1 {
+			break
+		}
+
+		if r == '\t' {
 			offset += tabWidth - (offset % tabWidth)
 		} else {
 			offset += 1
