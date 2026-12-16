@@ -36,9 +36,9 @@ func TestFormatterSimplifiesOnlyRedundantParentheses(t *testing.T) {
 		{name: "right associative left operand", input: "RETURN (1 ?? 2) ?? 3", want: "return (1 ?? 2) ?? 3"},
 		{name: "minus token boundary", input: "RETURN -(-1)", want: "return -(-1)"},
 		{name: "plus token boundary", input: "RETURN +(+1)", want: "return +(+1)"},
-		{name: "ternary condition associativity", input: "RETURN (a ? b : c) ? d : e", want: "return a ? b : c ? d : e"},
+		{name: "ternary condition associativity", input: "RETURN (a ? b : c) ? d : e", want: "return (a ? b : c) ? d : e"},
 		{name: "ternary true branch", input: "RETURN a ? (b ? c : d) : e", want: "return a ? b ? c : d : e"},
-		{name: "ternary false branch", input: "RETURN a ? b : (c ? d : e)", want: "return a ? b : (c ? d : e)"},
+		{name: "ternary false branch", input: "RETURN a ? b : (c ? d : e)", want: "return a ? b : c ? d : e"},
 		{name: "compound member source", input: "RETURN (1 + 2).member", want: "return (1 + 2).member"},
 		{
 			name:  "query payload boundary",
@@ -418,7 +418,7 @@ func TestFormatterParenthesisSimplificationPreservesExecution(t *testing.T) {
 		{
 			name:  "nested conditional condition",
 			input: "RETURN (TRUE ? FALSE : TRUE) ? 1 : 2",
-			want:  "return true ? false : true ? 1 : 2",
+			want:  "return (true ? false : true) ? 1 : 2",
 		},
 		{
 			name:  "nested conditional true branch",
@@ -428,7 +428,7 @@ func TestFormatterParenthesisSimplificationPreservesExecution(t *testing.T) {
 		{
 			name:  "nested conditional false branch",
 			input: "RETURN FALSE ? 1 : (TRUE ? 2 : 3)",
-			want:  "return false ? 1 : (true ? 2 : 3)",
+			want:  "return false ? 1 : true ? 2 : 3",
 		},
 		{
 			name:  "left comparison grouping",
@@ -556,6 +556,42 @@ func TestFormatterParenthesisSimplificationPreservesExecution(t *testing.T) {
 			})
 		}
 	}
+}
+
+func TestFormatterPreservesTernaryConditions(t *testing.T) {
+	// Array elements let both forms compile even when a standalone chain
+	// would trigger a diagnostic at the end of the query.
+	const input = "RETURN [(TRUE ? FALSE : TRUE) ? 1 : 2, (1 ? : 0) ? 3 : 4]"
+	formatted := formatParenthesesStable(t, input)
+
+	spec.RunOptimizationLevels(t, spec.AllOptimizationLevels(), func(c *spec.SourceCompiler) {
+		t.Run(c.Level().String(), func(t *testing.T) {
+			run := func(query string) string {
+				t.Helper()
+
+				program, err := c.Resolve(t, t.Name(), spec.NewExpressionInput(query))
+				if err != nil {
+					t.Fatalf("compile %q: %v", query, err)
+				}
+
+				result, err := spec.Run(program)
+				if err != nil {
+					t.Fatalf("run %q: %v", query, err)
+				}
+
+				return string(result)
+			}
+
+			original := run(input)
+			if original != "[2,3]" {
+				t.Fatalf("original result: got %s, want [2,3]", original)
+			}
+
+			if got := run(formatted); got != original {
+				t.Fatalf("execution changed: original %s, formatted %s\n%s", original, got, formatted)
+			}
+		})
+	})
 }
 
 func formatParenthesesStable(t *testing.T, input string) string {

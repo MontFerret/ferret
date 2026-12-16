@@ -130,7 +130,7 @@ func canRemoveExpressionParentheses(inner *fql.ExpressionContext, outer expressi
 	}
 
 	if innerPrecedence == precedenceTernary {
-		return outer.side == operandSideLeft || outer.side == operandSideMiddle
+		return outer.side == operandSideMiddle || outer.side == operandSideRight
 	}
 
 	switch outer.associativity {

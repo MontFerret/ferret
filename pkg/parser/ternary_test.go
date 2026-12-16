@@ -5,30 +5,29 @@ import (
 
 	"github.com/antlr4-go/antlr/v4"
 
-	"github.com/MontFerret/ferret/v2/pkg/parser"
+	parserd "github.com/MontFerret/ferret/v2/pkg/parser/diagnostics"
 	"github.com/MontFerret/ferret/v2/pkg/parser/fql"
+	"github.com/MontFerret/ferret/v2/pkg/source"
 )
-
-type ternaryErrorListener struct {
-	*antlr.DefaultErrorListener
-	messages []string
-}
-
-func (l *ternaryErrorListener) SyntaxError(_ antlr.Recognizer, _ interface{}, _, _ int, msg string, _ antlr.RecognitionException) {
-	l.messages = append(l.messages, msg)
-}
 
 func parseTernaryExpression(t *testing.T, input string) *fql.ExpressionContext {
 	t.Helper()
 
-	p := parser.New(input)
-	listener := &ternaryErrorListener{DefaultErrorListener: antlr.NewDefaultErrorListener()}
+	// Use the production diagnostics listener so ambiguity reports for
+	// valid ternary chains surface here instead of being silently ignored.
+	src := source.NewAnonymous(input)
+	lexer := fql.NewFqlLexer(antlr.NewInputStream(input))
+	tokens := antlr.NewCommonTokenStream(lexer, antlr.TokenDefaultChannel)
+	history := parserd.NewTokenHistory(20)
+	errors := parserd.NewErrorHandler(src, 5)
+	p := fql.NewFqlParser(parserd.NewTrackingTokenStream(tokens, history))
+	p.BuildParseTrees = true
 	p.RemoveErrorListeners()
-	p.AddErrorListener(listener)
+	p.AddErrorListener(parserd.NewErrorListener(src, errors, history))
 
 	program := p.Program()
-	if len(listener.messages) > 0 {
-		t.Fatalf("unexpected parse errors: %v", listener.messages)
+	if errors.HasErrors() {
+		t.Fatalf("unexpected parse errors: %v", errors.Errors().First())
 	}
 
 	return mustFindFirst[*fql.ExpressionContext](t, program)
