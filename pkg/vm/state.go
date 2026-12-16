@@ -329,6 +329,12 @@ func (s *execState) resolveRuntimeDefault(failure pendingFailure) errAction {
 		return errContinue
 	}
 
+	if s.unwindToCallSiteCatch(failure) {
+		s.clearFailure()
+
+		return errContinue
+	}
+
 	if s.unwindToProtected() {
 		s.clearFailure()
 
@@ -336,6 +342,40 @@ func (s *execState) resolveRuntimeDefault(failure pendingFailure) errAction {
 	}
 
 	return errReturn
+}
+
+// unwindToCallSiteCatch recovers a failure raised inside a UDF when the
+// instruction that called it, or a call further down the stack, is covered by
+// a catch region. It stops at the nearest protected frame, which
+// unwindToProtected handles.
+func (s *execState) unwindToCallSiteCatch(failure pendingFailure) bool {
+	for i := s.frames.Len() - 1; i >= 0; i-- {
+		callFrame := s.frames.At(i)
+		if callFrame.RecoveryBoundary {
+			return false
+		}
+
+		// runCore advances PC before entering the UDF, so the call instruction
+		// is the one before the return PC.
+		catch, ok := s.tryCatch(callFrame.ReturnPC - 1)
+		if !ok {
+			continue
+		}
+
+		if !s.unwindToFrame(i) {
+			return false
+		}
+
+		s.rememberCaughtFailure(failure)
+
+		if catch[2] >= 0 {
+			s.pc = catch[2]
+		}
+
+		return true
+	}
+
+	return false
 }
 
 func (s *execState) applyFailureFallback(failure pendingFailure) {
@@ -450,7 +490,13 @@ func (s *execState) setOrOptional(pc int, dst bytecode.Operand, val runtime.Valu
 }
 
 func (s *execState) unwindToProtected() bool {
-	boundary := s.frames.NearestRecoveryBoundary()
+	return s.unwindToFrame(s.frames.NearestRecoveryBoundary())
+}
+
+// unwindToFrame discards every frame from the top of the stack down to and
+// including the frame at index boundary, and resumes that frame's caller with a
+// none result.
+func (s *execState) unwindToFrame(boundary int) bool {
 	if boundary < 0 {
 		return false
 	}
