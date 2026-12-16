@@ -558,6 +558,42 @@ func TestFormatterParenthesisSimplificationPreservesExecution(t *testing.T) {
 	}
 }
 
+func TestFormatterPreservesTernaryConditions(t *testing.T) {
+	// Array elements let both forms compile even when a standalone chain
+	// would trigger a diagnostic at the end of the query.
+	const input = "RETURN [(TRUE ? FALSE : TRUE) ? 1 : 2, (1 ? : 0) ? 3 : 4]"
+	formatted := formatParenthesesStable(t, input)
+
+	spec.RunOptimizationLevels(t, spec.AllOptimizationLevels(), func(c *spec.SourceCompiler) {
+		t.Run(c.Level().String(), func(t *testing.T) {
+			run := func(query string) string {
+				t.Helper()
+
+				program, err := c.Resolve(t, t.Name(), spec.NewExpressionInput(query))
+				if err != nil {
+					t.Fatalf("compile %q: %v", query, err)
+				}
+
+				result, err := spec.Run(program)
+				if err != nil {
+					t.Fatalf("run %q: %v", query, err)
+				}
+
+				return string(result)
+			}
+
+			original := run(input)
+			if original != "[2,3]" {
+				t.Fatalf("original result: got %s, want [2,3]", original)
+			}
+
+			if got := run(formatted); got != original {
+				t.Fatalf("execution changed: original %s, formatted %s\n%s", original, got, formatted)
+			}
+		})
+	})
+}
+
 func formatParenthesesStable(t *testing.T, input string) string {
 	t.Helper()
 
