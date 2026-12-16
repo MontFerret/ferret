@@ -1,6 +1,7 @@
 package diagnostics
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 
@@ -11,10 +12,11 @@ import (
 )
 
 type (
-	// intervalProbe counts requests for the text of a token interval.
+	// intervalProbe counts indexed token reads separately from requests for interval text.
 	intervalProbe struct {
 		antlr.TokenStream
-		requests int
+		requests   int
+		tokenReads int
 	}
 
 	reportRecorder struct {
@@ -23,6 +25,12 @@ type (
 		errors  []antlr.RecognitionException
 	}
 )
+
+func (p *intervalProbe) Get(index int) antlr.Token {
+	p.tokenReads++
+
+	return p.TokenStream.Get(index)
+}
 
 func (p *intervalProbe) GetTextFromInterval(i antlr.Interval) string {
 	p.requests++
@@ -104,6 +112,34 @@ func ambiguityListener(input string) (*fql.FqlParser, *intervalProbe, *readProbe
 	p.AddErrorListener(listener)
 
 	return p, stream, chars, handler, listener
+}
+
+func TestTernaryAmbiguityTokenReads(t *testing.T) {
+	reads := func(n int) int {
+		t.Helper()
+
+		var input strings.Builder
+		for i := range n {
+			fmt.Fprintf(&input, "LET v%d = TRUE ? 1 : FALSE ? 2 : 3\n", i)
+		}
+
+		input.WriteString("RETURN v0")
+
+		p, stream, _, handler, _ := ambiguityListener(input.String())
+		p.Program()
+		if handler.HasErrors() {
+			t.Fatalf("%d declarations: %v", n, handler.Unwrap())
+		}
+
+		return stream.tokenReads
+	}
+
+	// Doubling independent statements should roughly double the work.
+	// Allow headroom for linear growth while catching a scan of every prior statement.
+	small, large := reads(32), reads(64)
+	if large > 3*small {
+		t.Fatalf("32 declarations used %d token reads, 64 used %d, want at most %d", small, large, 3*small)
+	}
 }
 
 // ANTLR's DiagnosticErrorListener quotes every token in an ambiguous interval.

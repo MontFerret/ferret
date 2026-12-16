@@ -39,6 +39,8 @@ func TestFormatterSimplifiesOnlyRedundantParentheses(t *testing.T) {
 		{name: "ternary condition associativity", input: "RETURN (a ? b : c) ? d : e", want: "return (a ? b : c) ? d : e"},
 		{name: "ternary true branch", input: "RETURN a ? (b ? c : d) : e", want: "return a ? b ? c : d : e"},
 		{name: "ternary false branch", input: "RETURN a ? b : (c ? d : e)", want: "return a ? b : c ? d : e"},
+		{name: "ternary false branch logical condition", input: "RETURN a ? b : (c OR d ? e : f)", want: "return a ? b : (c or d ? e : f)"},
+		{name: "ternary false branch logical fallback", input: "RETURN a ? b : (c ? d : e AND f)", want: "return a ? b : (c ? d : e and f)"},
 		{name: "compound member source", input: "RETURN (1 + 2).member", want: "return (1 + 2).member"},
 		{
 			name:  "query payload boundary",

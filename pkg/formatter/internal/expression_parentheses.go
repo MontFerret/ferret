@@ -130,7 +130,11 @@ func canRemoveExpressionParentheses(inner *fql.ExpressionContext, outer expressi
 	}
 
 	if innerPrecedence == precedenceTernary {
-		return outer.side == operandSideMiddle || outer.side == operandSideRight
+		if outer.side != operandSideMiddle && outer.side != operandSideRight {
+			return false
+		}
+
+		return ternaryBranchesBindTightly(inner)
 	}
 
 	switch outer.associativity {
@@ -138,6 +142,40 @@ func canRemoveExpressionParentheses(inner *fql.ExpressionContext, outer expressi
 		return outer.side == operandSideLeft
 	case associativityRight:
 		return outer.side == operandSideRight
+	default:
+		return false
+	}
+}
+
+// ternaryBranchesBindTightly reports whether a nested ternary can lose its
+// parentheses inside another ternary branch. A logical or coalesce operator
+// at the root of the condition, the true branch, or the final false branch
+// would be exposed to the outer expression, where the unparenthesized form
+// no longer parses as the same grouping. A ternary false branch is the
+// right-associative chain itself, so it is checked recursively.
+func ternaryBranchesBindTightly(ctx *fql.ExpressionContext) bool {
+	condition, ok := ctx.GetCondition().(*fql.ExpressionContext)
+	if !ok || expressionRootPrecedence(condition) <= precedenceLogicalAnd {
+		return false
+	}
+
+	if onTrue := ctx.GetOnTrue(); onTrue != nil {
+		branch, ok := onTrue.(*fql.ExpressionContext)
+		if !ok || expressionRootPrecedence(branch) <= precedenceLogicalAnd {
+			return false
+		}
+	}
+
+	onFalse, ok := ctx.GetOnFalse().(*fql.ExpressionContext)
+	if !ok {
+		return false
+	}
+
+	switch precedence := expressionRootPrecedence(onFalse); {
+	case precedence > precedenceLogicalAnd:
+		return true
+	case precedence == precedenceTernary:
+		return ternaryBranchesBindTightly(onFalse)
 	default:
 		return false
 	}

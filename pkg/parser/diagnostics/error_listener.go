@@ -188,9 +188,12 @@ func (d *ErrorListener) isTernaryAmbiguity(recognizer antlr.Parser, startIndex, 
 		return false
 	}
 
+	if !hasEarlierTernary(stream, enclosingExpressionStart(recognizer), startIndex) {
+		return false
+	}
+
 	stop := min(stopIndex, stream.Size()-1)
 	depth := 0
-	hasBranchColon := false
 
 	for i := startIndex + 1; i <= stop; i++ {
 		switch stream.Get(i).GetTokenType() {
@@ -198,34 +201,54 @@ func (d *ErrorListener) isTernaryAmbiguity(recognizer antlr.Parser, startIndex, 
 			depth++
 		case fql.FqlLexerCloseParen, fql.FqlLexerCloseBracket, fql.FqlLexerCloseBrace:
 			if depth == 0 {
-				return hasBranchColon && hasEarlierTernary(stream, startIndex)
+				return false
 			}
 
 			depth--
 		case fql.FqlLexerColon:
 			if depth == 0 {
-				hasBranchColon = true
+				return true
 			}
 		}
 	}
 
-	return hasBranchColon && hasEarlierTernary(stream, startIndex)
+	return false
 }
 
-func hasEarlierTernary(stream antlr.TokenStream, startIndex int) bool {
-	hasQuestion := false
-	hasColon := false
+// enclosingExpressionStart returns the first token index of the outermost
+// expression enclosing the parser's current rule context, so the search for
+// an earlier ternary pair stays within that expression instead of rescanning
+// every preceding statement.
+func enclosingExpressionStart(recognizer antlr.Parser) int {
+	start := 0
 
-	for i := 0; i < startIndex; i++ {
+	for node := recognizer.GetParserRuleContext(); node != nil; {
+		if expr, ok := node.(*fql.ExpressionContext); ok && expr.GetStart() != nil {
+			start = expr.GetStart().GetTokenIndex()
+		}
+
+		parent, _ := node.GetParent().(antlr.ParserRuleContext)
+		node = parent
+	}
+
+	return start
+}
+
+func hasEarlierTernary(stream antlr.TokenStream, start, startIndex int) bool {
+	hasQuestion := false
+
+	for i := max(0, start); i < startIndex; i++ {
 		switch stream.Get(i).GetTokenType() {
 		case fql.FqlLexerQuestionMark:
 			hasQuestion = true
 		case fql.FqlLexerColon:
-			hasColon = true
+			if hasQuestion {
+				return true
+			}
 		}
 	}
 
-	return hasQuestion && hasColon
+	return false
 }
 
 func (d *ErrorListener) addSyntaxError(err *diagnostics.Diagnostic, repair syntaxRepair) {
