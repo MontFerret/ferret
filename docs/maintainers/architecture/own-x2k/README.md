@@ -1,0 +1,28 @@
+# OWN.X2k · Who releases a host resource?
+
+**Proposed for maintainer review. Keep reconstruction on hold.** A producer must name the release action before another party can see new backing. A caller lending a value keeps it. The execution takes accepted work through recovery and hands all surviving obligations to the raw result on success. The caller closes that result once, even after failed conversion.
+
+The decision in [OWN.X2j](https://github.com/MontFerret/ferret/blob/28dbd3b5fea2dd219b370510dbc59f4e306ca564/docs/maintainers/architecture/own-x2j/README.md) starts with one host producer and ends at raw result disposal. This proposal addresses the source breaks and the observable errors on that path. It changes neither [current behavior](../runtime.md#resource-ownership) nor the [Beta specification](../resource-ownership.md).
+
+## Decisions for maintainers
+
+| Decision | Recommendation | Consequence of declining |
+|---|---|---|
+| K1 · API and release | Choose a **versioned Beta migration**. Preserve alpha.64 ordinary Go callbacks. Give acquiring producers a distinct typed registration in the same registry. Require checked transfer for raw additions. [Compatibility matrix](compatibility.md) | Keep the current API frozen. An additive result type and an isolated entry point would need their own compatibility review. |
+| K2 · Authority | Grant admission for **one invocation**, including joined workers. A consuming operation owns its private resources across reads. A saved callback cannot spend in the next callback, even in the same run. [Contract](contract.md#authority-and-commit) | A run-wide context permits the [same-run reuse seen in G](https://github.com/MontFerret/ferret/blob/28dbd3b5fea2dd219b370510dbc59f4e306ca564/docs/maintainers/architecture/own-x2j/requirements.md). Accepting that requires changing the revocation guarantee. |
+| K3 · Lifetime | Use one finite account per execution through one conversion. Borrow on observation. Publish before escape. Require a separate lease or copy when the lender ends too soon. [Handoff](contract.md#one-producer-through-disposal) | Implicit discovery cannot distinguish a caller loan from a fresh element inside the same returned array. |
+| K4 · Cleanup | Choose **split**. Preserve assigned return errors. Report unassigned private faults promptly. On terminal raw execution failure return the primary alone and report drain faults. This amends the proposed Beta join rule. [Executable comparison](cleanup.md) | The **join** alternative keeps Beta's failed-run rule but changes the current [raw VM assertion](https://github.com/MontFerret/ferret/blob/6c656a22056df37da4103596ba31510b4801c0f6/pkg/vm/tail_call_test.go#L304-L311). |
+
+Record accept, amend or defer for each decision before commissioning a slice. No API, numeric default, cost exception, provider migration, bytecode change or OWN.X3 work is approved here.
+
+## Why the distinction matters
+
+`RETURN STEP() ON ERROR RETRY 1 OR RETURN 9` should return `7` when the work succeeds. In the [comparison](testdata/cleanup/fql_test.go), making a private cleanup fault the callback error ran the callback **twice** and returned **9**. Both prompt policies kept one call and **7**. They differ on unhandled failure. Only split kept the primary by itself and delivered the release fault separately. Delaying the same class of faults retained 1,024 occurrences in a sequence with one live acquisition at a time.
+
+[Run the checks](verification.md) · [Observed outcomes](observations.txt) · [Outstanding gates](contract.md#what-would-lift-the-hold)
+
+## Evidence boundary
+
+* **Released** is [v2.0.0-alpha.64](https://github.com/MontFerret/ferret/tree/e48730424a7c1466c81b4fb34c826180b9c65be3). **P** is [main at 6c656a22](https://github.com/MontFerret/ferret/commit/6c656a22056df37da4103596ba31510b4801c0f6), including #1187. **G** is the generated [X2g reference](https://github.com/MontFerret/ferret/blob/062bbe7f43944ce9718470e0f6fcac6caef68184/docs/maintainers/architecture/own-x2g/architecture.md) with [frozen digest cd97be6e…](https://github.com/MontFerret/ferret/blob/28dbd3b5fea2dd219b370510dbc59f4e306ca564/docs/maintainers/architecture/own-x2j/evidence/baseline/sources.txt). **K** denotes expected behavior under this proposal. There is no K build.
+* [X2's nine decisions](https://github.com/MontFerret/ferret/blob/281c49c996467968961f163693d415c55792fe04/docs/maintainers/architecture/own-x2/decisions.md), [X2j's reconciliation of 44 requirements](https://github.com/MontFerret/ferret/blob/28dbd3b5fea2dd219b370510dbc59f4e306ca564/docs/maintainers/architecture/own-x2j/requirements.md) and [liability register](https://github.com/MontFerret/ferret/blob/28dbd3b5fea2dd219b370510dbc59f4e306ca564/docs/maintainers/architecture/own-x2j/register.md) supply the prior evidence. The [historical migration](https://github.com/MontFerret/ferret/blob/28dbd3b5fea2dd219b370510dbc59f4e306ca564/docs/maintainers/architecture/own-x2j/evidence/migration/join.log) went from 339 failing identities on G to 242 after the full fixture migration, then 225 after two further fixture patches. These counts include parents. No failures have been reclassified as passes here.
+* The only fresh experiments are focused tests on P and test-host policies. [X2h](https://github.com/MontFerret/ferret/blob/b7e5061206fdb59411c6bc999dab73a7ece15075/docs/maintainers/architecture/own-x2h/README.md) retained G. [X2i](https://github.com/MontFerret/ferret/blob/ae9e710fedf25bc2de03c24b7aed71760312bb61/docs/maintainers/architecture/own-x2i/README.md) remains sealed, C deferred. No generated tree was rebuilt, patched or timed.

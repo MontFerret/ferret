@@ -1,0 +1,76 @@
+# Proposed ownership contract
+
+For [K1–K4](README.md#decisions-for-maintainers). “Must” below describes the proposed target. The [matrix](compatibility.md) separates released behavior, main (P), the research reference (G) and the target (K). The [cleanup decision](cleanup.md) is part of the contract. Requirement numbers follow [X2](https://github.com/MontFerret/ferret/blob/281c49c996467968961f163693d415c55792fe04/docs/maintainers/architecture/own-x2/requirements.md).
+
+## One producer through disposal
+
+Consider `LET x = OPEN() RETURN [x, x, @loan]`. The application owns `@loan`. The host opens one file. Copying `x` creates two ways to read it. Only the original acquisition carries the right and obligation to release it.
+
+| Point | Owner and observable outcome |
+|---|---|
+| Dispatch | The registry resolves the name, arity and registration once. The VM issues fresh authority for this managed invocation. There is no owner implicit in a plain Go call. |
+| Before open | The runtime reserves one slot. On refusal there are **zero** factory starts, no value and no charge. A held, independently offered resource stays with its source on refusal. |
+| Before exposure | The producer gives the runtime the canonical acquisition. Commit changes owner, records release order and converts the reservation to one live charge together. Only then may the producer expose a view, including through an opaque setter. |
+| Error after exposure | Revoke invocation authority before handling the error. On a caught failure or retry, keep the first backing usable. A second real open consumes a second slot. On unhandled failure, seal and drain the execution before returning or propagating. No result escapes. |
+| Success | Seal admission, join pending work, end private operations and move the entire account to one result before releasing the VM. Both aliases and the loan remain readable after VM reuse or close. A scalar root follows the same rule. |
+| Conversion | One admitted conversion spends remaining capacity on the same account. Failure consumes the attempt. Accepted additions remain live. The source settles refused offers that it still owns. No returned extra is accepted merely by returning it with an error. |
+| Disposal | Invalidate the root, attempt the latest accepted release first, then every earlier one. For the original query only one file release runs. Both views expire, the caller still reads its loan, and repeated result close returns nil. |
+
+The [test-host example](testdata/cleanup/boundaries_test.go) explicitly attaches an isolated owner. It demonstrates the disposal oracle with a failed attempt, a successful retry and a loan. It cannot establish automatic handoff. A future implementation must pass an additional version without fixture adoption, even when the producer publishes only through an opaque write and returns a scalar.
+
+## Authority and commit
+
+### Data and release rights · 01–11
+
+* FQL aliases, captures, parameters, collection writes and reads, projections, yields, host echoes, encoding and inspection carry data. None transfers a release right. Preserve identity and mutation semantics through register reuse, tail replacement, SORT, COLLECT, aggregation and recovery. Never infer custody from reachability, `Close`, equality, an ID, a finalizer or a graph walk.
+* One physical obligation has one canonical state and action. Copies share that state. Two leases on one backend require two independently valid actions. An ID is diagnostic. Distinct handles with colliding IDs stay distinct. Minting multiple handles for one action or handing a cached loan to a fresh factory violates the producer contract.
+* A lender guarantees availability through the last permitted use, including raw and nested reads. An independent consumer needs a copy or separate lease before escape. Another run borrowing an open result cannot extend it. Provider generation changes such as navigation may invalidate a view earlier only under an explicit provider contract.
+* A source may settle its own unaccepted offer. An exact private owner may end exclusive work after its last dependent use. Refuse release while related materialization, workers or children are active. Issuers and borrowers cannot close a published action. No general relinquish operation, removal on overwrite or public early close of arbitrary aliases.
+
+### Which authority can spend · 12–17
+
+Keep one registry and one account. Ordinary alpha callbacks use `context.Context` and can compute, borrow or perform self-contained Go work. A distinct typed managed registration uses an invocation capability with P's `runtime.CallContext` semantics. A conditional producer can return a loan on one branch and acquire on another under that registration. Resolve registration before entering user code, including cached and dynamic calls. Never re-invoke a producer to detect its type.
+
+An invocation may delegate to workers it joins. Expire admission on return, error or panic **before** catch, retry, the next call, pause or storage reuse. Accepted resources outlive this permission. A stale callback must fail even during another callback in the same execution. Direct Go, compat and test entry points require an explicitly issued owner for managed work. An absent or expired permit never creates a standalone owner.
+
+A consumer such as FOR can outlive an individual call. It owns a narrower operation that spans open through the last read. Each acquiring producer entry, including a lazy Next, gets fresh authority limited to that operation and the current request. It may register private backing with the owning operation. Publication into the enclosing account requires an authorized producing entry. A forwarded cursor preserves the original settlement right. A borrowed wrapper, nested reader or retained callback cannot acquire by replaying a prior context. For example, a cursor may keep its backing across Next calls, but it cannot use the first call’s permit to open another file.
+
+Forward the Go parent's values, deadline, Done, Err, cause and cancellation behavior. Preserve supported `AfterFunc` behavior. A derived I/O context cannot mint or prolong authority. Check both request and issuing ancestors, even if the request masks cancellation. A hook replacing the Go context cannot rebind the owner or reporter. Never hold an account lock while calling a provider, context method, reporter or release action.
+
+### Admission, publication and settlement · 18–22, 39–41
+
+| Transition | Required rule |
+|---|---|
+| Reserve | Enforce a positive limit L per execution. Count pending factories, private and published duties, rollback and releases in progress. Reserve **before** starting fresh work. Check unavailable or expired authority, then observed cancellation including cause, then representation and ownership for an existing offer, then free capacity. Reject nil, typed nil, invalid, foreign and settled claims distinctly where applicable. A repeat of the same accepted handle by its live owner is idempotent even at capacity. |
+| Produce | The factory guards partial work until it hands over one valid fresh action. Errors and panics before that handoff require producer cleanup. An accessor failure without proof of freshness gives Ferret no right to close. A reservation cannot fund a second independent open. |
+| Commit or refuse | Recheck liveness and observed cancellation under the same serialization as sealing, claim and accounting. At most one competing owner can claim a source. Before commit the original authority remains responsible. After commit a late cancellation leaves the new owner responsible. On failed factory commit, roll back proven fresh output once and hold the charge through completion. An unsuccessful existing transfer leaves custody unchanged. |
+| Publish | Move the designated private backing into its enclosing account without another charge. On refusal it remains private. Commit **before** any potentially visible mutation, callback, channel send or return. A setter can retain an alias even when it fails. |
+| End | Seal new work, join admitted work through commit or rollback, retire children before parents, consume each right before calling out and retain the charge until return. Unlink completed records and clear payloads. Preserve reverse acceptance order within an owner. Compose inverted dependencies at the provider. No retry after error or panic. An attempted release can fail physically. |
+
+Exhaustion is distinguishable and recoverable through ordinary FQL error handling. Pre-open cancellation can replace a historical success for a fresh scan. A real loan needs no factory. The unit is one independent duty, with no per-alias charge. Do not retain a history of all completed operations. Require storage to plateau under bounded live work. Providers must join their workers and avoid waiting for their own settlement. An indefinitely blocked provider can block handoff. Neither the resource limit nor the diagnostic rule promises a deadline.
+
+Keep the per-account policy through an empty handoff too. [G's threshold](https://github.com/MontFerret/ferret/blob/28dbd3b5fea2dd219b370510dbc59f4e306ca564/docs/maintainers/architecture/own-x2j/limits.md) of 256 is a test input only. Two live results each reached two charges with L = 2. Across N full independent accounts the upper bound is N × L managed charges. Bytes, provider fan-out, external offers and failed physical releases require separate budgets. Expose the same policy through raw and engine entry points. Leave the default and aggregate policy to maintainers with overlap, refusal and provider headroom data.
+
+## Consumer obligations
+
+### Traversal and construction · 23–28
+
+| Consumer | Proposed rule and distinguishing evidence |
+|---|---|
+| Iterable, iterator, query or getter | Ordinary reads borrow. An undeclared Iterate promises a loan after migration. Declare independent checkouts, including self-iterators that actually open work. Reserve a fresh cursor before opening. Preserve found bits, keys, EOF and cancellation. Existing `ForEachIter` inputs are borrowed. Resolve obligations through wrappers and indirect SDK, codec, query and collection paths. Never probe by opening twice. |
+| Cursor and row | Arm a guard before acquisition. Keep it across continue, a catch inside the region and a debugger stop. Unwind only exited guards, inner first, on EOF, break, LIMIT, failed setup or read, catch out, return, tail replacement, cancellation and panic. Mixed EOF and another cause is failure. Copy or lease a reusable row before it escapes. [An unleased row lost its data](https://github.com/MontFerret/ferret/blob/28dbd3b5fea2dd219b370510dbc59f4e306ca564/docs/maintainers/architecture/own-x2j/routes.md#nested-producers-and-construction). |
+| Subscribe and WAITFOR | Default Subscribe to fresh, honor explicit loans and share one settlement right with derived iterators. Keep concurrent group setup and language selection order. On match, timeout, failure or cancellation, stop new starts, signal siblings, join launched work, roll back late outputs and drain accepted arms in reverse commit order. Verify actual dispatch. [G stranded both subscriptions](https://github.com/MontFerret/ferret/blob/28dbd3b5fea2dd219b370510dbc59f4e306ca564/docs/maintainers/architecture/own-x2j/routes.md#streams-and-grouped-waits). |
+| External destination | Keep one construction owner through population. Roll back only private work on error or panic. Publish on success or before earlier exposure. If a write then fails, the published backing survives recovery. Keep in-memory values ordinary. Check input, output family and destination release outside the inner query. [Six MERGE parents failed despite passing children](https://github.com/MontFerret/ferret/blob/28dbd3b5fea2dd219b370510dbc59f4e306ca564/docs/maintainers/architecture/own-x2j/migration.md#immutable-merge-and-merge_deep). |
+| Direct and serialized programs | Preserve supported legacy semantics until a version boundary. For the new contract require verified traversal exits and explicit close authority. Reject ambiguous unpaired ITER or arbitrary CLOSE consistently before execution in both constructors and loaders. Recompile older artifacts or use their old runtime. [Loadability alone proved insufficient](https://github.com/MontFerret/ferret/blob/28dbd3b5fea2dd219b370510dbc59f4e306ca564/docs/maintainers/architecture/own-x2j/routes.md#vm-exits-and-artifacts). |
+
+### Result, delivery and shutdown · 29–38
+
+The caller serializes raw access and arms cleanup before hooks or conversion. One conversion wins across all entry points, even on failure, cancellation or panic. Reject a second attempt. During active conversion or checked transfer, conflicting Close returns busy without invalidation. Do not block on a callback closing its own result. Refuse transfer into closed results or after terminal conversion outside its active capability. On first close, Root becomes None before release. Reentry after invalidation is harmless. Support overlapping results closed in either order after VM, pool, plan and session shutdown.
+
+Encoders borrow roots, visited descendants and synchronous I/O. Fresh hook or conversion work follows the same publication rule. Retain partial bytes, content type and known length semantics, including #1187. Native after-run sees the primary before encoding. Guard and close the raw result before returning detached output. Debug completion converts and disposes before after-run. During a pause retain one execution and its guards. Inspection cannot acquire, advance a stream or extend a loan. Rejected resume preserves references. Admitted resume or termination invalidates them. Drain abandonment, then finish hooks, services and permit return. Discard unusable VMs. Use the [per-boundary error and replay rules](cleanup.md#error-channels).
+
+## What would lift the hold
+
+* **First slice** requires explicit K1–K4 decisions, an agreed migration boundary and matching compile and physical results for [every first-slice example](compatibility.md#first-slice-examples). Require the real VM to grant and revoke correctly, no rescue adoption, both panic modes, all three optimization levels and zero unapproved changes. A mismatch sends the affected decision back for review.
+* **Broader activation** remains separate. Resolve [X2j liabilities L4–L8](https://github.com/MontFerret/ferret/blob/28dbd3b5fea2dd219b370510dbc59f4e306ca564/docs/maintainers/architecture/own-x2j/register.md) with actual compiler exits, construction, stream, debugger, provider and output checks. Reconcile the full population, including outer postconditions and introduced failures, before removing old tests. Rows 10, 20, 22, 28 and 43 remain unproven for the integrated design.
+* **Cost and provider limits** remain open under L1–L3 and L7 (requirements 42–44). [X2j measured](https://github.com/MontFerret/ferret/blob/28dbd3b5fea2dd219b370510dbc59f4e306ca564/docs/maintainers/architecture/own-x2j/cost.md) G at +45.15 ns and one allocation for fixed raw execution versus P, +2.09% for a fixed session, and +994 allocations for a 1,000-group host scan versus P. The +17.48% scan time used the scope-disabled control. These are separate comparisons. None predicts K or grants an exception.
