@@ -22,7 +22,7 @@ func registerLegacy(ns runtime.Namespace) {
 // @return {Int} Number of yielded values, or the source's measured length.
 // @deprecated Use collections::count instead.
 func legacyCount(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
-	return Count(ctx, arg)
+	return countFQL(ctx, arg)
 }
 
 // count_distinct counts distinct yielded values using canonical runtime equality.

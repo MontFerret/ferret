@@ -41,9 +41,10 @@ func defaultConfig() config {
 }
 
 // WithResourceLimit opts normal raw Run calls into explicit host ownership.
-// Each run gets its own positive limit, retained by its result through
-// conversion. The default VM and retained debug execution stay on legacy
-// ownership. Managed runs always return independent result handles.
+// Each run shares its positive limit across host publications and fresh
+// cursors in compiled FOR loops and count. Undeclared iterators are loans
+// on those paths. The independent result retains the account through
+// conversion. Default and retained debug execution keep legacy ownership.
 func WithResourceLimit(limit int) Option {
 	return options.New(func(cfg *config, limit int) {
 		cfg.resourceLimit = limit

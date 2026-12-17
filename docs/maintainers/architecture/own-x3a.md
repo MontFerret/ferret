@@ -16,12 +16,11 @@ regardless of byte size, number of aliases or provider fan-out.
 
 Without this option, callbacks receive a direct context and the default VM
 retains its register and frame cleanup rules. The native engine and retained
-debug execution stay on their existing paths. The draft does not qualify
-traversal, grouped waits, providers, debugger stops, engine delivery or old
-bytecode for migration. In particular the staged fresh-cursor capability is
-still separate. A fresh traversal that lacks its original capability under a
-managed context refuses admission. Do not enable this option for arbitrary
-unmigrated modules.
+debug execution stay on their existing paths. [OWN.X3b](#managed-traversal-in-ownx3b)
+extends the opt-in path to compiled `FOR` loops and standard `count()`.
+Stream and grouped waits, general construction, provider migration, codecs,
+engine delivery and bytecode migration remain separate. Do not enable this
+option for arbitrary unmigrated modules.
 
 ## Migrating producers
 
@@ -73,9 +72,10 @@ can store an alias and still fail. Publish before invoking it.
 ## Lifetime and handoff
 
 Compared with [Beta's call capability](resource-ownership.md#runtime-and-sdk-interface),
-the draft binds one execution permit at the first host dispatch. A context
-saved during A can spend the last slot during B in the same run. B then sees
-a full account. Use the current request and join workers before returning.
+the draft binds one execution permit at the first host call or fresh
+cursor admission. A context saved during A can spend the last slot during
+B in the same run. B then sees a full account. Use the current request and
+join workers before returning.
 Deriving a Go context can add cancellation restrictions. Masking request
 cancellation cannot remove the issuer's cancellation. The issuer seals and
 joins transfers, factories and their rollbacks before handoff or failure
@@ -102,6 +102,47 @@ last dependent use and close each result yourself.
 | Reuse | The same VM returns 8. Closing that result and the VM leaves A and B readable. The first run's permit stays expired. |
 | Conversion | Open C. A fourth open starts zero times. Busy close keeps 7 visible. The converter returns its original error and no output. |
 | Disposal | Invalidate the root, attempt C, B, A once each, leave the direct and wrapped loan live. Recursive and later close return nil. |
+
+## Managed traversal in OWN.X3b
+
+Declare a new checkout with `runtime.FreshCursor`. Its factory owns partial
+work until a successful return. The traversal reserves a slot before the
+factory starts and holds it through commit, rollback and physical release.
+A canonical acquisition takes precedence over a plain `Close` method.
+The traversal leaves foreign and already settled claims alone.
+
+A declared `runtime.BorrowedCursor` and an undeclared `Iterate` result are
+loans to managed loops and standard count, even through nested SDK wrappers.
+Both work at capacity. The lender keeps the iterator alive and owns its
+release. A measurable iterable still supplies its length without a scan.
+
+A registered function can pass its original context as the scope of
+`runtime.OpenScopedCursor(scope, request, source)` and use a derived I/O
+request. Defer `cursor.Close()` on success and settle the cursor before
+returning. The issuer joins private operations at the end of the run.
+The original issuer and the request can each prevent admission.
+Passing only a derived context as the scope loses the cursor capability.
+The VM and count pass the isolated request to the producer, including
+`Next`. Getters and cursor callbacks receive no SDK admission rights.
+
+```fql
+LET a = (FOR x IN @src LIMIT 1 RETURN bodyx(x))
+RETURN [a, keepx()]
+```
+
+With a one-slot limit, a fresh cursor holds that slot in `bodyx` and
+during its own release. `keepx` can reuse the slot for a publication.
+A row backed by reusable storage must be copied or independently leased
+before it escapes. An explicit lease through `sdk.Acquire` in the body
+requires a second slot and lives until result close, across VM reuse and
+shutdown. Returning a closable row alone grants no lease.
+
+An explicit close failure is an operation error even after ordinary EOF.
+A catch preserves its FQL fallback and reports any known cleanup fault
+that lost its return channel before continuing or retrying. Uncaught
+work keeps its diagnostic and cleanup causes. See the
+[loop and recovery tests](../../../pkg/vm/managed_traversal_test.go) and
+[capacity and lease tests](../../../pkg/vm/managed_traversal_capacity_test.go).
 
 ## Migrating result consumers
 

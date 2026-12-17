@@ -51,6 +51,10 @@ func NewWith(program *bytecode.Program, opts ...Option) (*VM, error) {
 		return nil, err
 	}
 
+	if cfg.resourceLimit != 0 {
+		plan.bindLoopExits()
+	}
+
 	vm := &VM{
 		cache:   mem.NewCache(len(program.Bytecode), len(program.Functions.Host), cfg.shapeCacheLimit, cfg.fastObjectDictThreshold),
 		program: program,
@@ -156,7 +160,11 @@ func (vm *VM) runRecovered(ctx context.Context, env *Environment) (result runtim
 		state := &vm.state
 
 		if r := recover(); r != nil {
-			err = state.runtimeErrorFromPanic(r)
+			if scan, ok := r.(*ownership.CursorPanic); ok && state.execution.active() {
+				err = ownership.Join(state.runtimeErrorFromPanic(scan.Payload), scan.Cleanup)
+			} else {
+				err = state.runtimeErrorFromPanic(r)
+			}
 			result = nil
 
 			return
@@ -540,7 +548,7 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 			// holds authority and can be reused after this execution seals.
 			if hostContext == nil {
 				if state.execution.active() {
-					hostContext = state.execution.bind(ctx)
+					hostContext = state.execution.bind()
 				} else {
 					hostContext = runtime.NewDirectCallContext(ctx)
 				}
@@ -1039,6 +1047,14 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 			iterable, ok := input.(runtime.Iterable)
 
 			if ok {
+				if inst.InlineSlot >= 0 && state.execution.active() {
+					if err := state.openLoop(ctx, iterable, pc, inst.InlineSlot, dst); err != nil {
+						state.raiseRuntimeAt(pc, err, recoverDefault, bytecode.NoopOperand, nil, false)
+					}
+
+					break
+				}
+
 				iterator, err := openLoopIterator(ctx, iterable)
 
 				if err == nil {
@@ -1455,6 +1471,14 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 				return nil, sourcePointContinue, err
 			}
 
+			if inst.InlineSlot >= 0 && state.execution.active() {
+				if err := state.closeLoop(pc, dst); err != nil {
+					state.raiseRuntimeAt(pc, &ownership.CursorFailure{Cleanup: err}, recoverDefault, bytecode.NoopOperand, nil, false)
+				}
+
+				break
+			}
+
 			val := reg[dst]
 			var closer io.Closer
 			key, _, ok := state.frameKey(val)
@@ -1509,12 +1533,22 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 
 		// Sticky checkpoint: opcode branches only raise failures; resolution happens here.
 		if state.hasFail {
-			if isExecutionCancellation(state.failure.err) {
-				return nil, sourcePointContinue, state.failure.err
+			err := state.failure.err
+			primary := err
+			if scan, ok := err.(*ownership.CursorFailure); ok && scan.Work != nil {
+				primary = scan.Work
+			}
+
+			if isExecutionCancellation(primary) {
+				return nil, sourcePointContinue, err
 			}
 
 			if state.resolveFailure() == errReturn {
-				return nil, sourcePointContinue, state.failure.err
+				return nil, sourcePointContinue, err
+			}
+
+			if state.execution.active() {
+				state.resumeLoops(err)
 			}
 
 			continue

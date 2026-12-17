@@ -1,0 +1,215 @@
+package runtime_test
+
+import (
+	"context"
+	"errors"
+	"testing"
+	"testing/synctest"
+	"time"
+
+	"github.com/MontFerret/ferret/v2/pkg/internal/invocation"
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+)
+
+// Probe through both families that use openPrivate. Neither must get
+// independent capacity while the cursor is opening or rolling back.
+func expectExecutionCharged(t *testing.T, owner ownership.Owner, when string) {
+	t.Helper()
+
+	for _, op := range privateOperations {
+		expectCharged(t, op, owner, when)
+	}
+}
+
+func TestExecutionCursorPendingOpen(t *testing.T) {
+	for _, phase := range []string{"issuer cancellation", "request cancellation", "seal"} {
+		t.Run(phase, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				owner := newExecution(t, 1)
+				parent, stop := context.WithCancelCause(t.Context())
+				defer stop(nil)
+				permit := owner.PermitContext(parent)
+				issued := invocation.BindExecution(invocation.Isolate(parent), permit, nil)
+				request, cancel := context.WithCancelCause(context.WithoutCancel(issued))
+				defer cancel(nil)
+				cause := errors.New("abort open")
+				src := newBlockedSource()
+				done := make(chan error, 1)
+				go func() {
+					c, err := runtime.OpenScopedCursor(issued, request, src)
+					if c.Iterator() != nil {
+						t.Error("late cursor escaped")
+						_ = c.Close()
+					}
+					done <- err
+				}()
+
+				synctest.Wait()
+				if len(src.entered) != 1 {
+					t.Fatal("factory did not start")
+				}
+
+				expectExecutionCharged(t, owner, "pending factory")
+				sealed := make(chan struct{})
+				switch phase {
+				case "seal":
+					go func() {
+						permit.Seal()
+						close(sealed)
+					}()
+					synctest.Wait()
+				case "issuer cancellation":
+					stop(cause)
+				default:
+					cancel(cause)
+				}
+
+				close(src.resume)
+				synctest.Wait()
+				if len(src.releasing) != 1 || len(done) != 0 {
+					t.Fatalf("rollback=%d completed=%d", len(src.releasing), len(done))
+				}
+				select {
+				case <-sealed:
+					t.Fatal("seal returned during rollback")
+				default:
+				}
+
+				expectExecutionCharged(t, owner, "blocked rollback")
+				close(src.release)
+				err := <-done
+				if phase == "seal" {
+					<-sealed
+					if !errors.Is(err, runtime.ErrOwnershipUnavailable) {
+						t.Fatalf("revoked commit = %v", err)
+					}
+				} else if !errors.Is(err, context.Canceled) || !errors.Is(err, cause) {
+					t.Fatalf("canceled commit = %v", err)
+				}
+
+				permit.Seal()
+				if src.starts.Load() != 1 || src.releases.Load() != 1 {
+					t.Fatalf("starts=%d releases=%d", src.starts.Load(), src.releases.Load())
+				}
+
+				probe, err := owner.Permit().Reserve()
+				if err != nil {
+					t.Fatal("slot was not refunded after rollback", err)
+				}
+
+				if err := probe.Cancel(); err != nil {
+					t.Fatal(err)
+				}
+
+				if err := owner.Drain(); err != nil {
+					t.Fatal(err)
+				}
+			})
+		})
+	}
+}
+
+func TestExecutionCursorScope(t *testing.T) {
+	owner := newExecution(t, 1)
+	deadline := time.Now().Add(time.Hour)
+	parent, cancel := context.WithDeadline(t.Context(), deadline)
+	defer cancel()
+	permit := owner.PermitContext(parent)
+	issued := invocation.BindExecution(invocation.Isolate(parent), permit, nil)
+	visitor := context.WithValue(issued, presentationKey{}, 42)
+	check := func(ctx context.Context) {
+		t.Helper()
+		if d, ok := ctx.Deadline(); !ok || d != deadline || ctx.Done() != visitor.Done() || ctx.Value(presentationKey{}) != 42 {
+			t.Fatal("producer lost its request")
+		}
+
+		if _, _, err := invocation.Authority(ctx); !errors.Is(err, ownership.ErrMissing) || !ownership.DerivesFromManaged(ctx) {
+			t.Fatal("producer gained SDK authority or lost managed origin")
+		}
+	}
+	c := &countingCursor{}
+	source := &grantSource{grant: func(ctx context.Context) (runtime.CursorGrant, error) {
+		check(ctx)
+		return runtime.FreshCursor(func(ctx context.Context) (runtime.Iterator, error) {
+			check(ctx)
+			return c, nil
+		}), nil
+	}}
+	cur, err := runtime.OpenScopedCursor(issued, visitor, source)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	expectExecutionCharged(t, owner, "live cursor")
+	if err := cur.Close(); err != nil || c.closes != 1 {
+		t.Fatalf("close=%v releases=%d", err, c.closes)
+	}
+
+	other := &gatedSource{}
+	if _, err := runtime.OpenStream(issued, other, tick); !errors.Is(err, runtime.ErrOwnershipUnavailable) {
+		t.Fatalf("cursor admission enabled streams: %v", err)
+	}
+
+	if _, err := runtime.BuildCollection(issued, runtime.Factory[runtime.List](gatedDestination{source: other}), fill()); !errors.Is(err, runtime.ErrOwnershipUnavailable) {
+		t.Fatalf("cursor admission enabled construction: %v", err)
+	}
+
+	permit.Seal()
+	if _, err := runtime.OpenCursor(issued, other); !errors.Is(err, runtime.ErrOwnershipUnavailable) || other.starts.Load() != 0 {
+		t.Fatalf("stale scope=%v factory starts=%d", err, other.starts.Load())
+	}
+
+	if err := owner.Drain(); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestExecutionCursorRefusesConflictingClaims(t *testing.T) {
+	owner, lender := newExecution(t, 1), newExecution(t, 1)
+	permit := owner.PermitContext(t.Context())
+	issued := invocation.BindExecution(invocation.Isolate(t.Context()), permit, nil)
+	foreign, settled := newManagedCursor(&countingCursor{}), newManagedCursor(&countingCursor{})
+	if err := lender.Permit().Adopt(foreign); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := settled.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, tc := range []struct {
+		cursor runtime.Iterator
+		want   error
+	}{
+		{foreign, runtime.ErrAcquisitionOwned},
+		{settled, runtime.ErrAcquisitionSettled},
+		{(*managedCursor)(nil), runtime.ErrInvalidAcquisition},
+	} {
+		src := &grantSource{grant: func(context.Context) (runtime.CursorGrant, error) {
+			return runtime.FreshCursor(func(context.Context) (runtime.Iterator, error) { return tc.cursor, nil }), nil
+		}}
+		cur, err := runtime.OpenCursor(issued, src)
+		if !errors.Is(err, tc.want) || cur.Iterator() != nil || src.grants != 1 {
+			t.Fatalf("grant=%d cursor=%v err=%v, want %v", src.grants, cur.Iterator(), err, tc.want)
+		}
+	}
+
+	next, err := runtime.OpenCursor(issued, &gatedSource{})
+	if err != nil {
+		t.Fatal("slot lost on refusal", err)
+	}
+
+	if err := next.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	permit.Seal()
+	if err := owner.Drain(); err != nil || foreign.closes != 0 || settled.closes != 1 {
+		t.Fatalf("invalid release: foreign=%d settled=%d err=%v", foreign.closes, settled.closes, err)
+	}
+
+	if err := lender.Drain(); err != nil || foreign.closes != 1 {
+		t.Fatalf("lender release=%d err=%v", foreign.closes, err)
+	}
+}

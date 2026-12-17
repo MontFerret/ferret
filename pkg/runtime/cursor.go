@@ -133,11 +133,11 @@ func OpenCursor(ctx context.Context, source Iterable) (Cursor, error) {
 // OpenScopedCursor resolves source's grant with ctx and takes admission
 // authority from scope. A fresh grant under a Ferret-issued scope reserves one
 // slot of the enclosing account before the factory runs and holds the cursor
-// in a private scope. That scope stays bound to the issuing invocation: once
-// the invocation returns the cursor can no longer be committed or published,
-// only closed, and the invocation's cancellation rejects the cursor whatever
-// ctx says. ctx is the producer's I/O context. It reaches the grant and the
-// factory, and its own cancellation also stops the cursor before the factory.
+// in a private scope. That scope stays bound to the issuing execution or isolated
+// invocation. After revocation the cursor can only be closed. The issuer's
+// cancellation rejects admission regardless of the request. A managed VM
+// supplies the request without SDK authority to the grant and factory.
+// Cancellation of that request can also prevent a fresh open.
 //
 // A scope with no Ferret owner makes the traversal its own operation: the
 // cursor is still privately held and settled, but it cannot be published. A
@@ -149,6 +149,13 @@ func OpenCursor(ctx context.Context, source Iterable) (Cursor, error) {
 func OpenScopedCursor(scope, ctx context.Context, source Iterable) (Cursor, error) {
 	if source == nil {
 		return Cursor{}, Error(ErrInvalidArgument, "iterable is nil")
+	}
+
+	issuer, issued := scope.(ownership.CursorIssuer)
+	var projected ownership.CursorScope
+	if issued {
+		projected = issuer.CursorScope(ctx)
+		ctx = projected.Context
 	}
 
 	provider, ok := CursorProviderOf(source)
@@ -172,6 +179,10 @@ func OpenScopedCursor(scope, ctx context.Context, source Iterable) (Cursor, erro
 
 	if grant.open == nil {
 		return Cursor{}, ErrInvalidAcquisition
+	}
+
+	if issued {
+		scope = projected
 	}
 
 	return openFreshCursor(scope, ctx, grant.open)

@@ -27,7 +27,15 @@ additional cancellation polling.
 Native ranges use this path, including propagation of range-length overflow.
 A host length can perform I/O or take nonconstant time.
 
-Without measurement, `collections::count` traverses once through `runtime.ForEach`.
+Without measurement, `collections::count` and its global alias traverse once.
+Default calls use `runtime.ForEach`. In [managed execution](../architecture/own-x3a.md#managed-traversal-in-ownx3b),
+count opens a scoped cursor and borrows the iterator through `runtime.ForEachIter`.
+A fresh grant shares the execution limit and is released before count returns.
+Declared and undeclared loans cost no slot and stay with the lender.
+The FQL bindings preserve the cleanup component for VM recovery. A Go
+caller of `collections.Count` receives assigned failures directly. During
+a work panic the managed reporter receives any close fault before the
+original panic continues.
 Checked increments return `ErrRange` before exceeding `runtime.Int`. No partial count is
 returned after a failure. Scanning may consume a one-shot source, perform I/O,
 or fail to terminate on an unbounded source.
@@ -46,7 +54,7 @@ conversion, so `collections::includes("123", 123)` is true; the separate string
 `contains` remains strict. Object membership searches values. A matching key alone
 is insufficient.
 
-Fallback scans use `runtime.ForEach`, which follows the producer's cursor
+Membership scans use `runtime.ForEach`, which follows the producer's cursor
 declaration: a borrowed grant is never released and a fresh grant is settled
 exactly once on exhaustion, early match, failure or panic. An undeclared
 closable iterator is still released once by the traversal until Task 2.7e.

@@ -113,10 +113,9 @@ authorized it, and a context merely derived from that invocation cannot open
 one; see [Producers and short-lived operations](resource-ownership.md#producers-and-short-lived-operations). Every consumer detects a declaration with `CursorProviderOf`, which
 treats a `CursorForwarder` around an undeclared source, such as
 `sdk.IterableValue`, as undeclared. An undeclared `Iterate` result is a loan
-to `OpenCursor` and the conversions. Until the ownership activation in Task
-2.7e, `ForEach`, SDK decoding and the VM loop keep the alpha rule of releasing
-an undeclared closable iterator once; that branch is separate and marked for
-removal.
+to `OpenCursor`, conversions and the [managed traversal paths](own-x3a.md#managed-traversal-in-ownx3b).
+`ForEach`, SDK decoding and default VM loops keep the alpha rule of releasing
+an undeclared closable iterator once.
 Exhaustion is `IsIteratorEOF`: every cause must be `io.EOF`, so a fault joined
 with exhaustion fails the traversal. Traversal and release errors are joined
 and the iterable itself remains borrowed. See the
@@ -185,16 +184,24 @@ integrates one opt-in host path using the same canonical acquisitions as the
 Native functions take `context.Context`. Default and retained debug execution
 provide a direct context without admission. With `vm.WithResourceLimit(n)`,
 normal `Run` masks inherited permits at entry, creates an independent finite
-account and binds its authority at first host dispatch. That authority
-survives protected calls and retries. Host results are borrowed data.
-Every accepted release stays with the execution until terminal cleanup or
-automatic handoff to the raw result.
-These changes leave traversal and provider migration for separate work.
+account and binds its authority at the first host call or fresh cursor.
+That authority survives protected calls and retries. Host results are borrowed
+data. Publications stay with the execution until terminal cleanup or automatic
+handoff to the raw result.
 
-A FOR source that declares a borrowed cursor is iterated through a loop state
-that owns nothing, so the loop never closes a source through its own iterator.
-Fresh and undeclared iterators keep the alpha loop-owned wrapper until the
-activation; `data.CursorIterator` is the activation target. A singular WAITFOR
+For a managed `FOR`, the VM pairs the compiler's adjacent `ITER` and `ITNEXT`
+with the matching `CLOSE` at the exhaustion target in the execution plan.
+The register borrows the iterator. A guard owns the cursor before its first
+use and settles it at exhaustion or `LIMIT`. After FQL recovery, the resumed
+frame and instruction determine which guards remain live. Exited guards
+settle inner first, including on a protected function unwind. Returning or
+replacing a frame ends its remaining loops. Terminal cleanup revokes admission
+and settles guards before joining workers because each fresh cursor holds a
+private scope until release. See [loop guards](../../../pkg/vm/loop_guard.go).
+
+Default execution and unpaired iteration retain the legacy path. A declared
+loan stays borrowed and other sources use `Iterate` with the alpha close
+rule. The bytecode format and validation rules are unchanged. A singular WAITFOR
 subscription has one release shared by the stream value and its reading
 cursor, so it closes exactly once at the loop's close instruction.
 

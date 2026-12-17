@@ -11,6 +11,7 @@ import (
 )
 
 type managedExecution struct {
+	context.Context
 	owner    ownership.Owner
 	permit   ownership.Permit
 	reporter invocation.Reporter
@@ -36,20 +37,32 @@ func (vm *VM) runManaged(ctx context.Context, env *Environment) (*Result, error)
 		state.execution = managedExecution{}
 	}()
 
-	// On an escaping panic leave the payload on the stack. Cleanup and
-	// reporting have their own panic boundaries and no return destination.
+	// A scan can have already settled its own cursor during a panic.
+	// Report those faults first and propagate the original work payload.
 	returned := false
 	defer func() {
-		if !returned {
-			execution.permit.Seal()
-			faults := state.drainPrivate(nil)
-			execution.reporter.Notify(ownership.Join(owner.DrainInto(faults)...))
+		if returned {
+			return
+		}
+
+		payload := recover()
+		var faults []error
+		if scan, ok := payload.(*ownership.CursorPanic); ok {
+			payload = scan.Payload
+			faults = append(faults, scan.Cleanup)
+		}
+
+		faults = state.sealAndDrainPrivate(faults)
+		execution.reporter.Notify(ownership.Join(owner.DrainInto(faults)...))
+		if payload != nil {
+			panic(payload)
 		}
 	}()
 
-	// Only registered calls bind this execution's permit. Other dispatch
-	// paths must never fall through to a surrounding owner's account.
+	// Registered calls and cursor admission alone use this run's permit.
+	// Ordinary I/O must never fall through to the surrounding owner.
 	ctx = invocation.Isolate(ctx)
+	execution.Context = ctx
 
 	var root runtime.Value
 	if vm.config.panicPolicy == PanicPropagate {
@@ -58,16 +71,15 @@ func (vm *VM) runManaged(ctx context.Context, env *Environment) (*Result, error)
 		root, err = vm.runRecovered(ctx, env)
 	}
 
-	execution.permit.Seal()
-	err = ownership.WithCancellationCause(ctx, err)
 	returned = true
 	if err != nil {
-		failures := state.drainPrivate([]error{err})
+		failures := state.sealAndDrainPrivate([]error{err})
+		failures[0] = ownership.WithCancellationCause(ctx, err)
 
 		return nil, ownership.Join(owner.DrainInto(failures)...)
 	}
 
-	execution.reporter.Notify(ownership.Join(state.drainPrivate(nil)...))
+	execution.reporter.Notify(ownership.Join(state.sealAndDrainPrivate(nil)...))
 	detached, err := materialization.DetachWithReporter(root, owner, execution.reporter)
 	if err != nil {
 		return nil, ownership.Join(owner.DrainInto([]error{err})...)
@@ -80,18 +92,30 @@ func (e *managedExecution) active() bool {
 	return e.owner != (ownership.Owner{})
 }
 
-// bind runs only on first host dispatch. The same permit survives callback
-// returns, catches, retries and cache hits within this execution.
-func (e *managedExecution) bind(parent context.Context) context.Context {
-	ctx, permit := invocation.Bind(parent, e.owner, e.reporter)
-	e.permit = permit
+// The execution is an admission scope only, never a producer's request.
+// Runtime asks for its permit only after resolving a fresh declaration.
+// A loop over loans needs no binding unless it also calls a host.
+func (e *managedExecution) OwnershipPermit() ownership.Permit {
+	if e.permit == (ownership.Permit{}) {
+		e.permit = e.owner.PermitContext(e.Context)
+	}
 
-	return ctx
+	return e.permit
 }
 
-// drainPrivate retires VM-created temporaries. Host publications and loans
-// never enter this legacy frame tracker in a managed run.
-func (s *execState) drainPrivate(failures []error) []error {
+func (e *managedExecution) bind() context.Context {
+	return invocation.BindExecution(e.Context, e.OwnershipPermit(), e.reporter)
+}
+
+// Each private cursor is itself a worker that Seal joins. Stop admission
+// before terminal unwind, then settle those cursors before waiting.
+func (s *execState) sealAndDrainPrivate(failures []error) []error {
+	if len(s.loops) != 0 {
+		s.execution.permit.Revoke()
+		failures = s.unwindLoops(-1, -1, failures)
+	}
+
+	s.execution.permit.Seal()
 	s.unwindFrames()
 	s.deferred.ForEach(func(c io.Closer) {
 		if err := ownership.AttemptRelease(c.Close); err != nil {
