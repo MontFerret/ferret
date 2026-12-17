@@ -10,6 +10,30 @@ import (
 	. "github.com/MontFerret/ferret/v2/test/spec/exec"
 )
 
+func TestNestedCollectWithConditionalSource(t *testing.T) {
+	RunSpecsLevels(t, []spec.Spec{
+		Array(`
+			RETURN FOR x IN [1]
+				FOR s IN [2] ?? []
+					COLLECT k = s
+					RETURN k
+		`, []any{2}, "group a coalesced source"),
+		Array(`
+			RETURN FOR x IN [{w: [2, 2]}, {}, {w: [2]}]
+				LET src = x.w ?? []
+				FOR s IN src
+					COLLECT k = s WITH COUNT INTO n
+					RETURN n
+		`, []any{2, 1}, "count each defaulted source independently"),
+		Array(`
+			RETURN FOR x IN [true, false]
+				FOR s IN (x ? [2, 2] : [3])
+					COLLECT k = s AGGREGATE total = SUM(s)
+					RETURN total
+		`, []any{4, 3}, "aggregate both branches of a ternary source"),
+	}, spec.AllOptimizationLevels()...)
+}
+
 func TestForCollect(t *testing.T) {
 	runSpecsAtAllLevels(t, []spec.Spec{
 		Array(`
