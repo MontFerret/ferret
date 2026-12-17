@@ -7,6 +7,17 @@ import (
 	. "github.com/MontFerret/ferret/v2/test/spec/exec"
 )
 
+func TestVarBindingInitialization(t *testing.T) {
+	RunSpecsLevels(t, []spec.Spec{
+		Native("LET a = 1 VAR b = a b += 10 RETURN [a, b]",
+			[]any{int64(1), int64(11)}, "compound assignment preserves the source LET"),
+		Native("VAR a = 1 VAR b = a b = b + 10 RETURN [a, b]",
+			[]any{int64(1), int64(11)}, "reassignment preserves the source VAR"),
+		Native("VAR a = 1 LET b = (a) a = 11 RETURN [a, b]",
+			[]any{int64(11), int64(1)}, "LET retains the value before source reassignment"),
+	}, spec.AllOptimizationLevels()...)
+}
+
 func TestVarBindings(t *testing.T) {
 	RunSpecs(t, []spec.Spec{
 		S(`
