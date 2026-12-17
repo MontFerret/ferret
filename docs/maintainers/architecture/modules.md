@@ -74,38 +74,34 @@ the SDK codec.
 
 ### Migrating a Go function
 
-All v2 host callbacks, including the typed inputs to `sdk.Bind` and `Bind0`–`Bind4`,
-take `runtime.CallContext` as their first argument. Change that parameter in
-existing Go declarations. Names, overload registration, argument order and FQL
-results keep their existing contracts. A direct Go caller can wrap its parent
-once and share that context across borrowing functions.
+In the [OWN.X3a draft](own-x3a.md), native callbacks, including the typed
+inputs to `sdk.Bind` and `Bind0`–`Bind4`, take `context.Context`. Change
+the first parameter of functions that used `runtime.CallContext`. Names,
+overload registration, argument order and FQL syntax stay the same.
 
 ```go
-func identity(_ runtime.CallContext, value runtime.Value) (runtime.Value, error) {
+func identity(_ context.Context, value runtime.Value) (runtime.Value, error) {
 	return value, nil
 }
 
 func callIdentity(parent context.Context) (runtime.Value, error) {
-	ctx := runtime.NewDirectCallContext(parent)
-	return identity(ctx, runtime.Int(42))
+	return identity(parent, runtime.Int(42))
 }
 ```
 
-Pass the callback context directly to Go I/O libraries. Deadlines, cancellation
-causes and values follow the parent. Keep the original callback context for
-admission and join every worker using it before returning. Only an isolated
-Ferret-issued invocation currently has authority to accept an acquisition.
-Production host calls and direct contexts return `runtime.ErrOwnershipUnavailable`
-from `Adopt`. Existing resource producers follow the register/frame cleanup
-contract until the atomic VM migration. See the [qualification record](resource-ownership-qualification.md#task-27d--ownership-aware-runtime-functions).
+Forward the supplied context through wrappers and I/O. A plain Go context
+has no admission authority. An opt-in raw VM run issues one execution context
+for all its host calls. Use the current request and join workers before
+returning. The execution seals before handoff or terminal cleanup.
 
 ### Acquiring resources
 
-Use `sdk.Acquire` for a fresh native managed resource and `sdk.AcquireHost` for
-a fresh Go closer. `sdk.HostResource` preserves opaque `HostValue` presentation
-and shares one canonical acquisition across copies. Wrap a borrowed target with
-`sdk.NewHostValue` and keep it live for the agreed borrow lifetime. Passing,
-storing, copying, or returning a value preserves its existing ownership.
+Use `sdk.Acquire` to reserve before opening and supply a separate view and
+release action. For a fresh native resource that already implements
+`runtime.ManagedResource`, use `sdk.AcquireManaged`. For a fresh Go closer,
+`sdk.AcquireHost` preserves opaque presentation and reuses an existing
+canonical acquisition when available. Wrap a loan with `sdk.NewHostValue`
+and keep its backing live through the last permitted use.
 
 An iterable whose traversal opens an independent cursor implements
 `runtime.CursorProvider` and returns `runtime.FreshCursor` with its factory;
@@ -124,9 +120,10 @@ destinations are independently closable declare `runtime.ManagedDestination`.
 Use `sdktest.NewManagedScope(t, capacity)` to exercise resource-producing
 callbacks in isolation. Invoke a callback with `scope.Invoke`. Its accepted
 resources live until `scope.Close`, which returns cleanup errors. The test
-also registers cleanup for scopes left open. Production VM calls reject both
-SDK helpers before opening resources until Task 2.7e enables managed
-admission. See the [compiled extension examples](resource-ownership-examples.md).
+also registers cleanup for scopes left open. The default VM still refuses
+managed opens. Use an explicit positive `vm.WithResourceLimit` for the raw
+host path or `sdk.Standalone` for a direct Go caller. See the
+[compiled extension examples](resource-ownership-examples.md).
 
 ## Runtime ownership
 
