@@ -1,6 +1,6 @@
 # Where should a cleanup error go?
 
-**Recommend split.** Preserve the error an API already promises to its caller. Deliver a cleanup failure that has no such destination to the originating reporter, synchronously. Keep the primary error alone on failed raw execution. This last choice agrees with P's public observation and explicitly differs from [Beta D5](../resource-ownership.md#execution-and-teardown). Maintainers can choose join instead without changing custody or private reporting.
+**K4 · Prefer a primary-first join on terminal failure.** After FQL recovery is exhausted, return the primary execution error followed by independent cleanup faults in physical attempt order. This follows [Beta D5](../resource-ownership.md#execution-and-teardown) and changes [P's raw failure assertion](https://github.com/MontFerret/ferret/blob/6c656a22056df37da4103596ba31510b4801c0f6/pkg/vm/tail_call_test.go#L298-L313). Preserve each operation's assigned error channel. Report otherwise unassigned faults promptly so cleanup alone cannot trigger a retry of successful work.
 
 ## Executable comparison
 
@@ -18,8 +18,8 @@ The four test policies use the same release points within each scenario. The var
 |---|---|---|---|
 | promote | Join it into the callback outcome, even on success | Join drain after primary | Return disposal failures |
 | delay | Save each occurrence across attempts | Join pending occurrences then drain after primary | Return pending then disposal failures |
-| join | Report at source | Join drain after primary | Return disposal failures |
-| **split** | **Report at source** | **Return primary and report drain** | **Return disposal failures** |
+| **join** | **Report at source** | **Join drain after primary** | **Return disposal failures** |
+| split | Report at source | Return primary and report drain | Return disposal failures |
 
 These are controlled alternatives. Delay models exact deferred storage. The [unmerged 2.7i solution](https://github.com/MontFerret/ferret/blob/8a328d479cdc6884420767fca009d9ba7d6b99c0/docs/maintainers/architecture/resource-ownership-qualification.md#L1260-L1269) treats failed attempts separately. G's [caught guard fault](https://github.com/MontFerret/ferret/blob/28dbd3b5fea2dd219b370510dbc59f4e306ca564/docs/maintainers/architecture/own-x2j/routes.md#vm-exits-and-artifacts) can terminate a catch. Neither historical implementation is simulated in full. P is executed directly as a separate control.
 
@@ -53,7 +53,43 @@ The same failed tail callee read live bytes under None, Basic and Full. Each pat
 | promote, delay, join | Yes, first | Yes | None |
 | split | Yes, same primary object | No | One release fault |
 
-The join alternative makes cleanup inspectable through `errors.Is` even when no reporter is configured. It also changes which sentinels a caller can match, potentially triggering an application retry on a secondary failure. Split requires an observable sink. A caller that only examines the raw error cannot learn whether disposal failed.
+**Decision.** Join keeps cleanup inspectable through `errors.Is` and `errors.As` even when the caller ignores the reporter. It broadens matching and could trigger an application retry on a secondary sentinel. Keep the primary first, preserve cancellation and its cause, and avoid duplicating already assigned occurrences. P's tail-call check explicitly excludes the cleanup sentinel. Under K the release count and last live read must stay unchanged while that assertion changes.
+
+**Compatibility alternative.** Split returns the original primary alone and reports terminal drain faults separately. It retains P's return shape and adds a diagnostic that P discards. A caller ignoring the reporter loses all evidence of a failed drain. The successful retry examples cannot decide between join and split.
+
+### Caught traversal
+
+**Observed.** In G's [`TestCatchPreservesCleanup`](https://github.com/MontFerret/ferret/blob/bf7fc3f25af78b77f440b6dac0f16007ea09a05f/docs/maintainers/architecture/own-x2f/testdata/overlay/pkg/xqualification/corrected_test.go#L240-L262), `RETURN (FOR x IN @src RETURN x)?` fails a read and then fails private cleanup. [The focused replay](verification.md#frozen-trees-and-disposal) confirmed one open, one release, no result and both the injected read error and `io.ErrClosedPipe` reachable at None, Basic and Full.
+
+**Proposed.** Preserve the catch and return its ordinary `None` fallback. Report the unassigned closed-pipe fault once at unwind, without replay at result or VM close. An uncaught read failure instead retains the primary and independent cleanup faults on the terminal return. This is a decision about a known cleanup component at a recovery boundary. General UDF fallback in [#1206](https://github.com/MontFerret/ferret/pull/1206) remains separate.
+
+## Detached result disposal
+
+The [external consumer](testdata/disposal/disposal_test.go) compiles and runs `RETURN 7`, closes the VM and checks the detached root. It registers A, B and C as independent pointer-backed entries using [P's void adoption](testdata/disposal/p/adapter_test.go) or [G's checked transfer](testdata/disposal/g/adapter_test.go) with a fresh grant per entry. A returns an error, B panics with a different error and C reads Root and reenters Close. Each release clears its own bytes before returning or panicking. C checks that the recursive call leaves the trace unchanged and Root invalid. The [comparison](testdata/disposal/trace_test.go) checks all observations together.
+
+### Observed baselines
+
+| [Recorded observation](disposal.txt) | P | G |
+|---|---|---|
+| Physical attempts | A, B, C | C, B, A |
+| `errors.Is` for A / B | true / true | true / false |
+| Public cleanup panic | `errors.As` found `*runtime.CleanupPanic`, exact B payload, nonempty stack | `go doc` found no public type. Payload and stack unavailable through that API. |
+| Readable before / after / after repeat | 3 / 0 / 0 | 3 / 0 / 0 |
+| Calls per action after first and repeat | 1, 1, 1 | 1, 1, 1 |
+| Root in C and afterward | `None` | `None` |
+| Recursive and repeat close | nil, unchanged trace | nil, unchanged trace |
+
+P [walks the insertion list](https://github.com/MontFerret/ferret/blob/6c656a22056df37da4103596ba31510b4801c0f6/pkg/vm/internal/mem/closer_set.go#L41-L68) and [captures each panic](https://github.com/MontFerret/ferret/blob/6c656a22056df37da4103596ba31510b4801c0f6/pkg/internal/ownership/release.go#L5-L18). G [drains the tail and formats B with `%v`](https://github.com/MontFerret/ferret/blob/062bbe7f43944ce9718470e0f6fcac6caef68184/docs/maintainers/architecture/own-x2g/testdata/stage-b/pkg/internal/lifetime/boundary.go#L413-L453). B's text appears in G's error. The failed identity check is independent of the missing exported type.
+
+### Negative control
+
+`TestMissingSiblingControl` keeps the observed order string but sets the post-B action's count to zero and its bytes back to live in a copy of both post-close snapshots. The checker detected both violations for C on P and A on G, including under `-race`. A trace string alone would miss the omission.
+
+### Proposed disposal and disagreements
+
+Require reverse acceptance order C, B, A with all three attempts, both original errors reachable and a typed panic carrying the exact payload and a captured stack. Preserve invalidation before callout and nil recursive and repeat closes. These are result-close errors with an assigned destination. The failed-run policy never redirects them.
+
+The isolated `TestProposed` failed on P only for `[release-order]` and on G only for `[B-identity typed-panic]`. These failures are evidence against the two snapshots. A future implementation must pass the proposal itself. This comparison starts after handoff and covers only registered result entries.
 
 ## Error channels
 
@@ -63,11 +99,11 @@ Resolve the destination by operation and phase. Do not infer provenance by compa
 |---|---|
 | Explicit release, `ForEach`, cursor, rollback, codec or construction with assigned errors | Preserve the operation's promised error. Work first, then release failures in physical attempt order. A returned close-only fault remains a failure, even at EOF. Preserve argument attribution and structured errors. No parallel diagnostic for that return. |
 | Private cleanup with no return assignment | Report upon settlement before another attempt. FQL sees the actual work outcome. A caught work error stays caught. If Ferret itself suppresses an assigned operation error at a recovery boundary, report a still-unassigned **known cleanup component** there once. Opaque errors already returned to a host remain that host's responsibility. |
-| Terminal raw failure, cancellation or recovered panic | Return the execution diagnostic, preserving primary, cancellation and distinct cause. Report every unassigned drain failure. Never store them for VM close. Successful execution transfers live publications, including those from earlier recovered attempts. |
+| Terminal raw failure, cancellation or recovered panic | Return the primary diagnostic first, preserving cancellation and distinct cause. Join independent drain failures in attempt order. No parallel report and no replay at VM close. On success transfer surviving publications, including those from recovered attempts. |
 | Raw conversion and close | Return conversion failures to the converter's caller. Release accepted publications only at result close. First close returns its cleanup failures, reentrant close after invalidation and later closes return nil. A busy refusal leaves responsibility with the caller. |
 | Native and Universal output | Before VM entry return admission and rollback errors directly. After entry preserve execution, hook and encoding errors through Collect or Consume, along with available content, delivery, cancellation and assigned cleanup. Preserve the [existing validation order](https://github.com/MontFerret/ferret/blob/6c656a22056df37da4103596ba31510b4801c0f6/pkg/engine/output.go) and callback borrow. Close cancels and waits for admitted work, then replays only its cleanup component. No new reporting on replay. |
 | Debug, pool and services | Bind diagnostics to the retained execution across pauses. Completion owns conversion, teardown owns lifecycle faults. VM, engine, plan, session and retained debug close replay their own stored outcome. First pool close returns idle disposal errors, repeats return nil. Void eviction reports once. Keep close hooks before service shutdown and return permits despite earlier failures. |
-| Propagating work panic | Settle independent releases, report otherwise unreturnable faults, then rethrow the original payload. Do not mask it with a release panic, reporter panic or later hook. Never publish an already assigned teardown fault twice. |
+| Propagating work panic | Settle independent releases, report each otherwise unreturnable fault once in attempt order, then rethrow the original payload. Do not mask it with a release panic, reporter panic or later hook. Never publish an already assigned teardown fault twice. |
 
 Isolate each release panic as a structured fault with original payload and stack, unwrapping error payloads. Always continue the drain. A failed release consumes the action. Local accounting cannot guarantee physical reclamation. Preserve occurrence order within each serialized drain. Independent concurrent operations have no global order.
 
@@ -77,4 +113,4 @@ Prompt delivery requires no history across operations. A current drain can still
 
 ## Limits of the tests
 
-The [diagnostic controls](testdata/cleanup/diagnostics_test.go) check matching cancellation identities, two occurrences of one error, real VM panic recovery and propagation, structured cleanup panic, continued release, separate A/B sinks, nil and panicking reporter fallback, and ordered pending counts. Cancellation is supplied to the policy as a preassembled error. A recording fallback can itself panic. That case checks attempted delivery and survival of the primary panic. Guard unwinds, reporter wiring through pooled sessions, concurrency across a pause, provider behavior and log retention require integrated tests. The [P controls](testdata/cleanup/boundaries_test.go) independently check actual conversion, refusal and replay. They cannot qualify the proposed public surface.
+The [diagnostic controls](testdata/cleanup/diagnostics_test.go) close acquisition handles directly. The recovered-panic and reporter checks use split. They do not establish joined panic recovery in a real failed VM drain. The controls check matching cancellation identities, two occurrences of one error, real VM panic recovery and propagation, structured cleanup panic, continued release, separate A/B sinks, nil and panicking reporter fallback, and ordered pending counts. Cancellation is supplied to the policy as a preassembled error. A recording fallback can itself panic. That case checks attempted delivery and survival of the primary panic. Guard unwinds, reporter wiring through pooled sessions, concurrency across a pause, provider behavior and log retention require integrated tests. The [P controls](testdata/cleanup/boundaries_test.go) independently check actual conversion, refusal and replay. They cannot qualify the proposed public surface.
