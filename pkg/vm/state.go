@@ -16,6 +16,7 @@ type (
 	pendingFailure struct {
 		err         error
 		fallback    runtime.Value
+		trace       []frame.TraceEntry
 		pc          int
 		originPC    int
 		dst         bytecode.Operand
@@ -234,6 +235,7 @@ func (s *execState) rethrowRuntimeAt(pc int) {
 
 	if s.hasFail {
 		s.failure.originPC = originPC
+		s.failure.trace = caught.trace
 	}
 }
 
@@ -362,6 +364,11 @@ func (s *execState) unwindToCallSiteCatch(failure pendingFailure) bool {
 			continue
 		}
 
+		// Capture the call trace before unwinding discards the callee frames,
+		// so a later rethrow (OpRethrow) can still report the full trace
+		// instead of only the frames left after unwinding.
+		failure.trace = s.frames.TraceEntries()
+
 		if !s.unwindToFrame(i) {
 			return false
 		}
@@ -423,11 +430,23 @@ func (s *execState) toRuntimePC(pc int) int {
 }
 
 func (s *execState) wrapRuntimeError(err error) error {
-	return diagnostics.WrapRuntimeError(s.program, s.toRuntimePC(s.errorPC()), s.frames.TraceEntries(), err)
+	return diagnostics.WrapRuntimeError(s.program, s.toRuntimePC(s.errorPC()), s.errorTrace(), err)
 }
 
 func (s *execState) runtimeErrorFromPanic(r any) error {
-	return diagnostics.RuntimeErrorFromPanic(s.program, s.toRuntimePC(s.errorPC()), s.frames.TraceEntries(), r)
+	return diagnostics.RuntimeErrorFromPanic(s.program, s.toRuntimePC(s.errorPC()), s.errorTrace(), r)
+}
+
+// errorTrace returns the call trace to report for the current failure. A
+// failure that was caught across frames and then rethrown (OpRethrow) carries
+// its trace forward from the point it was caught, since the frames that were
+// unwound to reach the catch are no longer on the stack.
+func (s *execState) errorTrace() []frame.TraceEntry {
+	if s.hasFail && s.failure.trace != nil {
+		return s.failure.trace
+	}
+
+	return s.frames.TraceEntries()
 }
 
 func (s *execState) tryCatch(pos int) (bytecode.Catch, bool) {
