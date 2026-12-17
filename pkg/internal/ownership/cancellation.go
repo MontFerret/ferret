@@ -12,6 +12,24 @@ type cancellation struct {
 	done   <-chan struct{}
 }
 
+func observe(ctx context.Context) cancellation {
+	if ctx == nil {
+		return cancellation{}
+	}
+
+	return cancellation{parent: ctx, done: ctx.Done()}
+}
+
+// Cancellation returns an observed cancellation with its distinct cause.
+func Cancellation(ctx context.Context) error {
+	c := observe(ctx)
+	if c.observed() {
+		return c.explain(context.Canceled)
+	}
+
+	return nil
+}
+
 func (c cancellation) observed() bool {
 	select {
 	case <-c.done:

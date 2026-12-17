@@ -64,7 +64,7 @@ func TestAcquireKeepsNativeType(t *testing.T) {
 	}
 
 	invokeManaged(t, scope, func(ctx context.Context) {
-		target, err := sdk.Acquire(ctx, func() (*factoryManaged, error) {
+		target, err := sdk.AcquireManaged(ctx, func() (*factoryManaged, error) {
 			calls++
 			return native, nil
 		})
@@ -262,7 +262,7 @@ func TestAcquisitionRequiresIssuedAuthorityAndCapacity(t *testing.T) {
 	var retained context.Context
 
 	for _, ctx := range []context.Context{nil, runtime.NewDirectCallContext(t.Context()), fakeCallContext{t.Context()}} {
-		result, err := sdk.Acquire(ctx, factory)
+		result, err := sdk.AcquireManaged(ctx, factory)
 		requireAcquisitionError(t, err, runtime.ErrOwnershipUnavailable)
 
 		if result != nil {
@@ -280,10 +280,10 @@ func TestAcquisitionRequiresIssuedAuthorityAndCapacity(t *testing.T) {
 	invokeManaged(t, scope, func(ctx context.Context) {
 		retained = ctx
 
-		_, err := sdk.Acquire(runtime.NewDirectCallContext(ctx), factory)
+		_, err := sdk.AcquireManaged(runtime.NewDirectCallContext(ctx), factory)
 		requireAcquisitionError(t, err, runtime.ErrOwnershipUnavailable)
 
-		_, err = sdk.Acquire(ctx, factory)
+		_, err = sdk.AcquireManaged(ctx, factory)
 		requireAcquisitionError(t, err, nil)
 
 		host, err := sdk.AcquireHost(ctx, factory)
@@ -294,12 +294,12 @@ func TestAcquisitionRequiresIssuedAuthorityAndCapacity(t *testing.T) {
 		}
 	})
 
-	_, err := sdk.Acquire(retained, factory)
+	_, err := sdk.AcquireManaged(retained, factory)
 	requireAcquisitionError(t, err, runtime.ErrOwnershipUnavailable)
 	requireAcquisitionError(t, scope.Close(), nil)
 
 	invokeManaged(t, scope, func(ctx context.Context) {
-		_, err := sdk.Acquire(ctx, factory)
+		_, err := sdk.AcquireManaged(ctx, factory)
 		requireAcquisitionError(t, err, runtime.ErrOwnershipUnavailable)
 	})
 
@@ -315,7 +315,7 @@ func TestAcquireRefundsFailedFactoryAndAccessor(t *testing.T) {
 	partial := runtime.NewAcquisition(func() error { releases.Add(1); return nil })
 
 	invokeManaged(t, scope, func(ctx context.Context) {
-		result, err := sdk.Acquire(ctx, func() (*runtime.Acquisition, error) { return partial, failure })
+		result, err := sdk.AcquireManaged(ctx, func() (*runtime.Acquisition, error) { return partial, failure })
 		if result != nil || err != failure {
 			t.Fatalf("failed result = %v, %v", result, err)
 		}
@@ -327,7 +327,7 @@ func TestAcquireRefundsFailedFactoryAndAccessor(t *testing.T) {
 
 		var payload = errors.New("factory or accessor panic")
 		requireAcquirePanic(t, payload, func() {
-			_, _ = sdk.Acquire(ctx, func() (*runtime.Acquisition, error) { panic(payload) })
+			_, _ = sdk.AcquireManaged(ctx, func() (*runtime.Acquisition, error) { panic(payload) })
 		})
 		requireAcquirePanic(t, payload, func() {
 			_, _ = sdk.AcquireHost(ctx, func() (io.Closer, error) {
@@ -381,7 +381,7 @@ func TestAcquireRejectsMalformedOutputWithoutCleanupAuthority(t *testing.T) {
 				return h.ResourceID()
 			}, badCloser},
 		} {
-			value, err := sdk.Acquire(ctx, func() (runtime.ManagedResource, error) { return candidate, nil })
+			value, err := sdk.AcquireManaged(ctx, func() (runtime.ManagedResource, error) { return candidate, nil })
 			if value != nil || !errors.Is(err, runtime.ErrInvalidAcquisition) {
 				t.Errorf("%s: Acquire = %v, %v", name, value, err)
 			}
@@ -412,7 +412,7 @@ func TestAcquireRejectsForeignAndSettledOutput(t *testing.T) {
 	h := runtime.NewAcquisition(func() error { releases++; return nil })
 
 	invokeManaged(t, owner, func(ctx context.Context) {
-		_, err := sdk.Acquire(ctx, func() (*runtime.Acquisition, error) { return h, nil })
+		_, err := sdk.AcquireManaged(ctx, func() (*runtime.Acquisition, error) { return h, nil })
 		requireAcquisitionError(t, err, nil)
 
 		duplicate, err := sdk.AcquireHost(ctx, func() (io.Closer, error) { return h, nil })
@@ -422,7 +422,7 @@ func TestAcquireRejectsForeignAndSettledOutput(t *testing.T) {
 	})
 
 	invokeManaged(t, borrower, func(ctx context.Context) {
-		value, err := sdk.Acquire(ctx, func() (*runtime.Acquisition, error) { return h, nil })
+		value, err := sdk.AcquireManaged(ctx, func() (*runtime.Acquisition, error) { return h, nil })
 		if value != nil || err != runtime.ErrAcquisitionOwned {
 			t.Fatalf("foreign result = %v, %v", value, err)
 		}
@@ -432,7 +432,7 @@ func TestAcquireRejectsForeignAndSettledOutput(t *testing.T) {
 	defer cancel(nil)
 	cause := errors.New("foreign factory canceled")
 	_, err := borrower.Invoke(parent, func(ctx context.Context) (runtime.Value, error) {
-		_, err := sdk.Acquire(ctx, func() (*runtime.Acquisition, error) {
+		_, err := sdk.AcquireManaged(ctx, func() (*runtime.Acquisition, error) {
 			cancel(cause)
 
 			return h, nil

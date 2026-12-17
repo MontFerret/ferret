@@ -3,7 +3,6 @@ package ownership
 import (
 	"container/list"
 	"context"
-	"errors"
 	"sync"
 )
 
@@ -163,8 +162,14 @@ func (o Owner) Settle(a *Acquisition) error {
 // reverse acceptance order. Concurrent or reentrant repeats perform no work.
 // Already-started individual settlements return their errors to their callers.
 func (o Owner) Drain() error {
+	return Join(o.DrainInto(nil)...)
+}
+
+// DrainInto appends one error per failed attempt. A terminal caller can put
+// the primary first without unpacking aggregates returned by a provider.
+func (o Owner) DrainInto(failures []error) []error {
 	if o.scope == nil {
-		return nil
+		return failures
 	}
 
 	s := o.scope
@@ -172,22 +177,24 @@ func (o Owner) Drain() error {
 	account.mu.Lock()
 	if s.closed {
 		account.mu.Unlock()
-		return nil
+		return failures
 	}
 
 	l := s.ledger
+	if s.origin != nil {
+		defer s.origin.workers.Done()
+	}
+
 	s.seal()
 	account.mu.Unlock()
 
 	if l == nil {
-		return nil
+		return failures
 	}
 
 	// Sealing prevents new settlements on this ledger. A running child
 	// release can still need its parent until the callback returns.
 	l.releases.Wait()
-
-	var failures []error
 
 	for {
 		account.mu.Lock()
@@ -208,7 +215,7 @@ func (o Owner) Drain() error {
 		}
 	}
 
-	return errors.Join(failures...)
+	return failures
 }
 
 // active reports whether the scope still admits and publishes. A private

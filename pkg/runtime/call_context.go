@@ -65,14 +65,10 @@ func (directCallContext) Adopt(ManagedResource) error {
 	return ErrOwnershipUnavailable
 }
 
-// Value follows the parent except for the managed-origin marker, which it
-// hides. That makes the standalone boundary a declaration instead of a side
-// effect of the wrapper's method set. Until ownership activation in Task 2.7e
-// the production VM issues a direct context to every host callback, so its
-// operations keep owning themselves even when the VM runs inside a managed
-// invocation.
+// Value declares a standalone boundary, including for calls nested in an
+// execution that admits managed acquisitions.
 func (c directCallContext) Value(key any) any {
-	if ownership.IsManagedOriginKey(key) {
+	if _, admission := key.(ownership.AdmissionKey); admission || ownership.IsManagedOriginKey(key) {
 		return nil
 	}
 

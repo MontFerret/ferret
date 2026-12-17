@@ -3,6 +3,7 @@ package ownership
 import (
 	"container/list"
 	"errors"
+	"sync"
 )
 
 type (
@@ -16,6 +17,8 @@ type (
 		grant   *grant
 		entry   *list.Element
 		pending *list.List
+		workers *sync.WaitGroup
+		request cancellation
 		phase   reservationPhase
 	}
 
@@ -42,7 +45,7 @@ func (r Reservation) Start() error {
 		return ErrUnavailable
 	}
 
-	if by, err := t.grant.check(nil); err != nil {
+	if by, err := t.grant.check(nil, t.request); err != nil {
 		t.refund()
 		t.account.mu.Unlock()
 
@@ -50,6 +53,8 @@ func (r Reservation) Start() error {
 	}
 
 	t.phase = running
+	t.workers = &t.grant.workers
+	t.workers.Add(1)
 	t.account.mu.Unlock()
 
 	return nil
@@ -64,7 +69,7 @@ func (r Reservation) Commit(resource ManagedResource) error {
 		return ErrUnavailable
 	}
 
-	return g.admit(resource, r.ticket)
+	return g.admit(resource, r.ticket, cancellation{})
 }
 
 // CommitAcquisition spends the reservation using an already validated
@@ -75,7 +80,7 @@ func (r Reservation) CommitAcquisition(candidate Acquisition) error {
 		return ErrUnavailable
 	}
 
-	by, err := g.commit(candidate.state, r.ticket)
+	by, err := g.commit(candidate.state, r.ticket, cancellation{})
 
 	return by.explain(err)
 }
@@ -142,14 +147,10 @@ func (r Reservation) RollbackFactory(candidate Acquisition) (bool, error) {
 func (r Reservation) AbortFactory(candidate Acquisition, err error) error {
 	revoked, cleanup := r.RollbackFactory(candidate)
 	if revoked && err != nil && !errors.Is(err, ErrUnavailable) {
-		err = errors.Join(err, ErrUnavailable)
+		return Join(err, ErrExpired, cleanup)
 	}
 
-	if cleanup != nil {
-		err = errors.Join(err, cleanup)
-	}
-
-	return err
+	return Join(err, cleanup)
 }
 
 func (r Reservation) currentGrant() *grant {
@@ -179,6 +180,11 @@ func (r Reservation) rollback(release func() error) (bool, error) {
 	}
 
 	revoked := t.grant == nil || !t.grant.active()
+	// Revocation detaches the ticket from pending publication, but the issuer
+	// must still wait until release returns and the charge is refunded.
+	defer t.workers.Done()
+	t.workers = nil
+
 	if release == nil {
 		t.refund()
 		a.mu.Unlock()
@@ -229,4 +235,5 @@ func (t *reservation) detach() {
 	}
 
 	t.grant = nil
+	t.request = cancellation{}
 }

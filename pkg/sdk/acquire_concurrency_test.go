@@ -37,7 +37,7 @@ func TestAcquireConcurrentFactories(t *testing.T) {
 				for range workers {
 					go func() {
 						<-start
-						_, err := sdk.Acquire(ctx, func() (*runtime.Acquisition, error) {
+						_, err := sdk.AcquireManaged(ctx, func() (*runtime.Acquisition, error) {
 							factories.Add(1)
 							entered <- struct{}{}
 							<-unblock
@@ -98,7 +98,7 @@ func TestAcquireConcurrentAliasedOffers(t *testing.T) {
 	} {
 		go func() {
 			_, err := offer.scope.Invoke(t.Context(), func(ctx context.Context) (runtime.Value, error) {
-				_, err := sdk.Acquire(ctx, func() (*runtime.Acquisition, error) {
+				_, err := sdk.AcquireManaged(ctx, func() (*runtime.Acquisition, error) {
 					factories.Add(1)
 					entered <- struct{}{}
 					<-unblock
@@ -193,7 +193,7 @@ func TestAcquireCanceledFactoryRollback(t *testing.T) {
 					return runtime.None, err
 				}
 
-				result, err := sdk.Acquire(ctx, func() (*factoryManaged, error) {
+				result, err := sdk.AcquireManaged(ctx, func() (*factoryManaged, error) {
 					factories++
 					h := runtime.NewAcquisition(func() error { releases++; panic(cleanupFailure) })
 
@@ -284,7 +284,7 @@ func TestAcquireRevokedAfterCanceledCommit(t *testing.T) {
 	}
 
 	invokeManaged(t, scope, func(ctx context.Context) {
-		_, err := sdk.Acquire(ctx, func() (*runtime.Acquisition, error) {
+		_, err := sdk.AcquireManaged(ctx, func() (*runtime.Acquisition, error) {
 			return runtime.NewAcquisition(func() error { return nil }), nil
 		})
 		requireAcquisitionError(t, err, nil)
@@ -376,7 +376,7 @@ func TestAcquireRevokedWorkerPreservesFactoryError(t *testing.T) {
 
 	invokeManaged(t, scope, func(ctx context.Context) {
 		go func() {
-			result, err := sdk.Acquire(ctx, func() (*runtime.Acquisition, error) {
+			result, err := sdk.AcquireManaged(ctx, func() (*runtime.Acquisition, error) {
 				close(entered)
 				<-unblock
 
@@ -397,7 +397,7 @@ func TestAcquireRevokedWorkerPreservesFactoryError(t *testing.T) {
 	requireAcquisitionError(t, err, runtime.ErrOwnershipUnavailable)
 
 	invokeManaged(t, scope, func(ctx context.Context) {
-		_, err := sdk.Acquire(ctx, func() (*runtime.Acquisition, error) {
+		_, err := sdk.AcquireManaged(ctx, func() (*runtime.Acquisition, error) {
 			return runtime.NewAcquisition(func() error { return nil }), nil
 		})
 		requireAcquisitionError(t, err, nil)

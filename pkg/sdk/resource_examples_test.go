@@ -65,7 +65,7 @@ func TakeSlot(ctx context.Context, pool chan runtime.Int) (*Slot, error) {
 
 func acquireSlot(pool chan runtime.Int) runtime.Function0 {
 	return func(ctx context.Context) (runtime.Value, error) {
-		s, err := sdk.Acquire(ctx, func() (*Slot, error) { return TakeSlot(ctx, pool) })
+		s, err := sdk.AcquireManaged(ctx, func() (*Slot, error) { return TakeSlot(ctx, pool) })
 		if err != nil {
 			return runtime.None, err
 		}
@@ -92,8 +92,15 @@ func offerSlot(offers <-chan *Slot) runtime.Function0 {
 	}
 }
 
-func openFile(ctx context.Context, path string) (*sdk.HostResource[*os.File], error) {
-	return sdk.AcquireHost(ctx, func() (*os.File, error) { return os.Open(path) })
+func openFile(ctx context.Context, path string) (*sdk.HostValue[*os.File], error) {
+	return sdk.Acquire(ctx, func(context.Context) (*sdk.HostValue[*os.File], func() error, error) {
+		f, err := os.Open(path)
+		if err != nil {
+			return nil, nil, err
+		}
+
+		return sdk.NewHostValue(f), f.Close, nil
+	})
 }
 
 func files(path string, opaque bool) runtime.Function0 {
@@ -164,7 +171,7 @@ func TestResourceProducingFunction(t *testing.T) {
 	}
 
 	scope := sdktest.NewManagedScope(t, 1)
-	open := sdk.Bind0(func(ctx context.Context) (*sdk.HostResource[*os.File], error) {
+	open := sdk.Bind0(func(ctx context.Context) (*sdk.HostValue[*os.File], error) {
 		return openFile(ctx, path)
 	})
 
@@ -173,7 +180,7 @@ func TestResourceProducingFunction(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	file := value.(*sdk.HostResource[*os.File]).Target()
+	file := value.(*sdk.HostValue[*os.File]).Target()
 	if info, err := file.Stat(); err != nil || info.Size() != 5 {
 		t.Fatalf("opened file: %v, %v", info, err)
 	}
@@ -273,7 +280,7 @@ func TestResourceAuthoringExamples(t *testing.T) {
 		t.Fatal("accepted leases returned before scope close")
 	}
 	for _, value := range returned {
-		target := value.(*sdk.HostResource[*os.File]).Target()
+		target := value.(*sdk.HostValue[*os.File]).Target()
 		if _, err := target.Stat(); err != nil {
 			t.Fatalf("contained file unavailable before close: %v", err)
 		}
@@ -287,7 +294,7 @@ func TestResourceAuthoringExamples(t *testing.T) {
 		t.Fatalf("returned leases = %d", len(pool))
 	}
 	for _, value := range returned {
-		target := value.(*sdk.HostResource[*os.File]).Target()
+		target := value.(*sdk.HostValue[*os.File]).Target()
 		if _, err := target.Stat(); !errors.Is(err, os.ErrClosed) {
 			t.Fatalf("contained file open after close: %v", err)
 		}

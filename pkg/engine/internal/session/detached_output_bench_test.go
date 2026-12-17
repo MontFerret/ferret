@@ -31,7 +31,7 @@ func BenchmarkMaterializerAcquisition(b *testing.B) {
 	for b.Loop() {
 		r := detachValue(b, runtime.None)
 		_, err := materialization.Materialize(b.Context(), r, func(ctx runtime.CallContext, _ runtime.Value) (*runtime.Acquisition, error) {
-			return sdk.Acquire(ctx, func() (*runtime.Acquisition, error) { return runtime.NewAcquisition(func() error { return nil }), nil })
+			return sdk.AcquireManaged(ctx, func() (*runtime.Acquisition, error) { return runtime.NewAcquisition(func() error { return nil }), nil })
 		})
 		if err != nil {
 			b.Fatal(err)

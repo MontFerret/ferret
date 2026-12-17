@@ -3,6 +3,7 @@ package ownership
 import (
 	"container/list"
 	"context"
+	"sync"
 )
 
 type (
@@ -15,53 +16,40 @@ type (
 		account *account
 		owner   *scope
 		cancel  cancellation
+		workers sync.WaitGroup
 	}
 )
 
 // Adopt accepts a producer-owned acquisition or a repeat from this owner.
 // Failed validation, conflicts and capacity rejection preserve its disposition.
 func (p Permit) Adopt(resource ManagedResource) error {
+	return p.AdoptContext(nil, resource)
+}
+
+// AdoptContext additionally checks the offering request at entry and commit.
+func (p Permit) AdoptContext(ctx context.Context, resource ManagedResource) error {
 	if p.grant == nil {
 		return ErrUnavailable
 	}
 
-	return p.grant.admit(resource, nil)
+	return p.grant.admit(resource, nil, observe(ctx))
 }
 
 // Reserve charges one slot before any factory work can start.
 func (p Permit) Reserve() (Reservation, error) {
+	return p.ReserveContext(nil)
+}
+
+// ReserveContext restricts a reservation to both the issuer and the request.
+// Deriving an I/O context cannot remove the issuer's cancellation.
+func (p Permit) ReserveContext(ctx context.Context) (Reservation, error) {
 	if p.grant == nil {
 		return Reservation{}, ErrUnavailable
 	}
 
-	ticket, by, err := p.grant.reserve()
+	ticket, by, err := p.grant.reserve(observe(ctx))
 
 	return ticket, by.explain(err)
-}
-
-func (g *grant) reserve() (Reservation, cancellation, error) {
-	a := g.account
-	a.mu.Lock()
-	defer a.mu.Unlock()
-
-	if by, err := g.check(nil); err != nil {
-		return Reservation{}, by, err
-	}
-
-	if a.charged == a.limit {
-		return Reservation{}, cancellation{}, ErrLimit
-	}
-
-	root := g.owner.root()
-	if root.pending == nil {
-		root.pending = new(list.List)
-	}
-
-	r := &reservation{account: a, grant: g, pending: root.pending, phase: unused}
-	r.entry = r.pending.PushBack(r)
-	a.charged++
-
-	return Reservation{r}, cancellation{}, nil
 }
 
 // Private opens an operation-owned scope under this permit's owner. The scope
@@ -90,6 +78,7 @@ func (p Permit) Private() (Owner, error) {
 	}
 
 	child := Owner{&scope{account: g.account, parent: g.owner, origin: g}}
+	g.workers.Add(1)
 	g.account.mu.Unlock()
 
 	return child, nil
@@ -113,6 +102,42 @@ func (p Permit) Revoke() {
 	}
 }
 
+// Seal prevents further starts and waits for accepted operations, including
+// their rollbacks and child drains. All positive Adds serialize with Revoke.
+func (p Permit) Seal() {
+	if p.grant == nil {
+		return
+	}
+
+	p.Revoke()
+	p.grant.workers.Wait()
+}
+
+func (g *grant) reserve(request cancellation) (Reservation, cancellation, error) {
+	a := g.account
+	a.mu.Lock()
+	defer a.mu.Unlock()
+
+	if by, err := g.check(nil, request); err != nil {
+		return Reservation{}, by, err
+	}
+
+	if a.charged == a.limit {
+		return Reservation{}, cancellation{}, ErrLimit
+	}
+
+	root := g.owner.root()
+	if root.pending == nil {
+		root.pending = new(list.List)
+	}
+
+	r := &reservation{account: a, grant: g, pending: root.pending, request: request}
+	r.entry = r.pending.PushBack(r)
+	a.charged++
+
+	return Reservation{r}, cancellation{}, nil
+}
+
 func (g *grant) active() bool {
 	return g.owner != nil && g.owner.active()
 }
@@ -121,7 +146,7 @@ func (g *grant) active() bool {
 // that rejected, for the caller to explain after unlocking: the authority that
 // opened a private scope is consulted before the grant's own context, so a
 // separate producer context can add restrictions but never lift them.
-func (g *grant) check(r *reservation) (cancellation, error) {
+func (g *grant) check(r *reservation, request cancellation) (cancellation, error) {
 	if !g.active() || (r != nil && (r.phase != running || r.grant != g)) {
 		return cancellation{}, ErrUnavailable
 	}
@@ -134,25 +159,39 @@ func (g *grant) check(r *reservation) (cancellation, error) {
 		return g.cancel, context.Canceled
 	}
 
+	if r != nil {
+		request = r.request
+	}
+
+	if request.observed() {
+		return request, context.Canceled
+	}
+
 	return cancellation{}, nil
 }
 
-func (g *grant) admit(resource ManagedResource, r *reservation) error {
+func (g *grant) admit(resource ManagedResource, r *reservation, request cancellation) error {
 	a := g.account
 	a.mu.Lock()
-	by, err := g.check(r)
+	by, err := g.check(r, request)
+	if err == nil && r == nil {
+		// A transfer can be in host accessors when the issuer seals.
+		g.workers.Add(1)
+		defer g.workers.Done()
+	}
+
 	a.mu.Unlock()
 
 	if err != nil {
 		return by.explain(err)
 	}
 
-	by, err = g.commit(resolve(resource), r)
+	by, err = g.commit(resolve(resource), r, request)
 
 	return by.explain(err)
 }
 
-func (g *grant) commit(key *acquisitionState, r *reservation) (cancellation, error) {
+func (g *grant) commit(key *acquisitionState, r *reservation, request cancellation) (cancellation, error) {
 	a := g.account
 	a.mu.Lock()
 	defer a.mu.Unlock()
@@ -162,7 +201,7 @@ func (g *grant) commit(key *acquisitionState, r *reservation) (cancellation, err
 		defer key.mu.Unlock()
 	}
 
-	if by, err := g.check(r); err != nil {
+	if by, err := g.check(r, request); err != nil {
 		return by, err
 	}
 
@@ -182,6 +221,8 @@ func (g *grant) commit(key *acquisitionState, r *reservation) (cancellation, err
 	case r != nil:
 		r.detach()
 		r.phase = done
+		defer r.workers.Done()
+		r.workers = nil
 	case a.charged == a.limit:
 		return cancellation{}, ErrLimit
 	default:

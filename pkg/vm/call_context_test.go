@@ -47,7 +47,7 @@ func TestProductionCallContextKeepsLegacyOwnership(t *testing.T) {
 
 						return nil, nil
 					}
-					if _, err := sdk.Acquire(ctx, factory); !errors.Is(err, runtime.ErrOwnershipUnavailable) {
+					if _, err := sdk.AcquireManaged(ctx, factory); !errors.Is(err, runtime.ErrOwnershipUnavailable) {
 						t.Fatalf("production SDK acquisition = %v", err)
 					}
 					if _, err := sdk.AcquireHost(ctx, factory); !errors.Is(err, runtime.ErrOwnershipUnavailable) {

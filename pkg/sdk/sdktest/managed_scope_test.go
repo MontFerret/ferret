@@ -50,7 +50,7 @@ func TestManagedScopeRetainsAcceptedResourcesThroughErrorsAndPanics(t *testing.T
 
 	first, err := scope.Invoke(t.Context(), func(ctx context.Context) (runtime.Value, error) {
 		saved = append(saved, ctx)
-		_, err := sdk.Acquire(ctx, factory(1, func() error { return closeError }))
+		_, err := sdk.AcquireManaged(ctx, factory(1, func() error { return closeError }))
 		if err != nil {
 			return runtime.None, err
 		}
@@ -74,7 +74,7 @@ func TestManagedScopeRetainsAcceptedResourcesThroughErrorsAndPanics(t *testing.T
 				factory(2, func() error { panic(closePanic) }),
 				factory(3, func() error { return nil }),
 			} {
-				if _, err := sdk.Acquire(ctx, build); err != nil {
+				if _, err := sdk.AcquireManaged(ctx, build); err != nil {
 					t.Fatal(err)
 				}
 			}
@@ -84,7 +84,7 @@ func TestManagedScopeRetainsAcceptedResourcesThroughErrorsAndPanics(t *testing.T
 	}()
 
 	for _, ctx := range saved {
-		_, err := sdk.Acquire(ctx, func() (*runtime.Acquisition, error) {
+		_, err := sdk.AcquireManaged(ctx, func() (*runtime.Acquisition, error) {
 			t.Fatal("retained callback opened a resource")
 
 			return nil, nil
@@ -122,7 +122,7 @@ func TestManagedScopeCleanupBoundary(t *testing.T) {
 			releases := 0
 			failure := errors.New("release sentinel")
 			_, err := scope.Invoke(t.Context(), func(ctx context.Context) (runtime.Value, error) {
-				_, err := sdk.Acquire(ctx, func() (*runtime.Acquisition, error) {
+				_, err := sdk.AcquireManaged(ctx, func() (*runtime.Acquisition, error) {
 					return runtime.NewAcquisition(func() error { releases++; return failure }), nil
 				})
 
