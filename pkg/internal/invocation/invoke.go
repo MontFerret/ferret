@@ -7,13 +7,24 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
+// Isolate preserves the request lifetime and managed origin without forwarding
+// an enclosing execution's admission or exposing an isolated call's permit.
+func Isolate(parent context.Context) context.Context {
+	ctx := managedContext{parent}
+	if hook, ok := parent.(afterFuncHook); ok {
+		return managedContextWithAfterFunc{ctx, hook}
+	}
+
+	return ctx
+}
+
 // Invoke runs one callback attempt. Its caller owns the enclosing execution
 // and must explicitly drain it. Revocation precedes any outer recovery.
 func Invoke[T any](parent context.Context, owner ownership.Owner, callback func(runtime.CallContext) (T, error)) (T, error) {
 	permit := owner.PermitContext(parent)
 	defer permit.Revoke()
 
-	ctx := callContext{parent, permit}
+	ctx := callContext{managedContext{parent}, permit}
 	if hook, ok := parent.(afterFuncHook); ok {
 		return callback(callContextWithAfterFunc{ctx, hook})
 	}

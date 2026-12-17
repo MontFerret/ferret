@@ -47,6 +47,10 @@ func (vm *VM) runManaged(ctx context.Context, env *Environment) (*Result, error)
 		}
 	}()
 
+	// Only registered calls bind this execution's permit. Other dispatch
+	// paths must never fall through to a surrounding owner's account.
+	ctx = invocation.Isolate(ctx)
+
 	var root runtime.Value
 	if vm.config.panicPolicy == PanicPropagate {
 		root, err = vm.runUnchecked(ctx, env)

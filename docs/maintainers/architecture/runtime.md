@@ -144,7 +144,9 @@ execution state. The compiler owns emission; the VM owns the runtime meaning of
 the emitted instructions.
 
 Normal execution errors are returned as user-facing runtime errors with source
-context where possible. Internal invariant violations remain a distinct class.
+context where possible. For joined host failures the first branch determines
+the message and source span. The error tree retains all causes in both
+default and managed execution. Internal invariant violations remain distinct.
 The VM's panic policy may recover runtime failures or propagate invariants, so
 new failure handling must preserve that distinction.
 
@@ -182,10 +184,11 @@ integrates one opt-in host path using the same canonical acquisitions as the
 
 Native functions take `context.Context`. Default and retained debug execution
 provide a direct context without admission. With `vm.WithResourceLimit(n)`,
-normal `Run` creates an independent finite account and binds authority at
-first host dispatch. That authority survives protected calls and retries.
-Host results are borrowed data. Every accepted release stays with the
-execution until terminal cleanup or automatic handoff to the raw result.
+normal `Run` masks inherited permits at entry, creates an independent finite
+account and binds its authority at first host dispatch. That authority
+survives protected calls and retries. Host results are borrowed data.
+Every accepted release stays with the execution until terminal cleanup or
+automatic handoff to the raw result.
 These changes leave traversal and provider migration for separate work.
 
 A FOR source that declares a borrowed cursor is iterated through a loop state

@@ -81,6 +81,14 @@ cancellation cannot remove the issuer's cancellation. The issuer seals and
 joins transfers, factories and their rollbacks before handoff or failure
 cleanup. A blocked provider can therefore block completion.
 
+A nested managed run inherits request values, deadline, cancellation and
+cause, and supported `AfterFunc` behavior. Only registered callbacks receive
+the inner execution permit. A property getter using its supplied context
+receives `sdk.ErrMissingAuthority` from `sdk.Acquire` before the factory
+starts, even after a registered callback has run. The getter cannot spend
+the surrounding caller's slots. Fresh traversal still requires its original
+capability.
+
 On success the existing ledger and budget move together to the raw result,
 including for an empty handoff or a scalar root. VM reuse and VM close leave
 that account alone. Each managed result is independent even with the
@@ -138,10 +146,14 @@ access. Copy data or obtain an independent lease to outlive disposal.
 ## Errors and reporting
 
 After FQL recovery is exhausted, a failed run returns no result. The primary
-diagnostic precedes physical cleanup failures. Raw close returns its own
-errors. Zero occurrences yield nil, a sole occurrence keeps its identity
-and multiple errors retain duplicates and aggregate boundaries. Each release
-panic becomes a `*runtime.CleanupPanic` carrying the payload and stack.
+diagnostic precedes physical cleanup failures. When a host returns a joined
+error, the first branch determines the diagnostic and source attribution.
+The returned error preserves the complete aggregate, including cancellation
+causes and factory rollback failures. Terminal drain faults follow separately.
+Raw close returns its own errors. Zero occurrences yield nil, a sole occurrence
+keeps its identity and multiple errors retain duplicates and aggregate
+boundaries. Each release panic becomes a `*runtime.CleanupPanic` carrying
+the payload and stack.
 Disposal continues after a fault. A release attempt consumes the duty even
 if the provider fails to reclaim the resource.
 
