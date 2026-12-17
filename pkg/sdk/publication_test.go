@@ -70,6 +70,19 @@ func TestAcquireViewRollback(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer end()
+
+	if _, err := sdk.Acquire[int](ctx, nil); err != runtime.ErrInvalidArgument {
+		t.Fatalf("nil view factory: %v", err)
+	}
+
+	if _, err := sdk.AcquireManaged[*runtime.Acquisition](ctx, nil); err != runtime.ErrInvalidArgument {
+		t.Fatalf("nil managed factory: %v", err)
+	}
+
+	if _, err := sdk.AcquireHost[*runtime.Acquisition](ctx, nil); err != runtime.ErrInvalidArgument {
+		t.Fatalf("nil host factory: %v", err)
+	}
+
 	openErr, closeErr := errors.New("open"), errors.New("release")
 	prejoined := errors.Join(openErr, closeErr)
 	calls := 0
@@ -200,5 +213,31 @@ func TestAcquireViewCancellationAndSeal(t *testing.T) {
 				}
 			})
 		})
+	}
+}
+
+func TestAcquireViewFactoryReturnsCancellation(t *testing.T) {
+	root, end, err := sdk.Standalone(t.Context(), 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancelCause(root)
+	defer cancel(nil)
+	cause, fault := errors.New("request canceled"), errors.New("rollback")
+	calls := 0
+	v, err := sdk.Acquire(ctx, func(request context.Context) (int, func() error, error) {
+		cancel(cause)
+
+		return 9, func() error {
+			calls++
+
+			return fault
+		}, request.Err()
+	})
+	if v != 0 || !errors.Is(err, context.Canceled) || !errors.Is(err, cause) || !errors.Is(err, fault) {
+		t.Fatalf("canceled partial handoff: value=%d err=%v", v, err)
+	}
+	if err := end(); err != nil || calls != 1 {
+		t.Fatalf("end=%v attempted=%d", err, calls)
 	}
 }

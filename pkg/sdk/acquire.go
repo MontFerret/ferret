@@ -75,6 +75,12 @@ func AcquireHost[T io.Closer](ctx context.Context, factory func() (T, error)) (*
 
 func acquireCloser[T io.Closer](ctx context.Context, factory func() (T, error)) (T, runtime.Acquisition, error) {
 	return acquire(ctx, func() (T, runtime.Acquisition, error) {
+		if factory == nil {
+			var zero T
+
+			return zero, runtime.Acquisition{}, runtime.ErrInvalidArgument
+		}
+
 		target, err := factory()
 		if err != nil || ownership.IsNil(target) {
 			return target, runtime.Acquisition{}, err
@@ -123,7 +129,7 @@ func acquire[T any](ctx context.Context, factory func() (T, runtime.Acquisition,
 
 	target, candidate, err := factory()
 	if err != nil {
-		return zero, runtime.Acquisition{}, err
+		return zero, runtime.Acquisition{}, ownership.WithCancellationCause(ctx, err)
 	}
 
 	if ownership.IsNil(target) {

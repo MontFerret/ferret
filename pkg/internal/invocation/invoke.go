@@ -21,6 +21,22 @@ func Invoke[T any](parent context.Context, owner ownership.Owner, callback func(
 	return callback(ctx)
 }
 
+// Authority recognizes issued contexts and ordinary Go contexts derived from
+// an execution. The older isolated scope requires its original capability.
+func Authority(ctx context.Context) (ownership.Permit, Reporter, error) {
+	if ctx != nil {
+		if bound, ok := ctx.Value(ownership.AdmissionKey{}).(*boundContext); ok {
+			return bound.permit, bound.reporter, nil
+		}
+
+		if permit := issuedPermit(ctx); permit != (ownership.Permit{}) {
+			return permit, nil, nil
+		}
+	}
+
+	return ownership.Permit{}, nil, ownership.ErrMissing
+}
+
 // Reserve authorizes factory work only through the original issued capability.
 func Reserve(ctx context.Context) (ownership.Reservation, error) {
 	return issuedPermit(ctx).Reserve()

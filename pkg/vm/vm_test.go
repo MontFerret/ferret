@@ -447,7 +447,7 @@ func TestResultMaterializeClosedResultReturnsClosedError(t *testing.T) {
 func TestResultCloseIsIdempotent(t *testing.T) {
 	value := newTrackingCloser("result-close")
 	result := newResult(value)
-	result.AdoptValue(value)
+	TrackLegacy(result, value)
 
 	if err := result.Close(); err != nil {
 		t.Fatalf("expected first close to succeed, got %v", err)
@@ -693,7 +693,7 @@ func TestResultCloseReleasesClosersAdoptedBeforeMaterializationFailure(t *testin
 			t.Fatalf("failed to read array item: %v", itemErr)
 		}
 
-		result.AdoptValue(item)
+		TrackLegacy(result, item)
 
 		return Materialized[string]{}, materializeErr
 	})

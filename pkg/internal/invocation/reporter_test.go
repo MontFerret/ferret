@@ -12,7 +12,8 @@ func TestReportGuard(t *testing.T) {
 	for _, mode := range []string{"absent", "installed", "panic", "both panic"} {
 		t.Run(mode, func(t *testing.T) {
 			var sink, fallback int
-			r := Reporter{fallback: func(err error) {
+			var r Reporter
+			logFault := func(err error) {
 				fallback++
 				if err != diag {
 					t.Errorf("fallback received %v", err)
@@ -20,9 +21,10 @@ func TestReportGuard(t *testing.T) {
 				if mode == "both panic" {
 					panic("fallback")
 				}
-			}}
+			}
+
 			if mode != "absent" {
-				r.sink = func(err error) {
+				r = func(err error) {
 					sink++
 					if err != diag {
 						t.Errorf("sink received %v", err)
@@ -33,11 +35,11 @@ func TestReportGuard(t *testing.T) {
 				}
 			}
 
-			r.Notify(nil)
+			r.notify(nil, logFault)
 			var caught any
 			func() {
 				defer func() { caught = recover() }()
-				defer r.Notify(diag)
+				defer r.notify(diag, logFault)
 				panic(work)
 			}()
 

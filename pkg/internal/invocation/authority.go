@@ -30,22 +30,6 @@ func Bind(parent context.Context, owner ownership.Owner, reporter Reporter) (con
 	return ctx, ctx.permit
 }
 
-// Authority recognizes issued contexts and ordinary Go contexts derived from
-// an execution. The older isolated scope requires its original capability.
-func Authority(ctx context.Context) (ownership.Permit, Reporter, error) {
-	if ctx != nil {
-		if bound, ok := ctx.Value(ownership.AdmissionKey{}).(*boundContext); ok {
-			return bound.permit, bound.reporter, nil
-		}
-
-		if permit := issuedPermit(ctx); permit != (ownership.Permit{}) {
-			return permit, Reporter{}, nil
-		}
-	}
-
-	return ownership.Permit{}, Reporter{}, ownership.ErrMissing
-}
-
 func (c *boundContext) Value(key any) any {
 	if _, ok := key.(ownership.AdmissionKey); ok {
 		return c

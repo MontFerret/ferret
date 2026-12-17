@@ -17,26 +17,6 @@ var (
 	ErrCapacity    = errors.New("acquisition capacity must be positive")
 )
 
-// Join preserves a single occurrence exactly, including an aggregate supplied
-// by the caller. Multiple occurrences retain their order and multiplicity.
-func Join(errs ...error) error {
-	var first error
-
-	for _, err := range errs {
-		if err == nil {
-			continue
-		}
-
-		if first != nil {
-			return errors.Join(errs...)
-		}
-
-		first = err
-	}
-
-	return first
-}
-
 // CleanupPanic records the original panic and the release stack at recovery.
 type CleanupPanic struct {
 	Payload any

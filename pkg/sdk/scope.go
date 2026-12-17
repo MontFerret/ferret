@@ -20,7 +20,7 @@ func Standalone(parent context.Context, limit int) (context.Context, func() erro
 		return nil, nil, err
 	}
 
-	ctx, permit := invocation.Bind(parent, owner, invocation.Reporter{})
+	ctx, permit := invocation.Bind(parent, owner, nil)
 
 	return ctx, func() error {
 		permit.Seal()
@@ -56,5 +56,5 @@ func WithPrivate(ctx context.Context, fn func(context.Context) error) error {
 	private, inner := invocation.Bind(ctx, owner, reporter)
 	defer inner.Seal()
 
-	return fn(private)
+	return ownership.WithCancellationCause(ctx, fn(private))
 }

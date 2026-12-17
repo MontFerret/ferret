@@ -21,7 +21,7 @@ func TestExecutionParentAndDerivedAuthority(t *testing.T) {
 		parent, cancel := context.WithCancelCause(base)
 		defer cancel(nil)
 		hook := &hookParent{Context: parent, done: make(chan struct{})}
-		issued, permit := invocation.Bind(hook, execution(t, 1), invocation.Reporter{})
+		issued, permit := invocation.Bind(hook, execution(t, 1), nil)
 		defer permit.Seal()
 		if got, ok := issued.Deadline(); !ok || got != deadline || issued.Value(key{}) != 42 || issued.Done() != hook.Done() || issued.Err() != nil {
 			t.Fatal("parent lifetime or value replaced")

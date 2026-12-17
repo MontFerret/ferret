@@ -1,0 +1,242 @@
+package vm_test
+
+import (
+	"context"
+	"errors"
+	"os"
+	"path/filepath"
+	"testing"
+
+	"github.com/MontFerret/ferret/v2/pkg/compiler"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+	"github.com/MontFerret/ferret/v2/pkg/sdk"
+	"github.com/MontFerret/ferret/v2/pkg/source"
+	"github.com/MontFerret/ferret/v2/pkg/vm"
+)
+
+type (
+	fileSink struct {
+		runtime.Value
+		held   runtime.Value
+		writes int
+	}
+
+	fileLoan struct {
+		runtime.Value
+		file     *os.File
+		attempts int
+	}
+)
+
+func (s *fileSink) Set(_ context.Context, _ runtime.Value, v runtime.Value) error {
+	s.held = v
+	s.writes++
+
+	return errors.New("write failed after retaining the file")
+}
+
+func (l *fileLoan) Close() error {
+	l.attempts++
+
+	return l.file.Close()
+}
+
+func TestManagedRetryHandoff(t *testing.T) {
+	const query = "RETURN publishx(@sink, @direct, @wrapped) ON ERROR RETRY 1 OR RETURN 9"
+	path := filepath.Join(t.TempDir(), "data")
+	if err := os.WriteFile(path, []byte("live"), 0600); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, level := range []compiler.OptimizationLevel{compiler.None, compiler.Basic, compiler.Full} {
+		for _, mode := range []struct {
+			name   string
+			policy vm.PanicPolicy
+		}{{"recover", vm.PanicRecover}, {"propagate", vm.PanicPropagate}} {
+			t.Run(level.String()+"/"+mode.name, func(t *testing.T) {
+				c := mustNewCompiler(t, compiler.WithOptimizationLevel(level))
+				p, err := c.Compile(t.Context(), source.NewAnonymous(query))
+				if err != nil || compiler.OptimizationLevel(p.Metadata.OptimizationLevel) != level {
+					t.Fatalf("compile at %s: %v", level, err)
+				}
+
+				m, err := vm.NewWith(p, vm.WithResourceLimit(3), vm.WithPanicPolicy(mode.policy))
+				if err != nil {
+					t.Fatal(err)
+				}
+				defer m.Close()
+
+				runFileHandoff(t, path, m)
+			})
+		}
+	}
+}
+
+func runFileHandoff(t *testing.T, path string, m *vm.VM) {
+	t.Helper()
+
+	external, err := os.Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer external.Close()
+	loan := &fileLoan{Value: runtime.String("loan"), file: external}
+	wrapped := sdk.NewHostValue(loan)
+	sink := &fileSink{Value: runtime.String("sink")}
+	var (
+		first      *vm.Result
+		saved      context.Context
+		conversion context.Context
+		views      [3]*sdk.HostValue[*os.File]
+		releases   [3]int
+		trace      string
+	)
+	read := func(f *os.File) {
+		t.Helper()
+
+		var buf [4]byte
+		if _, err := f.ReadAt(buf[:], 0); err != nil || string(buf[:]) != "live" {
+			t.Fatalf("file expired early: %q, %v", buf, err)
+		}
+	}
+
+	starts := 0
+	open := func(ctx context.Context) (*sdk.HostValue[*os.File], error) {
+		return sdk.Acquire(ctx, func(context.Context) (*sdk.HostValue[*os.File], func() error, error) {
+			index := starts
+			starts++
+			if index >= len(views) {
+				t.Fatal("opened a fourth file")
+			}
+			f, err := os.Open(path)
+			if err != nil {
+				return nil, nil, err
+			}
+
+			return sdk.NewHostValue(f), func() error {
+				releases[index]++
+				trace += string("ABC"[index])
+				if first == nil || first.Root() != runtime.None || first.Close() != nil {
+					t.Error("release saw a live root or reentered disposal")
+				}
+
+				return f.Close()
+			}, nil
+		})
+	}
+	refused := func(ctx context.Context, want error) {
+		t.Helper()
+
+		before := starts
+		if v, err := open(ctx); !errors.Is(err, want) || v != nil || starts != before {
+			t.Fatalf("refusal = %v, opens = %d, want %v with no opens", err, starts-before, want)
+		}
+	}
+
+	calls := 0
+	publish := sdk.Bind3(func(ctx context.Context, dst *fileSink, direct *fileLoan, opaque *sdk.HostValue[*fileLoan]) (runtime.Int, error) {
+		calls++
+		if dst != sink || direct != loan || opaque != wrapped || opaque.Target() != loan {
+			t.Fatal("changed host arguments")
+		}
+		read(direct.file)
+		switch calls {
+		case 1:
+			saved = ctx
+			view, err := open(ctx)
+			if err != nil {
+				t.Fatal(err)
+			}
+			views[0] = view
+
+			return 0, dst.Set(ctx, runtime.String("saved"), view)
+		case 2:
+			if dst.held != views[0] || dst.writes != 1 {
+				t.Fatal("retry lost the published view")
+			}
+			read(views[0].Target())
+			view, err := open(ctx)
+			views[1] = view
+
+			return 7, err
+		case 3:
+			refused(saved, sdk.ErrExpiredAuthority)
+
+			return 8, nil
+		default:
+			t.Fatal("unexpected extra attempt")
+
+			return 0, nil
+		}
+	})
+	env, err := vm.NewEnvironment([]vm.EnvironmentOption{
+		vm.WithFunctionsRegistrar(func(f runtime.FunctionDefs) { f.A3().Add("publishx", publish) }),
+		vm.WithParam("sink", sink), vm.WithParam("direct", loan), vm.WithParam("wrapped", wrapped),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	first, err = m.Run(t.Context(), env)
+	if err != nil || first.Root() != runtime.Int(7) || calls != 2 || starts != 2 || sink.writes != 1 {
+		t.Fatalf("run = %v, %v, calls=%d opens=%d writes=%d", first.Root(), err, calls, starts, sink.writes)
+	}
+	defer first.Close()
+	refused(saved, sdk.ErrExpiredAuthority)
+	second, err := m.Run(t.Context(), env)
+	if err != nil || second.Root() != runtime.Int(8) || calls != 3 {
+		t.Fatalf("reuse = %v, %v, calls=%d", second.Root(), err, calls)
+	}
+	if err := second.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := m.Close(); err != nil {
+		t.Fatal(err)
+	}
+	read(views[0].Target())
+	read(views[1].Target())
+	failure := errors.New("conversion")
+	result, err := vm.MaterializeContext(t.Context(), first, func(ctx context.Context, root runtime.Value) (int, error) {
+		conversion = ctx
+		refused(saved, sdk.ErrExpiredAuthority)
+		view, err := open(ctx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		views[2] = view
+		refused(ctx, sdk.ErrResourceLimit)
+		if first.Close() != sdk.ErrResourceBusy || first.Root() != root || root != runtime.Int(7) {
+			t.Fatal("busy close changed the result")
+		}
+
+		return 11, failure
+	})
+	if result != 0 || err != failure || trace != "" {
+		t.Fatalf("conversion = %d, %v, trace = %q", result, err, trace)
+	}
+	refused(conversion, sdk.ErrExpiredAuthority)
+	for _, view := range views {
+		read(view.Target())
+	}
+	if _, err := vm.Materialize(first, func(runtime.Value) (vm.Materialized[int], error) {
+		t.Fatal("second conversion")
+
+		return vm.Materialized[int]{}, nil
+	}); !errors.Is(err, runtime.ErrInvalidOperation) {
+		t.Fatalf("repeat conversion: %v", err)
+	}
+	for range 2 {
+		if err := first.Close(); err != nil || first.Root() != runtime.None || trace != "CBA" || releases != [3]int{1, 1, 1} {
+			t.Fatalf("close = %v, trace=%q releases=%v", err, trace, releases)
+		}
+	}
+	for _, view := range views {
+		if _, err := view.Target().ReadAt(make([]byte, 1), 0); !errors.Is(err, os.ErrClosed) {
+			t.Fatalf("expected a closed backing, got %v", err)
+		}
+	}
+	read(wrapped.Target().file)
+	if loan.attempts != 0 || starts != 3 || sink.writes != 1 || sink.held != views[0] {
+		t.Fatalf("loan closes=%d opens=%d writes=%d", loan.attempts, starts, sink.writes)
+	}
+}

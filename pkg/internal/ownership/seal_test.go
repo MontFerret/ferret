@@ -149,3 +149,44 @@ func TestJoinKeepsOccurrencesAndAggregateBoundaries(t *testing.T) {
 		t.Fatalf("primary or cleanup occurrence changed: %v", got)
 	}
 }
+
+func TestSealJoinsTransferInspection(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		o := execution(t, 1)
+		p := o.Permit()
+		var attempts int
+		h := runtime.NewAcquisition(func() error {
+			attempts++
+
+			return nil
+		})
+		resume, sealed := make(chan struct{}), make(chan struct{})
+		offer := inspectingView{
+			resourceView: resourceView{handle: h, id: h.ResourceID()},
+			inspect: func() {
+				<-resume
+			},
+		}
+		done := make(chan error, 1)
+		go func() { done <- p.Adopt(offer) }()
+		synctest.Wait()
+		go func() { p.Seal(); close(sealed) }()
+		synctest.Wait()
+		select {
+		case <-sealed:
+			t.Fatal("returned before the transfer could refuse")
+		default:
+		}
+		close(resume)
+		<-sealed
+		check(t, <-done, ownership.ErrUnavailable)
+		check(t, o.Drain(), nil)
+		if attempts != 0 {
+			t.Fatal("refused offer changed owner")
+		}
+		check(t, h.Close(), nil)
+		if attempts != 1 {
+			t.Fatalf("source attempts=%d", attempts)
+		}
+	})
+}

@@ -218,7 +218,7 @@ func testCollectScopeProjectedResources(t *testing.T, query string) {
 		})
 		inspect := spec.InspectResultStep("projected resource identities", func(t *testing.T, out *vm.Result) {
 			for _, res := range resources {
-				out.AdoptValue(res)
+				vm.TrackLegacy(out, res)
 			}
 
 			if len(resources) != len(closed) {

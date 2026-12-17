@@ -26,6 +26,7 @@ type (
 
 	execState struct {
 		program     *bytecode.Program
+		execution   managedExecution
 		env         *Environment
 		startedAt   time.Time
 		scratch     mem.Scratch
@@ -77,6 +78,14 @@ func (s *execState) endRun() {
 }
 
 func (s *execState) endRunWithError() error {
+	s.unwindFrames()
+	err := s.deferred.CloseAll()
+	s.resetRunStorage()
+
+	return err
+}
+
+func (s *execState) unwindFrames() {
 	for {
 		s.cleanupCurrentCells()
 		s.owned.DrainTo(&s.deferred)
@@ -92,11 +101,6 @@ func (s *execState) endRunWithError() error {
 		s.owned = caller.OwnedResources
 		s.aliases = caller.Aliases
 	}
-
-	err := s.deferred.CloseAll()
-	s.resetRunStorage()
-
-	return err
 }
 
 func (s *execState) finishRun(root runtime.Value) *Result {
@@ -115,7 +119,7 @@ func (s *execState) finishRunInto(root runtime.Value, result *Result) *Result {
 
 	var resultOwned mem.OwnedResources
 
-	if key, closer, ok := mem.ResourceKeyOf(root); ok && s.owned.ExtractByKey(key) {
+	if key, closer, ok := s.frameKey(root); ok && s.owned.ExtractByKey(key) {
 		resultOwned.TrackResolved(key, closer)
 	}
 
@@ -420,7 +424,7 @@ func (s *execState) setOrRaiseDefault(pc int, dst bytecode.Operand, val runtime.
 
 func (s *execState) setProducedOrRaiseDefault(pc int, dst bytecode.Operand, val runtime.Value, err error) {
 	if err == nil {
-		s.writeProducedRegister(dst, val)
+		s.writeExternalResult(dst, val)
 
 		return
 	}
@@ -507,7 +511,7 @@ func (s *execState) returnToCaller(retVal runtime.Value) bool {
 	s.cleanupCurrentCells()
 
 	if !s.owned.Empty() {
-		if key, closer, ok := mem.ResourceKeyOf(retVal); ok {
+		if key, closer, ok := s.frameKey(retVal); ok {
 			retKey = key
 			retCloser = closer
 			retOwned = s.owned.ExtractByKey(key)
@@ -535,9 +539,34 @@ func (s *execState) returnToCaller(retVal runtime.Value) bool {
 	return true
 }
 
+// frameKey keeps host identity accessors out of register, cell and tail-call
+// bookkeeping. In a managed run only VM-created temporaries enter the frame
+// tracker. They have no host ResourceID or Acquisition methods.
+func (s *execState) frameKey(value runtime.Value) (mem.ResourceKey, io.Closer, bool) {
+	if s.execution.active() {
+		if _, host := value.(runtime.Resource); host {
+			return mem.ResourceKey{}, nil, false
+		}
+	}
+
+	return mem.ResourceKeyOf(value)
+}
+
+// A host view conveys data only. The producer has already committed any
+// release duty, including duties hidden or discarded before this return.
+func (s *execState) writeExternalResult(dst bytecode.Operand, value runtime.Value) {
+	if s.execution.active() {
+		s.writeBorrowedRegister(dst, value)
+
+		return
+	}
+
+	s.writeProducedRegister(dst, value)
+}
+
 func (s *execState) setCallResult(pc int, op bytecode.Opcode, dst bytecode.Operand, out runtime.Value, err error) {
 	if err == nil {
-		s.writeProducedRegister(dst, out)
+		s.writeExternalResult(dst, out)
 
 		return
 	}
@@ -566,7 +595,7 @@ func (s *execState) decAliasAndMaybeDiscard(key mem.ResourceKey, closer io.Close
 // escapes into an external sink. Any stale register aliases are ignored by
 // later automatic cleanup.
 func (s *execState) retireOwnership(val runtime.Value) {
-	key, _, ok := mem.ResourceKeyOf(val)
+	key, _, ok := s.frameKey(val)
 	if !ok {
 		return
 	}
@@ -586,7 +615,7 @@ func (s *execState) cleanupCurrentCells() {
 			continue
 		}
 
-		key, closer, ok := mem.ResourceKeyOf(val)
+		key, closer, ok := s.frameKey(val)
 		if !ok || !s.owned.OwnsKey(key) {
 			continue
 		}
@@ -632,7 +661,7 @@ func (s *execState) aliasOwnedValue(dst bytecode.Operand, val runtime.Value, key
 		return val
 	}
 
-	prevKey, prevCloser, ok := mem.ResourceKeyOf(prev)
+	prevKey, prevCloser, ok := s.frameKey(prev)
 	if !ok || !s.owned.OwnsKey(prevKey) {
 		s.registers[dst] = val
 		s.aliases.Inc(key)
@@ -653,7 +682,7 @@ func (s *execState) aliasOwnedValue(dst bytecode.Operand, val runtime.Value, key
 func (s *execState) makeCell(dst bytecode.Operand, val runtime.Value) runtime.Value {
 	val = normalizeValue(val)
 
-	if key, _, ok := mem.ResourceKeyOf(val); ok && s.owned.OwnsKey(key) {
+	if key, _, ok := s.frameKey(val); ok && s.owned.OwnsKey(key) {
 		s.aliases.Inc(key)
 	}
 
@@ -670,7 +699,7 @@ func (s *execState) loadCell(dst bytecode.Operand, handle mem.CellHandle) (runti
 	}
 
 	val = normalizeValue(val)
-	key, _, ok := mem.ResourceKeyOf(val)
+	key, _, ok := s.frameKey(val)
 	if !ok || !s.owned.OwnsKey(key) {
 		return s.writeBorrowedRegister(dst, val), nil
 	}
@@ -685,9 +714,9 @@ func (s *execState) storeCell(handle mem.CellHandle, val runtime.Value) error {
 	}
 
 	val = normalizeValue(val)
-	oldKey, oldCloser, oldTrackable := mem.ResourceKeyOf(oldVal)
+	oldKey, oldCloser, oldTrackable := s.frameKey(oldVal)
 	oldOwned := oldTrackable && s.owned.OwnsKey(oldKey)
-	newKey, _, newTrackable := mem.ResourceKeyOf(val)
+	newKey, _, newTrackable := s.frameKey(val)
 	newOwned := newTrackable && s.owned.OwnsKey(newKey)
 
 	if oldOwned && (!newOwned || oldKey != newKey) {
@@ -750,14 +779,14 @@ func (s *execState) writeBorrowedRegister(dst bytecode.Operand, val runtime.Valu
 		return val
 	}
 
-	prevKey, prevCloser, ok := mem.ResourceKeyOf(prev)
+	prevKey, prevCloser, ok := s.frameKey(prev)
 	if !ok || !s.owned.OwnsKey(prevKey) {
 		s.registers[dst] = val
 
 		return val
 	}
 
-	newKey, _, newOK := mem.ResourceKeyOf(val)
+	newKey, _, newOK := s.frameKey(val)
 
 	if !newOK || prevKey != newKey {
 		s.decAliasAndMaybeDiscard(prevKey, prevCloser)
@@ -778,7 +807,7 @@ func (s *execState) writeBorrowedRegister(dst bytecode.Operand, val runtime.Valu
 // closable resource.
 func (s *execState) writeProducedRegister(dst bytecode.Operand, val runtime.Value) runtime.Value {
 	val = normalizeValue(val)
-	newKey, newCloser, newOK := mem.ResourceKeyOf(val)
+	newKey, newCloser, newOK := s.frameKey(val)
 
 	if !dst.IsRegister() {
 		if newOK {
@@ -801,7 +830,7 @@ func (s *execState) writeProducedRegister(dst bytecode.Operand, val runtime.Valu
 		return val
 	}
 
-	prevKey, prevCloser, ok := mem.ResourceKeyOf(prev)
+	prevKey, prevCloser, ok := s.frameKey(prev)
 
 	if !ok || !s.owned.OwnsKey(prevKey) {
 		s.registers[dst] = val
@@ -850,7 +879,7 @@ func (s *execState) copyRegister(dst, src bytecode.Operand) runtime.Value {
 	}
 
 	prev := s.registers[dst]
-	valKey, _, valTrackable := mem.ResourceKeyOf(val)
+	valKey, _, valTrackable := s.frameKey(val)
 	valOwned := valTrackable && s.owned.OwnsKey(valKey)
 
 	if !mem.CanTrackValue(prev) {
@@ -863,7 +892,7 @@ func (s *execState) copyRegister(dst, src bytecode.Operand) runtime.Value {
 		return val
 	}
 
-	prevKey, prevCloser, ok := mem.ResourceKeyOf(prev)
+	prevKey, prevCloser, ok := s.frameKey(prev)
 
 	if !ok || !s.owned.OwnsKey(prevKey) {
 		s.registers[dst] = val
@@ -901,7 +930,7 @@ func (s *execState) clearRegister(dst bytecode.Operand) {
 		return
 	}
 
-	if key, closer, ok := mem.ResourceKeyOf(prev); ok && s.owned.OwnsKey(key) {
+	if key, closer, ok := s.frameKey(prev); ok && s.owned.OwnsKey(key) {
 		s.decAliasAndMaybeDiscard(key, closer)
 	}
 

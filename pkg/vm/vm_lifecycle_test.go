@@ -3,11 +3,12 @@ package vm
 import (
 	"context"
 	"errors"
-	"io"
 	"testing"
 
 	"github.com/MontFerret/ferret/v2/pkg/bytecode"
+	"github.com/MontFerret/ferret/v2/pkg/compiler"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
+	"github.com/MontFerret/ferret/v2/pkg/sdk"
 	"github.com/MontFerret/ferret/v2/pkg/vm/internal/frame"
 	"github.com/MontFerret/ferret/v2/pkg/vm/internal/mem"
 )
@@ -793,18 +794,29 @@ func TestLifecycle_ErrorDuringFrameReturnCleansUpCallee(t *testing.T) {
 // Materialize Interaction Tests
 // ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
+func runConversionResult(t *testing.T, root runtime.Value, limit int) *Result {
+	t.Helper()
+
+	instance := mustNewVM(t, mustCompileAt(t, compiler.Full, "RETURN @root"), WithResourceLimit(limit))
+	defer instance.Close()
+
+	return mustRunResult(t, instance, mustNewEnvironment(t, WithParam("root", root)))
+}
+
 func TestLifecycle_MaterializerAdoptsCloserViaResult(t *testing.T) {
 	container := newTrackingCloser("container")
 	nested := newTrackingCloser("nested")
-	result := newResult(container)
-	result.AdoptValue(container)
+	result := runConversionResult(t, container, 2)
+	if err := TransferToResult(t.Context(), result, runtime.NewAcquisition(container.Close)); err != nil {
+		t.Fatal(err)
+	}
 
-	_, err := Materialize[string](result, func(root runtime.Value) (Materialized[string], error) {
-		// Materializer discovers nested resource and returns it for adoption
-		return Materialized[string]{
-			Value:   "materialized",
-			Closers: []io.Closer{nested},
-		}, nil
+	_, err := MaterializeContext(t.Context(), result, func(ctx context.Context, root runtime.Value) (string, error) {
+		if root != container {
+			t.Fatal("conversion lost the root")
+		}
+
+		return "materialized", sdk.Transfer(ctx, runtime.NewAcquisition(nested.Close))
 	})
 	if err != nil {
 		t.Fatalf("expected materialization to succeed, got %v", err)
@@ -858,29 +870,33 @@ func TestLifecycle_SecondMaterializeFailsPredictably(t *testing.T) {
 }
 
 func TestLifecycle_MaterializeErrorDoesNotLeakClosers(t *testing.T) {
-	adopted := newTrackingCloser("adopted-on-error")
-	result := newResult(runtime.True)
-
+	accepted := newTrackingCloser("accepted")
+	refused := newTrackingCloser("refused")
+	result := runConversionResult(t, runtime.True, 1)
+	source := runtime.NewAcquisition(refused.Close)
 	materializeErr := errors.New("materialize failed")
-	_, err := Materialize[bool](result, func(root runtime.Value) (Materialized[bool], error) {
-		// Return error - closers in return value are NOT adopted when error is returned
-		return Materialized[bool]{
-			Closers: []io.Closer{adopted},
-		}, materializeErr
+	value, err := MaterializeContext(t.Context(), result, func(ctx context.Context, root runtime.Value) (bool, error) {
+		requireManaged(t, sdk.Transfer(ctx, runtime.NewAcquisition(accepted.Close)))
+		if err := sdk.Transfer(ctx, source); err != sdk.ErrResourceLimit {
+			t.Fatalf("expected refusal at capacity, got %v", err)
+		}
+
+		return true, materializeErr
 	})
-	if !errors.Is(err, materializeErr) {
-		t.Fatalf("expected materialize error to propagate, got %v", err)
+	if err != materializeErr || value || accepted.closed != 0 || refused.closed != 0 {
+		t.Fatalf("conversion = %v, %v, attempts = %d/%d", value, err, accepted.closed, refused.closed)
 	}
 
-	// When materializer fails, closers are NOT adopted (error path returns early)
-	// So Result.Close() will NOT close them
 	if err := result.Close(); err != nil {
 		t.Fatalf("expected result close to succeed, got %v", err)
 	}
 
-	// Closer was never adopted due to error, so it's not closed by Result
-	if got := adopted.closed; got != 0 {
-		t.Fatalf("expected non-adopted closer to remain open (materializer failed before adoption), got %d closes", got)
+	if accepted.closed != 1 || refused.closed != 0 {
+		t.Fatalf("result cleanup attempts = %d/%d", accepted.closed, refused.closed)
+	}
+
+	if err := source.Close(); err != nil || refused.closed != 1 {
+		t.Fatalf("source cleanup = %v, closes = %d", err, refused.closed)
 	}
 }
 
@@ -889,13 +905,15 @@ func TestLifecycle_MaterializeAdoptsMultipleClosers(t *testing.T) {
 	closer2 := newTrackingCloser("closer2")
 	closer3 := newTrackingCloser("closer3")
 
-	result := newResult(runtime.True)
+	result := runConversionResult(t, runtime.True, 3)
+	_, err := MaterializeContext(t.Context(), result, func(ctx context.Context, root runtime.Value) (string, error) {
+		for _, closer := range []*trackingCloser{closer1, closer2, closer3} {
+			if err := sdk.Transfer(ctx, runtime.NewAcquisition(closer.Close)); err != nil {
+				return "", err
+			}
+		}
 
-	_, err := Materialize[string](result, func(root runtime.Value) (Materialized[string], error) {
-		return Materialized[string]{
-			Value:   "multi",
-			Closers: []io.Closer{closer1, closer2, closer3},
-		}, nil
+		return "multi", nil
 	})
 	if err != nil {
 		t.Fatalf("expected materialization to succeed, got %v", err)

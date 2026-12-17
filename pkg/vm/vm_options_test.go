@@ -52,6 +52,18 @@ func TestNewWithRejectsInvalidPositiveOptions(t *testing.T) {
 		value  string
 	}{
 		{
+			name:   "zero resource limit",
+			field:  "resource limit",
+			value:  "0",
+			option: WithResourceLimit(0),
+		},
+		{
+			name:   "negative resource limit",
+			field:  "resource limit",
+			value:  "-1",
+			option: WithResourceLimit(-1),
+		},
+		{
 			name:   "zero shape cache limit",
 			field:  "shape cache limit",
 			value:  "0",

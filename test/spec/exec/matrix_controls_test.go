@@ -421,7 +421,7 @@ func runSequenceFixtureControl(t *testing.T, name string) {
 			return runtime.Int(calls), nil
 		})
 		first := spec.InspectResultStep("first", func(t *testing.T, result *vm.Result) {
-			result.AdoptValue(resource)
+			vm.TrackLegacy(result, resource)
 			firstResult = fmt.Sprintf("%p", result)
 			if result.Root() != runtime.Int(1) || resource.closes != 0 {
 				t.Fatalf("first result = %v, closes = %d, want Int(1) and zero closes", result.Root(), resource.closes)

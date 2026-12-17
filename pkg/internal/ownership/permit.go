@@ -23,7 +23,7 @@ type (
 // Adopt accepts a producer-owned acquisition or a repeat from this owner.
 // Failed validation, conflicts and capacity rejection preserve its disposition.
 func (p Permit) Adopt(resource ManagedResource) error {
-	return p.AdoptContext(nil, resource)
+	return p.AdoptContext(context.Background(), resource)
 }
 
 // AdoptContext additionally checks the offering request at entry and commit.
@@ -37,7 +37,7 @@ func (p Permit) AdoptContext(ctx context.Context, resource ManagedResource) erro
 
 // Reserve charges one slot before any factory work can start.
 func (p Permit) Reserve() (Reservation, error) {
-	return p.ReserveContext(nil)
+	return p.ReserveContext(context.Background())
 }
 
 // ReserveContext restricts a reservation to both the issuer and the request.

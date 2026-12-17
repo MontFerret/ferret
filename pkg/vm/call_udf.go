@@ -103,7 +103,7 @@ func tailCallUdf(s *execState, desc *callDescriptor, udf *bytecode.UDF) error {
 
 	if cap(reg) >= udf.Registers {
 		var ownedArgs mem.OwnedResources
-		s.owned.ExtractMany(args, &ownedArgs)
+		s.owned.ExtractMany(args, &ownedArgs, s.frameKey)
 		s.owned.DrainTo(&s.deferred)
 
 		reg = reg[:udf.Registers]
@@ -122,7 +122,7 @@ func tailCallUdf(s *execState, desc *callDescriptor, udf *bytecode.UDF) error {
 		copyUdfArgsToUdfRegisters(newRegs, reg, argStart, copyCount)
 
 		var ownedArgs mem.OwnedResources
-		s.owned.ExtractMany(args, &ownedArgs)
+		s.owned.ExtractMany(args, &ownedArgs, s.frameKey)
 		s.owned.DrainTo(&s.deferred)
 
 		s.windows.Release(reg)
@@ -136,7 +136,7 @@ func tailCallUdf(s *execState, desc *callDescriptor, udf *bytecode.UDF) error {
 	s.aliases.Reset()
 
 	for _, arg := range args {
-		key, _, ok := mem.ResourceKeyOf(arg)
+		key, _, ok := s.frameKey(arg)
 		if ok && s.owned.OwnsKey(key) {
 			s.aliases.Inc(key)
 		}
