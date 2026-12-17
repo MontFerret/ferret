@@ -31,6 +31,29 @@ func TestNestedCollectWithConditionalSource(t *testing.T) {
 					COLLECT k = s AGGREGATE total = SUM(s)
 					RETURN total
 		`, []any{4, 3}, "aggregate both branches of a ternary source"),
+		Array(`
+			RETURN FOR x IN [1]
+				FOR u IN [{g: 1, a: 3}, {g: 1, a: 2}, {g: 2, a: 5}] ?? []
+					COLLECT g = u.g AGGREGATE mn = MIN(u.a) INTO grp
+					RETURN [g, mn, LENGTH(grp)]
+		`, []any{[]any{1, 2, 2}, []any{2, 5, 1}}, "aggregate into groups over a coalesced source"),
+	}, spec.AllOptimizationLevels()...)
+}
+
+func TestCollectAfterJumpToLoopStart(t *testing.T) {
+	RunSpecsLevels(t, []spec.Spec{
+		Array(`
+			RETURN FOR u IN [3, 1, 2] ?? []
+				COLLECT AGGREGATE mx = MAX(u) INTO grp
+				RETURN [mx, LENGTH(grp)]
+		`, []any{[]any{3, 3}}, "aggregate into a group in a single loop over a coalesced source"),
+		Array(`
+			LET src = [2, 1, 2]
+			RETURN FOR i DO WHILE i < 2
+				FOR s IN src
+					COLLECT k = s
+					RETURN [i, k]
+		`, []any{[]any{0, 1}, []any{0, 2}, []any{1, 1}, []any{1, 2}}, "group at the start of a DO WHILE body"),
 	}, spec.AllOptimizationLevels()...)
 }
 
