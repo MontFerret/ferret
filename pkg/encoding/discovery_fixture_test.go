@@ -3,6 +3,7 @@ package encoding_test
 import (
 	"context"
 
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -20,7 +21,7 @@ type (
 	}
 	discoveryContext struct {
 		context.Context
-		lookups *int
+		lookups, cursorLookups *int
 	}
 
 	discoveryMarshaler struct {
@@ -64,7 +65,13 @@ func (v *discoveryMap) ForEach(_ context.Context, predicate runtime.KeyReadableP
 }
 
 func (ctx discoveryContext) Value(key any) any {
-	*ctx.lookups++
+	// ForEachIter checks a separate key once per scan. Keep every other
+	// lookup charged to the codec's single discovery lookup.
+	if key == ownership.CursorIsolation && ctx.cursorLookups != nil {
+		*ctx.cursorLookups++
+	} else {
+		*ctx.lookups++
+	}
 
 	return ctx.Context.Value(key)
 }

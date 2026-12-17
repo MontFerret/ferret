@@ -68,7 +68,7 @@ func TestManagedTraversalScope(t *testing.T) {
 
 func TestManagedTraversalRethrow(t *testing.T) {
 	for _, condition := range []string{"count(@src) > 0", "(FOR x IN @src RETURN x) == []"} {
-		for _, action := range []string{"rethrow", "catch", "interrupted"} {
+		for _, action := range []string{"rethrow", "catch", "interrupted", "interruptedClean"} {
 			t.Run(condition+"/"+action, func(t *testing.T) {
 				traversalModes(t, func(t *testing.T, level compiler.OptimizationLevel, policy PanicPolicy) {
 					ctx, cancel := context.WithCancelCause(t.Context())
@@ -78,6 +78,11 @@ func TestManagedTraversalRethrow(t *testing.T) {
 					src := &traversalSource{Value: runtime.String("A"), trace: &trace}
 					src.onRead = func(int) error { return work }
 					src.onRelease = func(int) error {
+						if action == "interruptedClean" {
+							cancel(cause)
+
+							return nil
+						}
 						if action == "interrupted" {
 							cancel(cause)
 						}
@@ -110,7 +115,7 @@ func TestManagedTraversalRethrow(t *testing.T) {
 						return
 					}
 
-					if out != nil || !errors.Is(err, fault) || len(reports) != 0 {
+					if out != nil || errors.Is(err, fault) != (action != "interruptedClean") || len(reports) != 0 {
 						t.Fatalf("out=%v error=%v reports=%v", out, err, reports)
 					}
 					var diag *RuntimeError
@@ -118,7 +123,7 @@ func TestManagedTraversalRethrow(t *testing.T) {
 						t.Fatalf("lost read diagnostic: %v", err)
 					}
 
-					if action == "interrupted" && (!errors.Is(err, cause) || !errors.Is(err, context.Canceled)) {
+					if (action == "interrupted" || action == "interruptedClean") && (!errors.Is(err, cause) || !errors.Is(err, context.Canceled)) {
 						t.Fatalf("lost cancellation: %v", err)
 					}
 				})

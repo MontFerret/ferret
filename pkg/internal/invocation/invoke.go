@@ -36,7 +36,7 @@ func Invoke[T any](parent context.Context, owner ownership.Owner, callback func(
 // an execution. The older isolated scope requires its original capability.
 func Authority(ctx context.Context) (ownership.Permit, Reporter, error) {
 	if ctx != nil {
-		if bound, ok := ctx.Value(ownership.AdmissionKey{}).(*boundContext); ok {
+		if bound, ok := ctx.Value(ownership.HostAdmission).(*boundContext); ok {
 			return bound.permit, bound.reporter, nil
 		}
 

@@ -11,7 +11,8 @@ import (
 
 // Count returns the measured length or counts yielded values in one scan.
 // It borrows the input and its values and returns no partial count on error.
-// A managed call closes only fresh cursors. If a read panics, a managed
+// A managed call borrows loans even with a derived request. A fresh scan
+// requires the original managed callback context. If a read panics, a managed
 // cleanup fault goes to the issuing reporter before the panic continues.
 func Count(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
 	return countValues(ctx, arg, false)
@@ -38,10 +39,7 @@ func countValues(ctx context.Context, arg runtime.Value, fql bool) (runtime.Valu
 	)
 
 	scope := ctx
-	issuer, managed := ctx.(ownership.CursorIssuer)
-	if managed {
-		ctx = issuer.CursorScope(ctx).Context
-	}
+	ctx, managed := ownership.ManagedCursorRequest(ctx)
 
 	switch collection := arg.(type) {
 	case measuredIterable:

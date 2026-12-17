@@ -519,7 +519,12 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 		case bytecode.OpFailTimeout:
 			state.raiseRuntimeAt(pc, runtime.ErrTimeout, recoverDefault, bytecode.NoopOperand, nil, false)
 		case bytecode.OpRethrow:
-			state.execution.rethrow = nil
+			if pending := state.execution.rethrow; pending != nil {
+				if pending.Cleanup != nil {
+					state.caught.err = pending
+				}
+				state.execution.rethrow = nil
+			}
 			state.rethrowRuntimeAt(pc)
 		case bytecode.OpHCall, bytecode.OpProtectedHCall:
 			callSlot := inst.InlineSlot
@@ -1498,6 +1503,10 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 				if err := state.closeResource(pc, closer); err != nil {
 					state.raiseRuntimeAt(pc, err, recoverDefault, bytecode.NoopOperand, nil, false)
 				}
+			} else if state.execution.recoveryClose == pc {
+				// Recovery from CLOSE itself revisits an empty register.
+				// Consume the guard before a retry can reach this PC again.
+				state.execution.recoveryClose = 0
 			}
 		case bytecode.OpSleep:
 			dur, err := runtime.ToDuration(ctx, reg[dst])

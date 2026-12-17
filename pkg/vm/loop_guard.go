@@ -130,14 +130,12 @@ func (s *execState) resumeLoops(err error) {
 	}
 
 	fault := ownership.Join(s.unwindLoops(s.frames.Len(), s.pc, faults)...)
-	if fault == nil {
-		return
-	}
 
+	// The subscription can be the first release to fail, even for a loan.
+	// Preserve the destination now and attach only actual faults at RETHROW.
 	code := s.program.Bytecode
 	if s.hasCaught && guardedClose(code, s.pc) && code[s.pc+3].Opcode == bytecode.OpRethrow {
 		s.execution.rethrow = &ownership.CursorFailure{Work: work, Cleanup: fault}
-		s.caught.err = s.execution.rethrow
 
 		return
 	}
@@ -216,5 +214,5 @@ func (s *execState) cancelRethrow(err error) error {
 
 	s.execution.rethrow = nil
 
-	return &ownership.CursorFailure{Work: ownership.Join(pending.Work, err), Cleanup: pending.Cleanup}
+	return ownership.Join(pending.Work, err, pending.Cleanup)
 }

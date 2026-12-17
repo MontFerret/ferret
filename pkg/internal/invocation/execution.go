@@ -29,6 +29,16 @@ func BindExecution(parent context.Context, permit ownership.Permit, reporter Rep
 	return ctx
 }
 
+// A derived host request can still isolate traversal callbacks. Never pass
+// the issuer or its permit through this lookup.
+func (c *executionContext) Value(key any) any {
+	if key == ownership.CursorIsolation {
+		return ownership.CursorIsolator(Isolate)
+	}
+
+	return c.boundContext.Value(key)
+}
+
 func (c *executionContext) CursorScope(request context.Context) ownership.CursorScope {
 	// Cursor providers are I/O callbacks. They must not inherit the registered
 	// function's SDK authority, even when it supplies a derived request.

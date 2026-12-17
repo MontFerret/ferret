@@ -127,11 +127,16 @@ returning. The issuer joins private operations at the end of the run.
 The original issuer and the request can each prevent admission.
 Passing only a derived context as the scope loses the cursor capability.
 Implicit `OpenCursor` and `ForEach` calls cannot use this VM capability.
-The managed `FOR` and count paths and implicit traversals give producer
-callbacks the isolated I/O request. This includes `CursorGrant`, `Iterate`
-and `Next`, even for a borrowed iterator. They retain request values,
-cancellation and deadlines. They cannot open another managed cursor or
-use the registered function's SDK authority. See the
+The registered function can still use `sdk.Acquire` on its derived request.
+Both requests charge the same account.
+
+Managed `FOR`, count and implicit traversals isolate the request passed
+to `Length`, `CursorGrant`, factories, `Iterate`, `Next` and predicates.
+This also applies to a loan and to requests wrapped with Go context
+functions. Callbacks retain request values, deadlines, cancellation and
+its cause. They cannot use the host's SDK authority or cursor permit.
+Go `collections.Count` borrows both kinds of loan under a derived host
+request. It needs the original issuer to open a fresh cursor. See the
 [callback tests](../../../pkg/vm/managed_traversal_authority_test.go).
 
 ```fql
@@ -151,8 +156,9 @@ A cancellation sentinel returned only by close remains catchable while the
 query is live. A catch preserves its FQL fallback and reports any known
 cleanup fault that lost its return channel before continuing or retrying.
 A cleanup handler that rethrows keeps the original diagnostic and span.
-If the surrounding event subscription also fails to close, its fault follows
-the cursor fault in physical release order. A genuine catch reports these
+If the surrounding event subscription fails to close, its fault follows
+the read and any cursor fault in physical release order, including when
+the iterator was lent or the cursor closed successfully. A genuine catch reports these
 unassigned faults once before the next attempt. See the
 [cleanup order tests](../../../pkg/vm/managed_traversal_cleanup_test.go),
 [loop and recovery tests](../../../pkg/vm/managed_traversal_test.go),

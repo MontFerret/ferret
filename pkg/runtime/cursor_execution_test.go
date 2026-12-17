@@ -271,3 +271,100 @@ func TestExecutionCursorImplicitRequest(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// A derived request still belongs to the host, but its callbacks get only
+// the request lifetime and values. Only the original issuer can open fresh.
+func TestExecutionCursorDerivedRequest(t *testing.T) {
+	owner := newExecution(t, 1)
+	parent := invocation.Isolate(t.Context())
+	permit := owner.PermitContext(parent)
+	defer func() {
+		permit.Seal()
+		if err := owner.Drain(); err != nil {
+			t.Error(err)
+		}
+	}()
+
+	issued := invocation.BindExecution(parent, permit, nil)
+	deadline := time.Now().Add(time.Hour)
+	child, stop := context.WithDeadline(context.WithValue(issued, presentationKey{}, 42), deadline)
+	defer stop()
+	request, cancel := context.WithCancelCause(child)
+	defer cancel(nil)
+	var callbacks []context.Context
+	check := func(ctx context.Context) {
+		t.Helper()
+		callbacks = append(callbacks, ctx)
+		if d, ok := ctx.Deadline(); !ok || d != deadline || ctx.Done() != request.Done() || ctx.Value(presentationKey{}) != 42 {
+			t.Error("lost derived request")
+		}
+		if _, _, err := invocation.Authority(ctx); !errors.Is(err, ownership.ErrMissing) || !ownership.DerivesFromManaged(ctx) {
+			t.Error("callback inherited SDK authority or lost managed origin")
+		}
+	}
+
+	loan := &requestCursor{countingCursor: &countingCursor{values: ints(1, 2)}, check: check}
+	source := &grantSource{grant: func(ctx context.Context) (runtime.CursorGrant, error) {
+		check(ctx)
+
+		return runtime.BorrowedCursor(loan), nil
+	}}
+	visit := func(ctx context.Context, _, _ runtime.Value) (runtime.Boolean, error) {
+		check(ctx)
+
+		return false, nil
+	}
+	if err := runtime.ForEach(request, source, visit); err != nil {
+		t.Fatal(err)
+	}
+	if err := runtime.ForEachIter(request, loan, visit); err != nil {
+		t.Fatal(err)
+	}
+	if len(callbacks) != 5 || loan.closes != 0 {
+		t.Fatalf("callbacks=%d loan closes=%d", len(callbacks), loan.closes)
+	}
+
+	starts := 0
+	fresh := &grantSource{grant: func(ctx context.Context) (runtime.CursorGrant, error) {
+		check(ctx)
+
+		return runtime.FreshCursor(func(ctx context.Context) (runtime.Iterator, error) {
+			check(ctx)
+			starts++
+
+			return &countingCursor{}, nil
+		}), nil
+	}}
+	if _, err := runtime.OpenScopedCursor(request, request, fresh); !errors.Is(err, runtime.ErrOwnershipUnavailable) || starts != 0 {
+		t.Fatalf("derived scope: error=%v starts=%d", err, starts)
+	}
+	c, err := runtime.OpenScopedCursor(issued, request, fresh)
+	if err != nil || starts != 1 {
+		t.Fatalf("explicit scope: error=%v starts=%d", err, starts)
+	}
+	if err := c.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if p, _, err := invocation.Authority(request); err != nil || p != permit {
+		t.Fatal("host lost its original authority")
+	}
+
+	// A nested binding, direct call or isolated callback stops the outer
+	// host's projection even when a Go wrapper sits above that boundary.
+	nested, innerPermit := invocation.Bind(request, owner, nil)
+	defer innerPermit.Seal()
+	for _, boundary := range []context.Context{nested, runtime.NewDirectCallContext(request), invocation.Isolate(request)} {
+		wrapped := context.WithValue(boundary, presentationKey{}, 7)
+		if ownership.CursorRequest(wrapped) != wrapped {
+			t.Fatal("outer host projection crossed a call boundary")
+		}
+	}
+
+	cause := errors.New("request ended")
+	cancel(cause)
+	for _, ctx := range callbacks {
+		if ctx.Err() != context.Canceled || context.Cause(ctx) != cause {
+			t.Error("lost cancellation cause")
+		}
+	}
+}

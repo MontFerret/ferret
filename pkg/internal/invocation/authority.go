@@ -31,7 +31,11 @@ func Bind(parent context.Context, owner ownership.Owner, reporter Reporter) (con
 }
 
 func (c *boundContext) Value(key any) any {
-	if _, ok := key.(ownership.AdmissionKey); ok {
+	if k, ok := key.(ownership.AdmissionKey); ok {
+		if k != ownership.HostAdmission {
+			return nil
+		}
+
 		return c
 	}
 

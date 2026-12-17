@@ -2,9 +2,14 @@ package ownership
 
 import "context"
 
-// AdmissionKey identifies the execution authority carried through ordinary
-// Go contexts. Direct and isolated calls must mask an enclosing execution.
-type AdmissionKey struct{}
+// AdmissionKey identifies the host binding and its optional cursor request
+// projection. Direct and isolated calls mask both across context derivation.
+type AdmissionKey uint8
+
+const (
+	HostAdmission AdmissionKey = iota
+	CursorIsolation
+)
 
 // managedOrigin is the context key under which a Ferret-issued call context
 // reports that it, and every Go context derived from it, descends from managed

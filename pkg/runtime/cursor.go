@@ -162,6 +162,11 @@ func openImplicitCursor(ctx context.Context, source Iterable) (Cursor, context.C
 // yields a loan that Close leaves untouched under any scope.
 func OpenScopedCursor(scope, ctx context.Context, source Iterable) (Cursor, error) {
 	issuer, _ := scope.(ownership.CursorIssuer)
+	if issuer == nil {
+		// A derived scope cannot authorize a fresh cursor, but grant
+		// resolution and loans still receive only the I/O request.
+		ctx = ownership.CursorRequest(ctx)
+	}
 
 	return openCursor(scope, ctx, source, issuer)
 }
