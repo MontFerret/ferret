@@ -98,10 +98,11 @@ last dependent use and close each result yourself.
 ## Migrating result consumers
 
 `Result.AdoptValue`, `Result.AdoptCloser` and `Materialized[T].Closers` are
-removed on this branch. Update keyed and positional literals. For pure
-conversion keep `vm.Materialize` and `vm.Materialized[T]{Value: v}`. The
-default encoder and test harness use `vm.TrackLegacy` only for legacy
-results. Managed results reject that operation.
+removed on this branch. Update keyed and positional literals. A pure
+converter returns `vm.Materialized[T]{Value: v}, nil`. Its caller gets
+`v, nil` from `vm.Materialize` on success or the zero value and error on
+failure. The default encoder and test harness use `vm.TrackLegacy` only
+for legacy results. Managed results reject that operation.
 
 For a held resource, call `vm.TransferToResult(ctx, result, handle)` before
 conversion. On rejection the offering source retains any release right it

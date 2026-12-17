@@ -216,8 +216,9 @@ values unless the public contract requires it.
 
 ## Results and materialization
 
-`vm.Result` lends its root until the caller closes it. The pure
-`vm.Materialize` entry point returns `vm.Materialized[T]{Value: value}`.
+`vm.Result` lends its root until the caller closes it. For pure conversion,
+the callback returns `vm.Materialized[T]{Value: value}` and an error.
+`vm.Materialize` returns the unwrapped value and error as `(T, error)`.
 For managed results, `vm.TransferToResult` accepts a canonical handle before
 conversion and `vm.MaterializeContext` can acquire on the remaining budget.
 Both conversion entry points share one attempt, including failure. The
