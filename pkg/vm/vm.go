@@ -216,7 +216,7 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 	// The VM owns query cancellation at explicit execution safepoints. Code
 	// between safepoints is atomic unless an invoked operation honors ctx.
 	cancellation := newExecutionCancellation(ctx)
-	var hostContext runtime.CallContext
+	var hostContext context.Context
 
 	for state.pc < len(instructions) {
 		pc := state.pc

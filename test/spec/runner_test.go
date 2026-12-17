@@ -1,6 +1,7 @@
 package spec
 
 import (
+	"context"
 	"testing"
 
 	"github.com/MontFerret/ferret/v2/pkg/bytecode"
@@ -29,7 +30,7 @@ func TestRunWithAppliesVMOptions(t *testing.T) {
 		prog,
 		[]vm.Option{vm.WithPanicPolicy(vm.PanicPropagate)},
 		vm.WithNamespace(Stdlib()),
-		vm.WithFunction("PANIC_FN", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
+		vm.WithFunction("PANIC_FN", func(context.Context, ...runtime.Value) (runtime.Value, error) {
 			panic("boom")
 		}),
 	)

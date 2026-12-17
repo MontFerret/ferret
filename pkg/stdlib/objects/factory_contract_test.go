@@ -10,7 +10,7 @@ import (
 )
 
 func TestImmutableMergeUsesFirstMapFactory(t *testing.T) {
-	for name, merge := range map[string]func(runtime.CallContext, ...runtime.Value) (runtime.Value, error){"shallow": objects.Merge, "deep": objects.MergeDeep} {
+	for name, merge := range map[string]func(context.Context, ...runtime.Value) (runtime.Value, error){"shallow": objects.Merge, "deep": objects.MergeDeep} {
 		t.Run(name, func(t *testing.T) {
 			ctx := runtime.NewDirectCallContext(t.Context())
 			nested := runtime.NewArrayWith(runtime.Int(1))

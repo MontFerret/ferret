@@ -27,7 +27,7 @@ func TestStdlibCompletesBeforeVMCancellationBoundary(t *testing.T) {
 				afterCalls := 0
 				env := cancellationEnvironment(t,
 					vm.WithParam("source", source),
-					vm.WithFunction("COUNT", func(c runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
+					vm.WithFunction("COUNT", func(c context.Context, args ...runtime.Value) (runtime.Value, error) {
 						if c.Done() != ctx.Done() {
 							t.Fatal("host callback lost the VM cancellation channel")
 						}
@@ -36,7 +36,7 @@ func TestStdlibCompletesBeforeVMCancellationBoundary(t *testing.T) {
 
 						return callResult, callErr
 					}),
-					vm.WithFunction("AFTER", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
+					vm.WithFunction("AFTER", func(context.Context, ...runtime.Value) (runtime.Value, error) {
 						afterCalls++
 
 						return runtime.True, nil

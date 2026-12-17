@@ -21,8 +21,13 @@ func Invoke[T any](parent context.Context, owner ownership.Owner, callback func(
 	return callback(ctx)
 }
 
+// Adopt accepts only a capability issued by Ferret.
+func Adopt(ctx context.Context, resource runtime.ManagedResource) error {
+	return issuedPermit(ctx).Adopt(resource)
+}
+
 // Reserve authorizes factory work only through the original issued capability.
-func Reserve(ctx runtime.CallContext) (ownership.Reservation, error) {
+func Reserve(ctx context.Context) (ownership.Reservation, error) {
 	return issuedPermit(ctx).Reserve()
 }
 

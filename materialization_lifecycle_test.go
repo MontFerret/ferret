@@ -1,6 +1,7 @@
 package ferret_test
 
 import (
+	"context"
 	"errors"
 	"testing"
 
@@ -29,7 +30,7 @@ func TestDetachedTerminalCleanup(t *testing.T) {
 					primary, secondary := errors.New("marshal"), errors.New("release")
 					var opens, reads, closes int
 					engine, err := ferret.New(ferret.WithFunctionsRegistrar(func(ns runtime.Namespace) {
-						ns.Function().A0().Add("OPEN", func(runtime.CallContext) (runtime.Value, error) {
+						ns.Function().A0().Add("OPEN", func(context.Context) (runtime.Value, error) {
 							opens++
 							return &terminalResource{runtime.String("open"), func() ([]byte, error) {
 								reads++

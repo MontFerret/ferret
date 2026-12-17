@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"context"
 	"errors"
 	"slices"
 	"strings"
@@ -529,7 +530,7 @@ func TestWithFunctionsRegistrarPreservesQualifiedHostFunctionNames(t *testing.T)
 	eng := mustNewEngine(t,
 		WithoutStdlib(),
 		WithFunctionsRegistrar(func(ns runtime.Namespace) {
-			ns.Namespace("Tools").Namespace("Risk").Function().A0().Add("Calculate_Risk", func(runtime.CallContext) (runtime.Value, error) {
+			ns.Namespace("Tools").Namespace("Risk").Function().A0().Add("Calculate_Risk", func(context.Context) (runtime.Value, error) {
 				return runtime.NewString("ok"), nil
 			})
 		}),
@@ -562,7 +563,7 @@ func TestWithFunctionsRegistrarRejectsCaseOnlyDuplicate(t *testing.T) {
 	eng, err := New(
 		WithoutStdlib(),
 		WithFunctionsRegistrar(func(ns runtime.Namespace) {
-			fn := func(runtime.CallContext) (runtime.Value, error) { return runtime.None, nil }
+			fn := func(context.Context) (runtime.Value, error) { return runtime.None, nil }
 			ns.Function().A0().Add("foo", fn).Add("FOO", fn)
 		}),
 	)
@@ -604,7 +605,7 @@ func TestResolvedHostFunctionDiagnosticUsesRegisteredQualifiedName(t *testing.T)
 	eng := mustNewEngine(t,
 		WithoutStdlib(),
 		WithFunctionsRegistrar(func(ns runtime.Namespace) {
-			ns.Namespace("DB").Namespace("POSTGRES").Function().A1().Add("QUERY", func(runtime.CallContext, runtime.Value) (runtime.Value, error) {
+			ns.Namespace("DB").Namespace("POSTGRES").Function().A1().Add("QUERY", func(context.Context, runtime.Value) (runtime.Value, error) {
 				return runtime.None, nil
 			})
 		}),

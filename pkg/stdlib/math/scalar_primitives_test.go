@@ -1,6 +1,7 @@
 package math_test
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	stdmath "math"
@@ -239,21 +240,21 @@ func TestE(t *testing.T) {
 
 func TestScalarPrimitivesRejectNonNumbers(t *testing.T) {
 	type invocation struct {
-		call func(runtime.CallContext, ...runtime.Value) (runtime.Value, error)
+		call func(context.Context, ...runtime.Value) (runtime.Value, error)
 		name string
 		args []runtime.Value
 	}
 
 	functions := []invocation{
-		{name: "clamp", args: []runtime.Value{runtime.Int(5), runtime.Int(0), runtime.Int(10)}, call: func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
+		{name: "clamp", args: []runtime.Value{runtime.Int(5), runtime.Int(0), runtime.Int(10)}, call: func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
 			return math.Clamp(ctx, args[0], args[1], args[2])
 		}},
-		{name: "hypot", args: []runtime.Value{runtime.Int(3), runtime.Int(4)}, call: func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
+		{name: "hypot", args: []runtime.Value{runtime.Int(3), runtime.Int(4)}, call: func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
 			return math.Hypot(ctx, args[0], args[1])
 		}},
 	}
 	for name, fn := range map[string]runtime.Function1{"sign": math.Sign, "trunc": math.Trunc, "cbrt": math.Cbrt, "log1p": math.Log1p, "expm1": math.Expm1} {
-		functions = append(functions, invocation{name: name, args: []runtime.Value{runtime.Int(1)}, call: func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
+		functions = append(functions, invocation{name: name, args: []runtime.Value{runtime.Int(1)}, call: func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
 			return fn(ctx, args[0])
 		}})
 	}

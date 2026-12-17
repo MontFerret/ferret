@@ -11,7 +11,7 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
-var collectionOperations = map[string]func(runtime.CallContext, runtime.Value) (runtime.Value, error){
+var collectionOperations = map[string]func(context.Context, runtime.Value) (runtime.Value, error){
 	"choice":  Choice,
 	"shuffle": Shuffle,
 }

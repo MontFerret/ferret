@@ -14,7 +14,7 @@ type borrowingContext struct{ context.Context }
 func (borrowingContext) Adopt(runtime.ManagedResource) error { return runtime.ErrOwnershipUnavailable }
 
 func TestDirectFunctionCall(t *testing.T) {
-	var identity runtime.Function1 = func(_ runtime.CallContext, arg runtime.Value) (runtime.Value, error) { return arg, nil }
+	var identity runtime.Function1 = func(_ context.Context, arg runtime.Value) (runtime.Value, error) { return arg, nil }
 	handle := runtime.NewAcquisition(func() error { return nil })
 	for _, ctx := range []runtime.CallContext{borrowingContext{t.Context()}, runtime.NewDirectCallContext(t.Context())} {
 		loan := runtime.NewArray(0)

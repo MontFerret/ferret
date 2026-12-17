@@ -31,12 +31,12 @@ func TestProductionCallContextKeepsLegacyOwnership(t *testing.T) {
 			value := &legacyManagedReturn{runtime.String("resource"), handle}
 			_, err = invocation.Invoke(context.WithValue(t.Context(), marker{}, mode), outer, func(issued runtime.CallContext) (runtime.Value, error) {
 				calls := 0
-				env, err := NewEnvironment([]EnvironmentOption{WithFunction("OPEN", func(ctx runtime.CallContext, _ ...runtime.Value) (runtime.Value, error) {
+				env, err := NewEnvironment([]EnvironmentOption{WithFunction("OPEN", func(ctx context.Context, _ ...runtime.Value) (runtime.Value, error) {
 					calls++
 					if ctx.Value(marker{}) != mode || ctx.Done() != issued.Done() {
 						t.Fatal("lost execution context")
 					}
-					if err := ctx.Adopt(handle); !errors.Is(err, runtime.ErrOwnershipUnavailable) {
+					if err := ctx.(runtime.CallContext).Adopt(handle); !errors.Is(err, runtime.ErrOwnershipUnavailable) {
 						t.Fatalf("production admission = %v", err)
 					}
 					if _, err := invocation.Reserve(ctx); !errors.Is(err, runtime.ErrOwnershipUnavailable) {
@@ -149,7 +149,7 @@ func TestIsolatedAcquisitionSurvivesProtectedCall(t *testing.T) {
 			releases, calls := 0, 0
 			h := runtime.NewAcquisition(func() error { releases++; return nil })
 			var previous runtime.CallContext
-			env, err := NewEnvironment([]EnvironmentOption{WithFunction("STEP", func(parent runtime.CallContext, _ ...runtime.Value) (runtime.Value, error) {
+			env, err := NewEnvironment([]EnvironmentOption{WithFunction("STEP", func(parent context.Context, _ ...runtime.Value) (runtime.Value, error) {
 				return invocation.Invoke(parent, owner, func(active runtime.CallContext) (runtime.Value, error) {
 					calls++
 					if calls == 1 {

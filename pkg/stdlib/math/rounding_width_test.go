@@ -1,6 +1,7 @@
 package math_test
 
 import (
+	"context"
 	"errors"
 	stdmath "math"
 	"testing"
@@ -10,7 +11,7 @@ import (
 )
 
 func TestRoundingIntegerWidth(t *testing.T) {
-	functions := map[string]func(runtime.CallContext, runtime.Value) (runtime.Value, error){
+	functions := map[string]func(context.Context, runtime.Value) (runtime.Value, error){
 		"floor": math.Floor, "ceil": math.Ceil, "round": math.Round,
 	}
 	for name, function := range functions {

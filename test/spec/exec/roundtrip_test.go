@@ -1,6 +1,7 @@
 package exec
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"slices"
@@ -82,7 +83,7 @@ func runRoundTripEnvironmentControl(t *testing.T) {
 			Env: []vm.EnvironmentOption{
 				vm.WithParam("value", runtime.Int(2)),
 				vm.WithParam("case_value", runtime.Int(5)),
-				vm.WithFunction("PING", func(_ runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
+				vm.WithFunction("PING", func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
 					calls++
 					return args[0], nil
 				}),
@@ -143,7 +144,7 @@ func TestArtifactObservationControls(t *testing.T) {
 		fixture := func(*testing.T) (spec.Fixture, error) {
 			var trace []runtime.Value
 			return spec.Fixture{
-				Env: []vm.EnvironmentOption{vm.WithFunction("MARK", func(_ runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
+				Env: []vm.EnvironmentOption{vm.WithFunction("MARK", func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
 					if len(args) != 1 {
 						return nil, fmt.Errorf("MARK received %d arguments", len(args))
 					}

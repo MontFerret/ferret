@@ -210,7 +210,7 @@ func canonicalAggregateCases(t testing.TB) []aggregateCase {
 		case "percentile_interpolation":
 			fn, _ := functions.A2().Get("math::percentile")
 			test.name = "percentile"
-			test.call = func(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
+			test.call = func(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
 				return fn(ctx, arg, runtime.Int(50))
 			}
 

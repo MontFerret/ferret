@@ -1,6 +1,7 @@
 package sdktest_test
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"slices"
@@ -35,7 +36,7 @@ func TestManagedScopeRetainsAcceptedResourcesThroughErrorsAndPanics(t *testing.T
 	closeError := errors.New("release failed")
 	closePanic := errors.New("release panicked")
 	var order []int
-	var saved []runtime.CallContext
+	var saved []context.Context
 
 	factory := func(id int, release func() error) func() (*runtime.Acquisition, error) {
 		return func() (*runtime.Acquisition, error) {
@@ -47,7 +48,7 @@ func TestManagedScopeRetainsAcceptedResourcesThroughErrorsAndPanics(t *testing.T
 		}
 	}
 
-	first, err := scope.Invoke(t.Context(), func(ctx runtime.CallContext) (runtime.Value, error) {
+	first, err := scope.Invoke(t.Context(), func(ctx context.Context) (runtime.Value, error) {
 		saved = append(saved, ctx)
 		_, err := sdk.Acquire(ctx, factory(1, func() error { return closeError }))
 		if err != nil {
@@ -67,7 +68,7 @@ func TestManagedScopeRetainsAcceptedResourcesThroughErrorsAndPanics(t *testing.T
 			}
 		}()
 
-		_, _ = scope.Invoke(t.Context(), func(ctx runtime.CallContext) (runtime.Value, error) {
+		_, _ = scope.Invoke(t.Context(), func(ctx context.Context) (runtime.Value, error) {
 			saved = append(saved, ctx)
 			for _, build := range []func() (*runtime.Acquisition, error){
 				factory(2, func() error { panic(closePanic) }),
@@ -120,7 +121,7 @@ func TestManagedScopeCleanupBoundary(t *testing.T) {
 			scope := sdktest.NewManagedScope(recorder, 1)
 			releases := 0
 			failure := errors.New("release sentinel")
-			_, err := scope.Invoke(t.Context(), func(ctx runtime.CallContext) (runtime.Value, error) {
+			_, err := scope.Invoke(t.Context(), func(ctx context.Context) (runtime.Value, error) {
 				_, err := sdk.Acquire(ctx, func() (*runtime.Acquisition, error) {
 					return runtime.NewAcquisition(func() error { releases++; return failure }), nil
 				})

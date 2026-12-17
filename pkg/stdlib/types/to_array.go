@@ -1,6 +1,8 @@
 package types
 
 import (
+	"context"
+
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -11,6 +13,6 @@ import (
 // Objects / HTML nodes are converted to an array containing their attribute values as array elements.
 // @param input {Any} Input value of arbitrary type.
 // @return {Any[]} An array value.
-func ToArray(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
+func ToArray(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
 	return runtime.ToList(ctx, arg)
 }

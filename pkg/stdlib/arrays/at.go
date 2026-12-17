@@ -1,6 +1,8 @@
 package arrays
 
 import (
+	"context"
+
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -10,7 +12,7 @@ import (
 // @param array {Any[]} An array with elements of arbitrary type.
 // @param index {Int} Position of desired element in array, positions start at 0.
 // @return {Any} The array element at the given position.
-func At(ctx runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, error) {
+func At(ctx context.Context, arg1, arg2 runtime.Value) (runtime.Value, error) {
 	list, idx, err := runtime.CastArgs2[runtime.List, runtime.Int](arg1, arg2)
 	if err != nil {
 		return runtime.None, err

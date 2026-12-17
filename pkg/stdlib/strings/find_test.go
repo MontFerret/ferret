@@ -158,7 +158,7 @@ func TestFindLast(t *testing.T) {
 func TestFindUnicodeAndBounds(t *testing.T) {
 	tests := []struct {
 		name     string
-		fn       func(runtime.CallContext, ...runtime.Value) (runtime.Value, error)
+		fn       func(context.Context, ...runtime.Value) (runtime.Value, error)
 		args     []runtime.Value
 		expected runtime.Int
 	}{
@@ -266,7 +266,7 @@ func BenchmarkFind(b *testing.B) {
 	ctx := runtime.NewDirectCallContext(context.Background())
 	tests := []struct {
 		name string
-		fn   func(runtime.CallContext, ...runtime.Value) (runtime.Value, error)
+		fn   func(context.Context, ...runtime.Value) (runtime.Value, error)
 		args []runtime.Value
 	}{
 		{

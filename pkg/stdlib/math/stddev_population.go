@@ -1,6 +1,7 @@
 package math
 
 import (
+	"context"
 	"math"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
@@ -11,7 +12,7 @@ import (
 // @return {Float} The population standard deviation, or NaN when no numbers remain.
 // @throws {TypeError} An argument has an invalid type.
 // @deprecated Use math::stddev instead.
-func StandardDeviationPopulation(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
+func StandardDeviationPopulation(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgValue(arg, 0, runtime.AssertList); err != nil {
 		return runtime.None, err
 	}
@@ -28,7 +29,7 @@ func StandardDeviationPopulation(ctx runtime.CallContext, arg runtime.Value) (ru
 // @param values {Int[] | Float[]} Numeric list; non-numeric elements are rejected. The list is not mutated.
 // @return {Float} The statistic, or NaN for an empty list.
 // @throws {TypeError} An argument or list element has an invalid type.
-func canonicalStddev(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
+func canonicalStddev(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgValue(arg, 0, runtime.AssertList); err != nil {
 		return runtime.None, err
 	}

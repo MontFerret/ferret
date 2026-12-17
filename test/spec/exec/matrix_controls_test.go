@@ -1,6 +1,7 @@
 package exec
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"os"
@@ -328,7 +329,7 @@ func runMutableFixtureControl(t *testing.T, name string) {
 		return spec.Fixture{
 			Env: []vm.EnvironmentOption{
 				vm.WithParam("items", param),
-				vm.WithFunction("MUTATE", func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
+				vm.WithFunction("MUTATE", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
 					if len(args) != 1 || args[0] != param {
 						return nil, fmt.Errorf("MUTATE expected the fixture's array, got %v", args)
 					}
@@ -405,7 +406,7 @@ func runSequenceFixtureControl(t *testing.T, name string) {
 		var calls, faults int
 		var firstResult string
 		var resource *controlResource
-		stepFn := vm.WithFunction("STEP", func(_ runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
+		stepFn := vm.WithFunction("STEP", func(_ context.Context, args ...runtime.Value) (runtime.Value, error) {
 			calls++
 			if args[0] == runtime.True {
 				faults++

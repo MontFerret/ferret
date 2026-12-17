@@ -1,13 +1,14 @@
 package datetime_test
 
 import (
+	"context"
 	"time"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
 func Fn0(fn runtime.Function0) runtime.Function {
-	return func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
+	return func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
 		if err := runtime.ValidateArgs(args, 0, 0); err != nil {
 			return runtime.None, err
 		}
@@ -17,7 +18,7 @@ func Fn0(fn runtime.Function0) runtime.Function {
 }
 
 func Fn1(fn runtime.Function1) runtime.Function {
-	return func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
+	return func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
 		if err := runtime.ValidateArgs(args, 1, 1); err != nil {
 			return runtime.None, err
 		}
@@ -27,7 +28,7 @@ func Fn1(fn runtime.Function1) runtime.Function {
 }
 
 func Fn2(fn runtime.Function2) runtime.Function {
-	return func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
+	return func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
 		if err := runtime.ValidateArgs(args, 2, 2); err != nil {
 			return runtime.None, err
 		}
@@ -37,7 +38,7 @@ func Fn2(fn runtime.Function2) runtime.Function {
 }
 
 func Fn3(fn runtime.Function3) runtime.Function {
-	return func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
+	return func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
 		if err := runtime.ValidateArgs(args, 3, 3); err != nil {
 			return runtime.None, err
 		}
@@ -47,7 +48,7 @@ func Fn3(fn runtime.Function3) runtime.Function {
 }
 
 func Fn4(fn runtime.Function4) runtime.Function {
-	return func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
+	return func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
 		if err := runtime.ValidateArgs(args, 4, 4); err != nil {
 			return runtime.None, err
 		}

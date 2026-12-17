@@ -1,6 +1,7 @@
 package arrays_test
 
 import (
+	"context"
 	"fmt"
 	"testing"
 
@@ -12,16 +13,16 @@ var copyBenchmarkResult runtime.Value
 
 func BenchmarkListCopyOperations(b *testing.B) {
 	for _, operation := range []struct {
-		run  func(runtime.CallContext, runtime.Value) (runtime.Value, error)
+		run  func(context.Context, runtime.Value) (runtime.Value, error)
 		name string
 	}{
-		{name: "ToList", run: func(ctx runtime.CallContext, value runtime.Value) (runtime.Value, error) {
+		{name: "ToList", run: func(ctx context.Context, value runtime.Value) (runtime.Value, error) {
 			return runtime.ToList(ctx, value)
 		}},
-		{name: "Append", run: func(ctx runtime.CallContext, value runtime.Value) (runtime.Value, error) {
+		{name: "Append", run: func(ctx context.Context, value runtime.Value) (runtime.Value, error) {
 			return arrays.Append(ctx, value, runtime.Int(1))
 		}},
-		{name: "RemoveAt", run: func(ctx runtime.CallContext, value runtime.Value) (runtime.Value, error) {
+		{name: "RemoveAt", run: func(ctx context.Context, value runtime.Value) (runtime.Value, error) {
 			return arrays.RemoveAt(ctx, value, runtime.Int(0))
 		}},
 	} {

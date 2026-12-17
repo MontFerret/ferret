@@ -1,6 +1,7 @@
 package math
 
 import (
+	"context"
 	"math"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
@@ -9,7 +10,7 @@ import (
 // log10 returns the decimal logarithm of a given value.
 // @param number {Int | Float} Input number.
 // @return {Float} The decimal logarithm of a given value.
-func Log10(_ runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
+func Log10(_ context.Context, arg runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgValue(arg, 0, runtime.AssertNumber); err != nil {
 		return runtime.None, err
 	}
