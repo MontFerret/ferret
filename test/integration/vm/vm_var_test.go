@@ -5,6 +5,7 @@ import (
 
 	"github.com/MontFerret/ferret/v2/test/spec"
 	. "github.com/MontFerret/ferret/v2/test/spec/exec"
+	"github.com/MontFerret/ferret/v2/test/spec/native"
 )
 
 func TestVarBindingInitialization(t *testing.T) {
@@ -15,6 +16,22 @@ func TestVarBindingInitialization(t *testing.T) {
 			[]any{int64(1), int64(11)}, "reassignment preserves the source VAR"),
 		Native("VAR a = 1 LET b = (a) a = 11 RETURN [a, b]",
 			[]any{int64(11), int64(1)}, "LET retains the value before source reassignment"),
+		Native("VAR a = 1 LET b = a a = 11 RETURN [a, b]",
+			[]any{int64(11), int64(1)}, "LET from a bare name retains the value before source reassignment"),
+		Native("VAR a = 1 VAR b = a a += 10 RETURN [a, b]",
+			[]any{int64(11), int64(1)}, "source compound assignment preserves the copied VAR"),
+		Native("VAR a = 1 VAR b = a VAR c = b c += 1 b += 10 RETURN [a, b, c]",
+			[]any{int64(1), int64(11), int64(2)}, "chained VAR copies stay independent"),
+		Native("RETURN FOR i IN [1, 2] VAR b = i b += 10 RETURN [i, b]",
+			native.List{[]any{int64(1), int64(11)}, []any{int64(2), int64(12)}},
+			"compound assignment preserves the loop variable"),
+		Native("FUNC f(x) { VAR y = x y += 10 RETURN [x, y] } RETURN f(1)",
+			[]any{int64(1), int64(11)}, "compound assignment preserves the parameter"),
+		Native("VAR a = 1 LET r = (FOR i IN [1] VAR b = a b += 10 RETURN b) RETURN [a, r]",
+			[]any{int64(1), native.List{int64(11)}}, "compound assignment in a nested loop preserves the outer VAR"),
+		Native("VAR a = 1 LET r = (FOR i IN [1, 2] LET s = a a += 10 RETURN s) RETURN [a, r]",
+			[]any{int64(21), native.List{int64(1), int64(11)}},
+			"LET in a loop retains the value before source compound assignment"),
 	}, spec.AllOptimizationLevels()...)
 }
 
