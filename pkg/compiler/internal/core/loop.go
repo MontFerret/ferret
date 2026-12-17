@@ -102,10 +102,27 @@ func (l *Loop) DeclareValueVarWithOptions(name string, st *SymbolTable, typ Valu
 	return true
 }
 
+// EmitForInitialization distinguishes a source FOR IN from the same iteration
+// pattern used by array operators and internal passes. The condition label
+// follows ITNEXT through optimization. The VM also checks the actual exits.
+func (l *Loop) EmitForInitialization(alloc *RegisterAllocator, emitter *Emitter) {
+	if l.Kind == ForInLoop {
+		l.emitInitialization(alloc, emitter, "for.in")
+
+		return
+	}
+
+	l.EmitInitialization(alloc, emitter)
+}
+
 func (l *Loop) EmitInitialization(alloc *RegisterAllocator, emitter *Emitter) {
+	l.emitInitialization(alloc, emitter, "loop")
+}
+
+func (l *Loop) emitInitialization(alloc *RegisterAllocator, emitter *Emitter, condition string) {
 	name := l.LabelBase
 	l.startLabel = emitter.NewLabel("loop", name, "start")
-	l.condLabel = emitter.NewLabel("loop", name, "cond")
+	l.condLabel = emitter.NewLabel(condition, name, "cond")
 	l.continueLabel = emitter.NewLabel("loop", l.LabelBase, "continue")
 	l.bodyLabel = emitter.NewLabel("loop", name, "body")
 	l.endLabel = emitter.NewLabel("loop", name, "end")

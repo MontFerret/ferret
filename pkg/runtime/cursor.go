@@ -125,9 +125,11 @@ func CursorProviderOf(source Iterable) (CursorProvider, bool) {
 }
 
 // OpenCursor resolves the producer's grant and, for a fresh grant, acquires the
-// cursor under ctx's authority. See OpenScopedCursor.
+// cursor under ctx's authority. A managed VM callback grants admission only
+// through an explicit OpenScopedCursor call. Implicit consumers such as
+// ForEach do not inherit the callback's admission authority.
 func OpenCursor(ctx context.Context, source Iterable) (Cursor, error) {
-	return OpenScopedCursor(ctx, ctx, source)
+	return openCursor(ctx, ctx, source, nil)
 }
 
 // OpenScopedCursor resolves source's grant with ctx and takes admission
@@ -147,13 +149,18 @@ func OpenCursor(ctx context.Context, source Iterable) (Cursor, error) {
 // borrowed grant, or an Iterable without a declaration (see CursorProviderOf),
 // yields a loan that Close leaves untouched under any scope.
 func OpenScopedCursor(scope, ctx context.Context, source Iterable) (Cursor, error) {
+	issuer, _ := scope.(ownership.CursorIssuer)
+
+	return openCursor(scope, ctx, source, issuer)
+}
+
+func openCursor(scope, ctx context.Context, source Iterable, issuer ownership.CursorIssuer) (Cursor, error) {
 	if source == nil {
 		return Cursor{}, Error(ErrInvalidArgument, "iterable is nil")
 	}
 
-	issuer, issued := scope.(ownership.CursorIssuer)
 	var projected ownership.CursorScope
-	if issued {
+	if issuer != nil {
 		projected = issuer.CursorScope(ctx)
 		ctx = projected.Context
 	}
@@ -181,7 +188,7 @@ func OpenScopedCursor(scope, ctx context.Context, source Iterable) (Cursor, erro
 		return Cursor{}, ErrInvalidAcquisition
 	}
 
-	if issued {
+	if issuer != nil {
 		scope = projected
 	}
 

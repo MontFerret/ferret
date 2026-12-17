@@ -155,8 +155,12 @@ func TestExecutionCursorScope(t *testing.T) {
 		t.Fatalf("cursor admission enabled construction: %v", err)
 	}
 
-	permit.Seal()
 	if _, err := runtime.OpenCursor(issued, other); !errors.Is(err, runtime.ErrOwnershipUnavailable) || other.starts.Load() != 0 {
+		t.Fatalf("implicit scope=%v factory starts=%d", err, other.starts.Load())
+	}
+
+	permit.Seal()
+	if _, err := runtime.OpenScopedCursor(issued, issued, other); !errors.Is(err, runtime.ErrOwnershipUnavailable) || other.starts.Load() != 0 {
 		t.Fatalf("stale scope=%v factory starts=%d", err, other.starts.Load())
 	}
 
@@ -189,13 +193,13 @@ func TestExecutionCursorRefusesConflictingClaims(t *testing.T) {
 		src := &grantSource{grant: func(context.Context) (runtime.CursorGrant, error) {
 			return runtime.FreshCursor(func(context.Context) (runtime.Iterator, error) { return tc.cursor, nil }), nil
 		}}
-		cur, err := runtime.OpenCursor(issued, src)
+		cur, err := runtime.OpenScopedCursor(issued, issued, src)
 		if !errors.Is(err, tc.want) || cur.Iterator() != nil || src.grants != 1 {
 			t.Fatalf("grant=%d cursor=%v err=%v, want %v", src.grants, cur.Iterator(), err, tc.want)
 		}
 	}
 
-	next, err := runtime.OpenCursor(issued, &gatedSource{})
+	next, err := runtime.OpenScopedCursor(issued, issued, &gatedSource{})
 	if err != nil {
 		t.Fatal("slot lost on refusal", err)
 	}

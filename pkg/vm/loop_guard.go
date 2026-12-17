@@ -2,6 +2,7 @@ package vm
 
 import (
 	"context"
+	"strings"
 
 	"github.com/MontFerret/ferret/v2/pkg/bytecode"
 	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
@@ -17,11 +18,11 @@ type loopGuard struct {
 	reg    bytecode.Operand
 }
 
-// The compiler emits ITER followed by ITNEXT whose exhaustion target is
-// CLOSE on the same register. LIMIT shares that target. Pair the optimized
-// instructions, never local names, labels or source spans. An unrelated
-// CLOSE (including WAITFOR) or an unpaired instruction keeps its old path.
-func (p *execPlan) bindLoopExits() {
+// The compiler marks a source FOR IN at its condition. Array projections
+// can otherwise have the very same instructions. Accept only a marked,
+// adjacent ITER and ITNEXT with a matching CLOSE target (also used by
+// LIMIT). Older and unmarked programs retain their original dispatch.
+func (p *execPlan) bindLoopExits(labels map[int]string) {
 	for pc := range p.instructions {
 		open := &p.instructions[pc]
 		if open.Opcode != bytecode.OpIter || pc+1 == len(p.instructions) {
@@ -30,7 +31,7 @@ func (p *execPlan) bindLoopExits() {
 
 		next := &p.instructions[pc+1]
 		reg := open.Operands[0]
-		if next.Opcode != bytecode.OpIterNext || next.Operands[1] != reg {
+		if next.Opcode != bytecode.OpIterNext || next.Operands[1] != reg || !strings.HasPrefix(labels[pc+1], "for.in.") {
 			continue
 		}
 
@@ -121,10 +122,48 @@ func (s *execState) leaveLoopFrame() {
 // Keep ordinary host joins opaque and finish reporting before the next attempt.
 func (s *execState) resumeLoops(err error) {
 	var faults []error
+	work := err
 	if failed, ok := err.(*ownership.CursorFailure); ok {
+		work = failed.Work
 		faults = append(faults, failed.Cleanup)
 	}
 
-	faults = s.unwindLoops(s.frames.Len(), s.pc, faults)
-	s.execution.reporter.Notify(ownership.Join(faults...))
+	fault := ownership.Join(s.unwindLoops(s.frames.Len(), s.pc, faults)...)
+	if fault == nil {
+		return
+	}
+
+	if s.cleanupRethrows() {
+		s.execution.rethrow = &ownership.CursorFailure{Work: work, Cleanup: fault}
+		s.caught.err = s.execution.rethrow
+
+		return
+	}
+
+	s.execution.reporter.Notify(fault)
+}
+
+// The compiler emits a guarded CLOSE followed by RETHROW for an event
+// trigger. Both arms lead to the same rethrow. This is a cleanup step,
+// not a suppression or a new attempt.
+func (s *execState) cleanupRethrows() bool {
+	pc, code := s.pc, s.program.Bytecode
+
+	return s.hasCaught && pc >= 0 && pc+3 < len(code) &&
+		code[pc].Opcode == bytecode.OpJumpIfFalse && int(code[pc].Operands[0]) == pc+3 &&
+		code[pc+1].Opcode == bytecode.OpClose && code[pc+2].Opcode == bytecode.OpLoadBool &&
+		code[pc+3].Opcode == bytecode.OpRethrow
+}
+
+// A failing or canceled CLOSE may replace the synthetic RETHROW. Keep the
+// original work diagnostic and the single assignment of its cleanup faults.
+func (s *execState) interruptRethrow(err error) error {
+	pending := s.execution.rethrow
+	if pending == nil {
+		return err
+	}
+
+	s.execution.rethrow = nil
+
+	return &ownership.CursorFailure{Work: ownership.Join(pending.Work, err), Cleanup: pending.Cleanup}
 }

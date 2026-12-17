@@ -189,8 +189,12 @@ That authority survives protected calls and retries. Host results are borrowed
 data. Publications stay with the execution until terminal cleanup or automatic
 handoff to the raw result.
 
-For a managed `FOR`, the VM pairs the compiler's adjacent `ITER` and `ITNEXT`
-with the matching `CLOSE` at the exhaustion target in the execution plan.
+The [compiler](../../../pkg/compiler/internal/core/loop.go) names the condition
+label of a source `FOR IN` with the `for.in.` prefix. During managed plan setup,
+the VM uses that label to distinguish source loops from array operators
+and internal passes that share the same instructions. It also checks that
+`ITER` immediately precedes `ITNEXT` and that the exhaustion target is
+`CLOSE` for the same register.
 The register borrows the iterator. A guard owns the cursor before its first
 use and settles it at exhaustion or `LIMIT`. After FQL recovery, the resumed
 frame and instruction determine which guards remain live. Exited guards
@@ -199,9 +203,11 @@ replacing a frame ends its remaining loops. Terminal cleanup revokes admission
 and settles guards before joining workers because each fresh cursor holds a
 private scope until release. See [loop guards](../../../pkg/vm/loop_guard.go).
 
-Default execution and unpaired iteration retain the legacy path. A declared
-loan stays borrowed and other sources use `Iterate` with the alpha close
-rule. The bytecode format and validation rules are unchanged. A singular WAITFOR
+Default execution, unmarked or unpaired iterations and older programs
+retain the legacy path. Recompile source to opt into managed traversal
+when a program predates the marker or its labels were stripped. A declared
+loan stays borrowed and other legacy sources use `Iterate` with the alpha
+close rule. The bytecode format and validation rules are unchanged. A singular WAITFOR
 subscription has one release shared by the stream value and its reading
 cursor, so it closes exactly once at the loop's close instruction.
 

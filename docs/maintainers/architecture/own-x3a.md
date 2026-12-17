@@ -122,8 +122,10 @@ request. Defer `cursor.Close()` on success and settle the cursor before
 returning. The issuer joins private operations at the end of the run.
 The original issuer and the request can each prevent admission.
 Passing only a derived context as the scope loses the cursor capability.
-The VM and count pass the isolated request to the producer, including
-`Next`. Getters and cursor callbacks receive no SDK admission rights.
+Implicit `OpenCursor` and `ForEach` calls cannot use this VM capability.
+The managed `FOR` and count paths pass the isolated request to the producer,
+including `Next`. Getters and those cursor callbacks receive no SDK
+admission rights.
 
 ```fql
 LET a = (FOR x IN @src LIMIT 1 RETURN bodyx(x))
@@ -138,11 +140,14 @@ requires a second slot and lives until result close, across VM reuse and
 shutdown. Returning a closable row alone grants no lease.
 
 An explicit close failure is an operation error even after ordinary EOF.
-A catch preserves its FQL fallback and reports any known cleanup fault
-that lost its return channel before continuing or retrying. Uncaught
-work keeps its diagnostic and cleanup causes. See the
-[loop and recovery tests](../../../pkg/vm/managed_traversal_test.go) and
-[capacity and lease tests](../../../pkg/vm/managed_traversal_capacity_test.go).
+A cancellation sentinel returned only by close remains catchable while the
+query is live. A catch preserves its FQL fallback and reports any known
+cleanup fault that lost its return channel before continuing or retrying.
+A cleanup handler that rethrows keeps the fault with the original diagnostic.
+Uncaught work keeps its diagnostic and cleanup causes. See the
+[loop and recovery tests](../../../pkg/vm/managed_traversal_test.go),
+[scope and rethrow tests](../../../pkg/vm/managed_traversal_boundary_test.go)
+and [capacity and lease tests](../../../pkg/vm/managed_traversal_capacity_test.go).
 
 ## Migrating result consumers
 

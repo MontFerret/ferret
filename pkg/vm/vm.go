@@ -52,7 +52,7 @@ func NewWith(program *bytecode.Program, opts ...Option) (*VM, error) {
 	}
 
 	if cfg.resourceLimit != 0 {
-		plan.bindLoopExits()
+		plan.bindLoopExits(program.Metadata.Labels)
 	}
 
 	vm := &VM{
@@ -519,6 +519,7 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 		case bytecode.OpFailTimeout:
 			state.raiseRuntimeAt(pc, runtime.ErrTimeout, recoverDefault, bytecode.NoopOperand, nil, false)
 		case bytecode.OpRethrow:
+			state.execution.rethrow = nil
 			state.rethrowRuntimeAt(pc)
 		case bytecode.OpHCall, bytecode.OpProtectedHCall:
 			callSlot := inst.InlineSlot
@@ -1468,7 +1469,7 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 			state.writeBorrowedRegister(dst, runtime.NewString(runtime.TypeName(runtime.TypeOf(reg[src1]))))
 		case bytecode.OpClose:
 			if err := cancellation.Check(); err != nil {
-				return nil, sourcePointContinue, err
+				return nil, sourcePointContinue, state.interruptRethrow(err)
 			}
 
 			if inst.InlineSlot >= 0 && state.execution.active() {
@@ -1497,7 +1498,7 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 				closeErr := closer.Close()
 
 				if closeErr != nil {
-					state.raiseRuntimeAt(pc, closeErr, recoverDefault, bytecode.NoopOperand, nil, false)
+					state.raiseRuntimeAt(pc, state.interruptRethrow(closeErr), recoverDefault, bytecode.NoopOperand, nil, false)
 				}
 			}
 		case bytecode.OpSleep:
@@ -1535,8 +1536,16 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 		if state.hasFail {
 			err := state.failure.err
 			primary := err
-			if scan, ok := err.(*ownership.CursorFailure); ok && scan.Work != nil {
+			if scan, ok := err.(*ownership.CursorFailure); ok {
 				primary = scan.Work
+			}
+
+			// A close-only cancellation sentinel is an assigned operation
+			// failure. Only actual request cancellation bypasses its catch.
+			if primary == nil {
+				if canceled := cancellation.Check(); canceled != nil {
+					return nil, sourcePointContinue, ownership.Join(canceled, err)
+				}
 			}
 
 			if isExecutionCancellation(primary) {

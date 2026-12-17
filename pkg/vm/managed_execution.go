@@ -12,6 +12,7 @@ import (
 
 type managedExecution struct {
 	context.Context
+	rethrow  *ownership.CursorFailure
 	owner    ownership.Owner
 	permit   ownership.Permit
 	reporter invocation.Reporter
@@ -110,6 +111,12 @@ func (e *managedExecution) bind() context.Context {
 // Each private cursor is itself a worker that Seal joins. Stop admission
 // before terminal unwind, then settle those cursors before waiting.
 func (s *execState) sealAndDrainPrivate(failures []error) []error {
+	// A panic in a cleanup handler can prevent its RETHROW.
+	if pending := s.execution.rethrow; pending != nil {
+		failures = append(failures, pending.Cleanup)
+		s.execution.rethrow = nil
+	}
+
 	if len(s.loops) != 0 {
 		s.execution.permit.Revoke()
 		failures = s.unwindLoops(-1, -1, failures)
