@@ -46,6 +46,10 @@ func (r *route) private(work, fault error) error {
 // failure runs after the last possible FQL recovery. A run that failed
 // cannot hand its pending faults to a result.
 func (r *route) failure(work error, drain ...error) error {
+	if r.policy == join {
+		return joinOccurrences(append([]error{work}, drain...)...)
+	}
+
 	if r.policy == split {
 		for _, err := range drain {
 			r.notify(err)
@@ -63,10 +67,21 @@ func (r *route) close(disposal ...error) error {
 	pending := r.pending
 	r.pending = nil
 
-	return errors.Join(append(pending, disposal...)...)
+	faults := append(pending, disposal...)
+	if r.policy == join {
+		return joinOccurrences(faults...)
+	}
+
+	return errors.Join(faults...)
 }
 
 func (r *route) propagate(payload any, drain ...error) {
+	if r.policy == join {
+		r.notify(joinOccurrences(drain...))
+
+		panic(payload)
+	}
+
 	for _, err := range r.pending {
 		r.notify(err)
 	}
@@ -78,6 +93,25 @@ func (r *route) propagate(payload any, drain ...error) {
 	}
 
 	panic(payload)
+}
+
+// joinOccurrences preserves a sole error as supplied, including aggregates.
+func joinOccurrences(faults ...error) error {
+	var first error
+
+	for _, fault := range faults {
+		if fault == nil {
+			continue
+		}
+
+		if first != nil {
+			return errors.Join(faults...)
+		}
+
+		first = fault
+	}
+
+	return first
 }
 
 func (r *route) notify(err error) {

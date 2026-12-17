@@ -33,7 +33,7 @@ for log in fixtures policy-race existing; do
 done
 ```
 
-| Check | Result on this revision | Wall time including builds |
+| Check | Recorded X2k.1 result | Wall time including builds |
 |---|---|---|
 | Policy package | Exit 0. All nine top-level names, 44 passing leaves, no skips. [Normalized observations](observations.txt) match the original byte for byte. | 23.15 s |
 | Selected existing P tests | Exit 0. All 14 names in six packages, 59 passing events including parents, no skips. Adds `TestResultClosesMixedResourceIdentities` to the previous 13. | 9.12 s |
@@ -41,6 +41,39 @@ done
 | Policy race | Exit 0. Same nine names and 44 leaves. No race reported on these paths. | 50.26 s |
 
 The [previous run](https://github.com/MontFerret/ferret/blob/4919854ab8ee6a7bc9aadc929d7d727c456547e5/docs/maintainers/architecture/own-x2k/verification.md) used Go 1.26.12. These times describe local verification only.
+
+## F4 and F5 follow-up
+
+The [preferred-policy fixture](testdata/cleanup/preferred_test.go) uses the
+`join` route directly. The original selection above retains the historical
+`TestPanicAndReporter` split controls and their recorded results.
+
+Use the environment, `d`, `pkg` and scratch directory from the preceding
+block. Run both selections with the race detector as well as ordinarily.
+
+```bash
+preferred='^(TestPreferredJoinFailure|TestPreferredJoinClose|TestPreferredJoinPropagatingPanic|TestPreferredJoinDistinctOperations)$'
+go test -mod=readonly -v -count=1 -timeout=60s -run "$preferred" "$pkg" >"$s/preferred.log"
+go test -mod=readonly -race -v -count=1 -timeout=90s -run "$preferred" "$pkg" >"$s/preferred-race.log"
+awk '/^=== RUN/{test=$3} /_test.go:[0-9]+: /{sub(/^.*_test.go:[0-9]+: /,""); print test, $0}' "$s/policy-race.log" >"$s/race-observations.txt"
+diff -u "$d/observations.txt" "$s/race-observations.txt"
+for log in preferred preferred-race; do
+    grep -E '^(--- PASS:|ok[[:space:]])' "$s/$log.log"
+    if grep -E -- '--- (SKIP|FAIL):|no tests to run' "$s/$log.log"; then exit 1; fi
+done
+```
+
+On Go 1.27.4 darwin/arm64, the new tests against the
+[reviewed fixture](https://github.com/MontFerret/ferret/commit/0ec7d51fa7a8e74ed741e66fc7fbce416be11cdd)
+failed in eight expected cases. Four found extra diagnostic attempts when the
+drain supplied individual errors. Four found wrappers around sole errors.
+The empty-drain, prejoined-drain and distinct-operation controls passed.
+
+After the amendments, all four named preferred tests and their 21 leaves
+passed ordinarily and under race. The nine historical tests and their 44
+leaves passed in both modes, with observations matching byte for byte. No
+tests were skipped. Focused vet and fixture formatting checks passed. The
+other P, G and disposal results on this page record earlier runs.
 
 ## Frozen trees and disposal
 
@@ -137,3 +170,11 @@ The [initial review](https://github.com/MontFerret/ferret/blob/4919854ab8ee6a7bc
 Replayed the Bash blocks in order from fresh exports, then reran the disposal script after strengthening reentry. Checked all named outcomes, Markdown links and anchors, source line ranges, Bash syntax, `gofmt -l`, `git diff --check` and the path list. No further material finding remains in this research diff. The root formatting target skips these fixtures and rewrites unrelated packages.
 
 No changes to public interfaces, FQL, the active specification, module files or production code. Broader qualification, provider runs, benchmarks and OWN.X3 remain outside scope. The [implementation gates](contract.md#what-would-lift-the-hold) remain open.
+
+**F4 and F5 follow-up author review.** Checked the complete candidate diff
+under [REVIEW.md](../../../../REVIEW.md) with the original observations,
+frozen inputs and disposal fixture intact. The preferred fixture returns sole
+errors unchanged and sends one ordered diagnostic for an escaping panic's
+drain. Verified the expected failures on the reviewed fixture and their
+resolution in both focused runs. Checked documentation links, formatting and
+whitespace. The first implementation boundary still requires K1–K4 approval.
