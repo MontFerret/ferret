@@ -1,10 +1,15 @@
 package vm_test
 
 import (
+	"fmt"
 	"testing"
 
+	"github.com/MontFerret/ferret/v2/pkg/compiler"
+	"github.com/MontFerret/ferret/v2/pkg/runtime"
+	"github.com/MontFerret/ferret/v2/pkg/vm"
 	"github.com/MontFerret/ferret/v2/test/spec"
 	. "github.com/MontFerret/ferret/v2/test/spec/exec"
+	. "github.com/MontFerret/ferret/v2/test/spec/mock"
 )
 
 func TestUDFProtectedUnwindDeepFrames(t *testing.T) {
@@ -100,9 +105,61 @@ FUNC level1() => bomb()
 FUNC guard() => level1()?
 RETURN [guard() ON ERROR RETURN 1, level1() ON ERROR RETURN 2]
 `, []any{nil, 2}, "Protected call inside the UDF takes precedence over the call site"),
-		S(`
-FUNC f() => 1 / 0
-RETURN f() ON ERROR RETRY 2 OR RETURN 7
-`, 7, "Retry fallback recovers a UDF failure"),
 	})
+}
+
+func TestUDFCallErrorRetryFallbackAttemptCount(t *testing.T) {
+	for _, level := range []compiler.OptimizationLevel{compiler.None, compiler.Full} {
+		callCount := 0
+
+		RunSpecsWith(
+			t,
+			fmt.Sprintf("VM/%s", level),
+			mustNewCompiler(t, compiler.WithOptimizationLevel(level)),
+			[]spec.Spec{
+				S(`FUNC f() => STEP()
+RETURN f() ON ERROR RETRY 2 OR RETURN 7`, 7, "Retry fallback recovers a UDF failure after exhausting every retry"),
+			},
+			vm.WithFunction("STEP", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
+				callCount++
+				return runtime.None, fmt.Errorf("boom-%d", callCount)
+			}),
+		)
+
+		if got, want := callCount, 3; got != want {
+			t.Fatalf("unexpected retry attempt count for %s: got %d, want %d", level, got, want)
+		}
+	}
+}
+
+func TestUDFCallErrorRecoveryInOtherCatchRegions(t *testing.T) {
+	RunSpecs(t, []spec.Spec{
+		Nil(`
+FUNC f() => T::FAIL()
+RETURN (f() + 1)?
+`, "Protected optional suppression recovers a UDF failure"),
+		Array(`
+FUNC g(i) {
+  RETURN MATCH i {
+    2 => T::FAIL(),
+    _ => i,
+  }
+}
+RETURN (FOR i IN [1, 2] RETURN g(i))?
+`, []any{1}, "Protected FOR expression recovers a UDF failure raised mid-iteration"),
+	})
+}
+
+func TestUDFCallErrorRecoveryInWaitForEventOnError(t *testing.T) {
+	RunSpecFactory(t, func() []spec.Spec {
+		return []spec.Spec{
+			S(`FUNC boom() => T::FAIL()
+RETURN WAITFOR EVENT "test" IN SOURCE()
+	TRIGGER boom()
+	TIMEOUT 1ms
+	ON ERROR RETURN "error"`, "error", "WAITFOR EVENT ON ERROR recovers a UDF failure raised by TRIGGER"),
+		}
+	}, vm.WithFunction("SOURCE", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
+		return NewBlockingObservable(), nil
+	}))
 }
