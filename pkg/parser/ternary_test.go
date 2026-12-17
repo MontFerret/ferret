@@ -1,40 +1,12 @@
 package parser_test
 
 import (
+	"strings"
 	"testing"
-
-	"github.com/antlr4-go/antlr/v4"
-
-	parserd "github.com/MontFerret/ferret/v2/pkg/parser/diagnostics"
-	"github.com/MontFerret/ferret/v2/pkg/parser/fql"
-	"github.com/MontFerret/ferret/v2/pkg/source"
 )
 
-func parseTernaryExpression(t *testing.T, input string) *fql.ExpressionContext {
-	t.Helper()
-
-	// Use the production diagnostics listener so ambiguity reports for
-	// valid ternary chains surface here instead of being silently ignored.
-	src := source.NewAnonymous(input)
-	lexer := fql.NewFqlLexer(antlr.NewInputStream(input))
-	tokens := antlr.NewCommonTokenStream(lexer, antlr.TokenDefaultChannel)
-	history := parserd.NewTokenHistory(20)
-	errors := parserd.NewErrorHandler(src, 5)
-	p := fql.NewFqlParser(parserd.NewTrackingTokenStream(tokens, history))
-	p.BuildParseTrees = true
-	p.RemoveErrorListeners()
-	p.AddErrorListener(parserd.NewErrorListener(src, errors, history))
-
-	program := p.Program()
-	if errors.HasErrors() {
-		t.Fatalf("unexpected parse errors: %v", errors.Errors().First())
-	}
-
-	return mustFindFirst[*fql.ExpressionContext](t, program)
-}
-
 func TestTernaryExpressionIsRightAssociative(t *testing.T) {
-	expr := parseTernaryExpression(t, "RETURN a ? b : c ? d : e")
+	expr := parseExpression(t, "RETURN a ? b : c ? d : e")
 	if expr.GetTernaryOperator() == nil {
 		t.Fatal("expected ternary expression at the root")
 	}
@@ -47,7 +19,7 @@ func TestTernaryExpressionIsRightAssociative(t *testing.T) {
 		t.Fatalf("unexpected root true branch: got %q, want %q", got, "b")
 	}
 
-	onFalse := coalesceExpressionContext(t, expr.GetOnFalse())
+	onFalse := expressionContext(t, expr.GetOnFalse())
 	if onFalse.GetTernaryOperator() == nil {
 		t.Fatal("expected ternary expression in the false branch")
 	}
@@ -66,7 +38,7 @@ func TestTernaryExpressionIsRightAssociative(t *testing.T) {
 }
 
 func TestTernaryElvisChainIsRightAssociative(t *testing.T) {
-	expr := parseTernaryExpression(t, "RETURN a ? : b ? : c")
+	expr := parseExpression(t, "RETURN a ? : b ? : c")
 	if expr.GetTernaryOperator() == nil {
 		t.Fatal("expected ternary expression at the root")
 	}
@@ -75,7 +47,7 @@ func TestTernaryElvisChainIsRightAssociative(t *testing.T) {
 		t.Fatalf("unexpected root condition: got %q, want %q", got, "a")
 	}
 
-	onFalse := coalesceExpressionContext(t, expr.GetOnFalse())
+	onFalse := expressionContext(t, expr.GetOnFalse())
 	if onFalse.GetTernaryOperator() == nil {
 		t.Fatal("expected ternary expression in the false branch")
 	}
@@ -86,5 +58,31 @@ func TestTernaryElvisChainIsRightAssociative(t *testing.T) {
 
 	if got := onFalse.GetOnFalse().GetText(); got != "c" {
 		t.Fatalf("unexpected nested false branch: got %q, want %q", got, "c")
+	}
+}
+
+// An unfinished chain also gets a misleading first diagnostic at the valid
+// second '?', before the accurate one below; that extra diagnostic is
+// shared with unfinished ?? chains and left for a follow-up. Pin the
+// accurate diagnostic so the follow-up has something to check against.
+func TestTernaryUnfinishedChainDiagnostics(t *testing.T) {
+	for _, tc := range []struct {
+		input, want string
+	}{
+		{"RETURN 1 ? 2 : 3 ? 4 :", "Expected expression after ':' in ternary operator"},
+		{"RETURN 1 ? 2 : 3 ?", "Expected expression after '?' in ternary operator"},
+		{"RETURN 1 ? 2 : 3 ? 4", "Hint: Expected ':'."},
+		{"LET x = 1 ? 2 : 3 ? 4 RETURN x", "Expected ':' before 'RETURN'"},
+	} {
+		t.Run(tc.input, func(t *testing.T) {
+			_, errors := parseQueryPayloadProgram(tc.input)
+			if !errors.HasErrors() {
+				t.Fatalf("expected parse errors for %q", tc.input)
+			}
+
+			if got := errors.Errors().Format(); !strings.Contains(got, tc.want) {
+				t.Fatalf("diagnostics for %q:\n%s\nwant substring %q", tc.input, got, tc.want)
+			}
+		})
 	}
 }

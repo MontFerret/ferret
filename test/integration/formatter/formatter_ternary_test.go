@@ -25,6 +25,13 @@ func TestFormatterNestedTernaryLogicalOperands(t *testing.T) {
 		{"parenthesized elvis fallback", "RETURN false ? : (1 ? : (2 OR false))", "1"},
 		{"parenthesized fallback before statement", "LET v = false ? 1 : (false ? 2 : (true AND false)) RETURN v", "false"},
 		{"parenthesized fallback in true branch", "RETURN true ? (false ? 2 : (true AND false)) : 1", "false"},
+		// A branch rooted in a unary operator is loose too: NOT (...) and
+		// !(...) only compile inside brackets, so the enclosing parentheses
+		// must stay.
+		{"unary fallback", "RETURN false ? 1 : (2 ? 3 : NOT (true OR false))", "3"},
+		{"unary true branch", "RETURN false ? 1 : (2 ? NOT (true AND false) : 3)", "true"},
+		{"unary condition", "RETURN false ? 1 : (NOT (true AND false) ? 2 : 3)", "2"},
+		{"symbolic unary fallback", "RETURN false ? 1 : (2 ? 3 : !(true AND false))", "3"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			formatted := formatSource(t, tc.input)

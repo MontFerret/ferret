@@ -148,23 +148,25 @@ func canRemoveExpressionParentheses(inner *fql.ExpressionContext, outer expressi
 }
 
 // ternaryBranchesBindTightly reports whether a nested ternary can lose its
-// parentheses inside another ternary branch. A logical or coalesce operator
-// at the root of the condition, the true branch, or the final false branch
-// would be exposed to the outer expression, where the unparenthesized form
-// no longer parses as the same grouping. A ternary false branch is the
-// right-associative chain itself, so it is checked recursively. Each branch
-// is read through parenthesized groups the formatter itself would drop: a
+// parentheses inside another ternary branch. A logical, coalesce, or unary
+// operator at the root of the condition, the true branch, or the final false
+// branch would be exposed to the outer expression, where the unparenthesized
+// form no longer parses as the same grouping; a unary branch such as
+// NOT (...) or !(...) only compiles inside brackets at all. A ternary false
+// branch is the right-associative chain itself, so it is checked
+// recursively. Each branch is read through parenthesized groups the
+// formatter itself would drop: a
 // branch such as (true AND false) is primary as written, but its own
 // parentheses go away once the enclosing pair does, exposing the operator.
 func ternaryBranchesBindTightly(ctx *fql.ExpressionContext) bool {
 	condition, ok := ctx.GetCondition().(*fql.ExpressionContext)
-	if !ok || expressionRootPrecedence(unwrappedBranchExpression(condition)) <= precedenceLogicalAnd {
+	if !ok || expressionRootPrecedence(unwrappedBranchExpression(condition)) <= precedenceUnary {
 		return false
 	}
 
 	if onTrue := ctx.GetOnTrue(); onTrue != nil {
 		branch, ok := onTrue.(*fql.ExpressionContext)
-		if !ok || expressionRootPrecedence(unwrappedBranchExpression(branch)) <= precedenceLogicalAnd {
+		if !ok || expressionRootPrecedence(unwrappedBranchExpression(branch)) <= precedenceUnary {
 			return false
 		}
 	}
@@ -177,7 +179,7 @@ func ternaryBranchesBindTightly(ctx *fql.ExpressionContext) bool {
 	onFalse = unwrappedBranchExpression(onFalse)
 
 	switch precedence := expressionRootPrecedence(onFalse); {
-	case precedence > precedenceLogicalAnd:
+	case precedence > precedenceUnary:
 		return true
 	case precedence == precedenceTernary:
 		return ternaryBranchesBindTightly(onFalse)
