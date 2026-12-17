@@ -177,4 +177,5 @@ frozen inputs and disposal fixture intact. The preferred fixture returns sole
 errors unchanged and sends one ordered diagnostic for an escaping panic's
 drain. Verified the expected failures on the reviewed fixture and their
 resolution in both focused runs. Checked documentation links, formatting and
-whitespace. The first implementation boundary still requires K1–K4 approval.
+whitespace. See the [maintainer decision](README.md#decisions-for-maintainers)
+for the current status.

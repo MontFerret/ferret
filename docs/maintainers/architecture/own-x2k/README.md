@@ -1,19 +1,19 @@
 # OWN.X2k · Who releases a host resource?
 
-**For maintainer decision. Keep reconstruction on hold.** A host producer registers a fresh resource with the execution before exposing it. On success the raw result inherits all outstanding duties and the remaining capacity for one optional conversion. A caller lending a value remains responsible for its release.
+**Maintainer decision. K1–K4 are accepted as the research direction, including the F4 and F5 amendments to K4. Reconstruction remains on hold.** A host producer registers a fresh resource with the execution before exposing it. On success the raw result inherits all outstanding duties and the remaining capacity for one optional conversion. A caller lending a value remains responsible for its release.
 
-This research follows the [first decision in X2j](https://github.com/MontFerret/ferret/blob/28dbd3b5fea2dd219b370510dbc59f4e306ca564/docs/maintainers/architecture/own-x2j/README.md). The [current runtime](../runtime.md#resource-ownership) and [Beta specification](../resource-ownership.md) remain unchanged. **K** is a proposal with no build.
+This research follows the [first decision in X2j](https://github.com/MontFerret/ferret/blob/28dbd3b5fea2dd219b370510dbc59f4e306ca564/docs/maintainers/architecture/own-x2j/README.md). The [current runtime](../runtime.md#resource-ownership) and [Beta specification](../resource-ownership.md) remain unchanged. **K** is the accepted research target.
 
 ## Decisions for maintainers
 
-| Decision | Current rule or observation | Working proposal and consequence | Evidence and rejection test |
+| Decision | Current rule or observation | Accepted direction and consequence | Evidence and rejection test |
 |---|---|---|---|
 | K1 · Authoring | Alpha accepts ordinary Go functions. P requires `runtime.CallContext` and rejects production acquisition. | Restore one `context.Context` protocol for callbacks, binders and capabilities. Producers ask the SDK for admission when opening. Version the producer and result migration. | [The ordinary partner](compatibility.md#first-slice-examples) must return 42 unchanged. The migrated producer must open exactly once. |
-| K2 · Authority | Beta revokes each invocation. G lets a saved root spend during the same execution. | Prefer **execution-scoped** root authority. This amends Beta and leaves callback attribution to authors. Keep strict invocation as an alternative. | [One-slot test](contract.md#authority-and-commit) must let saved A open during B, refuse B before open and refuse A after seal. |
+| K2 · Authority | Beta revokes each invocation. G lets a saved root spend during the same execution. | Use **execution-scoped** root authority. This amends Beta and leaves callback attribution to authors. Keep strict invocation as an alternative. | [One-slot test](contract.md#authority-and-commit) must let saved A open during B, refuse B before open and refuse A after seal. |
 | K3 · Lifetime | P accepts void adoption and successful conversion extras. G uses checked transfers. | Keep one finite account through handoff. Admission precedes exposure. A failed conversion consumes the attempt and leaves accepted work with the result. | [Transfer and conversion](compatibility.md#released-result-changes) must leave a refused exclusive offer with its source. [Disposal](cleanup.md#detached-result-disposal) must attempt C, B, A once with both errors intact. |
 | K4 · Faults | P excludes drain errors from failed Run. Beta joins them. | **Join primary first**, then independent terminal cleanup failures in attempt order. Preserve a sole error unchanged. Report otherwise unassigned cleanup promptly, with one diagnostic per drain when a work panic escapes. | [Four policies](cleanup.md#executable-comparison) compare work outcomes and fault delivery. The [preferred-policy checks](verification.md#f4-and-f5-follow-up) cover lone errors, escaping panics and separate operation reports. |
 
-Decide K1 and K2 separately. A typed producer can signal intent without determining when authority expires. No cutover, resource default, performance exception or implementation is approved here.
+K1 and K2 settle separate questions. A typed producer can signal intent without determining when authority expires. Resource defaults and performance exceptions remain open. Implementation, release and merge require separate authorization.
 
 ## What the comparisons establish
 
