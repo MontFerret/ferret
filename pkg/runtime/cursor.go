@@ -129,7 +129,19 @@ func CursorProviderOf(source Iterable) (CursorProvider, bool) {
 // through an explicit OpenScopedCursor call. Implicit consumers such as
 // ForEach do not inherit the callback's admission authority.
 func OpenCursor(ctx context.Context, source Iterable) (Cursor, error) {
-	return openCursor(ctx, ctx, source, nil)
+	cursor, _, err := openImplicitCursor(ctx, source)
+
+	return cursor, err
+}
+
+// Keep the same isolated request for grant resolution, Iterate and Next.
+// Passing the host context back to a borrowed iterator would let it open
+// and publish a second cursor on the host's behalf.
+func openImplicitCursor(ctx context.Context, source Iterable) (Cursor, context.Context, error) {
+	request := ownership.CursorRequest(ctx)
+	cursor, err := openCursor(ctx, request, source, nil)
+
+	return cursor, request, err
 }
 
 // OpenScopedCursor resolves source's grant with ctx and takes admission

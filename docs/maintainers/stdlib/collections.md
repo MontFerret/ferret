@@ -63,6 +63,12 @@ and close errors are joined, including a close failure after a match. Sources
 and yielded values remain borrowed. Delegated `Contains` owns its own internal
 resources.
 
+During managed VM execution, implicit scans and delegated membership
+receive the isolated request. A borrowed iterator cannot use `Next` to
+open a fresh cursor on the caller's account. This preserves capacity for
+later registered calls. The legacy release rule for undeclared membership
+iterators still applies.
+
 Counting and membership propagate context without polling, following the
 [stdlib cancellation policy](README.md#context-cancellation).
 Cancellation during EOF or cleanup does not independently turn success into an

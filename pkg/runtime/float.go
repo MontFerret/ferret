@@ -97,7 +97,7 @@ func ToFloat(ctx context.Context, input Value) (_ Float, err error) {
 
 		return NewFloat(float64(dt.Unix())), nil
 	case List:
-		cursor, openErr := OpenCursor(ctx, val)
+		cursor, ctx, openErr := openImplicitCursor(ctx, val)
 		if openErr != nil {
 			return ZeroFloat, openErr
 		}

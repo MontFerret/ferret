@@ -195,6 +195,16 @@ the VM uses that label to distinguish source loops from array operators
 and internal passes that share the same instructions. It also checks that
 `ITER` immediately precedes `ITNEXT` and that the exhaustion target is
 `CLOSE` for the same register.
+
+Preserve `Program.Metadata.Labels` when caching or transforming programs.
+At Full optimization, `RETURN (FOR x IN @src RETURN x)` and `RETURN @src[*]`
+can produce identical instructions. Removing or renaming the condition
+label selects legacy iteration. Adding the prefix to a matching projection
+can select managed iteration. Validation checks label addresses only.
+Use compiler output as the source of these labels. Both JSON and MessagePack
+artifacts preserve them. See the [round-trip tests](../../../pkg/vm/managed_traversal_boundary_test.go).
+Standard `count()` selects its cursor scope at the host call independently.
+
 The register borrows the iterator. A guard owns the cursor before its first
 use and settles it at exhaustion or `LIMIT`. After FQL recovery, the resumed
 frame and instruction determine which guards remain live. Exited guards

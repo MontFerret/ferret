@@ -88,7 +88,7 @@ func ToInt(ctx context.Context, input Value) (_ Int, err error) {
 
 		return NewInt64(dt.Unix()), nil
 	case List:
-		cursor, openErr := OpenCursor(ctx, val)
+		cursor, ctx, openErr := openImplicitCursor(ctx, val)
 		if openErr != nil {
 			return ZeroInt, openErr
 		}

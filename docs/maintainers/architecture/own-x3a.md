@@ -105,6 +105,10 @@ last dependent use and close each result yourself.
 
 ## Managed traversal in OWN.X3b
 
+Compile source with a compiler that emits the [FOR condition marker](runtime.md#resource-ownership).
+Retain its labels when caching programs. Older or stripped programs use
+legacy loop ownership until recompiled. Standard `count()` needs no marker.
+
 Declare a new checkout with `runtime.FreshCursor`. Its factory owns partial
 work until a successful return. The traversal reserves a slot before the
 factory starts and holds it through commit, rollback and physical release.
@@ -123,9 +127,12 @@ returning. The issuer joins private operations at the end of the run.
 The original issuer and the request can each prevent admission.
 Passing only a derived context as the scope loses the cursor capability.
 Implicit `OpenCursor` and `ForEach` calls cannot use this VM capability.
-The managed `FOR` and count paths pass the isolated request to the producer,
-including `Next`. Getters and those cursor callbacks receive no SDK
-admission rights.
+The managed `FOR` and count paths and implicit traversals give producer
+callbacks the isolated I/O request. This includes `CursorGrant`, `Iterate`
+and `Next`, even for a borrowed iterator. They retain request values,
+cancellation and deadlines. They cannot open another managed cursor or
+use the registered function's SDK authority. See the
+[callback tests](../../../pkg/vm/managed_traversal_authority_test.go).
 
 ```fql
 LET a = (FOR x IN @src LIMIT 1 RETURN bodyx(x))
@@ -143,8 +150,11 @@ An explicit close failure is an operation error even after ordinary EOF.
 A cancellation sentinel returned only by close remains catchable while the
 query is live. A catch preserves its FQL fallback and reports any known
 cleanup fault that lost its return channel before continuing or retrying.
-A cleanup handler that rethrows keeps the fault with the original diagnostic.
-Uncaught work keeps its diagnostic and cleanup causes. See the
+A cleanup handler that rethrows keeps the original diagnostic and span.
+If the surrounding event subscription also fails to close, its fault follows
+the cursor fault in physical release order. A genuine catch reports these
+unassigned faults once before the next attempt. See the
+[cleanup order tests](../../../pkg/vm/managed_traversal_cleanup_test.go),
 [loop and recovery tests](../../../pkg/vm/managed_traversal_test.go),
 [scope and rethrow tests](../../../pkg/vm/managed_traversal_boundary_test.go)
 and [capacity and lease tests](../../../pkg/vm/managed_traversal_capacity_test.go).

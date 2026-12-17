@@ -7,6 +7,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -35,7 +36,7 @@ func Decode(ctx context.Context, src runtime.Value, target any, options ...Decod
 	}
 
 	state := &decodeState{
-		ctx:  ctx,
+		ctx:  ownership.CursorRequest(ctx),
 		path: newConversionPath(),
 	}
 

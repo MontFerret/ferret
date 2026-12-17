@@ -12,10 +12,11 @@ import (
 
 type managedExecution struct {
 	context.Context
-	rethrow  *ownership.CursorFailure
-	owner    ownership.Owner
-	permit   ownership.Permit
-	reporter invocation.Reporter
+	rethrow       *ownership.CursorFailure
+	owner         ownership.Owner
+	permit        ownership.Permit
+	reporter      invocation.Reporter
+	recoveryClose int
 }
 
 // runManaged surrounds the normal dispatcher, including all FQL recovery.

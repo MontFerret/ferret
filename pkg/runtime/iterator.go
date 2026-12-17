@@ -26,16 +26,16 @@ type (
 // ForEach traverses input once. A producer that declares its cursor grant (see
 // CursorProviderOf) keeps a borrowed iterator and has a fresh one settled by
 // the traversal with exactly one release attempt on every exit, including
-// panics. Traversal and release errors are joined. ctx is both the admission
-// scope and the producer's I/O context, as in OpenCursor; a traversal that
-// needs a derived I/O context opens its cursor with OpenScopedCursor.
+// panics. Traversal and release errors are joined. As in OpenCursor, a
+// managed VM call passes only the isolated request to the producer and
+// predicate. Explicit cursor admission requires OpenScopedCursor.
 func ForEach(ctx context.Context, input Iterable, predicate Predicate) (err error) {
 	provider, declared := CursorProviderOf(input)
 	if !declared {
-		return forEachUndeclared(ctx, input, predicate)
+		return forEachUndeclared(ownership.CursorRequest(ctx), input, predicate)
 	}
 
-	cursor, err := OpenCursor(ctx, provider)
+	cursor, request, err := openImplicitCursor(ctx, provider)
 	if err != nil {
 		return err
 	}
@@ -46,7 +46,7 @@ func ForEach(ctx context.Context, input Iterable, predicate Predicate) (err erro
 		}
 	}()
 
-	return ForEachIter(ctx, cursor.Iterator(), predicate)
+	return forEachIter(request, cursor.Iterator(), predicate)
 }
 
 // forEachUndeclared keeps the alpha rule for producers without a cursor
@@ -67,10 +67,15 @@ func forEachUndeclared(ctx context.Context, input Iterable, predicate Predicate)
 		}()
 	}
 
-	return ForEachIter(ctx, iter, predicate)
+	return forEachIter(ctx, iter, predicate)
 }
 
+// ForEachIter borrows iter and passes the traversal request to each callback.
 func ForEachIter(ctx context.Context, iter Iterator, predicate Predicate) error {
+	return forEachIter(ownership.CursorRequest(ctx), iter, predicate)
+}
+
+func forEachIter(ctx context.Context, iter Iterator, predicate Predicate) error {
 	for {
 		val, key, err := iter.Next(ctx)
 		if err != nil {

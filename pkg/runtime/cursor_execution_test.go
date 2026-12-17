@@ -217,3 +217,57 @@ func TestExecutionCursorRefusesConflictingClaims(t *testing.T) {
 		t.Fatalf("lender release=%d err=%v", foreign.closes, err)
 	}
 }
+
+type requestCursor struct {
+	*countingCursor
+	check func(context.Context)
+}
+
+func (c *requestCursor) Next(ctx context.Context) (runtime.Value, runtime.Value, error) {
+	c.check(ctx)
+
+	return c.countingCursor.Next(ctx)
+}
+
+func TestExecutionCursorImplicitRequest(t *testing.T) {
+	owner := newExecution(t, 1)
+	request := invocation.Isolate(context.WithValue(t.Context(), presentationKey{}, 42))
+	permit := owner.PermitContext(request)
+	issued := invocation.BindExecution(request, permit, nil)
+	check := func(ctx context.Context) {
+		t.Helper()
+		if ctx != request || ctx.Value(presentationKey{}) != 42 || ctx.Done() != issued.Done() {
+			t.Fatal("lost the original isolated request")
+		}
+		if _, _, err := invocation.Authority(ctx); !errors.Is(err, ownership.ErrMissing) {
+			t.Fatal("callback inherited the registered function's SDK authority")
+		}
+	}
+	c := &requestCursor{countingCursor: &countingCursor{values: ints(10, 20)}, check: check}
+	source := &grantSource{grant: func(ctx context.Context) (runtime.CursorGrant, error) {
+		check(ctx)
+
+		return runtime.BorrowedCursor(c), nil
+	}}
+	visits := 0
+	visit := func(ctx context.Context, _, _ runtime.Value) (runtime.Boolean, error) {
+		check(ctx)
+		visits++
+
+		return false, nil
+	}
+	if err := runtime.ForEach(issued, source, visit); err != nil {
+		t.Fatal(err)
+	}
+	if err := runtime.ForEachIter(issued, c, visit); err != nil {
+		t.Fatal(err)
+	}
+	if source.grants != 1 || c.reads != 2 || visits != 2 || c.closes != 0 {
+		t.Fatalf("grants=%d reads=%d visits=%d closes=%d", source.grants, c.reads, visits, c.closes)
+	}
+
+	permit.Seal()
+	if err := owner.Drain(); err != nil {
+		t.Fatal(err)
+	}
+}

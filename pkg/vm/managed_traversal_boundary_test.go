@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/MontFerret/ferret/v2/pkg/bytecode/artifact"
 	"github.com/MontFerret/ferret/v2/pkg/compiler"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 	"github.com/MontFerret/ferret/v2/pkg/stdlib"
@@ -177,5 +178,40 @@ func TestManagedTraversalCloseCancellation(t *testing.T) {
 				})
 			})
 		}
+	}
+}
+
+// Full optimization can give these queries identical instructions. Verify
+// source provenance by observing the lender after both artifact round trips.
+func TestManagedTraversalCompilerLabels(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		query      string
+		wantCloses int
+	}{
+		{"source", "RETURN (FOR x IN @src RETURN x)", 0},
+		{"projection", "RETURN @src[*]", 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			traversalModes(t, func(t *testing.T, level compiler.OptimizationLevel, policy PanicPolicy) {
+				program := mustCompileAt(t, level, tc.query)
+				for _, format := range []artifact.FormatID{artifact.FormatJSON, artifact.FormatMsgPack} {
+					payload, err := artifact.Marshal(program, artifact.WithFormat(format))
+					requireManaged(t, err)
+					loaded, err := artifact.Unmarshal(payload)
+					requireManaged(t, err)
+					loan := &selfIterableSource{values: []runtime.Value{runtime.Int(10), runtime.Int(20)}}
+					m := mustNewVM(t, loaded, WithResourceLimit(1), WithPanicPolicy(policy))
+					out, err := m.Run(t.Context(), mustNewEnvironment(t, WithParam("src", loan)))
+					requireManaged(t, err)
+					requireTraversalRows(t, out)
+					requireManaged(t, out.Close())
+					requireManaged(t, m.Close())
+					if loan.closes != tc.wantCloses {
+						t.Fatalf("format=%v closes=%d labels=%v", format, loan.closes, loaded.Metadata.Labels)
+					}
+				}
+			})
+		})
 	}
 }

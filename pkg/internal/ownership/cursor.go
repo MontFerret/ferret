@@ -30,6 +30,17 @@ type (
 	}
 )
 
+// CursorRequest gives implicit traversal callbacks the execution's I/O
+// request without the registered host's admission rights. Standalone and
+// isolated calls continue to use their original context.
+func CursorRequest(ctx context.Context) context.Context {
+	if issuer, ok := ctx.(CursorIssuer); ok {
+		return issuer.CursorScope(ctx).Context
+	}
+
+	return ctx
+}
+
 // OwnershipPermit is used by the existing private admission path only after
 // the producer has declared a fresh cursor. Only Context reaches the producer.
 func (s CursorScope) OwnershipPermit() Permit {

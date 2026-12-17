@@ -1469,7 +1469,7 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 			state.writeBorrowedRegister(dst, runtime.NewString(runtime.TypeName(runtime.TypeOf(reg[src1]))))
 		case bytecode.OpClose:
 			if err := cancellation.Check(); err != nil {
-				return nil, sourcePointContinue, state.interruptRethrow(err)
+				return nil, sourcePointContinue, state.cancelRethrow(err)
 			}
 
 			if inst.InlineSlot >= 0 && state.execution.active() {
@@ -1495,10 +1495,8 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 			state.writeBorrowedRegister(dst, runtime.None)
 
 			if ok {
-				closeErr := closer.Close()
-
-				if closeErr != nil {
-					state.raiseRuntimeAt(pc, state.interruptRethrow(closeErr), recoverDefault, bytecode.NoopOperand, nil, false)
+				if err := state.closeResource(pc, closer); err != nil {
+					state.raiseRuntimeAt(pc, err, recoverDefault, bytecode.NoopOperand, nil, false)
 				}
 			}
 		case bytecode.OpSleep:

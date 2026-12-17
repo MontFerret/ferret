@@ -2,6 +2,7 @@ package vm
 
 import (
 	"context"
+	"io"
 	"strings"
 
 	"github.com/MontFerret/ferret/v2/pkg/bytecode"
@@ -133,31 +134,81 @@ func (s *execState) resumeLoops(err error) {
 		return
 	}
 
-	if s.cleanupRethrows() {
+	code := s.program.Bytecode
+	if s.hasCaught && guardedClose(code, s.pc) && code[s.pc+3].Opcode == bytecode.OpRethrow {
 		s.execution.rethrow = &ownership.CursorFailure{Work: work, Cleanup: fault}
 		s.caught.err = s.execution.rethrow
 
 		return
 	}
 
+	s.execution.recoveryClose = s.caughtCleanupPC()
 	s.execution.reporter.Notify(fault)
 }
 
-// The compiler emits a guarded CLOSE followed by RETHROW for an event
-// trigger. Both arms lead to the same rethrow. This is a cleanup step,
-// not a suppression or a new attempt.
-func (s *execState) cleanupRethrows() bool {
-	pc, code := s.pc, s.program.Bytecode
-
-	return s.hasCaught && pc >= 0 && pc+3 < len(code) &&
+// A triggered event uses the same guarded CLOSE in two different paths.
+// The synthetic handler falls through to RETHROW. An ON ERROR prelude sets
+// the recovery flag, clears an optional timeout flag and jumps back to CLOSE.
+func guardedClose(code []bytecode.Instruction, pc int) bool {
+	return pc >= 0 && pc < len(code)-3 &&
 		code[pc].Opcode == bytecode.OpJumpIfFalse && int(code[pc].Operands[0]) == pc+3 &&
 		code[pc+1].Opcode == bytecode.OpClose && code[pc+2].Opcode == bytecode.OpLoadBool &&
-		code[pc+3].Opcode == bytecode.OpRethrow
+		code[pc+2].Operands[0] == code[pc].Operands[1] && code[pc+2].Operands[1] == 0
 }
 
-// A failing or canceled CLOSE may replace the synthetic RETHROW. Keep the
-// original work diagnostic and the single assignment of its cleanup faults.
-func (s *execState) interruptRethrow(err error) error {
+// Remember only the immediate, armed cleanup of this caught traversal.
+// A later successful retry may execute the same CLOSE in ordinary code.
+func (s *execState) caughtCleanupPC() int {
+	pc, code := s.pc, s.program.Bytecode
+	if !s.hasCaught || pc < 0 || pc >= len(code)-1 ||
+		code[pc].Opcode != bytecode.OpLoadBool || code[pc].Operands[1] != 1 {
+		return 0
+	}
+
+	pc++
+	if code[pc].Opcode == bytecode.OpLoadBool && code[pc].Operands[1] == 0 {
+		pc++
+	}
+	if pc >= len(code) || code[pc].Opcode != bytecode.OpJump {
+		return 0
+	}
+
+	guard := int(code[pc].Operands[0])
+	region, ok := s.tryCatch(s.caught.pc)
+	if !ok || region[2] != s.pc || region[1]-2 != guard || !guardedClose(code, guard) {
+		return 0
+	}
+
+	ready := code[guard].Operands[1]
+	if !ready.IsRegister() || int(ready) >= len(s.registers) || s.registers[ready] != runtime.True {
+		return 0
+	}
+
+	return guard + 1
+}
+
+// A cleanup failure cannot displace the traversal's work, its source span
+// or an earlier cursor release. Let RETHROW raise the augmented diagnostic.
+// A genuine catch has already reported the cursor and retains its fallback.
+func (s *execState) closeResource(pc int, closer io.Closer) error {
+	if pending := s.execution.rethrow; pending != nil {
+		pending.Cleanup = ownership.Join(pending.Cleanup, ownership.AttemptRelease(closer.Close))
+
+		return nil
+	}
+
+	if pc != 0 && s.execution.recoveryClose == pc {
+		s.execution.recoveryClose = 0
+		s.execution.reporter.Notify(ownership.AttemptRelease(closer.Close))
+
+		return nil
+	}
+
+	return closer.Close()
+}
+
+// Request cancellation at CLOSE prevents the synthetic RETHROW from running.
+func (s *execState) cancelRethrow(err error) error {
 	pending := s.execution.rethrow
 	if pending == nil {
 		return err

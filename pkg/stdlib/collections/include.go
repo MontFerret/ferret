@@ -3,6 +3,7 @@ package collections
 import (
 	"context"
 
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -26,7 +27,7 @@ func Includes(ctx context.Context, arg1, arg2 runtime.Value) (runtime.Value, err
 	case runtime.String:
 		return v.Contains(runtime.NewString(needle.String())), nil
 	case runtime.Containable:
-		result, err = v.Contains(ctx, needle)
+		result, err = v.Contains(ownership.CursorRequest(ctx), needle)
 		if err != nil {
 			return runtime.False, err
 		}
