@@ -401,16 +401,14 @@ func (e *Emitter) addLabelRef(pos int, field int, label Label) {
 	}
 
 	if def, ok := e.labels[label.id]; ok {
-		// Already marked → patch immediately
 		e.patchOperand(pos, field, def.addr)
-		return
 	}
 
 	if e.patches == nil {
 		e.patches = make(map[labelID][]labelRef)
 	}
 
-	// Always remember the reference so we can retarget it later if needed
+	// Instruction insertion can move even an already resolved jump target.
 	e.patches[label.id] = append(e.patches[label.id], labelRef{pos: pos, field: field})
 }
 
