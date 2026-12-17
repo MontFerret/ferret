@@ -25,6 +25,18 @@ func TestNestedFilterBeforeSort(t *testing.T) {
 	}, spec.AllOptimizationLevels()...)
 }
 
+func TestNestedLimitBeforeSort(t *testing.T) {
+	RunSpecsLevels(t, []spec.Spec{
+		Array(`
+			RETURN FOR a IN [1]
+				FOR b IN [4, 3, 2, 1]
+					LIMIT 1, 2
+					SORT b
+					RETURN b
+		`, []any{2, 3}, "skipped rows advance the inner iterator"),
+	}, spec.AllOptimizationLevels()...)
+}
+
 func TestForSort(t *testing.T) {
 	RunSpecs(t, []spec.Spec{
 		Array(`

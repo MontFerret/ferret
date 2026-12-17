@@ -1053,3 +1053,26 @@ LET users = [
 			}, "Should return 0 when there are no items in the source"),
 	})
 }
+
+func TestFilterBeforeCollect(t *testing.T) {
+	// Reject only the second visit so a restarted iterator produces extra rows instead of hanging.
+	RunSpecsLevels(t, []spec.Spec{
+		Array(`
+			VAR visits = 0
+			RETURN FOR a IN [1]
+				FOR b IN [3, 2, 1]
+					visits += 1
+					FILTER visits != 2
+					COLLECT k = b
+					RETURN k
+		`, []any{1, 3}, "rejected rows advance the inner iterator"),
+		Array(`
+			VAR visits = 0
+			RETURN FOR b IN [3, 2, 1]
+				visits += 1
+				FILTER visits != 2
+				COLLECT k = b AGGREGATE total = SUM(b)
+				RETURN [k, total]
+		`, []any{[]any{1, 1}, []any{3, 3}}, "rejected rows advance a single loop with a grouped aggregate"),
+	}, spec.AllOptimizationLevels()...)
+}

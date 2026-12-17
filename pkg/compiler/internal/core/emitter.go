@@ -534,7 +534,6 @@ func (e *Emitter) addMatchFailLabelRef(pos int, label Label) {
 
 	if def, ok := e.labels[label.id]; ok {
 		e.patchMatchFailTarget(pos, def.addr)
-		return
 	}
 
 	if e.matchFailPatches == nil {
