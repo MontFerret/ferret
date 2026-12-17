@@ -142,6 +142,40 @@ func TestTernaryAmbiguityTokenReads(t *testing.T) {
 	}
 }
 
+// A parenthesized subquery is one expression, so it does not bound the scan by
+// statement. Plain declarations before the chains make a rescan from the
+// subquery start visible as quadratic growth.
+func TestTernaryAmbiguityTokenReadsInSubquery(t *testing.T) {
+	reads := func(n int) int {
+		t.Helper()
+
+		var input strings.Builder
+		input.WriteString("LET r = (FOR i IN 1..1\n")
+		for i := range n {
+			fmt.Fprintf(&input, "LET p%d = %d\n", i, i)
+		}
+
+		for i := range n {
+			fmt.Fprintf(&input, "LET v%d = TRUE ? 1 : FALSE ? 2 : 3\n", i)
+		}
+
+		input.WriteString("RETURN v0)\nRETURN r")
+
+		p, stream, _, handler, _ := ambiguityListener(input.String())
+		p.Program()
+		if handler.HasErrors() {
+			t.Fatalf("%d declarations: %v", n, handler.Unwrap())
+		}
+
+		return stream.tokenReads
+	}
+
+	small, large := reads(32), reads(64)
+	if large > 3*small {
+		t.Fatalf("32 declarations used %d token reads, 64 used %d, want at most %d", small, large, 3*small)
+	}
+}
+
 // ANTLR's DiagnosticErrorListener quotes every token in an ambiguous interval.
 // The listener reports an ambiguity that passes its filters without requesting
 // that text, and keeps the filters themselves.

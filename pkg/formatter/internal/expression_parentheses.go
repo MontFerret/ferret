@@ -152,16 +152,19 @@ func canRemoveExpressionParentheses(inner *fql.ExpressionContext, outer expressi
 // at the root of the condition, the true branch, or the final false branch
 // would be exposed to the outer expression, where the unparenthesized form
 // no longer parses as the same grouping. A ternary false branch is the
-// right-associative chain itself, so it is checked recursively.
+// right-associative chain itself, so it is checked recursively. Each branch
+// is read through parenthesized groups the formatter itself would drop: a
+// branch such as (true AND false) is primary as written, but its own
+// parentheses go away once the enclosing pair does, exposing the operator.
 func ternaryBranchesBindTightly(ctx *fql.ExpressionContext) bool {
 	condition, ok := ctx.GetCondition().(*fql.ExpressionContext)
-	if !ok || expressionRootPrecedence(condition) <= precedenceLogicalAnd {
+	if !ok || expressionRootPrecedence(unwrappedBranchExpression(condition)) <= precedenceLogicalAnd {
 		return false
 	}
 
 	if onTrue := ctx.GetOnTrue(); onTrue != nil {
 		branch, ok := onTrue.(*fql.ExpressionContext)
-		if !ok || expressionRootPrecedence(branch) <= precedenceLogicalAnd {
+		if !ok || expressionRootPrecedence(unwrappedBranchExpression(branch)) <= precedenceLogicalAnd {
 			return false
 		}
 	}
@@ -171,6 +174,8 @@ func ternaryBranchesBindTightly(ctx *fql.ExpressionContext) bool {
 		return false
 	}
 
+	onFalse = unwrappedBranchExpression(onFalse)
+
 	switch precedence := expressionRootPrecedence(onFalse); {
 	case precedence > precedenceLogicalAnd:
 		return true
@@ -179,6 +184,32 @@ func ternaryBranchesBindTightly(ctx *fql.ExpressionContext) bool {
 	default:
 		return false
 	}
+}
+
+// unwrappedBranchExpression looks through parenthesized groups that the
+// formatter drops as redundant -- a plain (expr) with no error operator or
+// recovery tail -- so precedence checks see the expression that will
+// actually be printed. Groups the formatter keeps (error operator, recovery
+// tail, subquery, WAITFOR) are returned as written. Looking through a group
+// the formatter happens to keep for another reason, such as a comment inside
+// it, only keeps the enclosing parentheses, which is always safe.
+func unwrappedBranchExpression(ctx *fql.ExpressionContext) *fql.ExpressionContext {
+	for ctx != nil {
+		atom := expressionPrimaryAtom(ctx)
+		if atom == nil || atom.OpenParen() == nil || atom.CloseParen() == nil ||
+			atom.ErrorOperator() != nil || atom.RecoveryTails() != nil {
+			return ctx
+		}
+
+		inner, ok := atom.Expression().(*fql.ExpressionContext)
+		if !ok || inner == nil {
+			return ctx
+		}
+
+		ctx = inner
+	}
+
+	return ctx
 }
 
 // Recovery return values and retry delays can supply the closing parenthesis

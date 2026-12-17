@@ -17,6 +17,14 @@ func TestFormatterNestedTernaryLogicalOperands(t *testing.T) {
 		{"symbolic or condition", "RETURN false ? 1 : (true || false ? 2 : 3)", "2"},
 		{"symbolic and condition", "RETURN false ? 1 : (true && false ? 2 : 3)", "3"},
 		{"logical fallback", "RETURN false ? 1 : (false ? 2 : true && false)", "false"},
+		// The nested branch is parenthesized itself. Its own parentheses are
+		// redundant inside the nested ternary, so dropping them must not let the
+		// enclosing parentheses go as well.
+		{"parenthesized logical fallback", "RETURN false ? 1 : (false ? 2 : (true AND false))", "false"},
+		{"parenthesized or condition", "RETURN false ? 1 : ((true OR false) ? 2 : 3)", "2"},
+		{"parenthesized elvis fallback", "RETURN false ? : (1 ? : (2 OR false))", "1"},
+		{"parenthesized fallback before statement", "LET v = false ? 1 : (false ? 2 : (true AND false)) RETURN v", "false"},
+		{"parenthesized fallback in true branch", "RETURN true ? (false ? 2 : (true AND false)) : 1", "false"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			formatted := formatSource(t, tc.input)

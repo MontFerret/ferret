@@ -175,9 +175,14 @@ func (d *ErrorListener) isCoalesceAmbiguity(recognizer antlr.Parser, startIndex,
 // right-associative ternary chain: prediction reports an ambiguity starting
 // at the second (or later) QuestionMark and running to the end of the
 // chain. The exemption stays narrow: the interval must start at a
-// QuestionMark, contain a top-level Colon for that branch, and follow an
-// earlier QuestionMark/Colon pair, so malformed or genuinely ambiguous
-// expressions keep their diagnostics. Exact ambiguities remain errors.
+// QuestionMark, contain a top-level Colon for that branch, and belong to the
+// false branch of an enclosing ternary whose Colon has already been matched,
+// so malformed or genuinely ambiguous expressions keep their diagnostics.
+// The enclosing-ternary check is O(1); scanning back for an earlier
+// QuestionMark/Colon pair rescans every preceding statement inside a
+// parenthesized subquery, which is a single expression. It does not hold
+// for a coalesce chain or a bare logical operator, whose parent is not a
+// ternary with a matched Colon. Exact ambiguities remain errors.
 func (d *ErrorListener) isTernaryAmbiguity(recognizer antlr.Parser, startIndex, stopIndex int) bool {
 	stream := recognizer.GetTokenStream()
 	if stream == nil || stream.Size() == 0 || startIndex < 0 || startIndex >= stream.Size() {
@@ -188,7 +193,13 @@ func (d *ErrorListener) isTernaryAmbiguity(recognizer antlr.Parser, startIndex, 
 		return false
 	}
 
-	if !hasEarlierTernary(stream, enclosingExpressionStart(recognizer), startIndex) {
+	ctx := recognizer.GetParserRuleContext()
+	if ctx == nil {
+		return false
+	}
+
+	parent, ok := ctx.GetParent().(*fql.ExpressionContext)
+	if !ok || parent.GetTernaryOperator() == nil || parent.Colon() == nil {
 		return false
 	}
 
@@ -207,42 +218,6 @@ func (d *ErrorListener) isTernaryAmbiguity(recognizer antlr.Parser, startIndex, 
 			depth--
 		case fql.FqlLexerColon:
 			if depth == 0 {
-				return true
-			}
-		}
-	}
-
-	return false
-}
-
-// enclosingExpressionStart returns the first token index of the outermost
-// expression enclosing the parser's current rule context, so the search for
-// an earlier ternary pair stays within that expression instead of rescanning
-// every preceding statement.
-func enclosingExpressionStart(recognizer antlr.Parser) int {
-	start := 0
-
-	for node := recognizer.GetParserRuleContext(); node != nil; {
-		if expr, ok := node.(*fql.ExpressionContext); ok && expr.GetStart() != nil {
-			start = expr.GetStart().GetTokenIndex()
-		}
-
-		parent, _ := node.GetParent().(antlr.ParserRuleContext)
-		node = parent
-	}
-
-	return start
-}
-
-func hasEarlierTernary(stream antlr.TokenStream, start, startIndex int) bool {
-	hasQuestion := false
-
-	for i := max(0, start); i < startIndex; i++ {
-		switch stream.Get(i).GetTokenType() {
-		case fql.FqlLexerQuestionMark:
-			hasQuestion = true
-		case fql.FqlLexerColon:
-			if hasQuestion {
 				return true
 			}
 		}
