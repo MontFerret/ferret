@@ -6,6 +6,10 @@ type (
 	// CursorIsolator strips host authority from a derived I/O request.
 	CursorIsolator func(context.Context) context.Context
 
+	// IsolatedCursorRequest identifies a VM request that already has no
+	// admission rights. A nested count still borrows the lender's iterator.
+	IsolatedCursorRequest struct{}
+
 	// CursorIssuer projects an execution's existing permit for a cursor only.
 	// The internal return type keeps this capability out of ordinary Go contexts.
 	CursorIssuer interface {
@@ -47,9 +51,9 @@ func CursorRequest(ctx context.Context) context.Context {
 	return request
 }
 
-// ManagedCursorRequest recognizes VM host requests even through Go wrappers.
-// The boolean selects managed borrowing rules. Only a concrete CursorIssuer
-// can supply the separate permit for an explicit fresh open.
+// ManagedCursorRequest recognizes VM requests even through Go wrappers and
+// isolated callbacks. The boolean selects managed borrowing rules. Only a
+// concrete CursorIssuer can supply the separate permit for a fresh scan.
 func ManagedCursorRequest(ctx context.Context) (context.Context, bool) {
 	// The default VM passes a standalone boundary to every host call. Its Value
 	// masks CursorIsolation, so answer without the lookup. The check stays
@@ -68,8 +72,11 @@ func managedCursorRequest(ctx context.Context) (context.Context, bool) {
 	}
 
 	if ctx != nil {
-		if isolate, ok := ctx.Value(CursorIsolation).(CursorIsolator); ok {
-			return isolate(ctx), true
+		switch policy := ctx.Value(CursorIsolation).(type) {
+		case CursorIsolator:
+			return policy(ctx), true
+		case IsolatedCursorRequest:
+			return ctx, true
 		}
 	}
 

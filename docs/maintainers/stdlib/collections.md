@@ -33,8 +33,10 @@ count opens a scoped cursor and borrows the iterator through `runtime.ForEachIte
 A fresh grant shares the execution limit and is released before count returns.
 Declared and undeclared loans cost no slot and stay with the lender.
 The same loan rules apply to Go `Count` with a request derived from a
-registered VM callback. Measurement and iteration receive an isolated
+registered VM callback, including a private SDK operation or an already
+isolated iterator callback. Measurement and iteration receive an isolated
 request. Only the original VM callback context can authorize a fresh scan.
+An independent `sdk.Standalone` scope keeps the default count behavior.
 The FQL bindings preserve the cleanup component for VM recovery. A Go
 caller of `collections.Count` receives assigned failures directly. During
 a work panic the managed reporter receives any close fault before the
@@ -56,6 +58,10 @@ equality failures propagate. Stored references are borrowed, never cloned or clo
 conversion, so `collections::includes("123", 123)` is true; the separate string
 `contains` remains strict. Object membership searches values. A matching key alone
 is insufficient.
+
+In managed VM calls, delegated `Contains` and membership scans receive
+isolated requests even inside `sdk.WithPrivate`. As with `count_distinct`,
+this isolation leaves the scan's cleanup rules unchanged.
 
 Membership scans use `runtime.ForEach`, which follows the producer's cursor
 declaration: a borrowed grant is never released and a fresh grant is settled

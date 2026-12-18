@@ -140,14 +140,25 @@ Implicit `OpenCursor` and `ForEach` calls cannot use this VM capability.
 The registered function can still use `sdk.Acquire` on its derived request.
 Both requests charge the same account.
 
-Managed `FOR`, count and implicit traversals isolate the request passed
-to `Length`, `CursorGrant`, factories, `Iterate`, `Next` and predicates.
-This also applies to a loan and to requests wrapped with Go context
-functions. Callbacks retain request values, deadlines, cancellation and
-its cause. They cannot use the host's SDK authority or cursor permit.
-Go `collections.Count` borrows both kinds of loan under a derived host
-request. It needs the original issuer to open a fresh cursor. See the
-[callback tests](../../../pkg/vm/managed_traversal_authority_test.go).
+Managed `FOR`, count and the [shared traversal helpers](../../../pkg/internal/ownership/cursor.go)
+isolate the request passed to `Length`, `CursorGrant`, factories, `Iterate`,
+`Next` and predicates. This also applies to loans, ordinary Go context
+wrappers and `sdk.WithPrivate` inside a managed VM call. Callbacks retain
+request values, deadlines, cancellation and its cause. They cannot use the
+host's or private operation's SDK authority. The private operation can
+still use its own context for temporary acquisitions.
+
+For example, a private `Includes` scan can call `collections.Count` from
+its iterator's `Next`. The inner count borrows both declared and undeclared
+loans even though its request is already isolated. The outer scan still
+closes its own undeclared closable iterator once. Neither callback can spend
+the private operation's slot. A fresh scan still needs the original VM
+issuer. See the [nested traversal tests](../../../pkg/vm/managed_traversal_nested_test.go).
+
+The VM rule stops at a direct call, an independent `sdk.Standalone` scope
+or a result conversion. It covers only callbacks reached through the shared
+helpers. For example, `sdk.ToSlice` passes its own context directly to
+`Length` and its mapper.
 
 ```fql
 LET a = (FOR x IN @src LIMIT 1 RETURN bodyx(x))

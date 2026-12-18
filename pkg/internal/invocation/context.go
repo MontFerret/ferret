@@ -14,8 +14,12 @@ type (
 		parentContext
 	}
 
-	managedContextWithAfterFunc struct {
+	isolatedRequest struct {
 		managedContext
+	}
+
+	isolatedRequestWithAfterFunc struct {
+		isolatedRequest
 		afterFuncHook
 	}
 
@@ -44,6 +48,16 @@ func (c callContext) Adopt(resource runtime.ManagedResource) error {
 // can name ownership.Permit outside the module.
 func (c callContext) OwnershipPermit() ownership.Permit {
 	return c.permit
+}
+
+// VM I/O keeps the borrowing rule even when a callback wraps the request.
+// Invoke's independent callContext shares the origin but not this rule.
+func (c isolatedRequest) Value(key any) any {
+	if key == ownership.CursorIsolation {
+		return ownership.IsolatedCursorRequest{}
+	}
+
+	return c.managedContext.Value(key)
 }
 
 // Value follows the parent and additionally marks this context, and so every

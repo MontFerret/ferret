@@ -2,8 +2,8 @@ package ownership
 
 import "context"
 
-// AdmissionKey identifies the host binding and its optional cursor request
-// projection. Direct and isolated calls mask both across context derivation.
+// AdmissionKey identifies the host binding and the VM traversal policy.
+// Direct calls mask both. Isolated VM requests retain only the loan rule.
 type AdmissionKey uint8
 
 const (

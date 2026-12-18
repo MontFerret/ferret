@@ -11,9 +11,10 @@ import (
 
 // Count returns the measured length or counts yielded values in one scan.
 // It borrows the input and its values and returns no partial count on error.
-// A managed call borrows loans even with a derived request. A fresh scan
-// requires the original managed callback context. If a read panics, a managed
-// cleanup fault goes to the issuing reporter before the panic continues.
+// A managed VM call borrows loans even inside a private operation or an
+// isolated callback. A fresh scan requires the original managed callback
+// context. If a read panics, a managed cleanup fault goes to the issuing
+// reporter before the panic continues.
 func Count(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
 	return countValues(ctx, arg, false)
 }

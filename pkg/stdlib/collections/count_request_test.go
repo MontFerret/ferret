@@ -12,8 +12,9 @@ import (
 )
 
 type (
-	requestLoan     struct{ *scanSource }
-	measuredRequest struct{ *requestLoan }
+	requestLoan       struct{ *scanSource }
+	measuredRequest   struct{ *requestLoan }
+	membershipRequest struct{ *requestLoan }
 )
 
 func (s *requestLoan) Iterate(ctx context.Context) (runtime.Iterator, error) {
@@ -30,6 +31,14 @@ func (s measuredRequest) Length(ctx context.Context) (runtime.Int, error) {
 	}
 
 	return 37, nil
+}
+
+func (s membershipRequest) Contains(ctx context.Context, _ runtime.Value) (runtime.Boolean, error) {
+	if _, _, err := invocation.Authority(ctx); !errors.Is(err, ownership.ErrMissing) {
+		return false, errors.New("Contains received host authority")
+	}
+
+	return true, nil
 }
 
 func TestCountDerivedRequest(t *testing.T) {
