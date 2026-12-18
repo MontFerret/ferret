@@ -34,6 +34,10 @@ func ValidateProgram(program *Program) error {
 		return err
 	}
 
+	if err := ValidateManagedMetadata(program); err != nil {
+		return err
+	}
+
 	return validateInstructions(program)
 }
 

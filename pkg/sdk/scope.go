@@ -32,6 +32,8 @@ func Standalone(parent context.Context, limit int) (context.Context, func() erro
 // WithPrivate runs one operation on the enclosing account. Acquisitions made
 // with the supplied context are temporary and must never escape fn. Their
 // cleanup faults go to the operation's reporter, preserving fn's outcome.
+// In a managed VM call, shared traversal helpers such as runtime.ForEach
+// isolate their callbacks from the operation's SDK authority.
 func WithPrivate(ctx context.Context, fn func(context.Context) error) error {
 	permit, reporter, err := invocation.Authority(ctx)
 	if err != nil {
@@ -53,7 +55,7 @@ func WithPrivate(ctx context.Context, fn func(context.Context) error) error {
 		return err
 	}
 
-	private, inner := invocation.Bind(ctx, owner, reporter)
+	private, inner := invocation.BindPrivate(ctx, owner, reporter)
 	defer inner.Seal()
 
 	return ownership.WithCancellationCause(ctx, fn(private))

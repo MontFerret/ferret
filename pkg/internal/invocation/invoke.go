@@ -7,12 +7,12 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
-// Isolate preserves the request lifetime and managed origin without forwarding
-// an enclosing execution's admission or exposing an isolated call's permit.
+// Isolate gives VM callbacks the request lifetime and managed borrowing
+// rules without exposing the enclosing execution's admission rights.
 func Isolate(parent context.Context) context.Context {
-	ctx := managedContext{parent}
+	ctx := isolatedRequest{managedContext{parent}}
 	if hook, ok := parent.(afterFuncHook); ok {
-		return managedContextWithAfterFunc{ctx, hook}
+		return isolatedRequestWithAfterFunc{ctx, hook}
 	}
 
 	return ctx
@@ -36,7 +36,7 @@ func Invoke[T any](parent context.Context, owner ownership.Owner, callback func(
 // an execution. The older isolated scope requires its original capability.
 func Authority(ctx context.Context) (ownership.Permit, Reporter, error) {
 	if ctx != nil {
-		if bound, ok := ctx.Value(ownership.AdmissionKey{}).(*boundContext); ok {
+		if bound, ok := ctx.Value(ownership.HostAdmission).(*boundContext); ok {
 			return bound.permit, bound.reporter, nil
 		}
 
@@ -71,4 +71,24 @@ func issuedPermit(ctx context.Context) ownership.Permit {
 	}
 
 	return ownership.Permit{}
+}
+
+// An exact private binding adds only SDK authority. Project its parent to
+// reuse the run request. Keep any Go wrapper around either binding intact
+// so its values, deadline and cancellation still reach the callback.
+func traversalRequest(request context.Context) context.Context {
+	switch ctx := request.(type) {
+	case *executionContext:
+		return ctx.parentContext
+	case executionContextWithAfterFunc:
+		return ctx.parentContext
+	case *traversalContext:
+		return traversalRequest(ctx.parentContext)
+	case traversalContextWithAfterFunc:
+		return traversalRequest(ctx.parentContext)
+	case isolatedRequest, isolatedRequestWithAfterFunc:
+		return request
+	default:
+		return Isolate(request)
+	}
 }

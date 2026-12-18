@@ -31,11 +31,19 @@ type (
 		origin  *grant
 		ledger  *ledger
 		pending *list.List
-		result  bool
-		closed  bool
+		handle  bool
+		// held reports that the scope is linked into its origin's held list.
+		held   bool
+		result bool
+		closed bool
 	}
 
 	ledger struct {
+		// A held scope is linked through its ledger, which exists once the
+		// scope commits. Every ledger carries the links; only held scopes
+		// use them.
+		heldPrev *scope
+		heldNext *scope
 		order    list.List
 		releases sync.WaitGroup
 	}
@@ -182,6 +190,10 @@ func (o Owner) DrainInto(failures []error) []error {
 
 	l := s.ledger
 	if s.origin != nil {
+		if s.held {
+			s.origin.unhold(s)
+		}
+
 		defer s.origin.workers.Done()
 	}
 

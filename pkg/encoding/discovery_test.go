@@ -43,7 +43,7 @@ func TestCodecAcquisitionAdoptsBeforeFailure(t *testing.T) {
 					}
 
 					foundLeaf, foundKey := false, false
-					lookups, callbacks := 0, 0
+					lookups, cursorLookups, callbacks := 0, 0, 0
 					ctx = discoveryContext{Context: encodingownership.WithValueAdopter(ctx, func(item runtime.Value, stored bool) {
 						callbacks++
 
@@ -54,7 +54,7 @@ func TestCodecAcquisitionAdoptsBeforeFailure(t *testing.T) {
 						if stored && item == key {
 							foundKey = true
 						}
-					}), lookups: &lookups}
+					}), lookups: &lookups, cursorLookups: &cursorLookups}
 					sentinel := errors.New("encoding stopped")
 					enc := encoding.Encoder(codec)
 					if failure == "hook" {
@@ -85,6 +85,14 @@ func TestCodecAcquisitionAdoptsBeforeFailure(t *testing.T) {
 
 					if !errors.Is(err, cause) || !foundLeaf || (shape == "map" && !foundKey) || lookups != 1 {
 						t.Fatalf("discovery before %s: leaf=%v key=%v lookups=%d err=%v", failure, foundLeaf, foundKey, lookups, err)
+					}
+
+					wantCursorLookups := 0
+					if shape == "iterator" {
+						wantCursorLookups = 1
+					}
+					if cursorLookups != wantCursorLookups {
+						t.Fatalf("cursor isolation lookups=%d, want %d", cursorLookups, wantCursorLookups)
 					}
 
 					firstCallbacks := callbacks

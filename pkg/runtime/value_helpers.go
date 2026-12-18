@@ -292,7 +292,7 @@ func ToList(ctx context.Context, input Value) (_ List, err error) {
 	case List:
 		return Copy(value)
 	case Iterable:
-		cursor, openErr := OpenCursor(ctx, value)
+		cursor, ctx, openErr := openImplicitCursor(ctx, value)
 		if openErr != nil {
 			return nil, openErr
 		}
@@ -343,7 +343,7 @@ func ToMap(ctx context.Context, input Value) (_ Map, err error) {
 
 		return obj, nil
 	case Iterable:
-		cursor, openErr := OpenCursor(ctx, value)
+		cursor, ctx, openErr := openImplicitCursor(ctx, value)
 		if openErr != nil {
 			return nil, openErr
 		}

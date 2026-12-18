@@ -113,10 +113,9 @@ authorized it, and a context merely derived from that invocation cannot open
 one; see [Producers and short-lived operations](resource-ownership.md#producers-and-short-lived-operations). Every consumer detects a declaration with `CursorProviderOf`, which
 treats a `CursorForwarder` around an undeclared source, such as
 `sdk.IterableValue`, as undeclared. An undeclared `Iterate` result is a loan
-to `OpenCursor` and the conversions. Until the ownership activation in Task
-2.7e, `ForEach`, SDK decoding and the VM loop keep the alpha rule of releasing
-an undeclared closable iterator once; that branch is separate and marked for
-removal.
+to `OpenCursor`, conversions and the [managed traversal paths](own-x3a.md#managed-traversal-in-ownx3b).
+`ForEach`, SDK decoding and default VM loops keep the alpha rule of releasing
+an undeclared closable iterator once.
 Exhaustion is `IsIteratorEOF`: every cause must be `io.EOF`, so a fault joined
 with exhaustion fails the traversal. Traversal and release errors are joined
 and the iterable itself remains borrowed. See the
@@ -185,16 +184,51 @@ integrates one opt-in host path using the same canonical acquisitions as the
 Native functions take `context.Context`. Default and retained debug execution
 provide a direct context without admission. With `vm.WithResourceLimit(n)`,
 normal `Run` masks inherited permits at entry, creates an independent finite
-account and binds its authority at first host dispatch. That authority
-survives protected calls and retries. Host results are borrowed data.
-Every accepted release stays with the execution until terminal cleanup or
-automatic handoff to the raw result.
-These changes leave traversal and provider migration for separate work.
+account and binds its authority at the first host call or fresh cursor.
+That authority survives protected calls and retries. Host results are borrowed
+data. Publications stay with the execution until terminal cleanup or automatic
+handoff to the raw result.
 
-A FOR source that declares a borrowed cursor is iterated through a loop state
-that owns nothing, so the loop never closes a source through its own iterator.
-Fresh and undeclared iterators keep the alpha loop-owned wrapper until the
-activation; `data.CursorIterator` is the activation target. A singular WAITFOR
+The [compiler](../../../pkg/compiler/internal/core/loop.go) lists each source
+`FOR IN` in `Program.Metadata.ManagedLoops` as the program counters of its
+`ITER` and exhaustion `CLOSE`. Array operators and internal passes share the
+same instructions and are not listed. It also lists the catch handlers that
+settle a triggered WAITFOR subscription in `Program.Metadata.CleanupHandlers`:
+the synthetic handler that rethrows and the `ON ERROR` prelude, each with its
+guarded `CLOSE`. The optimizer keeps marked instructions in place and remaps
+their addresses.
+
+[Validation](../../../pkg/bytecode/managed_metadata.go) checks that each
+marker names its instructions: `ITER` immediately precedes `ITNEXT` on the
+same register and exits to that register's `CLOSE`, and each handler is a
+catch target that reaches the guarded `CLOSE`. `bytecode.ValidateProgram`
+includes these checks, so artifact encoding and debug execution reject a
+malformed marker, and a managed VM checks them at construction. The compiler
+omits a cleanup marker that its catch table does not reach: an instruction
+inserted ahead of an already recorded catch entry shifts the handler but not
+the entry. Such a handler keeps the legacy cleanup it had before. Labels are debug
+names only. At Full optimization, `RETURN (FOR x IN @src RETURN x)` and
+`RETURN @src[*]` can produce identical instructions, and only the marker
+tells them apart. Preserve program metadata when caching or transforming
+programs. Both JSON and MessagePack artifacts keep the markers. See the
+[round-trip tests](../../../pkg/vm/managed_traversal_boundary_test.go).
+Standard `count()` selects its cursor scope at the host call independently.
+
+The register borrows the iterator. A guard owns the cursor before its first
+use and settles it at exhaustion or `LIMIT`. After FQL recovery, the resumed
+frame and instruction determine which guards remain live. Exited guards
+settle inner first, including on a protected function unwind. Returning or
+replacing a frame ends its remaining loops. Terminal cleanup revokes admission
+and settles every committed cursor still open before joining workers, because
+each fresh cursor holds a private scope until release. That includes guards
+and cursors a registered function abandoned, newest acquisition first. See [loop guards](../../../pkg/vm/loop_guard.go).
+
+Default execution, unmarked iterations and older programs retain the legacy
+path. Recompile source to opt into managed traversal when a program predates
+the markers. A declared loan stays borrowed and other legacy sources use
+`Iterate` with the alpha close rule. The markers are optional metadata, so
+the artifact schema version is unchanged and older artifacts still load.
+A singular WAITFOR
 subscription has one release shared by the stream value and its reading
 cursor, so it closes exactly once at the loop's close instruction.
 

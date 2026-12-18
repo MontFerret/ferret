@@ -119,6 +119,9 @@ func (c *WaitCompiler) compileEventGroupWithTriggerCleanup(
 
 	endCatchExclusive := c.ctx.Program.Emitter.Size()
 	errorHandlerPC := c.ctx.Program.Emitter.Size()
+	handler := c.ctx.Program.Emitter.NewLabel("waitfor", "event", "group", "cleanup")
+	c.ctx.Program.Emitter.MarkLabel(handler)
+	c.ctx.Program.Emitter.MarkCleanupHandler(handler, handler, true)
 	c.emitWaitEventGroupCleanupIfReady(state, streamReg, streamReadyReg)
 	c.ctx.Program.Emitter.Emit(bytecode.OpRethrow)
 	c.ctx.Program.Emitter.MarkLabel(exit)
@@ -164,6 +167,9 @@ func (c *WaitCompiler) compileEventGroupWithTriggerTimeoutCleanup(
 
 	endCatchExclusive := c.ctx.Program.Emitter.Size()
 	errorHandlerPC := c.ctx.Program.Emitter.Size()
+	handler := c.ctx.Program.Emitter.NewLabel("waitfor", "event", "group", "cleanup")
+	c.ctx.Program.Emitter.MarkLabel(handler)
+	c.ctx.Program.Emitter.MarkCleanupHandler(handler, handler, true)
 	c.emitWaitEventGroupCleanupIfReady(state, streamReg, streamReadyReg)
 	c.ctx.Program.Emitter.Emit(bytecode.OpRethrow)
 	c.ctx.Program.CatchTable.Push(startCatch, endCatchExclusive-1, errorHandlerPC)

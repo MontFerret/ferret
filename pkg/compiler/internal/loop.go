@@ -492,7 +492,7 @@ func (c *LoopCompiler) emitLoopInitialization(ctx fql.IForExpressionContext, loo
 	}
 
 	c.ctx.Program.Emitter.WithSpan(span, func() {
-		loop.EmitInitialization(c.ctx.Function.Registers, c.ctx.Program.Emitter)
+		loop.EmitForInitialization(c.ctx.Function.Registers, c.ctx.Program.Emitter)
 	})
 
 	if loop.Destructured {

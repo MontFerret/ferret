@@ -57,6 +57,9 @@ func (c *WaitCompiler) buildProtectedEventGroupRecovery(
 	c.ctx.Program.Emitter.EmitJump(endLabel)
 
 	errorPreludePC := c.ctx.Program.Emitter.Size()
+	prelude := c.ctx.Program.Emitter.NewLabel("waitfor", "event", "group", "recover", "prelude")
+	c.ctx.Program.Emitter.MarkLabel(prelude)
+	c.ctx.Program.Emitter.MarkCleanupHandler(prelude, cleanup, false)
 	c.ctx.Program.Emitter.EmitBoolean(errorStateReg, true)
 
 	if hasTimeout {

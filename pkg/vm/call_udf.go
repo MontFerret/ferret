@@ -81,6 +81,7 @@ func tailCallUdf(s *execState, desc *callDescriptor, udf *bytecode.UDF) error {
 		return ErrUnresolvedFunction
 	}
 
+	s.leaveLoopFrame()
 	s.cleanupCurrentCells()
 
 	var (

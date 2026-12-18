@@ -110,9 +110,10 @@ in-memory iterables need no declaration. `sdk.IteratorValue` lends the wrapped
 host iterator, so no traversal closes it. `sdk.IterableValue` is a
 `runtime.CursorForwarder`: it forwards a declared target's grant, and a wrapper
 around an undeclared target stays undeclared, so each traversal treats the
-target's `Iterate` result exactly as it would without the wrapper (until Task
-2.7e, `ForEach`, SDK decoding and the VM loop still release an undeclared
-closable iterator once). Custom wrappers that forward a target's declaration
+target's `Iterate` result exactly as it would without the wrapper.
+[Managed loops and count](own-x3a.md#managed-traversal-in-ownx3b) borrow an
+undeclared iterator. `ForEach`, SDK decoding and default VM loops release an
+undeclared closable iterator once. Custom wrappers that forward a target's declaration
 implement `runtime.CursorForwarder` too. Observables declare
 subscriptions with `runtime.StreamProvider`, and collection factories whose
 destinations are independently closable declare `runtime.ManagedDestination`.

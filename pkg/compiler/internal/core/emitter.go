@@ -15,6 +15,8 @@ type Emitter struct {
 	selectorSlots     []int
 	matchFailTargets  []int
 	callArgumentSpans [][]source.Span
+	managedLoops      []Label
+	cleanupHandlers   []cleanupHandlerRef
 	spans             []source.Span
 	currentSpan       source.Span
 	nextLabelID       labelID

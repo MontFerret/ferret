@@ -2,9 +2,26 @@ package ownership
 
 import "context"
 
-// AdmissionKey identifies the execution authority carried through ordinary
-// Go contexts. Direct and isolated calls must mask an enclosing execution.
-type AdmissionKey struct{}
+// AdmissionKey identifies the host binding and the VM traversal policy.
+// Direct calls mask both. Isolated VM requests retain only the loan rule.
+type AdmissionKey uint8
+
+const (
+	HostAdmission AdmissionKey = iota
+	CursorIsolation
+)
+
+// StandaloneBoundary marks a context type whose Value masks every AdmissionKey
+// and the managed-origin marker. Embedding it lets a hot traversal classify the
+// exact context type without a Value walk. It grants and removes nothing: a
+// context derived from a marked one still answers through Value.
+type StandaloneBoundary struct{}
+
+func (StandaloneBoundary) standaloneBoundary() {}
+
+type standaloneBoundary interface {
+	standaloneBoundary()
+}
 
 // managedOrigin is the context key under which a Ferret-issued call context
 // reports that it, and every Go context derived from it, descends from managed

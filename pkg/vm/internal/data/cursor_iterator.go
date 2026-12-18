@@ -8,8 +8,8 @@ import (
 
 // CursorIterator is the loop state for a producer-granted cursor. Close settles
 // the grant, so a borrowed cursor costs the loop nothing and a fresh one is
-// released exactly once. It is the activation target for OpIter in Task 2.7e;
-// production dispatch still uses WrapIterator.
+// released exactly once. Compiled managed loops keep their cursor in an
+// independent guard and expose only a borrowed Iterator in the register.
 type CursorIterator struct {
 	iteratorState
 	cursor runtime.Cursor

@@ -27,6 +27,8 @@ type (
 	execState struct {
 		program     *bytecode.Program
 		execution   managedExecution
+		loops       []loopGuard
+		cleanup     map[int]bytecode.CleanupHandler
 		env         *Environment
 		startedAt   time.Time
 		scratch     mem.Scratch
@@ -497,6 +499,10 @@ func (s *execState) unwindToProtected() bool {
 }
 
 func (s *execState) returnToCaller(retVal runtime.Value) bool {
+	if len(s.loops) != 0 && s.frames.Len() != 0 {
+		s.leaveLoopFrame()
+	}
+
 	frame, ok := s.frames.Pop()
 	if !ok {
 		return false

@@ -22,16 +22,37 @@ type (
 	// DebugPointKind identifies the source-level role of a debug point.
 	DebugPointKind int
 
+	// ManagedLoop pairs the ITER of a source FOR IN with the CLOSE that ends
+	// it. Array operators and internal passes can lower to the same
+	// instructions; only marked loops take managed cursor ownership.
+	ManagedLoop struct {
+		Iter  int `json:"iter"`
+		Close int `json:"close"`
+	}
+
+	// CleanupHandler marks a catch handler that settles the guarded CLOSE of a
+	// WAITFOR trigger subscription at Guard: JUMPIFFALSE over CLOSE and the
+	// LOADBOOL that clears the ready flag. A Rethrow handler starts with that
+	// guard and falls through to RETHROW. Otherwise the handler is an ON ERROR
+	// prelude that sets its flags and jumps back to Guard.
+	CleanupHandler struct {
+		Handler int  `json:"handler"`
+		Guard   int  `json:"guard"`
+		Rethrow bool `json:"rethrow,omitempty"`
+	}
+
 	Metadata struct {
-		Labels                 map[int]string  `json:"labels"`
-		CompilerVersion        string          `json:"compilerVersion"`
-		AggregatePlans         []AggregatePlan `json:"aggregatePlans"`
-		AggregateSelectorSlots []int           `json:"aggregateSelectorSlots,omitempty"`
-		CallArgumentSpans      [][]source.Span `json:"callArgumentSpans,omitempty"`
-		MatchFailTargets       []int           `json:"matchFailTargets,omitempty"`
-		DebugSpans             []source.Span   `json:"debugSpans"`
-		DebugPoints            []DebugPoint    `json:"debugPoints,omitempty"`
-		OptimizationLevel      int             `json:"optimizationLevel"`
+		Labels                 map[int]string   `json:"labels"`
+		CompilerVersion        string           `json:"compilerVersion"`
+		AggregatePlans         []AggregatePlan  `json:"aggregatePlans"`
+		AggregateSelectorSlots []int            `json:"aggregateSelectorSlots,omitempty"`
+		CallArgumentSpans      [][]source.Span  `json:"callArgumentSpans,omitempty"`
+		MatchFailTargets       []int            `json:"matchFailTargets,omitempty"`
+		ManagedLoops           []ManagedLoop    `json:"managedLoops,omitempty"`
+		CleanupHandlers        []CleanupHandler `json:"cleanupHandlers,omitempty"`
+		DebugSpans             []source.Span    `json:"debugSpans"`
+		DebugPoints            []DebugPoint     `json:"debugPoints,omitempty"`
+		OptimizationLevel      int              `json:"optimizationLevel"`
 	}
 
 	// DebugBinding records one source-visible binding at a logical debug point.

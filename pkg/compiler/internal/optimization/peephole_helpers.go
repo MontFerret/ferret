@@ -31,6 +31,20 @@ func collectJumpTargets(prog *bytecode.Program) map[int]bool {
 		}
 	}
 
+	// Managed traversal markers name exact instructions; keep them in place.
+	for _, loop := range prog.Metadata.ManagedLoops {
+		targets[loop.Iter] = true
+		targets[loop.Iter+1] = true
+		targets[loop.Close] = true
+	}
+
+	for _, handler := range prog.Metadata.CleanupHandlers {
+		targets[handler.Handler] = true
+		for pc := handler.Guard; pc < handler.Guard+3; pc++ {
+			targets[pc] = true
+		}
+	}
+
 	return targets
 }
 

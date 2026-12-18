@@ -125,7 +125,7 @@ func buildOwned[T Collection](ctx context.Context, open func(context.Context) (T
 
 func buildManaged[T Collection](ctx context.Context, open func(context.Context) (T, error), populate func(context.Context, T) error) (_ T, err error) {
 	var zero T
-	destination, grant, err := openPrivate(ctx, ctx, open, releaseOf[T])
+	destination, grant, err := openPrivate(ctx, ctx, false, open, releaseOf[T])
 	if err != nil {
 		return zero, err
 	}
