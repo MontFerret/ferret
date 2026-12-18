@@ -52,7 +52,7 @@ func (h *abandonHarness) vm(t *testing.T, level compiler.OptimizationLevel, poli
 }
 
 // runWithin fails the test instead of hanging when Run never returns.
-func runWithin(t *testing.T, ctx context.Context, m *VM, env *Environment) (out *Result, err error, caught any) {
+func runWithin(t *testing.T, ctx context.Context, m *VM, env *Environment) (out *Result, caught any, err error) {
 	t.Helper()
 	done := make(chan struct{})
 	go func() {
@@ -67,7 +67,7 @@ func runWithin(t *testing.T, ctx context.Context, m *VM, env *Environment) (out 
 		t.Fatal("run did not return with an abandoned cursor")
 	}
 
-	return out, err, caught
+	return out, caught, err
 }
 
 func TestManagedAbandonedCursorSuccess(t *testing.T) {
@@ -87,7 +87,7 @@ func TestManagedAbandonedCursorSuccess(t *testing.T) {
 
 				m := h.vm(t, level, policy, "RETURN leakx(@a)")
 				env := mustNewEnvironment(t, WithParam("a", h.source("A", fault)), WithFunction("leakx", h.leak))
-				out, err, caught := runWithin(t, t.Context(), m, env)
+				out, caught, err := runWithin(t, t.Context(), m, env)
 				if err != nil || caught != nil || out.Root() != runtime.True {
 					t.Fatalf("out=%v err=%v panic=%v", out, err, caught)
 				}
@@ -121,7 +121,7 @@ func TestManagedAbandonedCursorFailure(t *testing.T) {
 				return nil, work
 			}))
 
-		out, err, caught := runWithin(t, t.Context(), m, env)
+		out, caught, err := runWithin(t, t.Context(), m, env)
 		if out != nil || caught != nil || len(h.reports) != 0 {
 			t.Fatalf("out=%v panic=%v reports=%v", out, caught, h.reports)
 		}
@@ -140,19 +140,31 @@ func TestManagedAbandonedCursorFailure(t *testing.T) {
 func TestManagedAbandonedCursorCancellation(t *testing.T) {
 	traversalModes(t, func(t *testing.T, level compiler.OptimizationLevel, policy PanicPolicy) {
 		var h abandonHarness
-		ctx, cancel := context.WithTimeout(t.Context(), 50*time.Millisecond)
+		ctx, cancel := context.WithCancel(t.Context())
 		defer cancel()
+
+		// Cancel only once the host holds the abandoned cursor and blocks, so
+		// the run is always cancelled mid-execution however slow setup is.
+		blocked := make(chan struct{})
+		go func() {
+			select {
+			case <-blocked:
+				cancel()
+			case <-ctx.Done():
+			}
+		}()
 
 		m := h.vm(t, level, policy, "LET a = leakx(@a) RETURN waitx(a)")
 		env := mustNewEnvironment(t, WithParam("a", h.source("A", nil)), WithFunction("leakx", h.leak),
 			WithFunction("waitx", func(ctx context.Context, _ ...runtime.Value) (runtime.Value, error) {
+				close(blocked)
 				<-ctx.Done()
 
 				return nil, ctx.Err()
 			}))
 
-		out, err, caught := runWithin(t, ctx, m, env)
-		if out != nil || caught != nil || !errors.Is(err, context.DeadlineExceeded) {
+		out, caught, err := runWithin(t, ctx, m, env)
+		if out != nil || caught != nil || !errors.Is(err, context.Canceled) {
 			t.Fatalf("out=%v err=%v panic=%v", out, err, caught)
 		}
 		if got := h.trace.String(); got != "+A-A" || len(h.reports) != 0 {
@@ -172,7 +184,7 @@ func TestManagedAbandonedCursorPanic(t *testing.T) {
 				panic(work)
 			}))
 
-		out, err, caught := runWithin(t, t.Context(), m, env)
+		out, caught, err := runWithin(t, t.Context(), m, env)
 		if out != nil {
 			t.Fatalf("out=%v", out)
 		}
@@ -222,7 +234,7 @@ func TestManagedAbandonedCursorRacingPublication(t *testing.T) {
 					return args[0], nil
 				}))
 
-			out, err, caught := runWithin(t, t.Context(), m, env)
+			out, caught, err := runWithin(t, t.Context(), m, env)
 			if err != nil || caught != nil {
 				t.Fatalf("err=%v panic=%v", err, caught)
 			}
@@ -252,7 +264,7 @@ func TestManagedAbandonedCursorOrder(t *testing.T) {
 				return nil, work
 			}))
 
-		_, err, caught := runWithin(t, t.Context(), m, env)
+		_, caught, err := runWithin(t, t.Context(), m, env)
 		if caught != nil || !errors.Is(err, work) {
 			t.Fatalf("err=%v panic=%v", err, caught)
 		}

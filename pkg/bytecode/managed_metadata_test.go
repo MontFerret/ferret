@@ -37,24 +37,24 @@ func TestValidateManagedMetadata(t *testing.T) {
 	}
 
 	for _, tc := range []struct {
-		name   string
 		mutate func(*Program)
+		name   string
 	}{
-		{"loop close is not the exit", func(p *Program) { p.Metadata.ManagedLoops[0].Close = 2 }},
-		{"loop iter is not ITER", func(p *Program) { p.Metadata.ManagedLoops[0].Iter = 1 }},
-		{"loop out of range", func(p *Program) { p.Metadata.ManagedLoops[0] = ManagedLoop{Iter: -1, Close: 99} }},
-		{"loop exit uses another register", func(p *Program) { p.Bytecode[3] = NewInstruction(OpClose, NewRegister(2)) }},
-		{"duplicate loop", func(p *Program) {
+		{name: "loop close is not the exit", mutate: func(p *Program) { p.Metadata.ManagedLoops[0].Close = 2 }},
+		{name: "loop iter is not ITER", mutate: func(p *Program) { p.Metadata.ManagedLoops[0].Iter = 1 }},
+		{name: "loop out of range", mutate: func(p *Program) { p.Metadata.ManagedLoops[0] = ManagedLoop{Iter: -1, Close: 99} }},
+		{name: "loop exit uses another register", mutate: func(p *Program) { p.Bytecode[3] = NewInstruction(OpClose, NewRegister(2)) }},
+		{name: "duplicate loop", mutate: func(p *Program) {
 			p.Metadata.ManagedLoops = append(p.Metadata.ManagedLoops, p.Metadata.ManagedLoops[0])
 		}},
-		{"handler is not a catch target", func(p *Program) { p.Metadata.CleanupHandlers[1].Handler = 9 }},
-		{"guard is not a guarded CLOSE", func(p *Program) { p.Metadata.CleanupHandlers[1].Guard = 5 }},
-		{"guard clears another flag", func(p *Program) { p.Bytecode[6] = NewInstruction(OpLoadBool, NewRegister(3), Operand(0)) }},
-		{"rethrow handler away from its guard", func(p *Program) { p.Metadata.CleanupHandlers[1].Rethrow = true }},
-		{"rethrow handler without RETHROW", func(p *Program) { p.Bytecode[7] = NewInstruction(OpReturn, NewRegister(0)) }},
-		{"prelude jumps elsewhere", func(p *Program) { p.Bytecode[9] = NewInstruction(OpJump, Operand(3)) }},
-		{"guard outside the prelude's region", func(p *Program) { p.CatchTable[1] = Catch{0, 2, 8} }},
-		{"duplicate handler", func(p *Program) {
+		{name: "handler is not a catch target", mutate: func(p *Program) { p.Metadata.CleanupHandlers[1].Handler = 9 }},
+		{name: "guard is not a guarded CLOSE", mutate: func(p *Program) { p.Metadata.CleanupHandlers[1].Guard = 5 }},
+		{name: "guard clears another flag", mutate: func(p *Program) { p.Bytecode[6] = NewInstruction(OpLoadBool, NewRegister(3), Operand(0)) }},
+		{name: "rethrow handler away from its guard", mutate: func(p *Program) { p.Metadata.CleanupHandlers[1].Rethrow = true }},
+		{name: "rethrow handler without RETHROW", mutate: func(p *Program) { p.Bytecode[7] = NewInstruction(OpReturn, NewRegister(0)) }},
+		{name: "prelude jumps elsewhere", mutate: func(p *Program) { p.Bytecode[9] = NewInstruction(OpJump, Operand(3)) }},
+		{name: "guard outside the prelude's region", mutate: func(p *Program) { p.CatchTable[1] = Catch{0, 2, 8} }},
+		{name: "duplicate handler", mutate: func(p *Program) {
 			p.Metadata.CleanupHandlers = append(p.Metadata.CleanupHandlers, p.Metadata.CleanupHandlers[0])
 		}},
 	} {

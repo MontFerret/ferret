@@ -13,14 +13,14 @@ type (
 	}
 
 	grant struct {
+		cancel  cancellation
 		account *account
 		owner   *scope
-		cancel  cancellation
-		workers sync.WaitGroup
 		// held is the newest committed handle scope this permit opened that
 		// its handle has neither settled nor published. The scopes link back
 		// in commit order through their ledgers.
-		held *scope
+		held    *scope
+		workers sync.WaitGroup
 	}
 )
 

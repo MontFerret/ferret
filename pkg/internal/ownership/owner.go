@@ -39,13 +39,13 @@ type (
 	}
 
 	ledger struct {
-		order    list.List
-		releases sync.WaitGroup
 		// A held scope is linked through its ledger, which exists once the
 		// scope commits. Every ledger carries the links; only held scopes
 		// use them.
 		heldPrev *scope
 		heldNext *scope
+		order    list.List
+		releases sync.WaitGroup
 	}
 )
 

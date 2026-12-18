@@ -226,13 +226,13 @@ func TestManagedTraversalCompilerMarkers(t *testing.T) {
 // and a hand-written loop label cannot make a projection managed.
 func TestManagedTraversalIgnoresLabels(t *testing.T) {
 	for _, tc := range []struct {
+		edit       func(*bytecode.Program)
 		name       string
 		query      string
-		edit       func(*bytecode.Program)
 		wantCloses int
 	}{
-		{"stripped", "RETURN (FOR x IN @src RETURN x)", func(p *bytecode.Program) { p.Metadata.Labels = nil }, 0},
-		{"forged", "RETURN @src[*]", func(p *bytecode.Program) {
+		{name: "stripped", query: "RETURN (FOR x IN @src RETURN x)", edit: func(p *bytecode.Program) { p.Metadata.Labels = nil }},
+		{name: "forged", query: "RETURN @src[*]", wantCloses: 1, edit: func(p *bytecode.Program) {
 			labels := make(map[int]string, len(p.Metadata.Labels))
 			for pc, inst := range p.Bytecode {
 				if inst.Opcode == bytecode.OpIterNext {
@@ -240,7 +240,7 @@ func TestManagedTraversalIgnoresLabels(t *testing.T) {
 				}
 			}
 			p.Metadata.Labels = labels
-		}, 1},
+		}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			traversalModes(t, func(t *testing.T, level compiler.OptimizationLevel, policy PanicPolicy) {
