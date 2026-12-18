@@ -15,6 +15,7 @@ import (
 type (
 	pendingFailure struct {
 		err         error
+		cleanup     error
 		fallback    runtime.Value
 		trace       []frame.TraceEntry
 		pc          int
@@ -236,33 +237,10 @@ func (s *execState) rethrowRuntimeAt(pc int) {
 	if s.hasFail {
 		s.failure.originPC = originPC
 		s.failure.trace = caught.trace
+		s.failure.cleanup = caught.cleanup
 	}
 
-	// The caught failure has now been rethrown; nothing is pending cleanup
-	// for it any more, so s.caught must not look "active" to a later,
-	// unrelated close that happens to run before anything else sets it.
 	s.clearCaughtFailure()
-}
-
-// hasActiveCaughtFailure reports whether a failure has been caught by a catch
-// handler but not yet rethrown (OpRethrow). While true, execution is running
-// that handler's cleanup code, so a new failure raised here (e.g. a stream
-// Close error) is additional context for the pending failure, not a
-// replacement for it.
-func (s *execState) hasActiveCaughtFailure() bool {
-	return s.hasCaught
-}
-
-// mergeCleanupErrorIntoCaught folds err into the caught failure that is
-// about to be rethrown, instead of letting it raise and potentially replace
-// the original cause, its location and its trace. errors.Join keeps the
-// original cause reachable via errors.Is/As.
-func (s *execState) mergeCleanupErrorIntoCaught(err error) {
-	if err == nil || !s.hasCaught {
-		return
-	}
-
-	s.caught.err = errors.Join(s.caught.err, err)
 }
 
 func (s *execState) hasFailure() bool {
@@ -272,6 +250,10 @@ func (s *execState) hasFailure() bool {
 func (s *execState) failureError() error {
 	if !s.hasFail {
 		return nil
+	}
+
+	if s.failure.cleanup != nil {
+		return errors.Join(s.failure.err, s.failure.cleanup)
 	}
 
 	return s.failure.err
@@ -463,6 +445,13 @@ func (s *execState) toRuntimePC(pc int) int {
 }
 
 func (s *execState) wrapRuntimeError(err error) error {
+	// A cleanup error can have its own diagnostic category (e.g. timeout).
+	// Classify the original failure first, then expose both causes to the caller.
+	if s.hasFail && s.failure.cleanup != nil {
+		primary := diagnostics.WrapRuntimeError(s.program, s.toRuntimePC(s.errorPC()), s.errorTrace(), s.failure.err)
+		return errors.Join(primary, s.failure.cleanup)
+	}
+
 	return diagnostics.WrapRuntimeError(s.program, s.toRuntimePC(s.errorPC()), s.errorTrace(), err)
 }
 

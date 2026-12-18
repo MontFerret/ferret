@@ -1484,8 +1484,8 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 
 			if ok {
 				if closeErr := closer.Close(); closeErr != nil {
-					if state.hasActiveCaughtFailure() {
-						state.mergeCleanupErrorIntoCaught(closeErr)
+					if state.hasCaught {
+						state.caught.cleanup = errors.Join(state.caught.cleanup, closeErr)
 					} else {
 						// Defensive: should not happen for this opcode, but
 						// never silently drop a close failure.
@@ -1526,12 +1526,9 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 
 		// Sticky checkpoint: opcode branches only raise failures; resolution happens here.
 		if state.hasFail {
-			if isExecutionCancellation(state.failure.err) {
-				return nil, sourcePointContinue, state.failure.err
-			}
-
-			if state.resolveFailure() == errReturn {
-				return nil, sourcePointContinue, state.failure.err
+			err := state.failureError()
+			if isExecutionCancellation(err) || state.resolveFailure() == errReturn {
+				return nil, sourcePointContinue, err
 			}
 
 			continue
