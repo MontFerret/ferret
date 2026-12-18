@@ -1458,7 +1458,16 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 				closeErr := closer.Close()
 
 				if closeErr != nil {
-					state.raiseRuntimeAt(pc, closeErr, recoverDefault, bytecode.NoopOperand, nil, false)
+					if state.hasActiveCaughtFailure() {
+						// This close is part of a catch handler's cleanup,
+						// about to rethrow the failure it caught. Fold the
+						// close error in rather than raising a fresh one
+						// that would replace the original cause, its call
+						// site and its trace.
+						state.mergeCleanupErrorIntoCaught(closeErr)
+					} else {
+						state.raiseRuntimeAt(pc, closeErr, recoverDefault, bytecode.NoopOperand, nil, false)
+					}
 				}
 			}
 		case bytecode.OpSleep:
