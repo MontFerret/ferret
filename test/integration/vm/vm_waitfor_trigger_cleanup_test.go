@@ -48,11 +48,11 @@ RETURN WAITFOR EVENT "test" IN target
 
 	for _, level := range spec.AllOptimizationLevels() {
 		for _, tc := range []struct {
-			name     string
 			closeErr error
+			name     string
 		}{
-			{"successful-close", nil},
-			{"failed-close", errors.New("stream cleanup failed")},
+			{name: "successful-close"},
+			{name: "failed-close", closeErr: errors.New("stream cleanup failed")},
 		} {
 			t.Run(level.String()+"/"+tc.name, func(t *testing.T) {
 				program, err := spec.Compile(query, level)
