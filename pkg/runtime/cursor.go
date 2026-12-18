@@ -338,8 +338,9 @@ func openPrivate[T any](scope, ctx context.Context, handle bool, open func(conte
 	}
 
 	candidate = acquisitionOf(output)
-	if arm != nil && arm.Order != nil {
-		// The group takes even a refused transfer for rollback after join.
+	if arm != nil {
+		// Compiled waits keep rollback separate from the work failure.
+		// A group also defers that rollback until all arms have joined.
 		err = arm.CommitArm(ticket, candidate, owner)
 		transferred = true
 	} else {

@@ -99,17 +99,24 @@ func openStreamGroup(ctx context.Context, permit ownership.Permit, descriptors [
 		work = ownership.Join(work, arm.work)
 	}
 
+	return nil, streamSetupFailure(ctx, work, cleanup)
+}
+
+// A producer may return the caller's cause directly. Add only missing
+// cancellation information to work. A rollback returning the same error
+// is always an independent occurrence.
+func streamSetupFailure(ctx context.Context, work, cleanup error) error {
 	if canceled := ctx.Err(); canceled != nil {
 		if !errors.Is(work, canceled) {
-			work = ownership.Join(work, ownership.Cancellation(ctx))
-		} else {
-			work = ownership.WithCancellationCause(ctx, work)
+			work = ownership.Join(work, canceled)
 		}
+
+		work = ownership.WithCancellationCause(ctx, work)
 	}
 
 	if cleanup != nil {
-		return nil, &ownership.CursorFailure{Work: work, Cleanup: cleanup}
+		return &ownership.CursorFailure{Work: work, Cleanup: cleanup}
 	}
 
-	return nil, work
+	return work
 }

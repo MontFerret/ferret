@@ -17,6 +17,7 @@ type managedExecution struct {
 	permit        ownership.Permit
 	reporter      invocation.Reporter
 	recoveryClose int
+	readerPanicPC int
 }
 
 // runManaged surrounds the normal dispatcher, including all FQL recovery.

@@ -191,6 +191,12 @@ func (vm *VM) runNormal(ctx context.Context, env *Environment) (runtime.Value, e
 	result, action, err := vm.runCore(ctx, env, false)
 	if len(vm.state.guards) != 0 {
 		if payload := vm.state.stopWaitReaders(); payload != nil {
+			// The panic supersedes work, never an already attempted release
+			// (for example a count cursor in an arm's predicate).
+			if fault := vm.state.pendingCleanup(err); fault != nil {
+				panic(&ownership.CursorPanic{Payload: payload, Cleanup: fault})
+			}
+
 			panic(payload)
 		}
 	}
@@ -1282,6 +1288,11 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 			if err := group.ArmDone(armIndex); err != nil {
 				state.raiseRuntimeAt(pc, err, recoverDefault, bytecode.NoopOperand, nil, false)
 				state.failure.streamClose = state.execution.active()
+				if state.failure.streamClose && len(state.guards) != 0 && diagnostics.SpanAt(state.program, pc).Start < 0 {
+					// ARM_DONE can lack a debug span. Its owning WAITFOR
+					// remains armed, with the original opening instruction.
+					state.failure.originPC = state.guards[len(state.guards)-1].start
+				}
 			}
 		case bytecode.OpQuery:
 			src := readOperandValue(reg, constants, src1)
@@ -1616,12 +1627,13 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 				return nil, sourcePointContinue, err
 			}
 
+			streamClose := state.failure.streamClose
 			if state.resolveFailure() == errReturn {
 				return nil, sourcePointContinue, err
 			}
 
 			if state.execution.active() {
-				state.resumeGuards(err)
+				state.resumeGuards(err, streamClose)
 			}
 
 			continue

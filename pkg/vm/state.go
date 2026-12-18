@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/MontFerret/ferret/v2/pkg/bytecode"
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 	"github.com/MontFerret/ferret/v2/pkg/vm/internal/diagnostics"
 	"github.com/MontFerret/ferret/v2/pkg/vm/internal/frame"
@@ -391,11 +392,50 @@ func (s *execState) toRuntimePC(pc int) int {
 }
 
 func (s *execState) wrapRuntimeError(err error) error {
+	// Keep the complete release occurrence even when diagnostics present
+	// a recognized sentinel wrapped inside a structured cleanup panic.
+	if s.failure.streamClose {
+		err = &ownership.CursorFailure{Cleanup: err}
+	}
+
 	return diagnostics.WrapRuntimeError(s.program, s.toRuntimePC(s.errorPC()), s.frames.TraceEntries(), err)
 }
 
+func (s *execState) pendingCleanup(err error) error {
+	if s.failure.streamClose {
+		return s.failure.err
+	}
+
+	// An interrupted RETHROW can return a composed failure after its
+	// original checkpoint has already cleared the pending instruction.
+	if s.hasFail {
+		err = s.failure.err
+	}
+
+	if failed, ok := err.(*ownership.CursorFailure); ok {
+		return failed.Cleanup
+	}
+
+	return nil
+}
+
 func (s *execState) runtimeErrorFromPanic(r any) error {
-	return diagnostics.RuntimeErrorFromPanic(s.program, s.toRuntimePC(s.errorPC()), s.frames.TraceEntries(), r)
+	if pc := s.execution.readerPanicPC; pc != 0 {
+		return diagnostics.RuntimeErrorFromPanic(s.program, pc, s.frames.TraceEntries(), r)
+	}
+
+	pc := s.errorPC()
+	if s.execution.active() && !s.hasFail && s.pc > 0 && s.pc <= len(s.program.Bytecode) {
+		// The first provider callback can panic before the guard exists.
+		// A caught operation's lastPC no longer describes this wait.
+		op := s.program.Bytecode[s.pc-1].Opcode
+		inWait := len(s.guards) != 0 && s.guards[len(s.guards)-1].wait != nil
+		if op == bytecode.OpStream || op == bytecode.OpStreamGroup || inWait {
+			pc = s.pc - 1
+		}
+	}
+
+	return diagnostics.RuntimeErrorFromPanic(s.program, s.toRuntimePC(pc), s.frames.TraceEntries(), r)
 }
 
 func (s *execState) tryCatch(pos int) (bytecode.Catch, bool) {

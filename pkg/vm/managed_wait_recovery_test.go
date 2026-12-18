@@ -139,3 +139,29 @@ func TestManagedWaitNestedRecovery(t *testing.T) {
 		})
 	}
 }
+
+func TestManagedWaitPanicSpanAfterCatch(t *testing.T) {
+	for _, group := range []string{"'a' IN @a", "ANY { 'a' IN @a 'b' IN @b }"} {
+		for _, level := range optimizationLevels {
+			t.Run(group+"/"+level.String(), func(t *testing.T) {
+				query := "LET failed = failx()? RETURN WAITFOR EVENT " + group + " TRIGGER ()"
+				work := errors.New("setup panic")
+				a := &streamGroupSetupObservable{subscribeFn: func(context.Context) (runtime.Stream, error) {
+					panic(work)
+				}}
+				env := mustNewEnvironment(t, WithParam("a", a), WithParam("b", newOpenStrictObservable(nil)),
+					WithFunction("failx", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+						return nil, errors.New("earlier failure")
+					}))
+				m := mustNewVM(t, mustCompileAt(t, level, query), WithResourceLimit(2))
+				out, err := m.Run(t.Context(), env)
+				requireManaged(t, m.Close())
+				var diag *RuntimeError
+				if out != nil || !errors.Is(err, work) || !errors.As(err, &diag) || len(diag.Spans) == 0 ||
+					diag.Spans[0].Span.Start < strings.Index(query, "WAITFOR") {
+					t.Fatalf("panic attributed outside wait: out=%v err=%v diagnostic=%+v", out, err, diag)
+				}
+			})
+		}
+	}
+}

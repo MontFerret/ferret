@@ -17,7 +17,7 @@ func (s *execState) openWait(ctx context.Context, pc int, dst bytecode.Operand, 
 	scope := &ownership.StreamScope{CursorScope: ownership.CursorScope{Context: ctx, Permit: s.execution.OwnershipPermit()}}
 	opened, err := runtime.OpenScopedStream(scope, ctx, source, subscription)
 	if err != nil {
-		return err
+		return streamSetupFailure(ctx, err, scope.Rollback())
 	}
 
 	s.guardWait(pc, dst, data.NewManagedStream(opened))
@@ -74,18 +74,23 @@ func (s *execState) takeWait(value runtime.Value) waitStream {
 		return nil
 	}
 
-	if payload := g.stopReaders(); payload != nil {
+	if payload := s.stopReaders(g); payload != nil {
 		panic(payload)
 	}
 
 	return s.popGuard().wait
 }
 
-func (g *resourceGuard) stopReaders() any {
+func (s *execState) stopReaders(g *resourceGuard) any {
 	if reader, ok := g.reader.(*data.StreamGroupIterator); ok {
-		g.reader = nil
+		payload := reader.StopReaders()
+		if payload != nil && s.execution.readerPanicPC == 0 {
+			// A late Read panic belongs to the group, even if the VM has
+			// moved to a handler or unwound the frame that opened it.
+			s.execution.readerPanicPC = s.toRuntimePC(g.start)
+		}
 
-		return reader.StopReaders()
+		return payload
 	}
 
 	return nil
@@ -99,7 +104,7 @@ func (s *execState) stopWaitReaders() any {
 
 	var payload any
 	for i := len(s.guards) - 1; i >= 0; i-- {
-		if p := s.guards[i].stopReaders(); payload == nil {
+		if p := s.stopReaders(&s.guards[i]); payload == nil {
 			payload = p
 		}
 	}

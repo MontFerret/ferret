@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/MontFerret/ferret/v2/pkg/compiler"
@@ -86,6 +87,36 @@ func TestManagedWaitCloseCancellation(t *testing.T) {
 
 					if out != nil || !slices.Equal(traversalCauses(err), want) {
 						t.Fatalf("out=%v causes=%v want=%v", out, traversalCauses(err), want)
+					}
+				})
+			})
+		}
+	}
+}
+
+// The diagnostic can recognize a sentinel without losing the wrapper
+// that identifies a release panic and the stack of the physical attempt.
+func TestManagedWaitStructuredClosePanic(t *testing.T) {
+	for _, expr := range []string{"'a' IN @a", "ANY { 'a' IN @a 'b' IN @b }", "ALL { 'a' IN @a 'b' IN @b }"} {
+		for _, suffix := range []string{"", " TRIGGER ()"} {
+			t.Run(expr+suffix, func(t *testing.T) {
+				traversalModes(t, func(t *testing.T, level compiler.OptimizationLevel, policy PanicPolicy) {
+					query := "RETURN WAITFOR EVENT " + expr + suffix
+					a := &traversalObservable{newStrictObservable(runtime.NewValueMessage(runtime.Int(3))), func() error {
+						panic(runtime.ErrTimeout)
+					}}
+					b := newOpenStrictObservable(nil)
+					m := mustNewVM(t, mustCompileAt(t, level, query), WithResourceLimit(2), WithPanicPolicy(policy),
+						WithCleanupReporter(func(err error) { t.Errorf("duplicate report: %v", err) }))
+					out, payload, err := runWithin(t, t.Context(), m, mustNewEnvironment(t, WithParam("a", a), WithParam("b", b)))
+					requireManaged(t, m.Close())
+					var panicFault *runtime.CleanupPanic
+					var diag *RuntimeError
+					if out != nil || payload != nil || !errors.As(err, &panicFault) || panicFault.Payload != runtime.ErrTimeout ||
+						len(panicFault.Stack) == 0 || !slices.Equal(traversalCauses(err), []error{runtime.ErrTimeout}) ||
+						!errors.As(err, &diag) || len(diag.Spans) == 0 || diag.Spans[0].Span.Start < strings.Index(query, "WAITFOR") ||
+						a.stream.closeCount() != 1 || b.stream.closeCount() != b.subscriptions {
+						t.Fatalf("out=%v panic=%v err=%v closes=%d/%d", out, payload, err, a.stream.closeCount(), b.stream.closeCount())
 					}
 				})
 			})

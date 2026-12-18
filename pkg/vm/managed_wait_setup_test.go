@@ -109,6 +109,66 @@ func TestManagedWaitSetupCancellation(t *testing.T) {
 	}
 }
 
+func TestManagedWaitSingleCallerCause(t *testing.T) {
+	traversalModes(t, func(t *testing.T, level compiler.OptimizationLevel, policy PanicPolicy) {
+		ctx, cancel := context.WithCancelCause(t.Context())
+		defer cancel(nil)
+		cause := errors.New("caller")
+		a := &streamGroupSetupObservable{subscribeFn: func(ctx context.Context) (runtime.Stream, error) {
+			cancel(cause)
+
+			return nil, context.Cause(ctx)
+		}}
+		const query = "RETURN WAITFOR EVENT 'a' IN @a"
+		m := mustNewVM(t, mustCompileAt(t, level, query), WithResourceLimit(1), WithPanicPolicy(policy))
+		out, err := m.Run(ctx, mustNewEnvironment(t, WithParam("a", a)))
+		requireManaged(t, m.Close())
+		if out != nil || !slices.Equal(traversalCauses(err), []error{cause, context.Canceled}) {
+			t.Fatalf("out=%v causes=%v", out, traversalCauses(err))
+		}
+	})
+}
+
+// A provider can return the distinct caller cause directly. Supply the
+// missing sentinel once and keep an independent occurrence from rollback.
+func TestManagedWaitCallerCause(t *testing.T) {
+	traversalModes(t, func(t *testing.T, level compiler.OptimizationLevel, policy PanicPolicy) {
+		ctx, cancel := context.WithCancelCause(t.Context())
+		defer cancel(nil)
+		cause := errors.New("caller")
+		entered := make(chan struct{})
+		a := &streamGroupSetupObservable{subscribeFn: func(ctx context.Context) (runtime.Stream, error) {
+			select {
+			case <-entered:
+				cancel(cause)
+			case <-ctx.Done():
+			}
+
+			return nil, context.Cause(ctx)
+		}}
+		var closes int
+		b := &streamGroupSetupObservable{subscribeFn: func(ctx context.Context) (runtime.Stream, error) {
+			close(entered)
+			<-ctx.Done()
+
+			return &waitCanonical{ManagedResource: runtime.NewAcquisition(func() error {
+				closes++
+
+				return cause
+			})}, nil
+		}}
+
+		const query = "RETURN WAITFOR EVENT ANY { 'a' IN @a 'b' IN @b }"
+		m := mustNewVM(t, mustCompileAt(t, level, query), WithResourceLimit(2), WithPanicPolicy(policy),
+			WithCleanupReporter(func(err error) { t.Errorf("duplicate report: %v", err) }))
+		out, payload, err := runWithin(t, ctx, m, mustNewEnvironment(t, WithParam("a", a), WithParam("b", b)))
+		requireManaged(t, m.Close())
+		if out != nil || payload != nil || closes != 1 || !slices.Equal(traversalCauses(err), []error{cause, context.Canceled, cause}) {
+			t.Fatalf("out=%v panic=%v closes=%d causes=%v", out, payload, closes, traversalCauses(err))
+		}
+	})
+}
+
 // A full, unrelated account can never take a producer's handle. An offer
 // changes from ErrLimit to ErrOwned only at the real ownership transfer.
 // Returning from the factory, or even its last accessor, is not a barrier.

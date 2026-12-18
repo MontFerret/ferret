@@ -107,8 +107,16 @@ func (s *execState) unwindGuards(depth, pc int, faults []error) []error {
 			break
 		}
 
-		if payload := g.stopReaders(); payload != nil {
+		if payload := s.stopReaders(g); payload != nil {
 			panic(&ownership.CursorPanic{Payload: payload, Cleanup: ownership.Join(faults...)})
+		}
+
+		// A marked handler performs the actual CLOSE. Join its readers
+		// before assigning the failure: one may still panic on the way out.
+		if g.wait != nil && g.depth == depth {
+			if handler, marked := s.cleanup[pc]; marked && s.program.Bytecode[handler.Guard+1].Operands[0] == g.reg {
+				break
+			}
 		}
 
 		guard := s.popGuard()
@@ -133,20 +141,15 @@ func (s *execState) guardContinues(g *resourceGuard, pc int) bool {
 	}
 
 	// Protected calls and catches inside a predicate or trigger leave the
-	// surrounding subscription live. A marked handler owns its own guarded
-	// CLOSE. An untriggered inner wait can have no handler of its own.
+	// surrounding subscription live. An untriggered inner wait can have
+	// no handler of its own.
 	if !s.hasCaught {
 		return true
 	}
 
 	region, caught := s.tryCatch(s.caught.pc)
-	if !caught || region[2] != pc || g.start < region[0] || g.start > region[1] {
-		return true
-	}
 
-	handler, marked := s.cleanup[pc]
-
-	return marked && s.program.Bytecode[handler.Guard+1].Operands[0] == g.reg
+	return !caught || region[2] != pc || g.start < region[0] || g.start > region[1]
 }
 
 func (s *execState) leaveGuardFrame() {
@@ -157,15 +160,30 @@ func (s *execState) leaveGuardFrame() {
 
 // Suppressed operation errors have no caller for their known cleanup part.
 // Keep ordinary host joins opaque and finish reporting before the next attempt.
-func (s *execState) resumeGuards(err error) {
-	var faults []error
+func (s *execState) resumeGuards(err error, streamClose bool) {
+	var cleanup error
 	work := err
 	if failed, ok := err.(*ownership.CursorFailure); ok {
-		work = failed.Work
-		faults = append(faults, failed.Cleanup)
+		work, cleanup = failed.Work, failed.Cleanup
 	}
 
-	fault := ownership.Join(s.unwindGuards(s.frames.Len(), s.pc, faults)...)
+	// An ordinary CLOSE failure belongs to the operation's catch. Until
+	// readers join, a work panic can still interrupt that assignment.
+	var faults []error
+	if streamClose {
+		faults = append(faults, work)
+	}
+
+	if cleanup != nil {
+		faults = append(faults, cleanup)
+	}
+
+	faults = s.unwindGuards(s.frames.Len(), s.pc, faults)
+	if streamClose {
+		faults = faults[1:]
+	}
+
+	fault := ownership.Join(faults...)
 
 	// The subscription can be the first release to fail, even for a loan.
 	// Preserve the destination now and attach only actual faults at RETHROW.
@@ -236,5 +254,15 @@ func (s *execState) cancelRethrow(err error) error {
 	s.execution.rethrow = nil
 	s.lastPC = s.caught.originPC
 
-	return ownership.Join(pending.Work, ownership.WithCancellationCause(s.execution.Context, err), pending.Cleanup)
+	work, cleanup := pending.Work, pending.Cleanup
+	if s.caught.streamClose {
+		work, cleanup = nil, ownership.Join(work, cleanup)
+	}
+
+	work = ownership.Join(work, ownership.WithCancellationCause(s.execution.Context, err))
+	if cleanup != nil {
+		return &ownership.CursorFailure{Work: work, Cleanup: cleanup}
+	}
+
+	return work
 }
