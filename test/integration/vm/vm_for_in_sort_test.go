@@ -304,3 +304,14 @@ LET users = [
 		return runtime.None, nil
 	}))
 }
+
+func TestNestedSortWithConditionalSource(t *testing.T) {
+	RunSpecsLevels(t, []spec.Spec{
+		Array(`
+			RETURN FOR x IN [1]
+				FOR s IN [3, 1, 2] ?? []
+					SORT s
+					RETURN s
+		`, []any{1, 2, 3}, "sort a coalesced source"),
+	}, spec.AllOptimizationLevels()...)
+}

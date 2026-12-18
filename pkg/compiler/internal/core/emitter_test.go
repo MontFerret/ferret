@@ -226,12 +226,18 @@ func TestEmitterRepeatedInsertionKeepsEntryAndPatchLocationDistinct(t *testing.T
 
 	emitter.MarkLabel(outer)
 	emitter.EmitMatchLoadPropertyConst(1, 2, 3, entry)
+	entryPC := emitter.Size()
 	emitter.MarkLabel(entry)
 	emitter.MarkLabel(loop)
 	emitter.EmitAx(bytecode.OpDataSetCollector, 4, 0)
 	emitter.InsertAx(loop, bytecode.OpLoadArray, 5, 8)
 	emitter.EmitMatchLoadPropertyConst(6, 2, 3, entry)
 	emitter.InsertAxy(loop, bytecode.OpDataSetSorter, 7, 1, 2)
+
+	if got, ok := emitter.LabelPosition(entry); !ok || got != entryPC {
+		t.Fatalf("entry label after both insertions = %d, %t, want %d, true", got, ok, entryPC)
+	}
+
 	emitter.InsertAx(outer, bytecode.OpLoadArray, 8, 0)
 	emitter.Patchx(loop, int(bytecode.CollectorTypeAggregate))
 
