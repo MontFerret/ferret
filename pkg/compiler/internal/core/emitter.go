@@ -476,7 +476,7 @@ func (e *Emitter) swapInstructionWithSelectorSlot(label Label, ins bytecode.Inst
 	e.callArgumentSpans[pos] = nil
 }
 
-// swapInstruction swaps the operands of an instruction at a given position.
+// insertInstruction inserts setup before the instruction identified by label.
 func (e *Emitter) insertInstruction(label Label, ins bytecode.Instruction) {
 	e.insertInstructionWithSelectorSlot(label, ins, -1)
 }
@@ -511,17 +511,14 @@ func (e *Emitter) insertInstructionWithSelectorSlot(label Label, ins bytecode.In
 		append([]source.Span{e.currentSpan}, e.spans[pos:]...)...,
 	)
 
-	// Adjust all subsequent label addresses
+	// The insertion label follows the original instruction for later patches.
+	// Other labels at pos are entry points and must run the inserted setup.
 	moved := make(map[labelID]int, 4)
 	for l, d := range e.labels {
-		if d.addr >= pos {
-			newAddr := d.addr + 1
-			e.labels[l] = Label{
-				id:   d.id,
-				name: d.name,
-				addr: newAddr,
-			}
-			moved[l] = newAddr
+		if d.addr > pos || l == label.id {
+			d.addr++
+			e.labels[l] = d
+			moved[l] = d.addr
 		}
 	}
 

@@ -152,3 +152,35 @@ func TestEmitterLoopEntryIncludesInsertedSetup(t *testing.T) {
 		t.Errorf("entry jumps = %d, want a forward and a backward jump", jumps)
 	}
 }
+
+func TestEmitterRepeatedInsertionKeepsEntryAndPatchLocationDistinct(t *testing.T) {
+	emitter := core.NewEmitter()
+	outer := emitter.NewLabel()
+	// The two roles depend on label identity, even with identical names.
+	entry := emitter.NewLabel("start")
+	loop := emitter.NewLabel("start")
+
+	emitter.MarkLabel(outer)
+	emitter.EmitMatchLoadPropertyConst(1, 2, 3, entry)
+	emitter.MarkLabel(entry)
+	emitter.MarkLabel(loop)
+	emitter.EmitAx(bytecode.OpDataSetCollector, 4, 0)
+	emitter.InsertAx(loop, bytecode.OpLoadArray, 5, 8)
+	emitter.EmitMatchLoadPropertyConst(6, 2, 3, entry)
+	emitter.InsertAxy(loop, bytecode.OpDataSetSorter, 7, 1, 2)
+	emitter.InsertAx(outer, bytecode.OpLoadArray, 8, 0)
+	emitter.Patchx(loop, int(bytecode.CollectorTypeAggregate))
+
+	if got := emitter.MatchFailTargets(); !slices.Equal(got, []int{-1, 2, -1, -1, -1, 2}) {
+		t.Errorf("match failures = %v, want both to enter the first loop setup at pc 2", got)
+	}
+
+	want := []bytecode.Instruction{
+		bytecode.NewInstruction(bytecode.OpLoadArray, 5, 8, bytecode.NoopOperand),
+		bytecode.NewInstruction(bytecode.OpDataSetSorter, 7, 1, 2),
+		bytecode.NewInstruction(bytecode.OpDataSetCollector, 4, bytecode.Operand(bytecode.CollectorTypeAggregate)),
+	}
+	if got := emitter.Bytecode()[2:5]; !slices.Equal(got, want) {
+		t.Errorf("setup and patched collector = %v, want %v", got, want)
+	}
+}

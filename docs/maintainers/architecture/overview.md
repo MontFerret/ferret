@@ -447,13 +447,20 @@ Examples are `SORT` and `COLLECT` in a nested loop that writes into its
 parent's result, and projected or unfused grouped aggregation in any loop. An
 instruction position recorded during lowering therefore stays valid only if
 the emitter tracks it. The emitter records every jump and match-fail reference
-to a label, including a backward reference to a label already marked, so an
-insertion retargets all of them. Catch regions record emitter anchors.
-An anchor moves when an instruction is inserted before its boundary. An
-insertion exactly at the boundary stays after it, inside a region that starts
-there. Catch entries resolve when the program is built, in the order the
-regions were recorded. Debug points take the pc of the source point that
-carries their ID.
+to a label, including a backward reference to a label already marked.
+
+At the insertion position, the label passed to the emitter follows the
+original instruction so later insertions and patches still find it. Use a
+separate label for branches entering the loop. Other labels at that position
+stay on the first setup instruction so every entry runs the setup, including
+a repeated `WAITFOR` poll. Labels strictly after the insertion move with their
+instructions, and the emitter retargets their references.
+
+Catch regions record emitter anchors. An anchor moves when an instruction
+is inserted before its boundary. An insertion exactly at the boundary stays
+after it, inside a region that starts there. Catch entries resolve when the
+program is built, in the order the regions were recorded. Debug points take
+the pc of the source point that carries their ID.
 
 ### Grouping scope
 
