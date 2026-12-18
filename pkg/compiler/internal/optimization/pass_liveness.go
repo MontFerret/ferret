@@ -368,7 +368,7 @@ func applyUtilityUseDef(opcode bytecode.Opcode, dst bytecode.Operand, collector 
 	case bytecode.OpAssertDestructure:
 		collector.addUse(dst)
 		return true
-	case bytecode.OpClose:
+	case bytecode.OpClose, bytecode.OpRethrowClose:
 		collector.addUse(dst)
 		collector.addDef(dst)
 		return true
