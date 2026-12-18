@@ -226,7 +226,7 @@ func (c *LoopCompiler) buildProtectedForInRecovery(
 	errorStateReg := c.ctx.Function.Registers.Allocate()
 	c.ctx.Program.Emitter.EmitBoolean(errorStateReg, false)
 
-	startCatch := c.ctx.Program.Emitter.Size()
+	startCatch := c.ctx.Program.Emitter.MarkAnchor()
 	if !c.compileInitialization(ctx, core.ForInLoop, use, resultSpec) {
 		return ProtectedRecoveryRegion{Result: bytecode.NoopOperand}
 	}
@@ -237,13 +237,13 @@ func (c *LoopCompiler) buildProtectedForInRecovery(
 	c.compileLoopBody(ctx, resultSpec)
 
 	out := c.ensureRecoveryResult(c.compileFinalization(resultSpec), use)
-	endCatchExclusive := c.ctx.Program.Emitter.Size()
+	endCatch := c.ctx.Program.Emitter.MarkAnchor()
 
 	routeRecovery := c.ctx.Program.Emitter.NewLabel("recovery", "for", "route")
 	c.ctx.Program.Emitter.EmitJumpIfTrue(errorStateReg, routeRecovery)
 	c.ctx.Program.Emitter.EmitJump(endLabel)
 
-	errorPreludePC := c.ctx.Program.Emitter.Size()
+	errorPrelude := c.ctx.Program.Emitter.MarkAnchor()
 	c.ctx.Program.Emitter.EmitBoolean(errorStateReg, true)
 	c.ctx.Program.Emitter.EmitJump(breakLabel)
 
@@ -252,11 +252,11 @@ func (c *LoopCompiler) buildProtectedForInRecovery(
 	c.ctx.Program.Emitter.EmitJump(recoveryLabel)
 
 	return ProtectedRecoveryRegion{
-		Result:            out,
-		StartCatch:        startCatch,
-		EndCatchExclusive: endCatchExclusive,
-		CatchHandlerPC:    errorPreludePC,
-		HasTimeout:        false,
+		Result:       out,
+		StartCatch:   startCatch,
+		EndCatch:     endCatch,
+		CatchHandler: errorPrelude,
+		HasTimeout:   false,
 	}
 }
 

@@ -88,6 +88,30 @@ func TestDebugInfoArtifactRoundTrip(t *testing.T) {
 	}
 }
 
+func TestDebugInfoSourcePointsFollowLoopStartInsertions(t *testing.T) {
+	// Each clause inserts setup at the start of a loop whose body already holds source points.
+	queries := map[string]string{
+		"nested SORT":                        "RETURN (FOR x IN [1, 2] FOR y IN [3]\n LET e = x + y\n SORT e\n RETURN e)",
+		"nested COLLECT INTO":                "RETURN (FOR x IN [1, 2] FOR y IN [3]\n LET e = x + y\n COLLECT k = e INTO g = y\n RETURN [k, g])",
+		"single loop COLLECT AGGREGATE INTO": "RETURN (FOR x IN [1, 2]\n LET e = x * 2\n COLLECT AGGREGATE m = MAX(e) INTO g = e\n RETURN [m, g])",
+	}
+
+	for name, query := range queries {
+		t.Run(name, func(t *testing.T) {
+			program, err := mustNewCompiler(t, WithDebugInfo()).Compile(t.Context(), source.NewAnonymous(query))
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			assertSourcePointsMatchDebugPoints(t, program)
+
+			if err := bytecode.ValidateProgram(program); err != nil {
+				t.Fatalf("debug program is invalid: %v", err)
+			}
+		})
+	}
+}
+
 func TestNormalCompilationDoesNotEmitDebugPoints(t *testing.T) {
 	program, err := mustNewCompiler(t, WithOptimizationLevel(Full)).Compile(t.Context(), source.NewAnonymous("LET x = 1\nRETURN x"))
 	if err != nil {
