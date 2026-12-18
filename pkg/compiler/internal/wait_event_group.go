@@ -28,10 +28,6 @@ type (
 )
 
 func (c *WaitCompiler) compileEventGroup(ctx fql.IWaitForEventGroupExpressionContext) bytecode.Operand {
-	if waitForEventGroupTriggerClause(ctx) != nil {
-		return c.compileEventGroupWithTriggerCleanup(ctx)
-	}
-
 	state, ok := c.buildWaitEventGroupState(ctx)
 	if !ok {
 		return bytecode.NoopOperand
@@ -41,7 +37,6 @@ func (c *WaitCompiler) compileEventGroup(ctx fql.IWaitForEventGroupExpressionCon
 	resultReg := c.ctx.Function.Registers.Allocate()
 	c.ctx.Program.Emitter.EmitLoadNone(resultReg)
 	c.emitWaitEventGroupStreamSetup(state, streamReg)
-	c.compileWaitEventGroupTrigger(ctx)
 
 	start := c.ctx.Program.Emitter.NewLabel()
 	done := c.ctx.Program.Emitter.NewLabel()
@@ -57,10 +52,6 @@ func (c *WaitCompiler) compileEventGroupWithTimeoutRecovery(
 	ctx fql.IWaitForEventGroupExpressionContext,
 	timeoutLabel, endLabel core.Label,
 ) bytecode.Operand {
-	if waitForEventGroupTriggerClause(ctx) != nil {
-		return c.compileEventGroupWithTriggerTimeoutCleanup(ctx, timeoutLabel, endLabel)
-	}
-
 	state, ok := c.buildWaitEventGroupState(ctx)
 	if !ok {
 		return bytecode.NoopOperand
@@ -72,7 +63,6 @@ func (c *WaitCompiler) compileEventGroupWithTimeoutRecovery(
 	c.ctx.Program.Emitter.EmitLoadNone(resultReg)
 	c.ctx.Program.Emitter.EmitBoolean(timeoutStateReg, false)
 	c.emitWaitEventGroupStreamSetup(state, streamReg)
-	c.compileWaitEventGroupTrigger(ctx)
 
 	start := c.ctx.Program.Emitter.NewLabel()
 	done := c.ctx.Program.Emitter.NewLabel()
@@ -90,7 +80,7 @@ func (c *WaitCompiler) compileEventGroupWithTimeoutRecovery(
 	return resultReg
 }
 
-func (c *WaitCompiler) compileEventGroupWithTriggerCleanup(
+func (c *WaitCompiler) compileEventGroupWithGuardedCleanup(
 	ctx fql.IWaitForEventGroupExpressionContext,
 ) bytecode.Operand {
 	streamReg := c.ctx.Function.Registers.Allocate()
@@ -128,7 +118,7 @@ func (c *WaitCompiler) compileEventGroupWithTriggerCleanup(
 	return resultReg
 }
 
-func (c *WaitCompiler) compileEventGroupWithTriggerTimeoutCleanup(
+func (c *WaitCompiler) compileEventGroupWithGuardedTimeoutCleanup(
 	ctx fql.IWaitForEventGroupExpressionContext,
 	timeoutLabel, endLabel core.Label,
 ) bytecode.Operand {

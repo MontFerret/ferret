@@ -20,6 +20,7 @@ type (
 		trace       []frame.TraceEntry
 		pc          int
 		originPC    int
+		debugPC     int
 		dst         bytecode.Operand
 		kind        errorKind
 		mode        recoveryMode
@@ -212,6 +213,7 @@ func (s *execState) raise(pc int, err error, kind errorKind, mode recoveryMode, 
 		mode:        mode,
 		pc:          pc,
 		originPC:    pc,
+		debugPC:     pc,
 		dst:         dst,
 		fallback:    fallback,
 		setFallback: setFallback,
@@ -249,6 +251,7 @@ func (s *execState) rethrowRuntimeAt(pc int) {
 
 	if s.hasFail {
 		s.failure.originPC = originPC
+		s.failure.debugPC = caught.debugPC
 		s.failure.trace = caught.trace
 		s.failure.cleanup = caught.cleanup
 	}
@@ -392,6 +395,9 @@ func (s *execState) unwindToCallSiteCatch(failure pendingFailure) bool {
 			failure.trace = s.frames.TraceEntries()
 		}
 
+		// The debugger can inspect only the surviving caller. Keep the
+		// original callee's position separately for diagnostic rendering.
+		failure.debugPC = callFrame.ReturnPC - 1
 		if !s.unwindToFrame(i) {
 			return false
 		}
@@ -452,8 +458,7 @@ func (s *execState) wrapRuntimeError(err error) error {
 	// A cleanup error can have its own diagnostic category (e.g. timeout).
 	// Classify the original failure first, then expose both causes to the caller.
 	if s.hasFail && s.failure.cleanup != nil {
-		primary := diagnostics.WrapRuntimeError(s.program, s.toRuntimePC(s.errorPC()), s.errorTrace(), s.failure.err)
-		return errors.Join(primary, s.failure.cleanup)
+		return diagnostics.WrapRuntimeErrorWithCleanup(s.program, s.toRuntimePC(s.errorPC()), s.errorTrace(), s.failure.err, s.failure.cleanup)
 	}
 
 	return diagnostics.WrapRuntimeError(s.program, s.toRuntimePC(s.errorPC()), s.errorTrace(), err)

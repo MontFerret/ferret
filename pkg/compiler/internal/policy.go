@@ -68,6 +68,7 @@ func (c *RecoveryCompiler) CompileWithErrorPolicy(policy core.ErrorPolicy, jumpM
 		return compile()
 	}
 
+	firstTemp := c.ctx.Function.Registers.Size()
 	startCatch := c.ctx.Program.Emitter.MarkAnchor()
 	out := compile()
 	endCatch := c.ctx.Program.Emitter.MarkAnchor()
@@ -81,10 +82,27 @@ func (c *RecoveryCompiler) CompileWithErrorPolicy(policy core.ErrorPolicy, jumpM
 		return out
 	}
 
+	// A failure can skip the instruction that would have replaced a previous
+	// iteration's result. Only clear our own result, never a caller's binding.
+	clearResult := jumpMode == core.CatchJumpModeNone && out != bytecode.NoopOperand
+	if clearResult {
+		out = ensureOperandRegister(c.ctx, c.facts, out)
+		if out.Register() < firstTemp {
+			dst := c.ctx.Function.Registers.Allocate()
+			c.facts.EmitMoveAuto(dst, out)
+			out = dst
+		}
+		c.ctx.Function.Types.Set(out, core.TypeAny)
+	}
+
 	endLabel := c.ctx.Program.Emitter.NewLabel("error", "suppress", "end")
 	c.ctx.Program.Emitter.EmitJump(endLabel)
 	handler := c.ctx.Program.Emitter.MarkAnchor()
-	c.ctx.Program.Emitter.EmitJump(endLabel)
+	if clearResult {
+		c.ctx.Program.Emitter.EmitLoadNone(out)
+	} else {
+		c.ctx.Program.Emitter.EmitJump(endLabel)
+	}
 	c.ctx.Program.Emitter.MarkLabel(endLabel)
 
 	c.ctx.Program.CatchTable.Push(startCatch, endCatch, handler)

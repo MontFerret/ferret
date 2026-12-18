@@ -100,13 +100,5 @@ func catchJumpModeForForExpression(ctx fql.IForExpressionContext) core.CatchJump
 		return core.CatchJumpModeEnd
 	}
 
-	return core.CatchJumpModeNone
-}
-
-func catchJumpModeForWaitForExpression(ctx fql.IWaitForExpressionContext) core.CatchJumpMode {
-	if ctx != nil && (ctx.WaitForEventExpression() != nil || ctx.WaitForEventGroupExpression() != nil) {
-		return core.CatchJumpModeEnd
-	}
-
-	return core.CatchJumpModeNone
+	return core.CatchJumpModeKeepResult
 }

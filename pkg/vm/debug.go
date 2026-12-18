@@ -427,10 +427,13 @@ func (d *debugExecution) terminate(err error, point *bytecode.DebugPoint, depth 
 }
 
 func (d *debugExecution) errorPoint() *bytecode.DebugPoint {
-	return d.points.NearestBeforeOrAtInFunction(
-		d.vm.state.frames.CurrentFunctionID(),
-		d.vm.state.errorPC(),
-	)
+	state := &d.vm.state
+	pc := state.errorPC()
+	if state.hasFail {
+		pc = state.failure.debugPC
+	}
+
+	return d.points.NearestBeforeOrAtInFunction(state.frames.CurrentFunctionID(), pc)
 }
 
 func (d *debugExecution) functionName(functionID bytecode.FunctionID) string {

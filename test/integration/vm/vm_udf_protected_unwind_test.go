@@ -150,6 +150,15 @@ RETURN (FOR i IN [1, 2] RETURN g(i))?
 	})
 }
 
+func TestUDFCallErrorSuppressionInLoop(t *testing.T) {
+	const query = `FUNC g(i) => 10 / i
+RETURN (FOR i IN [1, 0] RETURN `
+	RunSpecsLevels(t, []spec.Spec{
+		Array(query+"(g(i) + 1)?)", []any{11, nil}, "Optional expression clears the previous iteration's result"),
+		Array(query+"(g(i) + 1) ON ERROR RETURN NONE)", []any{11, nil}, "Explicit suppression clears the previous iteration's result"),
+	}, spec.AllOptimizationLevels()...)
+}
+
 func TestUDFCallErrorRecoveryInWaitForEventOnError(t *testing.T) {
 	RunSpecFactory(t, func() []spec.Spec {
 		return []spec.Spec{

@@ -167,9 +167,14 @@ When a UDF raises a recoverable failure, the VM checks the failing instruction
 first, then the call sites from the innermost frame outward. A protected call
 stops the search. The VM saves the original trace before unwinding to a caller's
 catch so nested rethrows retain the failing location and the full call chain.
+The debugger uses the call site in the surviving frame for local inspection.
+When a suppressed scalar expression fails, its handler writes `NONE` even if
+an earlier iteration succeeded. Protected loops retain their partial results.
 
-For a triggered `WAITFOR EVENT`, the compiler marks catch targets that close
-the subscription before `RETHROW` in `Metadata.RethrowHandlers`. The optimizer
+For `WAITFOR EVENT` with a trigger or an enclosing `?`, the compiler records
+catch targets that close the subscription before `RETHROW` in
+`Metadata.RethrowHandlers`. The outer suppression handler runs outside the
+wait, so a failing timeout handler cannot catch itself. The optimizer
 remaps these positions with the catch table. The VM validates each guarded
 close and binds it to its handler. Only that handler's `CLOSE` adds cleanup
 errors to the original failure. The original failure determines the diagnostic,

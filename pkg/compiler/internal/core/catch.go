@@ -28,6 +28,7 @@ type (
 const (
 	CatchJumpModeNone CatchJumpMode = iota
 	CatchJumpModeEnd
+	CatchJumpModeKeepResult
 )
 
 func NewCatchStack() *CatchStack {

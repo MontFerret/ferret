@@ -170,6 +170,7 @@ func (c *LoopCompiler) newLoopOperationRecoverySpec(
 ) OperationRecoverySpec {
 	recoverySpec := OperationRecoverySpec{
 		OuterPlan: outerPlan,
+		JumpMode:  catchJumpModeForForExpression(ctx),
 		CompilePlain: func() bytecode.Operand {
 			return c.compileRecoveryAttempt(ctx, use, resultSpec)
 		},

@@ -50,11 +50,13 @@ func (c *ExprCompiler) compilePredicateAtomWithResultUse(ctx fql.IPredicateConte
 		jumpMode := core.CatchJumpModeNone
 		if fe := atom.ForExpression(); fe != nil {
 			jumpMode = catchJumpModeForForExpression(fe)
-		} else if wfe := atom.WaitForExpression(); wfe != nil {
-			jumpMode = catchJumpModeForWaitForExpression(wfe)
 		}
 
 		reg := c.recovery.CompileWithErrorPolicy(core.ErrorPolicySuppress, jumpMode, func() bytecode.Operand {
+			if wfe := atom.WaitForExpression(); wfe != nil {
+				return c.wait.compileWithRecovery(wfe, core.RecoveryPlan{}, true)
+			}
+
 			return c.compileAtomWithResultUse(atom, use)
 		})
 
