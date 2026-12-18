@@ -192,7 +192,7 @@ func maxInstructionRegister(inst bytecode.Instruction) (int, error) {
 		return 0, nil
 	case bytecode.OpReturn, bytecode.OpLoadNone, bytecode.OpLoadZero, bytecode.OpLoadConst,
 		bytecode.OpLoadBool, bytecode.OpLoadParam, bytecode.OpLoadArray, bytecode.OpLoadObject,
-		bytecode.OpIncr, bytecode.OpDecr, bytecode.OpClose, bytecode.OpSleep, bytecode.OpRand, bytecode.OpElapsed,
+		bytecode.OpIncr, bytecode.OpDecr, bytecode.OpClose, bytecode.OpRethrowClose, bytecode.OpSleep, bytecode.OpRand, bytecode.OpElapsed,
 		bytecode.OpDataSet, bytecode.OpDataSetCollector, bytecode.OpDataSetSorter, bytecode.OpDataSetMultiSorter,
 		bytecode.OpDeleteKeyConst, bytecode.OpDeletePropertyConst, bytecode.OpAssertDestructure, bytecode.OpCounterInc:
 		return dst, nil
