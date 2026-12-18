@@ -67,7 +67,7 @@ func guardedClose(code []Instruction, pc int) bool {
 }
 
 func managedLoop(code []Instruction, loop ManagedLoop) bool {
-	if loop.Iter < 0 || loop.Iter+1 >= len(code) || loop.Close <= loop.Iter+1 || loop.Close >= len(code) {
+	if loop.Iter < 0 || loop.Iter >= len(code)-1 || loop.Close <= loop.Iter+1 || loop.Close >= len(code) {
 		return false
 	}
 

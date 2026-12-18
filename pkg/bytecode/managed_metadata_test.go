@@ -2,6 +2,7 @@ package bytecode
 
 import (
 	"errors"
+	"math"
 	"testing"
 )
 
@@ -28,6 +29,41 @@ func managedMarkerProgram() *Program {
 			ManagedLoops:    []ManagedLoop{{Iter: 0, Close: 3}},
 			CleanupHandlers: []CleanupHandler{{Handler: 4, Guard: 4, Rethrow: true}, {Handler: 8, Guard: 4}},
 		},
+	}
+}
+
+func TestManagedLoopIterBounds(t *testing.T) {
+	size := len(managedMarkerProgram().Bytecode)
+
+	for _, validator := range []struct {
+		check func(*Program) error
+		name  string
+	}{
+		{name: "ValidateManagedMetadata", check: ValidateManagedMetadata},
+		{name: "ValidateProgram", check: ValidateProgram},
+	} {
+		t.Run(validator.name, func(t *testing.T) {
+			for _, tc := range []struct {
+				want error
+				name string
+				iter int
+			}{
+				{name: "valid", iter: 0, want: nil},
+				{name: "negative", iter: -1, want: ErrInvalidProgram},
+				{name: "final instruction", iter: size - 1, want: ErrInvalidProgram},
+				{name: "past end", iter: size, want: ErrInvalidProgram},
+				{name: "maximum int", iter: math.MaxInt, want: ErrInvalidProgram},
+			} {
+				t.Run(tc.name, func(t *testing.T) {
+					p := managedMarkerProgram()
+					p.Metadata.ManagedLoops[0].Iter = tc.iter
+
+					if err := validator.check(p); !errors.Is(err, tc.want) {
+						t.Fatalf("Iter = %d: error = %v, want %v", tc.iter, err, tc.want)
+					}
+				})
+			}
+		})
 	}
 }
 
