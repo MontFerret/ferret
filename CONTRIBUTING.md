@@ -99,8 +99,9 @@ make test
 
 ## Community
 
-- [Discord](https://discord.gg/kzet32U)
-- [Telegram](https://t.me/montferret_chat)
+Ask questions and share ideas in [GitHub Discussions](https://github.com/MontFerret/ferret/discussions)
+so others can find the answers later. For informal chat, join the
+[Telegram group](https://t.me/montferret_chat).
 
 ## License
 
