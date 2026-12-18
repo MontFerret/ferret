@@ -171,7 +171,8 @@ The debugger uses the call site in the surviving frame for local inspection.
 When a suppressed scalar expression fails, its handler writes `NONE` even if
 an earlier iteration succeeded. An optional `FOR IN` returns `NONE` when
 evaluating its source fails, before it has an iterator to close. Once
-iteration begins, a body failure preserves the partial result.
+iteration begins, a body failure preserves the partial result and runs the
+same iterator cleanup and counter resets as `BREAK`.
 
 For `WAITFOR EVENT` with a trigger or an enclosing `?`, the compiler records
 catch targets that close the subscription before `RETHROW` in

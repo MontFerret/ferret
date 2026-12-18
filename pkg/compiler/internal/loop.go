@@ -160,17 +160,17 @@ func (c *LoopCompiler) compileOptionalForIn(ctx fql.IForExpressionContext, use r
 		return bytecode.NoopOperand
 	}
 
-	ownsResult := c.ctx.Function.Loops.Current().Allocate
 	c.compileLoopBody(ctx, spec)
+	loop := c.ctx.Function.Loops.Current()
 	out := c.compileFinalization(spec)
 	end := emitter.MarkAnchor()
-	c.ctx.Program.CatchTable.PushResumeAtEnd(sourceEnd, end)
+	c.ctx.Program.CatchTable.PushLoop(sourceEnd, end, loop.BreakLabel())
 
 	if !emitter.IsEmptyRange(start, sourceEnd) {
 		done := emitter.NewLabel("for", "optional", "end")
 		emitter.EmitJump(done)
 		handler := emitter.MarkAnchor()
-		if ownsResult {
+		if loop.Allocate {
 			emitter.EmitLoadNone(out)
 			c.ctx.Function.Types.Set(out, core.TypeAny)
 		} else {

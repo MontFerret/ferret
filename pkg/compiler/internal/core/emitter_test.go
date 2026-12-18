@@ -168,8 +168,11 @@ func TestCatchStackResolvesRegionsAfterInsertion(t *testing.T) {
 
 	resumeStart := emitter.MarkAnchor()
 	emitter.EmitA(bytecode.OpLoadNone, 4)
-	emitter.EmitA(bytecode.OpLoadNone, 5)
-	catches.PushResumeAtEnd(resumeStart, emitter.MarkAnchor())
+	exit := emitter.NewLabel("loop", "end")
+	emitter.MarkLabel(exit)
+	emitter.EmitA(bytecode.OpClose, 5)
+	emitter.EmitA(bytecode.OpLoadZero, 6)
+	catches.PushLoop(resumeStart, emitter.MarkAnchor(), exit)
 
 	rethrowStart := emitter.MarkAnchor()
 	emitter.EmitA(bytecode.OpLoadNone, 2)
@@ -177,10 +180,10 @@ func TestCatchStackResolvesRegionsAfterInsertion(t *testing.T) {
 
 	emitter.InsertAx(loopStart, bytecode.OpLoadArray, 6, 0)
 
-	want := []bytecode.Catch{{2, 2, 3}, {4, 5, 5}, {6, 6, 7}}
+	want := []bytecode.Catch{{2, 2, 3}, {4, 6, 5}, {7, 7, 8}}
 	got, rethrows := catches.Resolve(emitter)
-	if !slices.Equal(rethrows, []int{7}) {
-		t.Fatalf("rethrow handlers = %v, want [7]", rethrows)
+	if !slices.Equal(rethrows, []int{8}) {
+		t.Fatalf("rethrow handlers = %v, want [8]", rethrows)
 	}
 
 	if !slices.Equal(got, want) {

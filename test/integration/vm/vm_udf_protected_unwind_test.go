@@ -160,6 +160,8 @@ RETURN (FOR i IN [1, 0] RETURN `
 RETURN (FOR i IN [1, 0] RETURN (FOR x IN rows(i) RETURN x)?)`, []any{[]any{10}, nil}, "A failed source leaves no result from the previous loop"),
 		Array(`FUNC val(i) => 10 / i
 RETURN (FOR i IN [1, 0] RETURN (FOR x IN [1, i] RETURN val(x))?)`, []any{[]any{10, 10}, []any{10}}, "A failed loop body keeps this iteration's partial result"),
+		Array(`FUNC val(i) => 10 / i
+RETURN (FOR i IN [0, 2] RETURN (FOR x IN [1, i, 5] LIMIT 1, 2 RETURN val(x))?)`, []any{[]any{}, []any{5, 2}}, "A failed loop body resets its offset and limit"),
 	}, spec.AllOptimizationLevels()...)
 }
 
