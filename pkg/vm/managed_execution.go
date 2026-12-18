@@ -61,7 +61,7 @@ func (vm *VM) runManaged(ctx context.Context, env *Environment) (*Result, error)
 		}
 	}()
 
-	// Registered calls and cursor admission alone use this run's permit.
+	// The run's permit covers registered calls, cursors and subscriptions.
 	// Ordinary I/O must never fall through to the surrounding owner.
 	ctx = invocation.Isolate(ctx)
 	execution.Context = ctx
@@ -109,11 +109,9 @@ func (e *managedExecution) bind() context.Context {
 	return invocation.BindExecution(e.Context, e.OwnershipPermit(), e.reporter)
 }
 
-// Each private cursor is itself a worker that Seal joins. Every callback has
-// returned by now, so a committed cursor still open is abandoned: a host that
-// never closed it, or a live loop guard. Revoke admission and settle them all
-// newest first, so a cursor abandoned inside a loop body precedes the loop's
-// own. Seal then joins only operations still opening or rolling back.
+// A private handle is itself a worker that Seal joins. Revoke new admission,
+// end all reader borrows, then settle abandoned handles in global commit
+// order, newest first. Seal can then join remaining operations and rollbacks.
 func (s *execState) sealAndDrainPrivate(failures []error) []error {
 	// A panic in a cleanup handler can prevent its RETHROW.
 	if pending := s.execution.rethrow; pending != nil {
@@ -121,10 +119,14 @@ func (s *execState) sealAndDrainPrivate(failures []error) []error {
 		s.execution.rethrow = nil
 	}
 
+	if len(s.guards) != 0 {
+		s.stopWaitReaders()
+	}
+
 	failures = s.execution.permit.SettleAbandoned(failures)
-	if len(s.loops) != 0 {
-		// Fresh loop cursors are settled already; this only ends the guards.
-		failures = s.unwindLoops(-1, -1, failures)
+	if len(s.guards) != 0 {
+		// Fresh handles are settled already. This only ends the guards.
+		failures = s.unwindGuards(-1, -1, failures)
 	}
 
 	s.execution.permit.Seal()

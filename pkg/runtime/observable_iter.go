@@ -13,6 +13,7 @@ type StreamIterator struct {
 	initialized bool
 	closed      bool
 	borrowed    bool
+	managed     bool
 }
 
 // NewStreamIterator creates an iterator with DefaultStreamTimeout between stream messages.
@@ -29,6 +30,15 @@ func NewStreamIteratorWithTimeout(stream Stream, timeout time.Duration) Iterator
 }
 
 func (s *StreamIterator) Next(ctx context.Context) (value Value, key Value, err error) {
+	var done <-chan struct{}
+	if s.managed {
+		if err := ctx.Err(); err != nil {
+			return None, None, err
+		}
+
+		done = ctx.Done()
+	}
+
 	if !s.initialized {
 		s.channel = s.stream.Read(ctx)
 		s.initialized = true
@@ -42,6 +52,8 @@ func (s *StreamIterator) Next(ctx context.Context) (value Value, key Value, err 
 	var isOpen bool
 
 	select {
+	case <-done:
+		return None, None, ctx.Err()
 	case message, isOpen = <-s.channel:
 	case <-time.After(s.timeout):
 		return None, None, ErrTimeout

@@ -112,8 +112,14 @@ func TestManagedTraversalCleanupOrder(t *testing.T) {
 						},
 					}
 
+					// The fresh subscription stays live throughout the predicate.
+					limit := 2
+					if tc.borrowed {
+						limit = 1
+					}
+
 					var reports []error
-					m := mustNewVM(t, mustCompileAt(t, level, query), WithResourceLimit(1), WithPanicPolicy(policy),
+					m := mustNewVM(t, mustCompileAt(t, level, query), WithResourceLimit(limit), WithPanicPolicy(policy),
 						WithCleanupReporter(func(err error) { reports = append(reports, traversalCauses(err)...) }))
 					out, err := m.Run(t.Context(), mustNewEnvironment(t, WithNamespace(stdlib.New()), WithParam("src", input), WithParam("obs", obs)))
 					requireManaged(t, m.Close())
@@ -195,7 +201,8 @@ func TestManagedTraversalCleanupRetry(t *testing.T) {
 			}, nil
 		})
 		var reports []error
-		m := mustNewVM(t, mustCompileAt(t, level, query), WithResourceLimit(1), WithPanicPolicy(policy),
+		// Each attempt needs a subscription and a fresh count cursor.
+		m := mustNewVM(t, mustCompileAt(t, level, query), WithResourceLimit(2), WithPanicPolicy(policy),
 			WithCleanupReporter(func(err error) {
 				trace.WriteString("!")
 				reports = append(reports, err)

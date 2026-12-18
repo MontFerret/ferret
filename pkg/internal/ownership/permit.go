@@ -263,12 +263,12 @@ func (g *grant) admit(resource ManagedResource, r *reservation, request cancella
 		return by.explain(err)
 	}
 
-	by, err = g.commit(resolve(resource), r, request)
+	by, err = g.commit(resolve(resource), r, request, nil)
 
 	return by.explain(err)
 }
 
-func (g *grant) commit(key *acquisitionState, r *reservation, request cancellation) (cancellation, error) {
+func (g *grant) commit(key *acquisitionState, r *reservation, request cancellation, arm *StreamScope) (cancellation, error) {
 	a := g.account
 	a.mu.Lock()
 	defer a.mu.Unlock()
@@ -309,6 +309,10 @@ func (g *grant) commit(key *acquisitionState, r *reservation, request cancellati
 	g.owner.register(key)
 	if s := g.owner; s.handle && !s.held && s.origin != nil {
 		s.origin.hold(s)
+	}
+
+	if arm != nil && arm.Order != nil {
+		*arm.Order = append(*arm.Order, arm.Index)
 	}
 
 	return cancellation{}, nil

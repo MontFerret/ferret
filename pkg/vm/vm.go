@@ -182,8 +182,19 @@ func (vm *VM) runRecovered(ctx context.Context, env *Environment) (result runtim
 		}
 	}()
 
-	var action sourcePointAction
-	result, action, err = vm.runCore(ctx, env, false)
+	return vm.runNormal(ctx, env)
+}
+
+// Join readers within the chosen panic policy. If runCore itself panics,
+// the terminal drain performs the join and preserves the original payload.
+func (vm *VM) runNormal(ctx context.Context, env *Environment) (runtime.Value, error) {
+	result, action, err := vm.runCore(ctx, env, false)
+	if len(vm.state.guards) != 0 {
+		if payload := vm.state.stopWaitReaders(); payload != nil {
+			panic(payload)
+		}
+	}
+
 	if err == nil && action != sourcePointContinue {
 		err = runtime.Error(runtime.ErrInvalidOperation, "source point observer interrupted normal execution")
 	}
@@ -192,11 +203,7 @@ func (vm *VM) runRecovered(ctx context.Context, env *Environment) (result runtim
 }
 
 func (vm *VM) runUnchecked(ctx context.Context, env *Environment) (runtime.Value, error) {
-	result, action, err := vm.runCore(ctx, env, false)
-	if err == nil && action != sourcePointContinue {
-		err = runtime.Error(runtime.ErrInvalidOperation, "source point observer interrupted normal execution")
-	}
-
+	result, err := vm.runNormal(ctx, env)
 	if err != nil {
 		var invariantErr *diagnostics.InvariantError
 
@@ -527,6 +534,10 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 			state.raiseRuntimeAt(pc, runtime.ErrTimeout, recoverDefault, bytecode.NoopOperand, nil, false)
 		case bytecode.OpRethrow:
 			if pending := state.execution.rethrow; pending != nil {
+				if err := cancellation.Check(); err != nil {
+					return nil, sourcePointContinue, state.cancelRethrow(err)
+				}
+
 				if pending.Cleanup != nil {
 					state.caught.err = pending
 				}
@@ -1087,6 +1098,11 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 			iterator := reg[src1].(data.IteratorState)
 
 			if err := iterator.Next(ctx); err != nil {
+				if _, failed := err.(*ownership.CursorFailure); failed {
+					state.raiseRuntimeAt(pc, err, recoverDefault, bytecode.NoopOperand, nil, false)
+					break
+				}
+
 				if runtime.IsIteratorEOF(err) {
 					if cancellation.done != nil && inst.isBackedge(pc) {
 						if err := cancellation.checkReady(); err != nil {
@@ -1105,6 +1121,11 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 			iterator := reg[src1].(data.IteratorState)
 
 			if err := iterator.Next(ctx); err != nil {
+				if _, failed := err.(*ownership.CursorFailure); failed {
+					state.raiseRuntimeAt(pc, err, recoverDefault, bytecode.NoopOperand, nil, false)
+					break
+				}
+
 				if runtime.IsIteratorEOF(err) {
 					if cancellation.done != nil && inst.isBackedge(pc) {
 						if err := cancellation.checkReady(); err != nil {
@@ -1183,11 +1204,20 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 				break
 			}
 
-			stream, err := observable.Subscribe(ctx, runtime.Subscription{
+			subscription := runtime.Subscription{
 				EventName: eventName,
 				Options:   opts,
-			})
+			}
 
+			if state.execution.active() {
+				if err := state.openWait(ctx, pc, dst, observable, subscription); err != nil {
+					state.raiseRuntimeAt(pc, err, recoverDefault, bytecode.NoopOperand, nil, false)
+				}
+
+				break
+			}
+
+			stream, err := observable.Subscribe(ctx, subscription)
 			if err != nil {
 				state.raiseRuntimeAt(pc, err, recoverDefault, bytecode.NoopOperand, nil, false)
 				break
@@ -1195,6 +1225,14 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 
 			state.writeProducedRegister(dst, data.NewStreamValue(stream))
 		case bytecode.OpStreamGroup:
+			if state.execution.active() {
+				if err := state.openGroupWait(ctx, pc, dst, reg[src1], reg[src2]); err != nil {
+					state.raiseRuntimeAt(pc, err, recoverDefault, bytecode.NoopOperand, nil, false)
+				}
+
+				break
+			}
+
 			streams, err := subscribeStreamGroup(ctx, reg[dst], reg[src1], reg[src2])
 			if err != nil {
 				state.raiseRuntimeAt(pc, err, recoverDefault, bytecode.NoopOperand, nil, false)
@@ -1225,7 +1263,10 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 				timeout = t
 			}
 
-			state.writeProducedRegister(dst, stream.Iterate(timeout))
+			reader := stream.Iterate(timeout)
+			if !state.execution.active() || !state.readWait(dst, stream, reader) {
+				state.writeProducedRegister(dst, reader)
+			}
 		case bytecode.OpStreamGroupArmDone:
 			if err := cancellation.Check(); err != nil {
 				return nil, sourcePointContinue, err
@@ -1240,6 +1281,7 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 
 			if err := group.ArmDone(armIndex); err != nil {
 				state.raiseRuntimeAt(pc, err, recoverDefault, bytecode.NoopOperand, nil, false)
+				state.failure.streamClose = state.execution.active()
 			}
 		case bytecode.OpQuery:
 			src := readOperandValue(reg, constants, src1)
@@ -1493,6 +1535,16 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 			}
 
 			val := reg[dst]
+			if wait := state.takeWait(val); wait != nil {
+				state.writeBorrowedRegister(dst, runtime.None)
+				if err := state.closeResource(pc, wait); err != nil {
+					state.raiseRuntimeAt(pc, err, recoverDefault, bytecode.NoopOperand, nil, false)
+					state.failure.streamClose = true
+				}
+
+				break
+			}
+
 			var closer io.Closer
 			key, _, ok := state.frameKey(val)
 			if ok {
@@ -1556,13 +1608,11 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 
 			// A close-only cancellation sentinel is an assigned operation
 			// failure. Only actual request cancellation bypasses its catch.
-			if primary == nil {
+			if primary == nil || state.failure.streamClose {
 				if canceled := cancellation.Check(); canceled != nil {
-					return nil, sourcePointContinue, ownership.Join(canceled, err)
+					return nil, sourcePointContinue, ownership.Join(ownership.WithCancellationCause(ctx, canceled), err)
 				}
-			}
-
-			if isExecutionCancellation(primary) {
+			} else if isExecutionCancellation(primary) {
 				return nil, sourcePointContinue, err
 			}
 
@@ -1571,7 +1621,7 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 			}
 
 			if state.execution.active() {
-				state.resumeLoops(err)
+				state.resumeGuards(err)
 			}
 
 			continue

@@ -3,6 +3,8 @@ package runtime
 import (
 	"context"
 	"time"
+
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 )
 
 type (
@@ -33,6 +35,7 @@ type (
 	OpenedStream struct {
 		stream  Stream
 		private *privateGrant
+		managed bool
 	}
 )
 
@@ -80,8 +83,13 @@ func OpenScopedStream(scope, ctx context.Context, source Observable, subscriptio
 		grant = declared
 	}
 
+	_, managed := scope.(*ownership.StreamScope)
 	if grant.borrowed != nil {
-		return OpenedStream{stream: grant.borrowed}, nil
+		if managed && ownership.IsNil(grant.borrowed) {
+			return OpenedStream{}, ErrInvalidAcquisition
+		}
+
+		return OpenedStream{stream: grant.borrowed, managed: managed}, nil
 	}
 
 	if grant.open == nil {
@@ -93,7 +101,7 @@ func OpenScopedStream(scope, ctx context.Context, source Observable, subscriptio
 		return OpenedStream{}, err
 	}
 
-	return OpenedStream{stream: stream, private: private}, nil
+	return OpenedStream{stream: stream, private: private, managed: managed}, nil
 }
 
 // Stream returns the granted stream.
@@ -109,7 +117,7 @@ func (s OpenedStream) Iterator(timeout time.Duration) Iterator {
 		timeout = DefaultStreamTimeout
 	}
 
-	return &StreamIterator{stream: s.stream, timeout: timeout, borrowed: true}
+	return &StreamIterator{stream: s.stream, timeout: timeout, borrowed: true, managed: s.managed}
 }
 
 // Close settles a privately held subscription with exactly one release

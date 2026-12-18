@@ -22,12 +22,13 @@ type (
 		kind        errorKind
 		mode        recoveryMode
 		setFallback bool
+		streamClose bool
 	}
 
 	execState struct {
 		program     *bytecode.Program
 		execution   managedExecution
-		loops       []loopGuard
+		guards      []resourceGuard
 		cleanup     map[int]bytecode.CleanupHandler
 		env         *Environment
 		startedAt   time.Time
@@ -240,6 +241,7 @@ func (s *execState) rethrowRuntimeAt(pc int) {
 
 	if s.hasFail {
 		s.failure.originPC = originPC
+		s.failure.streamClose = caught.streamClose
 	}
 }
 
@@ -499,8 +501,8 @@ func (s *execState) unwindToProtected() bool {
 }
 
 func (s *execState) returnToCaller(retVal runtime.Value) bool {
-	if len(s.loops) != 0 && s.frames.Len() != 0 {
-		s.leaveLoopFrame()
+	if len(s.guards) != 0 && s.frames.Len() != 0 {
+		s.leaveGuardFrame()
 	}
 
 	frame, ok := s.frames.Pop()

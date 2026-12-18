@@ -10,13 +10,24 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/vm/internal/data"
 )
 
-type loopGuard struct {
-	cursor runtime.Cursor
-	depth  int
-	start  int
-	end    int
-	reg    bytecode.Operand
-}
+type (
+	waitStream interface {
+		data.StreamIterable
+		io.Closer
+	}
+
+	// Loops and waits can nest in either order. One stack keeps recovery
+	// local to the exited guards, including in recursive UDF frames.
+	resourceGuard struct {
+		cursor runtime.Cursor
+		wait   waitStream
+		reader data.IteratorState
+		depth  int
+		start  int
+		end    int
+		reg    bytecode.Operand
+	}
+)
 
 // The compiler lists each source FOR IN in the program's managed loop
 // metadata. Array projections can otherwise have the very same instructions.
@@ -44,60 +55,71 @@ func (s *execState) bindCleanupHandlers(handlers []bytecode.CleanupHandler) {
 func (s *execState) openLoop(ctx context.Context, input runtime.Iterable, pc, end int, dst bytecode.Operand) error {
 	// Arm the guard before entering the provider. OpenScopedCursor owns a
 	// partial acquisition up to commit. Only the guard owns it afterwards.
-	s.loops = append(s.loops, loopGuard{depth: s.frames.Len(), start: pc, end: end, reg: dst})
+	s.guards = append(s.guards, resourceGuard{depth: s.frames.Len(), start: pc, end: end, reg: dst})
 	cursor, err := runtime.OpenScopedCursor(&s.execution, ctx, input)
 	if err != nil {
-		s.popLoop()
+		s.popGuard()
 
 		return err
 	}
 
 	// Only the guard gets the release right. The register is an ordinary
 	// borrowed iterator even when the provider opened a physical resource.
-	s.loops[len(s.loops)-1].cursor = cursor
+	s.guards[len(s.guards)-1].cursor = cursor
 	s.writeBorrowedRegister(dst, data.NewIterator(cursor.Iterator()))
 
 	return nil
 }
 
-func (s *execState) popLoop() runtime.Cursor {
-	last := len(s.loops) - 1
-	cursor := s.loops[last].cursor
-	s.loops[last] = loopGuard{}
-	s.loops = s.loops[:last]
+func (s *execState) popGuard() resourceGuard {
+	last := len(s.guards) - 1
+	guard := s.guards[last]
+	s.guards[last] = resourceGuard{}
+	s.guards = s.guards[:last]
 
-	return cursor
+	return guard
 }
 
 func (s *execState) closeLoop(pc int, dst bytecode.Operand) error {
 	s.writeBorrowedRegister(dst, runtime.None)
-	if len(s.loops) == 0 {
+	if len(s.guards) == 0 {
 		return nil
 	}
 
 	// A retry prelude can revisit CLOSE after the catch already exited this
 	// loop. An outer frame can have the very same register number.
-	g := &s.loops[len(s.loops)-1]
+	g := &s.guards[len(s.guards)-1]
 	if g.depth != s.frames.Len() || g.end != pc || g.reg != dst {
 		return nil
 	}
 
-	cursor := s.popLoop()
+	guard := s.popGuard()
 
-	return cursor.Close()
+	return guard.cursor.Close()
 }
 
-// A continuation inside a loop keeps it live. At the close itself the last
-// dependent use is over. A negative PC leaves the entire indicated frame.
-func (s *execState) unwindLoops(depth, pc int, faults []error) []error {
-	for len(s.loops) > 0 {
-		g := &s.loops[len(s.loops)-1]
-		if g.depth < depth || (g.depth == depth && g.start < pc && pc < g.end) {
+// A negative PC leaves the entire indicated frame. When a catch skips an
+// inner wait's ordinary CLOSE, settle it before entering the outer handler.
+func (s *execState) unwindGuards(depth, pc int, faults []error) []error {
+	for len(s.guards) > 0 {
+		g := &s.guards[len(s.guards)-1]
+		if g.depth < depth || (g.depth == depth && pc >= 0 && s.guardContinues(g, pc)) {
 			break
 		}
 
-		cursor := s.popLoop()
-		if err := cursor.Close(); err != nil {
+		if payload := g.stopReaders(); payload != nil {
+			panic(&ownership.CursorPanic{Payload: payload, Cleanup: ownership.Join(faults...)})
+		}
+
+		guard := s.popGuard()
+		var err error
+		if guard.wait != nil {
+			err = guard.wait.Close()
+		} else {
+			err = guard.cursor.Close()
+		}
+
+		if err != nil {
 			faults = append(faults, err)
 		}
 	}
@@ -105,15 +127,37 @@ func (s *execState) unwindLoops(depth, pc int, faults []error) []error {
 	return faults
 }
 
-func (s *execState) leaveLoopFrame() {
-	if len(s.loops) != 0 {
-		s.execution.reporter.Notify(ownership.Join(s.unwindLoops(s.frames.Len(), -1, nil)...))
+func (s *execState) guardContinues(g *resourceGuard, pc int) bool {
+	if g.wait == nil {
+		return g.start < pc && pc < g.end
+	}
+
+	// Protected calls and catches inside a predicate or trigger leave the
+	// surrounding subscription live. A marked handler owns its own guarded
+	// CLOSE. An untriggered inner wait can have no handler of its own.
+	if !s.hasCaught {
+		return true
+	}
+
+	region, caught := s.tryCatch(s.caught.pc)
+	if !caught || region[2] != pc || g.start < region[0] || g.start > region[1] {
+		return true
+	}
+
+	handler, marked := s.cleanup[pc]
+
+	return marked && s.program.Bytecode[handler.Guard+1].Operands[0] == g.reg
+}
+
+func (s *execState) leaveGuardFrame() {
+	if len(s.guards) != 0 {
+		s.execution.reporter.Notify(ownership.Join(s.unwindGuards(s.frames.Len(), -1, nil)...))
 	}
 }
 
 // Suppressed operation errors have no caller for their known cleanup part.
 // Keep ordinary host joins opaque and finish reporting before the next attempt.
-func (s *execState) resumeLoops(err error) {
+func (s *execState) resumeGuards(err error) {
 	var faults []error
 	work := err
 	if failed, ok := err.(*ownership.CursorFailure); ok {
@@ -121,7 +165,7 @@ func (s *execState) resumeLoops(err error) {
 		faults = append(faults, failed.Cleanup)
 	}
 
-	fault := ownership.Join(s.unwindLoops(s.frames.Len(), s.pc, faults)...)
+	fault := ownership.Join(s.unwindGuards(s.frames.Len(), s.pc, faults)...)
 
 	// The subscription can be the first release to fail, even for a loan.
 	// Preserve the destination now and attach only actual faults at RETHROW.
@@ -180,7 +224,9 @@ func (s *execState) closeResource(pc int, closer io.Closer) error {
 	return closer.Close()
 }
 
-// Request cancellation at CLOSE prevents the synthetic RETHROW from running.
+// Cancellation before or during the guarded CLOSE can preempt RETHROW.
+// Attribute the work to its original instruction and keep the caller's
+// cause ahead of the release faults.
 func (s *execState) cancelRethrow(err error) error {
 	pending := s.execution.rethrow
 	if pending == nil {
@@ -188,6 +234,7 @@ func (s *execState) cancelRethrow(err error) error {
 	}
 
 	s.execution.rethrow = nil
+	s.lastPC = s.caught.originPC
 
-	return ownership.Join(pending.Work, err, pending.Cleanup)
+	return ownership.Join(pending.Work, ownership.WithCancellationCause(s.execution.Context, err), pending.Cleanup)
 }

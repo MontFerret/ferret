@@ -5,6 +5,7 @@ import (
 	"hash/fnv"
 	"sync"
 
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -18,7 +19,9 @@ type (
 
 	// StreamGroupValue owns the subscriptions established for one grouped wait.
 	StreamGroupValue struct {
-		arms []*streamGroupArm
+		arms   []*streamGroupArm
+		opened []runtime.OpenedStream
+		order  []int
 	}
 )
 
@@ -33,12 +36,34 @@ func NewStreamGroupValue(streams []runtime.Stream) runtime.Value {
 	return &StreamGroupValue{arms: arms}
 }
 
+// NewManagedStreamGroup retains declaration order for reads and the account's
+// actual commit order for settlement. Loans never appear in order.
+func NewManagedStreamGroup(opened []runtime.OpenedStream, order []int) *StreamGroupValue {
+	arms := make([]*streamGroupArm, len(opened))
+	for idx, stream := range opened {
+		arms[idx] = &streamGroupArm{stream: stream.Stream()}
+	}
+
+	return &StreamGroupValue{arms: arms, opened: opened, order: order}
+}
+
 func (v *StreamGroupValue) Iterate(timeout runtime.Duration) IteratorState {
 	return newStreamGroupIterator(v, timeout)
 }
 
 func (v *StreamGroupValue) Close() error {
 	var errs []error
+
+	if v.opened != nil {
+		// The guard has joined every reader. Retired handles return nil.
+		for i := len(v.order) - 1; i >= 0; i-- {
+			if err := v.closeArm(v.order[i]); err != nil {
+				errs = append(errs, err)
+			}
+		}
+
+		return ownership.Join(errs...)
+	}
 
 	for idx := range v.arms {
 		if err := v.closeArm(idx); err != nil {
@@ -68,6 +93,10 @@ func (v *StreamGroupValue) Copy() runtime.Value {
 func (v *StreamGroupValue) closeArm(idx int) error {
 	if idx < 0 || idx >= len(v.arms) {
 		return runtime.Error(runtime.ErrInvalidArgument, "stream group arm index is out of range")
+	}
+
+	if v.opened != nil {
+		return v.opened[idx].Close()
 	}
 
 	arm := v.arms[idx]

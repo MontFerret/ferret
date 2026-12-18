@@ -1,4 +1,4 @@
-# OWN.X3a draft · host acquisition through raw disposal
+# OWN.X3 draft · host acquisition through raw disposal
 
 This branch is a Go source migration preview. The [Beta specification](resource-ownership.md)
 and release defaults remain unchanged. The implementation follows
@@ -18,9 +18,10 @@ Without this option, callbacks receive a direct context and the default VM
 retains its register and frame cleanup rules. The native engine and retained
 debug execution stay on their existing paths. [OWN.X3b](#managed-traversal-in-ownx3b)
 extends the opt-in path to compiled `FOR` loops and standard `count()`.
-Stream and grouped waits, general construction, provider migration, codecs,
-engine delivery and bytecode migration remain separate. Do not enable this
-option for arbitrary unmigrated modules.
+[OWN.X3c](#managed-event-waits-in-ownx3c) covers compiled event waits.
+General construction, provider migration, codecs, engine delivery and
+bytecode migration remain separate. Do not enable this option for arbitrary
+unmigrated modules.
 
 ## Migrating producers
 
@@ -72,10 +73,10 @@ can store an alias and still fail. Publish before invoking it.
 ## Lifetime and handoff
 
 Compared with [Beta's call capability](resource-ownership.md#runtime-and-sdk-interface),
-the draft binds one execution permit at the first host call or fresh
-cursor admission. A context saved during A can spend the last slot during
-B in the same run. B then sees a full account. Use the current request and
-join workers before returning.
+the draft binds one execution permit at the first host call, fresh
+cursor admission or event wait. A context saved during A can spend the last
+slot during B in the same run. B then sees a full account. Use the current
+request and join workers before returning.
 Deriving a Go context can add cancellation restrictions. Masking request
 cancellation cannot remove the issuer's cancellation. The issuer seals and
 joins transfers, factories and their rollbacks before handoff or failure
@@ -185,6 +186,49 @@ unassigned faults once before the next attempt. See the
 [loop and recovery tests](../../../pkg/vm/managed_traversal_test.go),
 [scope and rethrow tests](../../../pkg/vm/managed_traversal_boundary_test.go)
 and [capacity and lease tests](../../../pkg/vm/managed_traversal_capacity_test.go).
+
+## Managed event waits in OWN.X3c
+
+In a managed run, a single event wait and each arm of `ANY` or `ALL`
+resolve the [stream grant](../../../pkg/runtime/stream_grant.go) once.
+An observable without a declaration opens a fresh subscription through
+`Subscribe`. A `runtime.FreshStream` factory or an undeclared subscription
+requires a free slot before it starts. A `runtime.BorrowedStream` can run
+at capacity. The lender keeps it alive and owns its release.
+
+```fql
+LET event = WAITFOR EVENT 'a' IN srcx() WHEN checkx(.)
+RETURN event + keepx()
+```
+
+With one slot, a fresh subscription keeps the account full during setup,
+the predicate and physical release. If the event is 5 and `keepx` publishes
+7, the result is 12. The publication keeps that slot until result close.
+A fresh count cursor, `FOR` cursor or second subscription inside the wait
+requires a second slot. A denied factory never starts, including on retry.
+See the [one-slot and recovery tests](../../../pkg/vm/managed_wait_recovery_test.go).
+
+The producer receives the I/O request without SDK admission rights. Setup
+is concurrent across arms. The trigger runs only after every arm is ready.
+Reading starts after the trigger. Single waits keep their per-read timeout.
+Groups share one deadline, `ANY` accepts the first qualifying event and
+`ALL` returns values in declaration order. A matched `ALL` arm or exhausted
+arm retires as soon as its reader exits. A loan also ends its local read.
+
+Setup failure stops new starts and joins launched work. A late successful
+factory retains its charge through rollback. Accepted fresh arms still live
+at group exit settle newest commit first. Each uses its canonical acquisition
+when present, otherwise its stream close. The reader shares this obligation.
+Keep provider work cooperative with cancellation. Ferret cannot force a
+blocked callback to return.
+
+An ordinary subscription close failure can select the operation's error
+handler. During recovery, secondary release faults follow the original work
+diagnostic on rethrow or reach the reporter before retry or fallback. Each
+attempt contributes at most once, even if two releases return the same error.
+See the [commit and rollback tests](../../../pkg/vm/managed_wait_setup_test.go),
+[reader lifetime tests](../../../pkg/vm/managed_wait_reader_test.go) and
+[close and cancellation tests](../../../pkg/vm/managed_wait_close_test.go).
 
 ## Migrating result consumers
 

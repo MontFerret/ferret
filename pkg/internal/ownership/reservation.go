@@ -75,12 +75,16 @@ func (r Reservation) Commit(resource ManagedResource) error {
 // CommitAcquisition spends the reservation using an already validated
 // canonical snapshot. The live owner and budget are checked at commit.
 func (r Reservation) CommitAcquisition(candidate Acquisition) error {
+	return r.commitAcquisition(candidate, nil)
+}
+
+func (r Reservation) commitAcquisition(candidate Acquisition, arm *StreamScope) error {
 	g := r.currentGrant()
 	if g == nil {
 		return ErrUnavailable
 	}
 
-	by, err := g.commit(candidate.state, r.ticket, cancellation{})
+	by, err := g.commit(candidate.state, r.ticket, cancellation{}, arm)
 
 	return by.explain(err)
 }

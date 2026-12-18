@@ -301,30 +301,31 @@ func (p *privateGrant) publish() error {
 // never settles it, the issuing execution settles it at termination.
 func openPrivate[T any](scope, ctx context.Context, handle bool, open func(context.Context) (T, error), acquisitionOf func(T) Acquisition) (_ T, _ *privateGrant, err error) {
 	var zero T
+	arm, _ := scope.(*ownership.StreamScope)
 	owner, standalone, err := privateScope(scope, handle)
 	if err != nil {
-		return zero, nil, err
+		return zero, nil, arm.Rejected(err)
 	}
 
-	committed := false
+	transferred := false
 	defer func() {
-		if !committed {
+		if !transferred {
 			_ = owner.Drain()
 		}
 	}()
 
 	ticket, err := owner.PermitContext(ctx).Reserve()
 	if err != nil {
-		return zero, nil, err
+		return zero, nil, arm.Rejected(err)
 	}
 
 	if err := ticket.Start(); err != nil {
-		return zero, nil, err
+		return zero, nil, arm.Rejected(err)
 	}
 
 	var candidate Acquisition
 	defer func() {
-		if committed {
+		if transferred {
 			return
 		}
 
@@ -337,11 +338,18 @@ func openPrivate[T any](scope, ctx context.Context, handle bool, open func(conte
 	}
 
 	candidate = acquisitionOf(output)
-	if err := ticket.CommitAcquisition(candidate); err != nil {
-		return zero, nil, err
+	if arm != nil && arm.Order != nil {
+		// The group takes even a refused transfer for rollback after join.
+		err = arm.CommitArm(ticket, candidate, owner)
+		transferred = true
+	} else {
+		err = ticket.CommitAcquisition(candidate)
+		transferred = err == nil
 	}
 
-	committed = true
+	if err != nil {
+		return zero, nil, err
+	}
 
 	return output, &privateGrant{owner: owner, acquisition: candidate, standalone: standalone}, nil
 }

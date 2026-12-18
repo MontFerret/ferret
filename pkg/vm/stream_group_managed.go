@@ -3,44 +3,113 @@ package vm
 import (
 	"context"
 	"errors"
+	"sync"
 
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
+	"github.com/MontFerret/ferret/v2/pkg/vm/internal/data"
 )
 
-// openStreamGroup opens every arm of a grouped wait through the producer's
-// stream grant, reserving one slot of scope's account before each fresh
-// subscription. When a later arm fails, is refused by the budget or panics,
-// every arm already opened is settled once in reverse order and the primary
-// failure is preserved. This is the activation target for OpStreamGroup in
-// Task 2.7e; production dispatch still uses subscribeStreamGroup.
-func openStreamGroup(scope, ctx context.Context, descriptors []streamGroupDescriptor) (_ []runtime.OpenedStream, err error) {
-	opened := make([]runtime.OpenedStream, 0, len(descriptors))
-	completed := false
-	defer func() {
-		if completed {
-			return
+type managedStreamArm struct {
+	work    error
+	payload any
+	scope   ownership.StreamScope
+	aborted bool
+}
+
+// Each arm resolves and subscribes independently under the same execution
+// permit. Admission serializes only the actual reservation and transfer.
+// Never infer transfer order from a provider returning or a worker exiting.
+func openStreamGroup(ctx context.Context, permit ownership.Permit, descriptors []streamGroupDescriptor) (*data.StreamGroupValue, error) {
+	setup, cancel := context.WithCancelCause(ctx)
+	defer cancel(nil)
+
+	order := make([]int, 0, len(descriptors))
+	opened := make([]runtime.OpenedStream, len(descriptors))
+	arms := make([]managedStreamArm, len(descriptors))
+
+	var workers sync.WaitGroup
+	for i, d := range descriptors {
+		if setup.Err() != nil {
+			break
 		}
 
-		for idx := len(opened) - 1; idx >= 0; idx-- {
-			if closeErr := opened[idx].Close(); closeErr != nil {
-				err = errors.Join(err, closeErr)
+		arm := &arms[i]
+		arm.scope = ownership.StreamScope{
+			CursorScope: ownership.CursorScope{Context: ctx, Permit: permit},
+			Order:       &order,
+			Index:       i,
+		}
+		workers.Go(func() {
+			defer func() {
+				arm.payload = recover()
+				if arm.work != nil || arm.payload != nil {
+					arm.aborted = context.Cause(setup) == errStreamGroupSetupAborted
+					cancel(errStreamGroupSetupAborted)
+				}
+			}()
+
+			if setup.Err() == nil {
+				opened[i], arm.work = runtime.OpenScopedStream(&arm.scope, setup, d.observable, runtime.Subscription{
+					EventName: d.eventName,
+					Options:   d.options,
+				})
 			}
-		}
-	}()
-
-	for _, descriptor := range descriptors {
-		stream, openErr := runtime.OpenScopedStream(scope, ctx, descriptor.observable, runtime.Subscription{
-			EventName: descriptor.eventName,
-			Options:   descriptor.options,
 		})
-		if openErr != nil {
-			return nil, openErr
-		}
-
-		opened = append(opened, stream)
 	}
 
-	completed = true
+	workers.Wait()
+	group := data.NewManagedStreamGroup(opened, order)
+	if setup.Err() == nil {
+		return group, nil
+	}
 
-	return opened, nil
+	// Preserve declaration order for independent setup failures and panics.
+	// Only the work channel can contain fail-fast cancellation. A release
+	// returning the very same sentinel is a real, independent occurrence.
+	var cleanup error
+	var payload any
+	for i := range arms {
+		if payload == nil {
+			payload = arms[i].payload
+		}
+
+		cleanup = ownership.Join(cleanup, arms[i].scope.Rollback())
+	}
+
+	cleanup = ownership.Join(cleanup, group.Close())
+	if payload != nil {
+		if cleanup != nil {
+			panic(&ownership.CursorPanic{Payload: payload, Cleanup: cleanup})
+		}
+
+		panic(payload)
+	}
+
+	var work error
+	for _, arm := range arms {
+		if arm.scope.AdmissionCanceled {
+			continue
+		}
+
+		if arm.aborted && (errors.Is(arm.work, context.Canceled) || errors.Is(arm.work, errStreamGroupSetupAborted)) {
+			arm.work = stripStreamGroupInternalCancellation(arm.work)
+		}
+
+		work = ownership.Join(work, arm.work)
+	}
+
+	if canceled := ctx.Err(); canceled != nil {
+		if !errors.Is(work, canceled) {
+			work = ownership.Join(work, ownership.Cancellation(ctx))
+		} else {
+			work = ownership.WithCancellationCause(ctx, work)
+		}
+	}
+
+	if cleanup != nil {
+		return nil, &ownership.CursorFailure{Work: work, Cleanup: cleanup}
+	}
+
+	return nil, work
 }

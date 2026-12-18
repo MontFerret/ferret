@@ -177,14 +177,15 @@ required for these reductions; namespaced selectors remain ordinary calls.
 ## Resource ownership
 
 The default VM uses the alpha rules below. The [Beta specification](resource-ownership.md)
-remains the active migration reference. The [OWN.X3a draft](own-x3a.md)
+remains the active migration reference. The [OWN.X3 draft](own-x3a.md)
 integrates one opt-in host path using the same canonical acquisitions as the
 [isolated ledger](resource-ownership-qualification.md#task-27c--canonical-handles-and-isolated-ledger).
 
 Native functions take `context.Context`. Default and retained debug execution
 provide a direct context without admission. With `vm.WithResourceLimit(n)`,
 normal `Run` masks inherited permits at entry, creates an independent finite
-account and binds its authority at the first host call or fresh cursor.
+account and binds its authority at the first host call, fresh cursor or
+event wait.
 That authority survives protected calls and retries. Host results are borrowed
 data. Publications stay with the execution until terminal cleanup or automatic
 handoff to the raw result.
@@ -218,19 +219,29 @@ The register borrows the iterator. A guard owns the cursor before its first
 use and settles it at exhaustion or `LIMIT`. After FQL recovery, the resumed
 frame and instruction determine which guards remain live. Exited guards
 settle inner first, including on a protected function unwind. Returning or
-replacing a frame ends its remaining loops. Terminal cleanup revokes admission
-and settles every committed cursor still open before joining workers, because
-each fresh cursor holds a private scope until release. That includes guards
-and cursors a registered function abandoned, newest acquisition first. See [loop guards](../../../pkg/vm/loop_guard.go).
+replacing a frame ends its remaining loops and waits. Terminal cleanup
+revokes admission, joins stream readers and settles the remaining private
+handles in reverse commit order, including cursors a registered function
+abandoned. It can then join pending admissions and rollbacks. See the
+[guard stack](../../../pkg/vm/loop_guard.go).
+
+In the same opt-in runs, [event waits](own-x3a.md#managed-event-waits-in-ownx3c)
+use a [wait guard](../../../pkg/vm/wait_guard.go) for the subscription.
+The [group opener](../../../pkg/vm/stream_group_managed.go) binds one
+permit before launching workers and records each fresh arm's index at
+commit under the account lock. A rejected factory output stays charged
+through rollback after the workers join. The trigger sees a fully armed
+group. Each retiring arm ends its read before release, and the guard joins
+all other readers before draining live arms. The register and iterator
+borrow the handle, so frame disposal cannot replay a close failure.
 
 Default execution, unmarked iterations and older programs retain the legacy
 path. Recompile source to opt into managed traversal when a program predates
 the markers. A declared loan stays borrowed and other legacy sources use
 `Iterate` with the alpha close rule. The markers are optional metadata, so
 the artifact schema version is unchanged and older artifacts still load.
-A singular WAITFOR
-subscription has one release shared by the stream value and its reading
-cursor, so it closes exactly once at the loop's close instruction.
+On the default path a single WAITFOR subscription still has one release
+shared by the stream value and its reading cursor.
 
 Runtime values may own closable resources. `runtime.Resource` adds a stable live
 resource identity to `io.Closer`. The legacy VM compares managed resources by

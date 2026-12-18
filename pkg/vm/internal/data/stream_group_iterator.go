@@ -8,6 +8,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -31,6 +32,7 @@ type (
 		timer       *time.Timer
 		active      []bool
 		armCancels  []context.CancelFunc
+		exited      []sync.WaitGroup
 		workers     sync.WaitGroup
 		activeCount int
 		timeout     time.Duration
@@ -52,7 +54,7 @@ func newStreamGroupIterator(group *StreamGroupValue, timeout runtime.Duration) *
 		active[idx] = true
 	}
 
-	return &StreamGroupIterator{
+	it := &StreamGroupIterator{
 		group:       group,
 		timeout:     resolvedTimeout,
 		done:        make(chan struct{}),
@@ -64,6 +66,11 @@ func newStreamGroupIterator(group *StreamGroupValue, timeout runtime.Duration) *
 		value:       runtime.None,
 		key:         runtime.None,
 	}
+	if group.opened != nil {
+		it.exited = make([]sync.WaitGroup, len(group.arms))
+	}
+
+	return it
 }
 
 func (it *StreamGroupIterator) Next(ctx context.Context) error {
@@ -102,6 +109,10 @@ func (it *StreamGroupIterator) Next(ctx context.Context) error {
 			if event.closed {
 				_, err := it.completeArm(event.index)
 				if err != nil {
+					if it.exited != nil {
+						return &ownership.CursorFailure{Cleanup: err}
+					}
+
 					return err
 				}
 
@@ -117,8 +128,10 @@ func (it *StreamGroupIterator) Next(ctx context.Context) error {
 				return err
 			}
 
+			// A provider panic must leave the iterator joinable.
+			value := event.message.Value()
 			it.mu.Lock()
-			it.value = event.message.Value()
+			it.value = value
 			it.key = runtime.NewInt(event.index)
 			it.mu.Unlock()
 
@@ -153,6 +166,16 @@ func (it *StreamGroupIterator) ArmDone(index runtime.Int) error {
 }
 
 func (it *StreamGroupIterator) Close() error {
+	if it.exited != nil {
+		payload := it.StopReaders()
+		err := it.group.Close()
+		if payload != nil {
+			panic(&ownership.CursorPanic{Payload: payload, Cleanup: err})
+		}
+
+		return err
+	}
+
 	it.mu.Lock()
 
 	if it.closed {
@@ -192,6 +215,28 @@ func (it *StreamGroupIterator) Close() error {
 	return err
 }
 
+// StopReaders ends the local borrow without settling the subscription.
+// A winning ANY arm can race a sibling's Read panic. Join before observing
+// the final panic set, outside the mutex and before any physical release.
+func (it *StreamGroupIterator) StopReaders() any {
+	it.mu.Lock()
+	it.closed = true
+	cancel, timer := it.cancel, it.timer
+	it.mu.Unlock()
+
+	if cancel != nil {
+		cancel()
+		timer.Stop()
+		<-it.done
+	}
+
+	if idx, ok := it.takeWorkerPanic(); ok {
+		return it.group.arms[it.lowestWorkerPanic(idx)].panicValue
+	}
+
+	return nil
+}
+
 func (it *StreamGroupIterator) String() string {
 	return "[StreamGroupIterator]"
 }
@@ -216,9 +261,17 @@ func (it *StreamGroupIterator) start(ctx context.Context) {
 		it.mu.Unlock()
 
 		for idx, arm := range it.group.arms {
+			if it.exited != nil && groupCtx.Err() != nil {
+				break
+			}
+
 			armCtx, armCancel := context.WithCancel(groupCtx)
 			it.mu.Lock()
 			it.armCancels[idx] = armCancel
+			if it.exited != nil {
+				it.exited[idx].Add(1)
+			}
+
 			it.mu.Unlock()
 			it.workers.Add(1)
 
@@ -240,8 +293,16 @@ func (it *StreamGroupIterator) consumeArm(ctx context.Context, index int, stream
 			it.panics <- index
 		}
 
+		if it.exited != nil {
+			it.exited[index].Done()
+		}
+
 		it.workers.Done()
 	}()
+
+	if it.exited != nil && ctx.Err() != nil {
+		return
+	}
 
 	messages := stream.Read(ctx)
 	for {
@@ -325,6 +386,9 @@ func (it *StreamGroupIterator) completeArm(index int) (int, error) {
 
 	if cancel != nil {
 		cancel()
+		if it.exited != nil {
+			it.exited[index].Wait()
+		}
 	}
 
 	return remaining, it.group.closeArm(index)
