@@ -182,9 +182,9 @@ func (c *WaitCompiler) buildProtectedPredicateGroupRecovery(
 		protectedTimeout = c.ctx.Program.Emitter.NewLabel()
 	}
 
-	startCatch := c.ctx.Program.Emitter.Size()
+	startCatch := c.ctx.Program.Emitter.MarkAnchor()
 	c.emitWaitPredicateGroupPollLoopWithRecovery(config, state, protectedTimeout, endLabel)
-	endCatchExclusive := c.ctx.Program.Emitter.Size()
+	endCatch := c.ctx.Program.Emitter.MarkAnchor()
 
 	if hasTimeout {
 		c.ctx.Program.Emitter.MarkLabel(protectedTimeout)
@@ -192,11 +192,10 @@ func (c *WaitCompiler) buildProtectedPredicateGroupRecovery(
 	}
 
 	return ProtectedRecoveryRegion{
-		Result:            state.resultReg,
-		StartCatch:        startCatch,
-		EndCatchExclusive: endCatchExclusive,
-		CatchHandlerPC:    -1,
-		HasTimeout:        hasTimeout,
+		Result:     state.resultReg,
+		StartCatch: startCatch,
+		EndCatch:   endCatch,
+		HasTimeout: hasTimeout,
 	}
 }
 
@@ -220,7 +219,7 @@ func (c *WaitCompiler) buildProtectedEventRecovery(
 	c.ctx.Program.Emitter.EmitBoolean(errorStateReg, false)
 	c.ctx.Program.Emitter.EmitBoolean(streamReadyReg, false)
 
-	startCatch := c.ctx.Program.Emitter.Size()
+	startCatch := c.ctx.Program.Emitter.MarkAnchor()
 	state, ok := c.buildWaitEventState(ctx)
 	if !ok {
 		return ProtectedRecoveryRegion{Result: bytecode.NoopOperand}
@@ -244,7 +243,7 @@ func (c *WaitCompiler) buildProtectedEventRecovery(
 	c.ctx.Program.Emitter.MarkLabel(cleanup)
 	c.emitWaitEventCleanupIfReady(state, streamReg, streamReadyReg)
 
-	endCatchExclusive := c.ctx.Program.Emitter.Size()
+	endCatch := c.ctx.Program.Emitter.MarkAnchor()
 
 	if hasTimeout {
 		c.ctx.Program.Emitter.EmitJumpIfTrue(timeoutStateReg, timeoutLabel)
@@ -252,7 +251,7 @@ func (c *WaitCompiler) buildProtectedEventRecovery(
 	c.ctx.Program.Emitter.EmitJumpIfTrue(errorStateReg, routeRecovery)
 	c.ctx.Program.Emitter.EmitJump(endLabel)
 
-	errorPreludePC := c.ctx.Program.Emitter.Size()
+	errorPrelude := c.ctx.Program.Emitter.MarkAnchor()
 	c.ctx.Program.Emitter.EmitBoolean(errorStateReg, true)
 	if hasTimeout {
 		c.ctx.Program.Emitter.EmitBoolean(timeoutStateReg, false)
@@ -268,11 +267,11 @@ func (c *WaitCompiler) buildProtectedEventRecovery(
 	c.ctx.Program.Emitter.EmitJump(recoveryLabel)
 
 	return ProtectedRecoveryRegion{
-		Result:            resultReg,
-		StartCatch:        startCatch,
-		EndCatchExclusive: endCatchExclusive,
-		CatchHandlerPC:    errorPreludePC,
-		HasTimeout:        hasTimeout,
+		Result:       resultReg,
+		StartCatch:   startCatch,
+		EndCatch:     endCatch,
+		CatchHandler: errorPrelude,
+		HasTimeout:   hasTimeout,
 	}
 }
 
@@ -298,7 +297,7 @@ func (c *WaitCompiler) buildProtectedPredicateRecovery(
 		protectedTimeout = c.ctx.Program.Emitter.NewLabel()
 	}
 
-	startCatch := c.ctx.Program.Emitter.Size()
+	startCatch := c.ctx.Program.Emitter.MarkAnchor()
 
 	c.ctx.Program.Emitter.MarkLabel(start)
 	valueReg := c.emitWaitPredicatePollIteration(config, state, start, success, protectedTimeout)
@@ -307,7 +306,7 @@ func (c *WaitCompiler) buildProtectedPredicateRecovery(
 	c.emitWaitSuccessResult(config.mode, state.resultReg, valueReg)
 	c.ctx.Program.Emitter.EmitJump(endLabel)
 
-	endCatchExclusive := c.ctx.Program.Emitter.Size()
+	endCatch := c.ctx.Program.Emitter.MarkAnchor()
 
 	if hasTimeout {
 		c.ctx.Program.Emitter.MarkLabel(protectedTimeout)
@@ -315,10 +314,9 @@ func (c *WaitCompiler) buildProtectedPredicateRecovery(
 	}
 
 	return ProtectedRecoveryRegion{
-		Result:            state.resultReg,
-		StartCatch:        startCatch,
-		EndCatchExclusive: endCatchExclusive,
-		CatchHandlerPC:    -1,
-		HasTimeout:        hasTimeout,
+		Result:     state.resultReg,
+		StartCatch: startCatch,
+		EndCatch:   endCatch,
+		HasTimeout: hasTimeout,
 	}
 }

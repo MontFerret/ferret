@@ -7,8 +7,20 @@ import (
 type (
 	CatchJumpMode int
 
+	// CatchStack records protected regions as emitter anchors while lowering.
+	// Clauses can insert instructions ahead of a region after it is recorded,
+	// so regions resolve to catch-table entries only when the program is built.
 	CatchStack struct {
-		entries []bytecode.Catch
+		entries []catchRegion
+	}
+
+	catchRegion struct {
+		start   Anchor
+		end     Anchor
+		handler Anchor
+		// resumeAtEnd sends a caught failure to the region's last instruction
+		// instead of a separate handler.
+		resumeAtEnd bool
 	}
 )
 
@@ -19,38 +31,44 @@ const (
 
 func NewCatchStack() *CatchStack {
 	return &CatchStack{
-		entries: make([]bytecode.Catch, 0),
+		entries: make([]catchRegion, 0),
 	}
 }
 
-func (cs *CatchStack) Push(start, end, jump int) {
-	cs.entries = append(cs.entries, bytecode.Catch{start, end, jump})
+// Push records a region that covers the instructions from start up to the
+// end boundary and sends a caught failure to the handler boundary. Push a
+// region after every region nested in it: lookup takes the first entry that
+// covers the failing instruction.
+func (cs *CatchStack) Push(start, end, handler Anchor) {
+	cs.entries = append(cs.entries, catchRegion{start: start, end: end, handler: handler})
 }
 
-func (cs *CatchStack) Pop() {
-	if len(cs.entries) > 0 {
-		cs.entries = cs.entries[:len(cs.entries)-1]
-	}
+// PushResumeAtEnd records a region whose caught failure resumes at the
+// region's last instruction.
+func (cs *CatchStack) PushResumeAtEnd(start, end Anchor) {
+	cs.entries = append(cs.entries, catchRegion{start: start, end: end, resumeAtEnd: true})
 }
 
-func (cs *CatchStack) Find(pos int) (bytecode.Catch, bool) {
-	for _, c := range cs.entries {
-		if pos >= c[0] && pos <= c[1] {
-			return c, true
+// Resolve returns the catch table for the emitter's current code, with
+// inclusive ranges, in push order.
+func (cs *CatchStack) Resolve(emitter *Emitter) []bytecode.Catch {
+	table := make([]bytecode.Catch, 0, len(cs.entries))
+
+	for _, region := range cs.entries {
+		start := emitter.AnchorPosition(region.start)
+		end := emitter.AnchorPosition(region.end) - 1
+
+		if end < start {
+			PanicInvariantf("empty catch region at pc %d", start)
 		}
+
+		handler := end
+		if !region.resumeAtEnd {
+			handler = emitter.AnchorPosition(region.handler)
+		}
+
+		table = append(table, bytecode.Catch{start, end, handler})
 	}
 
-	return bytecode.Catch{}, false
-}
-
-func (cs *CatchStack) Clear() {
-	cs.entries = cs.entries[:0]
-}
-
-func (cs *CatchStack) Len() int {
-	return len(cs.entries)
-}
-
-func (cs *CatchStack) All() []bytecode.Catch {
-	return cs.entries
+	return table
 }
