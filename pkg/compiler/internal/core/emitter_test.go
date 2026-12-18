@@ -57,6 +57,46 @@ func TestEmitterAnchorsAfterTruncationMoveToTheNewEnd(t *testing.T) {
 	}
 }
 
+func TestEmitterTruncatePreservesAnchorOrder(t *testing.T) {
+	for name, emitter := range map[string]*core.Emitter{
+		"normal":        core.NewEmitter(),
+		"position only": core.NewPositionOnlyEmitter(),
+	} {
+		t.Run(name, func(t *testing.T) {
+			emitter.Truncate(0)
+			start := emitter.MarkAnchor()
+			emitter.EmitA(bytecode.OpLoadNone, 1)
+			loop := emitter.NewLabel()
+			emitter.MarkLabel(loop)
+			atCut := emitter.MarkAnchor()
+			same := emitter.MarkAnchor()
+			emitter.EmitA(bytecode.OpLoadNone, 2)
+			inside := emitter.MarkAnchor()
+			emitter.EmitA(bytecode.OpLoadNone, 3)
+			end := emitter.MarkAnchor()
+			emitter.InsertAx(loop, bytecode.OpLoadArray, 4, 0)
+
+			emitter.Truncate(1)
+			emitter.Truncate(1)
+			emitter.EmitA(bytecode.OpLoadNone, 5)
+			appended := emitter.MarkAnchor()
+			anchors := []core.Anchor{start, atCut, same, inside, end, appended}
+			for i, want := range []int{0, 1, 1, 1, 1, 2} {
+				if got := emitter.AnchorPosition(anchors[i]); got != want {
+					t.Errorf("anchor %d after append = %d, want %d", i, got, want)
+				}
+			}
+
+			emitter.Truncate(0)
+			for i, anchor := range anchors {
+				if got := emitter.AnchorPosition(anchor); got != 0 {
+					t.Errorf("anchor %d after truncating to zero = %d", i, got)
+				}
+			}
+		})
+	}
+}
+
 func TestEmitterInsertionRetargetsBackwardReferences(t *testing.T) {
 	emitter := core.NewEmitter()
 	outerStart := emitter.NewLabel("outer", "start")

@@ -115,10 +115,10 @@ func (e *Emitter) Truncate(size int) {
 		PanicInvariantf("invalid emitter truncate size: %d", size)
 	}
 
-	for i, addr := range e.anchors {
-		if addr > size {
-			e.anchors[i] = size
-		}
+	// Anchors are appended at the current end. Insertion and truncation
+	// preserve their order, so only a suffix can lie past the new end.
+	for i := len(e.anchors) - 1; i >= 0 && e.anchors[i] > size; i-- {
+		e.anchors[i] = size
 	}
 
 	if e.positionOnly {
