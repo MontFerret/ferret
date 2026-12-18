@@ -123,7 +123,16 @@ release. A measurable iterable still supplies its length without a scan.
 A registered function can pass its original context as the scope of
 `runtime.OpenScopedCursor(scope, request, source)` and use a derived I/O
 request. Defer `cursor.Close()` on success and settle the cursor before
-returning. The issuer joins private operations at the end of the run.
+returning. A cursor the function abandons keeps its slot until the run ends.
+Terminal cleanup then revokes admission and settles every committed cursor
+still open, newest acquisition first, so one abandoned inside a loop body is
+released before that loop's own cursor. Its release faults follow the
+[terminal fault rules](#errors-and-reporting). A later `Close` returns nil.
+A `Close` that races the settlement can return `ErrOwnershipUnavailable`,
+as any settlement after a concurrent drain does; the release still happens
+once. The issuer
+still joins operations that are opening or rolling back. See the
+[abandonment tests](../../../pkg/vm/managed_traversal_abandoned_test.go).
 The original issuer and the request can each prevent admission.
 Passing only a derived context as the scope loses the cursor capability.
 Implicit `OpenCursor` and `ForEach` calls cannot use this VM capability.

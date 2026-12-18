@@ -88,7 +88,7 @@ func OpenScopedStream(scope, ctx context.Context, source Observable, subscriptio
 		return OpenedStream{}, ErrInvalidAcquisition
 	}
 
-	stream, private, err := openPrivate(scope, ctx, grant.open, releaseOf[Stream])
+	stream, private, err := openPrivate(scope, ctx, true, grant.open, releaseOf[Stream])
 	if err != nil {
 		return OpenedStream{}, err
 	}

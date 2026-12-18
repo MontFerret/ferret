@@ -210,8 +210,9 @@ use and settles it at exhaustion or `LIMIT`. After FQL recovery, the resumed
 frame and instruction determine which guards remain live. Exited guards
 settle inner first, including on a protected function unwind. Returning or
 replacing a frame ends its remaining loops. Terminal cleanup revokes admission
-and settles guards before joining workers because each fresh cursor holds a
-private scope until release. See [loop guards](../../../pkg/vm/loop_guard.go).
+and settles every committed cursor still open before joining workers, because
+each fresh cursor holds a private scope until release. That includes guards
+and cursors a registered function abandoned, newest acquisition first. See [loop guards](../../../pkg/vm/loop_guard.go).
 
 Default execution, unmarked or unpaired iterations and older programs
 retain the legacy path. Recompile source to opt into managed traversal

@@ -17,6 +17,10 @@ type (
 		owner   *scope
 		cancel  cancellation
 		workers sync.WaitGroup
+		// held is the newest committed handle scope this permit opened that
+		// its handle has neither settled nor published. The scopes link back
+		// in commit order through their ledgers.
+		held *scope
 	}
 )
 
@@ -59,6 +63,18 @@ func (p Permit) ReserveContext(ctx context.Context) (Reservation, error) {
 // whatever context its operation reserves with. A revoked permit, or one
 // issued by a nested scope, has no authority to open another scope.
 func (p Permit) Private() (Owner, error) {
+	return p.private(false)
+}
+
+// PrivateHandle opens a private scope like Private for an operation whose
+// result is a handle, such as a cursor, rather than the calling frame. Once
+// the scope commits an acquisition, SettleAbandoned can settle it for a handle
+// that never settles or publishes.
+func (p Permit) PrivateHandle() (Owner, error) {
+	return p.private(true)
+}
+
+func (p Permit) private(handle bool) (Owner, error) {
 	if p.grant == nil {
 		return Owner{}, ErrUnavailable
 	}
@@ -77,7 +93,7 @@ func (p Permit) Private() (Owner, error) {
 		return Owner{}, g.cancel.explain(context.Canceled)
 	}
 
-	child := Owner{&scope{account: g.account, parent: g.owner, origin: g}}
+	child := Owner{&scope{account: g.account, parent: g.owner, origin: g, handle: handle}}
 	g.workers.Add(1)
 	g.account.mu.Unlock()
 
@@ -100,6 +116,67 @@ func (p Permit) Revoke() {
 		g.owner = nil
 		root.revokePending()
 	}
+}
+
+// SettleAbandoned revokes the permit, then settles every committed handle
+// scope that its handle has neither settled nor published, newest commit
+// first, appending one error per failed release. Call it only when no handle
+// can still be in legitimate use, such as after every callback of an execution
+// has returned. An uncommitted operation is left to its rollback; Seal joins it.
+func (p Permit) SettleAbandoned(failures []error) []error {
+	if p.grant == nil {
+		return failures
+	}
+
+	p.Revoke()
+
+	// Revocation makes every private scope of this permit inactive, so no
+	// commit can extend the list while it is drained.
+	g := p.grant
+	for {
+		g.account.mu.Lock()
+		s := g.held
+		if s == nil {
+			g.account.mu.Unlock()
+
+			return failures
+		}
+
+		g.unhold(s)
+		g.account.mu.Unlock()
+
+		failures = Owner{s}.DrainInto(failures)
+	}
+}
+
+// hold links a committed handle scope as the newest held one. The caller
+// holds the account lock.
+func (g *grant) hold(s *scope) {
+	s.ledger.heldPrev = g.held
+	if g.held != nil {
+		g.held.ledger.heldNext = s
+	}
+
+	g.held = s
+	s.held = true
+}
+
+// unhold unlinks a held scope before it drains. The caller holds the account
+// lock.
+func (g *grant) unhold(s *scope) {
+	l := s.ledger
+	if l.heldNext != nil {
+		l.heldNext.ledger.heldPrev = l.heldPrev
+	} else {
+		g.held = l.heldPrev
+	}
+
+	if l.heldPrev != nil {
+		l.heldPrev.ledger.heldNext = l.heldNext
+	}
+
+	l.heldPrev, l.heldNext = nil, nil
+	s.held = false
 }
 
 // Seal prevents further starts and waits for accepted operations, including
@@ -230,6 +307,9 @@ func (g *grant) commit(key *acquisitionState, r *reservation, request cancellati
 	}
 
 	g.owner.register(key)
+	if s := g.owner; s.handle && !s.held && s.origin != nil {
+		s.origin.hold(s)
+	}
 
 	return cancellation{}, nil
 }

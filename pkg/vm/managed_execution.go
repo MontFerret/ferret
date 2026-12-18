@@ -109,8 +109,11 @@ func (e *managedExecution) bind() context.Context {
 	return invocation.BindExecution(e.Context, e.OwnershipPermit(), e.reporter)
 }
 
-// Each private cursor is itself a worker that Seal joins. Stop admission
-// before terminal unwind, then settle those cursors before waiting.
+// Each private cursor is itself a worker that Seal joins. Every callback has
+// returned by now, so a committed cursor still open is abandoned: a host that
+// never closed it, or a live loop guard. Revoke admission and settle them all
+// newest first, so a cursor abandoned inside a loop body precedes the loop's
+// own. Seal then joins only operations still opening or rolling back.
 func (s *execState) sealAndDrainPrivate(failures []error) []error {
 	// A panic in a cleanup handler can prevent its RETHROW.
 	if pending := s.execution.rethrow; pending != nil {
@@ -118,8 +121,9 @@ func (s *execState) sealAndDrainPrivate(failures []error) []error {
 		s.execution.rethrow = nil
 	}
 
+	failures = s.execution.permit.SettleAbandoned(failures)
 	if len(s.loops) != 0 {
-		s.execution.permit.Revoke()
+		// Fresh loop cursors are settled already; this only ends the guards.
 		failures = s.unwindLoops(-1, -1, failures)
 	}
 

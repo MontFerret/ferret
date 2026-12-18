@@ -148,7 +148,11 @@ func openImplicitCursor(ctx context.Context, source Iterable) (Cursor, context.C
 // authority from scope. A fresh grant under a Ferret-issued scope reserves one
 // slot of the enclosing account before the factory runs and holds the cursor
 // in a private scope. That scope stays bound to the issuing execution or isolated
-// invocation. After revocation the cursor can only be closed. The issuer's
+// invocation. After revocation the cursor can only be closed. Close the cursor
+// before the issuing call returns: a managed VM settles any cursor still open
+// when its run ends, after which Close returns nil. A Close racing that
+// settlement can instead return ErrOwnershipUnavailable; the cursor is still
+// released exactly once. The issuer's
 // cancellation rejects admission regardless of the request. A managed VM
 // supplies the request without SDK authority to the grant and factory.
 // Cancellation of that request can also prevent a fresh open.
@@ -236,7 +240,7 @@ func (c *Cursor) Publish() error {
 }
 
 func openFreshCursor(scope, ctx context.Context, open CursorFactory) (Cursor, error) {
-	iter, grant, err := openPrivate(scope, ctx, open, releaseOf[Iterator])
+	iter, grant, err := openPrivate(scope, ctx, true, open, releaseOf[Iterator])
 	if err != nil {
 		return Cursor{}, err
 	}
@@ -292,10 +296,12 @@ func (p *privateGrant) publish() error {
 // operation's private scope. On any failure the reservation is refunded and a
 // still producer-owned output is released, while a foreign or settled handle is
 // left to its owner. A failed factory keeps its partial output; its error is
-// returned with ErrOwnershipUnavailable when the invocation was revoked.
-func openPrivate[T any](scope, ctx context.Context, open func(context.Context) (T, error), acquisitionOf func(T) Acquisition) (_ T, _ *privateGrant, err error) {
+// returned with ErrOwnershipUnavailable when the invocation was revoked. A
+// handle output, such as a cursor, outlives the calling frame: if its holder
+// never settles it, the issuing execution settles it at termination.
+func openPrivate[T any](scope, ctx context.Context, handle bool, open func(context.Context) (T, error), acquisitionOf func(T) Acquisition) (_ T, _ *privateGrant, err error) {
 	var zero T
-	owner, standalone, err := privateScope(scope)
+	owner, standalone, err := privateScope(scope, handle)
 	if err != nil {
 		return zero, nil, err
 	}
@@ -343,11 +349,20 @@ func openPrivate[T any](scope, ctx context.Context, open func(context.Context) (
 // privateScope opens the operation's private scope. An issued scope publishes
 // to its owner under its invocation's restrictions; a standalone operation
 // owns an account of one.
-func privateScope(scope context.Context) (ownership.Owner, bool, error) {
+func privateScope(scope context.Context, handle bool) (ownership.Owner, bool, error) {
 	permit, kind := admissionOf(scope)
 	switch kind {
 	case admissionIssued:
-		owner, err := permit.Private()
+		var (
+			owner ownership.Owner
+			err   error
+		)
+
+		if handle {
+			owner, err = permit.PrivateHandle()
+		} else {
+			owner, err = permit.Private()
+		}
 
 		return owner, false, err
 	case admissionLost:
