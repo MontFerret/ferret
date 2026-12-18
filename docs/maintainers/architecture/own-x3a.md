@@ -210,7 +210,14 @@ See the [one-slot and recovery tests](../../../pkg/vm/managed_wait_recovery_test
 
 The producer receives the I/O request without SDK admission rights. Setup
 is concurrent across arms. The trigger runs only after every arm is ready.
-Reading starts after the trigger. Single waits keep their per-read timeout.
+Reading starts after the trigger. A managed single wait passes a cancellable
+child of the isolated request to `Read`. It keeps that reader through filtered
+messages and restarts the timeout for each `Next`. On every exit, including
+retry, unwind and panic, the guard cancels the read before settlement.
+Cancellation leaves the caller's request live and never closes a loan.
+The provider must stop its own forwarding workers when the read ends.
+Ferret can signal them but cannot join them through the stream interface.
+
 Groups share one deadline, `ANY` accepts the first qualifying event and
 `ALL` returns values in declaration order. A matched `ALL` arm or exhausted
 arm retires as soon as its reader exits. A loan also ends its local read.
@@ -222,12 +229,19 @@ when present, otherwise its stream close. The reader shares this obligation.
 Keep provider work cooperative with cancellation. Ferret cannot force a
 blocked callback to return.
 
+On caller cancellation during group setup, the coordinator skips canceled
+admissions and adds the cancellation sentinel and cause only if missing from
+the combined work errors. Providers can each return the same sentinel or
+cause. Those occurrences remain in declaration order, and each independent
+rollback or release failure survives even if it has the same identity.
+
 An ordinary subscription close failure can select the operation's error
 handler. During recovery, secondary release faults follow the original work
 diagnostic on rethrow or reach the reporter before retry or fallback. Each
 attempt contributes at most once, even if two releases return the same error.
 See the [commit and rollback tests](../../../pkg/vm/managed_wait_setup_test.go),
-[reader lifetime tests](../../../pkg/vm/managed_wait_reader_test.go) and
+[single-reader tests](../../../pkg/vm/managed_wait_single_test.go),
+[group reader tests](../../../pkg/vm/managed_wait_reader_test.go) and
 [close and cancellation tests](../../../pkg/vm/managed_wait_close_test.go).
 
 ## Migrating result consumers

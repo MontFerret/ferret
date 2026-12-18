@@ -82,7 +82,12 @@ func (s *execState) takeWait(value runtime.Value) waitStream {
 }
 
 func (s *execState) stopReaders(g *resourceGuard) any {
-	if reader, ok := g.reader.(*data.StreamGroupIterator); ok {
+	switch reader := g.reader.(type) {
+	case *data.ClosableIterator:
+		// OpenedStream's cursor only cancels the local read. Settlement
+		// and any release failure belong to the guard's stream.
+		_ = reader.Close()
+	case *data.StreamGroupIterator:
 		payload := reader.StopReaders()
 		if payload != nil && s.execution.readerPanicPC == 0 {
 			// A late Read panic belongs to the group, even if the VM has

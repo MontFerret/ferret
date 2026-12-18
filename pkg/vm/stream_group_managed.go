@@ -113,9 +113,9 @@ func openStreamArm(setup context.Context, cancel context.CancelCauseFunc, d *str
 	}
 }
 
-// A producer may return the caller's cause directly. Add only missing
-// cancellation information to work. A rollback returning the same error
-// is always an independent occurrence.
+// Supplement the aggregate once with any missing sentinel or caller cause.
+// Keep each provider's returned error and each rollback failure, even when
+// several occurrences share the same identity.
 func streamSetupFailure(ctx context.Context, work, cleanup error) error {
 	if canceled := ctx.Err(); canceled != nil {
 		if !errors.Is(work, canceled) {

@@ -6,15 +6,21 @@ import (
 	"time"
 )
 
-type StreamIterator struct {
-	stream      Stream
-	channel     <-chan Message
-	timeout     time.Duration
-	initialized bool
-	closed      bool
-	borrowed    bool
-	managed     bool
-}
+type (
+	StreamIterator struct {
+		stream      Stream
+		channel     <-chan Message
+		timeout     time.Duration
+		initialized bool
+		closed      bool
+		borrowed    bool
+	}
+
+	managedStreamIterator struct {
+		cancel context.CancelFunc
+		StreamIterator
+	}
+)
 
 // NewStreamIterator creates an iterator with DefaultStreamTimeout between stream messages.
 func NewStreamIterator(stream Stream) Iterator {
@@ -30,20 +36,61 @@ func NewStreamIteratorWithTimeout(stream Stream, timeout time.Duration) Iterator
 }
 
 func (s *StreamIterator) Next(ctx context.Context) (value Value, key Value, err error) {
-	var done <-chan struct{}
-	if s.managed {
-		if err := ctx.Err(); err != nil {
-			return None, None, err
-		}
-
-		done = ctx.Done()
-	}
-
 	if !s.initialized {
-		s.channel = s.stream.Read(ctx)
-		s.initialized = true
+		s.start(ctx)
 	}
 
+	return s.receive(ctx, nil)
+}
+
+// Close releases the stream unless the iterator only borrows it from an
+// OpenedStream, whose handle owns the single release.
+func (s *StreamIterator) Close() error {
+	if s.closed {
+		return nil
+	}
+
+	s.closed = true
+	if s.borrowed {
+		return nil
+	}
+
+	return s.stream.Close()
+}
+
+func (s *managedStreamIterator) Next(ctx context.Context) (Value, Value, error) {
+	if err := ctx.Err(); err != nil {
+		return None, None, err
+	}
+
+	if !s.initialized && !s.closed {
+		// One provider read spans all filtered messages. Arm cancellation
+		// before entering Read so the guard can stop it even on panic.
+		request, cancel := context.WithCancel(ctx)
+		s.cancel = cancel
+		s.start(request)
+	}
+
+	return s.receive(ctx, ctx.Done())
+}
+
+// Close ends the local read even after EOF. Only the handle can release
+// a fresh subscription, and the lender retains a borrowed one.
+func (s *managedStreamIterator) Close() error {
+	if s.cancel != nil {
+		s.cancel()
+		s.cancel = nil
+	}
+
+	return s.StreamIterator.Close()
+}
+
+func (s *StreamIterator) start(ctx context.Context) {
+	s.channel = s.stream.Read(ctx)
+	s.initialized = true
+}
+
+func (s *StreamIterator) receive(ctx context.Context, done <-chan struct{}) (Value, Value, error) {
 	if s.closed {
 		return None, None, io.EOF
 	}
@@ -66,19 +113,4 @@ func (s *StreamIterator) Next(ctx context.Context) (value Value, key Value, err 
 	}
 
 	return message.Value(), None, message.Err()
-}
-
-// Close releases the stream unless the iterator only borrows it from an
-// OpenedStream, whose handle owns the single release.
-func (s *StreamIterator) Close() error {
-	if s.closed {
-		return nil
-	}
-
-	s.closed = true
-	if s.borrowed {
-		return nil
-	}
-
-	return s.stream.Close()
 }

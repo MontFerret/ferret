@@ -109,15 +109,21 @@ func (s OpenedStream) Stream() Stream {
 	return s.stream
 }
 
-// Iterator returns a reading cursor that shares the grant. Closing the cursor
-// releases nothing; the handle keeps the single obligation. A zero timeout
-// selects DefaultStreamTimeout.
+// Iterator returns a reading cursor that shares the grant. Closing a managed
+// cursor cancels its Read request. The handle keeps the sole release obligation.
+// A zero timeout selects DefaultStreamTimeout.
 func (s OpenedStream) Iterator(timeout time.Duration) Iterator {
 	if timeout == 0 {
 		timeout = DefaultStreamTimeout
 	}
 
-	return &StreamIterator{stream: s.stream, timeout: timeout, borrowed: true, managed: s.managed}
+	if s.managed {
+		return &managedStreamIterator{
+			StreamIterator: StreamIterator{stream: s.stream, timeout: timeout, borrowed: true},
+		}
+	}
+
+	return &StreamIterator{stream: s.stream, timeout: timeout, borrowed: true}
 }
 
 // Close settles a privately held subscription with exactly one release

@@ -18,8 +18,9 @@ type StreamScope struct {
 }
 
 // Rejected records only an account rejection, never a provider error.
-// The issuing request and a group's setup request can both have canceled
-// with different causes. The coordinator delivers the caller's cause once.
+// The coordinator skips canceled admissions and adds only missing caller
+// cancellation details. Each provider can independently return the caller's
+// cause or sentinel, including as part of a larger error.
 func (s *StreamScope) Rejected(err error) error {
 	if s != nil && s.Order != nil {
 		s.AdmissionCanceled = errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded)

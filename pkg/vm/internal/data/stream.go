@@ -57,7 +57,7 @@ func NewManagedStream(opened runtime.OpenedStream) *ManagedStream {
 }
 
 func (v *ManagedStream) Iterate(timeout runtime.Duration) IteratorState {
-	return NewIterator(v.opened.Iterator(time.Duration(timeout)))
+	return NewClosableIterator(v.opened.Iterator(time.Duration(timeout)))
 }
 
 func (v *ManagedStream) Close() error {

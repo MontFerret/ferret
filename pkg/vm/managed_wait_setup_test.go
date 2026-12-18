@@ -169,6 +169,54 @@ func TestManagedWaitCallerCause(t *testing.T) {
 	})
 }
 
+// Every provider owns its returned error. The coordinator adds only the
+// missing part of caller cancellation, even when several arms echo it.
+func TestManagedWaitProviderCancellation(t *testing.T) {
+	cause := errors.New("caller")
+	first, second := errors.New("first"), errors.New("second")
+	for _, tc := range []struct {
+		name string
+		fail func(context.Context, error) error
+		want []error
+	}{
+		{"cause", func(c context.Context, _ error) error { return context.Cause(c) },
+			[]error{cause, cause, context.Canceled}},
+		{"sentinel", func(c context.Context, _ error) error { return c.Err() },
+			[]error{context.Canceled, context.Canceled, cause}},
+		{"joined", func(c context.Context, err error) error { return errors.Join(err, c.Err()) },
+			[]error{first, context.Canceled, second, context.Canceled, cause}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			traversalModes(t, func(t *testing.T, level compiler.OptimizationLevel, policy PanicPolicy) {
+				ctx, cancel := context.WithCancelCause(t.Context())
+				defer cancel(nil)
+				var started atomic.Int32
+				arm := func(fault error) *waitDeclaration {
+					return &waitDeclaration{runtime.String("arm"), func(context.Context) (runtime.StreamGrant, error) {
+						return runtime.FreshStream(func(c context.Context) (runtime.Stream, error) {
+							if started.Add(1) == 2 {
+								cancel(cause)
+							}
+
+							<-c.Done()
+
+							return nil, tc.fail(c, fault)
+						}), nil
+					}}
+				}
+				const query = "RETURN WAITFOR EVENT ANY { 'a' IN @a 'b' IN @b } ON ERROR RETURN 9"
+				m := mustNewVM(t, mustCompileAt(t, level, query), WithResourceLimit(2), WithPanicPolicy(policy))
+				env := mustNewEnvironment(t, WithParam("a", arm(first)), WithParam("b", arm(second)))
+				out, payload, err := runWithin(t, ctx, m, env)
+				requireManaged(t, m.Close())
+				if out != nil || payload != nil || !slices.Equal(traversalCauses(err), tc.want) {
+					t.Fatalf("out=%v panic=%v causes=%v, want %v", out, payload, traversalCauses(err), tc.want)
+				}
+			})
+		})
+	}
+}
+
 // A full, unrelated account can never take a producer's handle. An offer
 // changes from ErrLimit to ErrOwned only at the real ownership transfer.
 // Returning from the factory, or even its last accessor, is not a barrier.
