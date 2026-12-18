@@ -83,13 +83,18 @@ type (
 	PlanCloseHook func() error
 
 	// BeforeRunHook runs before each session run.
-	// It can return a derived context for subsequent hooks and VM execution.
+	// It can return a replacement context for subsequent hooks and VM execution.
+	// Ferret may wrap caller and replacement contexts to route cleanup
+	// diagnostics. A wrapper preserves the effective context's values,
+	// deadline, cancellation, cause, and supported optional behavior such as
+	// AfterFunc. Any acquisition authority keeps its original lifetime.
 	BeforeRunHook func(ctx context.Context) (context.Context, error)
 
 	// AfterRunHook runs once for each attempt whose before-run hooks all succeed,
 	// including attempts stopped by context validation before VM entry.
 	// Hooks run in LIFO order, receive the run error (if any), and aggregate hook errors.
-	// The context is the before-run result, or the caller context if that result is nil.
+	// The effective context comes from the final before-run result, with the
+	// caller context as a fallback. It may be wrapped as described by BeforeRunHook.
 	AfterRunHook func(ctx context.Context, err error) error
 
 	// SessionCloseHook runs when a session is closed.

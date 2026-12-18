@@ -16,13 +16,14 @@ type (
 	// Config contains only the inputs needed to construct host services.
 	// Resource ownership remains with the manager supplied by the engine.
 	Config struct {
-		Library    runtime.Library
-		Network    ferretnet.Network
-		Params     runtime.Params
-		Encoding   *encoding.Registry
-		FSRoot     string
-		Logger     []logging.Option
-		FSReadOnly bool
+		Library         runtime.Library
+		Network         ferretnet.Network
+		Params          runtime.Params
+		Encoding        *encoding.Registry
+		CleanupReporter func(error)
+		FSRoot          string
+		Logger          []logging.Option
+		FSReadOnly      bool
 	}
 
 	// Host is the finalized service snapshot shared by an engine and its plans.
@@ -34,17 +35,21 @@ type (
 		Logger     logging.Logger
 		FileSystem fs.FileSystem
 		Network    ferretnet.Network
-		FSReadOnly bool
+		// CleanupReporter is the engine's cleanup-failure route, shared by its
+		// plans, VM pools and sessions.
+		CleanupReporter func(error)
+		FSReadOnly      bool
 	}
 
 	hostContext struct {
-		library    runtime.Library
-		params     runtime.Params
-		encoding   *encoding.Registry
-		logger     logging.Logger
-		fs         fs.FileSystem
-		network    ferretnet.Network
-		fsReadOnly bool
+		cleanupReporter func(error)
+		library         runtime.Library
+		params          runtime.Params
+		encoding        *encoding.Registry
+		logger          logging.Logger
+		fs              fs.FileSystem
+		network         ferretnet.Network
+		fsReadOnly      bool
 	}
 )
 
@@ -87,6 +92,8 @@ func newHostContext(opts Config, resources *resource.Manager) (*hostContext, err
 		fs:         rootFs,
 		network:    network,
 		fsReadOnly: opts.FSReadOnly,
+
+		cleanupReporter: opts.CleanupReporter,
 	}, nil
 }
 
@@ -128,5 +135,7 @@ func (h *hostContext) build() (*Host, error) {
 		FileSystem: h.fs,
 		Network:    h.network,
 		FSReadOnly: h.fsReadOnly,
+
+		CleanupReporter: h.cleanupReporter,
 	}, nil
 }

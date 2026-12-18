@@ -239,11 +239,8 @@ func (enc *encoder) encodeIterable(ctx context.Context, state *encodeState, valu
 		return err
 	}
 
-	defer func() {
-		if closeErr := iter.Close(); closeErr != nil {
-			err = errors.Join(err, closeErr)
-		}
-	}()
+	returned := false
+	defer func() { state.writer.Op.SettleIterator(&iter, returned, &err) }()
 
 	first := true
 	err = runtime.ForEachIter(ctx, iter.Iterator, func(ctx context.Context, item, key runtime.Value) (runtime.Boolean, error) {
@@ -267,11 +264,13 @@ func (enc *encoder) encodeIterable(ctx context.Context, state *encodeState, valu
 
 		return true, nil
 	})
-	if err != nil {
-		return err
+	if err == nil {
+		err = state.writer.WriteByte(']')
 	}
 
-	return state.writer.WriteByte(']')
+	returned = true
+
+	return err
 }
 
 func (enc *encoder) encodeRange(ctx context.Context, state *encodeState, value *runtime.Range) error {

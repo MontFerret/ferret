@@ -10,6 +10,8 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/engine/internal/host"
 	"github.com/MontFerret/ferret/v2/pkg/engine/internal/resource"
 	"github.com/MontFerret/ferret/v2/pkg/fs"
+	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 	"github.com/MontFerret/ferret/v2/pkg/logging"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 	"github.com/MontFerret/ferret/v2/pkg/vm"
@@ -23,8 +25,12 @@ type acquisition struct {
 	environment *vm.Environment
 	resources   *resource.Manager
 	limiter     *Limiter
+	reporter    func(error)
 	acquired    bool
 	transferred bool
+	// returned is set once construction is about to return normally. While
+	// it is unset a deferred rollback is running because a panic unwinds.
+	returned bool
 }
 
 func (a *acquisition) prepare(ctx context.Context, config Config, h *host.Host, planClosed <-chan struct{}) error {
@@ -93,24 +99,50 @@ func (a *acquisition) newExecution(config Config, h *host.Host, hooks *host.Sess
 		hooks:             hooks,
 		release:           NewPermitRelease(a.limiter, pool),
 		resources:         a.resources,
+		cleanupReporter:   a.reporter,
 	}
 	a.transferred = true
 
 	return execution, nil
 }
 
-func (a *acquisition) newDebugSession(config Config, h *host.Host, hooks *host.SessionHooks, program *bytecode.Program) (*debugger.Session, error) {
-	instance, err := vm.New(program)
+func (a *acquisition) newDebugSession(config Config, h *host.Host, hooks *host.SessionHooks, program *bytecode.Program) (_ *debugger.Session, err error) {
+	instance, err := vm.NewWith(program, vm.WithCleanupErrorReporter(a.reporter))
 	if err != nil {
 		return nil, err
 	}
+
+	// Until the debugger session owns it, the dedicated VM is closed on
+	// every exit: a returned setup error carries the close failure, and a
+	// setup panic leaves it to the cleanup reporter.
+	closeVM := instance.Close
+	settled := false
+
+	defer func() {
+		if a.transferred {
+			return
+		}
+
+		closeErr := ownership.AttemptRelease(closeVM)
+		if !settled {
+			cleanup.Report(a.reporter, closeErr)
+
+			return
+		}
+
+		if closeErr != nil {
+			err = errors.Join(err, closeErr)
+		}
+	}()
 
 	execution, err := vm.NewDebugExecution(instance, a.environment)
 	if err != nil {
-		_ = instance.Close()
+		settled = true
 
 		return nil, err
 	}
+
+	closeVM = execution.Close
 
 	session, err := debugger.NewSession(debugger.Config{
 		Execution: execution,
@@ -124,14 +156,15 @@ func (a *acquisition) newDebugSession(config Config, h *host.Host, hooks *host.S
 			FileSystem:        a.filesystem,
 			Network:           h.Network,
 		}, a.limiter, a.resources),
-		Source:      program.Source,
-		DebugPoints: program.Metadata.DebugPoints,
-		Params:      program.Params,
-		Format:      config.DebugFormat,
+		Source:               program.Source,
+		DebugPoints:          program.Metadata.DebugPoints,
+		Params:               program.Params,
+		Format:               config.DebugFormat,
+		CleanupErrorReporter: a.reporter,
 	})
-	if err != nil {
-		_ = execution.Close()
+	settled = true
 
+	if err != nil {
 		return nil, err
 	}
 
@@ -140,6 +173,9 @@ func (a *acquisition) newDebugSession(config Config, h *host.Host, hooks *host.S
 	return session, nil
 }
 
+// rollback releases what a failed construction acquired. A returned error
+// carries the cleanup failures after it. A construction panic keeps
+// propagating unchanged, so the failures go to the cleanup reporter instead.
 func (a *acquisition) rollback(err *error) {
 	if !a.acquired || a.transferred {
 		return
@@ -150,9 +186,20 @@ func (a *acquisition) rollback(err *error) {
 	// Keep permit release independent of resource cleanup, including its panics.
 	defer a.limiter.Release()
 
-	if a.resources != nil {
-		if closeErr := a.resources.Close(); closeErr != nil {
-			*err = errors.Join(*err, closeErr)
-		}
+	if a.resources == nil {
+		return
 	}
+
+	closeErr := a.resources.Close()
+	if closeErr == nil {
+		return
+	}
+
+	if !a.returned {
+		cleanup.Report(a.reporter, closeErr)
+
+		return
+	}
+
+	*err = errors.Join(*err, closeErr)
 }

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io"
 
+	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
 	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 )
 
@@ -65,7 +66,8 @@ type (
 		standalone  bool
 	}
 
-	// permitHolder is implemented only by Ferret-issued call contexts.
+	// permitHolder is implemented by Ferret-issued call contexts and their
+	// diagnostic views. A view without an issued parent answers a zero permit.
 	permitHolder interface {
 		OwnershipPermit() ownership.Permit
 	}
@@ -265,19 +267,26 @@ func openPrivate[T any](scope, ctx context.Context, open func(context.Context) (
 		return zero, nil, err
 	}
 
-	committed := false
+	// committed marks the grant as handed to the caller. returned marks a
+	// normal return: while it is unset a factory panic is unwinding, and a
+	// rollback failure can only reach the boundary scope belongs to.
+	committed, returned := false, false
 	defer func() {
 		if !committed {
-			_ = owner.Drain()
+			cleanup.Settle(scope, returned, &err, owner.Drain())
 		}
 	}()
 
 	ticket, err := owner.PermitContext(ctx).Reserve()
 	if err != nil {
+		returned = true
+
 		return zero, nil, err
 	}
 
 	if err := ticket.Start(); err != nil {
+		returned = true
+
 		return zero, nil, err
 	}
 
@@ -287,16 +296,27 @@ func openPrivate[T any](scope, ctx context.Context, open func(context.Context) (
 			return
 		}
 
-		err = ticket.AbortFactory(candidate, err)
+		aborted := ticket.AbortFactory(candidate, err)
+		if !returned {
+			cleanup.Unwinding(scope, aborted)
+
+			return
+		}
+
+		err = aborted
 	}()
 
 	output, err := open(ctx)
 	if err != nil {
+		returned = true
+
 		return zero, nil, err
 	}
 
 	candidate = acquisitionOf(output)
 	if err := ticket.CommitAcquisition(candidate); err != nil {
+		returned = true
+
 		return zero, nil, err
 	}
 
@@ -326,10 +346,13 @@ func privateScope(scope context.Context) (ownership.Owner, bool, error) {
 
 // admissionOf classifies scope. Only the concrete issued context yields a
 // permit; the managed-origin marker a derived context still answers can refuse
-// an operation but never authorize one.
+// an operation but never authorize one. A holder that carries no capability
+// is classified by its origin, like any other context.
 func admissionOf(scope context.Context) (ownership.Permit, admission) {
 	if holder, ok := scope.(permitHolder); ok {
-		return holder.OwnershipPermit(), admissionIssued
+		if permit := holder.OwnershipPermit(); permit != (ownership.Permit{}) {
+			return permit, admissionIssued
+		}
 	}
 
 	if ownership.DerivesFromManaged(scope) {

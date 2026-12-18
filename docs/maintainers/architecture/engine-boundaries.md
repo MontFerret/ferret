@@ -41,6 +41,8 @@ expand the root API.
 * Hook registration: `WithEngineInitHook`, `WithEngineCloseHook`,
   `WithBeforeCompileHook`, `WithAfterCompileHook`, `WithPlanCloseHook`,
   `WithBeforeRunHook`, `WithAfterRunHook`, `WithSessionCloseHook`.
+* Cleanup diagnostics: `WithCleanupErrorReporter`, added by Task 2.7i to both
+  the native and the root inventory.
 * Advanced integration: `WithProgramLoader`, `WithEnvironmentOptions`,
   `WithDebugFormat`. These configure native artifact loading, VM environments,
   and debugger output without moving those subsystem contracts into the engine.
@@ -173,7 +175,9 @@ directly. Root callers keep their existing names and assignability.
   permit release, logger, filesystem/network references, and encoding settings.
   `Run` invokes the VM with its context services; `MaterializeAndClose` returns
   detached content and separate encoding/cleanup errors; `Close` runs close hooks, closes
-  resources, returns the permit and VM, and retains the once-only cleanup result.
+  resources, returns the VM and then the permit, and retains the once-only
+  cleanup result. The phases are independent, so a close hook that panics
+  cannot strand the VM or the permit.
   Native `Session` retains the execution pointer, run hooks, and closed flag;
   it owns run admission, hook pairing, and output/error decisions. No operational
   state accessors or preparation-result bag cross the component boundary.
@@ -183,7 +187,8 @@ directly. Root callers keep their existing names and assignability.
   manager. It neither acquires resources nor ends construction rollback.
   `BeforeRun`, `AfterRun`, `ExtendContext`, `Materialize`, and `Close` implement
   the existing debugger service contract. Close runs hooks, closes owned host
-  resources, then releases and clears its limiter reference. The debug path has
+  resources, then releases and clears its limiter reference, each as an
+  independent phase that a failure or panic of an earlier one cannot skip. The debug path has
   no VM-return callback; retained VM cleanup belongs to the debugger.
 
 Engine defaults, option validation/application, stdlib registration, loader

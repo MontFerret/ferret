@@ -1,0 +1,1 @@
+ok  	github.com/MontFerret/ferret/v2/pkg/vm	0.007s

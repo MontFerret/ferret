@@ -1,0 +1,49 @@
+=== RUN   TestHostAttemptRetentionEvidence
+=== RUN   TestHostAttemptRetentionEvidence/none/65536
+    host_attempt_retention_test.go:41: allocated=1048656 live_delta=-1536 released_delta=-1536
+=== RUN   TestHostAttemptRetentionEvidence/one/65536
+    host_attempt_retention_test.go:41: allocated=1048656 live_delta=-1376 released_delta=-1456
+=== RUN   TestHostAttemptRetentionEvidence/fixed16/65536
+    host_attempt_retention_test.go:41: allocated=1048848 live_delta=-640 released_delta=-1360
+=== RUN   TestHostAttemptRetentionEvidence/sparse32/65536
+    host_attempt_retention_test.go:41: allocated=1096848 live_delta=1064864 released_delta=-1712
+=== RUN   TestHostAttemptRetentionEvidence/all/65536
+    host_attempt_retention_test.go:41: allocated=3825024 live_delta=1653648 released_delta=-1216
+=== RUN   TestHostAttemptRetentionEvidence/none/262144
+    host_attempt_retention_test.go:41: allocated=4194496 live_delta=-1344 released_delta=-1344
+=== RUN   TestHostAttemptRetentionEvidence/one/262144
+    host_attempt_retention_test.go:41: allocated=4194384 live_delta=-1360 released_delta=-1440
+=== RUN   TestHostAttemptRetentionEvidence/fixed16/262144
+    host_attempt_retention_test.go:41: allocated=4194688 live_delta=-624 released_delta=-1344
+=== RUN   TestHostAttemptRetentionEvidence/sparse32/262144
+    host_attempt_retention_test.go:41: allocated=4414608 live_delta=4257952 released_delta=-1456
+=== RUN   TestHostAttemptRetentionEvidence/all/262144
+    host_attempt_retention_test.go:41: allocated=15662224 live_delta=6560416 released_delta=-1456
+=== RUN   TestHostAttemptRetentionEvidence/none/1048576
+    host_attempt_retention_test.go:41: allocated=16777744 live_delta=-896 released_delta=-784
+=== RUN   TestHostAttemptRetentionEvidence/one/1048576
+    host_attempt_retention_test.go:41: allocated=16777408 live_delta=-1264 released_delta=-1344
+=== RUN   TestHostAttemptRetentionEvidence/fixed16/1048576
+    host_attempt_retention_test.go:41: allocated=16777712 live_delta=-768 released_delta=-1488
+=== RUN   TestHostAttemptRetentionEvidence/sparse32/1048576
+    host_attempt_retention_test.go:41: allocated=18078864 live_delta=17078432 released_delta=-1456
+=== RUN   TestHostAttemptRetentionEvidence/all/1048576
+    host_attempt_retention_test.go:41: allocated=61725952 live_delta=25860880 released_delta=-1344
+--- PASS: TestHostAttemptRetentionEvidence (0.70s)
+    --- PASS: TestHostAttemptRetentionEvidence/none/65536 (0.01s)
+    --- PASS: TestHostAttemptRetentionEvidence/one/65536 (0.02s)
+    --- PASS: TestHostAttemptRetentionEvidence/fixed16/65536 (0.01s)
+    --- PASS: TestHostAttemptRetentionEvidence/sparse32/65536 (0.02s)
+    --- PASS: TestHostAttemptRetentionEvidence/all/65536 (0.02s)
+    --- PASS: TestHostAttemptRetentionEvidence/none/262144 (0.04s)
+    --- PASS: TestHostAttemptRetentionEvidence/one/262144 (0.04s)
+    --- PASS: TestHostAttemptRetentionEvidence/fixed16/262144 (0.03s)
+    --- PASS: TestHostAttemptRetentionEvidence/sparse32/262144 (0.02s)
+    --- PASS: TestHostAttemptRetentionEvidence/all/262144 (0.08s)
+    --- PASS: TestHostAttemptRetentionEvidence/none/1048576 (0.07s)
+    --- PASS: TestHostAttemptRetentionEvidence/one/1048576 (0.12s)
+    --- PASS: TestHostAttemptRetentionEvidence/fixed16/1048576 (0.07s)
+    --- PASS: TestHostAttemptRetentionEvidence/sparse32/1048576 (0.05s)
+    --- PASS: TestHostAttemptRetentionEvidence/all/1048576 (0.10s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/vm	0.721s

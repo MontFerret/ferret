@@ -1,0 +1,31 @@
+=== RUN   TestHostLifecycleRetentionEvidence
+=== RUN   TestHostLifecycleRetentionEvidence/pool/1000
+    host_lifecycle_retention_test.go:114: allocated=186864 live_delta=-552 released_delta=-2088
+=== RUN   TestHostLifecycleRetentionEvidence/pool/10000
+    host_lifecycle_retention_test.go:114: allocated=1842912 live_delta=-1912 released_delta=2112
+=== RUN   TestHostLifecycleRetentionEvidence/pool/100000
+    host_lifecycle_retention_test.go:114: allocated=18403424 live_delta=-1448 released_delta=-2984
+=== RUN   TestHostLifecycleRetentionEvidence/debugger/1000
+    host_lifecycle_retention_test.go:114: allocated=144848 live_delta=-2576 released_delta=-4112
+=== RUN   TestHostLifecycleRetentionEvidence/debugger/10000
+    host_lifecycle_retention_test.go:114: allocated=1440800 live_delta=-3368 released_delta=-4904
+=== RUN   TestHostLifecycleRetentionEvidence/debugger/100000
+    host_lifecycle_retention_test.go:114: allocated=14400880 live_delta=-3320 released_delta=-4840
+=== RUN   TestHostLifecycleRetentionEvidence/failures/1000
+    host_lifecycle_retention_test.go:114: allocated=346976 live_delta=-1896 released_delta=-3320
+=== RUN   TestHostLifecycleRetentionEvidence/failures/10000
+    host_lifecycle_retention_test.go:114: allocated=3443136 live_delta=-1736 released_delta=-3272
+=== RUN   TestHostLifecycleRetentionEvidence/failures/100000
+    host_lifecycle_retention_test.go:114: allocated=34403200 live_delta=-1672 released_delta=-3208
+--- PASS: TestHostLifecycleRetentionEvidence (0.97s)
+    --- PASS: TestHostLifecycleRetentionEvidence/pool/1000 (0.15s)
+    --- PASS: TestHostLifecycleRetentionEvidence/pool/10000 (0.06s)
+    --- PASS: TestHostLifecycleRetentionEvidence/pool/100000 (0.25s)
+    --- PASS: TestHostLifecycleRetentionEvidence/debugger/1000 (0.04s)
+    --- PASS: TestHostLifecycleRetentionEvidence/debugger/10000 (0.01s)
+    --- PASS: TestHostLifecycleRetentionEvidence/debugger/100000 (0.16s)
+    --- PASS: TestHostLifecycleRetentionEvidence/failures/1000 (0.02s)
+    --- PASS: TestHostLifecycleRetentionEvidence/failures/10000 (0.04s)
+    --- PASS: TestHostLifecycleRetentionEvidence/failures/100000 (0.23s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/vm	0.990s

@@ -37,13 +37,20 @@ Ordering is part of the contract:
 * after hooks receive the primary operation error;
 * close paths aggregate errors and continue cleanup.
 
-A before-run hook may return a derived context for later hooks and VM execution.
+A before-run hook may return a replacement context for later hooks and VM execution.
 Once all before-run hooks succeed, after-run hooks run exactly once, including
-when subsequent context validation prevents VM entry. They receive the returned
-hook context, or the original caller context if the hook context is nil, and the
-same execution or validation error. Hook failures are joined with that error.
+when subsequent context validation prevents VM entry. They use the final hook
+context, with the caller context as a fallback, and receive the same execution
+or validation error. Hook failures are joined with that error.
 Pre-canceled admission and failed before-run hooks do not invoke after-run hooks.
 These rules apply to both normal and debug sessions.
+
+Ferret may wrap caller and replacement contexts to route cleanup diagnostics.
+Hooks can rely on the effective context's values, deadline, cancellation,
+cause, and optional context behavior such as `AfterFunc`. Object identity can
+change. A wrapper forwards existing acquisition authority with its original
+revocation and lifetime. Each run routes its own diagnostics even when a hook
+replaces the context with one carrying another run's diagnostic scope.
 
 An after-run failure does not discard successful encoded output. Normal sessions
 run these hooks before encoding and result cleanup; the returned error retains

@@ -38,7 +38,7 @@ func BenchmarkNewSessionOptions(b *testing.B) {
 }
 
 func BenchmarkSessionRun(b *testing.B) {
-	for _, mode := range []string{"no_hook", "after_success", "after_failure"} {
+	for _, mode := range []string{"no_hook", "after_success", "after_failure", "before_replacement"} {
 		b.Run(mode, func(b *testing.B) {
 			var hookErr error
 			var setters []Option
@@ -47,7 +47,12 @@ func BenchmarkSessionRun(b *testing.B) {
 				hookErr = errors.New("after run failed")
 			}
 
-			if mode != "no_hook" {
+			if mode == "before_replacement" {
+				replacement := context.WithValue(b.Context(), struct{}{}, "replacement")
+				setters = append(setters, WithBeforeRunHook(func(context.Context) (context.Context, error) {
+					return replacement, nil
+				}), WithAfterRunHook(func(context.Context, error) error { return nil }))
+			} else if mode != "no_hook" {
 				setters = append(setters, WithAfterRunHook(func(context.Context, error) error { return hookErr }))
 			}
 

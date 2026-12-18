@@ -43,6 +43,7 @@ func TestBuildCollectionRollsBackOnErrorAndPanic(t *testing.T) {
 		{name: "factory error", source: &closableList{newErr: fault}, wantErr: []error{fault}, wantPayload: nil, wantCloses: 0, wantCleanup: nil},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			fallback := captureFallback(t)
 			tc.source.Array = runtime.NewArrayWith(runtime.Int(7))
 			var result runtime.List
 			var err error
@@ -54,6 +55,13 @@ func TestBuildCollectionRollsBackOnErrorAndPanic(t *testing.T) {
 			}()
 			if recovered != tc.wantPayload {
 				t.Fatalf("panic = %v, want %v", recovered, tc.wantPayload)
+			}
+
+			// Only a rollback failure that a panic left without a return is
+			// reported; this standalone call has no boundary but the fallback.
+			unreturned := tc.wantPayload != nil && tc.source.closeErr != nil
+			if (len(*fallback) == 1) != unreturned || (unreturned && !errors.Is((*fallback)[0], cleanup)) {
+				t.Fatalf("fallback received %v", *fallback)
 			}
 
 			for _, want := range tc.wantErr {
@@ -313,4 +321,29 @@ func TestBuildCollectionManagedDestinationKeepsInvocationAuthority(t *testing.T)
 			t.Fatalf("drain = %v, member = %d, rolled back = %d", err, memberReleases, factory.created.closes)
 		}
 	})
+}
+
+type inaccessibleDestination struct {
+	*runtime.Array
+	fault  error
+	reads  int
+	closes int
+}
+
+func (v *inaccessibleDestination) New(context.Context) (runtime.List, error) { return v, nil }
+func (v *inaccessibleDestination) ResourceID() uint64                        { return 1 }
+func (v *inaccessibleDestination) Acquisition() *runtime.Acquisition         { v.reads++; panic(v.fault) }
+func (v *inaccessibleDestination) Close() error                              { v.closes++; return nil }
+
+func TestRollbackDestinationPreservesPopulationPanic(t *testing.T) {
+	work, lookup := errors.New("population"), errors.New("acquisition lookup")
+	dst := &inaccessibleDestination{Array: runtime.NewArray(0), fault: lookup}
+	fallback := captureFallback(t)
+	got := recoverFrom(func() {
+		_, _ = runtime.BuildCollection(t.Context(), runtime.Factory[runtime.List](dst), func(context.Context, runtime.List) error { panic(work) })
+	})
+	var fault *runtime.CleanupPanic
+	if got != work || dst.reads != 1 || dst.closes != 0 || len(*fallback) != 1 || !errors.As((*fallback)[0], &fault) || fault.Payload != lookup || len(fault.Stack) == 0 {
+		t.Fatalf("panic %v, reads %d, closes %d, fallback %v", got, dst.reads, dst.closes, *fallback)
+	}
 }

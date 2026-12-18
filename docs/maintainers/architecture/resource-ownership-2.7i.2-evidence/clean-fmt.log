@@ -1,0 +1,9 @@
+fieldalignment --fix  ./... && \
+(cd ./tools/apiref && fieldalignment --fix ./...) && \
+(cd ./tools/apipublish && fieldalignment --fix ./...) && \
+(cd ./tools/benchmonitor && fieldalignment --fix ./...) && \
+go fmt ./... && \
+go -C ./tools/apiref fmt ./... && \
+go -C ./tools/apipublish fmt ./... && \
+go -C ./tools/benchmonitor fmt ./... && \
+goimports -w -local github.com/MontFerret ./*.go ./pkg ./uapi ./tools ./test/integration

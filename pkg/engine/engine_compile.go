@@ -97,6 +97,6 @@ func (e *Engine) newPlan(prog *bytecode.Program) (*Plan, error) {
 		hooks:        e.hooks.PlanHooks,
 		sessionHooks: e.hooks.SessionHooks,
 		limiter:      e.limiter,
-		pool:         vm.NewPoolWithLimits(prog, e.idleCap, e.totalCap),
+		pool:         vm.NewPoolWithLimits(prog, e.idleCap, e.totalCap, vm.WithCleanupErrorReporter(e.host.CleanupReporter)),
 	}, nil
 }

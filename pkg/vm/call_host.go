@@ -1,18 +1,23 @@
 package vm
 
 import (
+	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 	"github.com/MontFerret/ferret/v2/pkg/vm/internal/mem"
 )
 
+// callCachedHostFunction settles the invocation before protected recovery or
+// retry. All callback branches return directly: a panic leaves err nil, while
+// an ordinary failed return carries its own diagnostics. Successful recovered
+// private panics leave diagnostics with the run without changing the value.
 func callCachedHostFunction(
-	ctx runtime.CallContext,
+	route *cleanupRoute,
 	cancellation executionCancellation,
 	desc *callDescriptor,
 	cacheFn *mem.CachedHostFunction,
 	reg []runtime.Value,
 	scratch *mem.Scratch,
-) (runtime.Value, error) {
+) (value runtime.Value, err error) {
 	if err := cancellation.Check(); err != nil {
 		return runtime.None, err
 	}
@@ -20,6 +25,17 @@ func callCachedHostFunction(
 	if cacheFn == nil || !cacheFn.Bound {
 		return nil, ErrUnresolvedFunction
 	}
+
+	ctx := route.nextHostAttempt()
+	defer func() {
+		if secondary := ctx.finish(); secondary != nil {
+			if err != nil {
+				err = cleanup.WithFailures(err, secondary)
+			} else {
+				ctx.descriptor.Load().host.scope.Defer(secondary)
+			}
+		}
+	}()
 
 	start := desc.ArgStart
 	count := desc.ArgCount

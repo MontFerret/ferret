@@ -13,6 +13,16 @@ func rollback(err error, hooks *host.EngineHooks, resources *resource.Manager) e
 		return nil
 	}
 
+	if closeErr := release(hooks, resources); closeErr != nil {
+		return errors.Join(err, closeErr)
+	}
+
+	return err
+}
+
+// release runs the eligible close hooks and then closes the owned resources.
+// Both attempt every callback, so a failure in one never skips the other.
+func release(hooks *host.EngineHooks, resources *resource.Manager) error {
 	var hookErr error
 
 	if hooks != nil {
@@ -25,10 +35,9 @@ func rollback(err error, hooks *host.EngineHooks, resources *resource.Manager) e
 		hookErr = fmt.Errorf("close hooks: %w", hookErr)
 	}
 
-	closeErr := errors.Join(hookErr, resourceErr)
-	if closeErr != nil {
-		return errors.Join(err, fmt.Errorf("close engine: %w", closeErr))
+	if closeErr := errors.Join(hookErr, resourceErr); closeErr != nil {
+		return fmt.Errorf("close engine: %w", closeErr)
 	}
 
-	return err
+	return nil
 }

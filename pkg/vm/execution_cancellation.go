@@ -31,7 +31,7 @@ func (c executionCancellation) Check() error {
 func (c executionCancellation) checkReady() error {
 	select {
 	case <-c.done:
-		return c.ctx.Err()
+		return withCancellationCause(c.ctx, c.ctx.Err())
 	default:
 		return nil
 	}

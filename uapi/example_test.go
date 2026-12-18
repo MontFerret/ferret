@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log"
 
 	"github.com/MontFerret/api"
 
@@ -58,6 +59,36 @@ func ExampleNew() {
 
 	fmt.Println(string(output.Data))
 	// Output: 42
+}
+
+// A cleanup failure normally travels in the error its boundary returns. One
+// that has no such return, because a panic is unwinding or the boundary
+// returns nothing, is delivered to the cleanup reporter instead. Without a
+// reporter it goes to the standard Go logger.
+func ExampleNew_cleanupErrorReporter() {
+	portable, err := uapi.New("dev", ferret.WithCleanupErrorReporter(func(err error) {
+		// Independent executions may call the reporter concurrently.
+		log.Printf("cleanup failed: %v", err)
+	}))
+	if err != nil {
+		panic(err)
+	}
+
+	defer portable.Close()
+
+	handle, err := portable.Run(context.Background(), api.NewAnonymousSource("RETURN 1 + 1"))
+	if err != nil {
+		panic(err)
+	}
+
+	defer handle.Close()
+	output, err := handle.Collect(context.Background())
+	if err != nil {
+		panic(err)
+	}
+
+	fmt.Println(string(output.Data))
+	// Output: 2
 }
 
 func ExampleRuntime_Run() {

@@ -5,6 +5,7 @@ import (
 	"errors"
 	"io"
 
+	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
 	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 )
 
@@ -40,13 +41,13 @@ func ForEach(ctx context.Context, input Iterable, predicate Predicate) (err erro
 		return err
 	}
 
-	defer func() {
-		if closeErr := cursor.Close(); closeErr != nil {
-			err = errors.Join(err, closeErr)
-		}
-	}()
+	returned := false
+	defer func() { cleanup.Settle(ctx, returned, &err, cursor.Close()) }()
 
-	return ForEachIter(ctx, cursor.Iterator(), predicate)
+	err = ForEachIter(ctx, cursor.Iterator(), predicate)
+	returned = true
+
+	return err
 }
 
 // forEachUndeclared keeps the alpha rule for producers without a cursor
@@ -59,15 +60,16 @@ func forEachUndeclared(ctx context.Context, input Iterable, predicate Predicate)
 		return err
 	}
 
+	returned := false
+
 	if closer, ok := iter.(io.Closer); ok {
-		defer func() {
-			if closeErr := ownership.AttemptRelease(closer.Close); closeErr != nil {
-				err = errors.Join(err, closeErr)
-			}
-		}()
+		defer func() { cleanup.Settle(ctx, returned, &err, ownership.AttemptRelease(closer.Close)) }()
 	}
 
-	return ForEachIter(ctx, iter, predicate)
+	err = ForEachIter(ctx, iter, predicate)
+	returned = true
+
+	return err
 }
 
 func ForEachIter(ctx context.Context, iter Iterator, predicate Predicate) error {

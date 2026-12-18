@@ -2,10 +2,11 @@ package runtime
 
 import (
 	"context"
-	"errors"
 	"math"
 	"reflect"
 	"time"
+
+	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
 )
 
 func IsNil(input any) bool {
@@ -297,33 +298,36 @@ func ToList(ctx context.Context, input Value) (_ List, err error) {
 			return nil, openErr
 		}
 
-		defer func() {
-			if closeErr := cursor.Close(); closeErr != nil {
-				err = errors.Join(err, closeErr)
-			}
-		}()
+		returned := false
+		defer func() { cleanup.Settle(ctx, returned, &err, cursor.Close()) }()
 
-		arr := NewArray(10)
-		iterator := cursor.Iterator()
+		arr, err := collectList(ctx, cursor.Iterator())
+		returned = true
 
-		for {
-			val, _, err := iterator.Next(ctx)
-
-			if IsIteratorEOF(err) {
-				break
-			}
-
-			if err != nil {
-				return nil, err
-			}
-
-			_ = arr.Append(ctx, val)
-		}
-
-		return arr, nil
+		return arr, err
 	default:
 		return EmptyArray(), nil
 	}
+}
+
+func collectList(ctx context.Context, iterator Iterator) (List, error) {
+	arr := NewArray(10)
+
+	for {
+		val, _, err := iterator.Next(ctx)
+
+		if IsIteratorEOF(err) {
+			break
+		}
+
+		if err != nil {
+			return nil, err
+		}
+
+		_ = arr.Append(ctx, val)
+	}
+
+	return arr, nil
 }
 
 // ToMap attempts to convert an arbitrary Value into a Map type.
@@ -348,31 +352,34 @@ func ToMap(ctx context.Context, input Value) (_ Map, err error) {
 			return nil, openErr
 		}
 
-		defer func() {
-			if closeErr := cursor.Close(); closeErr != nil {
-				err = errors.Join(err, closeErr)
-			}
-		}()
+		returned := false
+		defer func() { cleanup.Settle(ctx, returned, &err, cursor.Close()) }()
 
-		obj := NewObject()
-		iterator := cursor.Iterator()
+		obj, err := collectMap(ctx, cursor.Iterator())
+		returned = true
 
-		for {
-			val, key, err := iterator.Next(ctx)
-
-			if IsIteratorEOF(err) {
-				break
-			}
-
-			if err != nil {
-				return nil, err
-			}
-
-			_ = obj.Set(ctx, ToString(key), val)
-		}
-
-		return obj, nil
+		return obj, err
 	default:
 		return NewObject(), nil
 	}
+}
+
+func collectMap(ctx context.Context, iterator Iterator) (Map, error) {
+	obj := NewObject()
+
+	for {
+		val, key, err := iterator.Next(ctx)
+
+		if IsIteratorEOF(err) {
+			break
+		}
+
+		if err != nil {
+			return nil, err
+		}
+
+		_ = obj.Set(ctx, ToString(key), val)
+	}
+
+	return obj, nil
 }

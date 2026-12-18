@@ -123,6 +123,11 @@ func TestAcquisitionRollsBackPartialFailures(t *testing.T) {
 	}
 }
 
+// Rollback keeps the construction outcome and gives the owned cleanup one
+// attempt. A returned error carries the cleanup failure after it, a cleanup
+// that panics included: that panic is a structured cleanup error and no longer
+// replaces the construction error. A construction panic leaves unchanged and
+// its cleanup failure goes to the reporter, the only route a panic leaves.
 func TestAcquisitionRollbackPreservesErrorsAndPanicRelease(t *testing.T) {
 	for _, mode := range []string{"error", "construction panic", "cleanup panic"} {
 		t.Run(mode, func(t *testing.T) {
@@ -131,40 +136,52 @@ func TestAcquisitionRollbackPreservesErrorsAndPanicRelease(t *testing.T) {
 			filesystem := newCountingCloseFileSystem(t, t.TempDir(), closeErr)
 			var recovered any
 			var resultErr error
+			var reported []error
 			func() {
 				defer func() { recovered = recover() }()
 				resultErr = func() (err error) {
-					a := acquisition{limiter: f.limiter}
+					a := acquisition{limiter: f.limiter, reporter: func(err error) { reported = append(reported, err) }}
 					defer a.rollback(&err)
-					if err := a.prepare(t.Context(), NewConfig(), f.host, f.closed); err != nil {
-						return err
-					}
 
-					if err := a.resources.Own(resource.FileSystem, func() error {
-						err := filesystem.Close()
-						if mode == "cleanup panic" {
-							panic(closeErr)
+					err = func() error {
+						if err := a.prepare(t.Context(), NewConfig(), f.host, f.closed); err != nil {
+							return err
 						}
 
-						return err
-					}); err != nil {
-						return err
-					}
+						if err := a.resources.Own(resource.FileSystem, func() error {
+							err := filesystem.Close()
+							if mode == "cleanup panic" {
+								panic(closeErr)
+							}
 
-					if mode == "construction panic" {
-						panic(buildErr)
-					}
+							return err
+						}); err != nil {
+							return err
+						}
 
-					return buildErr
+						if mode == "construction panic" {
+							panic(buildErr)
+						}
+
+						return buildErr
+					}()
+					a.returned = true
+
+					return err
 				}()
 			}()
 
-			wantPanic := map[string]error{"construction panic": buildErr, "cleanup panic": closeErr}[mode]
+			wantPanic := map[string]error{"construction panic": buildErr}[mode]
 			if recovered != wantPanic {
 				t.Fatalf("panic=%v, want %v", recovered, wantPanic)
 			}
 
-			if mode == "error" {
+			switch mode {
+			case "construction panic":
+				if len(reported) != 1 || !errors.Is(reported[0], closeErr) || !strings.Contains(reported[0].Error(), "close filesystem") {
+					t.Fatalf("construction panic reported %v, want the cleanup failure once", reported)
+				}
+			default:
 				if !errors.Is(resultErr, buildErr) || !errors.Is(resultErr, closeErr) || !strings.Contains(resultErr.Error(), "close filesystem") {
 					t.Fatalf("rollback lost construction or cleanup failure: %v", resultErr)
 				}
@@ -172,6 +189,15 @@ func TestAcquisitionRollbackPreservesErrorsAndPanicRelease(t *testing.T) {
 				joined := resultErr.(interface{ Unwrap() []error }).Unwrap()
 				if len(joined) != 2 || joined[0] != buildErr || !errors.Is(joined[1], closeErr) {
 					t.Fatalf("rollback changed error order: %v", joined)
+				}
+
+				var cleanupPanic *runtime.CleanupPanic
+				if got := errors.As(resultErr, &cleanupPanic); got != (mode == "cleanup panic") {
+					t.Fatalf("cleanup panic in %v = %t", resultErr, got)
+				}
+
+				if len(reported) != 0 {
+					t.Fatalf("returned cleanup failure was also reported: %v", reported)
 				}
 			}
 

@@ -28,7 +28,7 @@ Track embedding and extension migration under [#1079](https://github.com/MontFer
 | 2.7f · SDK | Develop on c/d in a stack. Combine reserved admission and rollback for native/host factories. Test SDK examples and wrappers against an isolated scope. | Failed factory, adopted-then-failed callback, conflicting claim, duplicate lease, typed nil and stale context. |
 | 2.7g · Materialization/debug | Prepare on c/d in parallel with f. Switch discovery, custom hooks, terminal-result cleanup and materializer admission together with e wherever they observe the same acquisitions. | Raw/native/Universal and debug terminal paths agree about external and owned handles on success and failure. |
 | 2.7h · Private operations | Specify provider/caller pairs together. Atomic local fixes such as all-causes EOF can land independently. Stack cursor, stream and factory changes with e when legacy VM wrappers still close those resources. See the [2.7h record](#task-27h--operation-local-resource-management). | Producer-declared borrow/fresh paths, partial group setup, protected failure, early exit and fault injection. |
-| 2.7i · Fault-isolated teardown | Can stage per-callback drain, reporting and session/permit safeguards independently. Basic fault isolation and error reporting are prerequisites for activating e. | All attempts finish, primary error/panic survives, reporter receives secondary errors, session and pool capacity returns. |
+| 2.7i · Fault-isolated teardown | Can stage per-callback drain, reporting and session/permit safeguards independently. Basic fault isolation and error reporting are prerequisites for activating e. See the [2.7i record](#task-27i--fault-isolated-teardown-and-secondary-diagnostics). | All attempts finish, primary error/panic survives, reporter receives secondary errors, session and pool capacity returns. |
 | 2.7e · VM activation | Integrate c/d and the necessary f/g/h/i producer/consumer slices. In one cutover enable explicit producers, remove produced-value/adoption inference and frame/storage retirement, detach result ownership and disable legacy cleanup of those resources. Ship admission enforcement with activation, using an explicit test configuration in pre-Beta qualification. | At every shippable revision one engine is authoritative per acquisition. Check supported producer paths end to end, including old manual result adoption and private cursors. Never dual-write a live obligation as a migration strategy. |
 | 2.7j · Safe early release | After e/h. Keep proven private release and add other early release only with an explicit escape argument. Compare against conservative retention with a sufficiently high budget. | Same visible values and access lifetimes, prompt private release and bounded bookkeeping. |
 | 2.7k · Budget and performance | Stage the reserve/charge primitive with c/d before e. Qualify configuration, contention, error classification and measured default after e/j. Keep Beta activation gated until a finite production default is approved. | Independent slot/physical-handle measurements, repeatable benchmark comparisons and documented default. |
@@ -1053,6 +1053,384 @@ The Task 2.7h.1 findings remain resolved. Reproductions A to D, the silent
 context hardening and the derived-context controls pass unchanged in the
 package and race runs above.
 
+## Task 2.7i — Fault-isolated teardown and secondary diagnostics
+
+[PR #1180](https://github.com/MontFerret/ferret/pull/1180) merged the accepted 2.7h.2 head `a46056ca` as `7ddea06439c4110e5ae54be0cfb09849d267fc7b`. Both commits have tree `1660b72d`. The initial 2.7i review fixes ended at `9f613d65`. The diagnostic fixes and regressions are at `5e8c4264`. The final compatibility correction is at `1c420c96`.
+
+### Lifecycle inventory
+
+| Owner | Physical attempts and dependency order | Outcome and repeat contract |
+| --- | --- | --- |
+| Execution frames and deferred closer set | Unwind innermost frames first. Move closers by their recorded keys and consume them in legacy set order. Every release has its own panic guard. | Failed runs retain the primary fault, cancellation and caller cause. A propagating panic keeps its payload. Reset ends the run's diagnostic lifetime. VM close replays the stored outcome. |
+| Raw result and explicit bytecode close | A detached result owns its ordered set independently of VM reuse and pool disposal. It invalidates itself before calling out. An instruction consumes its obligation before releasing it. | First result close returns its failures, including structured cleanup panics. Subsequent or reentrant closes return nil. Ordinary use is serialized by its caller. |
+| Grouped streams and collectors | Partially constructed groups settle the arms the legacy path acquired. All independent arm and collector releases get an attempt. Only the VM's concrete grouped-stream iterator carries a delayed worker fault. | Setup errors stay first. A read panic follows the work-panic policy. Discovering it during a failed run preserves the existing primary fault. |
+| Cursor and stream traversal, collection factories, SDK and codec cursors | Arm the private guard immediately after acquisition. Population failure rolls back the fresh destination. Managed accessors and release on that rollback are protected. | Return read/population and release failures in order. During unwind, submit the physical release failure to the enclosing boundary. Failed factories own unpublished partial output. A revoked commitment retains its charge through authorized rollback. |
+| Named service manager | Replacement removes the old registration before retirement. Close seals the manager and attempts owned callbacks in reverse registration order. | Failed retirement remains consumed. Borrowed services receive zero closes. Owner serializes registration. |
+| Engine and bootstrap | Run eligible close hooks in reverse registration order while their services are live, then close owned services. Roll back the acquisitions made before construction failed. | Engine close replays its stored result. Option rollback uses the reporter already applied. An error return carries its own cleanup failures. |
+| Plan and VM pool | Plan closes admission and wakes waiters before hooks and pool shutdown. Pool detaches idle instances under lock and disposes outside it. A borrowed VM released after shutdown or eviction frees its capacity independently. | Plan replays its close result. The first pool close returns idle failures. Concurrent closes wait for idle disposal and then return nil. Void release reports its own disposal once. |
+| Native session | On close, seal admission, run close hooks, close owned services, release or retire the borrowed VM, then return its permit. Acquisition rollback releases only acquired resources. | Repeated/concurrent session closes replay the completed lifecycle outcome. The next admitted session can execute with a usable VM. |
+| Retained debugger | Interrupt admitted commands and invalidate stop references before final cleanup. Settle after-run work, close the retained execution, run service close hooks, close owned services and return the permit. | Dedicated VM and permit have separate owners. Preserve terminal execution errors on events. Debugger close replays its lifecycle component. An aborted start can be retried. |
+| Native and debug terminal output | Guard the raw result before event conversion, hooks or encoding. Native runs after-hooks before encoding. Debug completion materializes and closes the result before its after-hooks. | Partial bytes and detached content retain their established lifetimes. Materialization is single-use. If a hook or consumer panics, its unreturnable cleanup goes to the reporter. Output close keeps its existing replay behavior. |
+| Engine convenience run | Close the temporary session, then the temporary plan. The two attempts are independent. | Return their errors through the existing admission or output channel, or send one diagnostic for this boundary during panic propagation. |
+
+Production uses the legacy VM cleanup authority. The canonical ledger retains reverse acceptance order. The typed materializer can be qualified with a detached test owner and an issued capability. Switching production producer registration and execution-to-result handoff together belongs to 2.7e. No budget default is selected here.
+
+### Reporter and error delivery
+
+Raw VM and native engine construction accept `WithCleanupErrorReporter(func(error)) Option`. The root option forwards to the native engine, and Universal accepts the native option through `uapi.New`. Plans supply it to pools and dedicated debug VMs. Sessions, debugger commands, constructors and detached outputs retain the policy needed for their own lifetime. A void pool release reads the policy before VM close clears configuration.
+
+Each cleanup panic carries its payload and stack in `runtime.CleanupPanic`. An error payload remains reachable through `errors.Is` and `errors.As`. A returning boundary joins work first and cleanup occurrences in physical attempt order. Errors from separate callbacks can be identical. A propagating boundary reports its otherwise unreturnable component synchronously, then propagates the original payload. A nil reporter uses Go's standard logger independently of engine logging. A panicking reporter sends the original diagnostic to that same fallback. Shared reporters must tolerate concurrent calls and avoid blocking on the owner being closed.
+
+Nested VM runs have separate scopes. Host attempts receive distinct contexts that create a diagnostic scope on first lookup and seal it on return. The protected-call and retry policies see the attempt's cleanup before deciding the FQL outcome. Late deposits cannot enter another invocation. Pending storage belongs to the live boundary and holds its actual error occurrences until settlement. There is no count-based spill to the logger. Scoped before-run hooks preserve caller values and cancellation while allowing context replacement. The adapter still passes the original context into native compilation. Direct-call contexts keep the managed-origin marker hidden and reject adoption.
+
+### Regression and issue mapping
+
+| Issue | Permanent observations |
+| --- | --- |
+| [#1137](https://github.com/MontFerret/ferret/issues/1137) | `TestCloserSetAttemptsEveryCloserAfterAPanic`, `TestVMCloseAttemptsEveryCloserAfterAPanic`, `TestFaultMethodCollision` and `TestRawVMTeardownSurvivesAFaultingIdentityAccessor` cover legacy order, physical attempts and replay. The canonical execution drain awaits 2.7e. |
+| [#1141](https://github.com/MontFerret/ferret/issues/1141) | `TestSessionCloseHookPanicDoesNotStrandCapacity` and `TestSessionCanceledDuringSetupWithPanickingCloseHookReleasesCapacity` cover ordinary and debug sessions with one permit. Their replacement sessions execute a query. `TestPoolConcurrentCloseWaitsForDisposal` observes a blocked physical release. |
+| [#1140](https://github.com/MontFerret/ferret/issues/1140) | `TestPrivateTraversalPanicRoutesReleaseFailureToItsBoundary`, `TestRawVMDeepPrivateUnwind` and `TestProtectedRetryConsumesPrivateCleanupAtAttempt` observe release, multiplicity, both panic policies and retry isolation. Undeclared producer activation remains open. |
+| [#1143](https://github.com/MontFerret/ferret/issues/1143) | `TestBuildCollectionPanicRoutesRollbackFailure` and `TestRollbackDestinationPreservesPopulationPanic` cover failed population, failing release and an inaccessible canonical acquisition. |
+| [#1144](https://github.com/MontFerret/ferret/issues/1144) | `TestDetachedTerminalCleanup`, `TestDebugCompletionHookPanicReportsResultCleanupFailure`, `TestStagedMaterializerRoutesPrivateUnwind` and `TestOutputConsumerPanic` cover production result guards and the isolated typed materializer. |
+| [#1081](https://github.com/MontFerret/ferret/issues/1081) | `TestBoundarySettlesEveryOccurrenceBeforeDelivery`, `TestOverlappingCleanupRoutesSettleTheirOwnFailures`, `TestRetainedHostAttemptsCannotReachNextAttempt` and the paired benchmarks below cover routing, storage lifetime and common-path cost. End-to-end consumption and budget qualification continue in later tasks. |
+
+### Before and after
+
+The physical observations below were run individually with
+`go test <package> -run '^<test>$' -count=1 -timeout 90s -json`.
+The baseline was a checkout of `7ddea064` with the test fixtures and the minimum
+declarations to compile them. Its reporter options ignored their arguments,
+its closer adapter called the original drain, and its grouped-iterator fault
+accessor returned no fault. Those shims supply no release or reporting behavior.
+The qualification compares named test outcomes. A baseline failure can be an
+ordering or error-tree assertion even when both physical releases occurred.
+
+| Package | Starting outcome | Exact top-level test names |
+| --- | --- | --- |
+| `./pkg/vm/internal/mem` | Fail | `TestCloserSetAttemptsEveryCloserAfterAPanic`, `TestCloserSetKeepsEveryOccurrenceOfOneError` |
+| `./pkg/vm/internal/data` | Fail | `TestStreamGroupIteratorCloseCarriesPendingReadPanic`, `TestStreamGroupIteratorCloseSeparatesReleasePanicFromReadPanic`, `TestStreamGroupValueCloseAttemptsEveryArmAfterAPanic` |
+| `./pkg/vm` | Fail | `TestSubscribeStreamGroupClosePanicJoinsAfterSetupError`, `TestSubscribeStreamGroupSetupPanicClosesEveryPartialStream`, `TestPoolCloseAttemptsEveryIdleVMAfterAPanic`, `TestPoolReleaseReportsDisposalFailureAndFreesCapacity`, `TestPoolReleaseDisposalFailureFallsBack`, `TestPoolReleaseAfterCloseReportsDisposalFailure`, `TestPoolAcquireReleasesCapacityWhenConstructionPanics`, `TestVMCloseAttemptsEveryCloserAfterAPanic`, `TestTailCallEliminationFrameOwnedResourcesOnFailure` |
+| `./pkg/runtime` | Fail | `TestPrivateTraversalPanicRoutesReleaseFailureToItsBoundary`, `TestStandalonePrivateTraversalPanicReportsReleaseFailure`, `TestUndeclaredTraversalPanicRoutesReleasePanic`, `TestBuildCollectionPanicRoutesRollbackFailure`, `TestBuildCollectionRollsBackOnErrorAndPanic` |
+| `./pkg/runtime` | Pass | `TestPrivateTraversalReturnedReleaseFailureIsNotReported` |
+| `./pkg/sdk` | Fail | `TestDecodePanicRoutesReleaseFailure`, `TestDecodeReturnsReleaseFailureWithoutReportingIt` |
+| `./pkg/encoding` | Fail | `TestCodecCursorCleanupPanic` |
+| `./pkg/engine/internal/host` | Fail | `TestCloseHooksAttemptEveryCallbackAfterAPanic` |
+| `./pkg/engine/internal/host` | Pass | `TestWorkHooksPropagatePanics` |
+| `./pkg/engine/internal/resource` | Fail | `TestCloseAttemptsEveryCleanupAfterAPanic`, `TestReplacementSurvivesRetirementPanic` |
+| `./pkg/engine/internal/bootstrap` | Fail | `TestBuildConstructionPanicRollsBackAndReports` |
+| `./pkg/engine/internal/session` | Fail | `TestAcquisitionRollbackPreservesErrorsAndPanicRelease` |
+| `./pkg/engine` | Fail | `TestSessionCloseHookPanicDoesNotStrandCapacity`, `TestSessionCanceledDuringSetupWithPanickingCloseHookReleasesCapacity`, `TestPlanAndEngineCloseHookPanicStillReleasesEverything`, `TestSessionConcurrentCloseAfterHookPanicRunsCleanupOnce`, `TestSessionWorkPanicReportsResultCleanupFailure`, `TestDebugSessionCloseWorkPanicStillReleasesCapacity`, `TestDebugCompletionHookPanicReportsResultCleanupFailure`, `TestSessionReturnsPrivateCleanupFailureAfterARecoveredPanic`, `TestNewConstructionPanicRollsBackResources` |
+| `.` | Fail | `TestDetachedTerminalCleanup` |
+| `./uapi` | Fail | `TestRuntimeForwardsCleanupErrorReporter` |
+| `./test/integration/vm` | Fail | `TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary`, `TestRawVMCleanupFailureFallsBackToTheStandardLogger`, `TestRawVMPanickingReporterKeepsTheOutcome`, `TestRawVMReportsEveryOccurrenceOfOneCleanupError`, `TestRawVMReportsNothingWithoutACleanupFailure`, `TestRawVMStreamClosePanicIsACleanupError`, `TestRawVMWorkerReadPanicStaysPrimaryOverClosePanic`, `TestRawVMTeardownSurvivesAFaultingIdentityAccessor`, `TestRawVMWorkerFaultFoundAtTeardownFollowsThePrimaryError`, `TestStreamGroupRollbackClosePanicJoinsAfterSetupError` |
+| `./test/integration/vm` | Pass | `TestRawVMReturnedCleanupFailureIsNotReported`, `TestRawVMCleanupOnlyPanicIsReturnedUnderBothPolicies`, `TestRawVMCancellationStaysAheadOfCleanupFailure`, `TestRawVMResultsStayIndependentAcrossReuseAndShutdown` |
+
+The baseline had 48 failures and six passing controls. All 54 passed on the
+candidate. No selector was empty and no subtest was skipped. The FQL matrix
+covers None, Basic and Full, both panic policies where applicable, and the
+debugger's effective None mode. The one-permit ordinary and debug tests
+observe hook order, service lifetime and physical closure before opening
+another session and successfully executing a query.
+
+The following additional regressions used the same anchored test-name
+selection and `go test -overlay=<test overlay> -count=1 -timeout 60s`.
+The intermediate revision identifies which regressions were introduced or
+still present in the first implementation. A dash denotes an unavailable
+internal type or a revision outside the replay.
+
+| Test | `7ddea064` | `9f613d65` | Corrected |
+| --- | --- | --- | --- |
+| `TestAfterHookCleanupSurvivesFollowingHookPanic` | Fail | — | Pass |
+| `TestBeforeRunPrivateFailureUsesAdmissionError` | Fail | — | Pass |
+| `TestBoundarySettlesEveryOccurrenceBeforeDelivery` | — | Fail | Pass |
+| `TestCancellationCause` | Fail | Fail | Pass |
+| `TestDebugAdmissionSettlement` | Fail | Fail | Pass |
+| `TestEngineRunAggregatesItsDisposals` | Fail | Fail | Pass |
+| `TestFaultMethodCollision` | Pass | Fail | Pass |
+| `TestOptionPanicUsesAppliedReporter` | Fail | Fail | Pass |
+| `TestOutputConsumerPanic` | Fail | Fail | Pass |
+| `TestOverlappingCleanupRoutesSettleTheirOwnFailures` | — | Fail | Pass |
+| `TestPoolConcurrentCloseWaitsForDisposal` | Fail | Fail | Pass |
+| `TestProtectedRetryConsumesPrivateCleanupAtAttempt` | Pass | Fail | Pass |
+| `TestRawVMDeepPrivateUnwind` | Fail | Fail | Pass |
+| `TestRetainedHostAttemptsCannotReachNextAttempt` | — | — | Pass |
+| `TestReturnedPrivateCleanupThenHookPanic` | Fail | Fail | Pass |
+| `TestRollbackDestinationPreservesPopulationPanic` | Fail | Fail | Pass |
+| `TestStagedMaterializerRoutesPrivateUnwind` | Fail | Pass | Pass |
+| `TestVMCloseRetainsReusableBenchmarkResultFailure` | Fail | — | Pass |
+
+New-internal-only tests also cover route forwarding, teardown identity,
+scope sealing and reentrancy. The baseline has no corresponding types.
+Historical audit fixtures remain available alongside the permanent tests.
+
+### Common-path benchmarks
+
+Medians of five paired samples per revision on Darwin/arm64, Apple M2 Max,
+Go 1.27.4. Each package was compiled with `go test -c`, then each executable
+ran with `-test.run=^$ -test.benchmem -test.benchtime=200ms -test.cpu=1
+-test.count=1` and the indicated benchmark selection. Base and candidate
+alternated which ran first in each round. Only the identical pool benchmark
+was added to the baseline. The comparison is `7ddea064` to `5e8c4264`.
+The subsequent direct hook-registrar fix does not affect these selections.
+
+| Benchmark | Base ns/op / B/op / allocs/op | Candidate ns/op / B/op / allocs/op | Time delta |
+| --- | --- | --- | --- |
+| `CancellationSafepoint/StraightLine/Background` | 2955 / 0 / 0 | 2520 / 0 / 0 | -14.7% |
+| `CancellationSafepoint/HostCallSequence/Background` | 1212 / 24 / 1 | 2852 / 1128 / 4 | +135.3% |
+| `CallContextHostLoop` | 9511 / 2184 / 133 | 12193 / 4296 / 137 | +28.2% |
+| `PoolAcquireRelease/Reuse` | 31.33 / 0 / 0 | 33.75 / 0 / 0 | +7.7% |
+| `PoolAcquireRelease/Dispose` | 1199 / 2320 / 20 | 1221 / 2384 / 20 | +1.8% |
+| `DetachedResultCleanup` | 130.5 / 56 / 2 | 141.7 / 56 / 2 | +8.6% |
+| `PlanNewSession` | 407.9 / 464 / 8 | 433.3 / 496 / 8 | +6.2% |
+| `PlanNewDebugSession` | 2566 / 4392 / 39 | 2659 / 4504 / 40 | +3.6% |
+| `SessionRun/no_hook` | 1572 / 1464 / 25 | 1717 / 1640 / 27 | +9.2% |
+| `ProductionMaterialization/json/scalar` | 561.4 / 424 / 9 | 613.1 / 504 / 10 | +9.2% |
+| `PrivateCursorCycle` | 390 / 568 / 12 | 391.6 / 568 / 12 | +0.4% |
+
+Straight-line execution and idle pool reuse retain zero allocations. The
+host-call sequence is the largest regression. Each invocation needs a distinct
+view because a host can retain its context and start private work later.
+The first implementation of that isolation cost 4,184 B and 66 allocations
+per sequence. Lazy scope creation and allocating immutable views in batches
+reduced this to 1,128 B and four allocations. The additional time and memory
+in host-heavy runs remain a cost of this implementation. Detached result
+closure and the private cursor cycle retained their allocation counts.
+
+### Review and verification
+
+The author and independent reviewer used `REVIEW.md` from `7ddea064`.
+They traced close order, returned and propagated faults, diagnostic
+multiplicity, real VM readmission, debugger reference lifetimes and detached
+result use. Review of `8d0ec64d` found a second host identity lookup during
+teardown and a lost debug result-close failure across an after-hook.
+Both were corrected at `9f613d65`.
+
+Independent probes against the revised work found seven failures. They
+covered a host closer accidentally satisfying the VM's worker-fault method,
+a returned private failure lost to a later hook panic, debug start marked
+successful before admission cleanup settled, a lost cancellation cause,
+separate reports for the temporary session and plan, constructor rollback
+ignoring an already applied reporter, and loss of cleanup when an output
+consumer panicked. All seven probes passed after correction. The author
+also protected managed rollback accessor lookup and moved route discovery
+inside each VM entry point's panic guard.
+
+The follow-up review reproduced one more failure when an earlier after-hook
+returned private cleanup and the next hook panicked. The hook chain now
+preserves the earlier occurrence for the enclosing boundary. The independent
+reproduction passed five times under `-race` at `5e8c4264`, preserving both
+the payload and one report. The complete package run then exposed a context
+identity change for direct registrar users. At `1c420c96` only an enclosing
+diagnostic route receives a child scope. The original identity assertion and
+routed-session regressions both pass.
+
+| Command or selection | Outcome |
+| --- | --- |
+| `go test ./pkg/... ./test/integration/vm . ./uapi ./compat/... -count=1 -json` | 75 tested packages passed. Seven packages have no test files. 15,961 named test/subtest passes and 18 existing skips. Four exercise 32-bit integer overflow and 14 are disabled FQL cases in `TestForWhileDistinct`, `TestForWhileNested` and `TestArrayComparisonOperator`. |
+| Five repetitions of the race selection below | 132 distinct top-level tests in 19 packages, 2,405 named passes, zero failures, skips or empty package selections. |
+| `go test -race ./pkg/engine/internal/host ./pkg/engine ./pkg/debugger ./uapi -count=1` | All four packages passed after the registrar compatibility correction. |
+| `make fmt` and `git diff --check` | Passed. Reapplying the repository formatter produced no diff. |
+| `make verify-full` in a clean detached worktree at `1c420c96` | Passed with Go 1.27.4, staticcheck 0.8.2 and revive 1.17.1. Ran race-enabled units and integration, security tests, specification suites, lint and CLI compilation. |
+| `GOTOOLCHAIN=go1.26.9 make lint` in that worktree with the CI-pinned tools on PATH | Passed with staticcheck 0.7.0 and revive 1.15.0. |
+
+The race command uses shell brace expansion.
+
+```sh
+selection='^Test(CloserSet|StreamGroup.*(Close|Panic)|SubscribeStreamGroup|Pool(Close|Concurrent|Release|Acquire)|VMClose|TeardownIdentity|CleanupRoute|OverlappingCleanup|RetainedHostAttempts|HostUnreachable|RunScope|PrivateTraversal|StandalonePrivate|UndeclaredTraversal|BuildCollection|Decode(Panic|Returns)|CodecCursorCleanup|CloseHooks|WorkHooks|CloseAttempts|ReplacementSurvives|BuildConstructionPanic|AcquisitionRollback|Session(CloseHook|Canceled|Concurrent|WorkPanic|Returns)|PlanAndEngineCloseHook|DebugCompletion|DebugSessionCloseWork|DetachedTerminal|RuntimeForwardsCleanup|RawVM|ProtectedRetry|FailedFactory|AcquireRevoked|FreshFactoryCompleting|AccessorPanic|PrivateOperation|Scope|Report|BoundarySettles|OutputConsumerPanic|ReturnedPrivateCleanup|OptionPanicUses|EngineRunAggregates|CancellationCause|FaultMethodCollision|DebugAdmissionSettlement|RollbackDestinationPreserves|StagedMaterializerRoutes|AfterHookCleanup|BeforeRunPrivate|RuntimeCloseDoesNotWait|ResultAdmission|MaterializerAdmission|HookContextsAndPrimaryErrors)'
+go test -race -count=5 -json -run "$selection" \
+  ./pkg/internal/{cleanup,ownership,invocation,materialization} \
+  ./pkg/{runtime,sdk,encoding,vm} ./pkg/vm/internal/{data,mem} \
+  ./pkg/engine ./pkg/engine/internal/{bootstrap,host,resource,session} \
+  ./pkg/debugger ./test/integration/vm ./uapi .
+```
+
+Exploratory selectors included empty package selections in the SDK, VM and
+debugger. The counts above use named test events from the final selections.
+An exploratory `make lint` in the development checkout also found 216 generated
+parser findings under an ignored `bin/website-output-docs/core-snapshot`.
+The qualification uses a clean checkout with the tracked source.
+
+### Task 2.7i.1 follow-up on PR #1182
+
+The reviewed head was `df49fce16dcdfd45afd7f8bfcbf4e55b0fc83a50`. The
+follow-up retains all prior teardown corrections and uses the original
+2.7i starting revision `7ddea06439c4110e5ae54be0cfb09849d267fc7b` for
+performance comparison. Ownership activation remains in Task 2.7e.
+
+The VM separates work outcomes from cleanup provenance. A failed host attempt
+returns its own cleanup with its error. An otherwise successful callback
+keeps its value and transfers recorded cleanup to the command's diagnostic
+route. An unrelated recovered instruction cannot take that route's failures.
+A pause seals the route and carries the occurrences into the next debugger
+command. A detached raw result returns them at its first close. Failed runs
+join them with the work error, and propagating panics report them before
+rethrowing. Pending storage is empty on clean runs and never grants release
+authority. Hook, service, and codec scope decoration preserves optional
+cancellation registration with the effective lifetime.
+
+| Finding | Permanent regression coverage |
+| --- | --- |
+| F1 | `TestSuccessfulHostCleanupSurvivesUnrelatedRetry` observes ordinary and protected scalar results, an actual later retry, exact callback counts, and identical cleanup failures preserved as two occurrences. `TestSuccessfulHostCallDefersCleanupToDetachedResult` observes successful production ownership of fresh results. `TestProtectedRetryConsumesPrivateCleanupAtAttempt` retains the failed callback control, with an added cleanup-only cancellation case. |
+| F2 | `TestSuccessfulHostBackedOperationDefersCleanupToResult` isolates result settlement from callback success. `TestSuccessfulHostCallDefersCleanupToDetachedResult` observes overlapping results and reverse close order after VM shutdown. `TestReusableResultClearsSuccessfulHostCleanup` checks benchmark-result reuse. `TestSuccessfulHostCleanupSurvivesLaterFailure` uses both raw panic policies and returned faults. `TestSuccessfulHostCleanupUsesNativeAndUniversalOutput` checks all three output methods and available partial content with a separate encoding failure. `TestSuccessfulHostCleanupSurvivesDebuggerPause` checks rejected resumes, completion, paused close, runtime faults, cancellation, and one-permit readmission. |
+| F3 | `TestRunAfterFuncSurvivesExecutionAndMaterialization` registers and stops callbacks through caller and replacement hooks, host execution, and codecs, checking the observed cancellation causes in ordinary and debug sessions. `TestRunHookReplacementPreservesCapabilitiesAndDiagnosticOwner` checks routing against a foreign scope. `TestCleanupContextPreservesManagedAuthority` checks live, revoked, derived, and explicit standalone contexts. The existing direct registrar control still checks identity. |
+| Adjacent teardown corrections | `TestGroupedWaitReleaseErrorsStayFailures`, `TestRawVMHostConstantRoutesCleanup`, and `TestExplicitCloseFailureSurvivesAfterRunPanic` cover cleanup-only EOF or timeout, parameter-free host-backed constants, and the independent close failure after a work panic. |
+
+On the reviewed revision the VM tests reached their assertions in all three
+optimization modes. An ordinary callback returned a cleanup error in place
+of its value. The resource-producing protected callback ran twice and
+discarded the resource. The successful VM operation outside function dispatch
+returned its value but called the reporter and returned nil from result close
+under both panic policies. The ordinary and debugger context tests lost
+observable AfterFunc registration at caller and replacement hooks and during
+encoding. These baseline probes use the candidate test fixtures with the
+reviewed production source.
+
+The fresh independent review used the complete PR diff from
+`7ddea06439c4110e5ae54be0cfb09849d267fc7b` and its review policy. It carried
+forward the earlier teardown and compatibility dispositions above and found
+two additional issues. A cancellation cause could sit behind a later failed
+attempt's cleanup and prevent insertion of the earlier cleanup in order.
+`TestSuccessfulHostCleanupFollowsCancellationCauseInAttemptOrder` requires
+primary cancellation and its cause before both releases in attempt order.
+A debugger termination followed by an after-run panic could report teardown
+that `Close` already retained. `TestDebugTerminationHookPanicKeepsOneChannelPerCleanup`
+uses two physical attempts with the same sentinel to verify that only the
+pending occurrence reaches the reporter and only the teardown occurrence
+is replayed by `Close`. `TestOvertakenStopReportsCleanupOnceWhenAfterRunPanics`
+covers a stop overtaken by `Close`, where the panic report settles the occurrence
+that has no remaining return channel. The revised review found no remaining
+material correctness issues.
+
+#### Verification
+
+The implementation and independent recheck are at
+`31d7996ae8f03312506b550b12409ceafe6a6ad5`. Local tests used Go 1.27.4
+on Darwin/arm64. The reviewed revision used copies of the same test fixtures
+with its own production code. There were 15 failing VM leaves in the three
+matrix controls and two failing context leaves for the ordinary and debugger
+scenarios. In a temporary copy of the implementation with the two review
+fixes selectively reverted, the three cancellation-order leaves and the
+debugger hook panic control failed at the intended assertions.
+
+```sh
+go test -json -count=1 \
+  -run '^TestSuccessfulHost(CallDefersCleanupToDetachedResult|BackedOperationDefersCleanupToResult|CleanupSurvivesUnrelatedRetry)$' \
+  ./test/integration/vm
+go test -json -count=1 -run '^TestRunAfterFuncSurvivesExecutionAndMaterialization$' \
+  ./pkg/engine
+go test -json -count=1 \
+  -run '^(TestDebugTerminationHookPanicKeepsOneChannelPerCleanup|TestSuccessfulHostCleanupFollowsCancellationCauseInAttemptOrder)$' \
+  ./pkg/engine ./test/integration/vm
+```
+
+The commands below ran on the committed implementation. The broad pass covered
+75 tested packages with 16,068 named passes, 18 pre-existing skips, and seven
+packages with no tests. The focused race command had 1,308 named passes, with
+coverage in all 11 selected packages and no skipped tests. The independent
+reviewer also replayed the cancellation, normal termination, and overtaken-stop
+regressions. `make fmt` and `git diff --check 7ddea064` passed.
+
+```sh
+go test -json -count=1 ./pkg/... ./test/integration/vm . ./uapi ./compat/...
+selection='^(TestSuccessfulHost|TestReusableResult|TestRawVM|TestProtectedRetry|TestCancellationBypasses|TestGroupedWaitRelease|TestCleanupContextPreserves|TestRetainedHostAttempts|TestOverlappingCleanupRoutes|TestRunAfterFunc|TestRunHookReplacement|TestHookContextsAndPrimaryErrors|TestExplicitCloseFailure|TestOvertakenStop|TestSessionCloseHookPanic|TestSessionConcurrentCloseAfterHookPanic|TestDebugTermination|TestDebugSessionCloseWorkPanic|TestSealedScope|TestFreshCursorStandalone|TestBuildCollection|TestStagedMaterializer|TestDetachedTerminalCleanup|TestRuntimeForwardsCleanupReporter|TestOutputConsumerPanic|TestPoolConcurrentClose|TestStreamGroupIteratorCloseSeparates)'
+go test -race -count=3 -json -run "$selection" \
+  ./pkg/internal/cleanup ./pkg/internal/invocation ./pkg/runtime ./pkg/vm \
+  ./pkg/vm/internal/data ./pkg/engine/internal/host ./pkg/engine/internal/session \
+  ./pkg/engine ./pkg/debugger ./uapi ./test/integration/vm
+go test -count=1 \
+  -run '^(TestDebugTerminationHookPanicKeepsOneChannelPerCleanup|TestOvertakenStopReportsCleanupOnceWhenAfterRunPanics|TestSuccessfulHostCleanupFollowsCancellationCauseInAttemptOrder)$' \
+  ./pkg/engine ./pkg/debugger ./test/integration/vm
+make fmt
+git diff --check 7ddea064
+```
+
+A clean detached worktree of the implementation passed `make verify-full`
+with no tracked changes. This ran the race-enabled root, integration, and
+nested-module tests, security and spec suites, staticcheck, revive, and CLI
+compilation.
+
+#### Paired performance qualification
+
+Benchmarks compare the original `7ddea064`, reviewed `df49fce1`, and corrected
+`31d7996a` on the same Apple M2 Max with Go 1.27.4, Darwin/arm64. The comparison
+uses the same borrowing-only callback and replacement-hook fixtures on all
+three revisions and copies the pool benchmark to the original revision. The six
+matched rounds cover all six revision orders. Each invocation uses one CPU and
+one sample. Benchstat compares the resulting medians.
+
+```sh
+go test -c -o vm.test ./pkg/vm
+go test -c -o engine.test ./pkg/engine
+go test -c -o materialization.test ./pkg/engine/internal/session
+./vm.test -test.run='^$' -test.benchmem -test.benchtime=200ms -test.cpu=1 -test.count=1 \
+  -test.bench='^BenchmarkCancellationSafepoint$/^(StraightLine|HostCallSequence|IteratorLoop)$/^Background$'
+./vm.test -test.run='^$' -test.benchmem -test.benchtime=200ms -test.cpu=1 -test.count=1 \
+  -test.bench='^Benchmark(CallContext(HostLoop|BorrowedHostLoop)|DetachedResultCleanup)$'
+./vm.test -test.run='^$' -test.benchmem -test.benchtime=200ms -test.cpu=1 -test.count=1 \
+  -test.bench='^BenchmarkPoolAcquireRelease$/^(Reuse|Dispose)$'
+./engine.test -test.run='^$' -test.benchmem -test.benchtime=200ms -test.cpu=1 -test.count=1 \
+  -test.bench='^BenchmarkSessionRun$'
+./materialization.test -test.run='^$' -test.benchmem -test.benchtime=200ms -test.cpu=1 -test.count=1 \
+  -test.bench='^BenchmarkProductionMaterialization$/^json$/^scalar$'
+benchstat baseline-paired.txt reviewed-paired.txt final-paired.txt
+```
+
+Profiling both host loops with `-test.cpuprofile`, `-test.memprofile`, and
+`-test.benchtime=1s` attributes about 46% of allocation volume in the
+correctness-only comparison to the batched attempt views. Route creation
+accounts for about 2%. Ordinary scalar and borrowing-only callbacks allocate
+no per-attempt failure scope when they never consult it. Each still settles
+its one-use view with an atomic pointer swap, which measured about 1% of CPU
+samples. The run seals its scope once. Pending failure records and optional
+AfterFunc forwarding are inactive in these workloads.
+
+The first spill now covers up to 64 distinct call sites and later spills
+retain the 32-view batch size. A five-round comparison against the same
+correctness changes with the original batch sizing saved one allocation
+on the 64-call sequence with unchanged bytes per operation. Benchstat found
+no timing difference in that comparison (`p=0.690`). The measured loop
+allocation counts were unchanged. The views are still one-use, and a late
+deposit can only reach its originating reporter.
+
+Median ns/op, B/op, and allocations/op per operation.
+
+| Workload | 7ddea064 | df49fce1 | 31d7996a |
+| --- | ---: | ---: | ---: |
+| `CancellationSafepoint/StraightLine/Background` | 3347 / 0 / 0 | 3152.5 / 0 / 0 | 2857.5 / 0 / 0 |
+| `CancellationSafepoint/IteratorLoop/Background` | 87978 / 12392 / 1540 | 52665.5 / 12392 / 1540 | 68087.5 / 12392 / 1540 |
+| `CancellationSafepoint/HostCallSequence/Background` | 1796 / 24 / 1 | 4256 / 1128 / 4 | 4243 / 1128 / 3 |
+| `CallContextHostLoop` | 16769.5 / 2184 / 133 | 19871 / 4296 / 137 | 18844.5 / 4296 / 137 |
+| `CallContextBorrowedHostLoop` | 22694 / 2168 / 132 | 20405.5 / 4296 / 137 | 14043 / 4296 / 137 |
+| `DetachedResultCleanup` | 334.25 / 56 / 2 | 241.6 / 56 / 2 | 157.4 / 56 / 2 |
+| `PoolAcquireRelease/Reuse` | 33.195 / 0 / 0 | 36.015 / 0 / 0 | 35.715 / 0 / 0 |
+| `PoolAcquireRelease/Dispose` | 2591.5 / 2320 / 20 | 1849.85 / 2384 / 20 | 1051 / 2384 / 20 |
+| `SessionRun/no_hook` | 3415.5 / 1464 / 25 | 3098 / 1640 / 27 | 1967 / 1656 / 27 |
+| `SessionRun/after_success` | 3792.5 / 1464 / 25 | 3833 / 1784 / 30 | 2158.5 / 1752 / 30 |
+| `SessionRun/after_failure` | 4638 / 1584 / 29 | 4393 / 1904 / 34 | 2722.5 / 1872 / 34 |
+| `SessionRun/before_replacement` | 4398.5 / 1464 / 25 | 3867.5 / 1832 / 31 | 2223 / 1776 / 31 |
+| `ProductionMaterialization/json/scalar` | 743.75 / 424 / 9 | 742.3 / 504 / 10 | 810.5 / 520 / 10 |
+
+The 64-call sequence is 136% slower than the original in this series
+(`p=0.002`) and adds 1,104 B/op. The reviewed-to-corrected timing comparison
+did not detect a difference (`p=0.589`). Both host loops reproducibly allocate
+about twice the bytes of the original. Their timing varied widely across
+rounds and a separate five-round exploratory series, so the medians do not
+establish a consistent timing delta. Straight-line execution and idle pool
+reuse remained allocation-free. The result's pending error field adds
+16 B/op to scalar materialization and to ordinary sessions without hooks.
+The larger first spill can reserve more slots in branches with many static
+call sites and few actual invocations.
+
+The remaining cost needs explicit maintainer acceptance. The recommendation
+is to retain the isolated attempt views for the staged correctness fix,
+acknowledge the measured overhead before merging, and qualify the same
+host and allocation controls again at the atomic 2.7e cutover and during
+2.7k contention and budget qualification. The alternative is to hold the
+PR for a smaller representation or less costly settlement handshake that
+still isolates retained contexts. No timing or allocation regression is
+accepted by this record. The production budget default and ecosystem
+publication remain deferred to their owning tasks.
+
 ## Confirmed defect to permanent regression
 
 Each case counts physical cleanup **attempts** independently of the owner's counters. Record when a handle was opened, used and closed. For an error or panic record both primary and cleanup causes. Count setup/teardown effects even if the query returned the expected bytes.
@@ -1066,16 +1444,16 @@ Each case counts physical cleanup **attempts** independently of the owner's coun
 | OW-05 [#1134](https://github.com/MontFerret/ferret/issues/1134) | h/e | VM FOR, runtime.ForEach, SDK decode and codec traversal keep self-returning sources usable. An independent cursor closes at operation end. 2.7h: declared producers (`TestForLoopHonorsBorrowedCursorDeclarations`, `TestBorrowedCursorGrantsAreLoans`, `TestSDKWrappersDeclareCursorGrants`); undeclared producers at 2.7e. |
 | OW-06 [#1135](https://github.com/MontFerret/ferret/issues/1135) | h | ToList/ToMap/ToInt/ToFloat release an independent cursor once on success and read failure. Preserve read and close causes. 2.7h: `TestFreshCursorStandaloneSettlesOnEveryExit` for a declared fresh cursor. |
 | OW-07 [#1136](https://github.com/MontFerret/ferret/issues/1136) | h/e | Singular WAITFOR opens one subscription and closes once on match and exhaustion. Fail-on-second-close must stay silent. Add timeout/cancel/partial group cases. 2.7h: `TestWaitForSubscriptionClosesOnce`, `TestManagedStreamGroupOpensEachArmOnce`. |
-| OW-08 [#1137](https://github.com/MontFerret/ferret/issues/1137) | i/e | Result and failed run drain multiple faulting closers. Verify order, panic payload, stack, ordinary sentinels and original execution panic identity. No retry on VM close. |
+| OW-08 [#1137](https://github.com/MontFerret/ferret/issues/1137) | i/e | Result and failed run drain multiple faulting closers. Verify order, panic payload, stack, ordinary sentinels and original execution panic identity. No retry on VM close. 2.7i: the legacy closer set, failed-run teardown and `VM.Close` attempt every closer and return or report the failures; `TestCloserSetAttemptsEveryCloserAfterAPanic`, `TestVMCloseAttemptsEveryCloserAfterAPanic`, `TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary`. The ledger drain stays with e. |
 | OW-09 [#1138](https://github.com/MontFerret/ferret/issues/1138) | h | VM ordinary/timed iteration preserves a fault joined with EOF. Wrapped all-EOF ends normally. Also check read and release causes together. 2.7h: `TestIterationPreservesFaultJoinedWithEOF`, `TestTimedIterationPreservesFaultJoinedWithEOF`, `TestIsIteratorEOF`. |
 | OW-10 [#1139](https://github.com/MontFerret/ferret/issues/1139) | e/j | Grouped, ungrouped, fused and generic COUNT/selectors preserve scalar results and settle the three resource inputs once apiece. |
-| OW-11 [#1140](https://github.com/MontFerret/ferret/issues/1140) | h/i | VM spread pairs returned and panicking reads on an independent cursor. Install cleanup before first read. One attempt on either path. 2.7h: `ForEach` (spread's traversal) settles under `defer`; `TestFreshCursorStandaloneSettlesOnEveryExit/ForEach/panicking read`. |
-| OW-12 [#1141](https://github.com/MontFerret/ferret/issues/1141) | i | Ordinary/debug session close hooks panic with one permit. Verify other hooks, independent service closes and immediate readmission with a usable VM. |
+| OW-11 [#1140](https://github.com/MontFerret/ferret/issues/1140) | h/i | VM spread pairs returned and panicking reads on an independent cursor. Install cleanup before first read. One attempt on either path. 2.7h: `ForEach` (spread's traversal) settles under `defer`; `TestFreshCursorStandaloneSettlesOnEveryExit/ForEach/panicking read`. 2.7i: the release failure of a panicking traversal reaches the enclosing boundary or the reporter; `TestPrivateTraversalPanicRoutesReleaseFailureToItsBoundary`, `TestRawVMPrivateCleanupFailureFollowsAPanicToTheBoundary`. Undeclared producers inside a VM execution stay with e. |
+| OW-12 [#1141](https://github.com/MontFerret/ferret/issues/1141) | i | Ordinary/debug session close hooks panic with one permit. Verify other hooks, independent service closes and immediate readmission with a usable VM. 2.7i: `TestSessionCloseHookPanicDoesNotStrandCapacity/{ordinary,debug}` and `TestSessionConcurrentCloseAfterHookPanicRunsCleanupOnce/{ordinary,debug}`. |
 | OW-15 [#1142](https://github.com/MontFerret/ferret/issues/1142) | c | Alpha accepts a NaN-containing comparable key twice. Beta rejects unmanaged admission without closing, and two aliases of a canonical managed wrapper close once, irrespective of value equality. |
-| OW-21 [#1143](https://github.com/MontFerret/ferret/issues/1143) | h/i | Reverse, Shuffle and immutable Merge population failures and panics each release the fresh destination once. Borrowed inputs and their children remain open. 2.7h: the three `*ReleasesDestinationOnPopulationPanic` tests and `TestBuildCollectionRollsBackOnErrorAndPanic`. |
-| OW-22 [#1144](https://github.com/MontFerret/ferret/issues/1144) | g/i | At ordinary/debug completion, a panicking or failing materializer sees an open resource, then the result closes once before session teardown. |
+| OW-21 [#1143](https://github.com/MontFerret/ferret/issues/1143) | h/i | Reverse, Shuffle and immutable Merge population failures and panics each release the fresh destination once. Borrowed inputs and their children remain open. 2.7h: the three `*ReleasesDestinationOnPopulationPanic` tests and `TestBuildCollectionRollsBackOnErrorAndPanic`. 2.7i: the rollback failure of a panicking population is routed instead of dropped; `TestBuildCollectionPanicRoutesRollbackFailure`. The managed destination stays staged. |
+| OW-22 [#1144](https://github.com/MontFerret/ferret/issues/1144) | g/i | At ordinary/debug completion, a panicking or failing materializer sees an open resource, then the result closes once before session teardown. 2.7i: the release failure after a materializer or hook panic is reported; `TestDetachedTerminalCleanup/*/panic/*`, `TestSessionWorkPanicReportsResultCleanupFailure`. The Beta materializer stays staged. |
 
-OW-13 is a documented reporting limitation (i), OW-14 a producer contract gap (d/e/f), OW-16 a measured consumption risk (j/k), OW-17 an identity precondition (c/f), OW-18 supported raw behavior (e/g), OW-19 a test-side adoption weakness (m), and OW-20 an unconfirmed alias hypothesis (j/m). Keep their controls separate from the 15 confirmed defects. Add raw escaping tests with zero test-side adoption, and compare same-key writes/cell unwind across all optimization levels.
+OW-13 is a documented reporting limitation (i), closed for the legacy cleanup authority by `WithCleanupErrorReporter` (see the [2.7i record](#task-27i--fault-isolated-teardown-and-secondary-diagnostics)) while consumption stays open under [#1081](https://github.com/MontFerret/ferret/issues/1081), OW-14 a producer contract gap (d/e/f), OW-16 a measured consumption risk (j/k), OW-17 an identity precondition (c/f), OW-18 supported raw behavior (e/g), OW-19 a test-side adoption weakness (m), and OW-20 an unconfirmed alias hypothesis (j/m). Keep their controls separate from the 15 confirmed defects. Add raw escaping tests with zero test-side adoption, and compare same-key writes/cell unwind across all optimization levels.
 
 ## Historical leaf accounting
 
@@ -1099,3 +1477,366 @@ No historical debugger or direct Go leaf can substitute for a missing ordinary o
 - **Budget.** With a known limit L, exercise 0 live, L−1, L and an additional fresh request. Zero factory starts on limit rejection. No new charge for a loan or duplicate. Include a blocked cleanup, operation-local cursor, previously producer-owned direct transfer rejected at capacity without an implicit close, new result-scoped materializer acquisition, and successive/overlapping results. Check live managed charges and peak physical opens using independent counters on every transition. Two independent executions may each spend L. Count failed physical releases as attempts and report remaining physical handles separately.
 - **Memory and costs.** At fixed peak concurrency, increase total acquisitions and early releases by orders of magnitude. Sample ledger entries, reservation/order storage and retained heap after warm-up and GC, including held stale aliases and after result close. Require storage proportional to outstanding/high-water capacity, no per-settlement growth and no retained VM or result through an alias. Record ns/op, B/op, allocs/op, peak and post-failure live handles. Keep empty ownership paths allocation-free wherever the baseline is allocation-free. Avoid synchronization per ordinary scalar value. Also measure fixed/variadic host calls, recursive UDFs, grouping, discard/alias-heavy results, codec paths and private iteration.
 - **Comparison basis.** Repeat the [four audit benchmarks](resource-ownership-review.md#11-compatibility-resource-consumption-and-performance) using the same workload, toolchain, architecture, benchmem settings and at least five samples per revision. Full medians on the audit's M2 Max/Go 1.27.4 were 98.92 ns/op, 0 B/op and 0 allocs/op for scalar binding mutation, 125.0/24/1 for the zero-argument host call, 43,186/34,520/654 for custom projection, and 540,683/234,993/29,365 for discarded results (ns/op, B/op, allocs/op). Re-establish a paired local baseline on different hardware. Investigate repeatable deltas under the [benchmark policy](../engineering/testing.md#significant-changes-and-benchmarks). Qualify normal workloads and controlled exhaustion before proposing a finite default. A docs-only revision supplies no production performance delta.
+
+## Task 2.7i.2 — Invocation isolation cost and retention
+
+This corrective task continues draft PR #1182 from reviewed head
+`642641305debc094b97e37fae2fa196cbd347262`. A fresh fetch found no intervening
+branch commits. The comparison retains original `7ddea06439c4110e5ae54be0cfb09849d267fc7b`,
+reviewed 2.7i `df49fce16dcdfd45afd7f8bfcbf4e55b0fc83a50`, and 2.7i.1 implementation
+`31d7996ae8f03312506b550b12409ceafe6a6ad5` as distinct historical revisions.
+The existing qualification above is unchanged. New measurements use Linux/amd64,
+AMD EPYC 9V74 and Go 1.27.4, rather than the historical M2 Max/Darwin environment.
+The [evidence directory](resource-ownership-2.7i.2-evidence/README.md) contains
+replay instructions, raw timing samples, statistical summaries and retention logs.
+
+### Findings and selected representation
+
+| Finding | Disposition |
+| --- | --- |
+| F1: linear invocation allocation traffic | Each view is now one atomic descriptor pointer (8 bytes on 64-bit targets), replacing a context pointer plus atomic scope pointer (16 bytes). Lifetime identity still requires non-reusable storage; cumulative allocation remains linear. Actual diagnostics remain lazy. |
+| F2: sparse allocation and batch retention | Removed static-call-site sizing. The embedded first view is followed by fixed batches of 16 views, allocated only when exhausted. No historical batch list is retained. This bounds untouched spill amplification to 128 bytes per retained batch on amd64. Scope-consulting neighbors can still amplify retention; this residual decision remains open below. |
+| F3: late lookup allocation and identity | `TestHostAttemptScopeIdentity` failed against the reviewed implementation for both early and first-late lookup. Issued scopes now remain attached and are sealed in place; first-late lookup atomically installs a sealed scope. Subsequent late lookups allocate nothing and preserve identity. |
+
+An untouched view points to its run's immutable open descriptor. First scope
+lookup creates an independent scope and private descriptor, installed by CAS.
+Untouched settlement CASes the open descriptor to the run's immutable finished
+descriptor. A losing lookup reloads the winner; a losing settlement seals the
+installed private scope. An already-consulted invocation keeps its descriptor
+and seals its scope under the existing scope lock. Deposits before sealing are
+drained into the invocation outcome; deposits after sealing use the original
+reporter. No reporter runs under that lock. Neither late lookup nor retained
+scope access can reopen an invocation or reach a later diagnostic boundary.
+
+Private scope and descriptor allocations remain separate deliberately: retaining
+only a scope need not retain its descriptor, run or parent. Concurrent losing
+lookups can allocate temporary discarded private state; the ordinary untouched
+path allocates none. Diagnostic occurrence storage still grows with actual
+undelivered failures, including repeated occurrences of the same error instance.
+
+Host dispatch now installs its settlement defer inside the existing dispatcher,
+after the unchanged cancellation and bound-function checks. All callback arms
+return directly into named results. An ordinary failed return receives its own
+cleanup; success, recovered private panic, propagated panic and Goexit preserve
+their existing run-owned diagnostic channel. This removes one dispatch wrapper
+and avoids issuing a view when cancellation or binding already prevents a call.
+Arity dispatch and its argument handling remain single implementations.
+
+No public API, FQL semantics, cancellation safepoint, acquisition authority,
+producer registration, resource budget, reporter fallback, or result delivery
+policy changes. Production `Adopt` remains unavailable. Tasks 2.7e and 2.7k
+remain outside this work.
+
+### Allocation attribution and rejected alternatives
+
+On amd64 the reviewed route is 40 bytes, owned route 80, view 16, scope 48 and
+result 72. The candidate route is 32 bytes, owned route 104 (112-byte allocation
+class), view 8, descriptor 16, scope 48 and result 72. The reviewed 64-call
+sequence adds exactly 80 bytes of run state plus a 1,008-byte first spill rounded
+to 1,024: the reported additional 1,104 B/op. The candidate instead allocates
+112 bytes of run state plus four 128-byte spills: 624 additional bytes, a 43.5%
+reduction. Its 648 B/op total includes the unchanged 24 B/op baseline.
+For 128 static sites but two dynamic calls, the reviewed first spill reserves
+64 views: 1,024 payload bytes plus the pointer-bearing allocation header crosses
+into the 1,152-byte class, totaling 1,232 B/op with the route. The selected policy
+uses 112 + 128 = 240 B/op, independent of static sites (80.5% less). These are
+bookkeeping-only measurements; allocator headers and rounding explain why payload
+size alone is insufficient.
+
+The scalar loop's incremental allocation drops from 2,112 to 1,120 B/op (47.0%);
+the borrowing loop drops from 2,128 to 1,136 B/op (46.6%). The different original
+increments reflect the cancellable versus Background parent fixtures. The larger
+shared descriptor state adds 32 allocated bytes per routed run, including runs
+that dynamically execute no callbacks. Straight-line programs that cannot reach
+host code still allocate no route.
+
+The initial allocation profile attributed 44.4% of total sampled host-loop
+allocation volume to view spills and 1.7% to route creation; compilation setup
+also appears in that profile. This corroborates the historical attribution's
+applicability without treating its percentages as constants. Escape diagnostics
+confirm heap-backed exposed views. The dispatcher cannot inline, and deferred
+settlement prevents wrapper inlining; removing only a settlement atomic would
+not address allocation or dispatch costs.
+
+Compared independently before the combined dispatcher change:
+
+- Compact views with the old static sizing reduce bytes but preserve sparse
+  overreservation and showed a timing regression in the short exploratory series.
+- Fixed batches of eight reduce sparse waste further but increase the 64-call
+  sequence to ten allocations and the loops to 149.
+- Geometric batches of 4/8/16/32 reserve 92 spill slots for the 64-call sequence,
+  producing 872 B/op; they miss the allocation-volume goal at that boundary.
+- Fixed batches of 16 retain the 648 B/op sequence and 3,304 B/op loops with six
+  and 141 allocations respectively. This is the selected bounded compromise.
+- Additional inline capacity would enlarge every routed run, including dynamic
+  zero-call paths. It was rejected on layout/retention grounds rather than
+  claimed as a measured timing result.
+- Reusing exposed contexts, removing synchronization, classifying callbacks, and
+  disabling routing with a nil reporter were excluded by contract.
+
+The exploratory comparisons are not substitutes for the six-round primary
+campaign. In particular, fewer allocated bytes do not establish lower latency.
+
+### Retention and permanent controls
+
+A retained view reaches its bounded backing batch and originating owned route.
+That route contains the embedded first view, shared descriptors, run scope and
+parent context. Other views in that same batch can retain their private scopes;
+sealed scopes clear pending occurrences. There is no link to subsequent batches
+or executions. Run storage releases its current batch and route at settlement.
+The parent and reporter remain live because their observable behavior is required.
+Caller-provided values and reporter closures can legitimately retain arbitrary
+application objects; this is distinct from a bookkeeping leak.
+
+The opt-in allocation/live-heap experiments separately measure no retention, one
+view, fixed 16 views, one per 32 dynamic invocations and complete retention at
+65,536, 262,144 and 1,048,576 invocations. Holder-slice capacity is reported
+separately; totals include its allocation and growth. Releasing references is
+measured by a further GC. Separate lifecycle experiments cover repeated pooled
+execution, debugger commands and delivered failures. None asserts an absolute
+machine-specific heap limit in CI.
+
+Permanent controls include `TestHostAttemptScopeIdentity`,
+`TestHostAttemptConcurrentLookupAndSettlement`,
+`TestHostAttemptCoordinatedScopeSettlement`,
+`TestHostAttemptRetainedAcrossPoolReuseAndRetry`,
+`TestHostAttemptRetainedAcrossDebuggerCommands`,
+`TestHostAttemptRetainsOnlyContextDependencies`, and
+`TestHostAttemptSettlesBeforeGoexit`. The coordinated test fixes the ordering of
+active concurrent lookups and pre-seal deposits; the stress race also explores
+first lookup versus settlement. Every diagnostic occurrence is counted without
+deduplicating shared error instances. Existing cancellation-by-arity tests now
+also assert that canceled dispatch issued no view.
+
+The weak-reference test verifies closed raw VM and result reclamation while a
+retained context keeps its parent/reporter payloads live, followed by payload
+reclamation after release. This does not prove arbitrary caller closures release
+objects. It also does not remove the preexisting native session limitation:
+`runScope` coallocates execution and materialization contexts, so retaining a host
+context can retain the sibling materialization parent, including the original
+caller after a replacement hook. Clearing it would break retained codec-context
+semantics; splitting allocations requires a separately qualified production
+allocation trade-off. That bounded-per-run limitation remains explicit.
+
+### Measured live memory
+
+At 1,048,576 dynamic calls, the initial paired retention runs measured:
+
+| Retained references | Reviewed allocated bytes / post-GC live delta | Candidate allocated bytes / post-GC live delta |
+| --- | ---: | ---: |
+| None | 16,777,744 / -896 | 8,388,720 / -1,456 |
+| One | 16,777,408 / -1,264 | 8,388,720 / -1,344 |
+| Fixed 16 | 16,777,712 / -768 | 8,388,912 / -976 |
+| One per 32 calls | 18,078,864 / 17,078,432 | 9,690,512 / 4,496,160 |
+| Every call | 61,725,952 / 25,860,880 | 53,337,376 / 17,472,304 |
+
+All released-reference deltas returned within two KiB of the run's baseline.
+The no-retention and fixed-reference series show no growth trend in post-GC
+bookkeeping across 65,536/262,144/1,048,576 calls; cumulative allocation still
+grows linearly. Negative deltas are baseline noise and reclamation of fixture
+setup, not negative retention. Complete-retention totals include a 9,084,928-byte
+holder capacity and its transient growth. The marginal view traffic is eight
+versus sixteen bytes per dynamic invocation.
+
+A separate retained overlay samples heap every 4,096 calls and adds a true
+one-per-physical-batch scenario. It reports approximately 3.4–3.5 MB sampled
+pre-GC peaks without retained contexts on both implementations: halving cumulative
+traffic does not halve the GC heap target. With every invocation retained, sampled
+peaks are 36.7 MB reviewed and 27.3 MB candidate; post-GC deltas are 25.9 MB and
+17.5 MB. These are sampled peaks, not guaranteed maxima.
+
+Retaining one reference per physical batch keeps 32,769 reviewed references
+versus 65,537 candidate references at this invocation count. Post-GC totals are
+17,079,736 and 8,994,328 bytes, including holder capacities of 303,104 and 606,208
+bytes. Untouched backing amplification per retained spill is 512 bytes reviewed
+versus 128 candidate; the inline first view and fixed route are separate costs.
+Releasing these holders again returns near baseline. The overlay and its raw logs
+are retained so these observations can be reproduced independently of CI.
+
+At 100,000 executions/commands with a fixed retained set, candidate pooled,
+debugger and delivered-failure experiments allocate approximately 21.6, 17.6 and
+39.2 MB cumulatively while post-GC deltas stay near baseline. Their 1,000 and
+10,000 points likewise show no accumulation. The fixed run-state increase is
+visible against reviewed totals of 18.4, 14.4 and 34.4 MB; scope-consulting failure
+paths additionally allocate a private descriptor. These are limits of the selected
+trade-off, not leaks. Weak-reference tests independently validate reclamation
+rather than relying on small differences between noisy heap totals.
+
+### Consulted scopes: residual batch-retention decision
+
+A late qualification probe consulted every invocation's scope before settlement.
+With **the same 32,768 retained invocation indices** (one per 32 calls) among
+1,048,576 calls, the selected 16-view batches retain 38,050,520 post-GC bytes,
+including the 303,104-byte holder capacity. An otherwise identical unbatched
+single-word-view overlay retains 2,662,368 bytes with the same holder. Retaining
+one view pins its entire allocation, including private descriptors and sealed
+scopes belonging to unretained neighbors. Pending occurrence storage has been
+drained; this is empty scope/descriptor bookkeeping, not undelivered diagnostics.
+Fixed live-reference counts remain bounded, and releasing holders reclaims it.
+
+For context, the reviewed implementation's true-one-per-batch consulted probe
+retains about 17.1 MB versus the candidate's 76.1 MB, but those runs retain
+different context counts and the reviewed implementation discards scope identity.
+They are **not** a correctness-equivalent retention comparison. The same-index
+candidate/unbatched comparison above isolates backing-allocation amplification.
+
+The unbatched overlay changes only the allocation batch size to one. Six
+alternating, one-second sequence samples measure 4,075 versus 4,744 ns/op
+(+16.40%, `p=0.026`), 648 versus 640 B/op, and six versus 65 allocations/op for
+selected/unbatched. It preserves independent reclamation but materially worsens
+ordinary dispatch latency and allocation count. Its sources and measurements are
+retained as evidence; it is not shipped. No synchronization is weakened.
+
+Independent review identifies this as a **material unresolved finding** against
+the task's §6.4 requirement to avoid unnecessary private-state retention across
+unrelated invocations. Subtracting the equal holder capacities gives about 1,152
+versus 72 bytes per live retained context: exactly 16-fold amplification.
+Boundedness does not establish compliance with that requirement.
+
+Under the bounded-review rule in task §13, this is a concrete remaining maintainer decision: accept bounded co-batch sealed
+scope retention to preserve ordinary-call performance, or prefer independent
+view allocations despite the measured cost. F2 is mitigated for untouched and
+sparse execution, **not universally closed for scope-heavy retention**. The task
+does not silently choose acceptance or start an unrestricted redesign.
+
+### Matched performance campaign
+
+The candidate production implementation is `2188a25d`; regression coverage is
+committed at `8a33a96f`, with a declaration-only lint correction at `afaf3053`. Primary binaries were built before timing from that
+production implementation with equivalent fixtures. Six rounds exercised all
+six original/reviewed/candidate orders, using CPU affinity 2, `-test.cpu=1`,
+`-test.benchtime=1s`, `-test.count=1` and `-test.benchmem`. No builds, verification
+or profiling overlapped this campaign. Each of the 13 workload names has exactly
+six samples per revision. Values below are median **ns/op / B/op / allocs/op**.
+
+| Workload | Original | Reviewed 2.7i.1 | Candidate |
+| --- | ---: | ---: | ---: |
+| `CancellationSafepoint/StraightLine/Background` | 4775.5 / 0 / 0 | 4236.5 / 0 / 0 | 4357 / 0 / 0 |
+| `CancellationSafepoint/IteratorLoop/Background` | 57385 / 12392 / 1540 | 72034 / 12392 / 1540 | 67375.5 / 12392 / 1540 |
+| `CancellationSafepoint/HostCallSequence/Background` | 1886 / 24 / 1 | 3956 / 1128 / 3 | 3964.5 / 648 / 6 |
+| `CallContextHostLoop` | 17155.5 / 2184 / 133 | 23861 / 4296 / 137 | 20303 / 3304 / 141 |
+| `CallContextBorrowedHostLoop` | 15494 / 2168 / 132 | 24683 / 4296 / 137 | 22972.5 / 3304 / 141 |
+| `DetachedResultCleanup` | 174.15 / 56 / 2 | 200.55 / 56 / 2 | 187.05 / 56 / 2 |
+| `PoolAcquireRelease/Reuse` | 40.255 / 0 / 0 | 39.805 / 0 / 0 | 39.135 / 0 / 0 |
+| `PoolAcquireRelease/Dispose` | 1201.5 / 2320 / 20 | 1198 / 2384 / 20 | 1175.5 / 2384 / 20 |
+| `SessionRun/no_hook` | 2536 / 1464 / 25 | 2797 / 1656 / 27 | 2906.5 / 1688 / 27 |
+| `SessionRun/after_success` | 2607.5 / 1464 / 25 | 3069 / 1752 / 30 | 3121.5 / 1784 / 30 |
+| `SessionRun/after_failure` | 2984 / 1584 / 29 | 3491.5 / 1872 / 34 | 3591.5 / 1904 / 34 |
+| `SessionRun/before_replacement` | 2630 / 1464 / 25 | 3165.5 / 1776 / 31 | 3123 / 1808 / 31 |
+| `ProductionMaterialization/json/scalar` | 892 / 424 / 9 | 977.9 / 520 / 10 | 1011.85 / 552 / 10 |
+
+Against the reviewed head, the scalar loop improves 14.91% (`p=0.009`, n=6).
+The 64-call sequence has **no demonstrated latency improvement** (`p=0.699`),
+and the borrowing loop's median reduction is not statistically established
+(`p=0.180`). The sequence's 95% intervals are ±16% on both sides. No other
+primary workload establishes an incremental latency regression at the reported
+significance threshold; this is not an equivalence guarantee. A separate six-round,
+order-balanced three-second sequence comparison gives 4,102 versus 3,957 ns/op
+(`p=0.310`, intervals ±7%/±6%). Longer samples likewise do not establish the
+required material sequence improvement. The complete
+benchstat output retains uncertainty for every workload.
+
+Normalized sequence costs are 29.47 / 61.81 / 61.95 ns per invocation for
+original/reviewed/candidate, including amortized execution overhead. Additional
+bookkeeping is 17.25 versus 9.75 bytes per invocation at this fixed length; the
+marginal untouched view itself is eight bytes. Scalar-loop whole-workload costs
+are 134.03 / 186.41 / 158.62 ns per invocation, and borrowing-loop costs are
+121.05 / 192.84 / 179.47 ns. These are not isolated callback dispatch timings.
+
+The selected batch policy increases sequence allocations from three to six and
+loop allocations from 137 to 141. Shared descriptors add 32 B/op (6.15% for scalar materialization) to each routed
+session/materialization control. Those fixed costs require explicit acceptance,
+especially for dynamic zero/one-call programs. A final host-loop profile assigns
+29.9% of sampled allocation volume to view spills and 3.25% to route creation;
+59.6% is attributed directly to dispatch's existing argument allocation. CPU
+samples still include allocator/GC write-barrier work, cancellation checks,
+view initialization and settlement. The settlement method accounts for 2.48%
+flat / 6.05% cumulative samples, with CAS also sampled separately. This does not
+support weakening synchronization as a useful or permissible shortcut.
+
+
+Additional compiled invocation benchmarks passed all 67 selected workload leaves
+per reviewed/candidate side (storage, late lookup and compiled programs), with
+200 ms samples recorded as exploratory allocation controls, not statistical
+latency claims. They cover dynamic zero calls, sparse one/two-call programs,
+counts through 1,024 and a 65,536-call loop, scope/private operations, recovery,
+retry, cancellation, context access, retention and production results. The
+native replacement-hook host benchmark separately returns and checks `42` through
+the replacement context. First-late resolution is excluded from the late-lookup
+loop; reviewed lookup allocates 48 B/op each time and candidate lookup allocates
+zero after resolution.
+
+### Verification and independent review
+
+Verification used Go 1.27.4 for focused/affected tests, race selections and the
+benchmark campaign. Formatting and the clean full gate use CI's Go 1.26.0 with
+staticcheck v0.7.0, revive v1.15.0 and repository-pinned auxiliary tools.
+
+| Command / selection | Outcome |
+| --- | --- |
+| Reviewed `go test -json -count=1 -run '^TestHostAttemptScopeIdentity$' ./pkg/vm` | Expected failure: both early and first-late lookup report changed settled scope identity. |
+| `make fmt`, `git diff --check`, and clean-worktree `git diff --exit-code` | Pass; no generated or unrelated rewrites remain. |
+| `make verify-full` in clean worktree at `afaf30539d8a123baad038b98378a28f35af8471` | Pass, exit 0, 10.376 s for the rerun after lint correction. 92 package `ok` entries, including Go cache hits. The preceding full attempt executed tests successfully before its lint failure; the declaration-only correction invalidated the VM test/lint checks, which the rerun passed. Includes race suites, tool modules, security/specification tests, pinned static analysis and CLI compilation. |
+| Final `go test -json -count=1 ./pkg/... ./test/integration/vm . ./uapi ./compat/...` | 16,084 named passes in 75 tested packages; 20 skips (18 existing plus two opt-in memory experiments), no failures. Seven package entries have no named tests and are not treated as passing test coverage. |
+| Original 2.7i focused race selector, extended with `TestHostAttempt`, `-count=5` | 2,515 named passes in 19 packages, five opt-in memory skips, no failures or empty package selections. |
+| 2.7i.1 focused race selector, extended likewise, `-count=3` | 1,356 named passes in 11 packages, three opt-in memory skips, no failures or empty package selections. |
+| `CGO_ENABLED=1 go test -race -count=20 -json -run '^TestHostAttempt' ./pkg/vm` | 320 named passes, 20 opt-in memory skips, no failures or empty selections. |
+| `GOOS=linux GOARCH=arm64 go test -c ./pkg/vm` | Compile pass; DWARF reports an 8-byte view and 104-byte owned route. No arm64 execution or timing. |
+| `GOOS=linux GOARCH=386 go test -run '^$' -exec=true ./pkg/vm` | Compile-only pass. An attempted executable run failed with `exec format error`; this environment cannot run Linux/386 binaries. |
+| `FERRET_RETENTION_EVIDENCE=1 go test -v -count=1 -run '^TestHost(AttemptRetentionEvidence|LifecycleRetentionEvidence)$' ./pkg/vm` | All 24 measurement leaves pass; raw totals and post-GC observations retained separately. |
+
+All 54 original named regressions and all 17 distinct named follow-up regressions
+extracted from the 2.7i.1 qualification appear in the affected-run pass events.
+The retained coverage manifest also lists their executed subtests rather than
+using a parent pass as evidence of every mode. The two historical race command
+files preserve the exact selectors and packages.
+
+Setup failures were investigated rather than counted as test outcomes: the
+initial sandbox could not reach the Cloud proxy; an approved retry fetched the
+repository and dependencies. The preinstalled `go` command was a board game,
+so official toolchains were installed under the workspace. An initial escape
+analysis command used a read-only cache; rerunning with a writable task cache
+resolved it. Formatting initially encountered unavailable nested-module imports,
+then an intermediate benchmark compile error; the imports and fixture were
+corrected before the final gate. Raw logs preserve these unsuccessful attempts. The first clean full gate at
+`8a33a96f` passed tests and then found a redundant benchmark type declaration in
+revive; `afaf3053` corrects it without changing benchmark behavior.
+
+Fresh independent review used the original base's `REVIEW.md` (identical at the
+reviewed head), both the complete PR diff and incremental candidate diff, and
+untracked regression files before their commit. It found no concrete production
+correctness defect in descriptor transitions, named-return settlement or
+ownership/context propagation. It found and prompted corrections to the borrowed
+fixture, stale holder-slice references, deterministic consulted-before-settlement
+coverage, and raw VM/result/context dependency reclamation coverage. The reviewer
+also identified the native sibling-context retention limitation documented above.
+A source/evidence recheck at `8a33a96f` found no new material production issue;
+the subsequent `afaf3053` change only removes a redundant benchmark declaration
+type to satisfy lint. The final clean gate covers that correction.
+A final consulted-scope probe and independent recheck then identified the
+material F2 sibling-private-state finding quantified above. It remains open;
+unconditional task acceptance is not recommended. The reviewer performed read-only inspection; executed test evidence is reported
+separately. No tests or benchmarks are attributed to the reviewer.
+
+### Remaining acceptance requirements
+
+F3 is corrected and F1/F2 ordinary allocation/retention costs are reduced;
+consulted-scope batch amplification remains an explicit F2 limitation. The 8-byte view
+target is achieved; incremental loop allocation falls approximately in half,
+and the sequence's extra bytes fall 43.5%. The required material 64-call latency
+improvement has **not** been demonstrated. The sequence remains about 110% slower
+than the pre-2.7i original in this campaign. More allocations per execution and
+32 additional bytes of fixed routed-run state are explicit residual costs.
+Native arm64 performance remains unmeasured; cross-compilation is not native
+performance qualification. The native sibling-parent retention limitation is
+preexisting and requires a separate allocation/retention decision if unacceptable.
+
+Recommendation: retain the code as a **draft proposal**, and require an
+architecture decision or further correction before accepting **Task 2.7i.2 or
+Task 2.7i performance**. Not all mandatory retention requirements are established
+by this candidate. Maintainers must
+explicitly accept the remaining sequence latency, fixed-run overhead, allocation
+count, consulted-scope batch amplification and native retention limitations,
+or request a further bounded correction. No
+prior acceptance is inferred, and this task makes no acceptance decision on the
+maintainer's behalf. PR #1182 remains draft and unmerged.

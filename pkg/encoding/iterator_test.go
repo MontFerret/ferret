@@ -10,6 +10,7 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/encoding"
 	ferretjson "github.com/MontFerret/ferret/v2/pkg/encoding/json"
 	ferretmsgpack "github.com/MontFerret/ferret/v2/pkg/encoding/msgpack"
+	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -204,32 +205,79 @@ type faultingCursor struct {
 
 func (v *faultingCursor) Close() error { v.closes++; panic(v.failure) }
 
+// A cursor release that panics is a cleanup failure of the traversal. After a
+// returned read error it is joined into the encoder's error. After a read
+// panic the encoder has no error to return, so the failure follows the panic
+// to the execution boundary its context belongs to, or to the fallback for a
+// standalone encode, and the panic keeps its payload.
 func TestCodecCursorCleanupPanic(t *testing.T) {
 	for _, codec := range []encoding.Codec{ferretjson.Default, ferretmsgpack.Default} {
 		for _, readPanic := range []bool{false, true} {
-			primary, release := errors.New("read"), errors.New("release")
-			iter := &faultingCursor{codecIterator: &codecIterator{nextErr: primary}, failure: release}
-			if readPanic {
-				iter.onNext = func() { panic(primary) }
-			}
-			var caught any
-			var err error
-			func() {
-				defer func() { caught = recover() }()
-				err = codec.Encode(t.Context(), io.Discard, &codecIterable{iter: iter})
-			}()
-			if iter.closes != 1 {
-				t.Fatalf("cursor closed %d times", iter.closes)
-			}
-			if readPanic {
-				if caught != primary {
-					t.Fatalf("propagated panic %v", caught)
+			for _, scoped := range []bool{false, true} {
+				primary, release := errors.New("read"), errors.New("release")
+				iter := &faultingCursor{codecIterator: &codecIterator{nextErr: primary}, failure: release}
+				if readPanic {
+					iter.onNext = func() { panic(primary) }
 				}
-				continue
-			}
-			var fault *runtime.CleanupPanic
-			if caught != nil || !errors.Is(err, primary) || !errors.Is(err, release) || !errors.As(err, &fault) || len(fault.Stack) == 0 {
-				t.Fatalf("panic %v error %v", caught, err)
+
+				var fallback []error
+
+				restore := cleanup.SetFallback(func(err error) { fallback = append(fallback, err) })
+				scope := cleanup.NewScope(nil)
+				ctx := t.Context()
+
+				if scoped {
+					ctx = cleanup.WithScope(ctx, scope)
+				}
+
+				var caught any
+				var err error
+				func() {
+					defer func() { caught = recover() }()
+					err = codec.Encode(ctx, io.Discard, &codecIterable{iter: iter})
+				}()
+
+				routed := scope.Seal()
+
+				restore()
+
+				if iter.closes != 1 {
+					t.Fatalf("cursor closed %d times", iter.closes)
+				}
+
+				var fault *runtime.CleanupPanic
+
+				if readPanic {
+					if caught != primary {
+						t.Fatalf("propagated panic %v", caught)
+					}
+
+					delivered := routed
+					if !scoped {
+						if len(fallback) != 1 || routed != nil {
+							t.Fatalf("standalone encode: fallback %v, scope %v", fallback, routed)
+						}
+
+						delivered = fallback[0]
+					} else if len(fallback) != 0 {
+						t.Fatalf("scoped encode reported to the fallback: %v", fallback)
+					}
+
+					if !errors.As(delivered, &fault) || fault.Payload != release {
+						t.Fatalf("release failure after a read panic = %v", delivered)
+					}
+
+					continue
+				}
+
+				if caught != nil || !errors.Is(err, primary) || !errors.Is(err, release) || !errors.As(err, &fault) || len(fault.Stack) == 0 {
+					t.Fatalf("panic %v error %v", caught, err)
+				}
+
+				// A returned failure is not delivered a second time.
+				if routed != nil || len(fallback) != 0 {
+					t.Fatalf("returned failure was also routed: scope %v fallback %v", routed, fallback)
+				}
 			}
 		}
 	}

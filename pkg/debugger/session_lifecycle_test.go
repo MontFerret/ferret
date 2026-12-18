@@ -10,6 +10,34 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/vm"
 )
 
+func TestOvertakenStopReportsCleanupOnceWhenAfterRunPanics(t *testing.T) {
+	release, payload := errors.New("retained execution cleanup"), errors.New("after-run panic")
+	execution := &fakeExecution{closeErr: release, startEvent: &vm.DebugExecutionEvent{Reason: vm.DebugStopEntry}}
+	services := &fakeSessionServices{afterRun: func(context.Context, error) error { panic(payload) }}
+	session := newLifecycleTestSession(t, execution, services)
+	var reports []error
+	session.lifecycle.cleanupReporter = func(err error) { reports = append(reports, err) }
+	if _, err := session.Start(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+
+	// convertEvent takes this path when Close has overtaken a stopped command.
+	panicked := func() (recovered any) {
+		defer func() { recovered = recover() }()
+		_ = session.lifecycle.terminateStop(nil)
+
+		return nil
+	}()
+	if panicked != payload || len(reports) != 1 || !errors.Is(reports[0], release) {
+		t.Fatalf("panic=%v reports=%v", panicked, reports)
+	}
+
+	if first, second := session.Close(), session.Close(); first != nil || second != nil ||
+		len(reports) != 1 || execution.closeCalls != 1 || services.closeCalls != 1 {
+		t.Fatalf("first=%v second=%v reports=%v releases=(%d,%d)", first, second, reports, execution.closeCalls, services.closeCalls)
+	}
+}
+
 func TestSessionDirectTerminalErrorsSettleAfterRun(t *testing.T) {
 	runErr := errors.New("execution failed")
 	hookErr := errors.New("hook failed")

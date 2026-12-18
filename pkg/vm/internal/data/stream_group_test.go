@@ -254,7 +254,10 @@ func TestStreamGroupIteratorPropagatesReadPanicByDeclarationOrder(t *testing.T) 
 	}
 }
 
-func TestStreamGroupIteratorClosePropagatesPendingReadPanic(t *testing.T) {
+// A worker's read panic that no Next observed is an execution fault. Close
+// finishes the cleanup and joins the worker, reports only its own cleanup
+// result, and leaves the original payload for the owner to take once.
+func TestStreamGroupIteratorCloseCarriesPendingReadPanic(t *testing.T) {
 	stream := newStreamGroupTestStream(0)
 	stream.readPanic = "read panic"
 	iterator := NewStreamGroupValue([]runtime.Stream{stream}).(*StreamGroupValue).
@@ -262,15 +265,71 @@ func TestStreamGroupIteratorClosePropagatesPendingReadPanic(t *testing.T) {
 	iterator.start(context.Background())
 	<-iterator.done
 
+	var closeErr error
+
 	got := captureStreamGroupPanic(func() {
-		_ = iterator.Close()
+		closeErr = iterator.Close()
 	})
-	if got != "read panic" {
-		t.Fatalf("expected pending read panic, got %v", got)
+	if got != nil {
+		t.Fatalf("close panicked with %v", got)
+	}
+
+	if closeErr != nil {
+		t.Fatalf("a read panic is not a cleanup failure, got %v", closeErr)
+	}
+
+	if payload, ok := iterator.TakeFault(); !ok || payload != "read panic" {
+		t.Fatalf("expected pending read panic, got %v (%t)", payload, ok)
+	}
+
+	if payload, ok := iterator.TakeFault(); ok {
+		t.Fatalf("fault delivered twice: %v", payload)
 	}
 
 	if got := stream.closeCount.Load(); got != 1 {
 		t.Fatalf("expected stream close once, got %d", got)
+	}
+}
+
+// A close that panics does not hide the worker's fault or stop the other
+// arms: the release panic is a cleanup failure, the read panic stays a fault.
+func TestStreamGroupIteratorCloseSeparatesReleasePanicFromReadPanic(t *testing.T) {
+	failing := newStreamGroupTestStream(0)
+	failing.readPanic = "read panic"
+	failing.closePanic = "close panic"
+	healthy := newStreamGroupTestStream(0)
+	iterator := NewStreamGroupValue([]runtime.Stream{failing, healthy}).(*StreamGroupValue).
+		Iterate(runtime.Duration(time.Second)).(*StreamGroupIterator)
+	iterator.start(context.Background())
+
+	var closeErr error
+
+	got := captureStreamGroupPanic(func() {
+		closeErr = iterator.Close()
+	})
+	if got != nil {
+		t.Fatalf("close panicked with %v", got)
+	}
+
+	var cleanupPanic *runtime.CleanupPanic
+	if !errors.As(closeErr, &cleanupPanic) || cleanupPanic.Payload != "close panic" {
+		t.Fatalf("expected the release panic as a cleanup failure, got %v", closeErr)
+	}
+
+	if payload, ok := iterator.TakeFault(); !ok || payload != "read panic" {
+		t.Fatalf("expected pending read panic, got %v (%t)", payload, ok)
+	}
+
+	if failing.closeCount.Load() != 1 || healthy.closeCount.Load() != 1 {
+		t.Fatalf("expected each arm closed once, got failing=%d healthy=%d", failing.closeCount.Load(), healthy.closeCount.Load())
+	}
+
+	if err := iterator.Close(); err != nil {
+		t.Fatalf("repeated close: %v", err)
+	}
+
+	if failing.closeCount.Load() != 1 {
+		t.Fatal("repeated close retried a failed release")
 	}
 }
 
@@ -296,4 +355,49 @@ func captureStreamGroupPanic(fn func()) (recovered any) {
 	fn()
 
 	return nil
+}
+
+// Arms are independent subscriptions. With the sequence panic, success,
+// error, success every arm is closed once in declaration order, the panic is
+// kept as a structured cleanup error, and a repeated close retries nothing.
+func TestStreamGroupValueCloseAttemptsEveryArmAfterAPanic(t *testing.T) {
+	payload, sentinel := errors.New("close panicked"), errors.New("close failed")
+	arms := []*streamGroupTestStream{
+		newStreamGroupTestStream(0),
+		newStreamGroupTestStream(0),
+		newStreamGroupTestStream(0),
+		newStreamGroupTestStream(0),
+	}
+	arms[0].closePanic = payload
+	arms[2].closeErr = sentinel
+
+	group := NewStreamGroupValue([]runtime.Stream{arms[0], arms[1], arms[2], arms[3]}).(*StreamGroupValue)
+
+	var err error
+
+	if got := captureStreamGroupPanic(func() { err = group.Close() }); got != nil {
+		t.Fatalf("arm close panic escaped the group: %v", got)
+	}
+
+	failures := err.(interface{ Unwrap() []error }).Unwrap()
+	if len(failures) != 2 || failures[1] != sentinel {
+		t.Fatalf("failures = %v, want the panic followed by the returned error", failures)
+	}
+
+	var cleanupPanic *runtime.CleanupPanic
+	if !errors.As(failures[0], &cleanupPanic) || cleanupPanic.Payload != payload || len(cleanupPanic.Stack) == 0 {
+		t.Fatalf("first failure = %v, want the structured cleanup panic", failures[0])
+	}
+
+	// The group and its iterator close the same arms. The failures belong to
+	// the call that made the attempts; a later close has nothing to report.
+	if err := group.Close(); err != nil {
+		t.Fatalf("repeated close = %v, want nil", err)
+	}
+
+	for idx, arm := range arms {
+		if got := arm.closeCount.Load(); got != 1 {
+			t.Fatalf("arm %d closed %d times, want one", idx, got)
+		}
+	}
 }

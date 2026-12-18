@@ -289,3 +289,58 @@ func TestNewConfigJoinsOptionAndResourceCleanupErrors(t *testing.T) {
 		t.Fatalf("cleanup = %d/%v, want one labeled cleanup failure", closes, err)
 	}
 }
+
+// Construction that panics releases what its options already acquired. The
+// panic keeps its payload. An option panics before the reporter is in
+// effect, so only later stages can route a rollback failure to it.
+func TestNewConstructionPanicRollsBackResources(t *testing.T) {
+	payload, hookErr := errors.New("construction panicked"), errors.New("close hook failed")
+
+	for _, stage := range []struct {
+		option   Option
+		name     string
+		wantHook bool
+	}{
+		{name: "option", option: func(*config) error { panic(payload) }},
+		{name: "init hook", wantHook: true, option: WithEngineInitHook(func() error { panic(payload) })},
+	} {
+		t.Run(stage.name, func(t *testing.T) {
+			client := &recordingHTTPClient{}
+			hookCalls := 0
+
+			var reported []error
+
+			recovered := recoverFromRun(func() {
+				_, _ = New(
+					WithNetworkOptions(ferretnet.WithHTTPClient(client)),
+					WithCleanupErrorReporter(func(err error) { reported = append(reported, err) }),
+					WithEngineCloseHook(func() error {
+						hookCalls++
+
+						return hookErr
+					}),
+					stage.option,
+				)
+			})
+			if recovered != payload {
+				t.Fatalf("recovered %v, want the construction payload", recovered)
+			}
+
+			if got := client.idleCloseCount(); got != 1 {
+				t.Fatalf("network closes = %d, want the owned network released once", got)
+			}
+
+			if !stage.wantHook {
+				if hookCalls != 0 || len(reported) != 0 {
+					t.Fatalf("hook calls = %d, reported %v before hooks were eligible", hookCalls, reported)
+				}
+
+				return
+			}
+
+			if hookCalls != 1 || len(reported) != 1 || !errors.Is(reported[0], hookErr) {
+				t.Fatalf("hook calls = %d, reported %v; want the hook failure once", hookCalls, reported)
+			}
+		})
+	}
+}

@@ -10,6 +10,8 @@ import (
 type streamGroupTestStream struct {
 	messages   chan runtime.Message
 	readPanic  any
+	closePanic any
+	closeErr   error
 	closeCount atomic.Int32
 }
 
@@ -27,5 +29,10 @@ func (s *streamGroupTestStream) Read(context.Context) <-chan runtime.Message {
 
 func (s *streamGroupTestStream) Close() error {
 	s.closeCount.Add(1)
-	return nil
+
+	if s.closePanic != nil {
+		panic(s.closePanic)
+	}
+
+	return s.closeErr
 }

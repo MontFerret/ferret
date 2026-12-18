@@ -110,23 +110,6 @@ RETURN WAITFOR EVENT ANY { "panic" IN panicSource }`,
 				return map[string]runtime.Value{"panic": observable}, observable
 			},
 		},
-		{
-			name: "partial close",
-			query: `LET closeSource = @close
-LET failure = @failure
-RETURN WAITFOR EVENT ANY {
-	"close" IN closeSource
-	"failure" IN failure
-}`,
-			params: func() (map[string]runtime.Value, *panicPolicyObservable) {
-				closer := &panicPolicyObservable{closePanic: "close panic"}
-				return map[string]runtime.Value{
-					"close":   closer,
-					"failure": &panicPolicyObservable{subscribeErr: errors.New("setup failed")},
-				}, closer
-			},
-			panicValue: "close panic",
-		},
 	}
 
 	for _, test := range tests {
@@ -163,6 +146,58 @@ RETURN WAITFOR EVENT ANY {
 				}
 			})
 		}
+	}
+}
+
+// A grouped subscription whose setup returned an error rolls back the streams
+// it already established. A rollback close that panics is a cleanup-only
+// panic at an error-returning boundary: under either panic policy the setup
+// error stays the outcome and the panic is joined after it as a structured
+// cleanup error. It used to replace the setup error.
+func TestStreamGroupRollbackClosePanicJoinsAfterSetupError(t *testing.T) {
+	const query = `LET closeSource = @close
+LET failure = @failure
+RETURN WAITFOR EVENT ANY {
+	"close" IN closeSource
+	"failure" IN failure
+}`
+
+	for _, policy := range []struct {
+		name string
+		mode vm.PanicPolicy
+	}{
+		{name: "recover", mode: vm.PanicRecover},
+		{name: "propagate", mode: vm.PanicPropagate},
+	} {
+		t.Run(policy.name, func(t *testing.T) {
+			setupErr := errors.New("setup failed")
+			closer := &panicPolicyObservable{closePanic: "close panic"}
+			recovered, runErr := runStreamGroupPanic(t, query, map[string]runtime.Value{
+				"close":   closer,
+				"failure": &panicPolicyObservable{subscribeErr: setupErr},
+			}, policy.mode)
+
+			if recovered != nil {
+				t.Fatalf("cleanup-only panic propagated: %v", recovered)
+			}
+
+			if !errors.Is(runErr, setupErr) {
+				t.Fatalf("expected the setup error to stay the outcome, got %v", runErr)
+			}
+
+			if strings.Contains(runErr.Error(), "unexpected runtime panic") {
+				t.Fatalf("cleanup panic was presented as an execution panic: %v", runErr)
+			}
+
+			var cleanupPanic *runtime.CleanupPanic
+			if !errors.As(runErr, &cleanupPanic) || cleanupPanic.Payload != "close panic" {
+				t.Fatalf("expected the close panic as a structured cleanup error, got %v", runErr)
+			}
+
+			if got := closer.closeCount.Load(); got != 1 {
+				t.Fatalf("expected established stream close once, got %d", got)
+			}
+		})
 	}
 }
 
