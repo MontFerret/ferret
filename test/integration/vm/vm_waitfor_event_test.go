@@ -890,6 +890,38 @@ RETURN WAITFOR EVENT "test" IN target
 	})
 }
 
+func TestWaitforEventNestedTriggerRethrowKeepsFullCallTrace(t *testing.T) {
+	RunSpecFactory(t, func() []spec.Spec {
+		target := NewTriggerObservable()
+		outer := NewTriggerObservable()
+
+		return []spec.Spec{
+			spec.NewSpec(`FUNC boom() => FAIL()
+FUNC mid(t) => WAITFOR EVENT "test" IN t TRIGGER boom()
+LET target = @target
+LET outer = @outer
+RETURN WAITFOR EVENT "test" IN outer
+	TRIGGER mid(target)`, "A second cross-frame catch keeps the trace from the first instead of shortening it").
+				Expect().
+				ExecError(
+					ShouldBeRuntimeError,
+					&ExpectedRuntimeError{Contains: []string{
+						"called from boom (#1)",
+						"called from mid (#2)",
+						"VM stack: mid -> boom",
+					}},
+				).
+				Env(
+					vm.WithParam("target", target),
+					vm.WithParam("outer", outer),
+					vm.WithFunction("FAIL", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
+						return runtime.None, errors.New("trigger failed")
+					}),
+				),
+		}
+	})
+}
+
 func assertTriggerObservableCounts(t *testing.T, target *TriggerObservable, subscribes, dispatches, closes int32) {
 	t.Helper()
 
