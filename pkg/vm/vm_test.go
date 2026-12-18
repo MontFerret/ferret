@@ -3608,3 +3608,39 @@ func TestInvalidCollectorTypeInvariantInPropagateModePanics(t *testing.T) {
 
 	_, _ = instance.Run(context.Background(), NewDefaultEnvironment())
 }
+
+func TestCloseFailureBelongsToCurrentRethrowHandler(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		handler int
+		rethrow bool
+	}{
+		{"ordinary close", -1, false},
+		{"different handler", 9, false},
+		{"current handler", 3, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var state execState
+			trigger := errors.New("trigger")
+			cleanup := errors.New("cleanup")
+			state.enterCatch(pendingFailure{err: trigger, kind: errKindRuntime, originPC: 1}, 3)
+			state.raiseCloseError(4, tc.handler, cleanup)
+
+			if tc.rethrow {
+				if state.hasFailure() {
+					t.Fatal("cleanup interrupted the rethrow handler")
+				}
+
+				state.rethrowRuntimeAt(6)
+				if state.hasCaught || state.errorPC() != 1 {
+					t.Fatal("rethrow must consume the caught failure and preserve its origin")
+				}
+			}
+
+			err := state.failureError()
+			if !errors.Is(err, cleanup) || errors.Is(err, trigger) != tc.rethrow {
+				t.Fatalf("unexpected close result: %v", err)
+			}
+		})
+	}
+}

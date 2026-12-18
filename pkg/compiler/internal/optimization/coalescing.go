@@ -333,7 +333,7 @@ func operandIsRegister(op bytecode.Opcode, idx int) bool {
 		return false
 	case bytecode.OpAssertDestructure:
 		return idx == 0
-	case bytecode.OpIncr, bytecode.OpDecr, bytecode.OpClose, bytecode.OpRethrowClose, bytecode.OpSleep, bytecode.OpReturn:
+	case bytecode.OpIncr, bytecode.OpDecr, bytecode.OpClose, bytecode.OpSleep, bytecode.OpReturn:
 		return idx == 0
 	default:
 		return true

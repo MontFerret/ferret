@@ -232,6 +232,11 @@ func buildExecPlan(program *bytecode.Program) (execPlan, error) {
 		return execPlan{}, errs
 	}
 
+	// Bind just the guarded CLOSE to the catch target that owns it.
+	for _, handler := range program.Metadata.RethrowHandlers {
+		instructions[handler+1].InlineSlot = handler
+	}
+
 	if len(hostCallDesc) == 0 {
 		hostCallDesc = nil
 	}

@@ -119,11 +119,11 @@ func (c *WaitCompiler) compileEventGroupWithTriggerCleanup(
 
 	// The cleanup handler begins where the protected region ends.
 	endCatch := c.ctx.Program.Emitter.MarkAnchor()
-	c.emitWaitEventGroupRethrowCleanupIfReady(state, streamReg, streamReadyReg)
+	c.emitWaitEventGroupCleanupIfReady(state, streamReg, streamReadyReg)
 	c.ctx.Program.Emitter.Emit(bytecode.OpRethrow)
 	c.ctx.Program.Emitter.MarkLabel(exit)
 	c.ctx.Program.Emitter.EmitAB(bytecode.OpMove, resultReg, resultReg)
-	c.ctx.Program.CatchTable.Push(startCatch, endCatch, endCatch)
+	c.ctx.Program.CatchTable.PushRethrow(startCatch, endCatch)
 
 	return resultReg
 }
@@ -164,9 +164,9 @@ func (c *WaitCompiler) compileEventGroupWithTriggerTimeoutCleanup(
 
 	// The cleanup handler begins where the protected region ends.
 	endCatch := c.ctx.Program.Emitter.MarkAnchor()
-	c.emitWaitEventGroupRethrowCleanupIfReady(state, streamReg, streamReadyReg)
+	c.emitWaitEventGroupCleanupIfReady(state, streamReg, streamReadyReg)
 	c.ctx.Program.Emitter.Emit(bytecode.OpRethrow)
-	c.ctx.Program.CatchTable.Push(startCatch, endCatch, endCatch)
+	c.ctx.Program.CatchTable.PushRethrow(startCatch, endCatch)
 
 	return resultReg
 }
@@ -416,35 +416,6 @@ func (c *WaitCompiler) emitWaitEventGroupCleanupIfReady(
 	skip := c.ctx.Program.Emitter.NewLabel("waitfor", "event", "group", "cleanup", "skip")
 	c.ctx.Program.Emitter.EmitJumpIfFalse(streamReadyReg, skip)
 	c.emitWaitEventGroupCleanup(state, streamReg)
-	c.ctx.Program.Emitter.EmitBoolean(streamReadyReg, false)
-	c.ctx.Program.Emitter.MarkLabel(skip)
-}
-
-// emitWaitEventGroupRethrowCleanup closes the stream the same way
-// emitWaitEventGroupCleanup does, but ahead of an OpRethrow in a catch
-// handler's cleanup, using OpRethrowClose so a close failure folds into the
-// failure being rethrown instead of replacing it.
-func (c *WaitCompiler) emitWaitEventGroupRethrowCleanup(
-	state waitEventGroupCompileState,
-	streamReg bytecode.Operand,
-) {
-	c.ctx.Program.Emitter.WithSpan(state.span, func() {
-		c.ctx.Program.Emitter.EmitA(bytecode.OpRethrowClose, streamReg)
-	})
-}
-
-func (c *WaitCompiler) emitWaitEventGroupRethrowCleanupIfReady(
-	state waitEventGroupCompileState,
-	streamReg, streamReadyReg bytecode.Operand,
-) {
-	if streamReadyReg == bytecode.NoopOperand {
-		c.emitWaitEventGroupRethrowCleanup(state, streamReg)
-		return
-	}
-
-	skip := c.ctx.Program.Emitter.NewLabel("waitfor", "event", "group", "cleanup", "skip")
-	c.ctx.Program.Emitter.EmitJumpIfFalse(streamReadyReg, skip)
-	c.emitWaitEventGroupRethrowCleanup(state, streamReg)
 	c.ctx.Program.Emitter.EmitBoolean(streamReadyReg, false)
 	c.ctx.Program.Emitter.MarkLabel(skip)
 }

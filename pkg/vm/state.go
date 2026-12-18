@@ -42,6 +42,7 @@ type (
 		deferred    mem.DeferredClosers
 		failure     pendingFailure
 		caught      pendingFailure
+		handlerPC   int
 		pc          int
 		lastPC      int
 		hasFail     bool
@@ -218,6 +219,18 @@ func (s *execState) raise(pc int, err error, kind errorKind, mode recoveryMode, 
 	s.hasFail = true
 }
 
+func (s *execState) raiseCloseError(pc, handler int, err error) {
+	// A fallback can leave hasCaught set. Only the marked CLOSE for
+	// the handler we entered may defer its error until RETHROW.
+	if handler >= 0 && s.hasCaught && s.handlerPC == handler {
+		s.caught.cleanup = errors.Join(s.caught.cleanup, err)
+
+		return
+	}
+
+	s.raiseRuntimeAt(pc, err, recoverDefault, bytecode.NoopOperand, nil, false)
+}
+
 func (s *execState) rethrowRuntimeAt(pc int) {
 	if !s.hasCaught {
 		err := runtime.Error(runtime.ErrInvalidOperation, "RETHROW requires a caught runtime failure")
@@ -268,9 +281,14 @@ func (s *execState) clearFailure() {
 	s.hasFail = false
 }
 
-func (s *execState) rememberCaughtFailure(failure pendingFailure) {
+func (s *execState) enterCatch(failure pendingFailure, handler int) {
 	s.caught = failure
+	s.handlerPC = handler
 	s.hasCaught = true
+
+	if handler >= 0 {
+		s.pc = handler
+	}
 }
 
 func (s *execState) clearCaughtFailure() {
@@ -279,6 +297,7 @@ func (s *execState) clearCaughtFailure() {
 	}
 
 	s.caught = pendingFailure{}
+	s.handlerPC = 0
 	s.hasCaught = false
 }
 
@@ -327,13 +346,8 @@ func (s *execState) resolveFailure() errAction {
 
 func (s *execState) resolveRuntimeDefault(failure pendingFailure) errAction {
 	if catch, ok := s.tryCatch(failure.pc); ok {
-		s.rememberCaughtFailure(failure)
 		s.applyFailureFallback(failure)
-
-		if catch[2] >= 0 {
-			s.pc = catch[2]
-		}
-
+		s.enterCatch(failure, catch[2])
 		s.clearFailure()
 
 		return errContinue
@@ -372,14 +386,8 @@ func (s *execState) unwindToCallSiteCatch(failure pendingFailure) bool {
 			continue
 		}
 
-		// Capture the call trace before unwinding discards the callee frames,
-		// so a later rethrow (OpRethrow) can still report the full trace
-		// instead of only the frames left after unwinding. If failure
-		// already carries a trace from an earlier cross-frame catch, keep
-		// it: the stack at this catch is always a prefix of the stack that
-		// trace was taken from, so the kept trace is never stale, and
-		// recapturing here would shorten it to the frames still on the
-		// stack at this (later, shallower) catch.
+		// Capture the trace before discarding callee frames. A second
+		// catch after RETHROW sees only a prefix of the original stack.
 		if failure.trace == nil {
 			failure.trace = s.frames.TraceEntries()
 		}
@@ -388,11 +396,7 @@ func (s *execState) unwindToCallSiteCatch(failure pendingFailure) bool {
 			return false
 		}
 
-		s.rememberCaughtFailure(failure)
-
-		if catch[2] >= 0 {
-			s.pc = catch[2]
-		}
+		s.enterCatch(failure, catch[2])
 
 		return true
 	}

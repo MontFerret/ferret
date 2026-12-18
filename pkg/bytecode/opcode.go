@@ -208,9 +208,6 @@ const (
 
 	// Clause Reduction Operations
 	OpAggregateReduce // Reduces a collected list using an immediate AggregateKind
-
-	// Exception Cleanup Operations
-	OpRethrowClose // Closes a stream during a catch handler's cleanup, ahead of OpRethrow; a close failure here is folded into the failure being rethrown instead of replacing it
 )
 
 func (op Opcode) String() string {
@@ -436,8 +433,6 @@ func (op Opcode) String() string {
 		return "TYPE"
 	case OpClose:
 		return "CLOSE"
-	case OpRethrowClose:
-		return "RETHROWCLOSE"
 	case OpSleep:
 		return "SLEEP"
 	case OpExists:

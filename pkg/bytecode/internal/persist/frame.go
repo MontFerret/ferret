@@ -82,6 +82,7 @@ type (
 		AggregateSelectorSlots []int                `json:"aggregateSelectorSlots,omitempty" msgpack:"aggregateSelectorSlots,omitempty"`
 		CallArgumentSpans      [][]SpanFrame        `json:"callArgumentSpans,omitempty" msgpack:"callArgumentSpans,omitempty"`
 		MatchFailTargets       []int                `json:"matchFailTargets,omitempty" msgpack:"matchFailTargets,omitempty"`
+		RethrowHandlers        []int                `json:"rethrowHandlers,omitempty" msgpack:"rethrowHandlers,omitempty"`
 		DebugSpans             []SpanFrame          `json:"debugSpans,omitempty" msgpack:"debugSpans,omitempty"`
 		DebugPoints            []DebugPointFrame    `json:"debugPoints,omitempty" msgpack:"debugPoints,omitempty"`
 		OptimizationLevel      int                  `json:"optimizationLevel" msgpack:"optimizationLevel"`
@@ -292,6 +293,7 @@ func FromProgram(program *bytecode.Program) (ProgramFrame, error) {
 			AggregateSelectorSlots: append([]int(nil), program.Metadata.AggregateSelectorSlots...),
 			CallArgumentSpans:      callArgumentSpans,
 			MatchFailTargets:       append([]int(nil), program.Metadata.MatchFailTargets...),
+			RethrowHandlers:        append([]int(nil), program.Metadata.RethrowHandlers...),
 			DebugSpans:             debugSpans,
 			DebugPoints:            debugPoints,
 			OptimizationLevel:      program.Metadata.OptimizationLevel,
@@ -471,6 +473,7 @@ func ToProgram(frame ProgramFrame) (*bytecode.Program, error) {
 			AggregateSelectorSlots: append([]int(nil), frame.Metadata.AggregateSelectorSlots...),
 			CallArgumentSpans:      callArgumentSpans,
 			MatchFailTargets:       append([]int(nil), frame.Metadata.MatchFailTargets...),
+			RethrowHandlers:        append([]int(nil), frame.Metadata.RethrowHandlers...),
 			DebugSpans:             debugSpans,
 			DebugPoints:            debugPoints,
 			OptimizationLevel:      frame.Metadata.OptimizationLevel,

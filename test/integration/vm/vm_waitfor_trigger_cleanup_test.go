@@ -3,8 +3,10 @@ package vm_test
 import (
 	"context"
 	"errors"
+	"slices"
 	"testing"
 
+	"github.com/MontFerret/ferret/v2/pkg/bytecode/artifact"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 	"github.com/MontFerret/ferret/v2/pkg/vm"
 	"github.com/MontFerret/ferret/v2/test/spec"
@@ -134,5 +136,61 @@ func TestWaitforTriggerCleanupDiagnostic(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+func TestWaitforNestedRethrowArtifacts(t *testing.T) {
+	const query = `FUNC boom() => FAIL()
+FUNC mid(t) => WAITFOR EVENT ANY { "test" IN t } TRIGGER boom() TIMEOUT 1ms ON TIMEOUT RETURN 1
+LET target = @target
+LET outer = @outer
+RETURN WAITFOR EVENT "test" IN outer TRIGGER mid(target) TIMEOUT 1ms ON TIMEOUT RETURN 2`
+
+	for _, level := range spec.AllOptimizationLevels() {
+		t.Run(level.String(), func(t *testing.T) {
+			program, err := spec.Compile(query, level)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			handlers := program.Metadata.RethrowHandlers
+			if len(handlers) != 2 {
+				t.Fatalf("want two nested cleanup handlers, got %v", handlers)
+			}
+
+			for _, format := range []artifact.FormatID{artifact.FormatJSON, artifact.FormatMsgPack} {
+				data, err := artifact.Marshal(program, artifact.WithFormat(format))
+				if err != nil {
+					t.Fatal(err)
+				}
+
+				decoded, err := artifact.Unmarshal(data)
+				if err != nil {
+					t.Fatal(err)
+				}
+
+				if !slices.Equal(decoded.Metadata.RethrowHandlers, handlers) {
+					t.Fatalf("format %d changed handler positions to %v", format, decoded.Metadata.RethrowHandlers)
+				}
+
+				inner := &triggerCleanupTarget{TriggerObservable: mock.NewTriggerObservable(), closeErr: errors.New("inner close")}
+				outer := &triggerCleanupTarget{TriggerObservable: mock.NewTriggerObservable(), closeErr: runtime.ErrTimeout}
+				trigger := errors.New("trigger")
+				_, err = spec.Run(decoded, vm.WithParam("target", inner), vm.WithParam("outer", outer),
+					vm.WithFunction("FAIL", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
+						return runtime.None, trigger
+					}),
+				)
+
+				if !errors.Is(err, trigger) || !errors.Is(err, inner.closeErr) || !errors.Is(err, outer.closeErr) {
+					t.Fatalf("format %d lost a cause: %v", format, err)
+				}
+
+				assertTriggerRuntimeError(t, err, "VM stack: mid -> boom")
+				if inner.closeCalls != 1 || outer.closeCalls != 1 {
+					t.Fatalf("format %d closed subscriptions %d and %d times", format, inner.closeCalls, outer.closeCalls)
+				}
+			}
+		})
 	}
 }
