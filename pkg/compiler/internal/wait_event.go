@@ -98,7 +98,7 @@ func (c *WaitCompiler) compileEventWithTriggerCleanup(ctx fql.IWaitForEventExpre
 	c.ctx.Program.Emitter.EmitLoadNone(resultReg)
 	c.ctx.Program.Emitter.EmitBoolean(streamReadyReg, false)
 
-	startCatch := c.ctx.Program.Emitter.Size()
+	startCatch := c.ctx.Program.Emitter.MarkAnchor()
 	state, ok := c.buildWaitEventState(ctx)
 	if !ok {
 		return bytecode.NoopOperand
@@ -118,15 +118,15 @@ func (c *WaitCompiler) compileEventWithTriggerCleanup(ctx fql.IWaitForEventExpre
 	c.emitWaitEventCleanupIfReady(state, streamReg, streamReadyReg)
 	c.ctx.Program.Emitter.EmitJump(exit)
 
-	endCatchExclusive := c.ctx.Program.Emitter.Size()
-	errorHandlerPC := c.ctx.Program.Emitter.Size()
+	// The cleanup handler begins where the protected region ends.
+	endCatch := c.ctx.Program.Emitter.MarkAnchor()
 	c.emitWaitEventCleanupIfReady(state, streamReg, streamReadyReg)
 	c.ctx.Program.Emitter.Emit(bytecode.OpRethrow)
 
 	c.ctx.Program.Emitter.MarkLabel(exit)
 	c.ctx.Program.Emitter.EmitAB(bytecode.OpMove, resultReg, resultReg)
 
-	c.ctx.Program.CatchTable.Push(startCatch, endCatchExclusive-1, errorHandlerPC)
+	c.ctx.Program.CatchTable.Push(startCatch, endCatch, endCatch)
 
 	return resultReg
 }
@@ -144,7 +144,7 @@ func (c *WaitCompiler) compileEventWithTriggerTimeoutCleanup(
 	c.ctx.Program.Emitter.EmitBoolean(timeoutStateReg, false)
 	c.ctx.Program.Emitter.EmitBoolean(streamReadyReg, false)
 
-	startCatch := c.ctx.Program.Emitter.Size()
+	startCatch := c.ctx.Program.Emitter.MarkAnchor()
 	state, ok := c.buildWaitEventState(ctx)
 	if !ok {
 		return bytecode.NoopOperand
@@ -170,12 +170,12 @@ func (c *WaitCompiler) compileEventWithTriggerTimeoutCleanup(
 	c.ctx.Program.Emitter.EmitJumpIfTrue(timeoutStateReg, timeoutLabel)
 	c.ctx.Program.Emitter.EmitJump(endLabel)
 
-	endCatchExclusive := c.ctx.Program.Emitter.Size()
-	errorHandlerPC := c.ctx.Program.Emitter.Size()
+	// The cleanup handler begins where the protected region ends.
+	endCatch := c.ctx.Program.Emitter.MarkAnchor()
 	c.emitWaitEventCleanupIfReady(state, streamReg, streamReadyReg)
 	c.ctx.Program.Emitter.Emit(bytecode.OpRethrow)
 
-	c.ctx.Program.CatchTable.Push(startCatch, endCatchExclusive-1, errorHandlerPC)
+	c.ctx.Program.CatchTable.Push(startCatch, endCatch, endCatch)
 
 	return resultReg
 }

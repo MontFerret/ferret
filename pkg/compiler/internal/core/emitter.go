@@ -16,6 +16,7 @@ type Emitter struct {
 	matchFailTargets  []int
 	callArgumentSpans [][]source.Span
 	spans             []source.Span
+	anchors           []int
 	currentSpan       source.Span
 	nextLabelID       labelID
 	position          int
@@ -108,9 +109,16 @@ func (e *Emitter) Size() int {
 }
 
 // Truncate removes instructions and their parallel metadata from size onward.
+// Anchors past the new end move to it.
 func (e *Emitter) Truncate(size int) {
 	if size < 0 || size > e.Size() {
 		PanicInvariantf("invalid emitter truncate size: %d", size)
+	}
+
+	for i, addr := range e.anchors {
+		if addr > size {
+			e.anchors[i] = size
+		}
 	}
 
 	if e.positionOnly {
@@ -197,6 +205,32 @@ func (e *Emitter) LabelPosition(label Label) (int, bool) {
 	}
 
 	return def.addr, true
+}
+
+// MarkAnchor records the boundary before the next emitted instruction. An
+// instruction inserted strictly before the boundary moves it forward. One
+// inserted exactly at the boundary stays after it, because only a construct
+// that begins there, such as a loop starting a protected region, inserts at
+// that position, and the inserted setup belongs to it.
+func (e *Emitter) MarkAnchor() Anchor {
+	e.anchors = append(e.anchors, e.Size())
+
+	return Anchor{id: anchorID(len(e.anchors))}
+}
+
+// AnchorPosition returns the anchor's current boundary: the pc of the first
+// instruction after it.
+func (e *Emitter) AnchorPosition(anchor Anchor) int {
+	if !anchor.Valid() || int(anchor.id) > len(e.anchors) {
+		PanicInvariantf("unknown anchor: %d", anchor.id)
+	}
+
+	return e.anchors[anchor.id-1]
+}
+
+// IsEmptyRange reports whether no instruction lies between start and end.
+func (e *Emitter) IsEmptyRange(start, end Anchor) bool {
+	return e.AnchorPosition(end) <= e.AnchorPosition(start)
 }
 
 func (e *Emitter) Position() int {
@@ -400,18 +434,17 @@ func (e *Emitter) addLabelRef(pos int, field int, label Label) {
 		e.labels = make(map[labelID]Label)
 	}
 
-	if def, ok := e.labels[label.id]; ok {
-		// Already marked → patch immediately
-		e.patchOperand(pos, field, def.addr)
-		return
-	}
-
 	if e.patches == nil {
 		e.patches = make(map[labelID][]labelRef)
 	}
 
-	// Always remember the reference so we can retarget it later if needed
+	// Remember every reference, including backward ones to a marked label: an
+	// instruction inserted before the label moves it and retargets its references.
 	e.patches[label.id] = append(e.patches[label.id], labelRef{pos: pos, field: field})
+
+	if def, ok := e.labels[label.id]; ok {
+		e.patchOperand(pos, field, def.addr)
+	}
 }
 
 // patchOperand modifies the operand at the specified position and field in the instruction set.
@@ -509,6 +542,13 @@ func (e *Emitter) insertInstructionWithSelectorSlot(label Label, ins bytecode.In
 		}
 	}
 
+	// Anchors are boundaries: the inserted instruction stays after one at pos.
+	for i, addr := range e.anchors {
+		if addr > pos {
+			e.anchors[i]++
+		}
+	}
+
 	// Re-patch any references that target labels whose address has moved
 	for l, newAddr := range moved {
 		if refs, ok := e.patches[l]; ok {
@@ -534,16 +574,16 @@ func (e *Emitter) addMatchFailLabelRef(pos int, label Label) {
 		e.labels = make(map[labelID]Label)
 	}
 
-	if def, ok := e.labels[label.id]; ok {
-		e.patchMatchFailTarget(pos, def.addr)
-		return
-	}
-
 	if e.matchFailPatches == nil {
 		e.matchFailPatches = make(map[labelID][]int)
 	}
 
+	// As with jump references, keep backward targets current across insertions.
 	e.matchFailPatches[label.id] = append(e.matchFailPatches[label.id], pos)
+
+	if def, ok := e.labels[label.id]; ok {
+		e.patchMatchFailTarget(pos, def.addr)
+	}
 }
 
 func (e *Emitter) patchMatchFailTarget(pos int, val int) {
