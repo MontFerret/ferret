@@ -366,8 +366,15 @@ func (s *execState) unwindToCallSiteCatch(failure pendingFailure) bool {
 
 		// Capture the call trace before unwinding discards the callee frames,
 		// so a later rethrow (OpRethrow) can still report the full trace
-		// instead of only the frames left after unwinding.
-		failure.trace = s.frames.TraceEntries()
+		// instead of only the frames left after unwinding. If failure
+		// already carries a trace from an earlier cross-frame catch, keep
+		// it: the stack at this catch is always a prefix of the stack that
+		// trace was taken from, so the kept trace is never stale, and
+		// recapturing here would shorten it to the frames still on the
+		// stack at this (later, shallower) catch.
+		if failure.trace == nil {
+			failure.trace = s.frames.TraceEntries()
+		}
 
 		if !s.unwindToFrame(i) {
 			return false
