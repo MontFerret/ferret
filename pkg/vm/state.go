@@ -237,6 +237,32 @@ func (s *execState) rethrowRuntimeAt(pc int) {
 		s.failure.originPC = originPC
 		s.failure.trace = caught.trace
 	}
+
+	// The caught failure has now been rethrown; nothing is pending cleanup
+	// for it any more, so s.caught must not look "active" to a later,
+	// unrelated close that happens to run before anything else sets it.
+	s.clearCaughtFailure()
+}
+
+// hasActiveCaughtFailure reports whether a failure has been caught by a catch
+// handler but not yet rethrown (OpRethrow). While true, execution is running
+// that handler's cleanup code, so a new failure raised here (e.g. a stream
+// Close error) is additional context for the pending failure, not a
+// replacement for it.
+func (s *execState) hasActiveCaughtFailure() bool {
+	return s.hasCaught
+}
+
+// mergeCleanupErrorIntoCaught folds err into the caught failure that is
+// about to be rethrown, instead of letting it raise and potentially replace
+// the original cause, its location and its trace. errors.Join keeps the
+// original cause reachable via errors.Is/As.
+func (s *execState) mergeCleanupErrorIntoCaught(err error) {
+	if err == nil || !s.hasCaught {
+		return
+	}
+
+	s.caught.err = errors.Join(s.caught.err, err)
 }
 
 func (s *execState) hasFailure() bool {
