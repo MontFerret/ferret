@@ -49,7 +49,10 @@ func (c *ExprCompiler) compilePredicateAtomWithResultUse(ctx fql.IPredicateConte
 	if atom.ErrorOperator() != nil {
 		jumpMode := core.CatchJumpModeNone
 		if fe := atom.ForExpression(); fe != nil {
-			jumpMode = catchJumpModeForForExpression(fe)
+			if fe.In() != nil {
+				return c.loops.compileOptionalForIn(fe, use), true
+			}
+			jumpMode = core.CatchJumpModeKeepResult
 		}
 
 		reg := c.recovery.CompileWithErrorPolicy(core.ErrorPolicySuppress, jumpMode, func() bytecode.Operand {

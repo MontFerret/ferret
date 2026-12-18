@@ -27,7 +27,6 @@ type (
 
 const (
 	CatchJumpModeNone CatchJumpMode = iota
-	CatchJumpModeEnd
 	CatchJumpModeKeepResult
 )
 

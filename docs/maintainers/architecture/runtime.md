@@ -169,7 +169,9 @@ stops the search. The VM saves the original trace before unwinding to a caller's
 catch so nested rethrows retain the failing location and the full call chain.
 The debugger uses the call site in the surviving frame for local inspection.
 When a suppressed scalar expression fails, its handler writes `NONE` even if
-an earlier iteration succeeded. Protected loops retain their partial results.
+an earlier iteration succeeded. An optional `FOR IN` returns `NONE` when
+evaluating its source fails, before it has an iterator to close. Once
+iteration begins, a body failure preserves the partial result.
 
 For `WAITFOR EVENT` with a trigger or an enclosing `?`, the compiler records
 catch targets that close the subscription before `RETHROW` in

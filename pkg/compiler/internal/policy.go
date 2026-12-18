@@ -76,12 +76,6 @@ func (c *RecoveryCompiler) CompileWithErrorPolicy(policy core.ErrorPolicy, jumpM
 		return out
 	}
 
-	if jumpMode == core.CatchJumpModeEnd {
-		c.ctx.Program.CatchTable.PushResumeAtEnd(startCatch, endCatch)
-
-		return out
-	}
-
 	// A failure can skip the instruction that would have replaced a previous
 	// iteration's result. Only clear our own result, never a caller's binding.
 	clearResult := jumpMode == core.CatchJumpModeNone && out != bytecode.NoopOperand

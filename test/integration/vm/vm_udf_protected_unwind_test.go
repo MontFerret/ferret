@@ -156,6 +156,10 @@ RETURN (FOR i IN [1, 0] RETURN `
 	RunSpecsLevels(t, []spec.Spec{
 		Array(query+"(g(i) + 1)?)", []any{11, nil}, "Optional expression clears the previous iteration's result"),
 		Array(query+"(g(i) + 1) ON ERROR RETURN NONE)", []any{11, nil}, "Explicit suppression clears the previous iteration's result"),
+		Array(`FUNC rows(i) => [10 / i]
+RETURN (FOR i IN [1, 0] RETURN (FOR x IN rows(i) RETURN x)?)`, []any{[]any{10}, nil}, "A failed source leaves no result from the previous loop"),
+		Array(`FUNC val(i) => 10 / i
+RETURN (FOR i IN [1, 0] RETURN (FOR x IN [1, i] RETURN val(x))?)`, []any{[]any{10, 10}, []any{10}}, "A failed loop body keeps this iteration's partial result"),
 	}, spec.AllOptimizationLevels()...)
 }
 
