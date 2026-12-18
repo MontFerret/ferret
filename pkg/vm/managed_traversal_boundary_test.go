@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/MontFerret/ferret/v2/pkg/bytecode"
 	"github.com/MontFerret/ferret/v2/pkg/bytecode/artifact"
 	"github.com/MontFerret/ferret/v2/pkg/compiler"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
@@ -24,7 +25,7 @@ func TestManagedTraversalScope(t *testing.T) {
 			traversalModes(t, func(t *testing.T, level compiler.OptimizationLevel, policy PanicPolicy) {
 				p := mustCompileAt(t, level, tc.query)
 				if tc.name == "unmarked" {
-					p.Metadata.Labels = nil
+					p.Metadata.ManagedLoops = nil
 				}
 
 				m := mustNewVM(t, p, WithResourceLimit(2), WithPanicPolicy(policy))
@@ -188,7 +189,7 @@ func TestManagedTraversalCloseCancellation(t *testing.T) {
 
 // Full optimization can give these queries identical instructions. Verify
 // source provenance by observing the lender after both artifact round trips.
-func TestManagedTraversalCompilerLabels(t *testing.T) {
+func TestManagedTraversalCompilerMarkers(t *testing.T) {
 	for _, tc := range []struct {
 		name       string
 		query      string
@@ -213,10 +214,67 @@ func TestManagedTraversalCompilerLabels(t *testing.T) {
 					requireManaged(t, out.Close())
 					requireManaged(t, m.Close())
 					if loan.closes != tc.wantCloses {
-						t.Fatalf("format=%v closes=%d labels=%v", format, loan.closes, loaded.Metadata.Labels)
+						t.Fatalf("format=%v closes=%d loops=%v", format, loan.closes, loaded.Metadata.ManagedLoops)
 					}
 				}
 			})
 		})
 	}
+}
+
+// Labels are debug names only. Stripping them keeps a source loop managed,
+// and a hand-written loop label cannot make a projection managed.
+func TestManagedTraversalIgnoresLabels(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		query      string
+		edit       func(*bytecode.Program)
+		wantCloses int
+	}{
+		{"stripped", "RETURN (FOR x IN @src RETURN x)", func(p *bytecode.Program) { p.Metadata.Labels = nil }, 0},
+		{"forged", "RETURN @src[*]", func(p *bytecode.Program) {
+			labels := make(map[int]string, len(p.Metadata.Labels))
+			for pc, inst := range p.Bytecode {
+				if inst.Opcode == bytecode.OpIterNext {
+					labels[pc] = "for.in.forged.cond"
+				}
+			}
+			p.Metadata.Labels = labels
+		}, 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			traversalModes(t, func(t *testing.T, level compiler.OptimizationLevel, policy PanicPolicy) {
+				program := mustCompileAt(t, level, tc.query)
+				tc.edit(program)
+				loan := &selfIterableSource{values: []runtime.Value{runtime.Int(10), runtime.Int(20)}}
+				m := mustNewVM(t, program, WithResourceLimit(1), WithPanicPolicy(policy))
+				out, err := m.Run(t.Context(), mustNewEnvironment(t, WithParam("src", loan)))
+				requireManaged(t, err)
+				requireTraversalRows(t, out)
+				requireManaged(t, out.Close())
+				requireManaged(t, m.Close())
+				if loan.closes != tc.wantCloses {
+					t.Fatalf("closes=%d", loan.closes)
+				}
+			})
+		})
+	}
+}
+
+// A managed VM refuses markers that do not name the instructions they claim.
+func TestManagedTraversalRejectsInvalidMarkers(t *testing.T) {
+	program := mustCompileAt(t, compiler.None, "RETURN (FOR x IN @src RETURN x)")
+	if len(program.Metadata.ManagedLoops) != 1 {
+		t.Fatalf("loops=%v", program.Metadata.ManagedLoops)
+	}
+
+	program.Metadata.ManagedLoops[0].Close--
+	if _, err := NewWith(program, WithResourceLimit(1)); !errors.Is(err, bytecode.ErrInvalidProgram) {
+		t.Fatalf("managed VM accepted an invalid marker: %v", err)
+	}
+
+	// Default execution ignores the markers.
+	m, err := NewWith(program)
+	requireManaged(t, err)
+	requireManaged(t, m.Close())
 }

@@ -46,11 +46,14 @@ func defaultConfig() config {
 // on those paths. The independent result retains the account through
 // conversion. Default and retained debug execution keep legacy ownership.
 //
-// Managed FOR requires the compiler's for.in. condition labels in
-// Program.Metadata.Labels. Preserve these labels when storing programs.
-// Older programs and loops with stripped or renamed labels use legacy
-// iteration, which can close undeclared iterators. Recompile their source
-// before relying on managed FOR. Count does not depend on loop labels.
+// Managed FOR requires the compiler's loop markers in
+// Program.Metadata.ManagedLoops. Preserve program metadata when storing
+// programs. Older programs without markers use legacy iteration, which can
+// close undeclared iterators. Recompile their source before relying on
+// managed FOR. Labels are debug names only. A managed NewWith rejects loop
+// or cleanup markers that do not name their instructions, as do program
+// validation, artifact encoding and debug execution. Count does not depend on
+// loop markers.
 func WithResourceLimit(limit int) Option {
 	return options.New(func(cfg *config, limit int) {
 		cfg.resourceLimit = limit

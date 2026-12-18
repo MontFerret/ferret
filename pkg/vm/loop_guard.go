@@ -3,7 +3,6 @@ package vm
 import (
 	"context"
 	"io"
-	"strings"
 
 	"github.com/MontFerret/ferret/v2/pkg/bytecode"
 	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
@@ -19,33 +18,26 @@ type loopGuard struct {
 	reg    bytecode.Operand
 }
 
-// The compiler marks a source FOR IN at its condition. Array projections
-// can otherwise have the very same instructions. Accept only a marked,
-// adjacent ITER and ITNEXT with a matching CLOSE target (also used by
-// LIMIT). Older and unmarked programs retain their original dispatch.
-func (p *execPlan) bindLoopExits(labels map[int]string) {
-	for pc := range p.instructions {
-		open := &p.instructions[pc]
-		if open.Opcode != bytecode.OpIter || pc+1 == len(p.instructions) {
-			continue
-		}
+// The compiler lists each source FOR IN in the program's managed loop
+// metadata. Array projections can otherwise have the very same instructions.
+// The loops are validated before binding. Unlisted loops, and programs
+// compiled before the metadata existed, retain their original dispatch.
+func (p *execPlan) bindLoopExits(loops []bytecode.ManagedLoop) {
+	for _, loop := range loops {
+		p.instructions[loop.Iter].InlineSlot = loop.Close
+		p.instructions[loop.Close].InlineSlot = loop.Iter
+	}
+}
 
-		next := &p.instructions[pc+1]
-		reg := open.Operands[0]
-		if next.Opcode != bytecode.OpIterNext || next.Operands[1] != reg || !strings.HasPrefix(labels[pc+1], "for.in.") {
-			continue
-		}
+// The compiler lists the catch handlers that settle a WAITFOR subscription.
+func (s *execState) bindCleanupHandlers(handlers []bytecode.CleanupHandler) {
+	if len(handlers) == 0 {
+		return
+	}
 
-		end := int(next.Operands[0])
-		if end <= pc+1 || end >= len(p.instructions) {
-			continue
-		}
-
-		exit := &p.instructions[end]
-		if exit.Opcode == bytecode.OpClose && exit.Operands[0] == reg {
-			open.InlineSlot = end
-			exit.InlineSlot = pc
-		}
+	s.cleanup = make(map[int]bytecode.CleanupHandler, len(handlers))
+	for _, handler := range handlers {
+		s.cleanup[handler.Handler] = handler
 	}
 }
 
@@ -133,51 +125,34 @@ func (s *execState) resumeLoops(err error) {
 
 	// The subscription can be the first release to fail, even for a loan.
 	// Preserve the destination now and attach only actual faults at RETHROW.
-	code := s.program.Bytecode
-	if s.hasCaught && guardedClose(code, s.pc) && code[s.pc+3].Opcode == bytecode.OpRethrow {
+	handler, marked := s.cleanup[s.pc]
+	if s.hasCaught && marked && handler.Rethrow {
 		s.execution.rethrow = &ownership.CursorFailure{Work: work, Cleanup: fault}
 
 		return
 	}
 
-	s.execution.recoveryClose = s.caughtCleanupPC()
+	s.execution.recoveryClose = s.caughtCleanupPC(handler, marked)
 	s.execution.reporter.Notify(fault)
 }
 
 // A triggered event uses the same guarded CLOSE in two different paths.
 // The synthetic handler falls through to RETHROW. An ON ERROR prelude sets
 // the recovery flag, clears an optional timeout flag and jumps back to CLOSE.
-func guardedClose(code []bytecode.Instruction, pc int) bool {
-	return pc >= 0 && pc < len(code)-3 &&
-		code[pc].Opcode == bytecode.OpJumpIfFalse && int(code[pc].Operands[0]) == pc+3 &&
-		code[pc+1].Opcode == bytecode.OpClose && code[pc+2].Opcode == bytecode.OpLoadBool &&
-		code[pc+2].Operands[0] == code[pc].Operands[1] && code[pc+2].Operands[1] == 0
-}
-
 // Remember only the immediate, armed cleanup of this caught traversal.
 // A later successful retry may execute the same CLOSE in ordinary code.
-func (s *execState) caughtCleanupPC() int {
-	pc, code := s.pc, s.program.Bytecode
-	if !s.hasCaught || pc < 0 || pc >= len(code)-1 ||
-		code[pc].Opcode != bytecode.OpLoadBool || code[pc].Operands[1] != 1 {
+func (s *execState) caughtCleanupPC(handler bytecode.CleanupHandler, marked bool) int {
+	if !s.hasCaught || !marked || handler.Rethrow {
 		return 0
 	}
 
-	pc++
-	if code[pc].Opcode == bytecode.OpLoadBool && code[pc].Operands[1] == 0 {
-		pc++
-	}
-	if pc >= len(code) || code[pc].Opcode != bytecode.OpJump {
-		return 0
-	}
-
-	guard := int(code[pc].Operands[0])
 	region, ok := s.tryCatch(s.caught.pc)
-	if !ok || region[2] != s.pc || region[1]-2 != guard || !guardedClose(code, guard) {
+	if !ok || region[2] != s.pc {
 		return 0
 	}
 
-	ready := code[guard].Operands[1]
+	guard := handler.Guard
+	ready := s.program.Bytecode[guard].Operands[1]
 	if !ready.IsRegister() || int(ready) >= len(s.registers) || s.registers[ready] != runtime.True {
 		return 0
 	}

@@ -120,6 +120,9 @@ func (c *WaitCompiler) compileEventWithTriggerCleanup(ctx fql.IWaitForEventExpre
 
 	endCatchExclusive := c.ctx.Program.Emitter.Size()
 	errorHandlerPC := c.ctx.Program.Emitter.Size()
+	handler := c.ctx.Program.Emitter.NewLabel("waitfor", "event", "trigger", "cleanup")
+	c.ctx.Program.Emitter.MarkLabel(handler)
+	c.ctx.Program.Emitter.MarkCleanupHandler(handler, handler, true)
 	c.emitWaitEventCleanupIfReady(state, streamReg, streamReadyReg)
 	c.ctx.Program.Emitter.Emit(bytecode.OpRethrow)
 
@@ -172,6 +175,9 @@ func (c *WaitCompiler) compileEventWithTriggerTimeoutCleanup(
 
 	endCatchExclusive := c.ctx.Program.Emitter.Size()
 	errorHandlerPC := c.ctx.Program.Emitter.Size()
+	handler := c.ctx.Program.Emitter.NewLabel("waitfor", "event", "trigger", "cleanup")
+	c.ctx.Program.Emitter.MarkLabel(handler)
+	c.ctx.Program.Emitter.MarkCleanupHandler(handler, handler, true)
 	c.emitWaitEventCleanupIfReady(state, streamReg, streamReadyReg)
 	c.ctx.Program.Emitter.Emit(bytecode.OpRethrow)
 

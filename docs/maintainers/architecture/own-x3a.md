@@ -105,9 +105,10 @@ last dependent use and close each result yourself.
 
 ## Managed traversal in OWN.X3b
 
-Compile source with a compiler that emits the [FOR condition marker](runtime.md#resource-ownership).
-Retain its labels when caching programs. Older or stripped programs use
-legacy loop ownership until recompiled. Standard `count()` needs no marker.
+Compile source with a compiler that emits the [managed loop markers](runtime.md#resource-ownership).
+Retain program metadata when caching programs. Older programs without
+markers use legacy loop ownership until recompiled. Standard `count()`
+needs no marker.
 
 Declare a new checkout with `runtime.FreshCursor`. Its factory owns partial
 work until a successful return. The traversal reserves a slot before the

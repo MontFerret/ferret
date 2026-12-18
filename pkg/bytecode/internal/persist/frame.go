@@ -76,15 +76,28 @@ type (
 	}
 
 	MetadataFrame struct {
-		Labels                 []LabelFrame         `json:"labels,omitempty" msgpack:"labels,omitempty"`
-		CompilerVersion        string               `json:"compilerVersion,omitempty" msgpack:"compilerVersion,omitempty"`
-		AggregatePlans         []AggregatePlanFrame `json:"aggregatePlans,omitempty" msgpack:"aggregatePlans,omitempty"`
-		AggregateSelectorSlots []int                `json:"aggregateSelectorSlots,omitempty" msgpack:"aggregateSelectorSlots,omitempty"`
-		CallArgumentSpans      [][]SpanFrame        `json:"callArgumentSpans,omitempty" msgpack:"callArgumentSpans,omitempty"`
-		MatchFailTargets       []int                `json:"matchFailTargets,omitempty" msgpack:"matchFailTargets,omitempty"`
-		DebugSpans             []SpanFrame          `json:"debugSpans,omitempty" msgpack:"debugSpans,omitempty"`
-		DebugPoints            []DebugPointFrame    `json:"debugPoints,omitempty" msgpack:"debugPoints,omitempty"`
-		OptimizationLevel      int                  `json:"optimizationLevel" msgpack:"optimizationLevel"`
+		Labels                 []LabelFrame          `json:"labels,omitempty" msgpack:"labels,omitempty"`
+		CompilerVersion        string                `json:"compilerVersion,omitempty" msgpack:"compilerVersion,omitempty"`
+		AggregatePlans         []AggregatePlanFrame  `json:"aggregatePlans,omitempty" msgpack:"aggregatePlans,omitempty"`
+		AggregateSelectorSlots []int                 `json:"aggregateSelectorSlots,omitempty" msgpack:"aggregateSelectorSlots,omitempty"`
+		CallArgumentSpans      [][]SpanFrame         `json:"callArgumentSpans,omitempty" msgpack:"callArgumentSpans,omitempty"`
+		MatchFailTargets       []int                 `json:"matchFailTargets,omitempty" msgpack:"matchFailTargets,omitempty"`
+		ManagedLoops           []ManagedLoopFrame    `json:"managedLoops,omitempty" msgpack:"managedLoops,omitempty"`
+		CleanupHandlers        []CleanupHandlerFrame `json:"cleanupHandlers,omitempty" msgpack:"cleanupHandlers,omitempty"`
+		DebugSpans             []SpanFrame           `json:"debugSpans,omitempty" msgpack:"debugSpans,omitempty"`
+		DebugPoints            []DebugPointFrame     `json:"debugPoints,omitempty" msgpack:"debugPoints,omitempty"`
+		OptimizationLevel      int                   `json:"optimizationLevel" msgpack:"optimizationLevel"`
+	}
+
+	ManagedLoopFrame struct {
+		Iter  int `json:"iter" msgpack:"iter"`
+		Close int `json:"close" msgpack:"close"`
+	}
+
+	CleanupHandlerFrame struct {
+		Handler int  `json:"handler" msgpack:"handler"`
+		Guard   int  `json:"guard" msgpack:"guard"`
+		Rethrow bool `json:"rethrow,omitempty" msgpack:"rethrow,omitempty"`
 	}
 
 	DebugBindingFrame struct {
@@ -292,6 +305,8 @@ func FromProgram(program *bytecode.Program) (ProgramFrame, error) {
 			AggregateSelectorSlots: append([]int(nil), program.Metadata.AggregateSelectorSlots...),
 			CallArgumentSpans:      callArgumentSpans,
 			MatchFailTargets:       append([]int(nil), program.Metadata.MatchFailTargets...),
+			ManagedLoops:           managedLoopFrames(program.Metadata.ManagedLoops),
+			CleanupHandlers:        cleanupHandlerFrames(program.Metadata.CleanupHandlers),
 			DebugSpans:             debugSpans,
 			DebugPoints:            debugPoints,
 			OptimizationLevel:      program.Metadata.OptimizationLevel,
@@ -471,6 +486,8 @@ func ToProgram(frame ProgramFrame) (*bytecode.Program, error) {
 			AggregateSelectorSlots: append([]int(nil), frame.Metadata.AggregateSelectorSlots...),
 			CallArgumentSpans:      callArgumentSpans,
 			MatchFailTargets:       append([]int(nil), frame.Metadata.MatchFailTargets...),
+			ManagedLoops:           managedLoops(frame.Metadata.ManagedLoops),
+			CleanupHandlers:        cleanupHandlers(frame.Metadata.CleanupHandlers),
 			DebugSpans:             debugSpans,
 			DebugPoints:            debugPoints,
 			OptimizationLevel:      frame.Metadata.OptimizationLevel,
@@ -596,4 +613,56 @@ func decodeConstant(value ConstantFrame) (runtime.Value, error) {
 	default:
 		return nil, fmt.Errorf("%w: unsupported constant type %q", bytecode.ErrInvalidConstant, value.Type)
 	}
+}
+
+func managedLoopFrames(loops []bytecode.ManagedLoop) []ManagedLoopFrame {
+	if len(loops) == 0 {
+		return nil
+	}
+
+	out := make([]ManagedLoopFrame, len(loops))
+	for i, loop := range loops {
+		out[i] = ManagedLoopFrame{Iter: loop.Iter, Close: loop.Close}
+	}
+
+	return out
+}
+
+func managedLoops(frames []ManagedLoopFrame) []bytecode.ManagedLoop {
+	if len(frames) == 0 {
+		return nil
+	}
+
+	out := make([]bytecode.ManagedLoop, len(frames))
+	for i, frame := range frames {
+		out[i] = bytecode.ManagedLoop{Iter: frame.Iter, Close: frame.Close}
+	}
+
+	return out
+}
+
+func cleanupHandlerFrames(handlers []bytecode.CleanupHandler) []CleanupHandlerFrame {
+	if len(handlers) == 0 {
+		return nil
+	}
+
+	out := make([]CleanupHandlerFrame, len(handlers))
+	for i, handler := range handlers {
+		out[i] = CleanupHandlerFrame{Handler: handler.Handler, Guard: handler.Guard, Rethrow: handler.Rethrow}
+	}
+
+	return out
+}
+
+func cleanupHandlers(frames []CleanupHandlerFrame) []bytecode.CleanupHandler {
+	if len(frames) == 0 {
+		return nil
+	}
+
+	out := make([]bytecode.CleanupHandler, len(frames))
+	for i, frame := range frames {
+		out[i] = bytecode.CleanupHandler{Handler: frame.Handler, Guard: frame.Guard, Rethrow: frame.Rethrow}
+	}
+
+	return out
 }

@@ -52,7 +52,11 @@ func NewWith(program *bytecode.Program, opts ...Option) (*VM, error) {
 	}
 
 	if cfg.resourceLimit != 0 {
-		plan.bindLoopExits(program.Metadata.Labels)
+		if err := bytecode.ValidateManagedMetadata(program); err != nil {
+			return nil, err
+		}
+
+		plan.bindLoopExits(program.Metadata.ManagedLoops)
 	}
 
 	vm := &VM{
@@ -62,6 +66,9 @@ func NewWith(program *bytecode.Program, opts ...Option) (*VM, error) {
 		config:  cfg,
 	}
 	vm.state.init(program)
+	if cfg.resourceLimit != 0 {
+		vm.state.bindCleanupHandlers(program.Metadata.CleanupHandlers)
+	}
 
 	if vm.config.testing.Options.BenchmarkMode && vm.config.resourceLimit == 0 {
 		vm.config.testing.SetBenchmark(&Result{closed: true, root: runtime.None})

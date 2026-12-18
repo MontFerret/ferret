@@ -28,6 +28,7 @@ type (
 		program     *bytecode.Program
 		execution   managedExecution
 		loops       []loopGuard
+		cleanup     map[int]bytecode.CleanupHandler
 		env         *Environment
 		startedAt   time.Time
 		scratch     mem.Scratch

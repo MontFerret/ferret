@@ -13,6 +13,7 @@ func applyPeepholeCompactionAndRemap(state *peepholeRunState) {
 	remapAggregateSelectorSlots(state.prog, state.keep)
 	remapCallArgumentSpans(state.prog, state.keep)
 	remapMatchFailTargets(state.prog, indexMap, state.keep)
+	remapManagedMetadata(state.prog, indexMap)
 	remapDebugSpans(state.prog, state.keep)
 	remapLabels(state.prog, indexMap)
 	remapUdfEntries(state.prog, indexMap, state.keep)
@@ -241,5 +242,32 @@ func remapUdfEntries(prog *bytecode.Program, indexMap []int, keep []bool) {
 		if newEntry >= 0 {
 			prog.Functions.UserDefined[i].Entry = newEntry
 		}
+	}
+}
+
+// remapManagedMetadata moves managed traversal markers with their exact
+// instructions. Protection keeps them; a removed one maps to -1 so that
+// validation rejects the program instead of degrading it silently.
+func remapManagedMetadata(prog *bytecode.Program, indexMap []int) {
+	if prog == nil {
+		return
+	}
+
+	exact := func(old int) int {
+		if old < 0 || old >= len(indexMap) {
+			return -1
+		}
+
+		return indexMap[old]
+	}
+
+	for i, loop := range prog.Metadata.ManagedLoops {
+		prog.Metadata.ManagedLoops[i] = bytecode.ManagedLoop{Iter: exact(loop.Iter), Close: exact(loop.Close)}
+	}
+
+	for i, handler := range prog.Metadata.CleanupHandlers {
+		handler.Handler = exact(handler.Handler)
+		handler.Guard = exact(handler.Guard)
+		prog.Metadata.CleanupHandlers[i] = handler
 	}
 }
