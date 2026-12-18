@@ -227,6 +227,10 @@ abandoned. It can then join pending admissions and rollbacks. See the
 
 In the same opt-in runs, [event waits](own-x3a.md#managed-event-waits-in-ownx3c)
 use a [wait guard](../../../pkg/vm/wait_guard.go) for the subscription.
+For a fresh stream, the account reserves the slot and registers the
+factory as running under one lock. There is no unused reservation to
+refund on revocation. Commit still checks both the issuing permit and
+the setup request, and sealing waits for the worker through rollback.
 The [group opener](../../../pkg/vm/stream_group_managed.go) binds one
 permit before launching workers and records each fresh arm's index at
 commit under the account lock. A rejected factory output stays charged

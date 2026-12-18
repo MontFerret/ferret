@@ -70,33 +70,33 @@ func OpenScopedStream(scope, ctx context.Context, source Observable, subscriptio
 		return OpenedStream{}, Error(ErrInvalidArgument, "observable is nil")
 	}
 
-	grant := FreshStream(func(ctx context.Context) (Stream, error) {
-		return source.Subscribe(ctx, subscription)
-	})
-
+	_, managed := scope.(*ownership.StreamScope)
+	var open StreamFactory
 	if provider, ok := source.(StreamProvider); ok {
-		declared, err := provider.StreamGrant(ctx, subscription)
+		grant, err := provider.StreamGrant(ctx, subscription)
 		if err != nil {
 			return OpenedStream{}, err
 		}
 
-		grant = declared
-	}
+		if grant.borrowed != nil {
+			if managed && ownership.IsNil(grant.borrowed) {
+				return OpenedStream{}, ErrInvalidAcquisition
+			}
 
-	_, managed := scope.(*ownership.StreamScope)
-	if grant.borrowed != nil {
-		if managed && ownership.IsNil(grant.borrowed) {
-			return OpenedStream{}, ErrInvalidAcquisition
+			return OpenedStream{stream: grant.borrowed, managed: managed}, nil
 		}
 
-		return OpenedStream{stream: grant.borrowed, managed: managed}, nil
+		open = grant.open
+		if open == nil {
+			return OpenedStream{}, ErrInvalidAcquisition
+		}
+	} else {
+		open = func(ctx context.Context) (Stream, error) {
+			return source.Subscribe(ctx, subscription)
+		}
 	}
 
-	if grant.open == nil {
-		return OpenedStream{}, ErrInvalidAcquisition
-	}
-
-	stream, private, err := openPrivate(scope, ctx, true, grant.open, releaseOf[Stream])
+	stream, private, err := openPrivate(scope, ctx, true, open, releaseOf[Stream])
 	if err != nil {
 		return OpenedStream{}, err
 	}

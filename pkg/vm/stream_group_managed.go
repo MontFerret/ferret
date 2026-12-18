@@ -29,7 +29,7 @@ func openStreamGroup(ctx context.Context, permit ownership.Permit, descriptors [
 	arms := make([]managedStreamArm, len(descriptors))
 
 	var workers sync.WaitGroup
-	for i, d := range descriptors {
+	for i := range descriptors {
 		if setup.Err() != nil {
 			break
 		}
@@ -40,29 +40,15 @@ func openStreamGroup(ctx context.Context, permit ownership.Permit, descriptors [
 			Order:       &order,
 			Index:       i,
 		}
-		open := func() {
-			defer func() {
-				arm.payload = recover()
-				if arm.work != nil || arm.payload != nil {
-					arm.aborted = context.Cause(setup) == errStreamGroupSetupAborted
-					cancel(errStreamGroupSetupAborted)
-				}
-			}()
 
-			if setup.Err() == nil {
-				opened[i], arm.work = runtime.OpenScopedStream(&arm.scope, setup, d.observable, runtime.Subscription{
-					EventName: d.eventName,
-					Options:   d.options,
-				})
-			}
-		}
+		d, result := &descriptors[i], &opened[i]
 
 		// The VM can open the last arm while its peers are setting up.
 		// Every arm uses the same checks, recovery and cancellation.
 		if i == len(descriptors)-1 {
-			open()
+			openStreamArm(setup, cancel, d, arm, result)
 		} else {
-			workers.Go(open)
+			workers.Go(func() { openStreamArm(setup, cancel, d, arm, result) })
 		}
 	}
 
@@ -108,6 +94,23 @@ func openStreamGroup(ctx context.Context, permit ownership.Permit, descriptors [
 	}
 
 	return nil, streamSetupFailure(ctx, work, cleanup)
+}
+
+func openStreamArm(setup context.Context, cancel context.CancelCauseFunc, d *streamGroupDescriptor, arm *managedStreamArm, result *runtime.OpenedStream) {
+	defer func() {
+		arm.payload = recover()
+		if arm.work != nil || arm.payload != nil {
+			arm.aborted = context.Cause(setup) == errStreamGroupSetupAborted
+			cancel(errStreamGroupSetupAborted)
+		}
+	}()
+
+	if setup.Err() == nil {
+		*result, arm.work = runtime.OpenScopedStream(&arm.scope, setup, d.observable, runtime.Subscription{
+			EventName: d.eventName,
+			Options:   d.options,
+		})
+	}
 }
 
 // A producer may return the caller's cause directly. Add only missing

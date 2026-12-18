@@ -19,6 +19,12 @@ type (
 		closed  bool
 	}
 
+	streamGroupReader struct {
+		panicValue any
+		cancel     context.CancelFunc
+		retired    bool
+	}
+
 	// StreamGroupIterator fans in active arms under one deadline and reports declaration indexes as keys.
 	// An exhausted arm is reported once with a None key and its declaration index as the value.
 	StreamGroupIterator struct {
@@ -30,8 +36,7 @@ type (
 		panics      chan int
 		cancel      context.CancelFunc
 		timer       *time.Timer
-		active      []bool
-		armCancels  []context.CancelFunc
+		readers     []streamGroupReader
 		exited      []sync.WaitGroup
 		workers     sync.WaitGroup
 		activeCount int
@@ -49,25 +54,20 @@ func newStreamGroupIterator(group *StreamGroupValue, timeout runtime.Duration) *
 		resolvedTimeout = runtime.DefaultStreamTimeout
 	}
 
-	active := make([]bool, len(group.arms))
-	for idx := range active {
-		active[idx] = true
-	}
-
+	n := group.armCount()
 	it := &StreamGroupIterator{
 		group:       group,
 		timeout:     resolvedTimeout,
 		done:        make(chan struct{}),
-		events:      make(chan streamGroupEvent, len(group.arms)),
-		panics:      make(chan int, len(group.arms)),
-		armCancels:  make([]context.CancelFunc, len(group.arms)),
-		active:      active,
-		activeCount: len(active),
+		events:      make(chan streamGroupEvent, n),
+		panics:      make(chan int, n),
+		readers:     make([]streamGroupReader, n),
+		activeCount: n,
 		value:       runtime.None,
 		key:         runtime.None,
 	}
-	if group.opened != nil {
-		it.exited = make([]sync.WaitGroup, len(group.arms))
+	if group.managed != nil {
+		it.exited = make([]sync.WaitGroup, n)
 	}
 
 	return it
@@ -156,7 +156,7 @@ func (it *StreamGroupIterator) Key() runtime.Value {
 
 // ArmDone prevents queued messages or errors from a satisfied arm from affecting the group.
 func (it *StreamGroupIterator) ArmDone(index runtime.Int) error {
-	if index < 0 || index > runtime.Int(math.MaxInt) || index >= runtime.Int(len(it.active)) {
+	if index < 0 || index > runtime.Int(math.MaxInt) || index >= runtime.Int(len(it.readers)) {
 		return runtime.Error(runtime.ErrInvalidArgument, "stream group arm index is out of range")
 	}
 
@@ -185,18 +185,13 @@ func (it *StreamGroupIterator) Close() error {
 
 	it.closed = true
 	cancel := it.cancel
-	armCancels := append([]context.CancelFunc(nil), it.armCancels...)
 	timer := it.timer
 	it.mu.Unlock()
 
+	// Every arm inherits the group cancellation. Only retiring one arm
+	// needs its individual cancel function.
 	if cancel != nil {
 		cancel()
-	}
-
-	for _, armCancel := range armCancels {
-		if armCancel != nil {
-			armCancel()
-		}
 	}
 
 	if timer != nil {
@@ -209,7 +204,7 @@ func (it *StreamGroupIterator) Close() error {
 	}
 
 	if panicIndex, ok := it.takeWorkerPanic(); ok {
-		panic(it.group.arms[it.lowestWorkerPanic(panicIndex)].panicValue)
+		panic(it.readers[it.lowestWorkerPanic(panicIndex)].panicValue)
 	}
 
 	return err
@@ -231,7 +226,7 @@ func (it *StreamGroupIterator) StopReaders() any {
 	}
 
 	if idx, ok := it.takeWorkerPanic(); ok {
-		return it.group.arms[it.lowestWorkerPanic(idx)].panicValue
+		return it.readers[it.lowestWorkerPanic(idx)].panicValue
 	}
 
 	return nil
@@ -260,14 +255,14 @@ func (it *StreamGroupIterator) start(ctx context.Context) {
 		it.timer = time.NewTimer(it.timeout)
 		it.mu.Unlock()
 
-		for idx, arm := range it.group.arms {
+		for idx := range it.readers {
 			if it.exited != nil && groupCtx.Err() != nil {
 				break
 			}
 
 			armCtx, armCancel := context.WithCancel(groupCtx)
 			it.mu.Lock()
-			it.armCancels[idx] = armCancel
+			it.readers[idx].cancel = armCancel
 			if it.exited != nil {
 				it.exited[idx].Add(1)
 			}
@@ -275,7 +270,7 @@ func (it *StreamGroupIterator) start(ctx context.Context) {
 			it.mu.Unlock()
 			it.workers.Add(1)
 
-			go it.consumeArm(armCtx, idx, arm.stream)
+			go it.consumeArm(armCtx, idx)
 		}
 
 		go func() {
@@ -286,10 +281,10 @@ func (it *StreamGroupIterator) start(ctx context.Context) {
 	})
 }
 
-func (it *StreamGroupIterator) consumeArm(ctx context.Context, index int, stream runtime.Stream) {
+func (it *StreamGroupIterator) consumeArm(ctx context.Context, index int) {
 	defer func() {
 		if recovered := recover(); recovered != nil {
-			it.group.arms[index].panicValue = recovered
+			it.readers[index].panicValue = recovered
 			it.panics <- index
 		}
 
@@ -304,7 +299,7 @@ func (it *StreamGroupIterator) consumeArm(ctx context.Context, index int, stream
 		return
 	}
 
-	messages := stream.Read(ctx)
+	messages := it.group.stream(index).Read(ctx)
 	for {
 		select {
 		case <-ctx.Done():
@@ -334,7 +329,7 @@ func (it *StreamGroupIterator) propagateWorkerPanic(first int) {
 		<-it.done
 	}
 
-	panic(it.group.arms[it.lowestWorkerPanic(first)].panicValue)
+	panic(it.readers[it.lowestWorkerPanic(first)].panicValue)
 }
 
 func (it *StreamGroupIterator) lowestWorkerPanic(first int) int {
@@ -365,23 +360,24 @@ func (it *StreamGroupIterator) isActive(index int) bool {
 	it.mu.Lock()
 	defer it.mu.Unlock()
 
-	return index >= 0 && index < len(it.active) && it.active[index]
+	return index >= 0 && index < len(it.readers) && !it.readers[index].retired
 }
 
 func (it *StreamGroupIterator) completeArm(index int) (int, error) {
 	it.mu.Lock()
 
-	if !it.active[index] {
+	reader := &it.readers[index]
+	if reader.retired {
 		remaining := it.activeCount
 		it.mu.Unlock()
 
 		return remaining, nil
 	}
 
-	it.active[index] = false
+	reader.retired = true
 	it.activeCount--
 	remaining := it.activeCount
-	cancel := it.armCancels[index]
+	cancel := reader.cancel
 	it.mu.Unlock()
 
 	if cancel != nil {

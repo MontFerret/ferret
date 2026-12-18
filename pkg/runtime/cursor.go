@@ -314,12 +314,15 @@ func openPrivate[T any](scope, ctx context.Context, handle bool, open func(conte
 		}
 	}()
 
-	ticket, err := owner.PermitContext(ctx).Reserve()
-	if err != nil {
-		return zero, nil, arm.Rejected(err)
+	var ticket ownership.Reservation
+	permit := owner.PermitContext(ctx)
+	if arm != nil {
+		ticket, err = permit.ReserveAndStart()
+	} else if ticket, err = permit.Reserve(); err == nil {
+		err = ticket.Start()
 	}
 
-	if err := ticket.Start(); err != nil {
+	if err != nil {
 		return zero, nil, arm.Rejected(err)
 	}
 

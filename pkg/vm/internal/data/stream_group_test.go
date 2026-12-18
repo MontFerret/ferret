@@ -220,13 +220,69 @@ func TestStreamGroupIteratorRejectsInvalidArmIndexesWithoutClosingArm(t *testing
 			t.Fatalf("expected invalid argument for arm index %d, got %v", index, err)
 		}
 
-		if !iterator.active[0] || iterator.activeCount != 1 {
-			t.Fatalf("arm index %d changed active state: active=%v count=%d", index, iterator.active, iterator.activeCount)
+		if len(iterator.readers) != 1 || iterator.readers[0].retired || iterator.activeCount != 1 {
+			t.Fatalf("arm index %d changed active state: readers=%v count=%d", index, iterator.readers, iterator.activeCount)
 		}
 
 		if got := stream.closeCount.Load(); got != 0 {
 			t.Fatalf("arm index %d closed stream %d times", index, got)
 		}
+	}
+}
+
+func TestStreamGroupDefaultArmsKeepTheirCloseResults(t *testing.T) {
+	first, second := newStreamGroupTestStream(0), newStreamGroupTestStream(0)
+	first.closeErr, second.closeErr = errors.New("first"), errors.New("second")
+	group := NewStreamGroupValue([]runtime.Stream{first, second}).(*StreamGroupValue)
+	it := group.Iterate(0).(*StreamGroupIterator)
+	if err := it.ArmDone(1); err != second.closeErr {
+		t.Fatalf("retirement error = %v", err)
+	}
+
+	// Legacy group close replays the cached results in declaration order.
+	for _, err := range []error{it.Close(), group.Close()} {
+		joined, ok := err.(interface{ Unwrap() []error })
+		if !ok {
+			t.Fatalf("missing group errors: %v", err)
+		}
+
+		got := joined.Unwrap()
+		if len(got) != 2 || got[0] != first.closeErr || got[1] != second.closeErr {
+			t.Fatalf("group errors = %v", got)
+		}
+	}
+
+	if first.closeCount.Load() != 1 || second.closeCount.Load() != 1 {
+		t.Fatalf("close attempts = %d, %d", first.closeCount.Load(), second.closeCount.Load())
+	}
+}
+
+func TestStreamGroupReadPanicBelongsToIterator(t *testing.T) {
+	stream := newStreamGroupTestStream(0)
+	group := NewStreamGroupValue([]runtime.Stream{stream}).(*StreamGroupValue)
+	read := func(payload string) *StreamGroupIterator {
+		stream.readPanic = payload
+		it := group.Iterate(0).(*StreamGroupIterator)
+		it.start(t.Context())
+		select {
+		case <-it.done:
+		case <-time.After(time.Second):
+			t.Fatal("reader did not exit after panic")
+		}
+
+		return it
+	}
+
+	iterators := []*StreamGroupIterator{read("first"), read("second")}
+	for i, want := range []string{"first", "second"} {
+		it := iterators[i]
+		if got := captureStreamGroupPanic(func() { _ = it.Close() }); got != want {
+			t.Fatalf("panic = %v, want %v", got, want)
+		}
+	}
+
+	if got := stream.closeCount.Load(); got != 1 {
+		t.Fatalf("close attempts = %d", got)
 	}
 }
 

@@ -10,16 +10,20 @@ import (
 )
 
 type (
-	streamGroupArm struct {
-		stream     runtime.Stream
-		closeErr   error
-		panicValue any
-		closeOnce  sync.Once
+	// StreamGroupValue owns either the default close-once arms or the
+	// managed handles. Only managed groups need a separate commit order.
+	StreamGroupValue struct {
+		managed *managedStreamGroup
+		arms    []streamGroupArm
 	}
 
-	// StreamGroupValue owns the subscriptions established for one grouped wait.
-	StreamGroupValue struct {
-		arms   []*streamGroupArm
+	streamGroupArm struct {
+		stream    runtime.Stream
+		closeErr  error
+		closeOnce sync.Once
+	}
+
+	managedStreamGroup struct {
 		opened []runtime.OpenedStream
 		order  []int
 	}
@@ -27,10 +31,9 @@ type (
 
 // NewStreamGroupValue creates one VM-owned value that closes every subscription.
 func NewStreamGroupValue(streams []runtime.Stream) runtime.Value {
-	arms := make([]*streamGroupArm, len(streams))
-
+	arms := make([]streamGroupArm, len(streams))
 	for idx, stream := range streams {
-		arms[idx] = &streamGroupArm{stream: stream}
+		arms[idx].stream = stream
 	}
 
 	return &StreamGroupValue{arms: arms}
@@ -39,12 +42,7 @@ func NewStreamGroupValue(streams []runtime.Stream) runtime.Value {
 // NewManagedStreamGroup retains declaration order for reads and the account's
 // actual commit order for settlement. Loans never appear in order.
 func NewManagedStreamGroup(opened []runtime.OpenedStream, order []int) *StreamGroupValue {
-	arms := make([]*streamGroupArm, len(opened))
-	for idx, stream := range opened {
-		arms[idx] = &streamGroupArm{stream: stream.Stream()}
-	}
-
-	return &StreamGroupValue{arms: arms, opened: opened, order: order}
+	return &StreamGroupValue{managed: &managedStreamGroup{opened: opened, order: order}}
 }
 
 func (v *StreamGroupValue) Iterate(timeout runtime.Duration) IteratorState {
@@ -54,10 +52,10 @@ func (v *StreamGroupValue) Iterate(timeout runtime.Duration) IteratorState {
 func (v *StreamGroupValue) Close() error {
 	var errs []error
 
-	if v.opened != nil {
+	if m := v.managed; m != nil {
 		// The guard has joined every reader. Retired handles return nil.
-		for i := len(v.order) - 1; i >= 0; i-- {
-			if err := v.closeArm(v.order[i]); err != nil {
+		for i := len(m.order) - 1; i >= 0; i-- {
+			if err := v.closeArm(m.order[i]); err != nil {
 				errs = append(errs, err)
 			}
 		}
@@ -69,7 +67,6 @@ func (v *StreamGroupValue) Close() error {
 		if err := v.closeArm(idx); err != nil {
 			errs = append(errs, err)
 		}
-
 	}
 
 	return errors.Join(errs...)
@@ -90,16 +87,32 @@ func (v *StreamGroupValue) Copy() runtime.Value {
 	return v
 }
 
+func (v *StreamGroupValue) armCount() int {
+	if v.managed != nil {
+		return len(v.managed.opened)
+	}
+
+	return len(v.arms)
+}
+
+func (v *StreamGroupValue) stream(idx int) runtime.Stream {
+	if v.managed != nil {
+		return v.managed.opened[idx].Stream()
+	}
+
+	return v.arms[idx].stream
+}
+
 func (v *StreamGroupValue) closeArm(idx int) error {
-	if idx < 0 || idx >= len(v.arms) {
+	if idx < 0 || idx >= v.armCount() {
 		return runtime.Error(runtime.ErrInvalidArgument, "stream group arm index is out of range")
 	}
 
-	if v.opened != nil {
-		return v.opened[idx].Close()
+	if v.managed != nil {
+		return v.managed.opened[idx].Close()
 	}
 
-	arm := v.arms[idx]
+	arm := &v.arms[idx]
 	arm.closeOnce.Do(func() {
 		if arm.stream != nil {
 			arm.closeErr = arm.stream.Close()
