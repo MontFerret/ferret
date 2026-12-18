@@ -37,7 +37,12 @@ type (
 // request without the registered host's admission rights. Standalone and
 // isolated calls continue to use their original context.
 func CursorRequest(ctx context.Context) context.Context {
-	request, _ := ManagedCursorRequest(ctx)
+	switch ctx.(type) {
+	case standaloneBoundary:
+		return ctx
+	}
+
+	request, _ := managedCursorRequest(ctx)
 
 	return request
 }
@@ -46,6 +51,18 @@ func CursorRequest(ctx context.Context) context.Context {
 // The boolean selects managed borrowing rules. Only a concrete CursorIssuer
 // can supply the separate permit for an explicit fresh open.
 func ManagedCursorRequest(ctx context.Context) (context.Context, bool) {
+	// The default VM passes a standalone boundary to every host call. Its Value
+	// masks CursorIsolation, so answer without the lookup. The check stays
+	// small enough to inline into every default-path caller.
+	switch ctx.(type) {
+	case standaloneBoundary:
+		return ctx, false
+	}
+
+	return managedCursorRequest(ctx)
+}
+
+func managedCursorRequest(ctx context.Context) (context.Context, bool) {
 	if issuer, ok := ctx.(CursorIssuer); ok {
 		return issuer.CursorScope(ctx).Context, true
 	}

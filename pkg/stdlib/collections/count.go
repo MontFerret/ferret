@@ -22,9 +22,9 @@ func Count(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
 // A measurable source supplies its length without traversal; computing that length
 // may still perform I/O. Negative measured lengths are rejected without traversal.
 // Otherwise one traversal may consume a one-shot source,
-// perform I/O, or never finish for an unbounded source. Managed execution closes
-// only fresh cursors. Other calls retain ForEach's treatment of undeclared
-// iterators. The source and its values remain borrowed. Traversal, cancellation,
+// perform I/O, or never finish for an unbounded source. An iterator the
+// traversal acquires is closed; an iterator the source only lends stays open,
+// and the source and its values remain borrowed. Traversal, cancellation,
 // overflow and close failures are returned without a partial count.
 // @param collection {Iterable} Source whose yielded values are counted.
 // @return {Int} Number of yielded values, or the source's measured length.

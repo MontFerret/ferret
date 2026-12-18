@@ -11,6 +11,18 @@ const (
 	CursorIsolation
 )
 
+// StandaloneBoundary marks a context type whose Value masks every AdmissionKey
+// and the managed-origin marker. Embedding it lets a hot traversal classify the
+// exact context type without a Value walk. It grants and removes nothing: a
+// context derived from a marked one still answers through Value.
+type StandaloneBoundary struct{}
+
+func (StandaloneBoundary) standaloneBoundary() {}
+
+type standaloneBoundary interface {
+	standaloneBoundary()
+}
+
 // managedOrigin is the context key under which a Ferret-issued call context
 // reports that it, and every Go context derived from it, descends from managed
 // authority. The answer is a bare marker and never a permit: it lets an

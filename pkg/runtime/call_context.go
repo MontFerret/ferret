@@ -19,6 +19,7 @@ type (
 	parentContext = context.Context
 
 	directCallContext struct {
+		ownership.StandaloneBoundary
 		parentContext
 	}
 
@@ -33,7 +34,7 @@ type (
 )
 
 // The immutable background context can be shared across independent calls.
-var directBackground CallContext = directCallContext{context.Background()}
+var directBackground CallContext = directCallContext{parentContext: context.Background()}
 
 // NewDirectCallContext wraps a non-nil Go context for scalar and borrowing
 // calls. Adopt always returns ErrOwnershipUnavailable, even for a parent
@@ -55,9 +56,9 @@ func NewDirectCallContext(parent context.Context) CallContext {
 	case directCallContext, directCallContextWithAfterFunc:
 		return parent.(CallContext)
 	case afterFuncHook:
-		return directCallContextWithAfterFunc{directCallContext{parent}, ctx}
+		return directCallContextWithAfterFunc{directCallContext{parentContext: parent}, ctx}
 	default:
-		return directCallContext{parent}
+		return directCallContext{parentContext: parent}
 	}
 }
 
