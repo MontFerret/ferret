@@ -128,6 +128,30 @@ func TestEmitterInsertionRetargetsBackwardReferences(t *testing.T) {
 	}
 }
 
+func TestEmitterInsertionPreservesEarlierJumpTarget(t *testing.T) {
+	emitter := core.NewEmitter()
+	before := emitter.NewLabel("before")
+	start := emitter.NewLabel("start")
+
+	emitter.MarkLabel(before)
+	emitter.EmitLoadNone(bytecode.NewRegister(1))
+	emitter.MarkLabel(start)
+	emitter.EmitLoadNone(bytecode.NewRegister(2))
+	emitter.EmitJump(before)
+
+	emitter.InsertAx(start, bytecode.OpLoadArray, bytecode.NewRegister(3), 0)
+
+	beforePC, ok := emitter.LabelPosition(before)
+	if !ok || beforePC != 0 {
+		t.Fatalf("label before the insertion = %d, %t, want 0, true", beforePC, ok)
+	}
+
+	jump := emitter.Bytecode()[3]
+	if jump.Opcode != bytecode.OpJump || int(jump.Operands[0]) != beforePC {
+		t.Fatalf("backward jump = %s %d, want %s %d", jump.Opcode, jump.Operands[0], bytecode.OpJump, beforePC)
+	}
+}
+
 func TestCatchStackResolvesRegionsAfterInsertion(t *testing.T) {
 	emitter := core.NewEmitter()
 	loopStart := emitter.NewLabel("loop", "start")

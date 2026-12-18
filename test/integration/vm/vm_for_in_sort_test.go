@@ -10,6 +10,33 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/vm"
 )
 
+func TestNestedFilterBeforeSort(t *testing.T) {
+	// Reject only the second visit so a restarted iterator produces extra rows instead of hanging.
+	RunSpecsLevels(t, []spec.Spec{
+		Array(`
+			VAR visits = 0
+			RETURN FOR a IN [1]
+				FOR b IN [3, 2, 1]
+					visits += 1
+					FILTER visits != 2
+					SORT b
+					RETURN b
+		`, []any{1, 3}, "rejected rows advance the inner iterator"),
+	}, spec.AllOptimizationLevels()...)
+}
+
+func TestNestedLimitBeforeSort(t *testing.T) {
+	RunSpecsLevels(t, []spec.Spec{
+		Array(`
+			RETURN FOR a IN [1]
+				FOR b IN [4, 3, 2, 1]
+					LIMIT 1, 2
+					SORT b
+					RETURN b
+		`, []any{2, 3}, "skipped rows advance the inner iterator"),
+	}, spec.AllOptimizationLevels()...)
+}
+
 func TestForSort(t *testing.T) {
 	RunSpecs(t, []spec.Spec{
 		Array(`
