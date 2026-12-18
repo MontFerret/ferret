@@ -40,7 +40,7 @@ func openStreamGroup(ctx context.Context, permit ownership.Permit, descriptors [
 			Order:       &order,
 			Index:       i,
 		}
-		workers.Go(func() {
+		open := func() {
 			defer func() {
 				arm.payload = recover()
 				if arm.work != nil || arm.payload != nil {
@@ -55,7 +55,15 @@ func openStreamGroup(ctx context.Context, permit ownership.Permit, descriptors [
 					Options:   d.options,
 				})
 			}
-		})
+		}
+
+		// The VM can open the last arm while its peers are setting up.
+		// Every arm uses the same checks, recovery and cancellation.
+		if i == len(descriptors)-1 {
+			open()
+		} else {
+			workers.Go(open)
+		}
 	}
 
 	workers.Wait()
