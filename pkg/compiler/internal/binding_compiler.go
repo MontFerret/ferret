@@ -80,6 +80,7 @@ func (c *BindingCompiler) CompileVariableDeclaration(ctx fql.IVariableDeclaratio
 	decl := ctx.(antlr.ParserRuleContext)
 	mutable := c.isMutableDeclaration(ctx)
 	storage := c.declarationStorage(decl, mutable)
+	firstTemporary := c.ctx.Function.Registers.Size()
 	src := c.exprs.Compile(ctx.Expression())
 
 	if src == bytecode.NoopOperand {
@@ -118,7 +119,9 @@ func (c *BindingCompiler) CompileVariableDeclaration(ctx fql.IVariableDeclaratio
 		return dest
 	}
 
-	if src.IsConstant() {
+	// Only registers allocated by the initializer can be reused without
+	// aliasing an existing binding.
+	if src.IsConstant() || src.Register() < firstTemporary {
 		dest, ok := c.declareBinding(name, srcType, opts)
 		if !ok {
 			c.ctx.Program.Errors.VariableNotUnique(decl, name)
@@ -126,8 +129,12 @@ func (c *BindingCompiler) CompileVariableDeclaration(ctx fql.IVariableDeclaratio
 			return bytecode.NoopOperand
 		}
 
-		c.ctx.Program.Emitter.EmitLoadConst(dest, src)
-		c.ctx.Function.Types.Set(dest, srcType)
+		if src.IsConstant() {
+			c.ctx.Program.Emitter.EmitLoadConst(dest, src)
+			c.ctx.Function.Types.Set(dest, srcType)
+		} else {
+			c.facts.EmitMoveAuto(dest, src)
+		}
 
 		if c.ctx.Program.Semantics != nil {
 			c.recordVariableDeclaration(ctx, opts.ID, name, mutable, srcType)

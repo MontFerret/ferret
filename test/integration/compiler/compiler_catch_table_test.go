@@ -321,3 +321,108 @@ func TestCompiler_RecoveryReturnWideningKeepsGenericMemberAccess(t *testing.T) {
 		}, "recovery return should widen result type for later member access"),
 	}, compiler.None, compiler.Full)
 }
+
+// Clauses that insert setup at a loop start after its body is lowered.
+var loopStartInsertionQueries = []struct {
+	name  string
+	query string
+}{
+	{"nested SORT", `RETURN (FOR x IN [1, 2] FOR y IN [3, 4] LET e = %s SORT y DESC RETURN [x, y, e])`},
+	{"nested COLLECT INTO", `RETURN (FOR x IN [1, 2] FOR y IN [3, 4] LET e = %s COLLECT k = y INTO g = e RETURN [x, k, g])`},
+	{"nested COLLECT AGGREGATE", `RETURN (FOR x IN [1, 2] FOR y IN [3, 4] LET e = %s COLLECT AGGREGATE m = MAX(e) RETURN [x, m])`},
+	{"nested grouped COLLECT AGGREGATE", `RETURN (FOR x IN [1, 2] FOR y IN [3, 4] LET e = %s COLLECT k = y AGGREGATE m = MAX(e) RETURN [x, k, m])`},
+	{"single loop COLLECT AGGREGATE INTO", `RETURN (FOR x IN [1, 2] LET e = %s COLLECT AGGREGATE m = MAX(x) INTO g = e RETURN [m, g])`},
+	{"single loop grouped COLLECT AGGREGATE INTO", `RETURN (FOR x IN [1, 2] LET e = %s COLLECT k = x AGGREGATE m = MAX(e) INTO g = e RETURN [k, m, g])`},
+}
+
+func TestCompiler_CatchRegionsFollowLoopStartInsertions(t *testing.T) {
+	var cases []spec.Spec
+
+	for _, shape := range loopStartInsertionQueries {
+		cases = append(cases,
+			ProgramCheck(fmt.Sprintf(shape.query, `(FAIL())?`), func(program *bytecode.Program) error {
+				catch, callPC, err := catchCoveringHostCall(program)
+				if err != nil {
+					return err
+				}
+
+				if got := catch[2]; got <= catch[1] {
+					return fmt.Errorf("suppression handler pc %d is inside catch [%d, %d] covering call at pc %d", got, catch[0], catch[1], callPC)
+				}
+
+				return nil
+			}, shape.name+": suppression covers the host call"),
+			ProgramCheck(fmt.Sprintf(shape.query, `(WAITFOR EVENT "test" IN @obs TRIGGER FAIL())`), func(program *bytecode.Program) error {
+				catch, _, err := catchCoveringHostCall(program)
+				if err != nil {
+					return err
+				}
+
+				return expectRethrowBeforeJump(program, catch[2])
+			}, shape.name+": WAITFOR trigger cleanup handler rethrows"),
+		)
+	}
+
+	RunSpecsLevels(t, cases, spec.AllOptimizationLevels()...)
+}
+
+func TestCompiler_LoopStartInsertionKeepsInnerLoopBackEdges(t *testing.T) {
+	RunSpecsLevels(t, []spec.Spec{
+		ProgramCheck(`RETURN (FOR x IN [1, 2] FOR y IN [3, 4] LET zs = (FOR z IN [y, x] RETURN z) SORT y DESC RETURN zs)`, func(program *bytecode.Program) error {
+			backEdges := 0
+
+			for pc, inst := range program.Bytecode {
+				if inst.Opcode != bytecode.OpJump {
+					continue
+				}
+
+				target := int(inst.Operands[0])
+				if target > pc {
+					continue
+				}
+
+				backEdges++
+
+				if got := program.Bytecode[target].Opcode; got != bytecode.OpIterNext {
+					return fmt.Errorf("back edge at pc %d targets %s at pc %d, want %s", pc, got, target, bytecode.OpIterNext)
+				}
+			}
+
+			if backEdges == 0 {
+				return fmt.Errorf("no loop back edges found")
+			}
+
+			return nil
+		}, "loop back edges target their iteration condition"),
+	}, spec.AllOptimizationLevels()...)
+}
+
+func catchCoveringHostCall(program *bytecode.Program) (bytecode.Catch, int, error) {
+	callPC, err := findOpcodePC(program, bytecode.OpHCall)
+	if err != nil {
+		return bytecode.Catch{}, -1, err
+	}
+
+	for _, catch := range program.CatchTable {
+		if callPC >= catch[0] && callPC <= catch[1] {
+			return catch, callPC, nil
+		}
+	}
+
+	return bytecode.Catch{}, callPC, fmt.Errorf("host call at pc %d is outside catch table %v", callPC, program.CatchTable)
+}
+
+// expectRethrowBeforeJump follows straight-line handler code from pc and
+// requires it to reach RETHROW before any unconditional jump away.
+func expectRethrowBeforeJump(program *bytecode.Program, pc int) error {
+	for ; pc < len(program.Bytecode); pc++ {
+		switch program.Bytecode[pc].Opcode {
+		case bytecode.OpRethrow:
+			return nil
+		case bytecode.OpJump, bytecode.OpReturn:
+			return fmt.Errorf("handler leaves through %s at pc %d before RETHROW", program.Bytecode[pc].Opcode, pc)
+		}
+	}
+
+	return fmt.Errorf("handler reaches the end of the program before RETHROW")
+}
