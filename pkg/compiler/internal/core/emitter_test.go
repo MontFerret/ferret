@@ -114,3 +114,41 @@ func TestCatchStackResolvesRegionsAfterInsertion(t *testing.T) {
 		t.Fatalf("catch table = %v, want %v", got, want)
 	}
 }
+
+func TestEmitterLoopEntryIncludesInsertedSetup(t *testing.T) {
+	emitter := core.NewEmitter()
+	outer := emitter.NewLabel("outer", "start")
+	entry := emitter.NewLabel("entry")
+	loop := emitter.NewLabel("loop", "start")
+
+	emitter.MarkLabel(outer)
+	emitter.EmitJumpIfFalse(1, entry)
+	emitter.MarkLabel(entry)
+	emitter.MarkLabel(loop)
+	emitter.EmitAx(bytecode.OpDataSetCollector, 2, int(bytecode.CollectorTypeAggregate))
+
+	// The projection belongs to every entry into this loop, including a
+	// later poll. An enclosing loop can then insert its own setup.
+	emitter.InsertAx(loop, bytecode.OpLoadArray, 3, 8)
+	emitter.EmitJump(entry)
+	emitter.InsertAx(outer, bytecode.OpDataSetSorter, 4, 0)
+
+	code := emitter.Bytecode()
+	jumps := 0
+
+	for pc, inst := range code {
+		if inst.Opcode != bytecode.OpJumpIfFalse && inst.Opcode != bytecode.OpJump {
+			continue
+		}
+
+		jumps++
+		target := int(inst.Operands[0])
+		if target < 0 || target >= len(code) || code[target].Opcode != bytecode.OpLoadArray {
+			t.Errorf("jump at pc %d targets pc %d, want the projection buffer initialization", pc, target)
+		}
+	}
+
+	if jumps != 2 {
+		t.Errorf("entry jumps = %d, want a forward and a backward jump", jumps)
+	}
+}
