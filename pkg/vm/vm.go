@@ -1455,17 +1455,40 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 			state.writeBorrowedRegister(dst, runtime.None)
 
 			if ok {
-				closeErr := closer.Close()
+				if closeErr := closer.Close(); closeErr != nil {
+					state.raiseRuntimeAt(pc, closeErr, recoverDefault, bytecode.NoopOperand, nil, false)
+				}
+			}
+		case bytecode.OpRethrowClose:
+			// Only ever emitted for the cleanup close right before an
+			// OpRethrow in a catch handler (see wait_event*.go): this close
+			// is cleaning up on the way to rethrowing the failure that was
+			// just caught. A close failure here must not replace that
+			// failure, its call site or its trace, the way an ordinary
+			// OpClose would via raiseRuntimeAt — fold it in instead.
+			if err := cancellation.Check(); err != nil {
+				return nil, sourcePointContinue, err
+			}
 
-				if closeErr != nil {
+			val := reg[dst]
+			if key, _, ok := mem.ResourceKeyOf(val); ok {
+				state.aliases.Delete(key)
+			}
+
+			closer, ok := state.owned.Release(val)
+			if !ok {
+				closer, ok = val.(io.Closer)
+			}
+
+			state.writeBorrowedRegister(dst, runtime.None)
+
+			if ok {
+				if closeErr := closer.Close(); closeErr != nil {
 					if state.hasActiveCaughtFailure() {
-						// This close is part of a catch handler's cleanup,
-						// about to rethrow the failure it caught. Fold the
-						// close error in rather than raising a fresh one
-						// that would replace the original cause, its call
-						// site and its trace.
 						state.mergeCleanupErrorIntoCaught(closeErr)
 					} else {
+						// Defensive: should not happen for this opcode, but
+						// never silently drop a close failure.
 						state.raiseRuntimeAt(pc, closeErr, recoverDefault, bytecode.NoopOperand, nil, false)
 					}
 				}
