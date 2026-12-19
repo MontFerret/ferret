@@ -52,9 +52,7 @@ func (r Reservation) Start() error {
 		return by.explain(err)
 	}
 
-	t.phase = running
-	t.workers = &t.grant.workers
-	t.workers.Add(1)
+	t.start()
 	t.account.mu.Unlock()
 
 	return nil
@@ -75,12 +73,16 @@ func (r Reservation) Commit(resource ManagedResource) error {
 // CommitAcquisition spends the reservation using an already validated
 // canonical snapshot. The live owner and budget are checked at commit.
 func (r Reservation) CommitAcquisition(candidate Acquisition) error {
+	return r.commitAcquisition(candidate, nil)
+}
+
+func (r Reservation) commitAcquisition(candidate Acquisition, arm *StreamScope) error {
 	g := r.currentGrant()
 	if g == nil {
 		return ErrUnavailable
 	}
 
-	by, err := g.commit(candidate.state, r.ticket, cancellation{})
+	by, err := g.commit(candidate.state, r.ticket, cancellation{}, arm)
 
 	return by.explain(err)
 }
@@ -180,8 +182,8 @@ func (r Reservation) rollback(release func() error) (bool, error) {
 	}
 
 	revoked := t.grant == nil || !t.grant.active()
-	// Revocation detaches the ticket from pending publication, but the issuer
-	// must still wait until release returns and the charge is refunded.
+	// Even after revocation the issuer must wait until release returns
+	// and the charge is refunded.
 	defer t.workers.Done()
 	t.workers = nil
 
@@ -199,8 +201,9 @@ func (r Reservation) rollback(release func() error) (bool, error) {
 	return revoked, a.release(release)
 }
 
-// revokePending scans only outstanding publication rights. Detached running
-// tickets need no owner link and keep their original account for the refund.
+// revokePending refunds unused reservations and detaches their running peers.
+// Immediately started factories have no list entry. Their grant rejects
+// publication on revocation, and only the worker can finish the rollback.
 func (s *scope) revokePending() {
 	if s.pending == nil {
 		return
@@ -219,6 +222,13 @@ func (s *scope) revokePending() {
 
 		entry = next
 	}
+}
+
+// start assigns a charged ticket under its account lock.
+func (t *reservation) start() {
+	t.phase = running
+	t.workers = &t.grant.workers
+	t.workers.Add(1)
 }
 
 func (t *reservation) refund() {

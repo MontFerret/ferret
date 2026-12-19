@@ -51,9 +51,9 @@ func subscribeStreamGroup(
 	streams := make([]runtime.Stream, len(descriptors))
 	completed := make(chan int, len(descriptors))
 
-	for idx, descriptor := range descriptors {
-		go func(idx int, descriptor streamGroupDescriptor) {
-			result := subscribeStreamGroupDescriptor(setupCtx, descriptor)
+	for idx := range descriptors {
+		go func() {
+			result := subscribeStreamGroupDescriptor(setupCtx, descriptors[idx])
 			streams[idx] = result.stream
 
 			if result.panicked || result.err != nil {
@@ -65,7 +65,7 @@ func subscribeStreamGroup(
 			}
 
 			completed <- idx
-		}(idx, descriptor)
+		}()
 	}
 
 	setupFailed := false

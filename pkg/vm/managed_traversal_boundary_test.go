@@ -97,7 +97,8 @@ func TestManagedTraversalRethrow(t *testing.T) {
 					}
 
 					var reports []error
-					m := mustNewVM(t, mustCompileAt(t, level, query), WithResourceLimit(1), WithPanicPolicy(policy),
+					// Rethrow needs the predicate's fresh cursor inside the live wait.
+					m := mustNewVM(t, mustCompileAt(t, level, query), WithResourceLimit(2), WithPanicPolicy(policy),
 						WithCleanupReporter(func(err error) { reports = append(reports, err) }))
 					obs := newStrictObservable(runtime.NewValueMessage(runtime.Int(5)))
 					out, err := m.Run(ctx, mustNewEnvironment(t, WithNamespace(stdlib.New()), WithParam("src", src), WithParam("obs", obs)))

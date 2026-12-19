@@ -6,14 +6,21 @@ import (
 	"time"
 )
 
-type StreamIterator struct {
-	stream      Stream
-	channel     <-chan Message
-	timeout     time.Duration
-	initialized bool
-	closed      bool
-	borrowed    bool
-}
+type (
+	StreamIterator struct {
+		stream      Stream
+		channel     <-chan Message
+		timeout     time.Duration
+		initialized bool
+		closed      bool
+		borrowed    bool
+	}
+
+	managedStreamIterator struct {
+		cancel context.CancelFunc
+		StreamIterator
+	}
+)
 
 // NewStreamIterator creates an iterator with DefaultStreamTimeout between stream messages.
 func NewStreamIterator(stream Stream) Iterator {
@@ -30,30 +37,10 @@ func NewStreamIteratorWithTimeout(stream Stream, timeout time.Duration) Iterator
 
 func (s *StreamIterator) Next(ctx context.Context) (value Value, key Value, err error) {
 	if !s.initialized {
-		s.channel = s.stream.Read(ctx)
-		s.initialized = true
+		s.start(ctx)
 	}
 
-	if s.closed {
-		return None, None, io.EOF
-	}
-
-	var message Message
-	var isOpen bool
-
-	select {
-	case message, isOpen = <-s.channel:
-	case <-time.After(s.timeout):
-		return None, None, ErrTimeout
-	}
-
-	if !isOpen {
-		s.closed = true
-
-		return None, None, io.EOF
-	}
-
-	return message.Value(), None, message.Err()
+	return s.receive(ctx, nil)
 }
 
 // Close releases the stream unless the iterator only borrows it from an
@@ -69,4 +56,85 @@ func (s *StreamIterator) Close() error {
 	}
 
 	return s.stream.Close()
+}
+
+func (s *managedStreamIterator) Next(ctx context.Context) (Value, Value, error) {
+	if err := ctx.Err(); err != nil {
+		return None, None, err
+	}
+
+	if !s.initialized && !s.closed {
+		// One provider read spans all filtered messages. Arm cancellation
+		// before entering Read so the guard can stop it even on panic.
+		request, cancel := context.WithCancel(ctx)
+		s.cancel = cancel
+		s.start(request)
+
+		// Read can return a ready loan after cancellation. A select with
+		// two ready cases could consume the lender's next message.
+		if err := ctx.Err(); err != nil {
+			return None, None, err
+		}
+	}
+
+	// Skip the timer for queued messages. The length is only a hint:
+	// another reader can drain the queue before the select, so keep
+	// cancellation and fall back to the timed receive on a miss.
+	done := ctx.Done()
+	if !s.closed && s.timeout > 0 && len(s.channel) > 0 {
+		select {
+		case <-done:
+			return None, None, ctx.Err()
+		case message, ok := <-s.channel:
+			return s.result(message, ok)
+		default:
+		}
+	}
+
+	return s.receive(ctx, done)
+}
+
+// Close ends the local read even after EOF. Only the handle can release
+// a fresh subscription, and the lender retains a borrowed one.
+func (s *managedStreamIterator) Close() error {
+	if s.cancel != nil {
+		s.cancel()
+		s.cancel = nil
+	}
+
+	return s.StreamIterator.Close()
+}
+
+func (s *StreamIterator) start(ctx context.Context) {
+	s.channel = s.stream.Read(ctx)
+	s.initialized = true
+}
+
+func (s *StreamIterator) receive(ctx context.Context, done <-chan struct{}) (Value, Value, error) {
+	if s.closed {
+		return None, None, io.EOF
+	}
+
+	var message Message
+	var isOpen bool
+
+	select {
+	case <-done:
+		return None, None, ctx.Err()
+	case message, isOpen = <-s.channel:
+	case <-time.After(s.timeout):
+		return None, None, ErrTimeout
+	}
+
+	return s.result(message, isOpen)
+}
+
+func (s *StreamIterator) result(message Message, isOpen bool) (Value, Value, error) {
+	if !isOpen {
+		s.closed = true
+
+		return None, None, io.EOF
+	}
+
+	return message.Value(), None, message.Err()
 }

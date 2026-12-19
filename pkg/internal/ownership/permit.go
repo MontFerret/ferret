@@ -51,7 +51,20 @@ func (p Permit) ReserveContext(ctx context.Context) (Reservation, error) {
 		return Reservation{}, ErrUnavailable
 	}
 
-	ticket, by, err := p.grant.reserve(observe(ctx))
+	ticket, by, err := p.grant.reserve(observe(ctx), false)
+
+	return ticket, by.explain(err)
+}
+
+// ReserveAndStart assigns an immediate factory under the account lock. It
+// has no unused phase to revoke. Commit still checks the live grant, and
+// the worker retains its charge until commit or completed rollback.
+func (p Permit) ReserveAndStart() (Reservation, error) {
+	if p.grant == nil {
+		return Reservation{}, ErrUnavailable
+	}
+
+	ticket, by, err := p.grant.reserve(cancellation{}, true)
 
 	return ticket, by.explain(err)
 }
@@ -190,7 +203,7 @@ func (p Permit) Seal() {
 	p.grant.workers.Wait()
 }
 
-func (g *grant) reserve(request cancellation) (Reservation, cancellation, error) {
+func (g *grant) reserve(request cancellation, start bool) (Reservation, cancellation, error) {
 	a := g.account
 	a.mu.Lock()
 	defer a.mu.Unlock()
@@ -203,14 +216,19 @@ func (g *grant) reserve(request cancellation) (Reservation, cancellation, error)
 		return Reservation{}, cancellation{}, ErrLimit
 	}
 
-	root := g.owner.root()
-	if root.pending == nil {
-		root.pending = new(list.List)
-	}
-
-	r := &reservation{account: a, grant: g, pending: root.pending, request: request}
-	r.entry = r.pending.PushBack(r)
+	r := &reservation{account: a, grant: g, request: request}
 	a.charged++
+	if start {
+		r.start()
+	} else {
+		root := g.owner.root()
+		if root.pending == nil {
+			root.pending = new(list.List)
+		}
+
+		r.pending = root.pending
+		r.entry = r.pending.PushBack(r)
+	}
 
 	return Reservation{r}, cancellation{}, nil
 }
@@ -263,12 +281,12 @@ func (g *grant) admit(resource ManagedResource, r *reservation, request cancella
 		return by.explain(err)
 	}
 
-	by, err = g.commit(resolve(resource), r, request)
+	by, err = g.commit(resolve(resource), r, request, nil)
 
 	return by.explain(err)
 }
 
-func (g *grant) commit(key *acquisitionState, r *reservation, request cancellation) (cancellation, error) {
+func (g *grant) commit(key *acquisitionState, r *reservation, request cancellation, arm *StreamScope) (cancellation, error) {
 	a := g.account
 	a.mu.Lock()
 	defer a.mu.Unlock()
@@ -309,6 +327,10 @@ func (g *grant) commit(key *acquisitionState, r *reservation, request cancellati
 	g.owner.register(key)
 	if s := g.owner; s.handle && !s.held && s.origin != nil {
 		s.origin.hold(s)
+	}
+
+	if arm != nil && arm.Order != nil {
+		*arm.Order = append(*arm.Order, arm.Index)
 	}
 
 	return cancellation{}, nil

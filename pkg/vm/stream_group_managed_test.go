@@ -1,6 +1,7 @@
 package vm
 
 import (
+	"context"
 	"errors"
 	"testing"
 
@@ -9,92 +10,81 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
-// The staged managed group opener reserves before each arm, keeps every
-// successfully opened arm accounted for when a later arm fails, and settles
-// each exactly once.
 func TestManagedStreamGroupOpensEachArmOnce(t *testing.T) {
 	fault := errors.New("subscribe failed")
 	payload := errors.New("subscribe panicked")
-	descriptor := func(observable runtime.Observable) streamGroupDescriptor {
-		return streamGroupDescriptor{observable: observable, eventName: runtime.String("tick")}
-	}
 	for _, tc := range []struct {
 		wantErr   error
 		wantPanic any
-		arms      func() ([]*strictObservable, []streamGroupDescriptor)
 		name      string
 		capacity  int
 	}{
-		{name: "success", capacity: 3, arms: func() ([]*strictObservable, []streamGroupDescriptor) {
-			a, b := newStrictObservable(), newStrictObservable()
-			return []*strictObservable{a, b}, []streamGroupDescriptor{descriptor(a), descriptor(b)}
-		}},
-		{name: "later subscribe fails", capacity: 3, arms: func() ([]*strictObservable, []streamGroupDescriptor) {
-			a, b := newStrictObservable(), newStrictObservable()
-			b.subscribeErr = fault
-			return []*strictObservable{a}, []streamGroupDescriptor{descriptor(a), descriptor(b)}
-		}, wantErr: fault},
-		{name: "budget exhausted", capacity: 1, arms: func() ([]*strictObservable, []streamGroupDescriptor) {
-			a, b := newStrictObservable(), newStrictObservable()
-			return []*strictObservable{a, b}, []streamGroupDescriptor{descriptor(a), descriptor(b)}
-		}, wantErr: runtime.ErrAcquisitionLimit},
-		{name: "later subscribe panics", capacity: 3, arms: func() ([]*strictObservable, []streamGroupDescriptor) {
-			a := newStrictObservable()
-			return []*strictObservable{a}, []streamGroupDescriptor{descriptor(a), descriptor(&panickingObservable{payload: payload})}
-		}, wantPanic: payload},
+		{name: "success", capacity: 3},
+		{name: "later subscribe fails", capacity: 3, wantErr: fault},
+		{name: "budget exhausted", capacity: 1, wantErr: runtime.ErrAcquisitionLimit},
+		{name: "later subscribe panics", capacity: 3, wantPanic: payload},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			owner, err := ownership.NewExecution(tc.capacity)
-			if err != nil {
-				t.Fatal(err)
+			requireManaged(t, err)
+			started := make(chan struct{})
+			a, b := newStrictObservable(), newStrictObservable()
+			first := &streamGroupSetupObservable{subscribeFn: func(ctx context.Context) (runtime.Stream, error) {
+				close(started)
+
+				return a.Subscribe(ctx, runtime.Subscription{})
+			}}
+			var second runtime.Observable = b
+			if tc.wantErr == fault {
+				b.subscribeErr = fault
 			}
-			sources, descriptors := tc.arms()
-			var streams []runtime.OpenedStream
-			_, err = invocation.Invoke(t.Context(), owner, func(call runtime.CallContext) (_ runtime.Value, err error) {
-				defer func() {
-					if recovered := recover(); recovered != nil {
-						if recovered != tc.wantPanic {
-							t.Fatalf("panic = %v", recovered)
-						}
-					}
-				}()
-				streams, err = openStreamGroup(call, call, descriptors)
-				if !errors.Is(err, tc.wantErr) {
-					t.Fatalf("open = %v, want %v", err, tc.wantErr)
-				}
 
-				if tc.wantErr == nil && tc.wantPanic == nil {
-					if len(streams) != len(descriptors) {
-						t.Fatalf("opened %d arms", len(streams))
+			if tc.wantPanic != nil {
+				second = &panickingObservable{payload: payload}
+			}
+
+			descriptors := []streamGroupDescriptor{
+				{observable: first, eventName: "tick"},
+				{observable: gatedSubscription{second, started}, eventName: "tick"},
+			}
+			recovered := capturePanic(func() {
+				_, err = invocation.Invoke(t.Context(), owner, func(call runtime.CallContext) (runtime.Value, error) {
+					permit, _, err := invocation.Authority(call)
+					requireManaged(t, err)
+					group, err := openStreamGroup(invocation.Isolate(call), permit, descriptors)
+					if !errors.Is(err, tc.wantErr) {
+						t.Fatalf("open = %v, want %v", err, tc.wantErr)
 					}
 
-					for idx := range streams {
-						if err := streams[idx].Close(); err != nil {
-							t.Fatal(err)
-						}
+					if err == nil {
+						requireManaged(t, group.Close())
+						requireManaged(t, group.Close())
 					}
-				}
 
-				return runtime.None, nil
+					return runtime.None, nil
+				})
+				requireManaged(t, err)
 			})
-			if err != nil {
-				t.Fatal(err)
+			if recovered != tc.wantPanic {
+				t.Fatalf("panic = %v, want %v", recovered, tc.wantPanic)
 			}
 
-			for idx, source := range sources {
-				wantSubscriptions := 1
-				if tc.name == "budget exhausted" && idx == 1 {
-					wantSubscriptions = 0
-				}
-
-				if source.subscriptions != wantSubscriptions || source.stream.closeCount() != wantSubscriptions {
-					t.Fatalf("arm %d: subscriptions=%d closes=%d, want %d each", idx, source.subscriptions, source.stream.closeCount(), wantSubscriptions)
-				}
+			if a.subscriptions != 1 || a.stream.closeCount() != 1 {
+				t.Fatalf("first arm starts=%d closes=%d", a.subscriptions, a.stream.closeCount())
 			}
 
-			if err := owner.Drain(); err != nil {
-				t.Fatal(err)
+			wantStarts, wantCloses := 1, 1
+			if tc.wantPanic != nil || tc.capacity == 1 {
+				wantStarts, wantCloses = 0, 0
+			} else if tc.wantErr != nil {
+				wantCloses = 0
 			}
+
+			if b.subscriptions != wantStarts || b.stream.closeCount() != wantCloses {
+				t.Fatalf("second arm starts=%d closes=%d, want %d and %d", b.subscriptions, b.stream.closeCount(), wantStarts, wantCloses)
+			}
+
+			requireManaged(t, owner.Drain())
 		})
 	}
 }

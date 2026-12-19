@@ -42,9 +42,12 @@ func defaultConfig() config {
 
 // WithResourceLimit opts normal raw Run calls into explicit host ownership.
 // Each run shares its positive limit across host publications and fresh
-// cursors in compiled FOR loops and count. Undeclared iterators are loans
-// on those paths. The independent result retains the account through
-// conversion. Default and retained debug execution keep legacy ownership.
+// cursors in compiled FOR loops and count, and subscriptions in compiled
+// single, ANY and ALL event waits. Undeclared iterators are loans on those
+// traversal paths. Undeclared subscriptions are fresh. Each fresh arm holds
+// one slot through release or rollback. A declared stream loan costs no
+// slot and stays with its lender. The independent result retains the account
+// through conversion. Default and retained debug execution keep legacy ownership.
 //
 // Managed FOR requires the compiler's loop markers in
 // Program.Metadata.ManagedLoops. Preserve program metadata when storing

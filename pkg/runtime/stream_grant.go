@@ -3,6 +3,8 @@ package runtime
 import (
 	"context"
 	"time"
+
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 )
 
 type (
@@ -33,6 +35,7 @@ type (
 	OpenedStream struct {
 		stream  Stream
 		private *privateGrant
+		managed bool
 	}
 )
 
@@ -67,33 +70,38 @@ func OpenScopedStream(scope, ctx context.Context, source Observable, subscriptio
 		return OpenedStream{}, Error(ErrInvalidArgument, "observable is nil")
 	}
 
-	grant := FreshStream(func(ctx context.Context) (Stream, error) {
-		return source.Subscribe(ctx, subscription)
-	})
-
+	_, managed := scope.(*ownership.StreamScope)
+	var open StreamFactory
 	if provider, ok := source.(StreamProvider); ok {
-		declared, err := provider.StreamGrant(ctx, subscription)
+		grant, err := provider.StreamGrant(ctx, subscription)
 		if err != nil {
 			return OpenedStream{}, err
 		}
 
-		grant = declared
+		if grant.borrowed != nil {
+			if managed && ownership.IsNil(grant.borrowed) {
+				return OpenedStream{}, ErrInvalidAcquisition
+			}
+
+			return OpenedStream{stream: grant.borrowed, managed: managed}, nil
+		}
+
+		open = grant.open
+		if open == nil {
+			return OpenedStream{}, ErrInvalidAcquisition
+		}
+	} else {
+		open = func(ctx context.Context) (Stream, error) {
+			return source.Subscribe(ctx, subscription)
+		}
 	}
 
-	if grant.borrowed != nil {
-		return OpenedStream{stream: grant.borrowed}, nil
-	}
-
-	if grant.open == nil {
-		return OpenedStream{}, ErrInvalidAcquisition
-	}
-
-	stream, private, err := openPrivate(scope, ctx, true, grant.open, releaseOf[Stream])
+	stream, private, err := openPrivate(scope, ctx, true, open, releaseOf[Stream])
 	if err != nil {
 		return OpenedStream{}, err
 	}
 
-	return OpenedStream{stream: stream, private: private}, nil
+	return OpenedStream{stream: stream, private: private, managed: managed}, nil
 }
 
 // Stream returns the granted stream.
@@ -101,12 +109,18 @@ func (s OpenedStream) Stream() Stream {
 	return s.stream
 }
 
-// Iterator returns a reading cursor that shares the grant. Closing the cursor
-// releases nothing; the handle keeps the single obligation. A zero timeout
-// selects DefaultStreamTimeout.
+// Iterator returns a reading cursor that shares the grant. Closing a managed
+// cursor cancels its Read request. The handle keeps the sole release obligation.
+// A zero timeout selects DefaultStreamTimeout.
 func (s OpenedStream) Iterator(timeout time.Duration) Iterator {
 	if timeout == 0 {
 		timeout = DefaultStreamTimeout
+	}
+
+	if s.managed {
+		return &managedStreamIterator{
+			StreamIterator: StreamIterator{stream: s.stream, timeout: timeout, borrowed: true},
+		}
 	}
 
 	return &StreamIterator{stream: s.stream, timeout: timeout, borrowed: true}

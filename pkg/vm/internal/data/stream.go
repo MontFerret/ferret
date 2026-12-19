@@ -20,6 +20,18 @@ type (
 		ArmDone(index runtime.Int) error
 	}
 
+	// ManagedStream keeps the subscription in the wait guard. The register
+	// and the reading iterator are both loans.
+	ManagedStream struct {
+		runtime.Box[runtime.Stream]
+		opened runtime.OpenedStream
+	}
+
+	StreamValue struct {
+		*runtime.Box[runtime.Stream]
+		lease streamLease
+	}
+
 	// streamLease is the single release obligation of one subscription. The
 	// stream value and every reading cursor the VM derives from it share the
 	// lease, so the first authorized close performs the only physical release
@@ -31,11 +43,6 @@ type (
 	}
 )
 
-type StreamValue struct {
-	*runtime.Box[runtime.Stream]
-	lease streamLease
-}
-
 func NewStreamValue(stream runtime.Stream) runtime.Value {
 	return &StreamValue{
 		Box: &runtime.Box[runtime.Stream]{
@@ -43,6 +50,18 @@ func NewStreamValue(stream runtime.Stream) runtime.Value {
 		},
 		lease: streamLease{stream: stream},
 	}
+}
+
+func NewManagedStream(opened runtime.OpenedStream) *ManagedStream {
+	return &ManagedStream{Box: runtime.Box[runtime.Stream]{Value: opened.Stream()}, opened: opened}
+}
+
+func (v *ManagedStream) Iterate(timeout runtime.Duration) IteratorState {
+	return NewClosableIterator(v.opened.Iterator(time.Duration(timeout)))
+}
+
+func (v *ManagedStream) Close() error {
+	return v.opened.Close()
 }
 
 // Iterate returns a reading cursor that shares the subscription's lease. The
