@@ -1,0 +1,20 @@
+Mon Dec 14 18:44:56 UTC 2026
+Darwin arm64
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+go version go1.27.4 darwin/arm64
+/private/tmp/ownx2g.xcXAJh/exports/G/go.mod
+arm64
+darwin
+local
+
+off
+
+1
+05f88ad8cc1e19f455104bd936e255e9ac9acf7b7725df96fb59e7260b425252  /opt/homebrew/Cellar/go/1.27.4/libexec/bin/go
+b99bfa9cd6aef71c0dbc722ea6449b23a3b8a5cf527043cf17fefe6c6294b74f  /opt/homebrew/Cellar/go/1.27.4/libexec/pkg/tool/darwin_arm64/compile
+GOMAXPROCS=2 GOGC=100
+6c656a22056df37da4103596ba31510b4801c0f6
+ea55dfae6dd7a99662b1492e4506011eafb567c2
+bf7fc3f25af78b77f440b6dac0f16007ea09a05f

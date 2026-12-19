@@ -1,0 +1,24 @@
+reference map[leaf fail:293 leaf pass:6886 leaf skip:16 package:8 top fail:87 top pass:870 top skip:1]
+candidate map[leaf fail:293 leaf pass:6886 leaf skip:16 package:8 top fail:87 top pass:870 top skip:1]
+difference pkg/runtime TestForEachPreservesTraversalAndCloseErrors/eof
+{status:fail diagnostic:    iterator_close_test.go:54: closed 0 times, want 1
+ parent:false}
+{status:fail diagnostic:    iterator_close_test.go:54: closed 2 times, want 1
+ parent:false}
+difference pkg/runtime TestForEachPreservesTraversalAndCloseErrors/next
+{status:fail diagnostic:    iterator_close_test.go:54: closed 0 times, want 1
+ parent:false}
+{status:fail diagnostic:    iterator_close_test.go:54: closed 2 times, want 1
+ parent:false}
+difference pkg/runtime TestForEachPreservesTraversalAndCloseErrors/predicate
+{status:fail diagnostic:    iterator_close_test.go:54: closed 0 times, want 1
+ parent:false}
+{status:fail diagnostic:    iterator_close_test.go:54: closed 2 times, want 1
+ parent:false}
+difference pkg/runtime TestForEachPreservesTraversalAndCloseErrors/stop
+{status:fail diagnostic:    iterator_close_test.go:54: closed 0 times, want 1
+ parent:false}
+{status:fail diagnostic:    iterator_close_test.go:54: closed 2 times, want 1
+ parent:false}
+compared 7751 package and case identities, 4 differences
+exit status 1

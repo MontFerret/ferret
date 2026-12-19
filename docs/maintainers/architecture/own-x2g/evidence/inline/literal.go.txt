@@ -1,0 +1,60 @@
+package main
+
+// Keep root metadata in the same allocation as its boundary. Children need
+// neither a mutex nor an int limit. The link to metadata is nil on children.
+func compact(dir string) {
+	edit(dir+boundary,
+		`limit  int // on a child -1 marks a destination boundary
+		mu     sync.Mutex
+		state  atomic.Uint32`, `*rootFields
+  state atomic.Uint32
+  destination bool`,
+		"// Linked until the last callback returns.", `rootFields struct {
+   mu sync.Mutex
+   limit int
+  }
+  execution struct {
+   boundary Boundary
+   fields rootFields
+  }
+
+  // Linked until the last callback returns.`,
+		"s := &Boundary{parent: ctx, limit: p.Limit}", `run := &execution{
+   boundary: Boundary{parent: ctx},
+   fields: rootFields{limit: p.Limit},
+  }
+  s := &run.boundary
+  s.rootFields = &run.fields
+`,
+		"if build {\n\t\ts.limit = -1\n\t}", "s.destination = build")
+	edit(dir+acquire, "mode == Destination && s.limit != -1", "mode == Destination && !s.destination")
+
+	// The active guard already owns exactly one embedded boundary. No pointer
+	// to the same field is needed. The control retains its storage.
+	edit(dir+"/pkg/vm/guard.go",
+		"scope    *lifetime.Boundary\n", "",
+		`h := it.scope
+	it.Iterator = data.Iterator{}
+	it.scope = nil
+	return h.End()`, `it.Iterator = data.Iterator{}
+  if !lifetime.Automatic {
+   return nil
+  }
+
+  return it.embedded.End()`,
+		`if p := lifetime.Lookup(ctx); p != nil {
+			if n := len(s.guards); n > 0 {
+				p = s.guards[n-1].it.scope
+			}
+			it.embedded.Init(ctx, p, false)
+			it.scope = &it.embedded
+		}
+		if it.scope == nil {`, `p := lifetime.Lookup(ctx)
+  if p == nil {`,
+		"ctx = it.scope", `if n := len(s.guards); n > 0 {
+   p = &s.guards[n-1].it.embedded
+  }
+
+  it.embedded.Init(ctx, p, false)
+  ctx = &it.embedded`)
+}
