@@ -1,0 +1,270 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/ownership
+cpu: Apple M2 Max
+BenchmarkOwnership/EmptyLedger-12         	96945444	         2.301 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/EmptyAccount-12        	11668468	        20.05 ns/op	      24 B/op	       1 allocs/op
+BenchmarkOwnership/Creation-12            	14272440	        16.92 ns/op	      56 B/op	       2 allocs/op
+BenchmarkOwnership/Duplicate-12           	 5802724	        40.72 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/Rejected-12            	 5661316	        41.94 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/ReserveCancel-12       	 4938648	        48.25 ns/op	      96 B/op	       2 allocs/op
+BenchmarkOwnership/Adopt-12               	 3986256	        59.86 ns/op	     112 B/op	       2 allocs/op
+BenchmarkOwnership/ReservedCommit-12      	 3247358	        74.40 ns/op	     112 B/op	       2 allocs/op
+BenchmarkOwnership/CommitAcquisition-12   	 4083652	        58.33 ns/op	     112 B/op	       2 allocs/op
+BenchmarkOwnership/Settle-12              	 5430315	        44.85 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/Handoff-12             	10580104	        22.76 ns/op	      48 B/op	       1 allocs/op
+BenchmarkOwnership/Drain32-12             	  222759	      1063 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/ContendedReserveCancel-12         	 2031934	       115.9 ns/op	       7 B/op	       0 allocs/op
+BenchmarkOwnership/FixedPeak8-12                     	  294513	       787.8 ns/op	     832 B/op	      24 allocs/op
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkCallContext/GoContext-12         	 6050860	        38.75 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCallContext/InvokeRevoke-12      	 6689996	        35.03 ns/op	      72 B/op	       2 allocs/op
+BenchmarkCallContext/AdoptSettle-12       	 2392495	       100.2 ns/op	     104 B/op	       3 allocs/op
+BenchmarkCallContext/RejectInvalid-12     	 6825824	        35.12 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCallContext/ConcurrentReserveAdopt-12         	  268966	       848.8 ns/op	     200 B/op	       5 allocs/op
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/ownership
+cpu: Apple M2 Max
+BenchmarkOwnership/EmptyLedger-12         	100000000	         2.045 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/EmptyAccount-12        	12147798	        19.61 ns/op	      24 B/op	       1 allocs/op
+BenchmarkOwnership/Creation-12            	13154048	        17.43 ns/op	      56 B/op	       2 allocs/op
+BenchmarkOwnership/Duplicate-12           	 5794704	        41.45 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/Rejected-12            	 5593899	        42.87 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/ReserveCancel-12       	 4949613	        48.25 ns/op	      96 B/op	       2 allocs/op
+BenchmarkOwnership/Adopt-12               	 4277460	        62.02 ns/op	     112 B/op	       2 allocs/op
+BenchmarkOwnership/ReservedCommit-12      	 3151670	        74.40 ns/op	     112 B/op	       2 allocs/op
+BenchmarkOwnership/CommitAcquisition-12   	 4056798	        58.29 ns/op	     112 B/op	       2 allocs/op
+BenchmarkOwnership/Settle-12              	 5422473	        44.44 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/Handoff-12             	 9515503	        27.59 ns/op	      48 B/op	       1 allocs/op
+BenchmarkOwnership/Drain32-12             	  208401	      1277 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/ContendedReserveCancel-12         	 2564574	       111.0 ns/op	       5 B/op	       0 allocs/op
+BenchmarkOwnership/FixedPeak8-12                     	  260112	      1067 ns/op	     832 B/op	      24 allocs/op
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkCallContext/GoContext-12         	 6397276	        42.16 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCallContext/InvokeRevoke-12      	 3405844	        69.77 ns/op	      72 B/op	       2 allocs/op
+BenchmarkCallContext/AdoptSettle-12       	 1437698	       166.9 ns/op	     104 B/op	       3 allocs/op
+BenchmarkCallContext/RejectInvalid-12     	 6186955	        45.35 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCallContext/ConcurrentReserveAdopt-12         	  312360	       732.1 ns/op	     200 B/op	       5 allocs/op
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/ownership
+cpu: Apple M2 Max
+BenchmarkOwnership/EmptyLedger-12         	92129067	         2.357 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/EmptyAccount-12        	 6512654	        39.15 ns/op	      24 B/op	       1 allocs/op
+BenchmarkOwnership/Creation-12            	 4490310	        80.07 ns/op	      56 B/op	       2 allocs/op
+BenchmarkOwnership/Duplicate-12           	 4675586	        49.68 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/Rejected-12            	 4465448	        53.23 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/ReserveCancel-12       	 1385020	       187.3 ns/op	      96 B/op	       2 allocs/op
+BenchmarkOwnership/Adopt-12               	 3976707	        56.09 ns/op	     112 B/op	       2 allocs/op
+BenchmarkOwnership/ReservedCommit-12      	 3407637	        83.03 ns/op	     112 B/op	       2 allocs/op
+BenchmarkOwnership/CommitAcquisition-12   	 4311037	        55.35 ns/op	     112 B/op	       2 allocs/op
+BenchmarkOwnership/Settle-12              	 6027519	        39.42 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/Handoff-12             	11292430	        22.85 ns/op	      48 B/op	       1 allocs/op
+BenchmarkOwnership/Drain32-12             	  222884	      1079 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/ContendedReserveCancel-12         	 2182773	       111.3 ns/op	       6 B/op	       0 allocs/op
+BenchmarkOwnership/FixedPeak8-12                     	  283806	       836.0 ns/op	     832 B/op	      24 allocs/op
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkCallContext/GoContext-12         	 6427623	        36.22 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCallContext/InvokeRevoke-12      	 6529220	        36.29 ns/op	      72 B/op	       2 allocs/op
+BenchmarkCallContext/AdoptSettle-12       	 2335590	       103.0 ns/op	     104 B/op	       3 allocs/op
+BenchmarkCallContext/RejectInvalid-12     	 6747542	        35.66 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCallContext/ConcurrentReserveAdopt-12         	  303285	       806.6 ns/op	     200 B/op	       5 allocs/op
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/ownership
+cpu: Apple M2 Max
+BenchmarkOwnership/EmptyLedger-12         	100000000	         2.067 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/EmptyAccount-12        	12180112	        20.22 ns/op	      24 B/op	       1 allocs/op
+BenchmarkOwnership/Creation-12            	13174264	        17.67 ns/op	      56 B/op	       2 allocs/op
+BenchmarkOwnership/Duplicate-12           	 5684037	        41.88 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/Rejected-12            	 5699414	        42.78 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/ReserveCancel-12       	 4876816	        50.98 ns/op	      96 B/op	       2 allocs/op
+BenchmarkOwnership/Adopt-12               	 4148924	        57.46 ns/op	     112 B/op	       2 allocs/op
+BenchmarkOwnership/ReservedCommit-12      	 3398371	        71.99 ns/op	     112 B/op	       2 allocs/op
+BenchmarkOwnership/CommitAcquisition-12   	 4287091	        56.52 ns/op	     112 B/op	       2 allocs/op
+BenchmarkOwnership/Settle-12              	 5792869	        41.31 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/Handoff-12             	10240106	        22.41 ns/op	      48 B/op	       1 allocs/op
+BenchmarkOwnership/Drain32-12             	  227517	      1080 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/ContendedReserveCancel-12         	 2088522	       113.8 ns/op	       6 B/op	       0 allocs/op
+BenchmarkOwnership/FixedPeak8-12                     	  291390	       808.2 ns/op	     832 B/op	      24 allocs/op
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkCallContext/GoContext-12         	 6505261	        36.71 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCallContext/InvokeRevoke-12      	 6946596	        34.34 ns/op	      72 B/op	       2 allocs/op
+BenchmarkCallContext/AdoptSettle-12       	 2410872	        98.52 ns/op	     104 B/op	       3 allocs/op
+BenchmarkCallContext/RejectInvalid-12     	 6963560	        34.58 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCallContext/ConcurrentReserveAdopt-12         	  289195	       820.0 ns/op	     200 B/op	       5 allocs/op
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/ownership
+cpu: Apple M2 Max
+BenchmarkOwnership/EmptyLedger-12         	100000000	         2.004 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/EmptyAccount-12        	12570709	        19.25 ns/op	      24 B/op	       1 allocs/op
+BenchmarkOwnership/Creation-12            	13171795	        16.73 ns/op	      56 B/op	       2 allocs/op
+BenchmarkOwnership/Duplicate-12           	 5937837	        40.29 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/Rejected-12            	 5836036	        41.87 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/ReserveCancel-12       	 5069043	        46.80 ns/op	      96 B/op	       2 allocs/op
+BenchmarkOwnership/Adopt-12               	 4408393	        58.69 ns/op	     112 B/op	       2 allocs/op
+BenchmarkOwnership/ReservedCommit-12      	 3217804	        72.05 ns/op	     112 B/op	       2 allocs/op
+BenchmarkOwnership/CommitAcquisition-12   	 4234756	        59.38 ns/op	     112 B/op	       2 allocs/op
+BenchmarkOwnership/Settle-12              	 5801468	        40.59 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/Handoff-12             	10067892	        22.90 ns/op	      48 B/op	       1 allocs/op
+BenchmarkOwnership/Drain32-12             	  226742	      1049 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/ContendedReserveCancel-12         	 2005636	       116.8 ns/op	       6 B/op	       0 allocs/op
+BenchmarkOwnership/FixedPeak8-12                     	  292125	       811.3 ns/op	     832 B/op	      24 allocs/op
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkCallContext/GoContext-12         	 6616582	        37.51 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCallContext/InvokeRevoke-12      	 6782287	        35.07 ns/op	      72 B/op	       2 allocs/op
+BenchmarkCallContext/AdoptSettle-12       	 2381971	       100.9 ns/op	     104 B/op	       3 allocs/op
+BenchmarkCallContext/RejectInvalid-12     	 6752914	        35.55 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCallContext/ConcurrentReserveAdopt-12         	  302700	       807.6 ns/op	     200 B/op	       5 allocs/op
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/ownership
+cpu: Apple M2 Max
+BenchmarkOwnership/EmptyLedger-12         	100000000	         2.067 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/EmptyAccount-12        	12260979	        19.70 ns/op	      24 B/op	       1 allocs/op
+BenchmarkOwnership/Creation-12            	13324850	        17.86 ns/op	      56 B/op	       2 allocs/op
+BenchmarkOwnership/Duplicate-12           	 5724684	        41.93 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/Rejected-12            	 5692390	        42.42 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/ReserveCancel-12       	 4967679	        48.76 ns/op	      96 B/op	       2 allocs/op
+BenchmarkOwnership/Adopt-12               	 3732201	        57.11 ns/op	     112 B/op	       2 allocs/op
+BenchmarkOwnership/ReservedCommit-12      	 3332412	        73.97 ns/op	     112 B/op	       2 allocs/op
+BenchmarkOwnership/CommitAcquisition-12   	 4224538	        54.00 ns/op	     112 B/op	       2 allocs/op
+BenchmarkOwnership/Settle-12              	 5703421	        43.05 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/Handoff-12             	10542542	        22.98 ns/op	      48 B/op	       1 allocs/op
+BenchmarkOwnership/Drain32-12             	  216306	      1081 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/ContendedReserveCancel-12         	 2190890	       108.2 ns/op	       6 B/op	       0 allocs/op
+BenchmarkOwnership/FixedPeak8-12                     	  286299	       777.9 ns/op	     832 B/op	      24 allocs/op
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkCallContext/GoContext-12         	 6764079	        35.66 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCallContext/InvokeRevoke-12      	 7062933	        33.46 ns/op	      72 B/op	       2 allocs/op
+BenchmarkCallContext/AdoptSettle-12       	 2456160	        97.43 ns/op	     104 B/op	       3 allocs/op
+BenchmarkCallContext/RejectInvalid-12     	 7020871	        34.18 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCallContext/ConcurrentReserveAdopt-12         	  299036	       805.1 ns/op	     200 B/op	       5 allocs/op
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/ownership
+cpu: Apple M2 Max
+BenchmarkOwnership/EmptyLedger-12         	100000000	         2.005 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/EmptyAccount-12        	12616443	        19.13 ns/op	      24 B/op	       1 allocs/op
+BenchmarkOwnership/Creation-12            	14682004	        16.47 ns/op	      56 B/op	       2 allocs/op
+BenchmarkOwnership/Duplicate-12           	 5970019	        40.37 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/Rejected-12            	 5809848	        41.27 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/ReserveCancel-12       	 4793061	        49.99 ns/op	      96 B/op	       2 allocs/op
+BenchmarkOwnership/Adopt-12               	 4298127	        56.98 ns/op	     112 B/op	       2 allocs/op
+BenchmarkOwnership/ReservedCommit-12      	 3289526	        71.88 ns/op	     112 B/op	       2 allocs/op
+BenchmarkOwnership/CommitAcquisition-12   	 4290046	        57.14 ns/op	     112 B/op	       2 allocs/op
+BenchmarkOwnership/Settle-12              	 6111612	        40.63 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/Handoff-12             	10855897	        22.90 ns/op	      48 B/op	       1 allocs/op
+BenchmarkOwnership/Drain32-12             	  227602	      1044 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/ContendedReserveCancel-12         	 2091451	       113.7 ns/op	       6 B/op	       0 allocs/op
+BenchmarkOwnership/FixedPeak8-12                     	  314032	       765.7 ns/op	     832 B/op	      24 allocs/op
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkCallContext/GoContext-12         	 6754878	        35.67 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCallContext/InvokeRevoke-12      	 7156221	        33.08 ns/op	      72 B/op	       2 allocs/op
+BenchmarkCallContext/AdoptSettle-12       	 2472246	        97.33 ns/op	     104 B/op	       3 allocs/op
+BenchmarkCallContext/RejectInvalid-12     	 7034469	        34.12 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCallContext/ConcurrentReserveAdopt-12         	  289278	       817.5 ns/op	     200 B/op	       5 allocs/op
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/ownership
+cpu: Apple M2 Max
+BenchmarkOwnership/EmptyLedger-12         	100000000	         2.019 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/EmptyAccount-12        	12796302	        19.18 ns/op	      24 B/op	       1 allocs/op
+BenchmarkOwnership/Creation-12            	14687245	        16.72 ns/op	      56 B/op	       2 allocs/op
+BenchmarkOwnership/Duplicate-12           	 5960017	        40.16 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/Rejected-12            	 5839634	        41.06 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/ReserveCancel-12       	 5116034	        46.64 ns/op	      96 B/op	       2 allocs/op
+BenchmarkOwnership/Adopt-12               	 4202176	        57.94 ns/op	     112 B/op	       2 allocs/op
+BenchmarkOwnership/ReservedCommit-12      	 3238628	        74.34 ns/op	     112 B/op	       2 allocs/op
+BenchmarkOwnership/CommitAcquisition-12   	 4029830	        56.51 ns/op	     112 B/op	       2 allocs/op
+BenchmarkOwnership/Settle-12              	 5836453	        43.87 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/Handoff-12             	10114182	        26.94 ns/op	      48 B/op	       1 allocs/op
+BenchmarkOwnership/Drain32-12             	  209906	      1138 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/ContendedReserveCancel-12         	 2099800	       114.1 ns/op	       6 B/op	       0 allocs/op
+BenchmarkOwnership/FixedPeak8-12                     	  293248	       786.4 ns/op	     832 B/op	      24 allocs/op
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkCallContext/GoContext-12         	 6775848	        35.81 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCallContext/InvokeRevoke-12      	 7015047	        34.05 ns/op	      72 B/op	       2 allocs/op
+BenchmarkCallContext/AdoptSettle-12       	 2433012	        98.06 ns/op	     104 B/op	       3 allocs/op
+BenchmarkCallContext/RejectInvalid-12     	 6998028	        34.28 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCallContext/ConcurrentReserveAdopt-12         	  297625	       838.8 ns/op	     200 B/op	       5 allocs/op
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/ownership
+cpu: Apple M2 Max
+BenchmarkOwnership/EmptyLedger-12         	120073819	         1.991 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/EmptyAccount-12        	12513931	        19.73 ns/op	      24 B/op	       1 allocs/op
+BenchmarkOwnership/Creation-12            	14774269	        16.80 ns/op	      56 B/op	       2 allocs/op
+BenchmarkOwnership/Duplicate-12           	 5769628	        41.40 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/Rejected-12            	 5669598	        42.36 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/ReserveCancel-12       	 5006157	        47.78 ns/op	      96 B/op	       2 allocs/op
+BenchmarkOwnership/Adopt-12               	 4061778	        63.96 ns/op	     112 B/op	       2 allocs/op
+BenchmarkOwnership/ReservedCommit-12      	 3118576	        79.01 ns/op	     112 B/op	       2 allocs/op
+BenchmarkOwnership/CommitAcquisition-12   	 3917172	        61.47 ns/op	     112 B/op	       2 allocs/op
+BenchmarkOwnership/Settle-12              	 5418903	        44.23 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/Handoff-12             	10493576	        26.58 ns/op	      48 B/op	       1 allocs/op
+BenchmarkOwnership/Drain32-12             	  217728	      1133 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/ContendedReserveCancel-12         	 2156643	       114.5 ns/op	       6 B/op	       0 allocs/op
+BenchmarkOwnership/FixedPeak8-12                     	  280640	       840.1 ns/op	     832 B/op	      24 allocs/op
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkCallContext/GoContext-12         	 6436458	        37.47 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCallContext/InvokeRevoke-12      	 6071074	        37.16 ns/op	      72 B/op	       2 allocs/op
+BenchmarkCallContext/AdoptSettle-12       	 2327673	       102.8 ns/op	     104 B/op	       3 allocs/op
+BenchmarkCallContext/RejectInvalid-12     	 6709783	        35.50 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCallContext/ConcurrentReserveAdopt-12         	  299197	       803.3 ns/op	     200 B/op	       5 allocs/op
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/ownership
+cpu: Apple M2 Max
+BenchmarkOwnership/EmptyLedger-12         	100000000	         2.092 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/EmptyAccount-12        	12114889	        20.11 ns/op	      24 B/op	       1 allocs/op
+BenchmarkOwnership/Creation-12            	12573562	        19.35 ns/op	      56 B/op	       2 allocs/op
+BenchmarkOwnership/Duplicate-12           	 5746243	        41.34 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/Rejected-12            	 5595264	        43.12 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/ReserveCancel-12       	 4678365	        50.84 ns/op	      96 B/op	       2 allocs/op
+BenchmarkOwnership/Adopt-12               	 4129137	        82.01 ns/op	     112 B/op	       2 allocs/op
+BenchmarkOwnership/ReservedCommit-12      	 2949895	        71.63 ns/op	     112 B/op	       2 allocs/op
+BenchmarkOwnership/CommitAcquisition-12   	 4077483	        58.48 ns/op	     112 B/op	       2 allocs/op
+BenchmarkOwnership/Settle-12              	 6028178	        41.52 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/Handoff-12             	 8477842	        35.82 ns/op	      48 B/op	       1 allocs/op
+BenchmarkOwnership/Drain32-12             	  209934	      1115 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOwnership/ContendedReserveCancel-12         	 2147863	       110.7 ns/op	       6 B/op	       0 allocs/op
+BenchmarkOwnership/FixedPeak8-12                     	  285399	       822.5 ns/op	     832 B/op	      24 allocs/op
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+BenchmarkCallContext/GoContext-12         	 6571028	        35.99 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCallContext/InvokeRevoke-12      	 6208381	        38.39 ns/op	      72 B/op	       2 allocs/op
+BenchmarkCallContext/AdoptSettle-12       	 2325847	       103.4 ns/op	     104 B/op	       3 allocs/op
+BenchmarkCallContext/RejectInvalid-12     	 6671755	        35.65 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCallContext/ConcurrentReserveAdopt-12         	  297132	       805.6 ns/op	     200 B/op	       5 allocs/op

@@ -1,0 +1,88 @@
+# OWN.X1 cleanup matrix, debugging sessions
+# implementation: I3 contemporary main 6c656a22
+# explicit acquisition-site registration: false
+# columns: id | path | verdict | open at run-return/settled/end | peak open | close order | notes | title
+R1  | debug  | ok                                           | 0/0/0 | 1 | a |  | two variables
+R2  | debug  | ok                                           | 0/0/0 | 1 | a |  | alias returned by a host function
+R3  | debug  | LEAK(a)                                      | 1/1/1 | 1 |  |  | same resource in two containers
+R4  | debug  | ok                                           | 0/0/0 | 1 | a |  | captured by a nested function
+R5  | debug  | ok                                           | 0/0/0 | 1 | a |  | through a UDF parameter and return
+N1  | debug  | LEAK(a)                                      | 1/1/1 | 1 |  |  | array literal, not returned
+N2  | debug  | LEAK(a)                                      | 1/1/1 | 1 |  |  | object literal, not returned
+N3  | debug  | LEAK(a)                                      | 1/1/1 | 1 |  |  | deeply nested, not returned
+N4  | debug  | LEAK(r1,r2,r3)                               | 3/3/3 | 3 |  |  | loop projection kept in a variable
+N5  | debug  | LEAK(r1,r2,r3)                               | 3/3/3 | 3 |  |  | through SORT
+N6  | debug  | LEAK(r1,r2,r3)                               | 3/3/3 | 3 |  |  | through COLLECT INTO
+F1  | debug  | ok                                           | 0/0/0 | 1 | a |  | direct return value
+F2  | debug  | LEAK(m0,m1,m2)                               | 3/3/3 | 3 |  |  | host array of resources
+F3  | debug  | LEAK(o)                                      | 1/1/1 | 1 |  |  | host object holding a resource
+F4  | debug  | LEAK(w)                                      | 1/1/1 | 1 |  |  | opaque host wrapper
+F5  | debug  | ok                                           | 0/0/0 | 1 | a |  | closer without a resource id
+F6  | debug  | LEAK(a)                                      | 1/1/1 | 1 |  |  | native returns a value and an error
+X1  | debug  | ok                                           | 0/0/0 | 2 | a,b |  | opened in a UDF frame, not returned
+X2  | debug  | ok                                           | 0/0/0 | 1 | a |  | returned from a UDF
+X3  | debug  | ok                                           | 0/0/0 | 1 | a |  | argument of a tail-recursive UDF
+X4  | debug  | ok                                           | 0/0/0 | 1 | a |  | used by a nested run
+X5  | debug  | FAILED(a: fake: resource is closed) DOUBLE-CLOSE(a) USE-AFTER-CLOSE(1) | 0/0/0 | 1 | a |  | forwarded inside a nested run
+X6  | debug  | ok                                           | 0/0/0 | 0 |  |  | host-owned parameter, used
+X7  | debug  | CLOSED-BORROWED(host:res)                    | 0/0/0 | 0 | host:res |  | host-owned parameter, forwarded by a host function
+X8  | debug  | CLOSED-BORROWED(host:res)                    | 0/0/0 | 0 | host:res |  | host-owned parameter, element of a stdlib result
+X9  | debug  | CLOSED-BORROWED(host:res)                    | 0/0/0 | 0 | host:res |  | host-owned parameter in the result
+X10 | debug  | CLOSED-KEPT(a) KEPT-HANDLE-DEAD              | 0/0/0 | 1 | a |  | moved out of the run to a host owner
+G1  | debug  | ok                                           | 0/0/0 | 1 | a | retained handle reports closed | handle cached by a module
+G2  | debug  | ok                                           | 0/0/0 | 1 | a | late use rejected by the resource | goroutine uses the handle after the run
+G3  | debug  | LEAK(late)                                   | 0/0/1 | 1 |  |  | goroutine acquires after the run
+E1  | debug  | ok                                           | 0/0/0 | 1 | a |  | resource is the result
+E2  | debug  | ok                                           | 0/0/0 | 1 | a |  | result array holds the resource
+E3  | debug  | LEAK(a)                                      | 1/1/1 | 1 |  |  | result object literal holds the resource
+E4  | debug  | LEAK(r1,r2,r3)                               | 3/3/3 | 3 |  |  | loop result of objects holding resources
+E5  | debug  | ok                                           | 0/0/0 | 2 | c,p |  | result value derived from a resource
+E6  | debug  | ok                                           | 0/0/0 | 4 | p1,p2,c1,c2 | out=["<res:c1>","<res:c2>"] | loop result of derived values
+E7  | debug  | LEAK(z)                                      | 1/1/1 | 1 |  |  | value acquires while it is materialized
+E8  | debug  | ok                                           | 0/0/0 | 2 | e1,e2 |  | lazy list yields new resources while it is encoded
+E9  | debug  | ok                                           | 0/0/0 | 1 | cur#1 |  | result is a cursor that the encoder reads
+E10 | debug  | ok                                           | 0/0/0 | 2 | e1,e2 |  | lazy list yields resources, then encoding fails
+H1  | debug  | ok                                           | 0/0/0 | 1 | a |  | stored in an opaque host container
+H2  | debug  | ok                                           | 0/0/0 | 1 | a |  | opaque host container is the result
+H3  | debug  | ok                                           | 0/0/0 | 1 | a |  | read back from a host container
+H4  | debug  | CLOSED-BORROWED(host:res)                    | 0/0/0 | 0 | host:res |  | host-owned value read back from a host container
+I1  | debug  | ok                                           | 0/0/0 | 1 | cur#1 |  | cursor iterated to the end
+I2  | debug  | ok                                           | 0/0/0 | 1 | cur#1 |  | cursor cut short by LIMIT
+I3  | debug  | ok                                           | 1/0/0 | 1 | cur#1 |  | cursor fails mid-iteration
+I4  | debug  | ok                                           | 0/0/0 | 1 | cur#1 |  | cursor failure recovered by the query
+I5  | debug  | ok                                           | 0/0/0 | 2 | i#1,i#1~2,o#1 |  | nested cursors
+I6  | debug  | ok                                           | 1/0/0 | 1 | cur#1 |  | loop body fails while a cursor is open
+I7  | debug  | ok                                           | 0/0/0 | 1 | e/sub |  | event received
+I8  | debug  | ok                                           | 0/0/0 | 1 | e/sub |  | event wait times out
+I9  | debug  | ok                                           | 0/0/0 | 1 | e/sub |  | event wait cancelled
+I10 | debug  | DOUBLE-CLOSE(r1,r2,r3,+2)                    | 0/0/0 | 1 | r1,r2,r3,r4,r5 |  | resource released inside the loop body
+I11 | debug  | ok                                           | 0/0/0 | 5 | r2,r3,r4,r5,r1 |  | resource per iteration, never released
+P1  | debug  | ok                                           | 1/0/0 | 1 | a |  | error after acquisition
+P2  | debug  | ok                                           | 1/0/0 | 1 | a |  | host function panics after acquisition
+P3  | debug  | ok                                           | 0/0/0 | 1 | a |  | cancelled while blocked
+P4  | debug  | ok                                           | 2/0/0 | 2 | b,a |  | error unwinds two UDF frames
+P5  | debug  | ok                                           | 0/0/0 | 1 | a | out=[null,1] | error in a UDF suppressed by the query
+P6  | debug  | ok                                           | 0/0/0 | 4 | a~3,a~4,a,a~2 | out=[[],4] | acquisition retried three times
+P7  | debug  | ok                                           | 0/0/0 | 1 | cur#1,cur#1~2,cur#1~3 | out=[[],0] | failing cursor retried twice
+P8  | debug  | ok                                           | 0/0/0 | 1 | a |  | encoding fails after a successful run
+P9  | debug  | ok                                           | 0/0/0 | 1 | a |  | after-run hook fails
+P10 | debug  | ok                                           | 0/0/0 | 1 | a |  | before-run hook replaces the context
+P11 | debug  | ok                                           | 0/0/0 | 1 | a | panic reached the caller | encoding panics after a successful run
+C1  | debug  | DOUBLE-CLOSE(a)                              | 0/0/0 | 1 | a |  | closed by the query through its own Close
+C2  | debug  | DOUBLE-CLOSE(a)                              | 0/0/0 | 1 | a |  | released by the query through the registration
+C5  | debug  | DOUBLE-CLOSE(r)                              | 0/0/0 | 1 | r | late use rejected by the resource | used by the query after it released it
+L1  | debug  | ok                                           | 0/0/0 | 2 | a,b | close error reported with the run outcome | Close fails after a successful run
+L2  | debug  | ok                                           | 2/0/0 | 2 | a,b | close error reported by closing the result | Close fails after a failed run
+L3  | debug  | ok                                           | 0/0/0 | 3 | p,c,a | close panic reported with the run outcome | Close panics
+V1  | debug  | CLOSED-BORROWED(host:shared)                 | 0/0/0 | 0 | host:shared |  | provider-owned handle, used
+V2  | debug  | CLOSED-BORROWED(host:shared)                 | 0/0/0 | 0 | host:shared |  | provider-owned handle in the result
+V3  | debug  | CLOSED-BORROWED(host:shared)                 | 0/0/0 | 1 | host:shared,lease |  | lease derived from a provider
+O1  | debug  | PARENT-CLOSED-FIRST                          | 0/0/0 | 2 | p,c |  | derived resource and its parent
+O2  | debug  | ok                                           | 0/0/0 | 3 | a,b,c |  | three independent resources
+D1  | debug  | ok                                           | 0/0/0 | 0 |  |  | session closed at the first stop
+D2  | debug  | ok                                           | 1/0/0 | 1 | a |  | session closed with one resource open
+D3  | debug  | ok                                           | 2/0/0 | 2 | a,b |  | session closed with two resources open
+D4  | debug  | LEAK(a)                                      | 1/1/1 | 1 |  |  | session closed with a resource in a container
+D5  | debug  | ok                                           | 1/0/0 | 1 | cur#1 |  | session closed inside a loop over a cursor
+D6  | debug  | ok                                           | 1/0/0 | 1 | a |  | session closed while a host-owned parameter is in scope
+# clean: 53 of 83

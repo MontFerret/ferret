@@ -1,0 +1,3 @@
+# Patches reproduce the removed lines of the baseline verbatim, including
+# their trailing whitespace and indentation.
+*.patch -whitespace

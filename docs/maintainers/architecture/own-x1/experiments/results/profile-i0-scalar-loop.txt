@@ -1,0 +1,60 @@
+# CPU profile of BenchmarkFree/vm/scalar-loop on I0 baseline e11ab234
+# samples inside the benchmarked call: 2.59s
+# of those, inside register-write helpers and lifetime code: 0.31s (12.0%)
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x1/experiments/workloads
+cpu: Apple M2 Max
+BenchmarkFree/vm/scalar-loop-12         	    1468	   2814738 ns/op	  979865 B/op	   39256 allocs/op
+File: i0-workloads.test
+Type: cpu
+Duration: 4.66s, Total samples = 4.29s (91.99%)
+Showing nodes accounting for 3.91s, 91.14% of 4.29s total
+Dropped 94 nodes (cum <= 0.02s)
+Showing top 45 nodes out of 111
+      flat  flat%   sum%        cum   cum%
+     1.01s 23.54% 23.54%      2.59s 60.37%  github.com/MontFerret/ferret/v2/pkg/vm.(*VM).runCore
+     0.35s  8.16% 31.70%      0.48s 11.19%  runtime.mallocgcTinySC2
+     0.30s  6.99% 38.69%      0.30s  6.99%  runtime.madvise
+     0.20s  4.66% 43.36%      0.20s  4.66%  runtime.pthread_kill
+     0.16s  3.73% 47.09%      0.16s  3.73%  runtime.pthread_cond_wait
+     0.16s  3.73% 50.82%      0.32s  7.46%  runtime.tryDeferToSpanScan
+     0.15s  3.50% 54.31%      0.15s  3.50%  runtime.kevent
+     0.13s  3.03% 57.34%      0.27s  6.29%  runtime.scanObjectsSmall
+     0.11s  2.56% 59.91%      0.11s  2.56%  runtime.pthread_cond_signal
+     0.10s  2.33% 62.24%      0.28s  6.53%  github.com/MontFerret/ferret/v2/pkg/vm.(*execState).setOrRaiseDefault
+     0.09s  2.10% 64.34%      0.09s  2.10%  runtime.alignDown (inline)
+     0.08s  1.86% 66.20%      0.08s  1.86%  github.com/MontFerret/ferret/v2/pkg/runtime.classifyNativeNumber (inline)
+     0.08s  1.86% 68.07%      0.13s  3.03%  github.com/MontFerret/ferret/v2/pkg/vm.(*execState).retireOwnership
+     0.08s  1.86% 69.93%      0.18s  4.20%  github.com/MontFerret/ferret/v2/pkg/vm.(*execState).writeBorrowedRegister
+     0.07s  1.63% 71.56%      0.07s  1.63%  github.com/MontFerret/ferret/v2/pkg/runtime.multiplyInts
+     0.07s  1.63% 73.19%      0.07s  1.63%  runtime.usleep
+     0.06s  1.40% 74.59%      0.59s 13.75%  runtime.mallocgc
+     0.05s  1.17% 75.76%      0.17s  3.96%  github.com/MontFerret/ferret/v2/pkg/vm/internal/data.(*DataSet).Append
+     0.05s  1.17% 76.92%      0.05s  1.17%  github.com/MontFerret/ferret/v2/pkg/vm/internal/mem.CanTrackValue (inline)
+     0.05s  1.17% 78.09%      0.05s  1.17%  github.com/MontFerret/ferret/v2/pkg/vm/internal/mem.ResourceKeyOf
+     0.04s  0.93% 79.02%      0.58s 13.52%  runtime.convT64
+     0.04s  0.93% 79.95%      0.14s  3.26%  runtime.wbBufFlush1
+     0.03s   0.7% 80.65%      0.16s  3.73%  github.com/MontFerret/ferret/v2/pkg/runtime.addNumbers
+     0.03s   0.7% 81.35%      0.03s   0.7%  runtime.acquirem (inline)
+     0.03s   0.7% 82.05%      0.03s   0.7%  runtime.extractHeapBitsSmall
+     0.03s   0.7% 82.75%      0.03s   0.7%  runtime.heapArenaOf (inline)
+     0.03s   0.7% 83.45%      0.03s   0.7%  runtime.nanotime1
+     0.03s   0.7% 84.15%      0.03s   0.7%  runtime.pthread_cond_timedwait_relative_np
+     0.03s   0.7% 84.85%      0.03s   0.7%  runtime.releasem (inline)
+     0.03s   0.7% 85.55%      0.03s   0.7%  runtime.typePointers.nextFast (inline)
+     0.02s  0.47% 86.01%      0.12s  2.80%  github.com/MontFerret/ferret/v2/pkg/runtime.(*Array).Append
+     0.02s  0.47% 86.48%      0.29s  6.76%  github.com/MontFerret/ferret/v2/pkg/runtime.(*RangeIterator).Next
+     0.02s  0.47% 86.95%      0.23s  5.36%  github.com/MontFerret/ferret/v2/pkg/runtime.Add
+     0.02s  0.47% 87.41%      0.33s  7.69%  github.com/MontFerret/ferret/v2/pkg/runtime.Multiply
+     0.02s  0.47% 87.88%      0.28s  6.53%  github.com/MontFerret/ferret/v2/pkg/runtime.multiplyNumbers
+     0.02s  0.47% 88.34%      0.03s   0.7%  runtime.mallocgcTinySlowPath
+     0.02s  0.47% 88.81%      0.17s  3.96%  runtime.scanObject
+     0.02s  0.47% 89.28%      0.32s  7.46%  runtime.scanSpan
+     0.02s  0.47% 89.74%      0.05s  1.17%  runtime.typePointers.next
+     0.01s  0.23% 89.98%      0.36s  8.39%  github.com/MontFerret/ferret/v2/pkg/vm/internal/data.(*iteratorState).Next
+     0.01s  0.23% 90.21%      0.03s   0.7%  runtime.(*mcache).nextFree
+     0.01s  0.23% 90.44%      0.06s  1.40%  runtime.(*sweepLocked).sweep
+     0.01s  0.23% 90.68%      0.05s  1.17%  runtime.lock2
+     0.01s  0.23% 90.91%      0.04s  0.93%  runtime.runqgrab
+     0.01s  0.23% 91.14%      0.05s  1.17%  runtime.stealWork

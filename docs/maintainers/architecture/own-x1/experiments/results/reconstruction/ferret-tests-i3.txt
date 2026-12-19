@@ -1,0 +1,3 @@
+# Ferret test suite on I3 contemporary main 6c656a22
+# packages ok: 87, failing: 0, failing top-level tests: 0
+# columns: test | first message

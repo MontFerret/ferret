@@ -1,0 +1,594 @@
+diff --git a/pkg/engine/internal/session/output_bench_test.go b/pkg/engine/internal/session/output_bench_test.go
+index 5803f28e..ab876163 100644
+--- a/pkg/engine/internal/session/output_bench_test.go
++++ b/pkg/engine/internal/session/output_bench_test.go
+@@ -1,68 +1 @@
+ package session
+-
+-import (
+-	"context"
+-	"io"
+-	"testing"
+-
+-	"github.com/MontFerret/ferret/v2/pkg/encoding"
+-	encodingjson "github.com/MontFerret/ferret/v2/pkg/encoding/json"
+-	encodingmsgpack "github.com/MontFerret/ferret/v2/pkg/encoding/msgpack"
+-	"github.com/MontFerret/ferret/v2/pkg/internal/encodingownership"
+-	"github.com/MontFerret/ferret/v2/pkg/runtime"
+-	"github.com/MontFerret/ferret/v2/pkg/vm"
+-)
+-
+-func BenchmarkCodecAdoption(b *testing.B) {
+-	for _, codec := range []encoding.Codec{encodingjson.Default, encodingmsgpack.Default} {
+-		b.Run(codec.ContentType(), func(b *testing.B) {
+-			for _, depth := range []int{0, 8} {
+-				name := "resources"
+-				if depth > 0 {
+-					name = "containers_depth_8"
+-				}
+-
+-				b.Run(name, func(b *testing.B) {
+-					items := make([]runtime.Value, 1024)
+-					for i := range items {
+-						var value runtime.Value = &adoptionBenchResource{Value: runtime.String("value")}
+-						for range depth {
+-							value = runtime.NewArrayWith(value)
+-						}
+-
+-						items[i] = value
+-					}
+-
+-					value := &adoptionBenchIterable{items: items}
+-					for _, control := range []string{"absent", "noop", "result"} {
+-						b.Run(control, func(b *testing.B) {
+-							ctx := context.Background()
+-							if control == "noop" {
+-								ctx = encodingownership.WithValueAdopter(ctx, func(runtime.Value, bool) {})
+-							}
+-
+-							b.ReportAllocs()
+-							b.ResetTimer()
+-							for range b.N {
+-								var result vm.Result
+-								opCtx := ctx
+-								if control == "result" {
+-									adopter := outputValueAdopter{result: &result}
+-									opCtx = encodingownership.WithValueAdopter(ctx, adopter.Adopt)
+-								}
+-
+-								if err := codec.Encode(opCtx, io.Discard, value); err != nil {
+-									b.Fatal(err)
+-								}
+-
+-								if err := result.Close(); err != nil {
+-									b.Fatal(err)
+-								}
+-							}
+-						})
+-					}
+-				})
+-			}
+-		})
+-	}
+-}
+diff --git a/pkg/engine/internal/session/output_discovery_test.go b/pkg/engine/internal/session/output_discovery_test.go
+index 4aadf6f4..a0e28b49 100644
+--- a/pkg/engine/internal/session/output_discovery_test.go
++++ b/pkg/engine/internal/session/output_discovery_test.go
+@@ -8,7 +8,6 @@ import (
+ 	"github.com/MontFerret/ferret/v2/pkg/encoding"
+ 	encodingjson "github.com/MontFerret/ferret/v2/pkg/encoding/json"
+ 	encodingmsgpack "github.com/MontFerret/ferret/v2/pkg/encoding/msgpack"
+-	"github.com/MontFerret/ferret/v2/pkg/internal/encodingownership"
+ 	"github.com/MontFerret/ferret/v2/pkg/runtime"
+ 	"github.com/MontFerret/ferret/v2/pkg/vm"
+ 	"github.com/MontFerret/ferret/v2/test/spec"
+@@ -101,40 +100,3 @@ func TestMaterializeCanceledRootRetainsDiscoveredResources(t *testing.T) {
+ 		})
+ 	}
+ }
+-
+-func TestCodecDiscoversStoredMutationBeforeKeyWriteFailure(t *testing.T) {
+-	for _, codec := range []encoding.Codec{encodingjson.Default, encodingmsgpack.Default} {
+-		t.Run(codec.ContentType(), func(t *testing.T) {
+-			first := &abandonmentResource{Value: runtime.String("first")}
+-			added := &abandonmentResource{Value: runtime.String("added")}
+-			array := runtime.NewArrayWith(first)
+-			key := &abandonmentKey{Value: runtime.String("key"), mutate: func() {
+-				if err := array.Append(t.Context(), added); err != nil {
+-					t.Fatal(err)
+-				}
+-			}}
+-			value := &abandonmentMap{Object: runtime.NewObjectWith(map[string]runtime.Value{"key": array}), value: array, key: key}
+-			var result vm.Result
+-			adopter := outputValueAdopter{result: &result}
+-			failure := errors.New("key write failed")
+-			ctx := encodingownership.WithValueAdopter(t.Context(), adopter.Adopt)
+-			if err := codec.Encode(ctx, &abandonmentWriter{failure: failure}, value); !errors.Is(err, failure) {
+-				t.Fatalf("lost writer failure: %v", err)
+-			}
+-
+-			if first.closes != 0 || added.closes != 0 {
+-				t.Fatal("codec closed children")
+-			}
+-
+-			for range 2 {
+-				if err := result.Close(); err != nil {
+-					t.Fatal(err)
+-				}
+-			}
+-
+-			if first.closes != 1 || added.closes != 1 {
+-				t.Fatalf("mutation cleanup: first=%d added=%d", first.closes, added.closes)
+-			}
+-		})
+-	}
+-}
+diff --git a/pkg/runtime/scope_test.go b/pkg/runtime/scope_test.go
+new file mode 100644
+index 00000000..4099398c
+--- /dev/null
++++ b/pkg/runtime/scope_test.go
+@@ -0,0 +1,462 @@
++package runtime
++
++import (
++	"context"
++	"errors"
++	"io"
++	"sync"
++	"sync/atomic"
++	"testing"
++)
++
++type scopeProbe struct {
++	onClose func() error
++	order   *[]string
++	name    string
++	closes  atomic.Int32
++}
++
++func (p *scopeProbe) Close() error {
++	p.closes.Add(1)
++
++	if p.order != nil {
++		*p.order = append(*p.order, p.name)
++	}
++
++	if p.onClose != nil {
++		return p.onClose()
++	}
++
++	return nil
++}
++
++// nonComparable is a closer whose dynamic type cannot be compared.
++type nonComparable struct {
++	closes *int
++	pad    []int
++}
++
++func (n nonComparable) Close() error {
++	*n.closes++
++
++	return nil
++}
++
++// wrappedCloser is a comparable struct type whose interface field can hold a
++// value that is not comparable.
++type wrappedCloser struct {
++	inner io.Closer
++}
++
++func (w wrappedCloser) Close() error {
++	return w.inner.Close()
++}
++
++func TestScopeClosesInReverseOrderOnce(t *testing.T) {
++	var (
++		scope Scope
++		order []string
++	)
++
++	for _, name := range []string{"a", "b", "c"} {
++		if _, err := scope.Own(&scopeProbe{name: name, order: &order}); err != nil {
++			t.Fatal(err)
++		}
++	}
++
++	if err := scope.Close(); err != nil {
++		t.Fatal(err)
++	}
++
++	if err := scope.Close(); err != nil {
++		t.Fatal(err)
++	}
++
++	if got := len(order); got != 3 || order[0] != "c" || order[1] != "b" || order[2] != "a" {
++		t.Fatalf("release order = %v, want [c b a] once", order)
++	}
++}
++
++func TestLeaseReleaseAndForget(t *testing.T) {
++	var scope Scope
++
++	released := &scopeProbe{}
++	forgotten := &scopeProbe{}
++	kept := &scopeProbe{}
++
++	releasedLease, _ := scope.Own(released)
++	forgottenLease, _ := scope.Own(forgotten)
++	_, _ = scope.Own(kept)
++
++	if err := releasedLease.Release(); err != nil {
++		t.Fatal(err)
++	}
++
++	if err := releasedLease.Release(); err != nil {
++		t.Fatal(err)
++	}
++
++	if !forgottenLease.Forget() {
++		t.Fatal("first Forget must transfer the closer out")
++	}
++
++	if forgottenLease.Forget() {
++		t.Fatal("second Forget must report that nothing was transferred")
++	}
++
++	if err := scope.Close(); err != nil {
++		t.Fatal(err)
++	}
++
++	if err := releasedLease.Release(); err != nil {
++		t.Fatal(err)
++	}
++
++	if got := released.closes.Load(); got != 1 {
++		t.Fatalf("released closer closed %d times, want 1", got)
++	}
++
++	if got := forgotten.closes.Load(); got != 0 {
++		t.Fatalf("forgotten closer closed %d times, want 0", got)
++	}
++
++	if got := kept.closes.Load(); got != 1 {
++		t.Fatalf("kept closer closed %d times, want 1", got)
++	}
++}
++
++func TestScopeRejectsRegistrationAfterClose(t *testing.T) {
++	var scope Scope
++
++	_ = scope.Close()
++
++	late := &scopeProbe{}
++
++	lease, err := scope.Own(late)
++	if !errors.Is(err, ErrScopeClosed) {
++		t.Fatalf("err = %v, want ErrScopeClosed", err)
++	}
++
++	if lease.Forget() || late.closes.Load() != 0 {
++		t.Fatal("a refused registration must leave ownership with the caller")
++	}
++
++	if _, err := Own(context.Background(), late); !errors.Is(err, ErrNoScope) {
++		t.Fatalf("err = %v, want ErrNoScope", err)
++	}
++
++	ctx := WithScope(context.Background(), &scope)
++	if _, err := Own(ctx, late); !errors.Is(err, ErrScopeClosed) {
++		t.Fatalf("err = %v, want ErrScopeClosed", err)
++	}
++}
++
++func TestScopeAttemptsEveryCloserAndReportsFailures(t *testing.T) {
++	var scope Scope
++
++	boom := errors.New("boom")
++	fault := errors.New("fault")
++
++	first := &scopeProbe{}
++	failing := &scopeProbe{onClose: func() error { return boom }}
++	panicking := &scopeProbe{onClose: func() error { panic(fault) }}
++	last := &scopeProbe{}
++
++	for _, probe := range []*scopeProbe{first, failing, panicking, last} {
++		_, _ = scope.Own(probe)
++	}
++
++	err := scope.Close()
++	if !errors.Is(err, boom) || !errors.Is(err, fault) {
++		t.Fatalf("err = %v, want both failures", err)
++	}
++
++	for _, probe := range []*scopeProbe{first, failing, panicking, last} {
++		if got := probe.closes.Load(); got != 1 {
++			t.Fatalf("closer closed %d times, want 1", got)
++		}
++	}
++}
++
++func TestScopeDoesNotGrowAcrossReleaseCycles(t *testing.T) {
++	var scope Scope
++
++	bottom, _ := scope.Own(&scopeProbe{})
++
++	for i := 0; i < 100_000; i++ {
++		lease, err := scope.Own(&scopeProbe{})
++		if err != nil {
++			t.Fatal(err)
++		}
++
++		_ = lease.Release()
++	}
++
++	if got := scope.Len(); got != 1 {
++		t.Fatalf("scope holds %d slots after release cycles, want 1", got)
++	}
++
++	_ = bottom.Release()
++
++	if got := scope.Len(); got != 0 {
++		t.Fatalf("scope holds %d slots, want 0", got)
++	}
++
++	// Out-of-order release leaves buried slots only below a live entry.
++	leases := make([]Lease, 0, 8)
++	for i := 0; i < 8; i++ {
++		lease, _ := scope.Own(&scopeProbe{})
++		leases = append(leases, lease)
++	}
++
++	for i := 0; i < 7; i++ {
++		_ = leases[i].Release()
++	}
++
++	if got := scope.Len(); got != 8 {
++		t.Fatalf("scope holds %d slots, want 8 while the top entry is live", got)
++	}
++
++	_ = leases[7].Release()
++
++	if got := scope.Len(); got != 0 {
++		t.Fatalf("scope holds %d slots, want 0", got)
++	}
++}
++
++func TestScopeCloserMayUseTheScope(t *testing.T) {
++	var scope Scope
++
++	inner := &scopeProbe{}
++
++	var innerErr error
++
++	outer := &scopeProbe{onClose: func() error {
++		_, innerErr = scope.Own(inner)
++
++		return nil
++	}}
++
++	lease, _ := scope.Own(outer)
++
++	if err := scope.Close(); err != nil {
++		t.Fatal(err)
++	}
++
++	if !errors.Is(innerErr, ErrScopeClosed) {
++		t.Fatalf("registration during settlement: err = %v, want ErrScopeClosed", innerErr)
++	}
++
++	if err := lease.Release(); err != nil || outer.closes.Load() != 1 {
++		t.Fatal("release after settlement must do nothing")
++	}
++}
++
++func TestReleaseCloserByIdentity(t *testing.T) {
++	var scope Scope
++
++	probe := &scopeProbe{}
++	_, _ = scope.Own(probe)
++
++	if found, err := scope.ReleaseCloser(probe); !found || err != nil {
++		t.Fatalf("found = %v, err = %v", found, err)
++	}
++
++	if found, _ := scope.ReleaseCloser(probe); found {
++		t.Fatal("second release must not find the closer")
++	}
++
++	closes := 0
++	odd := nonComparable{closes: &closes}
++	_, _ = scope.Own(odd)
++
++	if found, _ := scope.ReleaseCloser(odd); found {
++		t.Fatal("a non-comparable closer cannot be found by identity")
++	}
++
++	// Comparing two of these with == would panic, with the scope locked.
++	wrappedCloses := 0
++	wrapped := wrappedCloser{inner: nonComparable{closes: &wrappedCloses}}
++	_, _ = scope.Own(wrapped)
++
++	if found, _ := scope.ReleaseCloser(wrapped); found {
++		t.Fatal("a struct closer cannot be found by identity")
++	}
++
++	_ = scope.Close()
++
++	if probe.closes.Load() != 1 || closes != 1 || wrappedCloses != 1 {
++		t.Fatalf("closes = %d, %d and %d, want 1 each", probe.closes.Load(), closes, wrappedCloses)
++	}
++}
++
++// TestScopeConcurrentRegistrationReleaseAndClose races registration, early
++// release and settlement. Every closer must end up closed exactly once,
++// whichever side won.
++func TestScopeConcurrentRegistrationReleaseAndClose(t *testing.T) {
++	const (
++		workers = 8
++		each    = 2000
++	)
++
++	for round := 0; round < 20; round++ {
++		var (
++			scope  Scope
++			wg     sync.WaitGroup
++			probes = make([][]*scopeProbe, workers)
++			start  = make(chan struct{})
++		)
++
++		for w := 0; w < workers; w++ {
++			probes[w] = make([]*scopeProbe, each)
++
++			wg.Add(1)
++
++			go func(w int) {
++				defer wg.Done()
++
++				<-start
++
++				for i := 0; i < each; i++ {
++					probe := &scopeProbe{}
++					probes[w][i] = probe
++
++					lease, err := scope.Own(probe)
++					if err != nil {
++						// Refused: the acquirer still owns it.
++						_ = probe.Close()
++
++						continue
++					}
++
++					if i%3 == 0 {
++						_ = lease.Release()
++					}
++				}
++			}(w)
++		}
++
++		wg.Add(1)
++
++		go func() {
++			defer wg.Done()
++
++			<-start
++
++			for i := 0; i < round*50; i++ {
++				_ = scope.Len()
++			}
++
++			_ = scope.Close()
++		}()
++
++		close(start)
++		wg.Wait()
++
++		_ = scope.Close()
++
++		for w := range probes {
++			for i, probe := range probes[w] {
++				if got := probe.closes.Load(); got != 1 {
++					t.Fatalf("round %d worker %d closer %d closed %d times, want 1", round, w, i, got)
++				}
++			}
++		}
++	}
++}
++
++func TestScopeSettlesWithoutRegistrations(t *testing.T) {
++	var scope Scope
++
++	if err := scope.Close(); err != nil {
++		t.Fatal(err)
++	}
++
++	probe := &scopeProbe{}
++
++	if _, err := scope.Own(probe); !errors.Is(err, ErrScopeClosed) {
++		t.Fatalf("registration after settlement: got %v, want ErrScopeClosed", err)
++	}
++
++	if probe.closes.Load() != 0 {
++		t.Fatal("a refused closer must stay with its caller")
++	}
++}
++
++func TestScopeReopenVoidsEarlierRegistrations(t *testing.T) {
++	var scope Scope
++
++	earlier := &scopeProbe{}
++	stale, _ := scope.Own(earlier)
++
++	if err := scope.Close(); err != nil {
++		t.Fatal(err)
++	}
++
++	scope.Reopen()
++
++	later := &scopeProbe{}
++
++	if _, err := scope.Own(later); err != nil {
++		t.Fatal(err)
++	}
++
++	// The earlier execution's registration occupies the same slot as the new
++	// one. It must not release or take it.
++	if err := stale.Release(); err != nil {
++		t.Fatal(err)
++	}
++
++	if stale.Forget() {
++		t.Fatal("a registration of an earlier execution took an entry of a later one")
++	}
++
++	if later.closes.Load() != 0 {
++		t.Fatal("a registration of an earlier execution released an entry of a later one")
++	}
++
++	if err := scope.Close(); err != nil {
++		t.Fatal(err)
++	}
++
++	if earlier.closes.Load() != 1 || later.closes.Load() != 1 {
++		t.Fatalf("closes: earlier=%d later=%d, want 1 1", earlier.closes.Load(), later.closes.Load())
++	}
++}
++
++func TestScopeIdleSettlementRacesWithFirstRegistration(t *testing.T) {
++	// A scope that holds nothing settles without its lock. Whichever way a
++	// first registration interleaves with that, the closer is closed exactly
++	// once: by the scope if the registration was accepted, by its caller if
++	// it was refused.
++	for round := 0; round < 20000; round++ {
++		var (
++			scope Scope
++			wg    sync.WaitGroup
++		)
++
++		probe := &scopeProbe{}
++
++		wg.Add(2)
++
++		go func() {
++			defer wg.Done()
++
++			if _, err := scope.Own(probe); err != nil {
++				_ = probe.Close()
++			}
++		}()
++
++		go func() {
++			defer wg.Done()
++
++			_ = scope.Close()
++		}()
++
++		wg.Wait()
++
++		if got := probe.closes.Load(); got != 1 {
++			t.Fatalf("round %d: closed %d times, want once", round, got)
++		}
++	}
++}

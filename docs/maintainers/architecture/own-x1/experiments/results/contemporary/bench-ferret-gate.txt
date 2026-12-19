@@ -1,0 +1,18 @@
+# Load gate for the ferret benchmarks
+# Written by hand from the runner's log: the runner was stopped before it wrote
+# its own summary.
+# A block is one run of one test binary. A block is discarded and repeated when the
+# one-minute load average rose above 7.0 while it ran, whatever it measured.
+rounds requested: 8
+rounds completed: 7
+blocks kept in rounds 1 to 7: 105
+blocks discarded in rounds 1 to 7: 0
+# During the eighth round the load average rose to between 8 and 20 because of
+# unrelated work on the machine. Four blocks were discarded and the run was
+# stopped by hand before the contemporary revision (i3) had completed the round.
+# The eighth-round blocks that the gate had kept for i0, i0-again and p2 are in
+# bench-ferret-round8-partial.txt. They are not in bench-ferret-*.txt and are not
+# used in any analysis, so every series has the same seven interleaved rounds.
+# The failures file was not written either. As in the first commit, one
+# benchmark fails on p2 and has no samples there:
+# BenchmarkDebugSessionCancellationCleanup.

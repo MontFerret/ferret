@@ -1,0 +1,60 @@
+# CPU profile of BenchmarkFree/vm/udf-calls on I0 baseline e11ab234
+# samples inside the benchmarked call: 2.11s
+# of those, inside register-write helpers and lifetime code: 0.26s (12.3%)
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x1/experiments/workloads
+cpu: Apple M2 Max
+BenchmarkFree/vm/udf-calls-12         	    1078	   3117661 ns/op	  899865 B/op	   29256 allocs/op
+File: i0-workloads.test
+Type: cpu
+Duration: 4.06s, Total samples = 3.65s (89.82%)
+Showing nodes accounting for 3.45s, 94.52% of 3.65s total
+Dropped 58 nodes (cum <= 0.02s)
+Showing top 45 nodes out of 147
+      flat  flat%   sum%        cum   cum%
+     0.77s 21.10% 21.10%      2.11s 57.81%  github.com/MontFerret/ferret/v2/pkg/vm.(*VM).runCore
+     0.31s  8.49% 29.59%      0.31s  8.49%  runtime.kevent
+     0.18s  4.93% 34.52%      0.18s  4.93%  runtime.madvise
+     0.16s  4.38% 38.90%      0.21s  5.75%  runtime.tryDeferToSpanScan
+     0.13s  3.56% 42.47%      0.14s  3.84%  github.com/MontFerret/ferret/v2/pkg/vm/internal/mem.CanTrackValue (inline)
+     0.13s  3.56% 46.03%      0.24s  6.58%  runtime.mallocgcTinySC2
+     0.13s  3.56% 49.59%      0.13s  3.56%  runtime.pthread_kill
+     0.13s  3.56% 53.15%      0.13s  3.56%  runtime.usleep
+     0.12s  3.29% 56.44%      0.12s  3.29%  runtime.pthread_cond_signal
+     0.11s  3.01% 59.45%      0.37s 10.14%  github.com/MontFerret/ferret/v2/pkg/vm.callUdf
+     0.11s  3.01% 62.47%      0.25s  6.85%  runtime.scanObjectsSmall
+     0.08s  2.19% 64.66%      0.26s  7.12%  github.com/MontFerret/ferret/v2/pkg/vm.(*execState).enterUdfCall
+     0.08s  2.19% 66.85%      0.08s  2.19%  runtime.pthread_cond_wait
+     0.05s  1.37% 68.22%      0.05s  1.37%  github.com/MontFerret/ferret/v2/pkg/vm.(*execState).cleanupCurrentCells
+     0.05s  1.37% 69.59%      0.31s  8.49%  github.com/MontFerret/ferret/v2/pkg/vm.(*execState).returnToCaller
+     0.05s  1.37% 70.96%      0.09s  2.47%  github.com/MontFerret/ferret/v2/pkg/vm/internal/frame.(*CallStack).Pop (inline)
+     0.05s  1.37% 72.33%      0.05s  1.37%  runtime.alignUp (inline)
+     0.05s  1.37% 73.70%      0.34s  9.32%  runtime.convT64
+     0.05s  1.37% 75.07%      0.35s  9.59%  runtime.mallocgc
+     0.05s  1.37% 76.44%      0.06s  1.64%  runtime.scanObjectSmall
+     0.04s  1.10% 77.53%      0.04s  1.10%  internal/runtime/atomic.(*UnsafePointer).Load (inline)
+     0.04s  1.10% 78.63%      0.04s  1.10%  runtime.alignDown (inline)
+     0.04s  1.10% 79.73%      0.04s  1.10%  runtime.extractHeapBitsSmall
+     0.04s  1.10% 80.82%      0.05s  1.37%  runtime.typePointers.next
+     0.04s  1.10% 81.92%      0.12s  3.29%  runtime.wbBufFlush1
+     0.03s  0.82% 82.74%      0.03s  0.82%  github.com/MontFerret/ferret/v2/pkg/bytecode.FunctionID.InRange (inline)
+     0.03s  0.82% 83.56%      0.15s  4.11%  github.com/MontFerret/ferret/v2/pkg/vm.(*execState).writeBorrowedRegister
+     0.03s  0.82% 84.38%      0.03s  0.82%  github.com/MontFerret/ferret/v2/pkg/vm.udfArgCountForRegisters (inline)
+     0.03s  0.82% 85.21%      0.03s  0.82%  github.com/MontFerret/ferret/v2/pkg/vm/internal/mem.(*WindowPool).Acquire (inline)
+     0.03s  0.82% 86.03%      0.03s  0.82%  github.com/MontFerret/ferret/v2/pkg/vm/internal/mem.fillWithNone (inline)
+     0.03s  0.82% 86.85%      0.03s  0.82%  runtime.findObject
+     0.03s  0.82% 87.67%      0.12s  3.29%  runtime.scanObject
+     0.02s  0.55% 88.22%      0.20s  5.48%  github.com/MontFerret/ferret/v2/pkg/runtime.addNumbers
+     0.02s  0.55% 88.77%      0.03s  0.82%  github.com/MontFerret/ferret/v2/pkg/runtime.classifyNativeNumber (inline)
+     0.02s  0.55% 89.32%      0.08s  2.19%  github.com/MontFerret/ferret/v2/pkg/vm.(*execState).copyRegister
+     0.02s  0.55% 89.86%      0.07s  1.92%  github.com/MontFerret/ferret/v2/pkg/vm.copyUdfArgsToUdfRegisters (inline)
+     0.02s  0.55% 90.41%      0.02s  0.55%  runtime.asyncPreempt
+     0.02s  0.55% 90.96%      0.09s  2.47%  runtime.bulkBarrierPreWrite
+     0.02s  0.55% 91.51%      0.02s  0.55%  runtime.getMCache (inline)
+     0.02s  0.55% 92.05%      0.02s  0.55%  runtime.memclrNoHeapPointers
+     0.02s  0.55% 92.60%      0.02s  0.55%  runtime.memmove
+     0.02s  0.55% 93.15%      0.02s  0.55%  runtime.pthread_cond_timedwait_relative_np
+     0.02s  0.55% 93.70%      0.03s  0.82%  runtime.scanblock
+     0.02s  0.55% 94.25%      0.02s  0.55%  runtime.typePointers.nextFast (inline)
+     0.01s  0.27% 94.52%      0.08s  2.19%  github.com/MontFerret/ferret/v2/pkg/runtime.(*Array).Append

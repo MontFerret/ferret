@@ -1,0 +1,21 @@
+diff --git a/pkg/vm/state.go b/pkg/vm/state.go
+index 2f6a0ab1..098f7679 100644
+--- a/pkg/vm/state.go
++++ b/pkg/vm/state.go
+@@ -493,11 +493,14 @@ func (s *execState) unwindToProtected() bool {
+ }
+ 
+ func (s *execState) returnToCaller(retVal runtime.Value) bool {
+-	frame, ok := s.frames.Pop()
+-	if !ok {
++	// The top-level return has no frame to pop. Checking first avoids
++	// building and copying an empty frame on every run.
++	if s.frames.Len() == 0 {
+ 		return false
+ 	}
+ 
++	frame, _ := s.frames.Pop()
++
+ 	var (
+ 		retKey    mem.ResourceKey
+ 		retCloser io.Closer
