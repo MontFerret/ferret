@@ -66,7 +66,8 @@ func (d *ErrorListener) ReportAmbiguity(recognizer antlr.Parser, dfa *antlr.DFA,
 				return
 			}
 
-			if rule == "expression" && !exact && d.isCoalesceAmbiguity(recognizer, startIndex, stopIndex) {
+			if rule == "expression" && !exact && (d.isCoalesceAmbiguity(recognizer, startIndex, stopIndex) ||
+				d.isTernaryAmbiguity(recognizer, startIndex, stopIndex)) {
 				return
 			}
 		}
@@ -165,6 +166,61 @@ func (d *ErrorListener) isCoalesceAmbiguity(recognizer antlr.Parser, startIndex,
 		}
 
 		return token.GetTokenType() == fql.FqlLexerCoalesce
+	}
+
+	return false
+}
+
+// isTernaryAmbiguity identifies the non-exact SLL conflict produced by a
+// right-associative ternary chain: prediction reports an ambiguity starting
+// at the second (or later) QuestionMark and running to the end of the
+// chain. The exemption stays narrow: the interval must start at a
+// QuestionMark, contain a top-level Colon for that branch, and belong to the
+// false branch of an enclosing ternary whose Colon has already been matched,
+// so malformed or genuinely ambiguous expressions keep their diagnostics.
+// The enclosing-ternary check is O(1); scanning back for an earlier
+// QuestionMark/Colon pair rescans every preceding statement inside a
+// parenthesized subquery, which is a single expression. It does not hold
+// for a coalesce chain or a bare logical operator, whose parent is not a
+// ternary with a matched Colon. Exact ambiguities remain errors.
+func (d *ErrorListener) isTernaryAmbiguity(recognizer antlr.Parser, startIndex, stopIndex int) bool {
+	stream := recognizer.GetTokenStream()
+	if stream == nil || stream.Size() == 0 || startIndex < 0 || startIndex >= stream.Size() {
+		return false
+	}
+
+	if stream.Get(startIndex).GetTokenType() != fql.FqlLexerQuestionMark {
+		return false
+	}
+
+	ctx := recognizer.GetParserRuleContext()
+	if ctx == nil {
+		return false
+	}
+
+	parent, ok := ctx.GetParent().(*fql.ExpressionContext)
+	if !ok || parent.GetTernaryOperator() == nil || parent.Colon() == nil {
+		return false
+	}
+
+	stop := min(stopIndex, stream.Size()-1)
+	depth := 0
+
+	for i := startIndex + 1; i <= stop; i++ {
+		switch stream.Get(i).GetTokenType() {
+		case fql.FqlLexerOpenParen, fql.FqlLexerOpenBracket, fql.FqlLexerOpenBrace:
+			depth++
+		case fql.FqlLexerCloseParen, fql.FqlLexerCloseBracket, fql.FqlLexerCloseBrace:
+			if depth == 0 {
+				return false
+			}
+
+			depth--
+		case fql.FqlLexerColon:
+			if depth == 0 {
+				return true
+			}
+		}
 	}
 
 	return false
