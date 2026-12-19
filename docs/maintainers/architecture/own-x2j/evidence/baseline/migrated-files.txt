@@ -1,0 +1,17 @@
+Files G/pkg/encoding/json/iterator_io_fixture_test.go and MG/pkg/encoding/json/iterator_io_fixture_test.go differ
+Files G/pkg/encoding/json/iterator_io_test.go and MG/pkg/encoding/json/iterator_io_test.go differ
+Files G/pkg/engine/output_test.go and MG/pkg/engine/output_test.go differ
+Files G/pkg/runtime/iterator_close_fixture_test.go and MG/pkg/runtime/iterator_close_fixture_test.go differ
+Files G/pkg/runtime/iterator_close_test.go and MG/pkg/runtime/iterator_close_test.go differ
+Files G/pkg/sdk/conversion_behavior_test.go and MG/pkg/sdk/conversion_behavior_test.go differ
+Files G/pkg/sdk/conversion_iterator_test.go and MG/pkg/sdk/conversion_iterator_test.go differ
+Files G/pkg/sdk/decode_test.go and MG/pkg/sdk/decode_test.go differ
+Files G/pkg/stdlib/collections/compatibility_test.go and MG/pkg/stdlib/collections/compatibility_test.go differ
+Files G/pkg/stdlib/collections/reverse_contract_test.go and MG/pkg/stdlib/collections/reverse_contract_test.go differ
+Files G/pkg/stdlib/collections/reverse_host_test.go and MG/pkg/stdlib/collections/reverse_host_test.go differ
+Files G/pkg/stdlib/collections/scan_contract_test.go and MG/pkg/stdlib/collections/scan_contract_test.go differ
+Files G/pkg/stdlib/collections/scan_fixture_test.go and MG/pkg/stdlib/collections/scan_fixture_test.go differ
+Files G/pkg/vm/tail_call_test.go and MG/pkg/vm/tail_call_test.go differ
+Files G/pkg/vm/vm_test.go and MG/pkg/vm/vm_test.go differ
+Files G/test/integration/vm/collection_iterable_test.go and MG/test/integration/vm/collection_iterable_test.go differ
+Files G/test/integration/vm/vm_body_completion_iterable_test.go and MG/test/integration/vm/vm_body_completion_iterable_test.go differ

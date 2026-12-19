@@ -1,0 +1,23 @@
+=== RUN   TestJFrameFailure
+=== RUN   TestJFrameFailure/none
+    j_replace_test.go:39: last use=true attempts=1 primary=true cleanup=true
+    j_replace_test.go:42: cleanup error changed raw execution error reporting
+=== RUN   TestJFrameFailure/basic
+    j_replace_test.go:39: last use=true attempts=1 primary=true cleanup=true
+    j_replace_test.go:42: cleanup error changed raw execution error reporting
+=== RUN   TestJFrameFailure/full
+    j_replace_test.go:39: last use=true attempts=1 primary=true cleanup=true
+    j_replace_test.go:42: cleanup error changed raw execution error reporting
+--- FAIL: TestJFrameFailure (0.04s)
+    --- FAIL: TestJFrameFailure/none (0.04s)
+    --- FAIL: TestJFrameFailure/basic (0.00s)
+    --- FAIL: TestJFrameFailure/full (0.00s)
+=== RUN   TestJReturnBorrow
+    j_replace_test.go:74: both aliases read, discarded publication held through handoff, one release at close, returned loan still readable
+--- PASS: TestJReturnBorrow (0.01s)
+=== RUN   TestJPoolStale
+    j_replace_test.go:126: one VM reused, stale acquisition refused before open, idle shutdown preserved live result, each backing released once
+--- PASS: TestJPoolStale (0.00s)
+FAIL
+FAIL	github.com/MontFerret/ferret/v2/pkg/xqualification	0.373s
+FAIL

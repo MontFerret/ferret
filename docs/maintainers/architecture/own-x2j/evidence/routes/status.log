@@ -1,0 +1,10 @@
+routes/codec-p exit 1
+routes/codec-g exit 0
+routes/debug-p exit 0
+routes/debug-g exit 0
+routes/stream-p exit 1
+routes/stream-g exit 1
+routes/vm-p exit 0
+routes/vm-g exit 0
+routes/rows-p exit 0
+routes/rows-g exit 0

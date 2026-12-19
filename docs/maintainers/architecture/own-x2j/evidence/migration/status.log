@@ -1,0 +1,5 @@
+suite.sh J exit 0
+J exit 1
+join exit 0
+legacy exit 1
+legacy recheck exit 1

@@ -1,0 +1,6 @@
+=== RUN   TestJRow
+    x2j_rows_test.go:67: after first-row stop starts=1 leases=0 peakRefs=1 refs=0 next=1 uses=1 order=C escaped=true data="" err=<nil>
+    x2j_rows_p_test.go:17: P undeclared self-iterator, escaped read found no backing
+--- PASS: TestJRow (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/runtime	0.213s
