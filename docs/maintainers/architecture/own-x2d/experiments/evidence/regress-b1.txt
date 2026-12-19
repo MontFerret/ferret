@@ -1,0 +1,114 @@
+ok  	github.com/MontFerret/ferret/v2	0.809s
+ok  	github.com/MontFerret/ferret/v2/compat	0.611s
+ok  	github.com/MontFerret/ferret/v2/compat/compiler	0.792s
+?   	github.com/MontFerret/ferret/v2/compat/runtime	[no test files]
+ok  	github.com/MontFerret/ferret/v2/compat/runtime/core	0.913s
+ok  	github.com/MontFerret/ferret/v2/compat/runtime/values	1.067s
+ok  	github.com/MontFerret/ferret/v2/compat/runtime/values/types	1.209s
+ok  	github.com/MontFerret/ferret/v2/pkg/asm	1.375s
+ok  	github.com/MontFerret/ferret/v2/pkg/bytecode	1.503s
+ok  	github.com/MontFerret/ferret/v2/pkg/bytecode/artifact	1.684s
+?   	github.com/MontFerret/ferret/v2/pkg/bytecode/format	[no test files]
+ok  	github.com/MontFerret/ferret/v2/pkg/bytecode/format/json	1.833s
+ok  	github.com/MontFerret/ferret/v2/pkg/bytecode/format/msgpack	1.950s
+ok  	github.com/MontFerret/ferret/v2/pkg/bytecode/internal/persist	2.111s
+ok  	github.com/MontFerret/ferret/v2/pkg/compiler	2.441s
+ok  	github.com/MontFerret/ferret/v2/pkg/compiler/internal	1.980s
+ok  	github.com/MontFerret/ferret/v2/pkg/compiler/internal/core	2.074s
+ok  	github.com/MontFerret/ferret/v2/pkg/compiler/internal/optimization	2.127s
+ok  	github.com/MontFerret/ferret/v2/pkg/debugger	2.548s
+ok  	github.com/MontFerret/ferret/v2/pkg/diagnostics	2.218s
+ok  	github.com/MontFerret/ferret/v2/pkg/encoding	2.238s
+ok  	github.com/MontFerret/ferret/v2/pkg/encoding/internal/codecutil	2.219s
+ok  	github.com/MontFerret/ferret/v2/pkg/encoding/json	2.230s
+ok  	github.com/MontFerret/ferret/v2/pkg/encoding/msgpack	2.228s
+ok  	github.com/MontFerret/ferret/v2/pkg/engine	2.726s
+ok  	github.com/MontFerret/ferret/v2/pkg/engine/internal/bootstrap	2.277s
+ok  	github.com/MontFerret/ferret/v2/pkg/engine/internal/host	2.015s
+ok  	github.com/MontFerret/ferret/v2/pkg/engine/internal/resource	2.030s
+ok  	github.com/MontFerret/ferret/v2/pkg/engine/internal/session	2.248s
+ok  	github.com/MontFerret/ferret/v2/pkg/formatter	3.762s
+ok  	github.com/MontFerret/ferret/v2/pkg/formatter/internal	3.291s
+ok  	github.com/MontFerret/ferret/v2/pkg/fs	2.185s
+?   	github.com/MontFerret/ferret/v2/pkg/internal/debugmap	[no test files]
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/debugpoint	2.351s
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/encodingownership	2.365s
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/operator	2.319s
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/sourceoffset	2.337s
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/valueset	2.040s
+ok  	github.com/MontFerret/ferret/v2/pkg/logging	2.002s
+?   	github.com/MontFerret/ferret/v2/pkg/module	[no test files]
+ok  	github.com/MontFerret/ferret/v2/pkg/net	2.065s
+ok  	github.com/MontFerret/ferret/v2/pkg/net/http	2.275s
+?   	github.com/MontFerret/ferret/v2/pkg/own	[no test files]
+ok  	github.com/MontFerret/ferret/v2/pkg/parser	4.403s
+ok  	github.com/MontFerret/ferret/v2/pkg/parser/diagnostics	2.994s
+?   	github.com/MontFerret/ferret/v2/pkg/parser/fql	[no test files]
+?   	github.com/MontFerret/ferret/v2/pkg/parser/internal/lexinput	[no test files]
+?   	github.com/MontFerret/ferret/v2/pkg/parser/tools	[no test files]
+ok  	github.com/MontFerret/ferret/v2/pkg/rnd	1.740s
+ok  	github.com/MontFerret/ferret/v2/pkg/runtime	2.220s
+ok  	github.com/MontFerret/ferret/v2/pkg/sdk	1.761s
+ok  	github.com/MontFerret/ferret/v2/pkg/sdk/sdktest	1.785s
+ok  	github.com/MontFerret/ferret/v2/pkg/source	1.933s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib	2.080s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/arrays	2.227s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/collections	2.349s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/crypto	2.340s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/datetime	2.213s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/encoding	1.893s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/io	1.372s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/io/fs	1.538s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/io/net	1.639s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/io/net/http	1.646s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/math	1.670s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/objects	1.799s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/path	1.800s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/random	1.837s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/strings	1.939s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/testing	1.814s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/types	1.824s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/utils	1.959s
+ok  	github.com/MontFerret/ferret/v2/pkg/vm	2.579s
+ok  	github.com/MontFerret/ferret/v2/pkg/vm/internal/data	2.100s
+ok  	github.com/MontFerret/ferret/v2/pkg/vm/internal/diagnostics	2.021s
+ok  	github.com/MontFerret/ferret/v2/pkg/vm/internal/frame	2.011s
+ok  	github.com/MontFerret/ferret/v2/pkg/vm/internal/mem	2.047s
+ok  	github.com/MontFerret/ferret/v2/pkg/vm/test	2.090s
+ok  	github.com/MontFerret/ferret/v2/scripts	9.503s
+ok  	github.com/MontFerret/ferret/v2/scripts/verify-test	9.747s
+?   	github.com/MontFerret/ferret/v2/test	[no test files]
+ok  	github.com/MontFerret/ferret/v2/test/benchmarks	1.871s [no tests to run]
+ok  	github.com/MontFerret/ferret/v2/test/integration/compiler	17.721s
+ok  	github.com/MontFerret/ferret/v2/test/integration/formatter	4.358s
+ok  	github.com/MontFerret/ferret/v2/test/integration/optimization	2.848s
+--- FAIL: TestStdlibCompletesBeforeVMCancellationBoundary (0.15s)
+    --- FAIL: TestStdlibCompletesBeforeVMCancellationBoundary/none/return (0.14s)
+        stdlib_cancellation_test.go:48: stdlib did not complete: 0, iterator context changed, visits 0, closes 0
+    --- FAIL: TestStdlibCompletesBeforeVMCancellationBoundary/none/next_call (0.01s)
+        stdlib_cancellation_test.go:48: stdlib did not complete: 0, iterator context changed, visits 0, closes 0
+    --- FAIL: TestStdlibCompletesBeforeVMCancellationBoundary/basic/return (0.00s)
+        stdlib_cancellation_test.go:48: stdlib did not complete: 0, iterator context changed, visits 0, closes 0
+    --- FAIL: TestStdlibCompletesBeforeVMCancellationBoundary/basic/next_call (0.00s)
+        stdlib_cancellation_test.go:48: stdlib did not complete: 0, iterator context changed, visits 0, closes 0
+    --- FAIL: TestStdlibCompletesBeforeVMCancellationBoundary/full/return (0.00s)
+        stdlib_cancellation_test.go:48: stdlib did not complete: 0, iterator context changed, visits 0, closes 0
+    --- FAIL: TestStdlibCompletesBeforeVMCancellationBoundary/full/next_call (0.00s)
+        stdlib_cancellation_test.go:48: stdlib did not complete: 0, iterator context changed, visits 0, closes 0
+FAIL
+FAIL	github.com/MontFerret/ferret/v2/test/integration/vm	14.244s
+ok  	github.com/MontFerret/ferret/v2/test/security	2.397s
+ok  	github.com/MontFerret/ferret/v2/test/spec	2.508s
+ok  	github.com/MontFerret/ferret/v2/test/spec/assert	2.450s
+ok  	github.com/MontFerret/ferret/v2/test/spec/compile	2.611s
+?   	github.com/MontFerret/ferret/v2/test/spec/compile/inspect	[no test files]
+ok  	github.com/MontFerret/ferret/v2/test/spec/exec	6.682s
+ok  	github.com/MontFerret/ferret/v2/test/spec/format	2.814s
+?   	github.com/MontFerret/ferret/v2/test/spec/mock	[no test files]
+ok  	github.com/MontFerret/ferret/v2/test/spec/native	1.769s
+?   	github.com/MontFerret/ferret/v2/test/spec/objects	[no test files]
+?   	github.com/MontFerret/ferret/v2/test/spec/optimize	[no test files]
+ok  	github.com/MontFerret/ferret/v2/uapi	2.027s
+FAIL
+
+exit: exit status 1

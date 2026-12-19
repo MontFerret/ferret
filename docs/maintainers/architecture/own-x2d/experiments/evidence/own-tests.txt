@@ -1,0 +1,136 @@
+=== RUN   TestSettlementBarrier
+=== RUN   TestSettlementBarrier/in-flight_factory_during_abort
+=== RUN   TestSettlementBarrier/failed-commit_rollback_during_handoff
+=== RUN   TestSettlementBarrier/early_release_during_final_disposal
+=== RUN   TestSettlementBarrier/early_release_during_handoff_and_result_disposal
+=== RUN   TestSettlementBarrier/early_release_during_scope_end
+=== RUN   TestSettlementBarrier/nested_scope_settlement_before_the_enclosing_scope
+=== RUN   TestSettlementBarrier/private_scope_settlement_during_handoff
+=== RUN   TestSettlementBarrier/in-flight_scoped_factory_during_scope_end
+--- PASS: TestSettlementBarrier (0.17s)
+    --- PASS: TestSettlementBarrier/in-flight_factory_during_abort (0.02s)
+    --- PASS: TestSettlementBarrier/failed-commit_rollback_during_handoff (0.02s)
+    --- PASS: TestSettlementBarrier/early_release_during_final_disposal (0.02s)
+    --- PASS: TestSettlementBarrier/early_release_during_handoff_and_result_disposal (0.02s)
+    --- PASS: TestSettlementBarrier/early_release_during_scope_end (0.02s)
+    --- PASS: TestSettlementBarrier/nested_scope_settlement_before_the_enclosing_scope (0.02s)
+    --- PASS: TestSettlementBarrier/private_scope_settlement_during_handoff (0.02s)
+    --- PASS: TestSettlementBarrier/in-flight_scoped_factory_during_scope_end (0.02s)
+=== RUN   TestSettlementBarrierNegativeControl
+=== RUN   TestSettlementBarrierNegativeControl/in-flight_factory_during_abort
+=== RUN   TestSettlementBarrierNegativeControl/failed-commit_rollback_during_handoff
+=== RUN   TestSettlementBarrierNegativeControl/early_release_during_final_disposal
+=== RUN   TestSettlementBarrierNegativeControl/early_release_during_handoff_and_result_disposal
+=== RUN   TestSettlementBarrierNegativeControl/early_release_during_scope_end
+=== RUN   TestSettlementBarrierNegativeControl/nested_scope_settlement_before_the_enclosing_scope
+=== RUN   TestSettlementBarrierNegativeControl/private_scope_settlement_during_handoff
+=== RUN   TestSettlementBarrierNegativeControl/in-flight_scoped_factory_during_scope_end
+--- PASS: TestSettlementBarrierNegativeControl (0.00s)
+    --- PASS: TestSettlementBarrierNegativeControl/in-flight_factory_during_abort (0.00s)
+    --- PASS: TestSettlementBarrierNegativeControl/failed-commit_rollback_during_handoff (0.00s)
+    --- PASS: TestSettlementBarrierNegativeControl/early_release_during_final_disposal (0.00s)
+    --- PASS: TestSettlementBarrierNegativeControl/early_release_during_handoff_and_result_disposal (0.00s)
+    --- PASS: TestSettlementBarrierNegativeControl/early_release_during_scope_end (0.00s)
+    --- PASS: TestSettlementBarrierNegativeControl/nested_scope_settlement_before_the_enclosing_scope (0.00s)
+    --- PASS: TestSettlementBarrierNegativeControl/private_scope_settlement_during_handoff (0.00s)
+    --- PASS: TestSettlementBarrierNegativeControl/in-flight_scoped_factory_during_scope_end (0.00s)
+=== RUN   TestBlockedFactoryLosesToTerminalAndIsRolledBack
+--- PASS: TestBlockedFactoryLosesToTerminalAndIsRolledBack (0.00s)
+=== RUN   TestIdleEndWinsAgainstAdmittedReservation
+--- PASS: TestIdleEndWinsAgainstAdmittedReservation (0.00s)
+=== RUN   TestReservationWinsAgainstIdleEnd
+--- PASS: TestReservationWinsAgainstIdleEnd (0.02s)
+=== RUN   TestRefusedFirstReservationKeepsTheAccount
+    exactness_test.go:248: outcomes scoped/direct over 3000 rounds: map[accepted/accepted:63 accepted/refused:13 refused/accepted:1221 refused/refused:1703]
+--- PASS: TestRefusedFirstReservationKeepsTheAccount (0.05s)
+=== RUN   TestCommitIntoSealedParentReleasesAndReports
+--- PASS: TestCommitIntoSealedParentReleasesAndReports (0.00s)
+=== RUN   TestPublishedDutyIsOrderedByPublication
+--- PASS: TestPublishedDutyIsOrderedByPublication (0.00s)
+=== RUN   TestStandaloneExpiresAtDisposal
+--- PASS: TestStandaloneExpiresAtDisposal (0.00s)
+=== RUN   TestDeadlineIsTheParents
+--- PASS: TestDeadlineIsTheParents (0.00s)
+=== RUN   TestGoexitInReleaseKeepsSettlementBalanced
+=== RUN   TestGoexitInReleaseKeepsSettlementBalanced/early_release
+=== RUN   TestGoexitInReleaseKeepsSettlementBalanced/scope_end
+=== RUN   TestGoexitInReleaseKeepsSettlementBalanced/rollback
+--- PASS: TestGoexitInReleaseKeepsSettlementBalanced (0.00s)
+    --- PASS: TestGoexitInReleaseKeepsSettlementBalanced/early_release (0.00s)
+    --- PASS: TestGoexitInReleaseKeepsSettlementBalanced/scope_end (0.00s)
+    --- PASS: TestGoexitInReleaseKeepsSettlementBalanced/rollback (0.00s)
+=== RUN   TestRepresentationSizes
+--- PASS: TestRepresentationSizes (0.00s)
+=== RUN   TestAllocationBudget
+--- PASS: TestAllocationBudget (0.00s)
+=== RUN   TestUnmanagedRefusesBeforeOpen
+--- PASS: TestUnmanagedRefusesBeforeOpen (0.00s)
+=== RUN   TestStandardContextBehaviourIsPreserved
+--- PASS: TestStandardContextBehaviourIsPreserved (0.00s)
+=== RUN   TestLimitRefusesBeforeOpen
+--- PASS: TestLimitRefusesBeforeOpen (0.00s)
+=== RUN   TestExecutionExpiryAndStaleContextAfterReuse
+--- PASS: TestExecutionExpiryAndStaleContextAfterReuse (0.00s)
+=== RUN   TestWithoutCancelCannotBypassExecution
+--- PASS: TestWithoutCancelCannotBypassExecution (0.00s)
+=== RUN   TestNestedScopeCancellationRefusesDescendants
+--- PASS: TestNestedScopeCancellationRefusesDescendants (0.00s)
+=== RUN   TestCancellationDuringFactoryRollsBack
+--- PASS: TestCancellationDuringFactoryRollsBack (0.00s)
+=== RUN   TestScopeIsPrivateAndPublishSurvives
+--- PASS: TestScopeIsPrivateAndPublishSurvives (0.00s)
+=== RUN   TestPublishSurvivesPanic
+--- PASS: TestPublishSurvivesPanic (0.00s)
+=== RUN   TestRetainedExpiredScopeRefusesBeforeOpen
+--- PASS: TestRetainedExpiredScopeRefusesBeforeOpen (0.00s)
+=== RUN   TestLazyAcquisitionThroughOpenScope
+--- PASS: TestLazyAcquisitionThroughOpenScope (0.00s)
+=== RUN   TestConcurrentUnrelatedAcquisitionIsNotCaptured
+--- PASS: TestConcurrentUnrelatedAcquisitionIsNotCaptured (0.00s)
+=== RUN   TestNestedAndSiblingScopesAreIsolated
+--- PASS: TestNestedAndSiblingScopesAreIsolated (0.00s)
+=== RUN   TestOuterEndSettlesAbandonedInnerScopesFirst
+--- PASS: TestOuterEndSettlesAbandonedInnerScopesFirst (0.00s)
+=== RUN   TestCommitPromotesDestinationOnSuccess
+--- PASS: TestCommitPromotesDestinationOnSuccess (0.00s)
+=== RUN   TestFailedPopulationRollsBackPromptly
+=== RUN   TestFailedPopulationRollsBackPromptly/error
+=== RUN   TestFailedPopulationRollsBackPromptly/panic
+--- PASS: TestFailedPopulationRollsBackPromptly (0.00s)
+    --- PASS: TestFailedPopulationRollsBackPromptly/error (0.00s)
+    --- PASS: TestFailedPopulationRollsBackPromptly/panic (0.00s)
+=== RUN   TestCommitIntoEndedParentReleases
+--- PASS: TestCommitIntoEndedParentReleases (0.00s)
+=== RUN   TestFactoryOutcomes
+--- PASS: TestFactoryOutcomes (0.00s)
+=== RUN   TestTransferRefusalLeavesCustodyWithCaller
+--- PASS: TestTransferRefusalLeavesCustodyWithCaller (0.00s)
+=== RUN   TestReleaseIsAttemptedExactlyOnce
+--- PASS: TestReleaseIsAttemptedExactlyOnce (0.00s)
+=== RUN   TestReleaseFaultsAreIsolated
+--- PASS: TestReleaseFaultsAreIsolated (0.00s)
+=== RUN   TestResultInheritsPolicyAfterAcquisitionFreeExecution
+--- PASS: TestResultInheritsPolicyAfterAcquisitionFreeExecution (0.00s)
+=== RUN   TestConversionPrivateWorkEndsWithConversion
+--- PASS: TestConversionPrivateWorkEndsWithConversion (0.00s)
+=== RUN   TestIndependentResultsCloseInEitherOrder
+--- PASS: TestIndependentResultsCloseInEitherOrder (0.00s)
+=== RUN   TestConcurrentAcquireAndTerminal
+--- PASS: TestConcurrentAcquireAndTerminal (0.01s)
+=== RUN   TestIdleEndIsExactAgainstConcurrentReservation
+    own_test.go:1137: accepted 1430, refused 570
+--- PASS: TestIdleEndIsExactAgainstConcurrentReservation (0.02s)
+=== RUN   TestChurnLeavesNoBookkeeping
+--- PASS: TestChurnLeavesNoBookkeeping (1.36s)
+=== RUN   TestExpiredExecutionContextRetainsNoLedger
+--- PASS: TestExpiredExecutionContextRetainsNoLedger (0.00s)
+=== RUN   TestExpiredExecutionContextDoesNotRetainLiveResult
+--- PASS: TestExpiredExecutionContextDoesNotRetainLiveResult (0.00s)
+=== RUN   TestEndedScopeContextRetainsNoLedger
+--- PASS: TestEndedScopeContextRetainsNoLedger (0.00s)
+=== RUN   TestSettledGrantRetainsNothing
+--- PASS: TestSettledGrantRetainsNothing (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2d/experiments/own	2.849s
+
+exit: 0

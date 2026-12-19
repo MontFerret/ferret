@@ -1,0 +1,592 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2d/experiments/bench
+cpu: Apple M2 Max
+BenchmarkAcq/published-native/d=0-2         	   26980	      6636 ns/op	         0 acquired/op	         0 peak-live	    4584 B/op	      13 allocs/op
+BenchmarkAcq/published-native/d=1-2         	   25912	      6795 ns/op	         1.000 acquired/op	         1.000 peak-live	    4776 B/op	      15 allocs/op
+BenchmarkAcq/published-native/d=16-2        	   22046	      8148 ns/op	        16.00 acquired/op	        16.00 peak-live	    5736 B/op	      30 allocs/op
+BenchmarkAcq/published-native/d=128-2       	   10764	     16665 ns/op	       128.0 acquired/op	       128.0 peak-live	   12904 B/op	     142 allocs/op
+BenchmarkAcq/private-vm-traversal/d=0-2     	    5894	     29958 ns/op	         0 acquired/op	         0 peak-live	   57984 B/op	     782 allocs/op
+BenchmarkAcq/private-vm-traversal/d=1-2     	    5176	     30092 ns/op	         1.000 acquired/op	         1.000 peak-live	   58240 B/op	     785 allocs/op
+BenchmarkAcq/private-vm-traversal/d=16-2    	    4804	     32914 ns/op	        16.00 acquired/op	         1.000 peak-live	   60160 B/op	     815 allocs/op
+BenchmarkAcq/private-vm-traversal/d=128-2   	    3478	     50233 ns/op	       128.0 acquired/op	         1.000 peak-live	   74496 B/op	    1039 allocs/op
+BenchmarkAcq/private-count/d=0-2            	   15381	     11733 ns/op	         0 acquired/op	         0 peak-live	   10880 B/op	     270 allocs/op
+BenchmarkAcq/private-count/d=1-2            	   15096	     11946 ns/op	         1.000 acquired/op	         1.000 peak-live	   11136 B/op	     273 allocs/op
+BenchmarkAcq/private-count/d=16-2           	   12342	     14575 ns/op	        16.00 acquired/op	         1.000 peak-live	   13056 B/op	     303 allocs/op
+BenchmarkAcq/private-count/d=128-2          	    5851	     32084 ns/op	       128.0 acquired/op	         1.000 peak-live	   27392 B/op	     527 allocs/op
+BenchmarkAcq/destination-reverse/d=0-2      	    8920	     20793 ns/op	         0 acquired/op	         0 peak-live	   34416 B/op	     529 allocs/op
+BenchmarkAcq/destination-reverse/d=1-2      	    8914	     21034 ns/op	         1.000 acquired/op	         1.000 peak-live	   34672 B/op	     532 allocs/op
+BenchmarkAcq/destination-reverse/d=16-2     	    7917	     23917 ns/op	        16.00 acquired/op	        16.00 peak-live	   36592 B/op	     562 allocs/op
+BenchmarkAcq/destination-reverse/d=128-2    	    3741	     44776 ns/op	       128.0 acquired/op	       128.0 peak-live	   50928 B/op	     786 allocs/op
+BenchmarkVM/short-host-traversal-2          	  339919	       455.9 ns/op	     672 B/op	      11 allocs/op
+BenchmarkVM/native-iteration-128-2          	   39907	      4492 ns/op	    4536 B/op	      11 allocs/op
+BenchmarkVM/native-short-traversals-128-2   	    5540	     31988 ns/op	   60880 B/op	     780 allocs/op
+BenchmarkVM/host-long-traversal-128-2       	   34006	      5288 ns/op	    6896 B/op	      14 allocs/op
+BenchmarkVM/host-short-traversals-128-2     	    5744	     31190 ns/op	   61968 B/op	     783 allocs/op
+BenchmarkVM/nested-native-11x11-2           	   29839	      6025 ns/op	    6320 B/op	      56 allocs/op
+BenchmarkVM/nested-host-11x11-2             	   30795	      5860 ns/op	    6352 B/op	      47 allocs/op
+BenchmarkVM/sort-short-traversals-128-2     	    1288	    131300 ns/op	  141779 B/op	    3340 allocs/op
+BenchmarkVM/collect-short-traversals-128-2  	    1220	    148405 ns/op	  226768 B/op	    3852 allocs/op
+BenchmarkVM/object-literal-traversals-128-2 	    4071	     44783 ns/op	   81360 B/op	    1292 allocs/op
+BenchmarkVM/loop-result-traversals-128-2    	    3724	     45688 ns/op	   61344 B/op	     787 allocs/op
+BenchmarkVM/count-native-128-2              	   25900	      7034 ns/op	    4584 B/op	      13 allocs/op
+BenchmarkVM/count-host-128-2                	   13756	     13185 ns/op	   14864 B/op	     271 allocs/op
+BenchmarkVM/to-array-host-128-2             	    7810	     22322 ns/op	   38416 B/op	     527 allocs/op
+BenchmarkVM/reverse-native-128-2            	   10000	     16945 ns/op	   21992 B/op	     397 allocs/op
+BenchmarkVM/reverse-host-128-2              	    8426	     21110 ns/op	   31304 B/op	     528 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2d/experiments/bench
+cpu: Apple M2 Max
+BenchmarkAcq/published-native/d=0-2         	   26214	      6716 ns/op	         0 acquired/op	         0 peak-live	    4584 B/op	      13 allocs/op
+BenchmarkAcq/published-native/d=1-2         	   26127	      6880 ns/op	         1.000 acquired/op	         1.000 peak-live	    4776 B/op	      15 allocs/op
+BenchmarkAcq/published-native/d=16-2        	   21991	      8190 ns/op	        16.00 acquired/op	        16.00 peak-live	    5736 B/op	      30 allocs/op
+BenchmarkAcq/published-native/d=128-2       	    9090	     16859 ns/op	       128.0 acquired/op	       128.0 peak-live	   12904 B/op	     142 allocs/op
+BenchmarkAcq/private-vm-traversal/d=0-2     	    5892	     30875 ns/op	         0 acquired/op	         0 peak-live	   57984 B/op	     782 allocs/op
+BenchmarkAcq/private-vm-traversal/d=1-2     	    4963	     30690 ns/op	         1.000 acquired/op	         1.000 peak-live	   58240 B/op	     785 allocs/op
+BenchmarkAcq/private-vm-traversal/d=16-2    	    4657	     32644 ns/op	        16.00 acquired/op	         1.000 peak-live	   60160 B/op	     815 allocs/op
+BenchmarkAcq/private-vm-traversal/d=128-2   	    3046	     50170 ns/op	       128.0 acquired/op	         1.000 peak-live	   74496 B/op	    1039 allocs/op
+BenchmarkAcq/private-count/d=0-2            	   15388	     11712 ns/op	         0 acquired/op	         0 peak-live	   10880 B/op	     270 allocs/op
+BenchmarkAcq/private-count/d=1-2            	   14930	     11973 ns/op	         1.000 acquired/op	         1.000 peak-live	   11136 B/op	     273 allocs/op
+BenchmarkAcq/private-count/d=16-2           	   12351	     14563 ns/op	        16.00 acquired/op	         1.000 peak-live	   13056 B/op	     303 allocs/op
+BenchmarkAcq/private-count/d=128-2          	    5778	     32073 ns/op	       128.0 acquired/op	         1.000 peak-live	   27392 B/op	     527 allocs/op
+BenchmarkAcq/destination-reverse/d=0-2      	    8846	     20723 ns/op	         0 acquired/op	         0 peak-live	   34416 B/op	     529 allocs/op
+BenchmarkAcq/destination-reverse/d=1-2      	    8430	     21068 ns/op	         1.000 acquired/op	         1.000 peak-live	   34672 B/op	     532 allocs/op
+BenchmarkAcq/destination-reverse/d=16-2     	    7650	     23935 ns/op	        16.00 acquired/op	        16.00 peak-live	   36592 B/op	     562 allocs/op
+BenchmarkAcq/destination-reverse/d=128-2    	    3672	     44525 ns/op	       128.0 acquired/op	       128.0 peak-live	   50928 B/op	     786 allocs/op
+BenchmarkVM/short-host-traversal-2          	  346167	       458.2 ns/op	     672 B/op	      11 allocs/op
+BenchmarkVM/native-iteration-128-2          	   39931	      4484 ns/op	    4536 B/op	      11 allocs/op
+BenchmarkVM/native-short-traversals-128-2   	    5733	     31831 ns/op	   60880 B/op	     780 allocs/op
+BenchmarkVM/host-long-traversal-128-2       	   33910	      5250 ns/op	    6896 B/op	      14 allocs/op
+BenchmarkVM/host-short-traversals-128-2     	    5721	     31126 ns/op	   61968 B/op	     783 allocs/op
+BenchmarkVM/nested-native-11x11-2           	   29654	      6069 ns/op	    6320 B/op	      56 allocs/op
+BenchmarkVM/nested-host-11x11-2             	   31070	      5782 ns/op	    6352 B/op	      47 allocs/op
+BenchmarkVM/sort-short-traversals-128-2     	    1304	    130116 ns/op	  141778 B/op	    3340 allocs/op
+BenchmarkVM/collect-short-traversals-128-2  	    1216	    147768 ns/op	  226768 B/op	    3852 allocs/op
+BenchmarkVM/object-literal-traversals-128-2 	    4034	     43886 ns/op	   81360 B/op	    1292 allocs/op
+BenchmarkVM/loop-result-traversals-128-2    	    3586	     45803 ns/op	   61344 B/op	     787 allocs/op
+BenchmarkVM/count-native-128-2              	   25726	      7077 ns/op	    4584 B/op	      13 allocs/op
+BenchmarkVM/count-host-128-2                	   13773	     13051 ns/op	   14864 B/op	     271 allocs/op
+BenchmarkVM/to-array-host-128-2             	    8290	     21500 ns/op	   38416 B/op	     527 allocs/op
+BenchmarkVM/reverse-native-128-2            	   10000	     16992 ns/op	   21992 B/op	     397 allocs/op
+BenchmarkVM/reverse-host-128-2              	    8514	     20942 ns/op	   31304 B/op	     528 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2d/experiments/bench
+cpu: Apple M2 Max
+BenchmarkAcq/published-native/d=0-2         	   27014	      6614 ns/op	         0 acquired/op	         0 peak-live	    4584 B/op	      13 allocs/op
+BenchmarkAcq/published-native/d=1-2         	   26233	      6816 ns/op	         1.000 acquired/op	         1.000 peak-live	    4776 B/op	      15 allocs/op
+BenchmarkAcq/published-native/d=16-2        	   21783	      8146 ns/op	        16.00 acquired/op	        16.00 peak-live	    5736 B/op	      30 allocs/op
+BenchmarkAcq/published-native/d=128-2       	    9076	     16686 ns/op	       128.0 acquired/op	       128.0 peak-live	   12904 B/op	     142 allocs/op
+BenchmarkAcq/private-vm-traversal/d=0-2     	    5979	     29879 ns/op	         0 acquired/op	         0 peak-live	   57984 B/op	     782 allocs/op
+BenchmarkAcq/private-vm-traversal/d=1-2     	    5108	     30283 ns/op	         1.000 acquired/op	         1.000 peak-live	   58240 B/op	     785 allocs/op
+BenchmarkAcq/private-vm-traversal/d=16-2    	    4917	     32742 ns/op	        16.00 acquired/op	         1.000 peak-live	   60160 B/op	     815 allocs/op
+BenchmarkAcq/private-vm-traversal/d=128-2   	    3541	     50462 ns/op	       128.0 acquired/op	         1.000 peak-live	   74496 B/op	    1039 allocs/op
+BenchmarkAcq/private-count/d=0-2            	   15382	     11666 ns/op	         0 acquired/op	         0 peak-live	   10880 B/op	     270 allocs/op
+BenchmarkAcq/private-count/d=1-2            	   15130	     11896 ns/op	         1.000 acquired/op	         1.000 peak-live	   11136 B/op	     273 allocs/op
+BenchmarkAcq/private-count/d=16-2           	   12356	     14449 ns/op	        16.00 acquired/op	         1.000 peak-live	   13056 B/op	     303 allocs/op
+BenchmarkAcq/private-count/d=128-2          	    5817	     31946 ns/op	       128.0 acquired/op	         1.000 peak-live	   27392 B/op	     527 allocs/op
+BenchmarkAcq/destination-reverse/d=0-2      	    8750	     20768 ns/op	         0 acquired/op	         0 peak-live	   34416 B/op	     529 allocs/op
+BenchmarkAcq/destination-reverse/d=1-2      	    8809	     21083 ns/op	         1.000 acquired/op	         1.000 peak-live	   34672 B/op	     532 allocs/op
+BenchmarkAcq/destination-reverse/d=16-2     	    7820	     24056 ns/op	        16.00 acquired/op	        16.00 peak-live	   36592 B/op	     562 allocs/op
+BenchmarkAcq/destination-reverse/d=128-2    	    3705	     44607 ns/op	       128.0 acquired/op	       128.0 peak-live	   50928 B/op	     786 allocs/op
+BenchmarkVM/short-host-traversal-2          	  337159	       458.9 ns/op	     672 B/op	      11 allocs/op
+BenchmarkVM/native-iteration-128-2          	   39519	      4521 ns/op	    4536 B/op	      11 allocs/op
+BenchmarkVM/native-short-traversals-128-2   	    5625	     32419 ns/op	   60880 B/op	     780 allocs/op
+BenchmarkVM/host-long-traversal-128-2       	   33685	      5282 ns/op	    6896 B/op	      14 allocs/op
+BenchmarkVM/host-short-traversals-128-2     	    4809	     31710 ns/op	   61968 B/op	     783 allocs/op
+BenchmarkVM/nested-native-11x11-2           	   29475	      6077 ns/op	    6320 B/op	      56 allocs/op
+BenchmarkVM/nested-host-11x11-2             	   30715	      5823 ns/op	    6352 B/op	      47 allocs/op
+BenchmarkVM/sort-short-traversals-128-2     	    1306	    130681 ns/op	  141779 B/op	    3340 allocs/op
+BenchmarkVM/collect-short-traversals-128-2  	    1195	    147434 ns/op	  226769 B/op	    3852 allocs/op
+BenchmarkVM/object-literal-traversals-128-2 	    4056	     44688 ns/op	   81360 B/op	    1292 allocs/op
+BenchmarkVM/loop-result-traversals-128-2    	    3694	     45916 ns/op	   61344 B/op	     787 allocs/op
+BenchmarkVM/count-native-128-2              	   25524	      6996 ns/op	    4584 B/op	      13 allocs/op
+BenchmarkVM/count-host-128-2                	   13743	     13089 ns/op	   14864 B/op	     271 allocs/op
+BenchmarkVM/to-array-host-128-2             	    8142	     21895 ns/op	   38416 B/op	     527 allocs/op
+BenchmarkVM/reverse-native-128-2            	   10000	     16882 ns/op	   21992 B/op	     397 allocs/op
+BenchmarkVM/reverse-host-128-2              	    8493	     21101 ns/op	   31304 B/op	     528 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2d/experiments/bench
+cpu: Apple M2 Max
+BenchmarkAcq/published-native/d=0-2         	   25945	      6709 ns/op	         0 acquired/op	         0 peak-live	    4584 B/op	      13 allocs/op
+BenchmarkAcq/published-native/d=1-2         	   26016	      6910 ns/op	         1.000 acquired/op	         1.000 peak-live	    4776 B/op	      15 allocs/op
+BenchmarkAcq/published-native/d=16-2        	   21682	      8304 ns/op	        16.00 acquired/op	        16.00 peak-live	    5736 B/op	      30 allocs/op
+BenchmarkAcq/published-native/d=128-2       	    9156	     17269 ns/op	       128.0 acquired/op	       128.0 peak-live	   12904 B/op	     142 allocs/op
+BenchmarkAcq/private-vm-traversal/d=0-2     	    5019	     31076 ns/op	         0 acquired/op	         0 peak-live	   57984 B/op	     782 allocs/op
+BenchmarkAcq/private-vm-traversal/d=1-2     	    5112	     30943 ns/op	         1.000 acquired/op	         1.000 peak-live	   58240 B/op	     785 allocs/op
+BenchmarkAcq/private-vm-traversal/d=16-2    	    4854	     33244 ns/op	        16.00 acquired/op	         1.000 peak-live	   60160 B/op	     815 allocs/op
+BenchmarkAcq/private-vm-traversal/d=128-2   	    3520	     51679 ns/op	       128.0 acquired/op	         1.000 peak-live	   74496 B/op	    1039 allocs/op
+BenchmarkAcq/private-count/d=0-2            	   15271	     12431 ns/op	         0 acquired/op	         0 peak-live	   10880 B/op	     270 allocs/op
+BenchmarkAcq/private-count/d=1-2            	   14508	     12144 ns/op	         1.000 acquired/op	         1.000 peak-live	   11136 B/op	     273 allocs/op
+BenchmarkAcq/private-count/d=16-2           	   10000	     15952 ns/op	        16.00 acquired/op	         1.000 peak-live	   13056 B/op	     303 allocs/op
+BenchmarkAcq/private-count/d=128-2          	    5330	     32745 ns/op	       128.0 acquired/op	         1.000 peak-live	   27392 B/op	     527 allocs/op
+BenchmarkAcq/destination-reverse/d=0-2      	    8529	     24359 ns/op	         0 acquired/op	         0 peak-live	   34416 B/op	     529 allocs/op
+BenchmarkAcq/destination-reverse/d=1-2      	    8359	     23613 ns/op	         1.000 acquired/op	         1.000 peak-live	   34672 B/op	     532 allocs/op
+BenchmarkAcq/destination-reverse/d=16-2     	    6930	     27292 ns/op	        16.00 acquired/op	        16.00 peak-live	   36592 B/op	     562 allocs/op
+BenchmarkAcq/destination-reverse/d=128-2    	    3520	     49148 ns/op	       128.0 acquired/op	       128.0 peak-live	   50928 B/op	     786 allocs/op
+BenchmarkVM/short-host-traversal-2          	  287310	       589.4 ns/op	     672 B/op	      11 allocs/op
+BenchmarkVM/native-iteration-128-2          	   34663	      4998 ns/op	    4536 B/op	      11 allocs/op
+BenchmarkVM/native-short-traversals-128-2   	    4862	     36946 ns/op	   60880 B/op	     780 allocs/op
+BenchmarkVM/host-long-traversal-128-2       	   32029	      5593 ns/op	    6896 B/op	      14 allocs/op
+BenchmarkVM/host-short-traversals-128-2     	    5234	     32877 ns/op	   61968 B/op	     783 allocs/op
+BenchmarkVM/nested-native-11x11-2           	   29058	      6103 ns/op	    6320 B/op	      56 allocs/op
+BenchmarkVM/nested-host-11x11-2             	   30624	      6165 ns/op	    6352 B/op	      47 allocs/op
+BenchmarkVM/sort-short-traversals-128-2     	    1240	    132765 ns/op	  141778 B/op	    3340 allocs/op
+BenchmarkVM/collect-short-traversals-128-2  	    1220	    151976 ns/op	  226769 B/op	    3852 allocs/op
+BenchmarkVM/object-literal-traversals-128-2 	    3433	     45657 ns/op	   81360 B/op	    1292 allocs/op
+BenchmarkVM/loop-result-traversals-128-2    	    3526	     53107 ns/op	   61344 B/op	     787 allocs/op
+BenchmarkVM/count-native-128-2              	   24949	      7425 ns/op	    4584 B/op	      13 allocs/op
+BenchmarkVM/count-host-128-2                	   12976	     14423 ns/op	   14864 B/op	     271 allocs/op
+BenchmarkVM/to-array-host-128-2             	    6428	     27428 ns/op	   38416 B/op	     527 allocs/op
+BenchmarkVM/reverse-native-128-2            	   10000	     29619 ns/op	   21992 B/op	     397 allocs/op
+BenchmarkVM/reverse-host-128-2              	    6333	     24348 ns/op	   31304 B/op	     528 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2d/experiments/bench
+cpu: Apple M2 Max
+BenchmarkAcq/published-native/d=0-2         	   26590	      6775 ns/op	         0 acquired/op	         0 peak-live	    4584 B/op	      13 allocs/op
+BenchmarkAcq/published-native/d=1-2         	   25914	      6918 ns/op	         1.000 acquired/op	         1.000 peak-live	    4776 B/op	      15 allocs/op
+BenchmarkAcq/published-native/d=16-2        	   21469	      8384 ns/op	        16.00 acquired/op	        16.00 peak-live	    5736 B/op	      30 allocs/op
+BenchmarkAcq/published-native/d=128-2       	    9483	     17073 ns/op	       128.0 acquired/op	       128.0 peak-live	   12904 B/op	     142 allocs/op
+BenchmarkAcq/private-vm-traversal/d=0-2     	    5746	     30674 ns/op	         0 acquired/op	         0 peak-live	   57984 B/op	     782 allocs/op
+BenchmarkAcq/private-vm-traversal/d=1-2     	    5898	     31172 ns/op	         1.000 acquired/op	         1.000 peak-live	   58240 B/op	     785 allocs/op
+BenchmarkAcq/private-vm-traversal/d=16-2    	    5322	     39045 ns/op	        16.00 acquired/op	         1.000 peak-live	   60160 B/op	     815 allocs/op
+BenchmarkAcq/private-vm-traversal/d=128-2   	    3292	     52624 ns/op	       128.0 acquired/op	         1.000 peak-live	   74496 B/op	    1039 allocs/op
+BenchmarkAcq/private-count/d=0-2            	   15057	     12007 ns/op	         0 acquired/op	         0 peak-live	   10880 B/op	     270 allocs/op
+BenchmarkAcq/private-count/d=1-2            	   14742	     12148 ns/op	         1.000 acquired/op	         1.000 peak-live	   11136 B/op	     273 allocs/op
+BenchmarkAcq/private-count/d=16-2           	   12061	     14814 ns/op	        16.00 acquired/op	         1.000 peak-live	   13056 B/op	     303 allocs/op
+BenchmarkAcq/private-count/d=128-2          	    5410	     32457 ns/op	       128.0 acquired/op	         1.000 peak-live	   27392 B/op	     527 allocs/op
+BenchmarkAcq/destination-reverse/d=0-2      	    8377	     21564 ns/op	         0 acquired/op	         0 peak-live	   34416 B/op	     529 allocs/op
+BenchmarkAcq/destination-reverse/d=1-2      	    8341	     21473 ns/op	         1.000 acquired/op	         1.000 peak-live	   34672 B/op	     532 allocs/op
+BenchmarkAcq/destination-reverse/d=16-2     	    7424	     24601 ns/op	        16.00 acquired/op	        16.00 peak-live	   36592 B/op	     562 allocs/op
+BenchmarkAcq/destination-reverse/d=128-2    	    3502	     45355 ns/op	       128.0 acquired/op	       128.0 peak-live	   50928 B/op	     786 allocs/op
+BenchmarkVM/short-host-traversal-2          	  331399	       464.2 ns/op	     672 B/op	      11 allocs/op
+BenchmarkVM/native-iteration-128-2          	   38761	      4530 ns/op	    4536 B/op	      11 allocs/op
+BenchmarkVM/native-short-traversals-128-2   	    5518	     32214 ns/op	   60880 B/op	     780 allocs/op
+BenchmarkVM/host-long-traversal-128-2       	   33484	      5449 ns/op	    6896 B/op	      14 allocs/op
+BenchmarkVM/host-short-traversals-128-2     	    4892	     32201 ns/op	   61968 B/op	     783 allocs/op
+BenchmarkVM/nested-native-11x11-2           	   29452	      6153 ns/op	    6320 B/op	      56 allocs/op
+BenchmarkVM/nested-host-11x11-2             	   30565	      5848 ns/op	    6352 B/op	      47 allocs/op
+BenchmarkVM/sort-short-traversals-128-2     	    1311	    134137 ns/op	  141778 B/op	    3340 allocs/op
+BenchmarkVM/collect-short-traversals-128-2  	    1141	    151400 ns/op	  226768 B/op	    3852 allocs/op
+BenchmarkVM/object-literal-traversals-128-2 	    4052	     45400 ns/op	   81360 B/op	    1292 allocs/op
+BenchmarkVM/loop-result-traversals-128-2    	    3592	     46538 ns/op	   61344 B/op	     787 allocs/op
+BenchmarkVM/count-native-128-2              	   25189	      7084 ns/op	    4584 B/op	      13 allocs/op
+BenchmarkVM/count-host-128-2                	   13528	     13262 ns/op	   14864 B/op	     271 allocs/op
+BenchmarkVM/to-array-host-128-2             	    8024	     22552 ns/op	   38416 B/op	     527 allocs/op
+BenchmarkVM/reverse-native-128-2            	   10000	     17273 ns/op	   21992 B/op	     397 allocs/op
+BenchmarkVM/reverse-host-128-2              	    8434	     22716 ns/op	   31304 B/op	     528 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2d/experiments/bench
+cpu: Apple M2 Max
+BenchmarkAcq/published-native/d=0-2         	   26592	      6688 ns/op	         0 acquired/op	         0 peak-live	    4584 B/op	      13 allocs/op
+BenchmarkAcq/published-native/d=1-2         	   25801	      6905 ns/op	         1.000 acquired/op	         1.000 peak-live	    4776 B/op	      15 allocs/op
+BenchmarkAcq/published-native/d=16-2        	   21897	      8169 ns/op	        16.00 acquired/op	        16.00 peak-live	    5736 B/op	      30 allocs/op
+BenchmarkAcq/published-native/d=128-2       	    9528	     16894 ns/op	       128.0 acquired/op	       128.0 peak-live	   12904 B/op	     142 allocs/op
+BenchmarkAcq/private-vm-traversal/d=0-2     	    5835	     30147 ns/op	         0 acquired/op	         0 peak-live	   57984 B/op	     782 allocs/op
+BenchmarkAcq/private-vm-traversal/d=1-2     	    5053	     30734 ns/op	         1.000 acquired/op	         1.000 peak-live	   58240 B/op	     785 allocs/op
+BenchmarkAcq/private-vm-traversal/d=16-2    	    4839	     33570 ns/op	        16.00 acquired/op	         1.000 peak-live	   60160 B/op	     815 allocs/op
+BenchmarkAcq/private-vm-traversal/d=128-2   	    3411	     50877 ns/op	       128.0 acquired/op	         1.000 peak-live	   74496 B/op	    1039 allocs/op
+BenchmarkAcq/private-count/d=0-2            	   15326	     11809 ns/op	         0 acquired/op	         0 peak-live	   10880 B/op	     270 allocs/op
+BenchmarkAcq/private-count/d=1-2            	   14946	     12106 ns/op	         1.000 acquired/op	         1.000 peak-live	   11136 B/op	     273 allocs/op
+BenchmarkAcq/private-count/d=16-2           	   12320	     14636 ns/op	        16.00 acquired/op	         1.000 peak-live	   13056 B/op	     303 allocs/op
+BenchmarkAcq/private-count/d=128-2          	    5730	     32070 ns/op	       128.0 acquired/op	         1.000 peak-live	   27392 B/op	     527 allocs/op
+BenchmarkAcq/destination-reverse/d=0-2      	    8682	     21021 ns/op	         0 acquired/op	         0 peak-live	   34416 B/op	     529 allocs/op
+BenchmarkAcq/destination-reverse/d=1-2      	    8481	     21242 ns/op	         1.000 acquired/op	         1.000 peak-live	   34672 B/op	     532 allocs/op
+BenchmarkAcq/destination-reverse/d=16-2     	    7636	     24150 ns/op	        16.00 acquired/op	        16.00 peak-live	   36592 B/op	     562 allocs/op
+BenchmarkAcq/destination-reverse/d=128-2    	    3619	     44977 ns/op	       128.0 acquired/op	       128.0 peak-live	   50928 B/op	     786 allocs/op
+BenchmarkVM/short-host-traversal-2          	  347118	       459.4 ns/op	     672 B/op	      11 allocs/op
+BenchmarkVM/native-iteration-128-2          	   39900	      4511 ns/op	    4536 B/op	      11 allocs/op
+BenchmarkVM/native-short-traversals-128-2   	    5516	     32250 ns/op	   60880 B/op	     780 allocs/op
+BenchmarkVM/host-long-traversal-128-2       	   33303	      5282 ns/op	    6896 B/op	      14 allocs/op
+BenchmarkVM/host-short-traversals-128-2     	    4819	     31747 ns/op	   61968 B/op	     783 allocs/op
+BenchmarkVM/nested-native-11x11-2           	   29306	      6102 ns/op	    6320 B/op	      56 allocs/op
+BenchmarkVM/nested-host-11x11-2             	   31028	      5796 ns/op	    6352 B/op	      47 allocs/op
+BenchmarkVM/sort-short-traversals-128-2     	    1304	    130039 ns/op	  141777 B/op	    3340 allocs/op
+BenchmarkVM/collect-short-traversals-128-2  	    1242	    146762 ns/op	  226768 B/op	    3852 allocs/op
+BenchmarkVM/object-literal-traversals-128-2 	    4066	     44260 ns/op	   81360 B/op	    1292 allocs/op
+BenchmarkVM/loop-result-traversals-128-2    	    3646	     45892 ns/op	   61344 B/op	     787 allocs/op
+BenchmarkVM/count-native-128-2              	   25809	      7278 ns/op	    4584 B/op	      13 allocs/op
+BenchmarkVM/count-host-128-2                	   12631	     13646 ns/op	   14864 B/op	     271 allocs/op
+BenchmarkVM/to-array-host-128-2             	    8163	     21973 ns/op	   38416 B/op	     527 allocs/op
+BenchmarkVM/reverse-native-128-2            	   10000	     16954 ns/op	   21992 B/op	     397 allocs/op
+BenchmarkVM/reverse-host-128-2              	    8484	     21187 ns/op	   31304 B/op	     528 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2d/experiments/bench
+cpu: Apple M2 Max
+BenchmarkAcq/published-native/d=0-2         	   26517	      6632 ns/op	         0 acquired/op	         0 peak-live	    4584 B/op	      13 allocs/op
+BenchmarkAcq/published-native/d=1-2         	   26074	      6777 ns/op	         1.000 acquired/op	         1.000 peak-live	    4776 B/op	      15 allocs/op
+BenchmarkAcq/published-native/d=16-2        	   22172	      8131 ns/op	        16.00 acquired/op	        16.00 peak-live	    5736 B/op	      30 allocs/op
+BenchmarkAcq/published-native/d=128-2       	    9244	     16714 ns/op	       128.0 acquired/op	       128.0 peak-live	   12904 B/op	     142 allocs/op
+BenchmarkAcq/private-vm-traversal/d=0-2     	    5928	     29977 ns/op	         0 acquired/op	         0 peak-live	   57984 B/op	     782 allocs/op
+BenchmarkAcq/private-vm-traversal/d=1-2     	    5060	     30187 ns/op	         1.000 acquired/op	         1.000 peak-live	   58240 B/op	     785 allocs/op
+BenchmarkAcq/private-vm-traversal/d=16-2    	    4989	     32767 ns/op	        16.00 acquired/op	         1.000 peak-live	   60160 B/op	     815 allocs/op
+BenchmarkAcq/private-vm-traversal/d=128-2   	    3543	     50989 ns/op	       128.0 acquired/op	         1.000 peak-live	   74496 B/op	    1039 allocs/op
+BenchmarkAcq/private-count/d=0-2            	   15211	     11786 ns/op	         0 acquired/op	         0 peak-live	   10880 B/op	     270 allocs/op
+BenchmarkAcq/private-count/d=1-2            	   14889	     12033 ns/op	         1.000 acquired/op	         1.000 peak-live	   11136 B/op	     273 allocs/op
+BenchmarkAcq/private-count/d=16-2           	   12278	     14714 ns/op	        16.00 acquired/op	         1.000 peak-live	   13056 B/op	     303 allocs/op
+BenchmarkAcq/private-count/d=128-2          	    5802	     32276 ns/op	       128.0 acquired/op	         1.000 peak-live	   27392 B/op	     527 allocs/op
+BenchmarkAcq/destination-reverse/d=0-2      	    8808	     21125 ns/op	         0 acquired/op	         0 peak-live	   34416 B/op	     529 allocs/op
+BenchmarkAcq/destination-reverse/d=1-2      	    8178	     21479 ns/op	         1.000 acquired/op	         1.000 peak-live	   34672 B/op	     532 allocs/op
+BenchmarkAcq/destination-reverse/d=16-2     	    7452	     24312 ns/op	        16.00 acquired/op	        16.00 peak-live	   36592 B/op	     562 allocs/op
+BenchmarkAcq/destination-reverse/d=128-2    	    3544	     45051 ns/op	       128.0 acquired/op	       128.0 peak-live	   50928 B/op	     786 allocs/op
+BenchmarkVM/short-host-traversal-2          	  339019	       469.8 ns/op	     672 B/op	      11 allocs/op
+BenchmarkVM/native-iteration-128-2          	   39110	      4571 ns/op	    4536 B/op	      11 allocs/op
+BenchmarkVM/native-short-traversals-128-2   	    5511	     32591 ns/op	   60880 B/op	     780 allocs/op
+BenchmarkVM/host-long-traversal-128-2       	   33270	      5328 ns/op	    6896 B/op	      14 allocs/op
+BenchmarkVM/host-short-traversals-128-2     	    4960	     32261 ns/op	   61968 B/op	     783 allocs/op
+BenchmarkVM/nested-native-11x11-2           	   29226	      6158 ns/op	    6320 B/op	      56 allocs/op
+BenchmarkVM/nested-host-11x11-2             	   30126	      5924 ns/op	    6352 B/op	      47 allocs/op
+BenchmarkVM/sort-short-traversals-128-2     	    1305	    130399 ns/op	  141777 B/op	    3340 allocs/op
+BenchmarkVM/collect-short-traversals-128-2  	    1213	    147002 ns/op	  226768 B/op	    3852 allocs/op
+BenchmarkVM/object-literal-traversals-128-2 	    4119	     44218 ns/op	   81360 B/op	    1292 allocs/op
+BenchmarkVM/loop-result-traversals-128-2    	    3679	     45477 ns/op	   61344 B/op	     787 allocs/op
+BenchmarkVM/count-native-128-2              	   25867	      6973 ns/op	    4584 B/op	      13 allocs/op
+BenchmarkVM/count-host-128-2                	   13776	     13079 ns/op	   14864 B/op	     271 allocs/op
+BenchmarkVM/to-array-host-128-2             	    8355	     22046 ns/op	   38416 B/op	     527 allocs/op
+BenchmarkVM/reverse-native-128-2            	   10000	     16847 ns/op	   21992 B/op	     397 allocs/op
+BenchmarkVM/reverse-host-128-2              	    8434	     21268 ns/op	   31304 B/op	     528 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2d/experiments/bench
+cpu: Apple M2 Max
+BenchmarkAcq/published-native/d=0-2         	   24937	      7094 ns/op	         0 acquired/op	         0 peak-live	    4584 B/op	      13 allocs/op
+BenchmarkAcq/published-native/d=1-2         	   24618	      7654 ns/op	         1.000 acquired/op	         1.000 peak-live	    4776 B/op	      15 allocs/op
+BenchmarkAcq/published-native/d=16-2        	   20476	      8680 ns/op	        16.00 acquired/op	        16.00 peak-live	    5736 B/op	      30 allocs/op
+BenchmarkAcq/published-native/d=128-2       	    9844	     18114 ns/op	       128.0 acquired/op	       128.0 peak-live	   12904 B/op	     142 allocs/op
+BenchmarkAcq/private-vm-traversal/d=0-2     	    4419	     36645 ns/op	         0 acquired/op	         0 peak-live	   57984 B/op	     782 allocs/op
+BenchmarkAcq/private-vm-traversal/d=1-2     	    4248	     36487 ns/op	         1.000 acquired/op	         1.000 peak-live	   58240 B/op	     785 allocs/op
+BenchmarkAcq/private-vm-traversal/d=16-2    	    4213	     39258 ns/op	        16.00 acquired/op	         1.000 peak-live	   60160 B/op	     815 allocs/op
+BenchmarkAcq/private-vm-traversal/d=128-2   	    2838	     58950 ns/op	       128.0 acquired/op	         1.000 peak-live	   74496 B/op	    1039 allocs/op
+BenchmarkAcq/private-count/d=0-2            	   14256	     12511 ns/op	         0 acquired/op	         0 peak-live	   10880 B/op	     270 allocs/op
+BenchmarkAcq/private-count/d=1-2            	   14030	     12841 ns/op	         1.000 acquired/op	         1.000 peak-live	   11136 B/op	     273 allocs/op
+BenchmarkAcq/private-count/d=16-2           	   10000	     15574 ns/op	        16.00 acquired/op	         1.000 peak-live	   13056 B/op	     303 allocs/op
+BenchmarkAcq/private-count/d=128-2          	    5000	     34406 ns/op	       128.0 acquired/op	         1.000 peak-live	   27392 B/op	     527 allocs/op
+BenchmarkAcq/destination-reverse/d=0-2      	    7135	     24024 ns/op	         0 acquired/op	         0 peak-live	   34416 B/op	     529 allocs/op
+BenchmarkAcq/destination-reverse/d=1-2      	    7814	     24606 ns/op	         1.000 acquired/op	         1.000 peak-live	   34672 B/op	     532 allocs/op
+BenchmarkAcq/destination-reverse/d=16-2     	    6720	     27573 ns/op	        16.00 acquired/op	        16.00 peak-live	   36592 B/op	     562 allocs/op
+BenchmarkAcq/destination-reverse/d=128-2    	    3417	     49992 ns/op	       128.0 acquired/op	       128.0 peak-live	   50928 B/op	     786 allocs/op
+BenchmarkVM/short-host-traversal-2          	  294231	       537.3 ns/op	     672 B/op	      11 allocs/op
+BenchmarkVM/native-iteration-128-2          	   37498	      4820 ns/op	    4536 B/op	      11 allocs/op
+BenchmarkVM/native-short-traversals-128-2   	    4431	     38499 ns/op	   60880 B/op	     780 allocs/op
+BenchmarkVM/host-long-traversal-128-2       	   30648	      5641 ns/op	    6896 B/op	      14 allocs/op
+BenchmarkVM/host-short-traversals-128-2     	    3949	     38759 ns/op	   61968 B/op	     783 allocs/op
+BenchmarkVM/nested-native-11x11-2           	   27530	      6521 ns/op	    6320 B/op	      56 allocs/op
+BenchmarkVM/nested-host-11x11-2             	   28441	      6300 ns/op	    6352 B/op	      47 allocs/op
+BenchmarkVM/sort-short-traversals-128-2     	    1191	    143463 ns/op	  141778 B/op	    3340 allocs/op
+BenchmarkVM/collect-short-traversals-128-2  	    1084	    164281 ns/op	  226768 B/op	    3852 allocs/op
+BenchmarkVM/object-literal-traversals-128-2 	    3370	     51199 ns/op	   81360 B/op	    1292 allocs/op
+BenchmarkVM/loop-result-traversals-128-2    	    3367	     55706 ns/op	   61344 B/op	     787 allocs/op
+BenchmarkVM/count-native-128-2              	   22437	      7662 ns/op	    4584 B/op	      13 allocs/op
+BenchmarkVM/count-host-128-2                	   12860	     13790 ns/op	   14864 B/op	     271 allocs/op
+BenchmarkVM/to-array-host-128-2             	    7582	     23777 ns/op	   38416 B/op	     527 allocs/op
+BenchmarkVM/reverse-native-128-2            	   10000	     18978 ns/op	   21992 B/op	     397 allocs/op
+BenchmarkVM/reverse-host-128-2              	    7114	     24641 ns/op	   31304 B/op	     528 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2d/experiments/bench
+cpu: Apple M2 Max
+BenchmarkAcq/published-native/d=0-2         	   25272	      7081 ns/op	         0 acquired/op	         0 peak-live	    4584 B/op	      13 allocs/op
+BenchmarkAcq/published-native/d=1-2         	   24350	      7286 ns/op	         1.000 acquired/op	         1.000 peak-live	    4776 B/op	      15 allocs/op
+BenchmarkAcq/published-native/d=16-2        	   20491	      8640 ns/op	        16.00 acquired/op	        16.00 peak-live	    5736 B/op	      30 allocs/op
+BenchmarkAcq/published-native/d=128-2       	   10008	     18898 ns/op	       128.0 acquired/op	       128.0 peak-live	   12904 B/op	     142 allocs/op
+BenchmarkAcq/private-vm-traversal/d=0-2     	    4076	     39003 ns/op	         0 acquired/op	         0 peak-live	   57984 B/op	     782 allocs/op
+BenchmarkAcq/private-vm-traversal/d=1-2     	    4218	     37215 ns/op	         1.000 acquired/op	         1.000 peak-live	   58240 B/op	     785 allocs/op
+BenchmarkAcq/private-vm-traversal/d=16-2    	    4088	     41200 ns/op	        16.00 acquired/op	         1.000 peak-live	   60160 B/op	     815 allocs/op
+BenchmarkAcq/private-vm-traversal/d=128-2   	    2787	     62552 ns/op	       128.0 acquired/op	         1.000 peak-live	   74496 B/op	    1039 allocs/op
+BenchmarkAcq/private-count/d=0-2            	   14192	     12679 ns/op	         0 acquired/op	         0 peak-live	   10880 B/op	     270 allocs/op
+BenchmarkAcq/private-count/d=1-2            	   13708	     13136 ns/op	         1.000 acquired/op	         1.000 peak-live	   11136 B/op	     273 allocs/op
+BenchmarkAcq/private-count/d=16-2           	   10000	     16243 ns/op	        16.00 acquired/op	         1.000 peak-live	   13056 B/op	     303 allocs/op
+BenchmarkAcq/private-count/d=128-2          	    5122	     35530 ns/op	       128.0 acquired/op	         1.000 peak-live	   27392 B/op	     527 allocs/op
+BenchmarkAcq/destination-reverse/d=0-2      	    7498	     23533 ns/op	         0 acquired/op	         0 peak-live	   34416 B/op	     529 allocs/op
+BenchmarkAcq/destination-reverse/d=1-2      	    7797	     24994 ns/op	         1.000 acquired/op	         1.000 peak-live	   34672 B/op	     532 allocs/op
+BenchmarkAcq/destination-reverse/d=16-2     	    5787	     29426 ns/op	        16.00 acquired/op	        16.00 peak-live	   36592 B/op	     562 allocs/op
+BenchmarkAcq/destination-reverse/d=128-2    	    3159	     51204 ns/op	       128.0 acquired/op	       128.0 peak-live	   50928 B/op	     786 allocs/op
+BenchmarkVM/short-host-traversal-2          	  302865	       546.4 ns/op	     672 B/op	      11 allocs/op
+BenchmarkVM/native-iteration-128-2          	   36003	      4881 ns/op	    4536 B/op	      11 allocs/op
+BenchmarkVM/native-short-traversals-128-2   	    4144	     39796 ns/op	   60880 B/op	     780 allocs/op
+BenchmarkVM/host-long-traversal-128-2       	   29500	      5863 ns/op	    6896 B/op	      14 allocs/op
+BenchmarkVM/host-short-traversals-128-2     	    4628	     39379 ns/op	   61968 B/op	     783 allocs/op
+BenchmarkVM/nested-native-11x11-2           	   26818	      6570 ns/op	    6320 B/op	      56 allocs/op
+BenchmarkVM/nested-host-11x11-2             	   27326	      6585 ns/op	    6352 B/op	      47 allocs/op
+BenchmarkVM/sort-short-traversals-128-2     	    1083	    150311 ns/op	  141780 B/op	    3340 allocs/op
+BenchmarkVM/collect-short-traversals-128-2  	    1090	    166757 ns/op	  226768 B/op	    3852 allocs/op
+BenchmarkVM/object-literal-traversals-128-2 	    3268	     50927 ns/op	   81360 B/op	    1292 allocs/op
+BenchmarkVM/loop-result-traversals-128-2    	    3080	     52608 ns/op	   61344 B/op	     787 allocs/op
+BenchmarkVM/count-native-128-2              	   23212	      7644 ns/op	    4584 B/op	      13 allocs/op
+BenchmarkVM/count-host-128-2                	   12658	     14450 ns/op	   14864 B/op	     271 allocs/op
+BenchmarkVM/to-array-host-128-2             	    7664	     24570 ns/op	   38416 B/op	     527 allocs/op
+BenchmarkVM/reverse-native-128-2            	   10000	     18479 ns/op	   21992 B/op	     397 allocs/op
+BenchmarkVM/reverse-host-128-2              	    7119	     24171 ns/op	   31304 B/op	     528 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2d/experiments/bench
+cpu: Apple M2 Max
+BenchmarkAcq/published-native/d=0-2         	   25279	      7066 ns/op	         0 acquired/op	         0 peak-live	    4584 B/op	      13 allocs/op
+BenchmarkAcq/published-native/d=1-2         	   24519	      7368 ns/op	         1.000 acquired/op	         1.000 peak-live	    4776 B/op	      15 allocs/op
+BenchmarkAcq/published-native/d=16-2        	   20534	      8706 ns/op	        16.00 acquired/op	        16.00 peak-live	    5736 B/op	      30 allocs/op
+BenchmarkAcq/published-native/d=128-2       	    9966	     17815 ns/op	       128.0 acquired/op	       128.0 peak-live	   12904 B/op	     142 allocs/op
+BenchmarkAcq/private-vm-traversal/d=0-2     	    4930	     36702 ns/op	         0 acquired/op	         0 peak-live	   57984 B/op	     782 allocs/op
+BenchmarkAcq/private-vm-traversal/d=1-2     	    4087	     37656 ns/op	         1.000 acquired/op	         1.000 peak-live	   58240 B/op	     785 allocs/op
+BenchmarkAcq/private-vm-traversal/d=16-2    	    4072	     39216 ns/op	        16.00 acquired/op	         1.000 peak-live	   60160 B/op	     815 allocs/op
+BenchmarkAcq/private-vm-traversal/d=128-2   	    3037	     59207 ns/op	       128.0 acquired/op	         1.000 peak-live	   74496 B/op	    1039 allocs/op
+BenchmarkAcq/private-count/d=0-2            	   14498	     12413 ns/op	         0 acquired/op	         0 peak-live	   10880 B/op	     270 allocs/op
+BenchmarkAcq/private-count/d=1-2            	   14006	     12826 ns/op	         1.000 acquired/op	         1.000 peak-live	   11136 B/op	     273 allocs/op
+BenchmarkAcq/private-count/d=16-2           	   10000	     15613 ns/op	        16.00 acquired/op	         1.000 peak-live	   13056 B/op	     303 allocs/op
+BenchmarkAcq/private-count/d=128-2          	    5253	     34522 ns/op	       128.0 acquired/op	         1.000 peak-live	   27392 B/op	     527 allocs/op
+BenchmarkAcq/destination-reverse/d=0-2      	    6247	     24582 ns/op	         0 acquired/op	         0 peak-live	   34416 B/op	     529 allocs/op
+BenchmarkAcq/destination-reverse/d=1-2      	    7815	     23878 ns/op	         1.000 acquired/op	         1.000 peak-live	   34672 B/op	     532 allocs/op
+BenchmarkAcq/destination-reverse/d=16-2     	    6980	     26597 ns/op	        16.00 acquired/op	        16.00 peak-live	   36592 B/op	     562 allocs/op
+BenchmarkAcq/destination-reverse/d=128-2    	    3381	     49624 ns/op	       128.0 acquired/op	       128.0 peak-live	   50928 B/op	     786 allocs/op
+BenchmarkVM/short-host-traversal-2          	  309061	       534.4 ns/op	     672 B/op	      11 allocs/op
+BenchmarkVM/native-iteration-128-2          	   37131	      4820 ns/op	    4536 B/op	      11 allocs/op
+BenchmarkVM/native-short-traversals-128-2   	    4696	     38492 ns/op	   60880 B/op	     780 allocs/op
+BenchmarkVM/host-long-traversal-128-2       	   31063	      5592 ns/op	    6896 B/op	      14 allocs/op
+BenchmarkVM/host-short-traversals-128-2     	    4016	     38554 ns/op	   61968 B/op	     783 allocs/op
+BenchmarkVM/nested-native-11x11-2           	   27722	      6448 ns/op	    6320 B/op	      56 allocs/op
+BenchmarkVM/nested-host-11x11-2             	   29488	      6199 ns/op	    6352 B/op	      47 allocs/op
+BenchmarkVM/sort-short-traversals-128-2     	    1174	    145282 ns/op	  141780 B/op	    3340 allocs/op
+BenchmarkVM/collect-short-traversals-128-2  	    1077	    170284 ns/op	  226768 B/op	    3852 allocs/op
+BenchmarkVM/object-literal-traversals-128-2 	    3490	     51041 ns/op	   81360 B/op	    1292 allocs/op
+BenchmarkVM/loop-result-traversals-128-2    	    3290	     52339 ns/op	   61344 B/op	     787 allocs/op
+BenchmarkVM/count-native-128-2              	   23698	      7443 ns/op	    4584 B/op	      13 allocs/op
+BenchmarkVM/count-host-128-2                	   12722	     13828 ns/op	   14864 B/op	     271 allocs/op
+BenchmarkVM/to-array-host-128-2             	    7441	     23730 ns/op	   38416 B/op	     527 allocs/op
+BenchmarkVM/reverse-native-128-2            	   10000	     18401 ns/op	   21992 B/op	     397 allocs/op
+BenchmarkVM/reverse-host-128-2              	    6787	     25414 ns/op	   31304 B/op	     528 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2d/experiments/bench
+cpu: Apple M2 Max
+BenchmarkAcq/published-native/d=0-2         	   25951	      6989 ns/op	         0 acquired/op	         0 peak-live	    4584 B/op	      13 allocs/op
+BenchmarkAcq/published-native/d=1-2         	   25387	      7284 ns/op	         1.000 acquired/op	         1.000 peak-live	    4776 B/op	      15 allocs/op
+BenchmarkAcq/published-native/d=16-2        	   20875	      8777 ns/op	        16.00 acquired/op	        16.00 peak-live	    5736 B/op	      30 allocs/op
+BenchmarkAcq/published-native/d=128-2       	    8797	     17964 ns/op	       128.0 acquired/op	       128.0 peak-live	   12904 B/op	     142 allocs/op
+BenchmarkAcq/private-vm-traversal/d=0-2     	    4285	     37439 ns/op	         0 acquired/op	         0 peak-live	   57984 B/op	     782 allocs/op
+BenchmarkAcq/private-vm-traversal/d=1-2     	    4489	     36481 ns/op	         1.000 acquired/op	         1.000 peak-live	   58240 B/op	     785 allocs/op
+BenchmarkAcq/private-vm-traversal/d=16-2    	    4411	     38538 ns/op	        16.00 acquired/op	         1.000 peak-live	   60160 B/op	     815 allocs/op
+BenchmarkAcq/private-vm-traversal/d=128-2   	    2940	     58144 ns/op	       128.0 acquired/op	         1.000 peak-live	   74496 B/op	    1039 allocs/op
+BenchmarkAcq/private-count/d=0-2            	   14096	     12520 ns/op	         0 acquired/op	         0 peak-live	   10880 B/op	     270 allocs/op
+BenchmarkAcq/private-count/d=1-2            	   13935	     12979 ns/op	         1.000 acquired/op	         1.000 peak-live	   11136 B/op	     273 allocs/op
+BenchmarkAcq/private-count/d=16-2           	    9882	     15568 ns/op	        16.00 acquired/op	         1.000 peak-live	   13056 B/op	     303 allocs/op
+BenchmarkAcq/private-count/d=128-2          	    5402	     34025 ns/op	       128.0 acquired/op	         1.000 peak-live	   27392 B/op	     527 allocs/op
+BenchmarkAcq/destination-reverse/d=0-2      	    7370	     24843 ns/op	         0 acquired/op	         0 peak-live	   34416 B/op	     529 allocs/op
+BenchmarkAcq/destination-reverse/d=1-2      	    7381	     24041 ns/op	         1.000 acquired/op	         1.000 peak-live	   34672 B/op	     532 allocs/op
+BenchmarkAcq/destination-reverse/d=16-2     	    5966	     27206 ns/op	        16.00 acquired/op	        16.00 peak-live	   36592 B/op	     562 allocs/op
+BenchmarkAcq/destination-reverse/d=128-2    	    3507	     49515 ns/op	       128.0 acquired/op	       128.0 peak-live	   50928 B/op	     786 allocs/op
+BenchmarkVM/short-host-traversal-2          	  342202	       526.4 ns/op	     672 B/op	      11 allocs/op
+BenchmarkVM/native-iteration-128-2          	   36853	      4749 ns/op	    4536 B/op	      11 allocs/op
+BenchmarkVM/native-short-traversals-128-2   	    4497	     39120 ns/op	   60880 B/op	     780 allocs/op
+BenchmarkVM/host-long-traversal-128-2       	   31515	      5661 ns/op	    6896 B/op	      14 allocs/op
+BenchmarkVM/host-short-traversals-128-2     	    4759	     38793 ns/op	   61968 B/op	     783 allocs/op
+BenchmarkVM/nested-native-11x11-2           	   27194	      6493 ns/op	    6320 B/op	      56 allocs/op
+BenchmarkVM/nested-host-11x11-2             	   29131	      6226 ns/op	    6352 B/op	      47 allocs/op
+BenchmarkVM/sort-short-traversals-128-2     	    1190	    143575 ns/op	  141779 B/op	    3340 allocs/op
+BenchmarkVM/collect-short-traversals-128-2  	    1078	    158726 ns/op	  226768 B/op	    3852 allocs/op
+BenchmarkVM/object-literal-traversals-128-2 	    3266	     49519 ns/op	   81360 B/op	    1292 allocs/op
+BenchmarkVM/loop-result-traversals-128-2    	    3254	     52646 ns/op	   61344 B/op	     787 allocs/op
+BenchmarkVM/count-native-128-2              	   24114	      7615 ns/op	    4584 B/op	      13 allocs/op
+BenchmarkVM/count-host-128-2                	   12370	     14348 ns/op	   14864 B/op	     271 allocs/op
+BenchmarkVM/to-array-host-128-2             	    7438	     24042 ns/op	   38416 B/op	     527 allocs/op
+BenchmarkVM/reverse-native-128-2            	   10000	     18335 ns/op	   21992 B/op	     397 allocs/op
+BenchmarkVM/reverse-host-128-2              	    7380	     24787 ns/op	   31304 B/op	     528 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2d/experiments/bench
+cpu: Apple M2 Max
+BenchmarkAcq/published-native/d=0-2         	   25790	      6757 ns/op	         0 acquired/op	         0 peak-live	    4584 B/op	      13 allocs/op
+BenchmarkAcq/published-native/d=1-2         	   25490	      7026 ns/op	         1.000 acquired/op	         1.000 peak-live	    4776 B/op	      15 allocs/op
+BenchmarkAcq/published-native/d=16-2        	   21216	      8419 ns/op	        16.00 acquired/op	        16.00 peak-live	    5736 B/op	      30 allocs/op
+BenchmarkAcq/published-native/d=128-2       	   10485	     16978 ns/op	       128.0 acquired/op	       128.0 peak-live	   12904 B/op	     142 allocs/op
+BenchmarkAcq/private-vm-traversal/d=0-2     	    5860	     30607 ns/op	         0 acquired/op	         0 peak-live	   57984 B/op	     782 allocs/op
+BenchmarkAcq/private-vm-traversal/d=1-2     	    5830	     31134 ns/op	         1.000 acquired/op	         1.000 peak-live	   58240 B/op	     785 allocs/op
+BenchmarkAcq/private-vm-traversal/d=16-2    	    4654	     33510 ns/op	        16.00 acquired/op	         1.000 peak-live	   60160 B/op	     815 allocs/op
+BenchmarkAcq/private-vm-traversal/d=128-2   	    3403	     51484 ns/op	       128.0 acquired/op	         1.000 peak-live	   74496 B/op	    1039 allocs/op
+BenchmarkAcq/private-count/d=0-2            	   15021	     11907 ns/op	         0 acquired/op	         0 peak-live	   10880 B/op	     270 allocs/op
+BenchmarkAcq/private-count/d=1-2            	   14678	     12190 ns/op	         1.000 acquired/op	         1.000 peak-live	   11136 B/op	     273 allocs/op
+BenchmarkAcq/private-count/d=16-2           	   12136	     14893 ns/op	        16.00 acquired/op	         1.000 peak-live	   13056 B/op	     303 allocs/op
+BenchmarkAcq/private-count/d=128-2          	    5568	     32420 ns/op	       128.0 acquired/op	         1.000 peak-live	   27392 B/op	     527 allocs/op
+BenchmarkAcq/destination-reverse/d=0-2      	    8308	     21244 ns/op	         0 acquired/op	         0 peak-live	   34416 B/op	     529 allocs/op
+BenchmarkAcq/destination-reverse/d=1-2      	    8144	     21561 ns/op	         1.000 acquired/op	         1.000 peak-live	   34672 B/op	     532 allocs/op
+BenchmarkAcq/destination-reverse/d=16-2     	    6511	     24099 ns/op	        16.00 acquired/op	        16.00 peak-live	   36592 B/op	     562 allocs/op
+BenchmarkAcq/destination-reverse/d=128-2    	    3613	     45364 ns/op	       128.0 acquired/op	       128.0 peak-live	   50928 B/op	     786 allocs/op
+BenchmarkVM/short-host-traversal-2          	  333298	       465.1 ns/op	     672 B/op	      11 allocs/op
+BenchmarkVM/native-iteration-128-2          	   38966	      4634 ns/op	    4536 B/op	      11 allocs/op
+BenchmarkVM/native-short-traversals-128-2   	    4970	     32930 ns/op	   60880 B/op	     780 allocs/op
+BenchmarkVM/host-long-traversal-128-2       	   33218	      5371 ns/op	    6896 B/op	      14 allocs/op
+BenchmarkVM/host-short-traversals-128-2     	    4742	     32402 ns/op	   61968 B/op	     783 allocs/op
+BenchmarkVM/nested-native-11x11-2           	   28346	      6183 ns/op	    6320 B/op	      56 allocs/op
+BenchmarkVM/nested-host-11x11-2             	   30417	      5902 ns/op	    6352 B/op	      47 allocs/op
+BenchmarkVM/sort-short-traversals-128-2     	    1288	    132988 ns/op	  141779 B/op	    3340 allocs/op
+BenchmarkVM/collect-short-traversals-128-2  	    1207	    149638 ns/op	  226769 B/op	    3852 allocs/op
+BenchmarkVM/object-literal-traversals-128-2 	    4092	     45275 ns/op	   81360 B/op	    1292 allocs/op
+BenchmarkVM/loop-result-traversals-128-2    	    3697	     46414 ns/op	   61344 B/op	     787 allocs/op
+BenchmarkVM/count-native-128-2              	   25573	      7179 ns/op	    4584 B/op	      13 allocs/op
+BenchmarkVM/count-host-128-2                	   13566	     13182 ns/op	   14864 B/op	     271 allocs/op
+BenchmarkVM/to-array-host-128-2             	    8095	     22006 ns/op	   38416 B/op	     527 allocs/op
+BenchmarkVM/reverse-native-128-2            	   10000	     17729 ns/op	   21992 B/op	     397 allocs/op
+BenchmarkVM/reverse-host-128-2              	    7701	     23132 ns/op	   31304 B/op	     528 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2d/experiments/bench
+cpu: Apple M2 Max
+BenchmarkAcq/published-native/d=0-2         	   27250	      6568 ns/op	         0 acquired/op	         0 peak-live	    4584 B/op	      13 allocs/op
+BenchmarkAcq/published-native/d=1-2         	   26642	      6768 ns/op	         1.000 acquired/op	         1.000 peak-live	    4776 B/op	      15 allocs/op
+BenchmarkAcq/published-native/d=16-2        	   22324	      8127 ns/op	        16.00 acquired/op	        16.00 peak-live	    5736 B/op	      30 allocs/op
+BenchmarkAcq/published-native/d=128-2       	    9158	     16774 ns/op	       128.0 acquired/op	       128.0 peak-live	   12904 B/op	     142 allocs/op
+BenchmarkAcq/private-vm-traversal/d=0-2     	    5944	     29993 ns/op	         0 acquired/op	         0 peak-live	   57984 B/op	     782 allocs/op
+BenchmarkAcq/private-vm-traversal/d=1-2     	    5196	     30848 ns/op	         1.000 acquired/op	         1.000 peak-live	   58240 B/op	     785 allocs/op
+BenchmarkAcq/private-vm-traversal/d=16-2    	    4764	     32739 ns/op	        16.00 acquired/op	         1.000 peak-live	   60160 B/op	     815 allocs/op
+BenchmarkAcq/private-vm-traversal/d=128-2   	    3610	     50350 ns/op	       128.0 acquired/op	         1.000 peak-live	   74496 B/op	    1039 allocs/op
+BenchmarkAcq/private-count/d=0-2            	   15494	     11644 ns/op	         0 acquired/op	         0 peak-live	   10880 B/op	     270 allocs/op
+BenchmarkAcq/private-count/d=1-2            	   15082	     11916 ns/op	         1.000 acquired/op	         1.000 peak-live	   11136 B/op	     273 allocs/op
+BenchmarkAcq/private-count/d=16-2           	   12478	     14528 ns/op	        16.00 acquired/op	         1.000 peak-live	   13056 B/op	     303 allocs/op
+BenchmarkAcq/private-count/d=128-2          	    5733	     32216 ns/op	       128.0 acquired/op	         1.000 peak-live	   27392 B/op	     527 allocs/op
+BenchmarkAcq/destination-reverse/d=0-2      	    8508	     20783 ns/op	         0 acquired/op	         0 peak-live	   34416 B/op	     529 allocs/op
+BenchmarkAcq/destination-reverse/d=1-2      	    8382	     21116 ns/op	         1.000 acquired/op	         1.000 peak-live	   34672 B/op	     532 allocs/op
+BenchmarkAcq/destination-reverse/d=16-2     	    7839	     23916 ns/op	        16.00 acquired/op	        16.00 peak-live	   36592 B/op	     562 allocs/op
+BenchmarkAcq/destination-reverse/d=128-2    	    3711	     44438 ns/op	       128.0 acquired/op	       128.0 peak-live	   50928 B/op	     786 allocs/op
+BenchmarkVM/short-host-traversal-2          	  338857	       452.8 ns/op	     672 B/op	      11 allocs/op
+BenchmarkVM/native-iteration-128-2          	   40224	      4487 ns/op	    4536 B/op	      11 allocs/op
+BenchmarkVM/native-short-traversals-128-2   	    5646	     31597 ns/op	   60880 B/op	     780 allocs/op
+BenchmarkVM/host-long-traversal-128-2       	   34046	      5256 ns/op	    6896 B/op	      14 allocs/op
+BenchmarkVM/host-short-traversals-128-2     	    5725	     31163 ns/op	   61968 B/op	     783 allocs/op
+BenchmarkVM/nested-native-11x11-2           	   29756	      6015 ns/op	    6320 B/op	      56 allocs/op
+BenchmarkVM/nested-host-11x11-2             	   30787	      5759 ns/op	    6352 B/op	      47 allocs/op
+BenchmarkVM/sort-short-traversals-128-2     	    1321	    129446 ns/op	  141780 B/op	    3340 allocs/op
+BenchmarkVM/collect-short-traversals-128-2  	    1233	    145910 ns/op	  226768 B/op	    3852 allocs/op
+BenchmarkVM/object-literal-traversals-128-2 	    4035	     43981 ns/op	   81360 B/op	    1292 allocs/op
+BenchmarkVM/loop-result-traversals-128-2    	    3627	     45206 ns/op	   61344 B/op	     787 allocs/op
+BenchmarkVM/count-native-128-2              	   25320	      6934 ns/op	    4584 B/op	      13 allocs/op
+BenchmarkVM/count-host-128-2                	   13858	     12974 ns/op	   14864 B/op	     271 allocs/op
+BenchmarkVM/to-array-host-128-2             	    8232	     21584 ns/op	   38416 B/op	     527 allocs/op
+BenchmarkVM/reverse-native-128-2            	   10000	     16925 ns/op	   21992 B/op	     397 allocs/op
+BenchmarkVM/reverse-host-128-2              	    8612	     20817 ns/op	   31304 B/op	     528 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2d/experiments/bench
+cpu: Apple M2 Max
+BenchmarkAcq/published-native/d=0-2         	   26908	      6675 ns/op	         0 acquired/op	         0 peak-live	    4584 B/op	      13 allocs/op
+BenchmarkAcq/published-native/d=1-2         	   26017	      6848 ns/op	         1.000 acquired/op	         1.000 peak-live	    4776 B/op	      15 allocs/op
+BenchmarkAcq/published-native/d=16-2        	   22017	      8136 ns/op	        16.00 acquired/op	        16.00 peak-live	    5736 B/op	      30 allocs/op
+BenchmarkAcq/published-native/d=128-2       	   10738	     16752 ns/op	       128.0 acquired/op	       128.0 peak-live	   12904 B/op	     142 allocs/op
+BenchmarkAcq/private-vm-traversal/d=0-2     	    5964	     29967 ns/op	         0 acquired/op	         0 peak-live	   57984 B/op	     782 allocs/op
+BenchmarkAcq/private-vm-traversal/d=1-2     	    5023	     30552 ns/op	         1.000 acquired/op	         1.000 peak-live	   58240 B/op	     785 allocs/op
+BenchmarkAcq/private-vm-traversal/d=16-2    	    4833	     32682 ns/op	        16.00 acquired/op	         1.000 peak-live	   60160 B/op	     815 allocs/op
+BenchmarkAcq/private-vm-traversal/d=128-2   	    3528	     50112 ns/op	       128.0 acquired/op	         1.000 peak-live	   74496 B/op	    1039 allocs/op
+BenchmarkAcq/private-count/d=0-2            	   15408	     11703 ns/op	         0 acquired/op	         0 peak-live	   10880 B/op	     270 allocs/op
+BenchmarkAcq/private-count/d=1-2            	   15025	     11962 ns/op	         1.000 acquired/op	         1.000 peak-live	   11136 B/op	     273 allocs/op
+BenchmarkAcq/private-count/d=16-2           	   12434	     14605 ns/op	        16.00 acquired/op	         1.000 peak-live	   13056 B/op	     303 allocs/op
+BenchmarkAcq/private-count/d=128-2          	    5691	     32151 ns/op	       128.0 acquired/op	         1.000 peak-live	   27392 B/op	     527 allocs/op
+BenchmarkAcq/destination-reverse/d=0-2      	    8368	     20774 ns/op	         0 acquired/op	         0 peak-live	   34416 B/op	     529 allocs/op
+BenchmarkAcq/destination-reverse/d=1-2      	    8224	     21203 ns/op	         1.000 acquired/op	         1.000 peak-live	   34672 B/op	     532 allocs/op
+BenchmarkAcq/destination-reverse/d=16-2     	    7676	     24099 ns/op	        16.00 acquired/op	        16.00 peak-live	   36592 B/op	     562 allocs/op
+BenchmarkAcq/destination-reverse/d=128-2    	    3702	     44674 ns/op	       128.0 acquired/op	       128.0 peak-live	   50928 B/op	     786 allocs/op
+BenchmarkVM/short-host-traversal-2          	  341925	       460.0 ns/op	     672 B/op	      11 allocs/op
+BenchmarkVM/native-iteration-128-2          	   39459	      4548 ns/op	    4536 B/op	      11 allocs/op
+BenchmarkVM/native-short-traversals-128-2   	    5350	     32421 ns/op	   60880 B/op	     780 allocs/op
+BenchmarkVM/host-long-traversal-128-2       	   33793	      5305 ns/op	    6896 B/op	      14 allocs/op
+BenchmarkVM/host-short-traversals-128-2     	    5673	     31608 ns/op	   61968 B/op	     783 allocs/op
+BenchmarkVM/nested-native-11x11-2           	   29250	      6076 ns/op	    6320 B/op	      56 allocs/op
+BenchmarkVM/nested-host-11x11-2             	   30676	      5797 ns/op	    6352 B/op	      47 allocs/op
+BenchmarkVM/sort-short-traversals-128-2     	    1302	    130943 ns/op	  141779 B/op	    3340 allocs/op
+BenchmarkVM/collect-short-traversals-128-2  	    1232	    145658 ns/op	  226769 B/op	    3852 allocs/op
+BenchmarkVM/object-literal-traversals-128-2 	    4134	     43798 ns/op	   81360 B/op	    1292 allocs/op
+BenchmarkVM/loop-result-traversals-128-2    	    3757	     45352 ns/op	   61344 B/op	     787 allocs/op
+BenchmarkVM/count-native-128-2              	   25662	      6952 ns/op	    4584 B/op	      13 allocs/op
+BenchmarkVM/count-host-128-2                	   13772	     13026 ns/op	   14864 B/op	     271 allocs/op
+BenchmarkVM/to-array-host-128-2             	    8277	     21375 ns/op	   38416 B/op	     527 allocs/op
+BenchmarkVM/reverse-native-128-2            	   10000	     16773 ns/op	   21992 B/op	     397 allocs/op
+BenchmarkVM/reverse-host-128-2              	    8656	     20677 ns/op	   31304 B/op	     528 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2d/experiments/bench
+cpu: Apple M2 Max
+BenchmarkAcq/published-native/d=0-2         	   26527	      6882 ns/op	         0 acquired/op	         0 peak-live	    4584 B/op	      13 allocs/op
+BenchmarkAcq/published-native/d=1-2         	   25887	      6915 ns/op	         1.000 acquired/op	         1.000 peak-live	    4776 B/op	      15 allocs/op
+BenchmarkAcq/published-native/d=16-2        	   22048	      8161 ns/op	        16.00 acquired/op	        16.00 peak-live	    5736 B/op	      30 allocs/op
+BenchmarkAcq/published-native/d=128-2       	   10765	     16799 ns/op	       128.0 acquired/op	       128.0 peak-live	   12904 B/op	     142 allocs/op
+BenchmarkAcq/private-vm-traversal/d=0-2     	    5929	     30043 ns/op	         0 acquired/op	         0 peak-live	   57984 B/op	     782 allocs/op
+BenchmarkAcq/private-vm-traversal/d=1-2     	    5192	     30224 ns/op	         1.000 acquired/op	         1.000 peak-live	   58240 B/op	     785 allocs/op
+BenchmarkAcq/private-vm-traversal/d=16-2    	    5505	     32714 ns/op	        16.00 acquired/op	         1.000 peak-live	   60160 B/op	     815 allocs/op
+BenchmarkAcq/private-vm-traversal/d=128-2   	    3477	     50171 ns/op	       128.0 acquired/op	         1.000 peak-live	   74496 B/op	    1039 allocs/op
+BenchmarkAcq/private-count/d=0-2            	   15391	     11729 ns/op	         0 acquired/op	         0 peak-live	   10880 B/op	     270 allocs/op
+BenchmarkAcq/private-count/d=1-2            	   14997	     11971 ns/op	         1.000 acquired/op	         1.000 peak-live	   11136 B/op	     273 allocs/op
+BenchmarkAcq/private-count/d=16-2           	   12322	     14549 ns/op	        16.00 acquired/op	         1.000 peak-live	   13056 B/op	     303 allocs/op
+BenchmarkAcq/private-count/d=128-2          	    5725	     31853 ns/op	       128.0 acquired/op	         1.000 peak-live	   27392 B/op	     527 allocs/op
+BenchmarkAcq/destination-reverse/d=0-2      	    8754	     20831 ns/op	         0 acquired/op	         0 peak-live	   34416 B/op	     529 allocs/op
+BenchmarkAcq/destination-reverse/d=1-2      	    8534	     20957 ns/op	         1.000 acquired/op	         1.000 peak-live	   34672 B/op	     532 allocs/op
+BenchmarkAcq/destination-reverse/d=16-2     	    7717	     23980 ns/op	        16.00 acquired/op	        16.00 peak-live	   36592 B/op	     562 allocs/op
+BenchmarkAcq/destination-reverse/d=128-2    	    3687	     44822 ns/op	       128.0 acquired/op	       128.0 peak-live	   50928 B/op	     786 allocs/op
+BenchmarkVM/short-host-traversal-2          	  339322	       452.4 ns/op	     672 B/op	      11 allocs/op
+BenchmarkVM/native-iteration-128-2          	   39883	      4504 ns/op	    4536 B/op	      11 allocs/op
+BenchmarkVM/native-short-traversals-128-2   	    5718	     31900 ns/op	   60880 B/op	     780 allocs/op
+BenchmarkVM/host-long-traversal-128-2       	   34074	      5313 ns/op	    6896 B/op	      14 allocs/op
+BenchmarkVM/host-short-traversals-128-2     	    5714	     31862 ns/op	   61968 B/op	     783 allocs/op
+BenchmarkVM/nested-native-11x11-2           	   29348	      6071 ns/op	    6320 B/op	      56 allocs/op
+BenchmarkVM/nested-host-11x11-2             	   30705	      5831 ns/op	    6352 B/op	      47 allocs/op
+BenchmarkVM/sort-short-traversals-128-2     	    1322	    130008 ns/op	  141779 B/op	    3340 allocs/op
+BenchmarkVM/collect-short-traversals-128-2  	    1222	    147560 ns/op	  226769 B/op	    3852 allocs/op
+BenchmarkVM/object-literal-traversals-128-2 	    3849	     44325 ns/op	   81360 B/op	    1292 allocs/op
+BenchmarkVM/loop-result-traversals-128-2    	    3579	     45944 ns/op	   61344 B/op	     787 allocs/op
+BenchmarkVM/count-native-128-2              	   25599	      7078 ns/op	    4584 B/op	      13 allocs/op
+BenchmarkVM/count-host-128-2                	   13779	     13066 ns/op	   14864 B/op	     271 allocs/op
+BenchmarkVM/to-array-host-128-2             	    8317	     21546 ns/op	   38416 B/op	     527 allocs/op
+BenchmarkVM/reverse-native-128-2            	   10000	     16872 ns/op	   21992 B/op	     397 allocs/op
+BenchmarkVM/reverse-host-128-2              	    8560	     20916 ns/op	   31304 B/op	     528 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2d/experiments/bench
+cpu: Apple M2 Max
+BenchmarkAcq/published-native/d=0-2         	   26841	      6699 ns/op	         0 acquired/op	         0 peak-live	    4584 B/op	      13 allocs/op
+BenchmarkAcq/published-native/d=1-2         	   26479	      6816 ns/op	         1.000 acquired/op	         1.000 peak-live	    4776 B/op	      15 allocs/op
+BenchmarkAcq/published-native/d=16-2        	   22075	      8140 ns/op	        16.00 acquired/op	        16.00 peak-live	    5736 B/op	      30 allocs/op
+BenchmarkAcq/published-native/d=128-2       	   10707	     16837 ns/op	       128.0 acquired/op	       128.0 peak-live	   12904 B/op	     142 allocs/op
+BenchmarkAcq/private-vm-traversal/d=0-2     	    4922	     30490 ns/op	         0 acquired/op	         0 peak-live	   57984 B/op	     782 allocs/op
+BenchmarkAcq/private-vm-traversal/d=1-2     	    5066	     30457 ns/op	         1.000 acquired/op	         1.000 peak-live	   58240 B/op	     785 allocs/op
+BenchmarkAcq/private-vm-traversal/d=16-2    	    5487	     32761 ns/op	        16.00 acquired/op	         1.000 peak-live	   60160 B/op	     815 allocs/op
+BenchmarkAcq/private-vm-traversal/d=128-2   	    3502	     50397 ns/op	       128.0 acquired/op	         1.000 peak-live	   74496 B/op	    1039 allocs/op
+BenchmarkAcq/private-count/d=0-2            	   15390	     11740 ns/op	         0 acquired/op	         0 peak-live	   10880 B/op	     270 allocs/op
+BenchmarkAcq/private-count/d=1-2            	   15002	     11971 ns/op	         1.000 acquired/op	         1.000 peak-live	   11136 B/op	     273 allocs/op
+BenchmarkAcq/private-count/d=16-2           	   12350	     14498 ns/op	        16.00 acquired/op	         1.000 peak-live	   13056 B/op	     303 allocs/op
+BenchmarkAcq/private-count/d=128-2          	    5936	     32020 ns/op	       128.0 acquired/op	         1.000 peak-live	   27392 B/op	     527 allocs/op
+BenchmarkAcq/destination-reverse/d=0-2      	    9042	     20930 ns/op	         0 acquired/op	         0 peak-live	   34416 B/op	     529 allocs/op
+BenchmarkAcq/destination-reverse/d=1-2      	    8743	     21049 ns/op	         1.000 acquired/op	         1.000 peak-live	   34672 B/op	     532 allocs/op
+BenchmarkAcq/destination-reverse/d=16-2     	    7947	     23932 ns/op	        16.00 acquired/op	        16.00 peak-live	   36592 B/op	     562 allocs/op
+BenchmarkAcq/destination-reverse/d=128-2    	    3751	     44576 ns/op	       128.0 acquired/op	       128.0 peak-live	   50928 B/op	     786 allocs/op
+BenchmarkVM/short-host-traversal-2          	  344420	       455.0 ns/op	     672 B/op	      11 allocs/op
+BenchmarkVM/native-iteration-128-2          	   39487	      4524 ns/op	    4536 B/op	      11 allocs/op
+BenchmarkVM/native-short-traversals-128-2   	    5617	     32031 ns/op	   60880 B/op	     780 allocs/op
+BenchmarkVM/host-long-traversal-128-2       	   33657	      5381 ns/op	    6896 B/op	      14 allocs/op
+BenchmarkVM/host-short-traversals-128-2     	    5238	     33972 ns/op	   61968 B/op	     783 allocs/op
+BenchmarkVM/nested-native-11x11-2           	   28573	      6266 ns/op	    6320 B/op	      56 allocs/op
+BenchmarkVM/nested-host-11x11-2             	   29737	      6031 ns/op	    6352 B/op	      47 allocs/op
+BenchmarkVM/sort-short-traversals-128-2     	    1268	    136231 ns/op	  141779 B/op	    3340 allocs/op
+BenchmarkVM/collect-short-traversals-128-2  	    1174	    153317 ns/op	  226768 B/op	    3852 allocs/op
+BenchmarkVM/object-literal-traversals-128-2 	    3940	     44269 ns/op	   81360 B/op	    1292 allocs/op
+BenchmarkVM/loop-result-traversals-128-2    	    3651	     45705 ns/op	   61344 B/op	     787 allocs/op
+BenchmarkVM/count-native-128-2              	   25172	      7041 ns/op	    4584 B/op	      13 allocs/op
+BenchmarkVM/count-host-128-2                	   13726	     13058 ns/op	   14864 B/op	     271 allocs/op
+BenchmarkVM/to-array-host-128-2             	    8366	     21490 ns/op	   38416 B/op	     527 allocs/op
+BenchmarkVM/reverse-native-128-2            	   10000	     16967 ns/op	   21992 B/op	     397 allocs/op
+BenchmarkVM/reverse-host-128-2              	    8608	     20759 ns/op	   31304 B/op	     528 allocs/op
+PASS

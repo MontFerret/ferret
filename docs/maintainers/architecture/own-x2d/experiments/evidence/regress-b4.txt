@@ -1,0 +1,1533 @@
+ok  	github.com/MontFerret/ferret/v2	1.060s
+ok  	github.com/MontFerret/ferret/v2/compat	0.344s
+ok  	github.com/MontFerret/ferret/v2/compat/compiler	0.791s
+?   	github.com/MontFerret/ferret/v2/compat/runtime	[no test files]
+ok  	github.com/MontFerret/ferret/v2/compat/runtime/core	0.918s
+ok  	github.com/MontFerret/ferret/v2/compat/runtime/values	1.072s
+ok  	github.com/MontFerret/ferret/v2/compat/runtime/values/types	1.207s
+ok  	github.com/MontFerret/ferret/v2/pkg/asm	1.366s
+ok  	github.com/MontFerret/ferret/v2/pkg/bytecode	1.472s
+ok  	github.com/MontFerret/ferret/v2/pkg/bytecode/artifact	1.675s
+?   	github.com/MontFerret/ferret/v2/pkg/bytecode/format	[no test files]
+ok  	github.com/MontFerret/ferret/v2/pkg/bytecode/format/json	1.820s
+ok  	github.com/MontFerret/ferret/v2/pkg/bytecode/format/msgpack	1.969s
+ok  	github.com/MontFerret/ferret/v2/pkg/bytecode/internal/persist	2.013s
+ok  	github.com/MontFerret/ferret/v2/pkg/compiler	2.620s
+ok  	github.com/MontFerret/ferret/v2/pkg/compiler/internal	1.774s
+ok  	github.com/MontFerret/ferret/v2/pkg/compiler/internal/core	1.911s
+ok  	github.com/MontFerret/ferret/v2/pkg/compiler/internal/optimization	2.083s
+ok  	github.com/MontFerret/ferret/v2/pkg/debugger	2.374s
+ok  	github.com/MontFerret/ferret/v2/pkg/diagnostics	2.221s
+ok  	github.com/MontFerret/ferret/v2/pkg/encoding	2.188s
+ok  	github.com/MontFerret/ferret/v2/pkg/encoding/internal/codecutil	2.269s
+ok  	github.com/MontFerret/ferret/v2/pkg/encoding/json	2.279s
+ok  	github.com/MontFerret/ferret/v2/pkg/encoding/msgpack	2.165s
+--- FAIL: TestDebugTerminationRetainsResourceCleanupFailures (0.03s)
+    --- FAIL: TestDebugTerminationRetainsResourceCleanupFailures/cancel (0.03s)
+        debug_session_cleanup_test.go:120: termination lost causes: &{Error:context canceled Output:<nil> Reason:terminated HitBreakpointIDs:[] Location:{Location:{Position:{Line:5 Column:1} SourceName:anonymous} Span:{Start:103 End:124}} Depth:0}
+    --- FAIL: TestDebugTerminationRetainsResourceCleanupFailures/deadline (0.00s)
+        debug_session_cleanup_test.go:120: termination lost causes: &{Error:context deadline exceeded Output:<nil> Reason:terminated HitBreakpointIDs:[] Location:{Location:{Position:{Line:5 Column:1} SourceName:anonymous} Span:{Start:103 End:124}} Depth:0}
+    --- FAIL: TestDebugTerminationRetainsResourceCleanupFailures/close (0.00s)
+        debug_session_cleanup_test.go:120: termination lost causes: &{Error:context canceled Output:<nil> Reason:terminated HitBreakpointIDs:[] Location:{Location:{Position:{Line:5 Column:1} SourceName:anonymous} Span:{Start:103 End:124}} Depth:0}
+    --- FAIL: TestDebugTerminationRetainsResourceCleanupFailures/close_runtime_error (0.00s)
+        debug_session_cleanup_test.go:120: termination lost causes: &{Error:context canceled
+            host failure Output:<nil> Reason:terminated HitBreakpointIDs:[] Location:{Location:{Position:{Line:5 Column:1} SourceName:anonymous} Span:{Start:103 End:124}} Depth:0}
+    --- FAIL: TestDebugTerminationRetainsResourceCleanupFailures/runtime_error (0.00s)
+        debug_session_cleanup_test.go:120: termination lost causes: &{Error:host failure Output:<nil> Reason:terminated HitBreakpointIDs:[] Location:{Location:{Position:{Line:0 Column:0} SourceName:} Span:{Start:0 End:0}} Depth:0}
+--- FAIL: TestSessionRunClosesResultWhenRequestedCodecIsMissing (0.00s)
+    output_test.go:83: expected missing-codec path to close encountered result resources once, got 0 closes
+--- FAIL: TestSessionAfterRunFailurePreservesOutputAndResourceOwnership (0.00s)
+    --- FAIL: TestSessionAfterRunFailurePreservesOutputAndResourceOwnership/missing_codec (0.00s)
+        session_output_hooks_test.go:62: Run retained its materialized VM result
+--- FAIL: TestRunPanicClosesMaterializedResultAndTemporaryResources (0.00s)
+    --- FAIL: TestRunPanicClosesMaterializedResultAndTemporaryResources/after_hook (0.00s)
+        session_output_hooks_test.go:149: panic cleanup: result=0 session=1 plan=1
+FAIL
+FAIL	github.com/MontFerret/ferret/v2/pkg/engine	2.497s
+ok  	github.com/MontFerret/ferret/v2/pkg/engine/internal/bootstrap	2.128s
+ok  	github.com/MontFerret/ferret/v2/pkg/engine/internal/host	2.054s
+ok  	github.com/MontFerret/ferret/v2/pkg/engine/internal/resource	2.082s
+ok  	github.com/MontFerret/ferret/v2/pkg/engine/internal/session	1.887s
+ok  	github.com/MontFerret/ferret/v2/pkg/formatter	3.420s
+ok  	github.com/MontFerret/ferret/v2/pkg/formatter/internal	3.334s
+ok  	github.com/MontFerret/ferret/v2/pkg/fs	2.128s
+?   	github.com/MontFerret/ferret/v2/pkg/internal/debugmap	[no test files]
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/debugpoint	2.235s
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/encodingownership	2.316s
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/operator	2.193s
+?   	github.com/MontFerret/ferret/v2/pkg/internal/ownscope	[no test files]
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/sourceoffset	2.247s
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/valueset	1.958s
+ok  	github.com/MontFerret/ferret/v2/pkg/logging	1.991s
+?   	github.com/MontFerret/ferret/v2/pkg/module	[no test files]
+ok  	github.com/MontFerret/ferret/v2/pkg/net	2.077s
+ok  	github.com/MontFerret/ferret/v2/pkg/net/http	2.282s
+?   	github.com/MontFerret/ferret/v2/pkg/own	[no test files]
+ok  	github.com/MontFerret/ferret/v2/pkg/parser	4.272s
+ok  	github.com/MontFerret/ferret/v2/pkg/parser/diagnostics	2.821s
+?   	github.com/MontFerret/ferret/v2/pkg/parser/fql	[no test files]
+?   	github.com/MontFerret/ferret/v2/pkg/parser/internal/lexinput	[no test files]
+?   	github.com/MontFerret/ferret/v2/pkg/parser/tools	[no test files]
+ok  	github.com/MontFerret/ferret/v2/pkg/rnd	1.728s
+.
+1 total assertion
+
+....
+5 total assertions
+
+......
+11 total assertions
+
+...
+14 total assertions
+
+.
+15 total assertions
+
+..............
+29 total assertions
+
+...
+32 total assertions
+
+..
+34 total assertions
+
+..
+36 total assertions
+
+..
+38 total assertions
+
+.
+39 total assertions
+
+..
+41 total assertions
+
+.......
+48 total assertions
+
+...............................................................
+111 total assertions
+
+.........................................................
+168 total assertions
+
+......................
+190 total assertions
+
+.
+191 total assertions
+
+...............
+206 total assertions
+
+....
+210 total assertions
+
+.......
+217 total assertions
+
+...
+220 total assertions
+
+...
+223 total assertions
+
+......
+229 total assertions
+
+....
+233 total assertions
+
+................................................
+281 total assertions
+
+..
+283 total assertions
+
+...
+286 total assertions
+
+..
+288 total assertions
+
+...
+291 total assertions
+
+...
+294 total assertions
+
+...
+297 total assertions
+
+--- FAIL: TestForEachPreservesTraversalAndCloseErrors (0.00s)
+    --- FAIL: TestForEachPreservesTraversalAndCloseErrors/next (0.00s)
+        iterator_close_test.go:54: closed 0 times, want 1
+    --- FAIL: TestForEachPreservesTraversalAndCloseErrors/predicate (0.00s)
+        iterator_close_test.go:54: closed 0 times, want 1
+    --- FAIL: TestForEachPreservesTraversalAndCloseErrors/close (0.00s)
+        iterator_close_test.go:41: lost error: <nil>
+    --- FAIL: TestForEachPreservesTraversalAndCloseErrors/both_next (0.00s)
+        iterator_close_test.go:41: lost error: traversal failed
+    --- FAIL: TestForEachPreservesTraversalAndCloseErrors/both_predicate (0.00s)
+        iterator_close_test.go:41: lost error: traversal failed
+    --- FAIL: TestForEachPreservesTraversalAndCloseErrors/eof (0.00s)
+        iterator_close_test.go:54: closed 0 times, want 1
+    --- FAIL: TestForEachPreservesTraversalAndCloseErrors/stop (0.00s)
+        iterator_close_test.go:54: closed 0 times, want 1
+.
+298 total assertions
+
+....
+302 total assertions
+
+......
+308 total assertions
+
+......
+314 total assertions
+
+..
+316 total assertions
+
+.................
+333 total assertions
+
+.
+334 total assertions
+
+.....................
+355 total assertions
+
+...
+358 total assertions
+
+....
+362 total assertions
+
+.....
+367 total assertions
+
+
+367 total assertions
+
+
+367 total assertions
+
+...
+370 total assertions
+
+...............................................................................
+449 total assertions
+
+....
+453 total assertions
+
+.......
+460 total assertions
+
+.......
+467 total assertions
+
+............
+479 total assertions
+
+............
+491 total assertions
+
+...
+494 total assertions
+
+...
+497 total assertions
+
+...
+500 total assertions
+
+..
+502 total assertions
+
+.
+503 total assertions
+
+..............
+517 total assertions
+
+.....
+522 total assertions
+
+..
+524 total assertions
+
+..
+526 total assertions
+
+...
+529 total assertions
+
+....
+533 total assertions
+
+.........
+542 total assertions
+
+...................................................................................
+625 total assertions
+
+FAIL
+FAIL	github.com/MontFerret/ferret/v2/pkg/runtime	1.026s
+...
+3 total assertions
+
+..
+5 total assertions
+
+--- FAIL: TestDecodeIteratorFailuresAndCancellation (0.00s)
+    --- FAIL: TestDecodeIteratorFailuresAndCancellation/deadline_is_not_exhaustion (0.00s)
+        conversion_behavior_test.go:141: iterator was not closed
+    --- FAIL: TestDecodeIteratorFailuresAndCancellation/close_failure (0.00s)
+        conversion_behavior_test.go:152: expected close error, got <nil>
+...........
+16 total assertions
+
+..
+18 total assertions
+
+..
+20 total assertions
+
+....
+24 total assertions
+
+..
+26 total assertions
+
+..
+28 total assertions
+
+..x
+Failures:
+
+  * $WORK/trees/b4/pkg/sdk/decode_test.go 
+  Line 287:
+  Expected: true
+  Actual:   false
+
+
+31 total assertions
+
+...
+34 total assertions
+
+.
+35 total assertions
+
+.
+36 total assertions
+
+.
+37 total assertions
+
+--- FAIL: TestDecode (0.00s)
+......
+43 total assertions
+
+....
+47 total assertions
+
+....
+51 total assertions
+
+..
+53 total assertions
+
+..
+55 total assertions
+
+....
+59 total assertions
+
+....
+63 total assertions
+
+FAIL
+FAIL	github.com/MontFerret/ferret/v2/pkg/sdk	0.957s
+ok  	github.com/MontFerret/ferret/v2/pkg/sdk/sdktest	1.202s
+ok  	github.com/MontFerret/ferret/v2/pkg/source	1.357s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib	1.563s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/arrays	1.628s
+--- FAIL: TestRegisteredCompatibilityPreservesHostFailures (0.00s)
+    --- FAIL: TestRegisteredCompatibilityPreservesHostFailures/collections::count/host_failed (0.00s)
+        compatibility_test.go:68: lost host or cleanup error: host failed
+    --- FAIL: TestRegisteredCompatibilityPreservesHostFailures/collections::count_distinct/host_failed (0.00s)
+        compatibility_test.go:68: lost host or cleanup error: host failed
+    --- FAIL: TestRegisteredCompatibilityPreservesHostFailures/collections::includes/host_failed (0.00s)
+        compatibility_test.go:68: lost host or cleanup error: host failed
+    --- FAIL: TestRegisteredCompatibilityPreservesHostFailures/collections::reverse/host_failed (0.00s)
+        compatibility_test.go:68: lost host or cleanup error: host failed
+    --- FAIL: TestRegisteredCompatibilityPreservesHostFailures/count/host_failed (0.00s)
+        compatibility_test.go:68: lost host or cleanup error: host failed
+    --- FAIL: TestRegisteredCompatibilityPreservesHostFailures/count_distinct/host_failed (0.00s)
+        compatibility_test.go:68: lost host or cleanup error: host failed
+    --- FAIL: TestRegisteredCompatibilityPreservesHostFailures/includes/host_failed (0.00s)
+        compatibility_test.go:68: lost host or cleanup error: host failed
+    --- FAIL: TestRegisteredCompatibilityPreservesHostFailures/reverse/host_failed (0.00s)
+        compatibility_test.go:68: lost host or cleanup error: host failed
+    --- FAIL: TestRegisteredCompatibilityPreservesHostFailures/collections::count/context_canceled (0.00s)
+        compatibility_test.go:68: lost host or cleanup error: context canceled
+    --- FAIL: TestRegisteredCompatibilityPreservesHostFailures/collections::count_distinct/context_canceled (0.00s)
+        compatibility_test.go:68: lost host or cleanup error: context canceled
+    --- FAIL: TestRegisteredCompatibilityPreservesHostFailures/collections::includes/context_canceled (0.00s)
+        compatibility_test.go:68: lost host or cleanup error: context canceled
+    --- FAIL: TestRegisteredCompatibilityPreservesHostFailures/collections::reverse/context_canceled (0.00s)
+        compatibility_test.go:68: lost host or cleanup error: context canceled
+    --- FAIL: TestRegisteredCompatibilityPreservesHostFailures/count/context_canceled (0.00s)
+        compatibility_test.go:68: lost host or cleanup error: context canceled
+    --- FAIL: TestRegisteredCompatibilityPreservesHostFailures/count_distinct/context_canceled (0.00s)
+        compatibility_test.go:68: lost host or cleanup error: context canceled
+    --- FAIL: TestRegisteredCompatibilityPreservesHostFailures/includes/context_canceled (0.00s)
+        compatibility_test.go:68: lost host or cleanup error: context canceled
+    --- FAIL: TestRegisteredCompatibilityPreservesHostFailures/reverse/context_canceled (0.00s)
+        compatibility_test.go:68: lost host or cleanup error: context canceled
+--- FAIL: TestCollectionContextStates (0.00s)
+    --- FAIL: TestCollectionContextStates/Nil/count (0.00s)
+        context_contract_test.go:62: scan ownership changed
+    --- FAIL: TestCollectionContextStates/Nil/distinct (0.00s)
+        context_contract_test.go:62: scan ownership changed
+    --- FAIL: TestCollectionContextStates/Nil/includes (0.00s)
+        context_contract_test.go:62: scan ownership changed
+    --- FAIL: TestCollectionContextStates/Open/count (0.00s)
+        context_contract_test.go:62: scan ownership changed
+    --- FAIL: TestCollectionContextStates/Open/distinct (0.00s)
+        context_contract_test.go:62: scan ownership changed
+    --- FAIL: TestCollectionContextStates/Open/includes (0.00s)
+        context_contract_test.go:62: scan ownership changed
+    --- FAIL: TestCollectionContextStates/Closed/count (0.00s)
+        context_contract_test.go:62: scan ownership changed
+    --- FAIL: TestCollectionContextStates/Closed/distinct (0.00s)
+        context_contract_test.go:62: scan ownership changed
+    --- FAIL: TestCollectionContextStates/Closed/includes (0.00s)
+        context_contract_test.go:62: scan ownership changed
+    --- FAIL: TestCollectionContextStates/Deadline/count (0.00s)
+        context_contract_test.go:62: scan ownership changed
+    --- FAIL: TestCollectionContextStates/Deadline/distinct (0.00s)
+        context_contract_test.go:62: scan ownership changed
+    --- FAIL: TestCollectionContextStates/Deadline/includes (0.00s)
+        context_contract_test.go:62: scan ownership changed
+    --- FAIL: TestCollectionContextStates/Layered/count (0.00s)
+        context_contract_test.go:62: scan ownership changed
+    --- FAIL: TestCollectionContextStates/Layered/distinct (0.00s)
+        context_contract_test.go:62: scan ownership changed
+    --- FAIL: TestCollectionContextStates/Layered/includes (0.00s)
+        context_contract_test.go:62: scan ownership changed
+--- FAIL: TestLayeredScanCancellationPreservesCauses (0.00s)
+    --- FAIL: TestLayeredScanCancellationPreservesCauses/count/next (0.00s)
+        context_contract_test.go:146: lost failure: 0, host operation
+    --- FAIL: TestLayeredScanCancellationPreservesCauses/count/eof (0.00s)
+        context_contract_test.go:146: lost failure: 0, <nil>
+    --- FAIL: TestLayeredScanCancellationPreservesCauses/count/close (0.00s)
+        context_contract_test.go:146: lost failure: 2, <nil>
+    --- FAIL: TestLayeredScanCancellationPreservesCauses/distinct/next (0.00s)
+        context_contract_test.go:146: lost failure: 0, host operation
+    --- FAIL: TestLayeredScanCancellationPreservesCauses/distinct/equality (0.00s)
+        context_contract_test.go:146: lost failure: 0, host operation
+    --- FAIL: TestLayeredScanCancellationPreservesCauses/distinct/eof (0.00s)
+        context_contract_test.go:146: lost failure: 0, <nil>
+    --- FAIL: TestLayeredScanCancellationPreservesCauses/distinct/close (0.00s)
+        context_contract_test.go:146: lost failure: 1, <nil>
+    --- FAIL: TestLayeredScanCancellationPreservesCauses/includes/next (0.00s)
+        context_contract_test.go:146: lost failure: false, host operation
+    --- FAIL: TestLayeredScanCancellationPreservesCauses/includes/equality (0.00s)
+        context_contract_test.go:146: lost failure: false, host operation
+    --- FAIL: TestLayeredScanCancellationPreservesCauses/includes/eof (0.00s)
+        context_contract_test.go:146: lost failure: false, <nil>
+    --- FAIL: TestLayeredScanCancellationPreservesCauses/includes/close (0.00s)
+        context_contract_test.go:146: lost failure: true, <nil>
+..
+2 total assertions
+
+..
+4 total assertions
+
+..
+6 total assertions
+
+..
+8 total assertions
+
+..
+10 total assertions
+
+..
+12 total assertions
+
+..
+14 total assertions
+
+..
+16 total assertions
+
+..
+18 total assertions
+
+..
+20 total assertions
+
+..
+22 total assertions
+
+..
+24 total assertions
+
+..
+26 total assertions
+
+..
+28 total assertions
+
+..
+30 total assertions
+
+..
+32 total assertions
+
+..
+34 total assertions
+
+..
+36 total assertions
+
+..........
+46 total assertions
+
+........
+54 total assertions
+
+........
+62 total assertions
+
+..
+64 total assertions
+
+..
+66 total assertions
+
+......
+72 total assertions
+
+......
+78 total assertions
+
+..........
+88 total assertions
+
+--- FAIL: TestReverseClosesPopulatedDestination (0.00s)
+    --- FAIL: TestReverseClosesPopulatedDestination/At/1 (0.00s)
+        reverse_contract_test.go:84: lost failure: , operation
+    --- FAIL: TestReverseClosesPopulatedDestination/At/2 (0.00s)
+        reverse_contract_test.go:84: lost failure: , operation
+    --- FAIL: TestReverseClosesPopulatedDestination/At/3 (0.00s)
+        reverse_contract_test.go:84: lost failure: , operation
+    --- FAIL: TestReverseClosesPopulatedDestination/Append/1 (0.00s)
+        reverse_contract_test.go:84: lost failure: , operation
+    --- FAIL: TestReverseClosesPopulatedDestination/Append/2 (0.00s)
+        reverse_contract_test.go:84: lost failure: , operation
+    --- FAIL: TestReverseClosesPopulatedDestination/Append/3 (0.00s)
+        reverse_contract_test.go:84: lost failure: , operation
+--- FAIL: TestReverseFailureOwnership (0.00s)
+    --- FAIL: TestReverseFailureOwnership/At (0.00s)
+        reverse_contract_test.go:151: incomplete destination not closed exactly once
+    --- FAIL: TestReverseFailureOwnership/At+cleanup (0.00s)
+        reverse_contract_test.go:146: cleanup error lost: operation
+    --- FAIL: TestReverseFailureOwnership/Append (0.00s)
+        reverse_contract_test.go:151: incomplete destination not closed exactly once
+    --- FAIL: TestReverseFailureOwnership/Append+cleanup (0.00s)
+        reverse_contract_test.go:146: cleanup error lost: operation
+    --- FAIL: TestReverseFailureOwnership/cancel-At (0.00s)
+        reverse_contract_test.go:151: incomplete destination not closed exactly once
+    --- FAIL: TestReverseFailureOwnership/cancel-At+cleanup (0.00s)
+        reverse_contract_test.go:146: cleanup error lost: context canceled
+    --- FAIL: TestReverseFailureOwnership/cancel-Append (0.00s)
+        reverse_contract_test.go:151: incomplete destination not closed exactly once
+    --- FAIL: TestReverseFailureOwnership/cancel-Append+cleanup (0.00s)
+        reverse_contract_test.go:146: cleanup error lost: context canceled
+.
+89 total assertions
+
+.
+90 total assertions
+
+.
+91 total assertions
+
+..
+93 total assertions
+
+..
+95 total assertions
+
+..
+97 total assertions
+
+..
+99 total assertions
+
+..
+101 total assertions
+
+..
+103 total assertions
+
+..
+105 total assertions
+
+...
+108 total assertions
+
+--- FAIL: TestOwnedScans (0.00s)
+    --- FAIL: TestOwnedScans/count/empty (0.00s)
+        scan_contract_test.go:172: ownership: iterations 1, closes 0, source closes 0
+    --- FAIL: TestOwnedScans/count/success (0.00s)
+        scan_contract_test.go:172: ownership: iterations 1, closes 0, source closes 0
+    --- FAIL: TestOwnedScans/count/next (0.00s)
+        scan_contract_test.go:172: ownership: iterations 1, closes 0, source closes 0
+    --- FAIL: TestOwnedScans/count/next+close (0.00s)
+        scan_contract_test.go:144: lost failure: traversal; want traversal, close
+    --- FAIL: TestOwnedScans/count/next+close-canceled (0.00s)
+        scan_contract_test.go:144: lost failure: traversal; want traversal, context canceled
+    --- FAIL: TestOwnedScans/count/close (0.00s)
+        scan_contract_test.go:144: lost failure: <nil>; want <nil>, close
+    --- FAIL: TestOwnedScans/count/cancel (0.00s)
+        scan_contract_test.go:172: ownership: iterations 1, closes 0, source closes 0
+    --- FAIL: TestOwnedScans/count/cancel+close (0.00s)
+        scan_contract_test.go:144: lost failure: context canceled; want context canceled, close
+    --- FAIL: TestOwnedScans/count/cancel-eof (0.00s)
+        scan_contract_test.go:172: ownership: iterations 1, closes 0, source closes 0
+    --- FAIL: TestOwnedScans/count/cancel-close (0.00s)
+        scan_contract_test.go:144: lost failure: <nil>; want <nil>, close
+    --- FAIL: TestOwnedScans/count/cancel-close-success (0.00s)
+        scan_contract_test.go:172: ownership: iterations 1, closes 0, source closes 0
+    --- FAIL: TestOwnedScans/distinct/empty (0.00s)
+        scan_contract_test.go:172: ownership: iterations 1, closes 0, source closes 0
+    --- FAIL: TestOwnedScans/distinct/success (0.00s)
+        scan_contract_test.go:172: ownership: iterations 1, closes 0, source closes 0
+    --- FAIL: TestOwnedScans/distinct/next (0.00s)
+        scan_contract_test.go:172: ownership: iterations 1, closes 0, source closes 0
+    --- FAIL: TestOwnedScans/distinct/next+close (0.00s)
+        scan_contract_test.go:144: lost failure: traversal; want traversal, close
+    --- FAIL: TestOwnedScans/distinct/next+close-canceled (0.00s)
+        scan_contract_test.go:144: lost failure: traversal; want traversal, context canceled
+    --- FAIL: TestOwnedScans/distinct/close (0.00s)
+        scan_contract_test.go:144: lost failure: <nil>; want <nil>, close
+    --- FAIL: TestOwnedScans/distinct/cancel (0.00s)
+        scan_contract_test.go:172: ownership: iterations 1, closes 0, source closes 0
+    --- FAIL: TestOwnedScans/distinct/cancel+close (0.00s)
+        scan_contract_test.go:144: lost failure: context canceled; want context canceled, close
+    --- FAIL: TestOwnedScans/distinct/cancel-eof (0.00s)
+        scan_contract_test.go:172: ownership: iterations 1, closes 0, source closes 0
+    --- FAIL: TestOwnedScans/distinct/cancel-close (0.00s)
+        scan_contract_test.go:144: lost failure: <nil>; want <nil>, close
+    --- FAIL: TestOwnedScans/distinct/cancel-close-success (0.00s)
+        scan_contract_test.go:172: ownership: iterations 1, closes 0, source closes 0
+    --- FAIL: TestOwnedScans/includes/empty (0.00s)
+        scan_contract_test.go:172: ownership: iterations 1, closes 0, source closes 0
+    --- FAIL: TestOwnedScans/includes/success (0.00s)
+        scan_contract_test.go:172: ownership: iterations 1, closes 0, source closes 0
+    --- FAIL: TestOwnedScans/includes/next (0.00s)
+        scan_contract_test.go:172: ownership: iterations 1, closes 0, source closes 0
+    --- FAIL: TestOwnedScans/includes/next+close (0.00s)
+        scan_contract_test.go:144: lost failure: traversal; want traversal, close
+    --- FAIL: TestOwnedScans/includes/next+close-canceled (0.00s)
+        scan_contract_test.go:144: lost failure: traversal; want traversal, context canceled
+    --- FAIL: TestOwnedScans/includes/close (0.00s)
+        scan_contract_test.go:144: lost failure: <nil>; want <nil>, close
+    --- FAIL: TestOwnedScans/includes/cancel (0.00s)
+        scan_contract_test.go:172: ownership: iterations 1, closes 0, source closes 0
+    --- FAIL: TestOwnedScans/includes/cancel+close (0.00s)
+        scan_contract_test.go:144: lost failure: context canceled; want context canceled, close
+    --- FAIL: TestOwnedScans/includes/cancel-eof (0.00s)
+        scan_contract_test.go:172: ownership: iterations 1, closes 0, source closes 0
+    --- FAIL: TestOwnedScans/includes/cancel-close (0.00s)
+        scan_contract_test.go:144: lost failure: <nil>; want <nil>, close
+    --- FAIL: TestOwnedScans/includes/cancel-close-success (0.00s)
+        scan_contract_test.go:172: ownership: iterations 1, closes 0, source closes 0
+--- FAIL: TestScanEqualityAndBorrowedValues (0.00s)
+    --- FAIL: TestScanEqualityAndBorrowedValues/count/success (0.00s)
+        scan_contract_test.go:262: borrowed values were owned or iterator leaked
+    --- FAIL: TestScanEqualityAndBorrowedValues/distinct/success (0.00s)
+        scan_contract_test.go:262: borrowed values were owned or iterator leaked
+    --- FAIL: TestScanEqualityAndBorrowedValues/distinct/equality (0.00s)
+        scan_contract_test.go:258: lost errors: equality
+    --- FAIL: TestScanEqualityAndBorrowedValues/distinct/cancel-equality (0.00s)
+        scan_contract_test.go:258: lost errors: context canceled
+    --- FAIL: TestScanEqualityAndBorrowedValues/distinct/cancel-equality-success (0.00s)
+        scan_contract_test.go:262: borrowed values were owned or iterator leaked
+    --- FAIL: TestScanEqualityAndBorrowedValues/includes/success (0.00s)
+        scan_contract_test.go:262: borrowed values were owned or iterator leaked
+    --- FAIL: TestScanEqualityAndBorrowedValues/includes/equality (0.00s)
+        scan_contract_test.go:258: lost errors: equality
+    --- FAIL: TestScanEqualityAndBorrowedValues/includes/cancel-equality (0.00s)
+        scan_contract_test.go:258: lost errors: context canceled
+    --- FAIL: TestScanEqualityAndBorrowedValues/includes/cancel-equality-success (0.00s)
+        scan_contract_test.go:262: borrowed values were owned or iterator leaked
+--- FAIL: TestIncludesClosesAfterNonemptyExhaustion (0.00s)
+    scan_contract_test.go:292: exhaustion: false, <nil>, read-only stream
+FAIL
+FAIL	github.com/MontFerret/ferret/v2/pkg/stdlib/collections	1.780s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/crypto	1.924s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/datetime	2.059s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/encoding	1.914s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/io	1.595s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/io/fs	1.562s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/io/net	1.541s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/io/net/http	1.548s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/math	1.523s
+...
+3 total assertions
+
+...
+6 total assertions
+
+...
+9 total assertions
+
+..
+11 total assertions
+
+..
+13 total assertions
+
+..
+15 total assertions
+
+....
+19 total assertions
+
+....
+23 total assertions
+
+..
+25 total assertions
+
+....
+29 total assertions
+
+..
+31 total assertions
+
+..
+33 total assertions
+
+..
+35 total assertions
+
+..
+37 total assertions
+
+..
+39 total assertions
+
+..
+41 total assertions
+
+..
+43 total assertions
+
+..
+45 total assertions
+
+......
+51 total assertions
+
+..
+53 total assertions
+
+.................
+70 total assertions
+
+.....
+75 total assertions
+
+--- FAIL: TestImmutableMergeDestinationOwnership (0.00s)
+    --- FAIL: TestImmutableMergeDestinationOwnership/shallow/list=false/cleanup=false/set (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 2 - key "key": population failed, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/shallow/list=false/cleanup=false/traversal (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 2 - population failed, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/shallow/list=false/cleanup=false/clone (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 2 - key "key": population failed, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/shallow/list=false/cleanup=false/new-cancel (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - context canceled, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/shallow/list=false/cleanup=false/failure-cancel (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 2 - key "key": population failed, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/shallow/list=false/cleanup=true/set (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 2 - key "key": population failed, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/shallow/list=false/cleanup=true/traversal (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 2 - population failed, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/shallow/list=false/cleanup=true/clone (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 2 - key "key": population failed, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/shallow/list=false/cleanup=true/new-cancel (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - context canceled, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/shallow/list=false/cleanup=true/failure-cancel (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 2 - key "key": population failed, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/shallow/list=true/cleanup=false/set (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 1: key "key": population failed, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/shallow/list=true/cleanup=false/traversal (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 1: population failed, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/shallow/list=true/cleanup=false/clone (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 1: key "key": population failed, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/shallow/list=true/cleanup=false/new-cancel (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 0: context canceled, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/shallow/list=true/cleanup=false/failure-cancel (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 1: key "key": population failed, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/shallow/list=true/cleanup=true/set (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 1: key "key": population failed, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/shallow/list=true/cleanup=true/traversal (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 1: population failed, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/shallow/list=true/cleanup=true/clone (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 1: key "key": population failed, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/shallow/list=true/cleanup=true/new-cancel (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 0: context canceled, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/shallow/list=true/cleanup=true/failure-cancel (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 1: key "key": population failed, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/deep/list=false/cleanup=false/set (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 2 - key "key": population failed, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/deep/list=false/cleanup=false/traversal (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 2 - population failed, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/deep/list=false/cleanup=false/clone (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 2 - key "key": population failed, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/deep/list=false/cleanup=false/lookup (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 2 - key "key": population failed, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/deep/list=false/cleanup=false/nested (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 2 - key "key": key "nested": population failed, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/deep/list=false/cleanup=false/new-cancel (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - context canceled, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/deep/list=false/cleanup=false/failure-cancel (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 2 - key "key": population failed, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/deep/list=false/cleanup=true/set (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 2 - key "key": population failed, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/deep/list=false/cleanup=true/traversal (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 2 - population failed, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/deep/list=false/cleanup=true/clone (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 2 - key "key": population failed, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/deep/list=false/cleanup=true/lookup (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 2 - key "key": population failed, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/deep/list=false/cleanup=true/nested (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 2 - key "key": key "nested": population failed, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/deep/list=false/cleanup=true/new-cancel (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - context canceled, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/deep/list=false/cleanup=true/failure-cancel (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 2 - key "key": population failed, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/deep/list=true/cleanup=false/set (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 1: key "key": population failed, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/deep/list=true/cleanup=false/traversal (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 1: population failed, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/deep/list=true/cleanup=false/clone (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 1: key "key": population failed, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/deep/list=true/cleanup=false/lookup (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 1: key "key": population failed, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/deep/list=true/cleanup=false/nested (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 1: key "key": key "nested": population failed, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/deep/list=true/cleanup=false/new-cancel (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 0: context canceled, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/deep/list=true/cleanup=false/failure-cancel (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 1: key "key": population failed, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/deep/list=true/cleanup=true/set (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 1: key "key": population failed, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/deep/list=true/cleanup=true/traversal (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 1: population failed, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/deep/list=true/cleanup=true/clone (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 1: key "key": population failed, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/deep/list=true/cleanup=true/lookup (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 1: key "key": population failed, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/deep/list=true/cleanup=true/nested (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 1: key "key": key "nested": population failed, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/deep/list=true/cleanup=true/new-cancel (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 0: context canceled, closes=0
+    --- FAIL: TestImmutableMergeDestinationOwnership/deep/list=true/cleanup=true/failure-cancel (0.00s)
+        merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 1: key "key": population failed, closes=0
+..
+77 total assertions
+
+....
+81 total assertions
+
+..
+83 total assertions
+
+...
+86 total assertions
+
+..
+88 total assertions
+
+..
+90 total assertions
+
+..
+92 total assertions
+
+..
+94 total assertions
+
+....
+98 total assertions
+
+..
+100 total assertions
+
+..
+102 total assertions
+
+..
+104 total assertions
+
+..
+106 total assertions
+
+..
+108 total assertions
+
+--- FAIL: TestMutableMergePreservesTraversalAndCleanupErrors (0.00s)
+    mutable_contract_test.go:282: combined errors: , invalid argument at position 2 - walk
+--- FAIL: TestFromEntriesSinglePassAndTupleCapabilities (0.00s)
+    transform_contract_test.go:209: iterator lifecycle = 
+--- FAIL: TestObjectHostErrors (0.00s)
+    --- FAIL: TestObjectHostErrors/next (0.00s)
+        transform_contract_test.go:325: lifecycle: 
+    --- FAIL: TestObjectHostErrors/length (0.00s)
+        transform_contract_test.go:325: lifecycle: 
+    --- FAIL: TestObjectHostErrors/key (0.00s)
+        transform_contract_test.go:325: lifecycle: 
+    --- FAIL: TestObjectHostErrors/value (0.00s)
+        transform_contract_test.go:325: lifecycle: 
+    --- FAIL: TestObjectHostErrors/clone (0.00s)
+        transform_contract_test.go:325: lifecycle: 
+    --- FAIL: TestObjectHostErrors/close (0.00s)
+        transform_contract_test.go:312: result={"a":1} error=<nil>
+    --- FAIL: TestObjectHostErrors/both (0.00s)
+        transform_contract_test.go:316: lost close error: invalid argument at position 1 - host failure
+--- FAIL: TestFromEntriesStrictPairShapeAndCombinedFailure (0.00s)
+    transform_contract_test.go:419: invalid pair: , invalid argument at position 1 - entry 0: invalid type: expected IndexReadable, but got Object
+..
+110 total assertions
+
+....
+114 total assertions
+
+....
+118 total assertions
+
+....
+122 total assertions
+
+.....
+127 total assertions
+
+...
+130 total assertions
+
+...
+133 total assertions
+
+..
+135 total assertions
+
+.....
+140 total assertions
+
+...
+143 total assertions
+
+............................................................................................................................................................................................................................................................................................................
+443 total assertions
+
+........
+451 total assertions
+
+...........
+462 total assertions
+
+...
+465 total assertions
+
+....
+469 total assertions
+
+...
+472 total assertions
+
+FAIL
+FAIL	github.com/MontFerret/ferret/v2/pkg/stdlib/objects	1.526s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/path	1.608s
+--- FAIL: TestReservoirCompletesAfterCancellationDuringDraw (0.00s)
+    choice_test.go:86: cancellation: result 3, error <nil>, draws 2, closes 0
+--- FAIL: TestRandomCollectionValues (0.00s)
+    --- FAIL: TestRandomCollectionValues/choice/0/host=true (0.00s)
+        collection_test.go:105: traversals 1, iterator closes 0, source closes 0
+    --- FAIL: TestRandomCollectionValues/shuffle/0/host=true (0.00s)
+        collection_test.go:105: traversals 1, iterator closes 0, source closes 0
+    --- FAIL: TestRandomCollectionValues/choice/1/host=true (0.00s)
+        collection_test.go:105: traversals 1, iterator closes 0, source closes 0
+    --- FAIL: TestRandomCollectionValues/shuffle/1/host=true (0.00s)
+        collection_test.go:105: traversals 1, iterator closes 0, source closes 0
+    --- FAIL: TestRandomCollectionValues/choice/2/host=true (0.00s)
+        collection_test.go:105: traversals 1, iterator closes 0, source closes 0
+    --- FAIL: TestRandomCollectionValues/shuffle/2/host=true (0.00s)
+        collection_test.go:105: traversals 1, iterator closes 0, source closes 0
+    --- FAIL: TestRandomCollectionValues/choice/4/host=true (0.00s)
+        collection_test.go:105: traversals 1, iterator closes 0, source closes 0
+    --- FAIL: TestRandomCollectionValues/shuffle/4/host=true (0.00s)
+        collection_test.go:105: traversals 1, iterator closes 0, source closes 0
+    --- FAIL: TestRandomCollectionValues/choice/12/host=true (0.00s)
+        collection_test.go:105: traversals 1, iterator closes 0, source closes 0
+    --- FAIL: TestRandomCollectionValues/shuffle/12/host=true (0.00s)
+        collection_test.go:105: traversals 1, iterator closes 0, source closes 0
+--- FAIL: TestRandomCollectionTraversalErrors (0.00s)
+    --- FAIL: TestRandomCollectionTraversalErrors/shuffle/after=0/cleanup=false (0.00s)
+        collection_test.go:210: incorrect traversal or borrowed-resource cleanup
+    --- FAIL: TestRandomCollectionTraversalErrors/shuffle/after=0/cleanup=true (0.00s)
+        collection_test.go:206: traversal error lost: result , error host traversal failed
+    --- FAIL: TestRandomCollectionTraversalErrors/shuffle/after=1/cleanup=false (0.00s)
+        collection_test.go:210: incorrect traversal or borrowed-resource cleanup
+    --- FAIL: TestRandomCollectionTraversalErrors/shuffle/after=1/cleanup=true (0.00s)
+        collection_test.go:206: traversal error lost: result , error host traversal failed
+    --- FAIL: TestRandomCollectionTraversalErrors/shuffle/after=3/cleanup=false (0.00s)
+        collection_test.go:210: incorrect traversal or borrowed-resource cleanup
+    --- FAIL: TestRandomCollectionTraversalErrors/shuffle/after=3/cleanup=true (0.00s)
+        collection_test.go:206: traversal error lost: result , error host traversal failed
+    --- FAIL: TestRandomCollectionTraversalErrors/shuffle/cleanup-only (0.00s)
+        collection_test.go:235: cleanup error lost: result %!v(PANIC=String method: runtime error: invalid memory address or nil pointer dereference), error <nil>
+    --- FAIL: TestRandomCollectionTraversalErrors/choice/after=0/cleanup=false (0.00s)
+        collection_test.go:210: incorrect traversal or borrowed-resource cleanup
+    --- FAIL: TestRandomCollectionTraversalErrors/choice/after=0/cleanup=true (0.00s)
+        collection_test.go:206: traversal error lost: result , error host traversal failed
+    --- FAIL: TestRandomCollectionTraversalErrors/choice/after=1/cleanup=false (0.00s)
+        collection_test.go:210: incorrect traversal or borrowed-resource cleanup
+    --- FAIL: TestRandomCollectionTraversalErrors/choice/after=1/cleanup=true (0.00s)
+        collection_test.go:206: traversal error lost: result , error host traversal failed
+    --- FAIL: TestRandomCollectionTraversalErrors/choice/after=3/cleanup=false (0.00s)
+        collection_test.go:210: incorrect traversal or borrowed-resource cleanup
+    --- FAIL: TestRandomCollectionTraversalErrors/choice/after=3/cleanup=true (0.00s)
+        collection_test.go:206: traversal error lost: result , error host traversal failed
+    --- FAIL: TestRandomCollectionTraversalErrors/choice/cleanup-only (0.00s)
+        collection_test.go:235: cleanup error lost: result %!v(PANIC=String method: runtime error: invalid memory address or nil pointer dereference), error <nil>
+--- FAIL: TestRandomCollectionCancellationOwnership (0.00s)
+    --- FAIL: TestRandomCollectionCancellationOwnership/choice/before (0.00s)
+        collection_test.go:282: completion: result *random.borrowedValue, error <nil>, traversals 1, closes 0
+    --- FAIL: TestRandomCollectionCancellationOwnership/choice/first_callback (0.00s)
+        collection_test.go:282: completion: result *random.borrowedValue, error <nil>, traversals 1, closes 0
+    --- FAIL: TestRandomCollectionCancellationOwnership/choice/later_callback (0.00s)
+        collection_test.go:282: completion: result *random.borrowedValue, error <nil>, traversals 1, closes 0
+    --- FAIL: TestRandomCollectionCancellationOwnership/choice/after_traversal (0.00s)
+        collection_test.go:282: completion: result *random.borrowedValue, error <nil>, traversals 1, closes 0
+    --- FAIL: TestRandomCollectionCancellationOwnership/choice/empty_traversal (0.00s)
+        collection_test.go:282: completion: result *runtime.none, error <nil>, traversals 1, closes 0
+    --- FAIL: TestRandomCollectionCancellationOwnership/shuffle/first_callback (0.00s)
+        collection_test.go:282: completion: result *random.shuffleList, error <nil>, traversals 1, closes 0
+    --- FAIL: TestRandomCollectionCancellationOwnership/shuffle/later_callback (0.00s)
+        collection_test.go:282: completion: result *random.shuffleList, error <nil>, traversals 1, closes 0
+    --- FAIL: TestRandomCollectionCancellationOwnership/shuffle/after_traversal (0.00s)
+        collection_test.go:282: completion: result *random.shuffleList, error <nil>, traversals 1, closes 0
+    --- FAIL: TestRandomCollectionCancellationOwnership/shuffle/empty_traversal (0.00s)
+        collection_test.go:282: completion: result *random.shuffleList, error <nil>, traversals 1, closes 0
+--- FAIL: TestShuffleDestinationFailures (0.00s)
+    --- FAIL: TestShuffleDestinationFailures/first_append/cleanup=false/cancel=false (0.00s)
+        shuffle_test.go:67: incorrect factory, destination, or borrowed-value ownership
+    --- FAIL: TestShuffleDestinationFailures/first_append/cleanup=false/cancel=true (0.00s)
+        shuffle_test.go:67: incorrect factory, destination, or borrowed-value ownership
+    --- FAIL: TestShuffleDestinationFailures/first_append/cleanup=true/cancel=false (0.00s)
+        shuffle_test.go:63: operation error lost: result *runtime.none, error backend failed
+    --- FAIL: TestShuffleDestinationFailures/first_append/cleanup=true/cancel=true (0.00s)
+        shuffle_test.go:63: operation error lost: result *runtime.none, error backend failed
+    --- FAIL: TestShuffleDestinationFailures/partial_append/cleanup=false/cancel=false (0.00s)
+        shuffle_test.go:67: incorrect factory, destination, or borrowed-value ownership
+    --- FAIL: TestShuffleDestinationFailures/partial_append/cleanup=false/cancel=true (0.00s)
+        shuffle_test.go:67: incorrect factory, destination, or borrowed-value ownership
+    --- FAIL: TestShuffleDestinationFailures/partial_append/cleanup=true/cancel=false (0.00s)
+        shuffle_test.go:63: operation error lost: result *runtime.none, error backend failed
+    --- FAIL: TestShuffleDestinationFailures/partial_append/cleanup=true/cancel=true (0.00s)
+        shuffle_test.go:63: operation error lost: result *runtime.none, error backend failed
+    --- FAIL: TestShuffleDestinationFailures/length/cleanup=false/cancel=false (0.00s)
+        shuffle_test.go:67: incorrect factory, destination, or borrowed-value ownership
+    --- FAIL: TestShuffleDestinationFailures/length/cleanup=false/cancel=true (0.00s)
+        shuffle_test.go:67: incorrect factory, destination, or borrowed-value ownership
+    --- FAIL: TestShuffleDestinationFailures/length/cleanup=true/cancel=false (0.00s)
+        shuffle_test.go:63: operation error lost: result *runtime.none, error backend failed
+    --- FAIL: TestShuffleDestinationFailures/length/cleanup=true/cancel=true (0.00s)
+        shuffle_test.go:63: operation error lost: result *runtime.none, error backend failed
+    --- FAIL: TestShuffleDestinationFailures/negative_length/cleanup=false/cancel=false (0.00s)
+        shuffle_test.go:67: incorrect factory, destination, or borrowed-value ownership
+    --- FAIL: TestShuffleDestinationFailures/negative_length/cleanup=false/cancel=true (0.00s)
+        shuffle_test.go:67: incorrect factory, destination, or borrowed-value ownership
+    --- FAIL: TestShuffleDestinationFailures/negative_length/cleanup=true/cancel=false (0.00s)
+        shuffle_test.go:63: operation error lost: result *runtime.none, error invalid operation: negative list length
+    --- FAIL: TestShuffleDestinationFailures/negative_length/cleanup=true/cancel=true (0.00s)
+        shuffle_test.go:63: operation error lost: result *runtime.none, error invalid operation: negative list length
+    --- FAIL: TestShuffleDestinationFailures/minimum_length/cleanup=false/cancel=false (0.00s)
+        shuffle_test.go:67: incorrect factory, destination, or borrowed-value ownership
+    --- FAIL: TestShuffleDestinationFailures/minimum_length/cleanup=false/cancel=true (0.00s)
+        shuffle_test.go:67: incorrect factory, destination, or borrowed-value ownership
+    --- FAIL: TestShuffleDestinationFailures/minimum_length/cleanup=true/cancel=false (0.00s)
+        shuffle_test.go:63: operation error lost: result *runtime.none, error invalid operation: negative list length
+    --- FAIL: TestShuffleDestinationFailures/minimum_length/cleanup=true/cancel=true (0.00s)
+        shuffle_test.go:63: operation error lost: result *runtime.none, error invalid operation: negative list length
+    --- FAIL: TestShuffleDestinationFailures/first_swap/cleanup=false/cancel=false (0.00s)
+        shuffle_test.go:67: incorrect factory, destination, or borrowed-value ownership
+    --- FAIL: TestShuffleDestinationFailures/first_swap/cleanup=false/cancel=true (0.00s)
+        shuffle_test.go:67: incorrect factory, destination, or borrowed-value ownership
+    --- FAIL: TestShuffleDestinationFailures/first_swap/cleanup=true/cancel=false (0.00s)
+        shuffle_test.go:63: operation error lost: result *runtime.none, error backend failed
+    --- FAIL: TestShuffleDestinationFailures/first_swap/cleanup=true/cancel=true (0.00s)
+        shuffle_test.go:63: operation error lost: result *runtime.none, error backend failed
+    --- FAIL: TestShuffleDestinationFailures/later_swap/cleanup=false/cancel=false (0.00s)
+        shuffle_test.go:67: incorrect factory, destination, or borrowed-value ownership
+    --- FAIL: TestShuffleDestinationFailures/later_swap/cleanup=false/cancel=true (0.00s)
+        shuffle_test.go:67: incorrect factory, destination, or borrowed-value ownership
+    --- FAIL: TestShuffleDestinationFailures/later_swap/cleanup=true/cancel=false (0.00s)
+        shuffle_test.go:63: operation error lost: result *runtime.none, error backend failed
+    --- FAIL: TestShuffleDestinationFailures/later_swap/cleanup=true/cancel=true (0.00s)
+        shuffle_test.go:63: operation error lost: result *runtime.none, error backend failed
+--- FAIL: TestShuffleCancellationAfterHostOperations (0.00s)
+    --- FAIL: TestShuffleCancellationAfterHostOperations/factory/cleanup=false (0.00s)
+        shuffle_test.go:158: shuffle did not finish materialization and iteration cleanup
+    --- FAIL: TestShuffleCancellationAfterHostOperations/factory/cleanup=true (0.00s)
+        shuffle_test.go:158: shuffle did not finish materialization and iteration cleanup
+    --- FAIL: TestShuffleCancellationAfterHostOperations/first_append/cleanup=false (0.00s)
+        shuffle_test.go:158: shuffle did not finish materialization and iteration cleanup
+    --- FAIL: TestShuffleCancellationAfterHostOperations/first_append/cleanup=true (0.00s)
+        shuffle_test.go:158: shuffle did not finish materialization and iteration cleanup
+    --- FAIL: TestShuffleCancellationAfterHostOperations/last_append/cleanup=false (0.00s)
+        shuffle_test.go:158: shuffle did not finish materialization and iteration cleanup
+    --- FAIL: TestShuffleCancellationAfterHostOperations/last_append/cleanup=true (0.00s)
+        shuffle_test.go:158: shuffle did not finish materialization and iteration cleanup
+    --- FAIL: TestShuffleCancellationAfterHostOperations/length/cleanup=false (0.00s)
+        shuffle_test.go:158: shuffle did not finish materialization and iteration cleanup
+    --- FAIL: TestShuffleCancellationAfterHostOperations/length/cleanup=true (0.00s)
+        shuffle_test.go:158: shuffle did not finish materialization and iteration cleanup
+    --- FAIL: TestShuffleCancellationAfterHostOperations/empty_length/cleanup=false (0.00s)
+        shuffle_test.go:158: shuffle did not finish materialization and iteration cleanup
+    --- FAIL: TestShuffleCancellationAfterHostOperations/empty_length/cleanup=true (0.00s)
+        shuffle_test.go:158: shuffle did not finish materialization and iteration cleanup
+    --- FAIL: TestShuffleCancellationAfterHostOperations/singleton_length/cleanup=false (0.00s)
+        shuffle_test.go:158: shuffle did not finish materialization and iteration cleanup
+    --- FAIL: TestShuffleCancellationAfterHostOperations/singleton_length/cleanup=true (0.00s)
+        shuffle_test.go:158: shuffle did not finish materialization and iteration cleanup
+    --- FAIL: TestShuffleCancellationAfterHostOperations/first_swap/cleanup=false (0.00s)
+        shuffle_test.go:158: shuffle did not finish materialization and iteration cleanup
+    --- FAIL: TestShuffleCancellationAfterHostOperations/first_swap/cleanup=true (0.00s)
+        shuffle_test.go:158: shuffle did not finish materialization and iteration cleanup
+    --- FAIL: TestShuffleCancellationAfterHostOperations/last_swap/cleanup=false (0.00s)
+        shuffle_test.go:158: shuffle did not finish materialization and iteration cleanup
+    --- FAIL: TestShuffleCancellationAfterHostOperations/last_swap/cleanup=true (0.00s)
+        shuffle_test.go:158: shuffle did not finish materialization and iteration cleanup
+--- FAIL: TestShufflePreservesTraversalAndBothCleanupErrors (0.00s)
+    shuffle_test.go:204: joined failure lost: result *runtime.none, error source traversal failed
+FAIL
+FAIL	github.com/MontFerret/ferret/v2/pkg/stdlib/random	1.694s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/strings	1.805s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/testing	1.622s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/types	1.723s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/utils	1.861s
+--- FAIL: TestTailCallEliminationPreservesResourceAliases (0.01s)
+    --- FAIL: TestTailCallEliminationPreservesResourceAliases/none (0.00s)
+        tail_call_test.go:235: resources must close exactly once
+    --- FAIL: TestTailCallEliminationPreservesResourceAliases/basic (0.00s)
+        tail_call_test.go:235: resources must close exactly once
+    --- FAIL: TestTailCallEliminationPreservesResourceAliases/full (0.01s)
+        tail_call_test.go:235: resources must close exactly once
+--- FAIL: TestLifecycle_ExplicitCloseOneAliasLeavesOtherStale (0.00s)
+    vm_lifecycle_test.go:49: expected explicit close to happen once, got 0 closes
+--- FAIL: TestLifecycle_LoadParamOverwritesOwnedRegisterWithoutOwningParam (0.00s)
+    vm_lifecycle_test.go:156: expected overwritten owned value to close once, got 0 closes
+--- FAIL: TestLifecycle_ReturnedOwnedResourceClosedByResultClose (0.00s)
+    vm_lifecycle_test.go:234: expected Result.Close() to close returned resource once, got 0 closes
+--- FAIL: TestLifecycle_ArrayPushReloadedValueClosesExactlyOnce (0.00s)
+    vm_lifecycle_test.go:306: expected reloaded explicit close to run once, got 0 closes
+--- FAIL: TestLifecycle_RuntimeErrorAfterOwnedResourceCreation (0.00s)
+    vm_lifecycle_test.go:395: expected run-end cleanup to close resource once, got 0 closes
+--- FAIL: TestLifecycle_NoLeakedOwnershipAfterError (0.00s)
+    vm_lifecycle_test.go:444: expected clean second run to close resource once, got 0 closes
+--- FAIL: TestRunResultKeepsReturnedDirectCloserAliveUntilClose (0.00s)
+    vm_test.go:465: expected result close to release returned direct closer once, got 0 closes
+--- FAIL: TestRun_BenchmarkResultModeReusesHandleAfterClose (0.00s)
+    vm_test.go:522: expected first closer to close once, got 0
+--- FAIL: TestFailedRunClosesDiscardedDeferredClosers (0.00s)
+    vm_test.go:641: expected failed run teardown to close discarded closer once, got 0 closes
+--- FAIL: TestOpClose_DoesNotDoubleCloseTrackedValueAtRunEnd (0.00s)
+    vm_test.go:1729: expected explicit close to run exactly once, got 0 closes
+--- FAIL: TestOpClose_DuplicateAliasClosesExactlyOnce (0.00s)
+    vm_test.go:1764: expected explicit close to run exactly once with duplicate aliases, got 0 closes
+FAIL
+FAIL	github.com/MontFerret/ferret/v2/pkg/vm	1.939s
+ok  	github.com/MontFerret/ferret/v2/pkg/vm/internal/data	1.537s
+ok  	github.com/MontFerret/ferret/v2/pkg/vm/internal/diagnostics	1.633s
+ok  	github.com/MontFerret/ferret/v2/pkg/vm/internal/frame	1.820s
+ok  	github.com/MontFerret/ferret/v2/pkg/vm/internal/mem	1.980s
+ok  	github.com/MontFerret/ferret/v2/pkg/vm/test	2.079s
+ok  	github.com/MontFerret/ferret/v2/scripts	9.415s
+ok  	github.com/MontFerret/ferret/v2/scripts/verify-test	9.684s
+?   	github.com/MontFerret/ferret/v2/test	[no test files]
+ok  	github.com/MontFerret/ferret/v2/test/benchmarks	1.607s [no tests to run]
+ok  	github.com/MontFerret/ferret/v2/test/integration/compiler	17.591s
+ok  	github.com/MontFerret/ferret/v2/test/integration/formatter	4.479s
+ok  	github.com/MontFerret/ferret/v2/test/integration/optimization	2.738s
+--- FAIL: TestStdlibCompletesBeforeVMCancellationBoundary (0.22s)
+    --- FAIL: TestStdlibCompletesBeforeVMCancellationBoundary/none/return (0.19s)
+        stdlib_cancellation_test.go:48: stdlib did not complete: 0, iterator context changed, visits 0, closes 0
+    --- FAIL: TestStdlibCompletesBeforeVMCancellationBoundary/none/next_call (0.02s)
+        stdlib_cancellation_test.go:48: stdlib did not complete: 0, iterator context changed, visits 0, closes 0
+    --- FAIL: TestStdlibCompletesBeforeVMCancellationBoundary/basic/return (0.00s)
+        stdlib_cancellation_test.go:48: stdlib did not complete: 0, iterator context changed, visits 0, closes 0
+    --- FAIL: TestStdlibCompletesBeforeVMCancellationBoundary/basic/next_call (0.00s)
+        stdlib_cancellation_test.go:48: stdlib did not complete: 0, iterator context changed, visits 0, closes 0
+    --- FAIL: TestStdlibCompletesBeforeVMCancellationBoundary/full/return (0.01s)
+        stdlib_cancellation_test.go:48: stdlib did not complete: 0, iterator context changed, visits 0, closes 0
+    --- FAIL: TestStdlibCompletesBeforeVMCancellationBoundary/full/next_call (0.00s)
+        stdlib_cancellation_test.go:48: stdlib did not complete: 0, iterator context changed, visits 0, closes 0
+--- FAIL: TestStandaloneForClosesDiscardedIterator (0.01s)
+    --- FAIL: TestStandaloneForClosesDiscardedIterator/none/FOR_value_IN_SOURCE()_{_RETURN_value_} (0.00s)
+        vm_body_completion_test.go:244: iterator close count = 0, want 1
+    --- FAIL: TestStandaloneForClosesDiscardedIterator/none/(FOR_value_IN_SOURCE()_{_RETURN_value_}) (0.00s)
+        vm_body_completion_test.go:244: iterator close count = 0, want 1
+    --- FAIL: TestStandaloneForClosesDiscardedIterator/none/FOR_value_IN_SOURCE()_{_LET_copy_=_value_} (0.00s)
+        vm_body_completion_test.go:244: iterator close count = 0, want 1
+    --- FAIL: TestStandaloneForClosesDiscardedIterator/none/(FOR_value_IN_SOURCE()_{_LET_copy_=_value_}) (0.00s)
+        vm_body_completion_test.go:244: iterator close count = 0, want 1
+    --- FAIL: TestStandaloneForClosesDiscardedIterator/full/FOR_value_IN_SOURCE()_{_RETURN_value_} (0.00s)
+        vm_body_completion_test.go:244: iterator close count = 0, want 1
+    --- FAIL: TestStandaloneForClosesDiscardedIterator/full/(FOR_value_IN_SOURCE()_{_RETURN_value_}) (0.00s)
+        vm_body_completion_test.go:244: iterator close count = 0, want 1
+    --- FAIL: TestStandaloneForClosesDiscardedIterator/full/FOR_value_IN_SOURCE()_{_LET_copy_=_value_} (0.00s)
+        vm_body_completion_test.go:244: iterator close count = 0, want 1
+    --- FAIL: TestStandaloneForClosesDiscardedIterator/full/(FOR_value_IN_SOURCE()_{_LET_copy_=_value_}) (0.00s)
+        vm_body_completion_test.go:244: iterator close count = 0, want 1
+--- FAIL: TestDiscardedAndReturnlessForCloseReturnedResources (0.01s)
+    --- FAIL: TestDiscardedAndReturnlessForCloseReturnedResources/none/FOR_value_IN_1..3_{_RETURN_RESOURCE(value)_} (0.00s)
+        vm_body_completion_test.go:568: resource close count = 0, want 3
+    --- FAIL: TestDiscardedAndReturnlessForCloseReturnedResources/none/(FOR_value_IN_1..3_{_RETURN_RESOURCE(value)_}) (0.00s)
+        vm_body_completion_test.go:568: resource close count = 0, want 3
+    --- FAIL: TestDiscardedAndReturnlessForCloseReturnedResources/none/FOR_value_IN_1..3_{_RESOURCE(value)_} (0.00s)
+        vm_body_completion_test.go:568: resource close count = 0, want 3
+    --- FAIL: TestDiscardedAndReturnlessForCloseReturnedResources/none/(FOR_value_IN_1..3_{_RESOURCE(value)_}) (0.00s)
+        vm_body_completion_test.go:568: resource close count = 0, want 3
+    --- FAIL: TestDiscardedAndReturnlessForCloseReturnedResources/full/FOR_value_IN_1..3_{_RETURN_RESOURCE(value)_} (0.00s)
+        vm_body_completion_test.go:568: resource close count = 0, want 3
+    --- FAIL: TestDiscardedAndReturnlessForCloseReturnedResources/full/(FOR_value_IN_1..3_{_RETURN_RESOURCE(value)_}) (0.00s)
+        vm_body_completion_test.go:568: resource close count = 0, want 3
+    --- FAIL: TestDiscardedAndReturnlessForCloseReturnedResources/full/FOR_value_IN_1..3_{_RESOURCE(value)_} (0.00s)
+        vm_body_completion_test.go:568: resource close count = 0, want 3
+    --- FAIL: TestDiscardedAndReturnlessForCloseReturnedResources/full/(FOR_value_IN_1..3_{_RESOURCE(value)_}) (0.00s)
+        vm_body_completion_test.go:568: resource close count = 0, want 3
+--- FAIL: TestCollectScopeSortHiddenResources (0.02s)
+    --- FAIL: TestCollectScopeSortHiddenResources/register/none (0.00s)
+        vm_collect_scope_test.go:167: resource 1 closed 0 times, want once
+    --- FAIL: TestCollectScopeSortHiddenResources/register/basic (0.00s)
+        vm_collect_scope_test.go:167: resource 1 closed 0 times, want once
+    --- FAIL: TestCollectScopeSortHiddenResources/register/full (0.00s)
+        vm_collect_scope_test.go:167: resource 1 closed 0 times, want once
+    --- FAIL: TestCollectScopeSortHiddenResources/cell/none (0.00s)
+        vm_collect_scope_test.go:167: resource 1 closed 0 times, want once
+    --- FAIL: TestCollectScopeSortHiddenResources/cell/basic (0.00s)
+        vm_collect_scope_test.go:167: resource 1 closed 0 times, want once
+    --- FAIL: TestCollectScopeSortHiddenResources/cell/full (0.01s)
+        vm_collect_scope_test.go:167: resource 1 closed 0 times, want once
+--- FAIL: TestImmutableMergeHostResultLifecycle (0.01s)
+    --- FAIL: TestImmutableMergeHostResultLifecycle/none/object::merge/fail=true (0.00s)
+        --- FAIL: TestImmutableMergeHostResultLifecycle/none/object::merge/fail=true/none/return_object::merge(@source) (0.00s)
+            runner.go:118: host error identities lost: invalid argument (primary=true, cleanup=false)
+        vm_collection_contract_test.go:135: result ownership: source closes 0, destination {}
+    --- FAIL: TestImmutableMergeHostResultLifecycle/none/object::merge_deep/fail=true (0.00s)
+        --- FAIL: TestImmutableMergeHostResultLifecycle/none/object::merge_deep/fail=true/none/return_object::merge_deep(@source) (0.00s)
+            runner.go:118: host error identities lost: invalid argument (primary=true, cleanup=false)
+        vm_collection_contract_test.go:135: result ownership: source closes 0, destination {}
+    --- FAIL: TestImmutableMergeHostResultLifecycle/basic/object::merge/fail=true (0.00s)
+        --- FAIL: TestImmutableMergeHostResultLifecycle/basic/object::merge/fail=true/basic/return_object::merge(@source) (0.00s)
+            runner.go:118: host error identities lost: invalid argument (primary=true, cleanup=false)
+        vm_collection_contract_test.go:135: result ownership: source closes 0, destination {}
+    --- FAIL: TestImmutableMergeHostResultLifecycle/basic/object::merge_deep/fail=true (0.00s)
+        --- FAIL: TestImmutableMergeHostResultLifecycle/basic/object::merge_deep/fail=true/basic/return_object::merge_deep(@source) (0.00s)
+            runner.go:118: host error identities lost: invalid argument (primary=true, cleanup=false)
+        vm_collection_contract_test.go:135: result ownership: source closes 0, destination {}
+    --- FAIL: TestImmutableMergeHostResultLifecycle/full/object::merge/fail=true (0.00s)
+        --- FAIL: TestImmutableMergeHostResultLifecycle/full/object::merge/fail=true/full/return_object::merge(@source) (0.00s)
+            runner.go:118: host error identities lost: invalid argument (primary=true, cleanup=false)
+        vm_collection_contract_test.go:135: result ownership: source closes 0, destination {}
+    --- FAIL: TestImmutableMergeHostResultLifecycle/full/object::merge_deep/fail=true (0.00s)
+        --- FAIL: TestImmutableMergeHostResultLifecycle/full/object::merge_deep/fail=true/full/return_object::merge_deep(@source) (0.00s)
+            runner.go:118: host error identities lost: invalid argument (primary=true, cleanup=false)
+        vm_collection_contract_test.go:135: result ownership: source closes 0, destination {}
+--- FAIL: TestStreamGroupCallbackPanicsFollowPanicPolicy (0.02s)
+    --- FAIL: TestStreamGroupCallbackPanicsFollowPanicPolicy/read/recover (0.00s)
+        vm_panic_policy_integration_test.go:162: expected established stream close once, got 0
+    --- FAIL: TestStreamGroupCallbackPanicsFollowPanicPolicy/read/propagate (0.00s)
+        vm_panic_policy_integration_test.go:162: expected established stream close once, got 0
+--- FAIL: TestWaitforEventSynchronizationCancellationClosesSubscriptions (0.00s)
+    --- FAIL: TestWaitforEventSynchronizationCancellationClosesSubscriptions/ANY (0.00s)
+        vm_waitfor_event_test.go:610: expected 1 closes, got 0
+    --- FAIL: TestWaitforEventSynchronizationCancellationClosesSubscriptions/ALL (0.00s)
+        vm_waitfor_event_test.go:610: expected 1 closes, got 0
+FAIL
+FAIL	github.com/MontFerret/ferret/v2/test/integration/vm	13.600s
+ok  	github.com/MontFerret/ferret/v2/test/security	1.751s
+ok  	github.com/MontFerret/ferret/v2/test/spec	2.053s
+ok  	github.com/MontFerret/ferret/v2/test/spec/assert	2.046s
+ok  	github.com/MontFerret/ferret/v2/test/spec/compile	2.215s
+?   	github.com/MontFerret/ferret/v2/test/spec/compile/inspect	[no test files]
+--- FAIL: TestExecutionAssertionControls (2.62s)
+    --- FAIL: TestExecutionAssertionControls/native_open_result (0.03s)
+        controls_test.go:366: child GOMAXPROCS=12
+        controls_test.go:375: child failed: exit status 1
+            === RUN   TestExecutionAssertionControls
+            child GOMAXPROCS=12
+            === RUN   TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7
+                runner.go:118: native assertion observed open result
+            === RUN   TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7
+                runner.go:118: native assertion observed open result
+            === NAME  TestExecutionAssertionControls
+                controls_test.go:348: resource 0: closes = 0, marshals = 0, want 1 and 0
+            --- FAIL: TestExecutionAssertionControls (0.02s)
+                --- PASS: TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7 (0.02s)
+                --- PASS: TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7 (0.00s)
+            FAIL
+    --- FAIL: TestExecutionAssertionControls/native_success_cleanup (0.05s)
+        controls_test.go:366: child GOMAXPROCS=12
+        controls_test.go:375: child failed: exit status 1
+            === RUN   TestExecutionAssertionControls
+            child GOMAXPROCS=12
+            === RUN   TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7
+            === RUN   TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7
+            === NAME  TestExecutionAssertionControls
+                controls_test.go:348: resource 0: closes = 0, marshals = 0, want 1 and 0
+            --- FAIL: TestExecutionAssertionControls (0.04s)
+                --- PASS: TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7 (0.04s)
+                --- PASS: TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7 (0.00s)
+            FAIL
+    --- FAIL: TestExecutionAssertionControls/native_unsupported_cleanup (0.04s)
+        controls_test.go:366: child GOMAXPROCS=12
+        controls_test.go:398: missing output "result close: close refused" for VM/none/RETURN_RESOURCE()
+            === RUN   TestExecutionAssertionControls
+            child GOMAXPROCS=12
+            === RUN   TestExecutionAssertionControls/VM/none/RETURN_RESOURCE()
+                runner.go:118: native observation: $: unsupported native value *exec.controlResource
+            === RUN   TestExecutionAssertionControls/VM/full/RETURN_RESOURCE()
+                runner.go:118: native observation: $: unsupported native value *exec.controlResource
+            === NAME  TestExecutionAssertionControls
+                controls_test.go:348: resource 0: closes = 0, marshals = 0, want 1 and 0
+            --- FAIL: TestExecutionAssertionControls (0.03s)
+                --- FAIL: TestExecutionAssertionControls/VM/none/RETURN_RESOURCE() (0.03s)
+                --- FAIL: TestExecutionAssertionControls/VM/full/RETURN_RESOURCE() (0.00s)
+            FAIL
+    --- FAIL: TestExecutionAssertionControls/native_mismatch_cleanup (0.04s)
+        controls_test.go:366: child GOMAXPROCS=12
+        controls_test.go:398: missing output "result close: close refused" for VM/none/LET_h_=_RESOURCE()_RETURN_7
+            === RUN   TestExecutionAssertionControls
+            child GOMAXPROCS=12
+            === RUN   TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7
+                runner.go:118: native result: $: expected Float(7, bits 0x401c000000000000), got Int(7)
+            === RUN   TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7
+                runner.go:118: native result: $: expected Float(7, bits 0x401c000000000000), got Int(7)
+            === NAME  TestExecutionAssertionControls
+                controls_test.go:348: resource 0: closes = 0, marshals = 0, want 1 and 0
+            --- FAIL: TestExecutionAssertionControls (0.03s)
+                --- FAIL: TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7 (0.03s)
+                --- FAIL: TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7 (0.00s)
+            FAIL
+    --- FAIL: TestExecutionAssertionControls/native_panic_cleanup (0.04s)
+        controls_test.go:366: child GOMAXPROCS=12
+        controls_test.go:398: missing output "result close: close refused" for VM/none/LET_h_=_RESOURCE()_RETURN_7
+            === RUN   TestExecutionAssertionControls
+            child GOMAXPROCS=12
+            === RUN   TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7
+                runner.go:78: 
+                    Suite: VM/none/LET h = RESOURCE() RETURN 7
+                    Expression: LET h = RESOURCE() RETURN 7
+                    Bytecode:.isa 1
+                    .asm 1
+                    
+                    .meta
+                      compiler 2.0.0
+                      opt none
+                    
+                    .prog 3 2 0  ; regs consts params
+                    
+                    .consts
+                      0
+                      7
+                    
+                    .func
+                      0 RESOURCE 0 ; id name args
+                    
+                    .entry
+                      0: LOADC R1 C0  ; 0
+                      1: HCALL R1 ; host RESOURCE
+                      2: LOADC R2 C1  ; 7
+                      3: RET R2
+                    
+                runner.go:79: panic: native assertion panic
+            === RUN   TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7
+                runner.go:78: 
+                    Suite: VM/full/LET h = RESOURCE() RETURN 7
+                    Expression: LET h = RESOURCE() RETURN 7
+                    Bytecode:.isa 1
+                    .asm 1
+                    
+                    .meta
+                      compiler 2.0.0
+                      opt full
+                    
+                    .prog 2 2 0  ; regs consts params
+                    
+                    .consts
+                      0
+                      7
+                    
+                    .func
+                      0 RESOURCE 0 ; id name args
+                    
+                    .entry
+                      0: LOADC R1 C0  ; 0
+                      1: HCALL R1 ; host RESOURCE
+                      2: LOADC R1 C1  ; 7
+                      3: RET R1
+                    
+                runner.go:79: panic: native assertion panic
+            === NAME  TestExecutionAssertionControls
+                controls_test.go:348: resource 0: closes = 0, marshals = 0, want 1 and 0
+            --- FAIL: TestExecutionAssertionControls (0.03s)
+                --- FAIL: TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7 (0.03s)
+                --- FAIL: TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7 (0.00s)
+            FAIL
+    --- FAIL: TestExecutionAssertionControls/native_sequence_open_result (0.03s)
+        controls_test.go:366: child GOMAXPROCS=12
+        controls_test.go:375: child failed: exit status 1
+            === RUN   TestExecutionAssertionControls
+            child GOMAXPROCS=12
+            === RUN   TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7
+            === RUN   TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7/inspect
+                sequence_runner.go:107: native assertion observed open result
+            === RUN   TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7
+            === RUN   TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7/inspect
+                sequence_runner.go:107: native assertion observed open result
+            === NAME  TestExecutionAssertionControls
+                controls_test.go:348: resource 0: closes = 0, marshals = 0, want 1 and 0
+            --- FAIL: TestExecutionAssertionControls (0.02s)
+                --- PASS: TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7 (0.02s)
+                    --- PASS: TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7/inspect (0.00s)
+                --- PASS: TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7 (0.00s)
+                    --- PASS: TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7/inspect (0.00s)
+            FAIL
+    --- FAIL: TestExecutionAssertionControls/native_sequence_mismatch_cleanup (0.03s)
+        controls_test.go:366: child GOMAXPROCS=12
+        controls_test.go:398: missing output "result close: close refused" for VM/none/LET_h_=_RESOURCE()_RETURN_7/mismatch
+            === RUN   TestExecutionAssertionControls
+            child GOMAXPROCS=12
+            === RUN   TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7
+            === RUN   TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7/mismatch
+                sequence_runner.go:107: native result: $: expected Float(7, bits 0x401c000000000000), got Int(7)
+            === RUN   TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7/check_previous_close
+                controls_test.go:187: expected the preceding result closed and the current result open
+            === RUN   TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7
+            === RUN   TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7/mismatch
+                sequence_runner.go:107: native result: $: expected Float(7, bits 0x401c000000000000), got Int(7)
+            === RUN   TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7/check_previous_close
+                controls_test.go:187: expected the preceding result closed and the current result open
+            === NAME  TestExecutionAssertionControls
+                controls_test.go:348: resource 0: closes = 0, marshals = 0, want 1 and 0
+            --- FAIL: TestExecutionAssertionControls (0.03s)
+                --- FAIL: TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7 (0.03s)
+                    --- FAIL: TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7/mismatch (0.00s)
+                    --- FAIL: TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7/check_previous_close (0.00s)
+                --- FAIL: TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7 (0.00s)
+                    --- FAIL: TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7/mismatch (0.00s)
+                    --- FAIL: TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7/check_previous_close (0.00s)
+            FAIL
+    --- FAIL: TestExecutionAssertionControls/native_sequence_panic_cleanup (0.03s)
+        controls_test.go:366: child GOMAXPROCS=12
+        controls_test.go:398: missing output "result close: close refused" for VM/none/LET_h_=_RESOURCE()_RETURN_7/assertion_panic
+            === RUN   TestExecutionAssertionControls
+            child GOMAXPROCS=12
+            === RUN   TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7
+            === RUN   TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7/assertion_panic
+                sequence_runner.go:144: 
+                    Suite: VM/none/LET h = RESOURCE() RETURN 7
+                    Expression: LET h = RESOURCE() RETURN 7
+                    Bytecode:.isa 1
+                    .asm 1
+                    
+                    .meta
+                      compiler 2.0.0
+                      opt none
+                    
+                    .prog 3 2 0  ; regs consts params
+                    
+                    .consts
+                      0
+                      7
+                    
+                    .func
+                      0 RESOURCE 0 ; id name args
+                    
+                    .entry
+                      0: LOADC R1 C0  ; 0
+                      1: HCALL R1 ; host RESOURCE
+                      2: LOADC R2 C1  ; 7
+                      3: RET R2
+                    
+                sequence_runner.go:145: panic: native assertion panic
+            === RUN   TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7
+            === RUN   TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7/assertion_panic
+                sequence_runner.go:144: 
+                    Suite: VM/full/LET h = RESOURCE() RETURN 7
+                    Expression: LET h = RESOURCE() RETURN 7
+                    Bytecode:.isa 1
+                    .asm 1
+                    
+                    .meta
+                      compiler 2.0.0
+                      opt full
+                    
+                    .prog 2 2 0  ; regs consts params
+                    
+                    .consts
+                      0
+                      7
+                    
+                    .func
+                      0 RESOURCE 0 ; id name args
+                    
+                    .entry
+                      0: LOADC R1 C0  ; 0
+                      1: HCALL R1 ; host RESOURCE
+                      2: LOADC R1 C1  ; 7
+                      3: RET R1
+                    
+                sequence_runner.go:145: panic: native assertion panic
+            === NAME  TestExecutionAssertionControls
+                controls_test.go:348: resource 0: closes = 0, marshals = 0, want 1 and 0
+            --- FAIL: TestExecutionAssertionControls (0.03s)
+                --- FAIL: TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7 (0.03s)
+                    --- FAIL: TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7/assertion_panic (0.00s)
+                --- FAIL: TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7 (0.00s)
+                    --- FAIL: TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7/assertion_panic (0.00s)
+            FAIL
+FAIL
+FAIL	github.com/MontFerret/ferret/v2/test/spec/exec	6.102s
+ok  	github.com/MontFerret/ferret/v2/test/spec/format	2.780s
+?   	github.com/MontFerret/ferret/v2/test/spec/mock	[no test files]
+ok  	github.com/MontFerret/ferret/v2/test/spec/native	1.435s
+?   	github.com/MontFerret/ferret/v2/test/spec/objects	[no test files]
+?   	github.com/MontFerret/ferret/v2/test/spec/optimize	[no test files]
+--- FAIL: TestMissingOutputCodecFailsAtEncodingAndPreservesCleanup (0.00s)
+    --- FAIL: TestMissingOutputCodecFailsAtEncodingAndPreservesCleanup/run (0.00s)
+        output_contract_test.go:169: callbacks=1 query calls=1 result closes=0, want 1 each
+    --- FAIL: TestMissingOutputCodecFailsAtEncodingAndPreservesCleanup/session (0.00s)
+        output_contract_test.go:169: callbacks=1 query calls=1 result closes=0, want 1 each
+    --- FAIL: TestMissingOutputCodecFailsAtEncodingAndPreservesCleanup/debug_session (0.00s)
+        output_contract_test.go:169: callbacks=1 query calls=1 result closes=0, want 1 each
+FAIL
+FAIL	github.com/MontFerret/ferret/v2/uapi	1.779s
+FAIL
+
+exit: exit status 1

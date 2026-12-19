@@ -1,0 +1,194 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2d/experiments/bench
+cpu: Apple M2 Max
+                                    │    b0.txt     │                b3.txt                │
+                                    │    sec/op     │    sec/op     vs base                │
+VM/const-2                             92.56n ±  6%   95.98n ±  3%        ~ (p=0.108 n=16)
+VM/short-native-call-2                 126.7n ±  6%   120.5n ±  3%   -4.86% (p=0.000 n=16)
+VM/short-native-loop-2                 401.5n ±  9%   357.4n ± 13%  -11.00% (p=0.003 n=16)
+VM/short-host-traversal-2              444.4n ±  8%   410.1n ±  8%   -7.72% (p=0.001 n=16)
+VM/native-fixed1-128-2                 7.278µ ±  4%   6.217µ ±  5%  -14.58% (p=0.000 n=16)
+VM/native-fixed2-128-2                 8.767µ ±  2%   7.141µ ±  3%  -18.54% (p=0.000 n=16)
+VM/native-variadic-128-2               11.91µ ±  4%   10.36µ ±  3%  -13.05% (p=0.000 n=16)
+VM/getter-128-2                        8.456µ ±  3%   7.660µ ±  5%   -9.41% (p=0.000 n=16)
+VM/capability-index-128-2              6.890µ ±  6%   6.087µ ±  4%  -11.66% (p=0.000 n=16)
+VM/capability-length-128-2             8.941µ ±  3%   5.902µ ±  4%  -33.99% (p=0.000 n=16)
+VM/native-iteration-128-2              5.057µ ±  4%   4.537µ ±  4%  -10.29% (p=0.000 n=16)
+VM/native-short-traversals-128-2       32.39µ ± 20%   29.97µ ± 11%   -7.47% (p=0.017 n=16)
+VM/host-long-traversal-128-2           5.876µ ±  5%   5.348µ ±  4%   -8.99% (p=0.000 n=16)
+VM/host-short-traversals-128-2         31.73µ ± 12%   30.54µ ± 10%        ~ (p=0.073 n=16)
+VM/nested-native-11x11-2               6.496µ ±  4%   5.830µ ±  3%  -10.25% (p=0.000 n=16)
+VM/nested-host-11x11-2                 6.126µ ±  3%   5.525µ ±  4%   -9.82% (p=0.000 n=16)
+VM/sort-short-traversals-128-2         186.0µ ±  4%   126.2µ ±  4%  -32.14% (p=0.000 n=16)
+VM/collect-short-traversals-128-2      211.7µ ±  6%   144.3µ ±  9%  -31.81% (p=0.000 n=16)
+VM/object-literal-traversals-128-2     44.36µ ±  8%   41.86µ ±  7%   -5.64% (p=0.039 n=16)
+VM/loop-result-traversals-128-2        46.55µ ±  8%   43.10µ ±  9%   -7.42% (p=0.004 n=16)
+VM/count-native-128-2                  8.505µ ±  4%   7.033µ ±  5%  -17.31% (p=0.000 n=16)
+VM/count-host-128-2                    13.20µ ±  5%   10.10µ ±  5%  -23.49% (p=0.000 n=16)
+VM/to-array-host-128-2                 21.52µ ±  5%   18.90µ ±  5%  -12.19% (p=0.000 n=16)
+VM/reverse-native-128-2                15.16µ ±  3%   13.54µ ±  5%  -10.69% (p=0.000 n=16)
+VM/reverse-host-128-2                  21.58µ ±  9%   18.23µ ± 10%  -15.52% (p=0.000 n=16)
+X1VM/scalar-loop-2                     955.7µ ±  3%   886.5µ ±  4%   -7.23% (p=0.000 n=16)
+X1VM/filter-loop-2                     663.3µ ±  3%   621.5µ ±  2%   -6.30% (p=0.000 n=16)
+X1VM/object-build-2                    498.6µ ±  2%   452.5µ ±  3%   -9.25% (p=0.000 n=16)
+X1VM/nested-output-2                   213.0µ ±  3%   193.0µ ±  4%   -9.39% (p=0.000 n=16)
+X1VM/sort-collect-2                    551.8µ ±  2%   545.3µ ±  6%        ~ (p=0.128 n=16)
+X1VM/udf-calls-2                       1.354m ±  4%   1.276m ±  3%   -5.70% (p=0.000 n=16)
+X1VM/udf-recursion-2                   2.054m ±  1%   1.914m ±  2%   -6.81% (p=0.000 n=16)
+X1VM/host-calls-scalar-2               733.4µ ±  3%   644.4µ ±  4%  -12.14% (p=0.000 n=16)
+X1VM/host-calls-value-2               1024.5µ ±  5%   890.9µ ±  7%  -13.04% (p=0.000 n=16)
+X1VM/stdlib-strings-2                  252.2µ ±  4%   227.0µ ±  5%   -9.99% (p=0.000 n=16)
+X1Engine/scalar-loop-2                 977.2µ ±  4%   888.1µ ±  4%   -9.12% (p=0.000 n=16)
+X1Engine/filter-loop-2                 665.9µ ±  3%   624.3µ ±  5%   -6.25% (p=0.000 n=16)
+X1Engine/object-build-2                1.351m ±  4%   1.322m ±  7%        ~ (p=0.224 n=16)
+X1Engine/nested-output-2               699.8µ ±  4%   685.7µ ±  5%        ~ (p=0.160 n=16)
+X1Engine/sort-collect-2                917.7µ ±  6%   893.1µ ±  6%        ~ (p=0.061 n=16)
+X1Engine/udf-calls-2                   1.361m ±  3%   1.249m ±  6%   -8.25% (p=0.000 n=16)
+X1Engine/udf-recursion-2               2.048m ±  1%   1.912m ±  2%   -6.66% (p=0.000 n=16)
+X1Engine/host-calls-scalar-2           731.9µ ±  4%   652.9µ ±  4%  -10.80% (p=0.000 n=16)
+X1Engine/host-calls-value-2           1051.2µ ±  3%   895.6µ ±  6%  -14.80% (p=0.000 n=16)
+X1Engine/stdlib-strings-2              308.4µ ±  4%   283.5µ ±  5%   -8.07% (p=0.000 n=16)
+Engine/const-2                         1.381µ ±  6%   1.396µ ±  9%        ~ (p=0.918 n=16)
+Engine/short-native-call-2             1.412µ ±  9%   1.418µ ±  8%        ~ (p=0.485 n=16)
+Engine/short-host-traversal-2          1.863µ ±  5%   1.810µ ±  6%        ~ (p=0.110 n=16)
+Engine/native-fixed1-128-2             8.859µ ±  3%   7.735µ ±  6%  -12.69% (p=0.000 n=16)
+Engine/host-short-traversals-128-2     37.50µ ±  6%   34.01µ ±  6%   -9.30% (p=0.000 n=16)
+Engine/count-host-128-2                14.67µ ±  3%   11.82µ ±  3%  -19.43% (p=0.000 n=16)
+Engine/reverse-host-128-2              23.80µ ±  3%   20.72µ ±  5%  -12.94% (p=0.000 n=16)
+Session/const-2                        1.053µ ±  4%   1.028µ ±  6%        ~ (p=0.662 n=16)
+Session/short-native-call-2            1.095µ ±  5%   1.065µ ±  4%        ~ (p=0.318 n=16)
+Session/short-host-traversal-2         1.536µ ±  3%   1.482µ ±  5%        ~ (p=0.126 n=16)
+Session/native-fixed1-128-2            8.546µ ±  5%   7.384µ ±  4%  -13.60% (p=0.000 n=16)
+Session/host-short-traversals-128-2    38.32µ ±  5%   33.72µ ±  5%  -11.99% (p=0.000 n=16)
+Session/count-host-128-2               14.28µ ±  5%   11.36µ ±  3%  -20.46% (p=0.000 n=16)
+Session/reverse-host-128-2             23.29µ ±  6%   20.67µ ±  3%  -11.25% (p=0.000 n=16)
+geomean                                35.67µ         31.91µ        -10.53%
+
+                                    │    b0.txt     │                 b3.txt                  │
+                                    │     B/op      │     B/op       vs base                  │
+VM/const-2                               64.00 ± 0%      64.00 ± 0%        ~ (p=1.000 n=16) ¹
+VM/short-native-call-2                   88.00 ± 0%      88.00 ± 0%        ~ (p=1.000 n=16) ¹
+VM/short-native-loop-2                   464.0 ± 0%      464.0 ± 0%        ~ (p=1.000 n=16) ¹
+VM/short-host-traversal-2                544.0 ± 0%      544.0 ± 0%        ~ (p=1.000 n=16) ¹
+VM/native-fixed1-128-2                 4.352Ki ± 0%    4.352Ki ± 0%        ~ (p=1.000 n=16) ¹
+VM/native-fixed2-128-2                 4.352Ki ± 0%    4.352Ki ± 0%        ~ (p=1.000 n=16) ¹
+VM/native-variadic-128-2               10.35Ki ± 0%    10.35Ki ± 0%        ~ (p=1.000 n=16) ¹
+VM/getter-128-2                        6.383Ki ± 0%    6.383Ki ± 0%        ~ (p=1.000 n=16) ¹
+VM/capability-index-128-2              4.383Ki ± 0%    4.383Ki ± 0%        ~ (p=1.000 n=16) ¹
+VM/capability-length-128-2             4.383Ki ± 0%    4.383Ki ± 0%        ~ (p=1.000 n=16) ¹
+VM/native-iteration-128-2              4.305Ki ± 0%    4.305Ki ± 0%        ~ (p=1.000 n=16) ¹
+VM/native-short-traversals-128-2       51.33Ki ± 0%    51.33Ki ± 0%        ~ (p=1.000 n=16) ¹
+VM/host-long-traversal-128-2           6.609Ki ± 0%    6.609Ki ± 0%        ~ (p=1.000 n=16) ¹
+VM/host-short-traversals-128-2         52.39Ki ± 0%    52.39Ki ± 0%        ~ (p=1.000 n=16) ¹
+VM/nested-native-11x11-2               5.359Ki ± 0%    5.359Ki ± 0%        ~ (p=1.000 n=16) ¹
+VM/nested-host-11x11-2                 5.391Ki ± 0%    5.391Ki ± 0%        ~ (p=1.000 n=16) ¹
+VM/sort-short-traversals-128-2         145.1Ki ± 0%    122.3Ki ± 0%  -15.71% (p=0.000 n=16)
+VM/collect-short-traversals-128-2      236.1Ki ± 0%    205.3Ki ± 0%  -13.04% (p=0.000 n=16)
+VM/object-literal-traversals-128-2     71.33Ki ± 0%    71.33Ki ± 0%        ~ (p=1.000 n=16) ¹
+VM/loop-result-traversals-128-2        51.72Ki ± 0%    51.72Ki ± 0%        ~ (p=1.000 n=16) ¹
+VM/count-native-128-2                  4.352Ki ± 0%    4.352Ki ± 0%        ~ (p=1.000 n=16) ¹
+VM/count-host-128-2                    8.391Ki ± 0%    8.391Ki ± 0%        ~ (p=1.000 n=16) ¹
+VM/to-array-host-128-2                 31.39Ki ± 0%    31.39Ki ± 0%        ~ (p=1.000 n=16) ¹
+VM/reverse-native-128-2                15.35Ki ± 0%    15.35Ki ± 0%        ~ (p=1.000 n=16) ¹
+VM/reverse-host-128-2                  24.45Ki ± 0%    24.45Ki ± 0%        ~ (p=1.000 n=16) ¹
+X1VM/scalar-loop-2                     956.9Ki ± 0%    956.9Ki ± 0%        ~ (p=0.479 n=16)
+X1VM/filter-loop-2                     306.6Ki ± 0%    306.6Ki ± 0%        ~ (p=1.000 n=16) ¹
+X1VM/object-build-2                    502.2Ki ± 0%    502.2Ki ± 0%        ~ (p=0.253 n=16)
+X1VM/nested-output-2                   235.1Ki ± 0%    235.1Ki ± 0%        ~ (p=1.000 n=16)
+X1VM/sort-collect-2                    233.2Ki ± 0%    232.7Ki ± 0%   -0.21% (p=0.000 n=16)
+X1VM/udf-calls-2                       878.7Ki ± 0%    878.7Ki ± 0%        ~ (p=1.000 n=16)
+X1VM/udf-recursion-2                     328.0 ± 0%      328.0 ± 0%        ~ (p=1.000 n=16) ¹
+X1VM/host-calls-scalar-2               802.6Ki ± 0%    802.6Ki ± 0%        ~ (p=1.000 n=16) ¹
+X1VM/host-calls-value-2                1.089Mi ± 0%    1.089Mi ± 0%        ~ (p=1.000 n=16)
+X1VM/stdlib-strings-2                  162.4Ki ± 0%    162.4Ki ± 0%        ~ (p=1.000 n=16) ¹
+X1Engine/scalar-loop-2                 958.7Ki ± 0%    958.7Ki ± 0%        ~ (p=0.066 n=16)
+X1Engine/filter-loop-2                 308.4Ki ± 0%    308.4Ki ± 0%        ~ (p=0.230 n=16)
+X1Engine/object-build-2                1.643Mi ± 0%    1.643Mi ± 0%        ~ (p=0.375 n=16)
+X1Engine/nested-output-2              1018.9Ki ± 0%   1018.9Ki ± 0%        ~ (p=0.109 n=16)
+X1Engine/sort-collect-2                409.9Ki ± 0%    409.4Ki ± 0%   -0.12% (p=0.000 n=16)
+X1Engine/udf-calls-2                   880.6Ki ± 0%    880.6Ki ± 0%   -0.00% (p=0.044 n=16)
+X1Engine/udf-recursion-2               2.155Ki ± 0%    2.154Ki ± 0%   -0.05% (p=0.000 n=16)
+X1Engine/host-calls-scalar-2           804.5Ki ± 0%    804.5Ki ± 0%   -0.00% (p=0.003 n=16)
+X1Engine/host-calls-value-2            1.091Mi ± 0%    1.091Mi ± 0%        ~ (p=0.095 n=16)
+X1Engine/stdlib-strings-2              196.1Ki ± 0%    196.1Ki ± 0%        ~ (p=0.666 n=16)
+Engine/const-2                         1.883Ki ± 0%    1.883Ki ± 0%        ~ (p=1.000 n=16) ¹
+Engine/short-native-call-2             1.906Ki ± 0%    1.906Ki ± 0%        ~ (p=1.000 n=16) ¹
+Engine/short-host-traversal-2          2.352Ki ± 0%    2.352Ki ± 0%        ~ (p=1.000 n=16) ¹
+Engine/native-fixed1-128-2             6.172Ki ± 0%    6.172Ki ± 0%        ~ (p=1.000 n=16) ¹
+Engine/host-short-traversals-128-2     54.21Ki ± 0%    54.21Ki ± 0%        ~ (p=1.000 n=16) ¹
+Engine/count-host-128-2                10.21Ki ± 0%    10.21Ki ± 0%        ~ (p=1.000 n=16) ¹
+Engine/reverse-host-128-2              26.27Ki ± 0%    26.27Ki ± 0%        ~ (p=1.000 n=16) ¹
+Session/const-2                        1.430Ki ± 0%    1.430Ki ± 0%        ~ (p=1.000 n=16) ¹
+Session/short-native-call-2            1.453Ki ± 0%    1.453Ki ± 0%        ~ (p=1.000 n=16) ¹
+Session/short-host-traversal-2         1.898Ki ± 0%    1.898Ki ± 0%        ~ (p=1.000 n=16) ¹
+Session/native-fixed1-128-2            5.719Ki ± 0%    5.719Ki ± 0%        ~ (p=1.000 n=16) ¹
+Session/host-short-traversals-128-2    53.76Ki ± 0%    53.76Ki ± 0%        ~ (p=1.000 n=16) ¹
+Session/count-host-128-2               9.758Ki ± 0%    9.758Ki ± 0%        ~ (p=1.000 n=16) ¹
+Session/reverse-host-128-2             25.81Ki ± 0%    25.81Ki ± 0%        ~ (p=1.000 n=16) ¹
+geomean                                24.82Ki         24.69Ki        -0.53%
+¹ all samples are equal
+
+                                    │   b0.txt    │                b3.txt                │
+                                    │  allocs/op  │  allocs/op   vs base                 │
+VM/const-2                             1.000 ± 0%    1.000 ± 0%       ~ (p=1.000 n=16) ¹
+VM/short-native-call-2                 2.000 ± 0%    2.000 ± 0%       ~ (p=1.000 n=16) ¹
+VM/short-native-loop-2                 7.000 ± 0%    7.000 ± 0%       ~ (p=1.000 n=16) ¹
+VM/short-host-traversal-2              9.000 ± 0%    9.000 ± 0%       ~ (p=1.000 n=16) ¹
+VM/native-fixed1-128-2                 11.00 ± 0%    11.00 ± 0%       ~ (p=1.000 n=16) ¹
+VM/native-fixed2-128-2                 11.00 ± 0%    11.00 ± 0%       ~ (p=1.000 n=16) ¹
+VM/native-variadic-128-2               139.0 ± 0%    139.0 ± 0%       ~ (p=1.000 n=16) ¹
+VM/getter-128-2                        141.0 ± 0%    141.0 ± 0%       ~ (p=1.000 n=16) ¹
+VM/capability-index-128-2              13.00 ± 0%    13.00 ± 0%       ~ (p=1.000 n=16) ¹
+VM/capability-length-128-2             13.00 ± 0%    13.00 ± 0%       ~ (p=1.000 n=16) ¹
+VM/native-iteration-128-2              9.000 ± 0%    9.000 ± 0%       ~ (p=1.000 n=16) ¹
+VM/native-short-traversals-128-2       650.0 ± 0%    650.0 ± 0%       ~ (p=1.000 n=16) ¹
+VM/host-long-traversal-128-2           12.00 ± 0%    12.00 ± 0%       ~ (p=1.000 n=16) ¹
+VM/host-short-traversals-128-2         653.0 ± 0%    653.0 ± 0%       ~ (p=1.000 n=16) ¹
+VM/nested-native-11x11-2               43.00 ± 0%    43.00 ± 0%       ~ (p=1.000 n=16) ¹
+VM/nested-host-11x11-2                 34.00 ± 0%    34.00 ± 0%       ~ (p=1.000 n=16) ¹
+VM/sort-short-traversals-128-2        3.103k ± 0%   3.082k ± 0%  -0.68% (p=0.000 n=16)
+VM/collect-short-traversals-128-2     3.743k ± 0%   3.594k ± 0%  -3.98% (p=0.000 n=16)
+VM/object-literal-traversals-128-2    1.162k ± 0%   1.162k ± 0%       ~ (p=1.000 n=16) ¹
+VM/loop-result-traversals-128-2        656.0 ± 0%    656.0 ± 0%       ~ (p=1.000 n=16) ¹
+VM/count-native-128-2                  11.00 ± 0%    11.00 ± 0%       ~ (p=1.000 n=16) ¹
+VM/count-host-128-2                    141.0 ± 0%    141.0 ± 0%       ~ (p=1.000 n=16) ¹
+VM/to-array-host-128-2                 397.0 ± 0%    397.0 ± 0%       ~ (p=1.000 n=16) ¹
+VM/reverse-native-128-2                267.0 ± 0%    267.0 ± 0%       ~ (p=1.000 n=16) ¹
+VM/reverse-host-128-2                  398.0 ± 0%    398.0 ± 0%       ~ (p=1.000 n=16) ¹
+X1VM/scalar-loop-2                    39.26k ± 0%   39.26k ± 0%       ~ (p=1.000 n=16) ¹
+X1VM/filter-loop-2                    19.51k ± 0%   19.51k ± 0%       ~ (p=1.000 n=16) ¹
+X1VM/object-build-2                   16.90k ± 0%   16.90k ± 0%       ~ (p=1.000 n=16) ¹
+X1VM/nested-output-2                  5.997k ± 0%   5.997k ± 0%       ~ (p=1.000 n=16) ¹
+X1VM/sort-collect-2                   7.844k ± 0%   7.839k ± 0%  -0.06% (p=0.000 n=16)
+X1VM/udf-calls-2                      29.26k ± 0%   29.26k ± 0%       ~ (p=1.000 n=16) ¹
+X1VM/udf-recursion-2                   34.00 ± 0%    34.00 ± 0%       ~ (p=1.000 n=16) ¹
+X1VM/host-calls-scalar-2              19.51k ± 0%   19.51k ± 0%       ~ (p=1.000 n=16) ¹
+X1VM/host-calls-value-2               39.51k ± 0%   39.51k ± 0%       ~ (p=1.000 n=16) ¹
+X1VM/stdlib-strings-2                 9.404k ± 0%   9.404k ± 0%       ~ (p=1.000 n=16) ¹
+X1Engine/scalar-loop-2                39.29k ± 0%   39.29k ± 0%       ~ (p=1.000 n=16) ¹
+X1Engine/filter-loop-2                19.54k ± 0%   19.54k ± 0%       ~ (p=1.000 n=16) ¹
+X1Engine/object-build-2               35.93k ± 0%   35.93k ± 0%       ~ (p=1.000 n=16)
+X1Engine/nested-output-2              16.27k ± 0%   16.27k ± 0%       ~ (p=1.000 n=16) ¹
+X1Engine/sort-collect-2               8.292k ± 0%   8.287k ± 0%  -0.05% (p=0.000 n=16)
+X1Engine/udf-calls-2                  29.29k ± 0%   29.29k ± 0%       ~ (p=1.000 n=16) ¹
+X1Engine/udf-recursion-2               66.00 ± 0%    66.00 ± 0%       ~ (p=1.000 n=16) ¹
+X1Engine/host-calls-scalar-2          19.54k ± 0%   19.54k ± 0%       ~ (p=1.000 n=16) ¹
+X1Engine/host-calls-value-2           39.54k ± 0%   39.54k ± 0%       ~ (p=1.000 n=16) ¹
+X1Engine/stdlib-strings-2             9.444k ± 0%   9.444k ± 0%       ~ (p=1.000 n=16) ¹
+Engine/const-2                         33.00 ± 0%    33.00 ± 0%       ~ (p=1.000 n=16) ¹
+Engine/short-native-call-2             34.00 ± 0%    34.00 ± 0%       ~ (p=1.000 n=16) ¹
+Engine/short-host-traversal-2          41.00 ± 0%    41.00 ± 0%       ~ (p=1.000 n=16) ¹
+Engine/native-fixed1-128-2             43.00 ± 0%    43.00 ± 0%       ~ (p=1.000 n=16) ¹
+Engine/host-short-traversals-128-2     685.0 ± 0%    685.0 ± 0%       ~ (p=1.000 n=16) ¹
+Engine/count-host-128-2                173.0 ± 0%    173.0 ± 0%       ~ (p=1.000 n=16) ¹
+Engine/reverse-host-128-2              430.0 ± 0%    430.0 ± 0%       ~ (p=1.000 n=16) ¹
+Session/const-2                        25.00 ± 0%    25.00 ± 0%       ~ (p=1.000 n=16) ¹
+Session/short-native-call-2            26.00 ± 0%    26.00 ± 0%       ~ (p=1.000 n=16) ¹
+Session/short-host-traversal-2         33.00 ± 0%    33.00 ± 0%       ~ (p=1.000 n=16) ¹
+Session/native-fixed1-128-2            35.00 ± 0%    35.00 ± 0%       ~ (p=1.000 n=16) ¹
+Session/host-short-traversals-128-2    677.0 ± 0%    677.0 ± 0%       ~ (p=1.000 n=16) ¹
+Session/count-host-128-2               165.0 ± 0%    165.0 ± 0%       ~ (p=1.000 n=16) ¹
+Session/reverse-host-128-2             422.0 ± 0%    422.0 ± 0%       ~ (p=1.000 n=16) ¹
+geomean                                395.1         394.8       -0.08%
+¹ all samples are equal

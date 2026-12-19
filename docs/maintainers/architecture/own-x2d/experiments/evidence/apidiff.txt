@@ -1,0 +1,156 @@
+Exported declarations of pkg/runtime, pkg/sdk and pkg/vm as `go doc -all` prints them
+(code lines only; comments are ignored). A changed declaration shows as one removal and one addition.
+The counts are lines: the opening and closing line of a new declaration block count as two.
+
+## alpha64 -> b0
+
+pkg/runtime: removed or changed 0, added 0
+pkg/sdk: removed or changed 0, added 0
+pkg/vm: removed or changed 0, added 0
+
+## b0 -> b1
+
+pkg/runtime: removed or changed 0, added 0
+pkg/sdk: removed or changed 0, added 14
+  + )
+  + ErrExpired = own.ErrExpired
+  + ErrResourceLimit = own.ErrLimit
+  + ErrUnmanaged = own.ErrUnmanaged
+  + func AcquireCloser[T io.Closer](ctx context.Context, open func(context.Context) (T, error)) (T, error)
+  + func AcquireGrant[T any](ctx context.Context, open func(context.Context) (T, func() error, error)) (T, Grant, error)
+  + func Acquire[T any](ctx context.Context, open func(context.Context) (T, func() error, error)) (T, error)
+  + func OpenScope(ctx context.Context) (context.Context, *ScopeHandle)
+  + func Scope(ctx context.Context, fn func(context.Context) error) error
+  + func Standalone(ctx context.Context) (context.Context, func() error)
+  + func Transfer(ctx context.Context, release func() error) (Grant, error)
+  + type Grant = own.Grant
+  + type ScopeHandle = own.Scope
+  + var (
+pkg/vm: removed or changed 0, added 2
+  + func (r *Result) ConversionContext(parent context.Context) (context.Context, func() error, error)
+  + func (r *Result) OwnStats() own.Stats
+
+## b0 -> b4
+
+pkg/runtime: removed or changed 0, added 0
+pkg/sdk: removed or changed 0, added 14
+  + )
+  + ErrExpired = own.ErrExpired
+  + ErrResourceLimit = own.ErrLimit
+  + ErrUnmanaged = own.ErrUnmanaged
+  + func AcquireCloser[T io.Closer](ctx context.Context, open func(context.Context) (T, error)) (T, error)
+  + func AcquireGrant[T any](ctx context.Context, open func(context.Context) (T, func() error, error)) (T, Grant, error)
+  + func Acquire[T any](ctx context.Context, open func(context.Context) (T, func() error, error)) (T, error)
+  + func OpenScope(ctx context.Context) (context.Context, *ScopeHandle)
+  + func Scope(ctx context.Context, fn func(context.Context) error) error
+  + func Standalone(ctx context.Context) (context.Context, func() error)
+  + func Transfer(ctx context.Context, release func() error) (Grant, error)
+  + type Grant = own.Grant
+  + type ScopeHandle = own.Scope
+  + var (
+pkg/vm: removed or changed 0, added 2
+  + func (r *Result) ConversionContext(parent context.Context) (context.Context, func() error, error)
+  + func (r *Result) OwnStats() own.Stats
+
+## alpha64 -> b4
+
+pkg/runtime: removed or changed 0, added 0
+pkg/sdk: removed or changed 0, added 14
+  + )
+  + ErrExpired = own.ErrExpired
+  + ErrResourceLimit = own.ErrLimit
+  + ErrUnmanaged = own.ErrUnmanaged
+  + func AcquireCloser[T io.Closer](ctx context.Context, open func(context.Context) (T, error)) (T, error)
+  + func AcquireGrant[T any](ctx context.Context, open func(context.Context) (T, func() error, error)) (T, Grant, error)
+  + func Acquire[T any](ctx context.Context, open func(context.Context) (T, func() error, error)) (T, error)
+  + func OpenScope(ctx context.Context) (context.Context, *ScopeHandle)
+  + func Scope(ctx context.Context, fn func(context.Context) error) error
+  + func Standalone(ctx context.Context) (context.Context, func() error)
+  + func Transfer(ctx context.Context, release func() error) (Grant, error)
+  + type Grant = own.Grant
+  + type ScopeHandle = own.Scope
+  + var (
+pkg/vm: removed or changed 0, added 2
+  + func (r *Result) ConversionContext(parent context.Context) (context.Context, func() error, error)
+  + func (r *Result) OwnStats() own.Stats
+
+## new package pkg/own in b4: 78 declaration lines
+
+  + (execution, conversion or standalone) owns one lazily created account. A scope
+  + )
+  + Accepted  int
+  + Charged   int
+  + ErrBusy = errors.New("own: result conversion in progress or already done")
+  + ErrExpired = errors.New("own: resource authority has expired")
+  + ErrInvalid = errors.New("own: missing release action")
+  + ErrLimit = errors.New("own: resource limit reached")
+  + ErrSettled = errors.New("own: grant already settled")
+  + ErrUnmanaged = errors.New("own: context carries no resource authority")
+  + Live      int
+  + ModeOff
+  + ModeS0
+  + ModeS1
+  + ModeS2
+  + ModeS3 Mode = iota
+  + Nothing here is production code.
+  + One authority type travels in a standard context.Context. A root authority
+  + Package own is the OWN.X2d research prototype of context-carried resource
+  + Peak      int
+  + Private   int
+  + Refused   int
+  + Released  int
+  + Rollbacks int
+  + Stack []byte
+  + There is one ledger per account and no other bookkeeping.
+  + Value any
+  + authority is a derived context whose acquisitions are private to one operation.
+  + const (
+  + copies them to pkg/own.
+  + func (e Execution) Abort() error
+  + func (e Execution) Active() bool
+  + func (e Execution) Handoff() (*Result, error)
+  + func (e Execution) HandoffInto(r *Result) error
+  + func (e Execution) Stats() Stats
+  + func (g Grant) Live() bool
+  + func (g Grant) Publish() error
+  + func (g Grant) Release() error
+  + func (m Mode) Embeds() bool
+  + func (m Mode) SkipsNative() bool
+  + func (p *CleanupPanic) Error() string
+  + func (p *CleanupPanic) Unwrap() error
+  + func (r *Result) Busy() bool
+  + func (r *Result) Close() error
+  + func (r *Result) Conversion(parent context.Context) (context.Context, func() error, error)
+  + func (r *Result) Limit() int
+  + func (r *Result) Owns() bool
+  + func (r *Result) Stats() Stats
+  + func (s *Scope) Commit() error
+  + func (s *Scope) End() error
+  + func (s *Scope) Open(ctx context.Context) context.Context
+  + func (s *Scope) Opened() bool
+  + func (s *Scope) Used() bool
+  + func AcquireCloser[T io.Closer](ctx context.Context, open func(context.Context) (T, error)) (T, error)
+  + func AcquireGrant[T any](ctx context.Context, open func(context.Context) (T, func() error, error)) (T, Grant, error)
+  + func Acquire[T any](ctx context.Context, open func(context.Context) (T, func() error, error)) (T, error)
+  + func Begin(parent context.Context, opts ...Option) (context.Context, Execution)
+  + func Managed(ctx context.Context) bool
+  + func OpenOperationScope(ctx context.Context) (context.Context, *Scope)
+  + func OpenScope(ctx context.Context) (context.Context, *Scope)
+  + func RunScope(ctx context.Context, fn func(context.Context) error) (err error)
+  + func ScopeMode() Mode
+  + func Standalone(parent context.Context, opts ...Option) (context.Context, func() error)
+  + func Transfer(ctx context.Context, release func() error) (Grant, error)
+  + func WithLimit(limit int) Option
+  + management. It depends on the standard library only, so the same sources serve
+  + the experiment module and the disposable baseline exports, where the driver
+  + type CleanupPanic struct {
+  + type Execution struct {
+  + type Grant struct {
+  + type Mode uint8
+  + type Option func(config) config
+  + type Result struct {
+  + type Scope struct {
+  + type Stats struct {
+  + var (
+  + var DefaultLimit int
+  + }
