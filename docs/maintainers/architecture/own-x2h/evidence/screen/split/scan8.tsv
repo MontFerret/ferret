@@ -1,0 +1,9 @@
+arm	workload	n	ns_p25	ns_median	ns_p75	B_median	allocs_median
+G	Count/scan8	16	65.440	66.090	67.840	56.0	2.0
+H	Count/scan8	16	65.330	66.140	67.845	56.0	2.0
+dup=H	Count/scan8	16	65.975	66.720	68.285	56.0	2.0
+
+comparison	workload	n	pct_p25	pct_median	pct_p75	delta_ns	delta_B	delta_allocs	slower
+H/G	Count/scan8	16	-2.29	-0.29	2.96	-0.190	0.0	0.0	8
+dup=H/G	Count/scan8	16	-1.13	1.03	2.17	0.690	0.0	0.0	11
+H/dup=H	Count/scan8	16	-3.57	-0.83	1.60	-0.555	0.0	0.0	7
