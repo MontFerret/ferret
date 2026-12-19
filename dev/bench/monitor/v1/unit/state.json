@@ -1407,7 +1407,7 @@
   },
   "Previous": {
     "084ab5c6d5bc7a40b31abb690a650dbed507d89a0249130f823e6dd7e39feed2": "47623144911-1",
-    "2848b1acd880f0d7a57df7de451928d7f7c7b193161cb9ef7050783d83eda113": "47772719021-1",
+    "2848b1acd880f0d7a57df7de451928d7f7c7b193161cb9ef7050783d83eda113": "50459999724-1",
     "2bbf04610b223604b868934137f595a6e3a96161286c8759f9a0cad4e2bfcb25": "48947481898-1",
     "8a3f82ed51fc5a61c84b35f46f05f4610ca86aaab6c8f25c1d910b888552e734": "50248819284-1",
     "a83450641c829fb15a89f74bb7ace146911f426b7404392fbe55404e1fa412aa": "48737381658-1"
@@ -2819,7 +2819,21 @@
     "Version": 2
   },
   "Stable": {},
-  "Pending": {},
+  "Pending": {
+    "de16c601c0ea58d4b91f2599307ae1d05b371eecfc3c553b9f9c4afd90e4c58c": {
+      "Series": "github.com/MontFerret/ferret/v2/pkg/engine#BenchmarkBufferedOutput/1048576/Writer",
+      "Metric": "ns/op",
+      "Base": "47772719021-1",
+      "Candidate": "50459999724-1",
+      "Reference": "previous",
+      "Limits": {
+        "Warning": 10,
+        "Significant": 25,
+        "Floor": 1
+      },
+      "Recover": false
+    }
+  },
   "Progress": {},
   "LastSelector": {},
   "Findings": {
@@ -2974,6 +2988,7 @@
   "Measured": {
     "084ab5c6d5bc7a40b31abb690a650dbed507d89a0249130f823e6dd7e39feed2/2d3b4a4302c18eacb30f679855718a02885408dc": "47623144911-1",
     "2848b1acd880f0d7a57df7de451928d7f7c7b193161cb9ef7050783d83eda113/2d3b4a4302c18eacb30f679855718a02885408dc": "47772719021-1",
+    "2848b1acd880f0d7a57df7de451928d7f7c7b193161cb9ef7050783d83eda113/792bd7ff56f65936ad2db99acab1365417d82d85": "50459999724-1",
     "2bbf04610b223604b868934137f595a6e3a96161286c8759f9a0cad4e2bfcb25/49c1ad8cd9e5016d6e353d752283054ede2d4196": "47059780561-1",
     "2bbf04610b223604b868934137f595a6e3a96161286c8759f9a0cad4e2bfcb25/6c656a22056df37da4103596ba31510b4801c0f6": "48947481898-1",
     "8a3f82ed51fc5a61c84b35f46f05f4610ca86aaab6c8f25c1d910b888552e734/01b3ee1a3b745af09f8eed56cc022603acf23d15": "47289740535-1",
