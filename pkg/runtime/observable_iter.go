@@ -69,6 +69,12 @@ func (s *managedStreamIterator) Next(ctx context.Context) (Value, Value, error) 
 		request, cancel := context.WithCancel(ctx)
 		s.cancel = cancel
 		s.start(request)
+
+		// Read can return a ready loan after cancellation. A select with
+		// two ready cases could consume the lender's next message.
+		if err := ctx.Err(); err != nil {
+			return None, None, err
+		}
 	}
 
 	// Skip the timer for queued messages. The length is only a hint:

@@ -301,6 +301,12 @@ func (it *StreamGroupIterator) consumeArm(ctx context.Context, index int) {
 
 	messages := it.group.stream(index).Read(ctx)
 	for {
+		// A managed arm can retire during Read or while forwarding an
+		// event. Leave the next message with the lender in either case.
+		if it.exited != nil && ctx.Err() != nil {
+			return
+		}
+
 		select {
 		case <-ctx.Done():
 			return

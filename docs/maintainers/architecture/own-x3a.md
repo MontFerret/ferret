@@ -217,13 +217,21 @@ receive still observes caller cancellation. If the queue is empty or another
 reader wins the message, `Next` uses the full per-receive timeout. On every
 exit, including retry, unwind and panic, the guard cancels the read before
 settlement.
-Cancellation leaves the caller's request live and never closes a loan.
+Ending the local read leaves the caller's request live and never closes a loan.
 The provider must stop its own forwarding workers when the read ends.
 Ferret can signal them but cannot join them through the stream interface.
 
 Groups share one deadline, `ANY` accepts the first qualifying event and
 `ALL` returns values in declaration order. A matched `ALL` arm or exhausted
 arm retires as soon as its reader exits. A loan also ends its local read.
+
+A single wait checks cancellation again when `Read` returns. A group worker
+checks before each receive, including after forwarding a message. If
+cancellation has completed at those checks, the reader leaves the next
+message with the lender. A receive that races a new cancellation follows Go's
+select rules. A canceled single wait preserves the cancellation error and
+its caller cause even when the next queued message carries an error.
+See the [receive-boundary tests](../../../pkg/vm/managed_wait_canceled_receive_test.go).
 
 Setup failure stops new starts and joins launched work. A late successful
 factory retains its charge through rollback. Accepted fresh arms still live
