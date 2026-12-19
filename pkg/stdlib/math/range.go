@@ -1,6 +1,8 @@
 package math
 
 import (
+	"context"
+
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 	"github.com/MontFerret/ferret/v2/pkg/stdlib/arrays"
 )
@@ -11,7 +13,7 @@ import (
 // @param step {Int | Float} How much to change the value in every step. Positive steps ascend, negative steps descend, and zero is invalid.
 // @return {Float[]} Numbers in the inclusive range, using a default step of one.
 // @deprecated Use arrays::range instead.
-func Range(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
+func Range(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
 	return arrays.Range(ctx, args...)
 }
 
@@ -20,7 +22,7 @@ func Range(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error
 // @param end {Int | Float} The value to end the range with (inclusive).
 // @return {Float[]} Numbers in the inclusive range, using a default step of one.
 // @deprecated Use arrays::range instead.
-func range2(ctx runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, error) {
+func range2(ctx context.Context, arg1, arg2 runtime.Value) (runtime.Value, error) {
 	return arrays.Range(ctx, arg1, arg2)
 }
 
@@ -30,6 +32,6 @@ func range2(ctx runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, e
 // @param step {Int | Float} How much to change the value in every step. Positive steps ascend, negative steps descend, and zero is invalid.
 // @return {Float[]} Numbers in the inclusive range, using a default step of one.
 // @deprecated Use arrays::range instead.
-func range3(ctx runtime.CallContext, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
+func range3(ctx context.Context, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
 	return arrays.Range(ctx, arg1, arg2, arg3)
 }

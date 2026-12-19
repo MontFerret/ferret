@@ -340,14 +340,14 @@ func TestObjectHostErrors(t *testing.T) {
 
 func TestObjectArgumentPositions(t *testing.T) {
 	callCtx := runtime.NewDirectCallContext(context.Background())
-	for _, apply := range []func(runtime.CallContext, ...runtime.Value) (runtime.Value, error){objects.KeepKeys, objects.OmitKeys} {
+	for _, apply := range []func(context.Context, ...runtime.Value) (runtime.Value, error){objects.KeepKeys, objects.OmitKeys} {
 		_, err := apply(callCtx, runtime.NewObject(), runtime.String("ok"), runtime.Int(1))
 		if err == nil || !strings.Contains(err.Error(), "position 3") {
 			t.Fatalf("key position: %v", err)
 		}
 	}
 
-	for _, apply := range []func(runtime.CallContext, ...runtime.Value) (runtime.Value, error){objects.Merge, objects.MergeDeep} {
+	for _, apply := range []func(context.Context, ...runtime.Value) (runtime.Value, error){objects.Merge, objects.MergeDeep} {
 		_, err := apply(callCtx, runtime.NewObject(), runtime.Int(1))
 		if err == nil || !strings.Contains(err.Error(), "position 2") {
 			t.Fatalf("map position: %v", err)
@@ -386,7 +386,7 @@ func TestKeyFiltersSnapshotLiveViews(t *testing.T) {
 func TestMergesDoNotDependOnEquality(t *testing.T) {
 	ctx := runtime.NewDirectCallContext(context.Background())
 	src := &hostMap{Map: runtime.NewObjectWith(map[string]runtime.Value{"a": runtime.Int(1)}), equalityErr: errors.New("equality must not be called")}
-	for _, merge := range []func(runtime.CallContext, ...runtime.Value) (runtime.Value, error){objects.Merge, objects.MergeDeep} {
+	for _, merge := range []func(context.Context, ...runtime.Value) (runtime.Value, error){objects.Merge, objects.MergeDeep} {
 		result, err := merge(ctx, src)
 		if err != nil {
 			t.Fatal(err)

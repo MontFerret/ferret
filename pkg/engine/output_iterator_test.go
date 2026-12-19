@@ -1,6 +1,7 @@
 package engine
 
 import (
+	"context"
 	"errors"
 	"testing"
 
@@ -21,7 +22,7 @@ func TestSessionOutputClosesSelfIteratorOnce(t *testing.T) {
 			eng := mustNewEngine(t,
 				WithEncodingCodec(codec.ContentType(), codec),
 				WithFunctionsRegistrar(func(ns runtime.Namespace) {
-					ns.Function().A0().Add("MAKE", func(runtime.CallContext) (runtime.Value, error) {
+					ns.Function().A0().Add("MAKE", func(context.Context) (runtime.Value, error) {
 						return iterator, nil
 					})
 				}),
@@ -88,7 +89,7 @@ func TestSessionMsgpackOutputClosesYieldedResourcesWhenIteratorCloseFails(t *tes
 			eng := mustNewEngine(t,
 				WithEncodingCodec(encodingmsgpack.ContentType, encodingmsgpack.Default),
 				WithFunctionsRegistrar(func(ns runtime.Namespace) {
-					ns.Function().A0().Add("MAKE", func(runtime.CallContext) (runtime.Value, error) {
+					ns.Function().A0().Add("MAKE", func(context.Context) (runtime.Value, error) {
 						return &outputIterable{iter: iterator}, nil
 					})
 				}),

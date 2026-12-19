@@ -17,15 +17,15 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/sdk/sdktest"
 )
 
-func answer(runtime.CallContext) (runtime.Value, error) {
+func answer(context.Context) (runtime.Value, error) {
 	return runtime.Int(42), nil
 }
 
-func identity(_ runtime.CallContext, v runtime.Value) (runtime.Value, error) {
+func identity(_ context.Context, v runtime.Value) (runtime.Value, error) {
 	return v, nil
 }
 
-func appendItem(ctx runtime.CallContext, v, item runtime.Value) (runtime.Value, error) {
+func appendItem(ctx context.Context, v, item runtime.Value) (runtime.Value, error) {
 	list, ok := v.(runtime.List)
 	if !ok {
 		return runtime.None, errors.New("expected a list")
@@ -64,8 +64,8 @@ func TakeSlot(ctx context.Context, pool chan runtime.Int) (*Slot, error) {
 }
 
 func acquireSlot(pool chan runtime.Int) runtime.Function0 {
-	return func(ctx runtime.CallContext) (runtime.Value, error) {
-		s, err := sdk.Acquire(ctx, func() (*Slot, error) { return TakeSlot(ctx, pool) })
+	return func(ctx context.Context) (runtime.Value, error) {
+		s, err := sdk.AcquireManaged(ctx, func() (*Slot, error) { return TakeSlot(ctx, pool) })
 		if err != nil {
 			return runtime.None, err
 		}
@@ -76,7 +76,7 @@ func acquireSlot(pool chan runtime.Int) runtime.Function0 {
 // The queue owner offers independent leases it already holds. A receive
 // transfers exclusive producer custody to this callback, even on rejection.
 func offerSlot(offers <-chan *Slot) runtime.Function0 {
-	return func(ctx runtime.CallContext) (runtime.Value, error) {
+	return func(ctx context.Context) (runtime.Value, error) {
 		select {
 		case <-ctx.Done():
 			return runtime.None, ctx.Err()
@@ -84,7 +84,7 @@ func offerSlot(offers <-chan *Slot) runtime.Function0 {
 			if !ok || s == nil {
 				return runtime.None, errors.New("no slot offered")
 			}
-			if err := ctx.Adopt(s); err != nil {
+			if err := sdk.Transfer(ctx, s); err != nil {
 				return runtime.None, errors.Join(err, s.Close())
 			}
 			return s, nil
@@ -92,12 +92,19 @@ func offerSlot(offers <-chan *Slot) runtime.Function0 {
 	}
 }
 
-func openFile(ctx runtime.CallContext, path string) (*sdk.HostResource[*os.File], error) {
-	return sdk.AcquireHost(ctx, func() (*os.File, error) { return os.Open(path) })
+func openFile(ctx context.Context, path string) (*sdk.HostValue[*os.File], error) {
+	return sdk.Acquire(ctx, func(context.Context) (*sdk.HostValue[*os.File], func() error, error) {
+		f, err := os.Open(path)
+		if err != nil {
+			return nil, nil, err
+		}
+
+		return sdk.NewHostValue(f), f.Close, nil
+	})
 }
 
 func files(path string, opaque bool) runtime.Function0 {
-	return func(ctx runtime.CallContext) (runtime.Value, error) {
+	return func(ctx context.Context) (runtime.Value, error) {
 		a, err := openFile(ctx, path)
 		if err != nil {
 			return runtime.None, err
@@ -115,7 +122,7 @@ func files(path string, opaque bool) runtime.Function0 {
 
 // This host-local file never leaves the callback.
 func fileSize(path string) runtime.Function0 {
-	return func(_ runtime.CallContext) (value runtime.Value, err error) {
+	return func(_ context.Context) (value runtime.Value, err error) {
 		f, err := os.Open(path)
 		if err != nil {
 			return runtime.None, err
@@ -138,12 +145,12 @@ func Module(path string, external *os.File, pool chan runtime.Int, offers <-chan
 			sdk.Func("answer", runtime.Function0(answer)),
 			sdk.Func("identity", runtime.Function1(identity)),
 			sdk.Func("append_item", runtime.Function2(appendItem)),
-			sdk.Func("external", runtime.Function0(func(runtime.CallContext) (runtime.Value, error) {
+			sdk.Func("external", runtime.Function0(func(context.Context) (runtime.Value, error) {
 				return borrowed, nil
 			})),
 			sdk.Func("slot", acquireSlot(pool)),
 			sdk.Func("offer_slot", offerSlot(offers)),
-			sdk.Func("file", runtime.Function0(func(ctx runtime.CallContext) (runtime.Value, error) {
+			sdk.Func("file", runtime.Function0(func(ctx context.Context) (runtime.Value, error) {
 				f, err := openFile(ctx, path)
 				if err != nil {
 					return runtime.None, err
@@ -164,7 +171,7 @@ func TestResourceProducingFunction(t *testing.T) {
 	}
 
 	scope := sdktest.NewManagedScope(t, 1)
-	open := sdk.Bind0(func(ctx runtime.CallContext) (*sdk.HostResource[*os.File], error) {
+	open := sdk.Bind0(func(ctx context.Context) (*sdk.HostValue[*os.File], error) {
 		return openFile(ctx, path)
 	})
 
@@ -173,7 +180,7 @@ func TestResourceProducingFunction(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	file := value.(*sdk.HostResource[*os.File]).Target()
+	file := value.(*sdk.HostValue[*os.File]).Target()
 	if info, err := file.Stat(); err != nil || info.Size() != 5 {
 		t.Fatalf("opened file: %v, %v", info, err)
 	}
@@ -273,7 +280,7 @@ func TestResourceAuthoringExamples(t *testing.T) {
 		t.Fatal("accepted leases returned before scope close")
 	}
 	for _, value := range returned {
-		target := value.(*sdk.HostResource[*os.File]).Target()
+		target := value.(*sdk.HostValue[*os.File]).Target()
 		if _, err := target.Stat(); err != nil {
 			t.Fatalf("contained file unavailable before close: %v", err)
 		}
@@ -287,7 +294,7 @@ func TestResourceAuthoringExamples(t *testing.T) {
 		t.Fatalf("returned leases = %d", len(pool))
 	}
 	for _, value := range returned {
-		target := value.(*sdk.HostResource[*os.File]).Target()
+		target := value.(*sdk.HostValue[*os.File]).Target()
 		if _, err := target.Stat(); !errors.Is(err, os.ErrClosed) {
 			t.Fatalf("contained file open after close: %v", err)
 		}
@@ -367,7 +374,7 @@ func TestCursorGrantExample(t *testing.T) {
 	// Under a managed scope the traversal reserves one slot of the scope's budget
 	// before the cursor opens, so the capacity bound is enforced before the pool is touched.
 	scope := sdktest.NewManagedScope(t, 1)
-	_, err = scope.Invoke(t.Context(), func(ctx runtime.CallContext) (runtime.Value, error) {
+	_, err = scope.Invoke(t.Context(), func(ctx context.Context) (runtime.Value, error) {
 		cursor, err := runtime.OpenCursor(ctx, pages)
 		if err != nil {
 			return runtime.None, err

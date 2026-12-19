@@ -1,6 +1,7 @@
 package encoding
 
 import (
+	"context"
 	"html"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
@@ -9,7 +10,7 @@ import (
 // html_escape escapes the five HTML-sensitive characters: ampersand, angle brackets, and quotes.
 // @param text {String} The input string.
 // @return {String} The converted string.
-func HTMLEscape(_ runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
+func HTMLEscape(_ context.Context, arg runtime.Value) (runtime.Value, error) {
 	text, err := runtime.CastArg[runtime.String](arg, 0)
 	if err != nil {
 		return runtime.None, err
@@ -21,7 +22,7 @@ func HTMLEscape(_ runtime.CallContext, arg runtime.Value) (runtime.Value, error)
 // html_unescape decodes HTML character references.
 // @param text {String} The input string.
 // @return {String} The converted string.
-func HTMLUnescape(_ runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
+func HTMLUnescape(_ context.Context, arg runtime.Value) (runtime.Value, error) {
 	text, err := runtime.CastArg[runtime.String](arg, 0)
 	if err != nil {
 		return runtime.None, err

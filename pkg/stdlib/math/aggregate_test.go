@@ -1,6 +1,7 @@
 package math_test
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	stdmath "math"
@@ -13,7 +14,7 @@ import (
 
 type aggregateCase struct {
 	name string
-	call func(runtime.CallContext, runtime.Value) (runtime.Value, error)
+	call func(context.Context, runtime.Value) (runtime.Value, error)
 	want []runtime.Value
 }
 
@@ -173,10 +174,10 @@ func aggregateCases() []aggregateCase {
 		{"variance_sample", math.SampleVariance, []runtime.Value{runtime.Float(11), runtime.Float(1), runtime.Float(7), runtime.Float(4), runtime.NaN(), runtime.NaN()}},
 		{"stddev_population", math.StandardDeviationPopulation, []runtime.Value{runtime.Float(stdmath.Sqrt(8.25)), runtime.Float(stdmath.Sqrt(2.0 / 3)), runtime.Float(stdmath.Sqrt(14.0 / 3)), runtime.Float(stdmath.Sqrt(8.0 / 3)), runtime.Float(0), runtime.NaN()}},
 		{"stddev_sample", math.StandardDeviationSample, []runtime.Value{runtime.Float(stdmath.Sqrt(11)), runtime.Float(1), runtime.Float(stdmath.Sqrt(7)), runtime.Float(2), runtime.NaN(), runtime.NaN()}},
-		{"percentile_rank", func(ctx runtime.CallContext, value runtime.Value) (runtime.Value, error) {
+		{"percentile_rank", func(ctx context.Context, value runtime.Value) (runtime.Value, error) {
 			return math.Percentile(ctx, value, runtime.Int(50))
 		}, []runtime.Value{runtime.Int(2), runtime.Float(2.5), runtime.Float(1), runtime.Int(-3), runtime.Int(7), runtime.NaN()}},
-		{"percentile_interpolation", func(ctx runtime.CallContext, value runtime.Value) (runtime.Value, error) {
+		{"percentile_interpolation", func(ctx context.Context, value runtime.Value) (runtime.Value, error) {
 			return math.Percentile(ctx, value, runtime.Int(50), runtime.String("interpolation"))
 		}, []runtime.Value{runtime.Float(3.5), runtime.Float(2.5), runtime.Float(1), runtime.Int(-3), runtime.Int(7), runtime.NaN()}},
 	}

@@ -1,6 +1,8 @@
 package collections
 
 import (
+	"context"
+
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -19,7 +21,7 @@ func registerLegacy(ns runtime.Namespace) {
 // @param collection {Iterable} Source whose yielded values are counted.
 // @return {Int} Number of yielded values, or the source's measured length.
 // @deprecated Use collections::count instead.
-func legacyCount(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
+func legacyCount(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
 	return Count(ctx, arg)
 }
 
@@ -27,7 +29,7 @@ func legacyCount(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, err
 // @param collection {Iterable} Source whose distinct yielded values are counted.
 // @return {Int} Number of distinct yielded values.
 // @deprecated Use collections::count_distinct instead.
-func legacyCountDistinct(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
+func legacyCountDistinct(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
 	return CountDistinct(ctx, arg)
 }
 
@@ -36,7 +38,7 @@ func legacyCountDistinct(ctx runtime.CallContext, arg runtime.Value) (runtime.Va
 // @param needle {Any} The target value to assert.
 // @return {Boolean} A boolean value that indicates whether a container contains a given value.
 // @deprecated Use collections::includes instead.
-func legacyIncludes(ctx runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, error) {
+func legacyIncludes(ctx context.Context, arg1, arg2 runtime.Value) (runtime.Value, error) {
 	return Includes(ctx, arg1, arg2)
 }
 
@@ -44,6 +46,6 @@ func legacyIncludes(ctx runtime.CallContext, arg1, arg2 runtime.Value) (runtime.
 // @param value {String | List} The string or indexed list to reverse.
 // @return {String | List} A reversed string or new list of the source's implementation family.
 // @deprecated Use collections::reverse instead.
-func legacyReverse(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
+func legacyReverse(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
 	return Reverse(ctx, arg)
 }

@@ -57,12 +57,12 @@ func BenchmarkManagedAcquisition(b *testing.B) {
 		factory := func() (*runtime.Acquisition, error) { return h, nil }
 
 		_, err := invocation.Invoke(b.Context(), owner, func(ctx runtime.CallContext) (runtime.Value, error) {
-			if _, err := Acquire(ctx, factory); err != nil {
+			if _, err := AcquireManaged(ctx, factory); err != nil {
 				b.Fatal(err)
 			}
 
 			for b.Loop() {
-				if _, err := Acquire(ctx, factory); err != runtime.ErrAcquisitionOwned {
+				if _, err := AcquireManaged(ctx, factory); err != runtime.ErrAcquisitionOwned {
 					b.Fatal(err)
 				}
 			}
@@ -98,7 +98,7 @@ func benchmarkAdmission(b *testing.B, variant string) {
 			for i := range batch {
 				switch variant {
 				case "Native":
-					h, err := Acquire(ctx, benchmarkNativeFactory)
+					h, err := AcquireManaged(ctx, benchmarkNativeFactory)
 					if err != nil {
 						b.Fatal(err)
 					}
@@ -144,7 +144,7 @@ func benchmarkAcquireSettle(b *testing.B, parallel bool) {
 	owner := newBenchmarkOwner(b, goruntime.GOMAXPROCS(0))
 	_, err := invocation.Invoke(b.Context(), owner, func(ctx runtime.CallContext) (runtime.Value, error) {
 		one := func() error {
-			value, err := Acquire(ctx, benchmarkNativeFactory)
+			value, err := AcquireManaged(ctx, benchmarkNativeFactory)
 			if err != nil {
 				return err
 			}

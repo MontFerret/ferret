@@ -74,7 +74,7 @@ func TestBase64PreservesBytes(t *testing.T) {
 }
 
 func TestEncodingStrictInputs(t *testing.T) {
-	for _, fn := range []func(runtime.CallContext, runtime.Value) (runtime.Value, error){
+	for _, fn := range []func(context.Context, runtime.Value) (runtime.Value, error){
 		encoding.JSONParse, encoding.QueryEscape, encoding.QueryUnescape, encoding.HTMLEscape, encoding.HTMLUnescape, encoding.Base64Encode, encoding.Base64Decode,
 	} {
 		for _, bad := range []runtime.Value{runtime.Int(1), runtime.True, runtime.None, runtime.NewArray(0)} {

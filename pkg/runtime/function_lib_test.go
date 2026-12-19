@@ -1,6 +1,7 @@
 package runtime
 
 import (
+	"context"
 	"slices"
 	"strings"
 	"testing"
@@ -11,7 +12,7 @@ func TestNamespaceRegisterFunctionsNested(t *testing.T) {
 	nested := root.Namespace("foo").Namespace("bar")
 
 	nested.Function().A0().
-		Add("baz", func(ctx CallContext) (Value, error) {
+		Add("baz", func(ctx context.Context) (Value, error) {
 			return None, nil
 		})
 
@@ -31,10 +32,10 @@ func TestNamespaceRegisterFunctionsDuplicate(t *testing.T) {
 	ns := root.Namespace("foo")
 
 	ns.Function().A0().
-		Add("bar", func(ctx CallContext) (Value, error) {
+		Add("bar", func(ctx context.Context) (Value, error) {
 			return None, nil
 		}).
-		Add("bar", func(ctx CallContext) (Value, error) {
+		Add("bar", func(ctx context.Context) (Value, error) {
 			return None, nil
 		})
 
@@ -49,7 +50,7 @@ func TestNamespaceNewNamespaceQualifiedNames(t *testing.T) {
 	ns := NewNamespace("Foo::BAR")
 
 	ns.Function().A0().
-		Add("BAZ", func(ctx CallContext) (Value, error) {
+		Add("BAZ", func(ctx context.Context) (Value, error) {
 			return None, nil
 		})
 
@@ -68,12 +69,12 @@ func TestNamespaceCasingVariantsMergeAndPreserveFirstDeclaredSpelling(t *testing
 	root := NewLibrary()
 
 	root.Namespace("DB").Namespace("Postgres").Function().A0().
-		Add("Query", func(ctx CallContext) (Value, error) {
+		Add("Query", func(ctx context.Context) (Value, error) {
 			return NewString("upper"), nil
 		})
 
 	root.Namespace("db").Namespace("POSTGRES").Function().A0().
-		Add("Health", func(ctx CallContext) (Value, error) {
+		Add("Health", func(ctx context.Context) (Value, error) {
 			return NewString("lower"), nil
 		})
 
@@ -110,7 +111,7 @@ func TestNamespaceCasingVariantsMergeAndPreserveFirstDeclaredSpelling(t *testing
 
 func TestNamespaceCasingVariantsRejectDuplicateNormalizedIdentity(t *testing.T) {
 	root := NewLibrary()
-	fn := func(CallContext) (Value, error) { return None, nil }
+	fn := func(context.Context) (Value, error) { return None, nil }
 
 	root.Namespace("Foo").Namespace("Bar").Function().A0().Add("Baz", fn)
 	root.Namespace("fOO").Namespace("bAR").Function().A0().Add("bAZ", fn)
@@ -122,7 +123,7 @@ func TestNamespaceCasingVariantsRejectDuplicateNormalizedIdentity(t *testing.T) 
 
 func TestNamespaceRemovalUsesCaseInsensitiveQualifiedName(t *testing.T) {
 	root := NewLibrary()
-	root.Namespace("DB").Namespace("Postgres").Function().A0().Add("Query", func(CallContext) (Value, error) {
+	root.Namespace("DB").Namespace("Postgres").Function().A0().Add("Query", func(context.Context) (Value, error) {
 		return None, nil
 	})
 
@@ -139,7 +140,7 @@ func TestNamespaceRemovalUsesCaseInsensitiveQualifiedName(t *testing.T) {
 }
 
 func TestNamespaceCasingDoesNotAffectRegistryHash(t *testing.T) {
-	fn := func(CallContext) (Value, error) { return None, nil }
+	fn := func(context.Context) (Value, error) { return None, nil }
 	build := func(namespace, nested, name string) *Functions {
 		root := NewLibrary()
 		root.Namespace(namespace).Namespace(nested).Function().A0().Add(name, fn)
@@ -171,17 +172,17 @@ func TestNamespaceAllowsFunctionOverloading(t *testing.T) {
 	root := NewLibrary()
 
 	root.Namespace("foo").Function().A0().
-		Add("bar", func(ctx CallContext) (Value, error) {
+		Add("bar", func(ctx context.Context) (Value, error) {
 			return NewString("zero"), nil
 		})
 
 	root.Namespace("foo").Function().A1().
-		Add("bar", func(ctx CallContext, arg Value) (Value, error) {
+		Add("bar", func(ctx context.Context, arg Value) (Value, error) {
 			return NewString("one"), nil
 		})
 
 	root.Namespace("foo").Function().Var().
-		Add("bar", func(ctx CallContext, args ...Value) (Value, error) {
+		Add("bar", func(ctx context.Context, args ...Value) (Value, error) {
 			return NewString("var"), nil
 		})
 
@@ -212,17 +213,17 @@ func TestNamespaceDisallowsDuplicateFunctionOverloading(t *testing.T) {
 	root := NewLibrary()
 
 	root.Namespace("foo").Function().A0().
-		Add("bar", func(ctx CallContext) (Value, error) {
+		Add("bar", func(ctx context.Context) (Value, error) {
 			return NewString("zero"), nil
 		})
 
 	root.Namespace("foo").Function().A1().
-		Add("bar", func(ctx CallContext, arg Value) (Value, error) {
+		Add("bar", func(ctx context.Context, arg Value) (Value, error) {
 			return NewString("one"), nil
 		})
 
 	root.Namespace("foo").Function().A1().
-		Add("bar", func(ctx CallContext, arg Value) (Value, error) {
+		Add("bar", func(ctx context.Context, arg Value) (Value, error) {
 			return NewString("one"), nil
 		})
 

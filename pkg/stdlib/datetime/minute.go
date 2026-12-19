@@ -1,13 +1,15 @@
 package datetime
 
 import (
+	"context"
+
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
 // Minute returns the minute of date as a number.
 // @param date {DateTime} Source DateTime.
 // @return {Int} A minute number.
-func Minute(_ runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
+func Minute(_ context.Context, arg runtime.Value) (runtime.Value, error) {
 	dt, err := runtime.CastArg[runtime.DateTime](arg, 0)
 	if err != nil {
 		return runtime.None, err

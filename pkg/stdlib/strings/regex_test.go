@@ -27,7 +27,7 @@ func TestRegexMatchShapes(t *testing.T) {
 		{text: "", pattern: "", want: "{\"match\":\"\",\"groups\":[],\"named\":{}}"},
 	} {
 		for _, fn := range []struct {
-			run        func(runtime.CallContext, runtime.Value, runtime.Value) (runtime.Value, error)
+			run        func(context.Context, runtime.Value, runtime.Value) (runtime.Value, error)
 			name, want string
 		}{
 			{name: "find", run: strings.RegexFind, want: tc.want},
@@ -111,7 +111,7 @@ func TestRegexMatchShapes(t *testing.T) {
 
 func TestRegexDuplicateNamedCaptures(t *testing.T) {
 	for _, fn := range []struct {
-		run  func(runtime.CallContext, runtime.Value, runtime.Value) (runtime.Value, error)
+		run  func(context.Context, runtime.Value, runtime.Value) (runtime.Value, error)
 		name string
 	}{
 		{name: "find", run: strings.RegexFind},
@@ -174,7 +174,7 @@ func TestRegexDuplicateNamesOutsideStructuredCaptures(t *testing.T) {
 
 func TestRegexCompileErrors(t *testing.T) {
 	callCtx := runtime.NewDirectCallContext(context.Background())
-	for _, fn := range []func(runtime.CallContext, runtime.Value, runtime.Value) (runtime.Value, error){strings.RegexTest, strings.RegexFind, strings.RegexFindAll} {
+	for _, fn := range []func(context.Context, runtime.Value, runtime.Value) (runtime.Value, error){strings.RegexTest, strings.RegexFind, strings.RegexFindAll} {
 		_, err := fn(callCtx, runtime.String("text"), runtime.String("["))
 		if !errors.Is(err, runtime.ErrInvalidArgument) {
 			t.Fatalf("error = %v, want %v", err, runtime.ErrInvalidArgument)

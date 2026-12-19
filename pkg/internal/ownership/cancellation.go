@@ -1,15 +1,20 @@
 package ownership
 
-import (
-	"context"
-	"errors"
-)
+import "context"
 
 // Capture Done before entering the account. Even a custom parent's Context
 // methods may call host code. Only the channel receive belongs under a lock.
 type cancellation struct {
 	parent context.Context
 	done   <-chan struct{}
+}
+
+func observe(ctx context.Context) cancellation {
+	if ctx == nil {
+		return cancellation{}
+	}
+
+	return cancellation{parent: ctx, done: ctx.Done()}
 }
 
 func (c cancellation) observed() bool {
@@ -34,14 +39,5 @@ func (c cancellation) explain(outcome error) error {
 		err = context.Canceled
 	}
 
-	cause := context.Cause(c.parent)
-	if cause == nil || errors.Is(err, cause) {
-		return err
-	}
-
-	if errors.Is(cause, err) {
-		return cause
-	}
-
-	return errors.Join(err, cause)
+	return withCause(c.parent, err)
 }

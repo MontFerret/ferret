@@ -9,6 +9,7 @@ import (
 
 	"github.com/MontFerret/ferret/v2/pkg/bytecode"
 	"github.com/MontFerret/ferret/v2/pkg/internal/operator"
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 	"github.com/MontFerret/ferret/v2/pkg/rnd"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 	"github.com/MontFerret/ferret/v2/pkg/vm/internal/data"
@@ -58,7 +59,7 @@ func NewWith(program *bytecode.Program, opts ...Option) (*VM, error) {
 	}
 	vm.state.init(program)
 
-	if vm.config.testing.Options.BenchmarkMode {
+	if vm.config.testing.Options.BenchmarkMode && vm.config.resourceLimit == 0 {
 		vm.config.testing.SetBenchmark(&Result{closed: true, root: runtime.None})
 	}
 
@@ -76,6 +77,10 @@ func (vm *VM) Run(ctx context.Context, env *Environment) (*Result, error) {
 
 	if vm == nil || vm.closed {
 		return nil, runtime.Error(runtime.ErrInvalidOperation, "vm is closed")
+	}
+
+	if vm.config.resourceLimit != 0 {
+		return vm.runManaged(ctx, env)
 	}
 
 	bench := vm.config.testing.Benchmark
@@ -127,6 +132,10 @@ func (vm *VM) Close() error {
 
 	if vm.closed {
 		return vm.closeErr
+	}
+
+	if vm.state.execution.active() {
+		return ownership.ErrBusy
 	}
 
 	vm.closed = true
@@ -216,7 +225,7 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 	// The VM owns query cancellation at explicit execution safepoints. Code
 	// between safepoints is atomic unless an invoked operation honors ctx.
 	cancellation := newExecutionCancellation(ctx)
-	var hostContext runtime.CallContext
+	var hostContext context.Context
 
 	for state.pc < len(instructions) {
 		pc := state.pc
@@ -527,10 +536,14 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 			}
 
 			hostFn := &hostFunctions[call.ID]
-			// Until ownership activation, every production callback borrows
-			// its Go context and has no managed admission authority.
+			// Cache the context for this run only. The function cache never
+			// holds authority and can be reused after this execution seals.
 			if hostContext == nil {
-				hostContext = runtime.NewDirectCallContext(ctx)
+				if state.execution.active() {
+					hostContext = state.execution.bind(ctx)
+				} else {
+					hostContext = runtime.NewDirectCallContext(ctx)
+				}
 			}
 
 			out, err := callCachedHostFunction(hostContext, cancellation, call, hostFn, reg, &state.scratch)
@@ -1443,12 +1456,14 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 			}
 
 			val := reg[dst]
-			if key, _, ok := mem.ResourceKeyOf(val); ok {
+			var closer io.Closer
+			key, _, ok := state.frameKey(val)
+			if ok {
 				state.aliases.Delete(key)
+				closer, ok = state.owned.ReleaseByKey(key)
 			}
 
-			closer, ok := state.owned.Release(val)
-			if !ok {
+			if !ok && !state.execution.active() {
 				closer, ok = val.(io.Closer)
 			}
 

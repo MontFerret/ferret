@@ -1,6 +1,8 @@
 package arrays
 
 import (
+	"context"
+
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -8,7 +10,7 @@ import (
 // @param array {Any[]} Source array.
 // @param value {Any} Value to find.
 // @return {Boolean} Whether the value exists.
-func Contains(ctx runtime.CallContext, array, value runtime.Value) (runtime.Value, error) {
+func Contains(ctx context.Context, array, value runtime.Value) (runtime.Value, error) {
 	list, err := runtime.CastArg[runtime.List](array, 0)
 	if err != nil {
 		return runtime.None, err
@@ -26,7 +28,7 @@ func Contains(ctx runtime.CallContext, array, value runtime.Value) (runtime.Valu
 // @param array {Any[]} Source array.
 // @param value {Any} Value to find.
 // @return {Int} First matching index, or -1.
-func IndexOf(ctx runtime.CallContext, array, value runtime.Value) (runtime.Value, error) {
+func IndexOf(ctx context.Context, array, value runtime.Value) (runtime.Value, error) {
 	list, err := runtime.CastArg[runtime.List](array, 0)
 	if err != nil {
 		return runtime.None, err

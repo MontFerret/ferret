@@ -144,7 +144,9 @@ execution state. The compiler owns emission; the VM owns the runtime meaning of
 the emitted instructions.
 
 Normal execution errors are returned as user-facing runtime errors with source
-context where possible. Internal invariant violations remain a distinct class.
+context where possible. For joined host failures the first branch determines
+the message and source span. The error tree retains all causes in both
+default and managed execution. Internal invariant violations remain distinct.
 The VM's panic policy may recover runtime failures or propagate invariants, so
 new failure handling must preserve that distinction.
 
@@ -196,12 +198,19 @@ required for these reductions; namespaced selectors remain ordinary calls.
 
 ## Resource ownership
 
-The VM uses the alpha ownership rules below. The [Beta ownership specification](resource-ownership.md) defines the migration. Native producers can construct a canonical handle with `runtime.NewAcquisition` and expose it through `runtime.ManagedResource`. The [isolated ledger](resource-ownership-qualification.md#task-27c--canonical-handles-and-isolated-ledger) exercises admission and handoff independently of VM execution.
+The default VM uses the alpha rules below. The [Beta specification](resource-ownership.md)
+remains the active migration reference. The [OWN.X3a draft](own-x3a.md)
+integrates one opt-in host path using the same canonical acquisitions as the
+[isolated ledger](resource-ownership-qualification.md#task-27c--canonical-handles-and-isolated-ledger).
 
-Host callbacks receive `runtime.CallContext`. Normal, protected and debug
-execution supply a context that forwards the run or resume parent and rejects
-managed admission. The VM creates it on the first host call of that run or
-resume. The first managed production admissions belong to Task 2.7e.
+Native functions take `context.Context`. Default and retained debug execution
+provide a direct context without admission. With `vm.WithResourceLimit(n)`,
+normal `Run` masks inherited permits at entry, creates an independent finite
+account and binds its authority at first host dispatch. That authority
+survives protected calls and retries. Host results are borrowed data.
+Every accepted release stays with the execution until terminal cleanup or
+automatic handoff to the raw result.
+These changes leave traversal and provider migration for separate work.
 
 A FOR source that declares a borrowed cursor is iterated through a loop state
 that owns nothing, so the loop never closes a source through its own iterator.
@@ -216,7 +225,7 @@ canonical acquisition and ID-only resources by numeric ID. A mixed pair has
 distinct identities even when its numbers match. Comparable plain closers can
 also participate in VM tracking when their identity is safe to use.
 
-The VM tracks resource ownership and aliases through register and frame changes.
+The default VM tracks ownership and aliases through register and frame changes.
 Ownership must be transferred when a value escapes a frame or becomes a result,
 and discarded values must be closed exactly once. Cleanup must remain correct on
 normal return, runtime error, cancellation, recovery, unwind, and explicit close
@@ -231,23 +240,21 @@ values unless the public contract requires it.
 
 ## Results and materialization
 
-`vm.Result` holds the root runtime value and closers transferred from execution.
-Callers must close it. `Root` supports low-level inspection while the result is
-open; `vm.Materialize` performs a terminal ownership-aware conversion.
+`vm.Result` lends its root until the caller closes it. For pure conversion,
+the callback returns `vm.Materialized[T]{Value: value}` and an error.
+`vm.Materialize` returns the unwrapped value and error as `(T, error)`.
+For managed results, `vm.TransferToResult` accepts a canonical handle before
+conversion and `vm.MaterializeContext` can acquire on the remaining budget.
+Both conversion entry points share one attempt, including failure. The
+managed result invalidates the root first and releases newest first. Each
+panic becomes a `runtime.CleanupPanic` with its original payload and stack.
+The first close returns cleanup errors. Reentry and repeat close return nil.
 
-A result can be materialized at most once, including when the materializer
-fails. Materializers may return additional closers or explicitly adopt values
-discovered during traversal. The result remains responsible for those resources
-until `Close`. The detached result attempts each registered release, even when
-an earlier closer panics. The first close returns joined failures, including
-`runtime.CleanupPanic` with the original payload and stack. Repeated close
-returns nil. The staged [Beta materializer](resource-ownership-qualification.md#task-27g--materialization-and-retained-debugger-completion)
-uses explicit acquisition on the result's original account.
-
-The native engine uses this mechanism to produce detached `encoding.Content`, also exposed
-through the root embedding façade.
-Encoders can discover nested resources during traversal, so encoding failures and
-missing-codec failures must still close all resources already owned or adopted.
+Native engine output still uses the default path to produce detached
+`encoding.Content`, also exposed through the root embedding façade. The
+legacy encoder can discover additional resources while traversing values.
+It must close all resources it owns even on encoding or missing-codec
+failures. The managed host path stops at raw result disposal.
 
 ## Engine, plan, and session lifecycle
 

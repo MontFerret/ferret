@@ -1,6 +1,8 @@
 package arrays
 
 import (
+	"context"
+
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -9,7 +11,7 @@ import (
 // @param array {Any[]} Array to mutate.
 // @param value {Any} Value whose occurrences are removed.
 // @return {Any[]} The original array.
-func RemoveMutable(ctx runtime.CallContext, array, value runtime.Value) (runtime.Value, error) {
+func RemoveMutable(ctx context.Context, array, value runtime.Value) (runtime.Value, error) {
 	list, err := mutableListArg(ctx, array)
 	if err != nil {
 		return runtime.None, err

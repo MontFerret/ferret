@@ -1,6 +1,7 @@
 package vm_test
 
 import (
+	"context"
 	"testing"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
@@ -22,7 +23,7 @@ func TestTemplateLiteral(t *testing.T) {
 		S("RETURN `tab\\tend`", "tab\tend", "Should handle tab escapes in template literals"),
 		S("RETURN `use \\`backtick\\``", "use `backtick`", "Should allow escaped backticks in template literals"),
 		S("RETURN `slash\\\\test`", "slash\\test", "Should allow escaped backslash in template literals"),
-		S("RETURN `foo-${FN()}`", "foo-bar", "Should interpolate function call").Env(vm.WithFunction("FN", func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
+		S("RETURN `foo-${FN()}`", "foo-bar", "Should interpolate function call").Env(vm.WithFunction("FN", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
 			return runtime.NewString("bar"), nil
 		})),
 	})

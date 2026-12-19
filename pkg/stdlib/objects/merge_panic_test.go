@@ -13,7 +13,7 @@ import (
 // returns or unwinds (#1143); the borrowed sources are never closed.
 func TestMergeReleasesDestinationOnPopulationPanic(t *testing.T) {
 	payload := errors.New("set panicked")
-	for name, merge := range map[string]func(runtime.CallContext, ...runtime.Value) (runtime.Value, error){"shallow": objects.Merge, "deep": objects.MergeDeep} {
+	for name, merge := range map[string]func(context.Context, ...runtime.Value) (runtime.Value, error){"shallow": objects.Merge, "deep": objects.MergeDeep} {
 		for _, mode := range []string{"error", "panic"} {
 			t.Run(name+"/"+mode, func(t *testing.T) {
 				ctx := runtime.NewDirectCallContext(t.Context())

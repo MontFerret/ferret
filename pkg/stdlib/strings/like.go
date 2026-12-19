@@ -1,6 +1,7 @@
 package strings
 
 import (
+	"context"
 	"strings"
 
 	"github.com/gobwas/glob"
@@ -13,7 +14,7 @@ import (
 // @param search {String} A search pattern that can contain the wildcard characters.
 // @param caseInsensitive {Boolean} If set to true, the matching will be case-insensitive. The default is false.
 // @return {Boolean} Whether the whole string matches the pattern.
-func Like(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
+func Like(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
 	err := runtime.ValidateArgs(args, 2, 3)
 	if err != nil {
 		return runtime.False, err
@@ -30,7 +31,7 @@ func Like(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error)
 // @param str {String} The string to search in.
 // @param search {String} A search pattern that can contain the wildcard characters.
 // @return {Boolean} Whether the whole string matches the pattern.
-func like2(ctx runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, error) {
+func like2(ctx context.Context, arg1, arg2 runtime.Value) (runtime.Value, error) {
 	return like3(ctx, arg1, arg2, runtime.False)
 }
 
@@ -39,7 +40,7 @@ func like2(ctx runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, er
 // @param search {String} A search pattern that can contain the wildcard characters.
 // @param caseInsensitive {Boolean} If set to true, the matching will be case-insensitive. The default is false.
 // @return {Boolean} Whether the whole string matches the pattern.
-func like3(_ runtime.CallContext, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
+func like3(_ context.Context, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
 	text, search, insensitive, err := runtime.CastArgs3[runtime.String, runtime.String, runtime.Boolean](arg1, arg2, arg3)
 	if err != nil {
 		return runtime.None, err

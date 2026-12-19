@@ -42,16 +42,16 @@ func TestResultClosesMixedResourceIdentities(t *testing.T) {
 
 			var result Result
 			if order == "legacy-first" {
-				result.AdoptCloser(legacy)
-				result.AdoptCloser(first)
+				TrackLegacy(&result, legacy)
+				TrackLegacy(&result, first)
 			} else {
-				result.AdoptCloser(first)
-				result.AdoptCloser(legacy)
+				TrackLegacy(&result, first)
+				TrackLegacy(&result, legacy)
 			}
 
-			result.AdoptCloser(alias)
-			result.AdoptCloser(legacyAlias)
-			result.AdoptCloser(other)
+			TrackLegacy(&result, alias)
+			TrackLegacy(&result, legacyAlias)
+			TrackLegacy(&result, other)
 
 			if err := result.Close(); err != nil {
 				t.Fatal(err)
@@ -74,9 +74,9 @@ func TestDetachedResultDrainsPastCleanupPanic(t *testing.T) {
 	first, last := errors.New("first"), errors.New("last")
 	var result Result
 	var events []string
-	result.AdoptCloser(resultRelease(func() error { events = append(events, "first"); panic(first) }))
-	result.AdoptCloser(resultRelease(func() error { events = append(events, "middle"); return result.Close() }))
-	result.AdoptCloser(resultRelease(func() error { events = append(events, "last"); return last }))
+	TrackLegacy(&result, resultRelease(func() error { events = append(events, "first"); panic(first) }))
+	TrackLegacy(&result, resultRelease(func() error { events = append(events, "middle"); return result.Close() }))
+	TrackLegacy(&result, resultRelease(func() error { events = append(events, "last"); return last }))
 	err := result.Close()
 	var fault *runtime.CleanupPanic
 	if !errors.Is(err, first) || !errors.Is(err, last) || !errors.As(err, &fault) || fault.Payload != first || len(fault.Stack) == 0 {

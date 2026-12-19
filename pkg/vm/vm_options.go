@@ -10,7 +10,9 @@ type (
 	PanicPolicy uint8
 
 	config struct {
+		cleanupReporter         func(error)
 		testing                 test.Testing[*Result]
+		resourceLimit           int
 		shapeCacheLimit         int
 		fastObjectDictThreshold int
 		panicPolicy             PanicPolicy
@@ -35,6 +37,31 @@ func defaultConfig() config {
 		shapeCacheLimit:         defaultShapeCacheLimit,
 		fastObjectDictThreshold: defaultFastObjectDictThreshold,
 		panicPolicy:             PanicRecover,
+	}
+}
+
+// WithResourceLimit opts normal raw Run calls into explicit host ownership.
+// Each run gets its own positive limit, retained by its result through
+// conversion. The default VM and retained debug execution stay on legacy
+// ownership. Managed runs always return independent result handles.
+func WithResourceLimit(limit int) Option {
+	return options.New(func(cfg *config, limit int) {
+		cfg.resourceLimit = limit
+	}).
+		Value(limit).
+		Named("resource limit").
+		Validators(options.Positive[int]()).
+		Build()
+}
+
+// WithCleanupReporter receives unassigned cleanup failures from managed runs.
+// The sink must be prompt, concurrency-safe and independent of the operation it
+// reports. Missing or panicking sinks get one guarded standard-log fallback.
+func WithCleanupReporter(report func(error)) Option {
+	return func(cfg *config) error {
+		cfg.cleanupReporter = report
+
+		return nil
 	}
 }
 

@@ -1,0 +1,171 @@
+# OWN.X3a draft · host acquisition through raw disposal
+
+This branch is a Go source migration preview. The [Beta specification](resource-ownership.md)
+and release defaults remain unchanged. The implementation follows
+[K1–K4 and F4/F5](https://github.com/MontFerret/ferret/blob/76c2c3116f0453cebab9b7ec9bd1b974e6e5f18c/docs/maintainers/architecture/own-x2k/README.md)
+for an explicitly selected host path. It introduces no FQL syntax.
+
+## Choosing the path
+
+Use `vm.NewWith(program, vm.WithResourceLimit(n))` with a positive integer
+to select managed host calls in normal `Run`. Choose the limit for the
+application. Three is a test input. Each live run or detached result has its
+own budget. Pending opens, private work, live publications and releases in
+progress each hold their slot until settlement. The limit counts duties,
+regardless of byte size, number of aliases or provider fan-out.
+
+Without this option, callbacks receive a direct context and the default VM
+retains its register and frame cleanup rules. The native engine and retained
+debug execution stay on their existing paths. The draft does not qualify
+traversal, grouped waits, providers, debugger stops, engine delivery or old
+bytecode for migration. In particular the staged fresh-cursor capability is
+still separate. A fresh traversal that lacks its original capability under a
+managed context refuses admission. Do not enable this option for arbitrary
+unmigrated modules.
+
+## Migrating producers
+
+The Go signatures change across this draft, even with activation off.
+`runtime.Function`, `Function0` through `Function4`, `sdk.Bind` and `Bind0`
+through `Bind4` take ordinary `context.Context`. Keep the existing names,
+overloads and registration. Pass the request through wrappers, including
+compat adapters. A scalar or borrower needs no ownership call.
+
+```go
+func load(ctx context.Context, path string) (*sdk.HostValue[*os.File], error) {
+    return sdk.Acquire(ctx, func(context.Context) (*sdk.HostValue[*os.File], func() error, error) {
+        f, err := os.Open(path)
+        if err != nil {
+            return nil, nil, err
+        }
+        return sdk.NewHostValue(f), f.Close, nil
+    })
+}
+```
+
+The slot is reserved before the factory starts. Guard partial work until the
+factory returns the action. The SDK rolls back a supplied action even if the
+factory also returns an error. A successful call publishes the action before
+the producer can return the view, invoke a setter or send a message. A setter
+can store an alias and still fail. Publish before invoking it.
+
+* For a fresh type that already supplies a canonical handle, rename the old
+  two-result factory helper to `sdk.AcquireManaged`. `sdk.AcquireHost` still
+  accepts fresh Go closers. Both leave a factory's partial work with its
+  producer on error or panic. See the [compiled examples](resource-ownership-examples.md).
+* Offer an existing exclusive handle with `sdk.Transfer(ctx, handle)`.
+  Construct `runtime.NewAcquisition(release)` only once per independent duty.
+  Copies share the claim. The numeric ID is diagnostic. Reoffering an
+  accepted claim to its live owner is free even at capacity.
+* Keep loans with their lender. The enabled path treats host return values as
+  data, including closers at the root and inside arrays. An unchanged
+  producer that opens a fresh file and simply returns it can leak the file.
+  Neither a graph walk nor a finalizer repairs that producer.
+* A plain direct call lacks authority. For explicit direct ownership use
+  `ctx, end, err := sdk.Standalone(parent, n)`. Check the error, arm cleanup
+  before invoking the producer and handle the first `end()` error.
+  `sdktest.ManagedScope` retains its isolated, per-invocation test semantics.
+* Check `sdk.ErrMissingAuthority`, `sdk.ErrExpiredAuthority` and
+  `sdk.ErrResourceLimit` with `errors.Is`. Both authority errors also match
+  `runtime.ErrOwnershipUnavailable`. Cancellation preserves the Go sentinel
+  and distinct cause. None of these pre-open refusals starts a factory.
+
+## Lifetime and handoff
+
+Compared with [Beta's call capability](resource-ownership.md#runtime-and-sdk-interface),
+the draft binds one execution permit at the first host dispatch. A context
+saved during A can spend the last slot during B in the same run. B then sees
+a full account. Use the current request and join workers before returning.
+Deriving a Go context can add cancellation restrictions. Masking request
+cancellation cannot remove the issuer's cancellation. The issuer seals and
+joins transfers, factories and their rollbacks before handoff or failure
+cleanup. A blocked provider can therefore block completion.
+
+A nested managed run inherits request values, deadline, cancellation and
+cause, and supported `AfterFunc` behavior. Only registered callbacks receive
+the inner execution permit. A property getter using its supplied context
+receives `sdk.ErrMissingAuthority` from `sdk.Acquire` before the factory
+starts, even after a registered callback has run. The getter cannot spend
+the surrounding caller's slots. Fresh traversal still requires its original
+capability.
+
+On success the existing ledger and budget move together to the raw result,
+including for an empty handoff or a scalar root. VM reuse and VM close leave
+that account alone. Each managed result is independent even with the
+benchmark-only handle reuse option. Keep external lenders alive through the
+last dependent use and close each result yourself.
+
+| Phase in the [file regression](../../../test/integration/vm/ownership_test.go) | Observable outcome |
+| --- | --- |
+| Attempt 1 | Open A, retain its view through an opaque write, return an error. |
+| Retry | Read A, open B, discard its view and return 7. Two calls, one write. |
+| Reuse | The same VM returns 8. Closing that result and the VM leaves A and B readable. The first run's permit stays expired. |
+| Conversion | Open C. A fourth open starts zero times. Busy close keeps 7 visible. The converter returns its original error and no output. |
+| Disposal | Invalidate the root, attempt C, B, A once each, leave the direct and wrapped loan live. Recursive and later close return nil. |
+
+## Migrating result consumers
+
+`Result.AdoptValue`, `Result.AdoptCloser` and `Materialized[T].Closers` are
+removed on this branch. Update keyed and positional literals. A pure
+converter returns `vm.Materialized[T]{Value: v}, nil`. Its caller gets
+`v, nil` from `vm.Materialize` on success or the zero value and error on
+failure. The default encoder and test harness use `vm.TrackLegacy` only
+for legacy results. Managed results reject that operation.
+
+For a held resource, call `vm.TransferToResult(ctx, result, handle)` before
+conversion. On rejection the offering source retains any release right it
+still holds. A competing owner might already have won. Only the authorized
+source can settle an unaccepted offer via `handle.Close()`. Handle invalid,
+settled, foreign, full, busy and closed outcomes explicitly.
+
+For fresh conversion work, use the context supplied to the converter.
+For example, with a caller-owned result and the producer above, the following
+reads from result-scoped backing and returns an independent scalar.
+
+```go
+size, err := vm.MaterializeContext(ctx, result,
+    func(call context.Context, root runtime.Value) (int64, error) {
+        v, err := load(call, path)
+        if err != nil {
+            return 0, err
+        }
+        info, err := v.Target().Stat()
+        if err != nil {
+            return 0, err
+        }
+        return info.Size(), nil
+    })
+```
+
+Both entry points share one attempt, including cancellation, error and panic.
+Accepted work survives conversion failure. The conversion permit expires at
+exit. A conflicting close during transfer or conversion returns
+`sdk.ErrResourceBusy` and the caller must close later. Serialize borrowed
+access. Copy data or obtain an independent lease to outlive disposal.
+
+## Errors and reporting
+
+After FQL recovery is exhausted, a failed run returns no result. The primary
+diagnostic precedes physical cleanup failures. When a host returns a joined
+error, the first branch determines the diagnostic and source attribution.
+The returned error preserves the complete aggregate, including cancellation
+causes and factory rollback failures. Terminal drain faults follow separately.
+Raw close returns its own errors. Zero occurrences yield nil, a sole occurrence
+keeps its identity and multiple errors retain duplicates and aggregate
+boundaries. Each release panic becomes a `*runtime.CleanupPanic` carrying
+the payload and stack.
+Disposal continues after a fault. A release attempt consumes the duty even
+if the provider fails to reclaim the resource.
+
+Use `sdk.WithPrivate` for temporary work that never escapes the callback.
+Its acquisitions use the same account. Its unassigned cleanup failures go
+to `vm.WithCleanupReporter` promptly, preserving successful work and FQL
+recovery. When a work panic propagates, settlement precedes a single ordered
+report for each faulting drain. The same panic then continues. Successful
+drains and faults with a return destination produce no report.
+
+The sink is bound at entry and follows the result through conversion. Keep it
+prompt, concurrency-safe and independent of the owner. A missing or panicking
+sink triggers one guarded standard-log attempt with the error type. A sink
+that writes before panicking can cause duplicate external records. Durable
+delivery depends on the sink. VM close never replays an assigned run fault.

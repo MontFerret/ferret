@@ -6,6 +6,7 @@ import (
 
 	"github.com/MontFerret/ferret/v2/pkg/bytecode"
 	"github.com/MontFerret/ferret/v2/pkg/diagnostics"
+	"github.com/MontFerret/ferret/v2/pkg/internal/operator"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 	"github.com/MontFerret/ferret/v2/pkg/source"
 	"github.com/MontFerret/ferret/v2/pkg/vm/internal/frame"
@@ -45,8 +46,10 @@ func WrapRuntimeError(program *bytecode.Program, pc int, callStack []frame.Trace
 		return nil
 	}
 
+	primary, aggregate := primaryFailure(err)
+
 	var runtimeSet *RuntimeErrorSet
-	if errors.As(err, &runtimeSet) && runtimeSet != nil {
+	if errors.As(primary, &runtimeSet) && runtimeSet != nil {
 		for _, item := range runtimeSet.Errors() {
 			attachCallStack(item, program, callStack)
 		}
@@ -56,7 +59,7 @@ func WrapRuntimeError(program *bytecode.Program, pc int, callStack []frame.Trace
 
 	var runtimeError *RuntimeError
 
-	if errors.As(err, &runtimeError) {
+	if errors.As(primary, &runtimeError) {
 		attachCallStack(runtimeError, program, callStack)
 
 		return err
@@ -64,7 +67,7 @@ func WrapRuntimeError(program *bytecode.Program, pc int, callStack []frame.Trace
 
 	var wpErrorSet *WarmupErrorSet
 
-	if errors.As(err, &wpErrorSet) {
+	if aggregate == nil && errors.As(primary, &wpErrorSet) {
 		if wpErrorSet.Size() == 1 {
 			wer := wpErrorSet.First()
 			return ToRuntimeError(program, wer.PC+1, nil, wer.Cause)
@@ -81,7 +84,7 @@ func WrapRuntimeError(program *bytecode.Program, pc int, callStack []frame.Trace
 		return errs
 	}
 
-	return ToRuntimeError(program, pc, callStack, err)
+	return describeFailure(program, pc, callStack, primary, aggregate)
 }
 
 // WrapRuntimeErrorWithCleanup classifies the primary failure independently of
@@ -119,12 +122,59 @@ func ToRuntimeError(program *bytecode.Program, pc int, callStack []frame.TraceEn
 		return nil
 	}
 
-	var runtimeError *RuntimeError
+	primary, aggregate := primaryFailure(err)
 
-	if errors.As(err, &runtimeError) {
-		return runtimeError
+	var runtimeError *RuntimeError
+	if errors.As(primary, &runtimeError) {
+		if aggregate == nil || runtimeError.Diagnostic == nil {
+			return runtimeError
+		}
+
+		diagnostic := *runtimeError.Diagnostic
+		diagnostic.Cause = aggregate
+
+		return &RuntimeError{Diagnostic: &diagnostic}
 	}
 
+	return describeFailure(program, pc, callStack, primary, aggregate)
+}
+
+// primaryFailure separates presentation from identity. Only the first branch
+// describes the work. Keep the complete original tree for errors.Is/As.
+func primaryFailure(err error) (error, error) {
+	switch e := err.(type) {
+	case *operator.ZeroDivisorError:
+		// The category and operation identify one failure.
+		return err, nil
+	case *RuntimeError, *RuntimeErrorSet, *WarmupErrorSet:
+		// Diagnostic collections have their own ordering and source locations.
+		return err, nil
+	case interface{ Unwrap() []error }:
+		for _, child := range e.Unwrap() {
+			if child != nil {
+				primary, _ := primaryFailure(child)
+
+				return primary, err
+			}
+		}
+	case interface{ Unwrap() error }:
+		primary, aggregate := primaryFailure(e.Unwrap())
+		if aggregate != nil {
+			// An argument wrapper outside the join still owns the call-site span.
+			if matcher, ok := err.(interface{ Is(error) bool }); ok && matcher.Is(runtime.ErrInvalidArgument) {
+				if pos, ok, _ := runtime.InvalidArgumentDetails(err); ok {
+					primary = runtime.ArgError(primary, pos)
+				}
+			}
+
+			return primary, err
+		}
+	}
+
+	return err, nil
+}
+
+func describeFailure(program *bytecode.Program, pc int, callStack []frame.TraceEntry, err, aggregate error) *RuntimeError {
 	spec := runtimeDiagnosticSpec{
 		Cause:   err,
 		Kind:    UncaughtError,
@@ -293,9 +343,8 @@ func ToRuntimeError(program *bytecode.Program, pc int, callStack []frame.TraceEn
 		spec.Cause = cause
 	}
 
-	if _, joined := err.(interface{ Unwrap() []error }); hasArg && joined {
-		// Retain cleanup siblings without changing ordinary diagnostics' normalized causes.
-		spec.Cause = err
+	if aggregate != nil {
+		spec.Cause = aggregate
 	}
 
 	return newRuntimeErrorWithSpec(program, callStack, spec)

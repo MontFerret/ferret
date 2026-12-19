@@ -14,7 +14,7 @@ func TestDigestVectors(t *testing.T) {
 	callCtx := runtime.NewDirectCallContext(context.Background())
 	for _, tc := range []struct {
 		name string
-		fn   func(runtime.CallContext, runtime.Value) (runtime.Value, error)
+		fn   func(context.Context, runtime.Value) (runtime.Value, error)
 		want string
 	}{
 		{name: "md5", fn: crypto.MD5, want: "3858f62230ac3c915f300c664312c63f"},

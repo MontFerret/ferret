@@ -21,7 +21,7 @@ func BenchmarkCollections(b *testing.B) {
 	stream := &benchmarkIterable{values: array}
 	for _, tc := range []struct {
 		input runtime.Value
-		call  func(runtime.CallContext, runtime.Value) (runtime.Value, error)
+		call  func(context.Context, runtime.Value) (runtime.Value, error)
 		name  string
 	}{
 		{name: "CountNative", input: array, call: collections.Count},
@@ -70,7 +70,7 @@ func BenchmarkCollectionIterableCounting(b *testing.B) {
 	}
 
 	stream := &benchmarkIterable{values: array}
-	for name, call := range map[string]func(runtime.CallContext, runtime.Value) (runtime.Value, error){"Count": collections.Count, "Distinct": collections.CountDistinct} {
+	for name, call := range map[string]func(context.Context, runtime.Value) (runtime.Value, error){"Count": collections.Count, "Distinct": collections.CountDistinct} {
 		b.Run(name, func(b *testing.B) {
 			for b.Loop() {
 				if _, err := call(callCtx, stream); err != nil {

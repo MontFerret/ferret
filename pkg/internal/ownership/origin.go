@@ -2,6 +2,10 @@ package ownership
 
 import "context"
 
+// AdmissionKey identifies the execution authority carried through ordinary
+// Go contexts. Direct and isolated calls must mask an enclosing execution.
+type AdmissionKey struct{}
+
 // managedOrigin is the context key under which a Ferret-issued call context
 // reports that it, and every Go context derived from it, descends from managed
 // authority. The answer is a bare marker and never a permit: it lets an

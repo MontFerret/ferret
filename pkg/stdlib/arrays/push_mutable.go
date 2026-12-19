@@ -1,6 +1,8 @@
 package arrays
 
 import (
+	"context"
+
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -8,7 +10,7 @@ import (
 // @param array {Any[]} Array to mutate.
 // @param value {Any} Value to insert as one element.
 // @return {Any[]} The original array.
-func PushMutable(ctx runtime.CallContext, array, value runtime.Value) (runtime.Value, error) {
+func PushMutable(ctx context.Context, array, value runtime.Value) (runtime.Value, error) {
 	list, err := mutableListArg(ctx, array)
 	if err != nil {
 		return runtime.None, err
