@@ -27,6 +27,10 @@ func TestSpanRendererInsertionPoints(t *testing.T) {
 			want: " --> query.fql:1:10\n  |\n1 | é RETURN\n  |         ^ missing value\n",
 		},
 		{
+			name: "Unicode within line", query: "return ['é'   // 😀\r\n", span: source.Span{Start: 12, End: 12},
+			want: " --> query.fql:1:13\n  |\n1 | return ['é'   // 😀\r\n  |            ^ missing value\n2 | \n",
+		},
+		{
 			name: "start of nonempty source", query: "RETURN", span: source.Span{Start: 0, End: 0},
 			want: " --> query.fql:1:1\n  |\n1 | RETURN\n  | ^ missing value\n",
 		},
