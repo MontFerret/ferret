@@ -49,6 +49,10 @@ func (c *WaitCompiler) Compile(ctx fql.IWaitForExpressionContext) bytecode.Opera
 // CompileWithOuterRecoveryPlan is the supported cross-compiler entrypoint for
 // WAITFOR expressions that need their recovery tails merged with an outer plan.
 func (c *WaitCompiler) CompileWithOuterRecoveryPlan(ctx fql.IWaitForExpressionContext, outerPlan core.RecoveryPlan) bytecode.Operand {
+	return c.compileWithRecovery(ctx, outerPlan, false)
+}
+
+func (c *WaitCompiler) compileWithRecovery(ctx fql.IWaitForExpressionContext, outerPlan core.RecoveryPlan, suppressed bool) bytecode.Operand {
 	if ctx == nil {
 		return bytecode.NoopOperand
 	}
@@ -61,10 +65,10 @@ func (c *WaitCompiler) CompileWithOuterRecoveryPlan(ctx fql.IWaitForExpressionCo
 		defer c.ctx.Program.Semantics.ExitScope()
 	}
 
-	return c.recovery.CompileOperation(c.newWaitOperationRecoverySpec(ctx, outerPlan))
+	return c.recovery.CompileOperation(c.newWaitOperationRecoverySpec(ctx, outerPlan, suppressed))
 }
 
-func (c *WaitCompiler) newWaitOperationRecoverySpec(ctx fql.IWaitForExpressionContext, outerPlan core.RecoveryPlan) OperationRecoverySpec {
+func (c *WaitCompiler) newWaitOperationRecoverySpec(ctx fql.IWaitForExpressionContext, outerPlan core.RecoveryPlan, suppressed bool) OperationRecoverySpec {
 	spec := OperationRecoverySpec{
 		Owner: ctx,
 		Options: core.RecoveryPlanOptions{
@@ -82,8 +86,15 @@ func (c *WaitCompiler) newWaitOperationRecoverySpec(ctx fql.IWaitForExpressionCo
 		spec.TimeoutSpan = waitForSpan(timeout, nil)
 	}
 
+	// An outer ? must resume after cleanup. Jumping to the last instruction
+	// of a wait can re-enter FAILTIMEOUT and catch the same failure forever.
 	if ev := ctx.WaitForEventGroupExpression(); ev != nil {
+		guard := suppressed || waitForEventGroupTriggerClause(ev) != nil
 		spec.CompilePlain = func() bytecode.Operand {
+			if guard {
+				return c.compileEventGroupWithGuardedCleanup(ev)
+			}
+
 			return c.compileEventGroup(ev)
 		}
 
@@ -93,6 +104,10 @@ func (c *WaitCompiler) newWaitOperationRecoverySpec(ctx fql.IWaitForExpressionCo
 
 		if waitForEventGroupTimeoutClause(ev) != nil {
 			spec.CompileTimeoutAware = func(timeoutLabel, endLabel core.Label) bytecode.Operand {
+				if guard {
+					return c.compileEventGroupWithGuardedTimeoutCleanup(ev, timeoutLabel, endLabel)
+				}
+
 				return c.compileEventGroupWithTimeoutRecovery(ev, timeoutLabel, endLabel)
 			}
 		}
@@ -101,7 +116,12 @@ func (c *WaitCompiler) newWaitOperationRecoverySpec(ctx fql.IWaitForExpressionCo
 	}
 
 	if ev := ctx.WaitForEventExpression(); ev != nil {
+		guard := suppressed || waitForEventTriggerClause(ev) != nil
 		spec.CompilePlain = func() bytecode.Operand {
+			if guard {
+				return c.compileEventWithGuardedCleanup(ev)
+			}
+
 			return c.compileEvent(ev)
 		}
 
@@ -111,6 +131,10 @@ func (c *WaitCompiler) newWaitOperationRecoverySpec(ctx fql.IWaitForExpressionCo
 
 		if waitForEventTimeoutClause(ev) != nil {
 			spec.CompileTimeoutAware = func(timeoutLabel, endLabel core.Label) bytecode.Operand {
+				if guard {
+					return c.compileEventWithGuardedTimeoutCleanup(ev, timeoutLabel, endLabel)
+				}
+
 				return c.compileEventWithTimeoutRecovery(ev, timeoutLabel, endLabel)
 			}
 		}

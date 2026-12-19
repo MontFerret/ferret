@@ -129,11 +129,7 @@ func (c *LoopCompiler) compileWithResultUseAndOuterRecoveryPlan(
 		return bytecode.NoopOperand
 	}
 
-	resultSpec := c.resolveLoopResultSpec(ctx)
-	if resultSpec.kind == loopResultEffectOnly && use == resultRequired {
-		c.reportReturnlessForExpression(ctx)
-		use = resultDiscarded
-	}
+	resultSpec, use := c.loopResult(ctx, use)
 
 	if outerPlan.OnError == nil && outerPlan.OnTimeout == nil {
 		return c.compilePlain(ctx, use, resultSpec)
@@ -142,15 +138,60 @@ func (c *LoopCompiler) compileWithResultUseAndOuterRecoveryPlan(
 	return c.recovery.CompileOperation(c.newLoopOperationRecoverySpec(ctx, use, resultSpec, outerPlan))
 }
 
+func (c *LoopCompiler) loopResult(ctx fql.IForExpressionContext, use resultUse) (loopResultSpec, resultUse) {
+	spec := c.resolveLoopResultSpec(ctx)
+	if spec.kind == loopResultEffectOnly && use == resultRequired {
+		c.reportReturnlessForExpression(ctx)
+		use = resultDiscarded
+	}
+
+	return spec, use
+}
+
+// An optional FOR has no iterator or partial result until its source has
+// been evaluated. A source failure must skip cleanup and yield NONE, even
+// when the same expression succeeded in an earlier iteration.
+func (c *LoopCompiler) compileOptionalForIn(ctx fql.IForExpressionContext, use resultUse) bytecode.Operand {
+	spec, use := c.loopResult(ctx, use)
+	emitter := c.ctx.Program.Emitter
+	start := emitter.MarkAnchor()
+	var sourceEnd core.Anchor
+	if !c.compileInitialization(ctx, core.ForInLoop, use, spec, &sourceEnd) {
+		return bytecode.NoopOperand
+	}
+
+	c.compileLoopBody(ctx, spec)
+	loop := c.ctx.Function.Loops.Current()
+	out := c.compileFinalization(spec)
+	end := emitter.MarkAnchor()
+	c.ctx.Program.CatchTable.PushLoop(sourceEnd, end, loop.BreakLabel())
+
+	if !emitter.IsEmptyRange(start, sourceEnd) {
+		done := emitter.NewLabel("for", "optional", "end")
+		emitter.EmitJump(done)
+		handler := emitter.MarkAnchor()
+		if loop.Allocate {
+			emitter.EmitLoadNone(out)
+			c.ctx.Function.Types.Set(out, core.TypeAny)
+		} else {
+			emitter.EmitJump(done)
+		}
+		emitter.MarkLabel(done)
+		c.ctx.Program.CatchTable.Push(start, sourceEnd, handler)
+	}
+
+	return out
+}
+
 func (c *LoopCompiler) compilePlain(ctx fql.IForExpressionContext, use resultUse, resultSpec loopResultSpec) bytecode.Operand {
 	var initialized bool
 
 	if ctx.In() != nil {
-		initialized = c.compileInitialization(ctx, core.ForInLoop, use, resultSpec)
+		initialized = c.compileInitialization(ctx, core.ForInLoop, use, resultSpec, nil)
 	} else if ctx.Do() == nil {
-		initialized = c.compileInitialization(ctx, core.WhileLoop, use, resultSpec)
+		initialized = c.compileInitialization(ctx, core.WhileLoop, use, resultSpec, nil)
 	} else {
-		initialized = c.compileInitialization(ctx, core.DoWhileLoop, use, resultSpec)
+		initialized = c.compileInitialization(ctx, core.DoWhileLoop, use, resultSpec, nil)
 	}
 
 	if !initialized {
@@ -170,6 +211,7 @@ func (c *LoopCompiler) newLoopOperationRecoverySpec(
 ) OperationRecoverySpec {
 	recoverySpec := OperationRecoverySpec{
 		OuterPlan: outerPlan,
+		JumpMode:  core.CatchJumpModeKeepResult,
 		CompilePlain: func() bytecode.Operand {
 			return c.compileRecoveryAttempt(ctx, use, resultSpec)
 		},
@@ -227,7 +269,7 @@ func (c *LoopCompiler) buildProtectedForInRecovery(
 	c.ctx.Program.Emitter.EmitBoolean(errorStateReg, false)
 
 	startCatch := c.ctx.Program.Emitter.MarkAnchor()
-	if !c.compileInitialization(ctx, core.ForInLoop, use, resultSpec) {
+	if !c.compileInitialization(ctx, core.ForInLoop, use, resultSpec, nil) {
 		return ProtectedRecoveryRegion{Result: bytecode.NoopOperand}
 	}
 
@@ -266,6 +308,7 @@ func (c *LoopCompiler) compileInitialization(
 	kind core.LoopKind,
 	use resultUse,
 	resultSpec loopResultSpec,
+	sourceEnd *core.Anchor,
 ) bool {
 	if !c.validateLoopBindingPattern(ctx) {
 		return false
@@ -280,6 +323,9 @@ func (c *LoopCompiler) compileInitialization(
 	c.setLoopDestinationType(loop)
 
 	c.configureLoopRuntime(loop, ctx, kind)
+	if sourceEnd != nil {
+		*sourceEnd = c.ctx.Program.Emitter.MarkAnchor()
+	}
 
 	// Push the loop onto the stack and enter a new symbol scope
 	c.ctx.Function.Loops.Push(loop)

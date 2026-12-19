@@ -1455,10 +1455,8 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 			state.writeBorrowedRegister(dst, runtime.None)
 
 			if ok {
-				closeErr := closer.Close()
-
-				if closeErr != nil {
-					state.raiseRuntimeAt(pc, closeErr, recoverDefault, bytecode.NoopOperand, nil, false)
+				if closeErr := closer.Close(); closeErr != nil {
+					state.raiseCloseError(pc, inst.InlineSlot, closeErr)
 				}
 			}
 		case bytecode.OpSleep:
@@ -1494,12 +1492,9 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 
 		// Sticky checkpoint: opcode branches only raise failures; resolution happens here.
 		if state.hasFail {
-			if isExecutionCancellation(state.failure.err) {
-				return nil, sourcePointContinue, state.failure.err
-			}
-
-			if state.resolveFailure() == errReturn {
-				return nil, sourcePointContinue, state.failure.err
+			err := state.failureError()
+			if isExecutionCancellation(err) || state.resolveFailure() == errReturn {
+				return nil, sourcePointContinue, err
 			}
 
 			continue

@@ -106,11 +106,15 @@ func TestCompiler_RetryWithoutFallbackLeavesFinalAttemptUnprotected(t *testing.T
 func TestCompiler_OptionalForCatchUsesInclusiveEndAndCleanupJump(t *testing.T) {
 	RunSpecsLevels(t, []spec.Spec{
 		ProgramCheck("LET xs = (FOR i IN ERROR() RETURN i)?\nRETURN xs.foo", func(program *bytecode.Program) error {
-			if got, want := len(program.CatchTable), 1; got != want {
+			if got, want := len(program.CatchTable), 2; got != want {
 				return fmt.Errorf("unexpected catch table size: got %d, want %d", got, want)
 			}
 
-			catch := program.CatchTable[0]
+			body, source := program.CatchTable[0], program.CatchTable[1]
+			callPC, err := findOpcodePC(program, bytecode.OpHCall)
+			if err != nil {
+				return err
+			}
 			propPC, err := findOpcodePC(program, bytecode.OpLoadPropertyConst)
 			if err != nil {
 				return err
@@ -120,17 +124,19 @@ func TestCompiler_OptionalForCatchUsesInclusiveEndAndCleanupJump(t *testing.T) {
 				return err
 			}
 
-			if got, want := catch[1], propPC-1; got != want {
-				return fmt.Errorf("unexpected catch end: got %d, want %d", got, want)
+			if callPC < source[0] || callPC > source[1] || source[1]+1 != body[0] {
+				return fmt.Errorf("source call %d and body must have separate catches: %v", callPC, program.CatchTable)
 			}
-
-			if got, want := catch[2], closePC; got != want {
-				return fmt.Errorf("unexpected catch jump: got %d, want %d", got, want)
+			if body[1] != closePC || body[2] != closePC {
+				return fmt.Errorf("body catch %v must end and resume at cleanup %d", body, closePC)
+			}
+			if source[2] <= closePC || source[2] >= propPC || program.Bytecode[source[2]].Opcode != bytecode.OpLoadNone {
+				return fmt.Errorf("source failure must skip cleanup and clear the result: %v", source)
 			}
 
 			return nil
-		}, "optional for catch uses cleanup jump"),
-	}, compiler.None, compiler.Full)
+		}, "optional FOR skips cleanup on source failure and closes after a body failure"),
+	}, spec.AllOptimizationLevels()...)
 }
 
 func TestCompiler_GroupedForRetryRoutesThroughCleanup(t *testing.T) {

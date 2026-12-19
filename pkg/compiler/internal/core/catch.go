@@ -15,18 +15,17 @@ type (
 	}
 
 	catchRegion struct {
-		start   Anchor
-		end     Anchor
-		handler Anchor
-		// resumeAtEnd sends a caught failure to the region's last instruction
-		// instead of a separate handler.
-		resumeAtEnd bool
+		start    Anchor
+		end      Anchor
+		handler  Anchor
+		loopExit labelID
+		rethrow  bool
 	}
 )
 
 const (
 	CatchJumpModeNone CatchJumpMode = iota
-	CatchJumpModeEnd
+	CatchJumpModeKeepResult
 )
 
 func NewCatchStack() *CatchStack {
@@ -43,15 +42,21 @@ func (cs *CatchStack) Push(start, end, handler Anchor) {
 	cs.entries = append(cs.entries, catchRegion{start: start, end: end, handler: handler})
 }
 
-// PushResumeAtEnd records a region whose caught failure resumes at the
-// region's last instruction.
-func (cs *CatchStack) PushResumeAtEnd(start, end Anchor) {
-	cs.entries = append(cs.entries, catchRegion{start: start, end: end, resumeAtEnd: true})
+// PushRethrow records a protected region followed by a guarded CLOSE and
+// RETHROW. Its end anchor also marks the start of the cleanup handler.
+func (cs *CatchStack) PushRethrow(start, end Anchor) {
+	cs.entries = append(cs.entries, catchRegion{start: start, end: end, handler: end, rethrow: true})
 }
 
-// Resolve returns the catch table for the emitter's current code, with
-// inclusive ranges, in push order.
-func (cs *CatchStack) Resolve(emitter *Emitter) []bytecode.Catch {
+// PushLoop sends a failure through the same CLOSE and counter resets as BREAK.
+func (cs *CatchStack) PushLoop(start, end Anchor, exit Label) {
+	cs.entries = append(cs.entries, catchRegion{start: start, end: end, loopExit: exit.id})
+}
+
+// Resolve returns inclusive catch ranges in push order and the subset of
+// handler positions that perform cleanup before a rethrow.
+func (cs *CatchStack) Resolve(emitter *Emitter) ([]bytecode.Catch, []int) {
+	var rethrows []int
 	table := make([]bytecode.Catch, 0, len(cs.entries))
 
 	for _, region := range cs.entries {
@@ -62,13 +67,23 @@ func (cs *CatchStack) Resolve(emitter *Emitter) []bytecode.Catch {
 			PanicInvariantf("empty catch region at pc %d", start)
 		}
 
-		handler := end
-		if !region.resumeAtEnd {
+		var handler int
+		if region.handler.Valid() {
 			handler = emitter.AnchorPosition(region.handler)
+		} else {
+			var ok bool
+			handler, ok = emitter.LabelPosition(Label{id: region.loopExit})
+			if !ok || handler < start || handler > end {
+				PanicInvariantf("missing loop cleanup in catch region at pc %d", start)
+			}
+		}
+
+		if region.rethrow {
+			rethrows = append(rethrows, handler)
 		}
 
 		table = append(table, bytecode.Catch{start, end, handler})
 	}
 
-	return table
+	return table, rethrows
 }

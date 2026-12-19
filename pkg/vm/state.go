@@ -15,9 +15,12 @@ import (
 type (
 	pendingFailure struct {
 		err         error
+		cleanup     error
 		fallback    runtime.Value
+		trace       []frame.TraceEntry
 		pc          int
 		originPC    int
+		debugPC     int
 		dst         bytecode.Operand
 		kind        errorKind
 		mode        recoveryMode
@@ -40,6 +43,7 @@ type (
 		deferred    mem.DeferredClosers
 		failure     pendingFailure
 		caught      pendingFailure
+		handlerPC   int
 		pc          int
 		lastPC      int
 		hasFail     bool
@@ -209,11 +213,24 @@ func (s *execState) raise(pc int, err error, kind errorKind, mode recoveryMode, 
 		mode:        mode,
 		pc:          pc,
 		originPC:    pc,
+		debugPC:     pc,
 		dst:         dst,
 		fallback:    fallback,
 		setFallback: setFallback,
 	}
 	s.hasFail = true
+}
+
+func (s *execState) raiseCloseError(pc, handler int, err error) {
+	// A fallback can leave hasCaught set. Only the marked CLOSE for
+	// the handler we entered may defer its error until RETHROW.
+	if handler >= 0 && s.hasCaught && s.handlerPC == handler {
+		s.caught.cleanup = errors.Join(s.caught.cleanup, err)
+
+		return
+	}
+
+	s.raiseRuntimeAt(pc, err, recoverDefault, bytecode.NoopOperand, nil, false)
 }
 
 func (s *execState) rethrowRuntimeAt(pc int) {
@@ -234,7 +251,12 @@ func (s *execState) rethrowRuntimeAt(pc int) {
 
 	if s.hasFail {
 		s.failure.originPC = originPC
+		s.failure.debugPC = caught.debugPC
+		s.failure.trace = caught.trace
+		s.failure.cleanup = caught.cleanup
 	}
+
+	s.clearCaughtFailure()
 }
 
 func (s *execState) hasFailure() bool {
@@ -244,6 +266,10 @@ func (s *execState) hasFailure() bool {
 func (s *execState) failureError() error {
 	if !s.hasFail {
 		return nil
+	}
+
+	if s.failure.cleanup != nil {
+		return errors.Join(s.failure.err, s.failure.cleanup)
 	}
 
 	return s.failure.err
@@ -258,9 +284,14 @@ func (s *execState) clearFailure() {
 	s.hasFail = false
 }
 
-func (s *execState) rememberCaughtFailure(failure pendingFailure) {
+func (s *execState) enterCatch(failure pendingFailure, handler int) {
 	s.caught = failure
+	s.handlerPC = handler
 	s.hasCaught = true
+
+	if handler >= 0 {
+		s.pc = handler
+	}
 }
 
 func (s *execState) clearCaughtFailure() {
@@ -269,6 +300,7 @@ func (s *execState) clearCaughtFailure() {
 	}
 
 	s.caught = pendingFailure{}
+	s.handlerPC = 0
 	s.hasCaught = false
 }
 
@@ -317,13 +349,14 @@ func (s *execState) resolveFailure() errAction {
 
 func (s *execState) resolveRuntimeDefault(failure pendingFailure) errAction {
 	if catch, ok := s.tryCatch(failure.pc); ok {
-		s.rememberCaughtFailure(failure)
 		s.applyFailureFallback(failure)
+		s.enterCatch(failure, catch[2])
+		s.clearFailure()
 
-		if catch[2] >= 0 {
-			s.pc = catch[2]
-		}
+		return errContinue
+	}
 
+	if s.unwindToCallSiteCatch(failure) {
 		s.clearFailure()
 
 		return errContinue
@@ -336,6 +369,45 @@ func (s *execState) resolveRuntimeDefault(failure pendingFailure) errAction {
 	}
 
 	return errReturn
+}
+
+// unwindToCallSiteCatch recovers a failure raised inside a UDF when the
+// instruction that called it, or a call further down the stack, is covered by
+// a catch region. It stops at the nearest protected frame, which
+// unwindToProtected handles.
+func (s *execState) unwindToCallSiteCatch(failure pendingFailure) bool {
+	for i := s.frames.Len() - 1; i >= 0; i-- {
+		callFrame := s.frames.At(i)
+		if callFrame.RecoveryBoundary {
+			return false
+		}
+
+		// runCore advances PC before entering the UDF, so the call instruction
+		// is the one before the return PC.
+		catch, ok := s.tryCatch(callFrame.ReturnPC - 1)
+		if !ok {
+			continue
+		}
+
+		// Capture the trace before discarding callee frames. A second
+		// catch after RETHROW sees only a prefix of the original stack.
+		if failure.trace == nil {
+			failure.trace = s.frames.TraceEntries()
+		}
+
+		// The debugger can inspect only the surviving caller. Keep the
+		// original callee's position separately for diagnostic rendering.
+		failure.debugPC = callFrame.ReturnPC - 1
+		if !s.unwindToFrame(i) {
+			return false
+		}
+
+		s.enterCatch(failure, catch[2])
+
+		return true
+	}
+
+	return false
 }
 
 func (s *execState) applyFailureFallback(failure pendingFailure) {
@@ -383,11 +455,29 @@ func (s *execState) toRuntimePC(pc int) int {
 }
 
 func (s *execState) wrapRuntimeError(err error) error {
-	return diagnostics.WrapRuntimeError(s.program, s.toRuntimePC(s.errorPC()), s.frames.TraceEntries(), err)
+	// A cleanup error can have its own diagnostic category (e.g. timeout).
+	// Classify the original failure first, then expose both causes to the caller.
+	if s.hasFail && s.failure.cleanup != nil {
+		return diagnostics.WrapRuntimeErrorWithCleanup(s.program, s.toRuntimePC(s.errorPC()), s.errorTrace(), s.failure.err, s.failure.cleanup)
+	}
+
+	return diagnostics.WrapRuntimeError(s.program, s.toRuntimePC(s.errorPC()), s.errorTrace(), err)
 }
 
 func (s *execState) runtimeErrorFromPanic(r any) error {
-	return diagnostics.RuntimeErrorFromPanic(s.program, s.toRuntimePC(s.errorPC()), s.frames.TraceEntries(), r)
+	return diagnostics.RuntimeErrorFromPanic(s.program, s.toRuntimePC(s.errorPC()), s.errorTrace(), r)
+}
+
+// errorTrace returns the call trace to report for the current failure. A
+// failure that was caught across frames and then rethrown (OpRethrow) carries
+// its trace forward from the point it was caught, since the frames that were
+// unwound to reach the catch are no longer on the stack.
+func (s *execState) errorTrace() []frame.TraceEntry {
+	if s.hasFail && s.failure.trace != nil {
+		return s.failure.trace
+	}
+
+	return s.frames.TraceEntries()
 }
 
 func (s *execState) tryCatch(pos int) (bytecode.Catch, bool) {
@@ -450,7 +540,13 @@ func (s *execState) setOrOptional(pc int, dst bytecode.Operand, val runtime.Valu
 }
 
 func (s *execState) unwindToProtected() bool {
-	boundary := s.frames.NearestRecoveryBoundary()
+	return s.unwindToFrame(s.frames.NearestRecoveryBoundary())
+}
+
+// unwindToFrame discards every frame from the top of the stack down to and
+// including the frame at index boundary, and resumes that frame's caller with a
+// none result.
+func (s *execState) unwindToFrame(boundary int) bool {
 	if boundary < 0 {
 		return false
 	}

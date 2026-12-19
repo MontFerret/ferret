@@ -34,7 +34,50 @@ func ValidateProgram(program *Program) error {
 		return err
 	}
 
+	if err := ValidateRethrowHandlers(program); err != nil {
+		return err
+	}
+
 	return validateInstructions(program)
+}
+
+// ValidateRethrowHandlers checks the compiler's cleanup markers before
+// persistence or VM binding. Ordinary CLOSE instructions must raise their
+// own errors, even if the VM still remembers an earlier recovery.
+func ValidateRethrowHandlers(program *Program) error {
+	if program == nil {
+		return fmt.Errorf("%w: program is nil", ErrInvalidProgram)
+	}
+
+	handlers := program.Metadata.RethrowHandlers
+	if len(handlers) == 0 {
+		return nil
+	}
+
+	targets := make(map[int]bool, len(program.CatchTable))
+	for _, entry := range program.CatchTable {
+		targets[entry[2]] = true
+	}
+
+	code := program.Bytecode
+	for _, pc := range handlers {
+		if !targets[pc] {
+			return fmt.Errorf("%w: missing or duplicate catch target for rethrow handler at pc %d", ErrInvalidProgram, pc)
+		}
+
+		delete(targets, pc)
+
+		// JMPF skips CLOSE and the ready flag reset when setup failed.
+		if pc < 0 || pc >= len(code)-3 ||
+			code[pc].Opcode != OpJumpIfFalse || int(code[pc].Operands[0]) != pc+3 ||
+			code[pc+1].Opcode != OpClose || code[pc+2].Opcode != OpLoadBool ||
+			code[pc+2].Operands[0] != code[pc].Operands[1] || code[pc+2].Operands[1] != 0 ||
+			code[pc+3].Opcode != OpRethrow {
+			return fmt.Errorf("%w: invalid guarded close in rethrow handler at pc %d", ErrInvalidProgram, pc)
+		}
+	}
+
+	return nil
 }
 
 func validateFunctions(program *Program) error {

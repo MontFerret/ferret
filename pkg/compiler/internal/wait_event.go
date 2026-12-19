@@ -19,10 +19,6 @@ type waitEventCompileState struct {
 }
 
 func (c *WaitCompiler) compileEvent(ctx fql.IWaitForEventExpressionContext) bytecode.Operand {
-	if waitForEventTriggerClause(ctx) != nil {
-		return c.compileEventWithTriggerCleanup(ctx)
-	}
-
 	state, ok := c.buildWaitEventState(ctx)
 	if !ok {
 		return bytecode.NoopOperand
@@ -33,7 +29,6 @@ func (c *WaitCompiler) compileEvent(ctx fql.IWaitForEventExpressionContext) byte
 
 	c.ctx.Program.Emitter.EmitLoadNone(resultReg)
 	c.emitWaitEventStreamSetup(state, streamReg)
-	c.compileWaitEventTrigger(ctx)
 
 	start := c.ctx.Program.Emitter.NewLabel()
 	end := c.ctx.Program.Emitter.NewLabel()
@@ -51,10 +46,6 @@ func (c *WaitCompiler) compileEventWithTimeoutRecovery(
 	ctx fql.IWaitForEventExpressionContext,
 	timeoutLabel, endLabel core.Label,
 ) bytecode.Operand {
-	if waitForEventTriggerClause(ctx) != nil {
-		return c.compileEventWithTriggerTimeoutCleanup(ctx, timeoutLabel, endLabel)
-	}
-
 	streamReg := c.ctx.Function.Registers.Allocate()
 	resultReg := c.ctx.Function.Registers.Allocate()
 	timeoutStateReg := c.ctx.Function.Registers.Allocate()
@@ -68,7 +59,6 @@ func (c *WaitCompiler) compileEventWithTimeoutRecovery(
 	}
 
 	c.emitWaitEventStreamSetup(state, streamReg)
-	c.compileWaitEventTrigger(ctx)
 
 	start := c.ctx.Program.Emitter.NewLabel()
 	iterationDone := c.ctx.Program.Emitter.NewLabel()
@@ -90,7 +80,7 @@ func (c *WaitCompiler) compileEventWithTimeoutRecovery(
 	return resultReg
 }
 
-func (c *WaitCompiler) compileEventWithTriggerCleanup(ctx fql.IWaitForEventExpressionContext) bytecode.Operand {
+func (c *WaitCompiler) compileEventWithGuardedCleanup(ctx fql.IWaitForEventExpressionContext) bytecode.Operand {
 	streamReg := c.ctx.Function.Registers.Allocate()
 	resultReg := c.ctx.Function.Registers.Allocate()
 	streamReadyReg := c.ctx.Function.Registers.Allocate()
@@ -126,12 +116,12 @@ func (c *WaitCompiler) compileEventWithTriggerCleanup(ctx fql.IWaitForEventExpre
 	c.ctx.Program.Emitter.MarkLabel(exit)
 	c.ctx.Program.Emitter.EmitAB(bytecode.OpMove, resultReg, resultReg)
 
-	c.ctx.Program.CatchTable.Push(startCatch, endCatch, endCatch)
+	c.ctx.Program.CatchTable.PushRethrow(startCatch, endCatch)
 
 	return resultReg
 }
 
-func (c *WaitCompiler) compileEventWithTriggerTimeoutCleanup(
+func (c *WaitCompiler) compileEventWithGuardedTimeoutCleanup(
 	ctx fql.IWaitForEventExpressionContext,
 	timeoutLabel, endLabel core.Label,
 ) bytecode.Operand {
@@ -175,7 +165,7 @@ func (c *WaitCompiler) compileEventWithTriggerTimeoutCleanup(
 	c.emitWaitEventCleanupIfReady(state, streamReg, streamReadyReg)
 	c.ctx.Program.Emitter.Emit(bytecode.OpRethrow)
 
-	c.ctx.Program.CatchTable.Push(startCatch, endCatch, endCatch)
+	c.ctx.Program.CatchTable.PushRethrow(startCatch, endCatch)
 
 	return resultReg
 }
