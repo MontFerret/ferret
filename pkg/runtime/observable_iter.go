@@ -71,7 +71,21 @@ func (s *managedStreamIterator) Next(ctx context.Context) (Value, Value, error) 
 		s.start(request)
 	}
 
-	return s.receive(ctx, ctx.Done())
+	// Skip the timer for queued messages. The length is only a hint:
+	// another reader can drain the queue before the select, so keep
+	// cancellation and fall back to the timed receive on a miss.
+	done := ctx.Done()
+	if !s.closed && s.timeout > 0 && len(s.channel) > 0 {
+		select {
+		case <-done:
+			return None, None, ctx.Err()
+		case message, ok := <-s.channel:
+			return s.result(message, ok)
+		default:
+		}
+	}
+
+	return s.receive(ctx, done)
 }
 
 // Close ends the local read even after EOF. Only the handle can release
@@ -106,6 +120,10 @@ func (s *StreamIterator) receive(ctx context.Context, done <-chan struct{}) (Val
 		return None, None, ErrTimeout
 	}
 
+	return s.result(message, isOpen)
+}
+
+func (s *StreamIterator) result(message Message, isOpen bool) (Value, Value, error) {
 	if !isOpen {
 		s.closed = true
 

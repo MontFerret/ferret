@@ -212,8 +212,11 @@ The producer receives the I/O request without SDK admission rights. Setup
 is concurrent across arms. The trigger runs only after every arm is ready.
 Reading starts after the trigger. A managed single wait passes a cancellable
 child of the isolated request to `Read`. It keeps that reader through filtered
-messages and restarts the timeout for each `Next`. On every exit, including
-retry, unwind and panic, the guard cancels the read before settlement.
+messages. A queued message can be received without starting a timer. The
+receive still observes caller cancellation. If the queue is empty or another
+reader wins the message, `Next` uses the full per-receive timeout. On every
+exit, including retry, unwind and panic, the guard cancels the read before
+settlement.
 Cancellation leaves the caller's request live and never closes a loan.
 The provider must stop its own forwarding workers when the read ends.
 Ferret can signal them but cannot join them through the stream interface.
@@ -241,6 +244,7 @@ diagnostic on rethrow or reach the reporter before retry or fallback. Each
 attempt contributes at most once, even if two releases return the same error.
 See the [commit and rollback tests](../../../pkg/vm/managed_wait_setup_test.go),
 [single-reader tests](../../../pkg/vm/managed_wait_single_test.go),
+[recovery boundaries](../../../pkg/vm/managed_wait_single_boundary_test.go),
 [group reader tests](../../../pkg/vm/managed_wait_reader_test.go) and
 [close and cancellation tests](../../../pkg/vm/managed_wait_close_test.go).
 

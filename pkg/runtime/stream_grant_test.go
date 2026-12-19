@@ -3,6 +3,7 @@ package runtime_test
 import (
 	"context"
 	"errors"
+	"io"
 	"testing"
 
 	"github.com/MontFerret/ferret/v2/pkg/internal/invocation"
@@ -92,6 +93,46 @@ func TestOpenStreamHonorsDeclarations(t *testing.T) {
 
 	if _, err := runtime.OpenStream(t.Context(), nil, tick); !errors.Is(err, runtime.ErrInvalidArgument) {
 		t.Fatalf("nil observable = %v", err)
+	}
+}
+
+// An immediately available message still belongs to the lender if the
+// caller cancels the next receive or the cursor has already been closed.
+func TestOpenedStreamReadyLoan(t *testing.T) {
+	lent := newCountingStream(runtime.Int(5), runtime.Int(7))
+	source := &providerObservable{grant: func(context.Context, runtime.Subscription) (runtime.StreamGrant, error) {
+		return runtime.BorrowedStream(lent), nil
+	}}
+	opened, err := runtime.OpenScopedStream(&ownership.StreamScope{}, t.Context(), source, tick)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	reader := opened.Iterator(0)
+	if value, _, err := reader.Next(t.Context()); err != nil || value != runtime.Int(5) {
+		t.Fatalf("first message = %v, %v", value, err)
+	}
+
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	if _, _, err := reader.Next(ctx); !errors.Is(err, context.Canceled) {
+		t.Fatalf("canceled receive = %v", err)
+	}
+
+	if err := reader.(io.Closer).Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, _, err := reader.Next(t.Context()); !errors.Is(err, io.EOF) {
+		t.Fatalf("closed receive = %v", err)
+	}
+
+	if err := opened.Close(); err != nil || lent.reads != 1 || lent.closes != 0 || len(lent.events) != 1 {
+		t.Fatalf("reads=%d closes=%d pending=%d err=%v", lent.reads, lent.closes, len(lent.events), err)
+	}
+
+	if got := (<-lent.events).Value(); got != runtime.Int(7) {
+		t.Fatalf("lender's pending message = %v", got)
 	}
 }
 
