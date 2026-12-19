@@ -1,0 +1,20 @@
+# The final freeze differs from the campaign freeze only in test files outside the benchmark package.
+# Its trees were copied to the campaign's work directory path and all arms rebuilt and preflighted there.
+# Executable hashes embed the build path, so they are comparable only at the same path.
+# The binary lines below equal those of build.txt and samples.txt: the timed executables are those of the final freeze.
+
+host darwin arm64 go1.27.4 logical CPUs 12
+binary X 647ed505832107105165a4390699b29c3a609af6cef0c2c296ed14c850c80472
+binary X 87de6baa86cb87a1de314a6db274c0a26a8b6a1e33a6415cd30de1cbe0151a5d
+binary R f069a44763966b2750bd70ebcfcd84f089c5428ff5997ada99293fe0932a915d
+binary R 3a864bdb0f6b15385c85c00a0a52bcca94943e4c0698560da9ec27f8de30916a
+binary G 6137da786b6f0a1cad2238c85687a8933ef6a4dd77f8e717472f07f8008eb5be
+binary G b54887e6dccc1b444413955732a60026921e4f6d34282243a164805814a83802
+binary NX 4c21040a5f803c8890818259fb2dc016a17903c2fab8a5fa6aac5c0da96cc9bf
+binary NX 66bb5f30045d637401dd65aa515ee4dc0676773128c6ca2debd027b42a771a03
+binary NG 29610c6351d549ced273ca9a2432b12fffcbb92310d0c32f7277f764fc27c0bc
+binary NG 6462589f20901e3232319cc32550a34403bf6f39de217f83d46bdf038740bbaa
+binary B0 ef76cf803341f3a03db7a489326f6ad49a968979bd110378680d32d1ba8d5997
+binary B0 bd8b0a2c319de498040d0cdfbe9b654c7b738f75b9103fcc384726f4fbc07e90
+
+# diff of binary lines against build.txt: identical

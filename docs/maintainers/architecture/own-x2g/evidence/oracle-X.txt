@@ -1,0 +1,34 @@
+# Stage B witnesses that do not name the new entry method, and the reuse witness, run unchanged against X.
+# X has no Root type and no seal_test.go, so a shim supplies the physical counter and the three terminals.
+# Files added to a scratch copy of X: scope_test.go, x2g_guard_test.go, x2g_test.go and the shim below.
+
+    package lifetime
+    import ("context";"errors";"sync/atomic";"testing")
+    type physical struct{ starts, opens, live, peak, releases atomic.Int32 }
+    func (p *physical) open(context.Context) (int, func() error, error) { p.starts.Add(1); p.opens.Add(1); if n := p.live.Add(1); n > p.peak.Load() { p.peak.Store(n) }; return 1, p.release, nil }
+    func (p *physical) release() error { p.live.Add(-1); if p.releases.Add(1) != 1 { return errors.New("duplicate release") }; return nil }
+    func (p *physical) want(t *testing.T, starts, releases int32) { t.Helper(); if p.starts.Load() != starts || p.releases.Load() != releases || p.live.Load() != starts-releases { t.Fatalf("starts=%d releases=%d", p.starts.Load(), p.releases.Load()) } }
+    var terminals = map[string]func(*Boundary) (Policy, error){
+     "stop-detach": func(r *Boundary) (Policy, error) { r.Stop(); return r.Detach() },
+     "detach": func(r *Boundary) (Policy, error) { return r.Detach() },
+     "end": func(r *Boundary) (Policy, error) { return Policy{}, r.End() },
+    }
+
+=== RUN   TestScopeEarlyRelease
+--- PASS: TestScopeEarlyRelease (0.00s)
+=== RUN   TestSiblingUnlink
+--- PASS: TestSiblingUnlink (0.00s)
+=== RUN   TestRootTerminalsShareOneDrain
+--- PASS: TestRootTerminalsShareOneDrain (0.00s)
+=== RUN   TestScopeFirstAdmission
+--- PASS: TestScopeFirstAdmission (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/lifetime	0.184s
+=== RUN   TestOpeningFailureUnwindsGuard
+--- PASS: TestOpeningFailureUnwindsGuard (0.03s)
+=== RUN   TestNestedTraversalIsEnclosed
+--- PASS: TestNestedTraversalIsEnclosed (0.00s)
+=== RUN   TestEmptyRunAuthorityExpires
+--- PASS: TestEmptyRunAuthorityExpires (0.03s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/xqualification	0.371s

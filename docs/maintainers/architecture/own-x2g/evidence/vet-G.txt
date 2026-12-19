@@ -1,0 +1,4 @@
+pkg/vm/debug.go:147:11: literal copies lock value from points: github.com/MontFerret/ferret/v2/pkg/internal/debugpoint.Index contains sync.Once contains sync.noCopy
+pkg/vm/debug_bench_test.go:17:39: literal copies lock value from points: github.com/MontFerret/ferret/v2/pkg/internal/debugpoint.Index contains sync.Once contains sync.noCopy
+pkg/vm/debug_frame_inspection_test.go:47:12: literal copies lock value from points: github.com/MontFerret/ferret/v2/pkg/internal/debugpoint.Index contains sync.Once contains sync.noCopy
+pkg/vm/debug_point_resolution_test.go:26:11: literal copies lock value from index: github.com/MontFerret/ferret/v2/pkg/internal/debugpoint.Index contains sync.Once contains sync.noCopy

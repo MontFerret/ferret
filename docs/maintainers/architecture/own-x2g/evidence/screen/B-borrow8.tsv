@@ -1,0 +1,17 @@
+arm	workload	n	ns_p25	ns_median	ns_p75	B_median	allocs_median
+G	Count/borrow8	16	61.700	62.685	63.730	48.0	1.0
+R	Count/borrow8	16	61.455	62.510	64.290	64.0	1.0
+X	Count/borrow8	16	61.430	63.050	63.435	64.0	1.0
+NX	Count/borrow8	16	45.705	46.160	46.195	0.0	0.0
+NG	Count/borrow8	16	45.435	45.840	45.900	0.0	0.0
+dup=G	Count/borrow8	16	61.735	62.380	62.930	48.0	1.0
+
+comparison	workload	n	pct_p25	pct_median	pct_p75	delta_ns	delta_B	delta_allocs	slower
+G/R	Count/borrow8	16	-3.17	0.20	3.41	0.125	-16.0	0.0	8
+G/X	Count/borrow8	16	-1.99	-0.73	2.97	-0.465	-16.0	0.0	7
+R/X	Count/borrow8	16	-1.66	0.06	2.48	0.030	0.0	0.0	8
+X/NX	Count/borrow8	16	34.42	36.60	37.51	16.895	64.0	1.0	16
+G/NG	Count/borrow8	16	34.98	36.72	39.40	16.785	48.0	1.0	16
+NG/NX	Count/borrow8	16	-0.98	-0.62	-0.36	-0.285	0.0	0.0	2
+dup=G/R	Count/borrow8	16	-1.95	-0.89	0.71	-0.560	-16.0	0.0	4
+G/dup=G	Count/borrow8	16	-1.03	0.86	1.86	0.540	0.0	0.0	9

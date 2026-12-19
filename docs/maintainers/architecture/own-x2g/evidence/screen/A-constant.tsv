@@ -1,0 +1,8 @@
+arm	workload	n	ns_p25	ns_median	ns_p75	B_median	allocs_median
+R	VM/constant	16	129.450	130.500	134.150	112.0	2.0
+X	VM/constant	16	142.250	144.200	148.200	112.0	2.0
+dup=R	VM/constant	16	129.300	130.150	135.950	112.0	2.0
+
+comparison	workload	n	pct_p25	pct_median	pct_p75	delta_ns	delta_B	delta_allocs	slower
+R/X	VM/constant	16	-9.58	-8.93	-8.07	-12.750	0.0	0.0	0
+R/dup=R	VM/constant	16	-1.88	-0.27	0.93	-0.350	0.0	0.0	7

@@ -1,0 +1,1201 @@
+diff --color -ruN -x x2fbench R/pkg/internal/lifetime/acquire.go G/pkg/internal/lifetime/acquire.go
+--- R/pkg/internal/lifetime/acquire.go	2026-12-14 16:04:39
++++ G/pkg/internal/lifetime/acquire.go	2026-12-14 16:04:40
+@@ -59,9 +59,10 @@
+ 	}
+ }
+ 
++// read is the zero handle unless a lazy cursor supplies its actual request.
+ type request struct {
+-	owner, read, r *Boundary
+-	signals        []signal
++	owner, read handle
++	signals     []signal
+ }
+ 
+ func (q *request) watch(ctx context.Context) {
+@@ -69,25 +70,25 @@
+ 		q.signals = append(q.signals, signal{ctx, done})
+ 	}
+ }
+-func (q *request) chain(ctx context.Context, s *Boundary) {
++func (q *request) chain(ctx context.Context, h handle) {
+ 	q.watch(ctx)
+-	for ; s != nil; s = s.up {
++	for s := h.s; s != nil; s = s.up {
+ 		q.watch(s.parent)
+ 	}
++	q.watch(h.r.parent)
+ }
+ func prepare(saved, read context.Context) (request, error) {
+-	s := Lookup(saved)
+-	if s == nil {
++	q := request{owner: lookup(saved)}
++	if q.owner.r == nil {
+ 		return request{}, ErrMissing
+ 	}
+-	q := request{owner: s, r: s.root()}
+-	q.chain(saved, s)
++	q.chain(saved, q.owner)
+ 	if read != nil {
+-		q.read = Lookup(read)
+-		if q.read == nil {
++		q.read = lookup(read)
++		if q.read.r == nil {
+ 			return request{}, ErrMissing
+ 		}
+-		if q.read.root() != q.r {
++		if q.read.r != q.owner.r {
+ 			return request{}, ErrClaim
+ 		}
+ 		q.chain(read, q.read)
+@@ -111,11 +112,12 @@
+ 	if e := q.check(); e != nil {
+ 		return nil, e
+ 	}
+-	if !q.r.engage() {
++	r := q.owner.r
++	if !r.engage() {
+ 		return nil, ErrExpired
+ 	}
+-	b := q.r.ledger()
+-	if b.used >= q.r.limit {
++	b := r.ledger()
++	if b.used >= r.limit {
+ 		return nil, ErrLimit
+ 	}
+ 	if !q.owner.activate() || !q.read.activate() {
+@@ -135,8 +137,8 @@
+ 		return err
+ 	}
+ 	defer resolve(&err)
+-	q.r.mu.Lock()
+-	defer q.r.mu.Unlock()
++	q.owner.r.mu.Lock()
++	defer q.owner.r.mu.Unlock()
+ 	if g.d == nil || g.d.owner.Load() != nil {
+ 		return ErrClaim
+ 	}
+@@ -157,13 +159,13 @@
+ 		return err
+ 	}
+ 	defer resolve(&err)
+-	q.r.mu.Lock()
+-	defer q.r.mu.Unlock()
++	q.owner.r.mu.Lock()
++	defer q.owner.r.mu.Unlock()
+ 	if e := q.check(); e != nil {
+ 		return e
+ 	}
+-	d, s := g.d, q.owner
+-	if s.up == nil || s.n == nil || d == nil || d.owner.Load() != s.n.b || d.local != s {
++	d, s := g.d, q.owner.s
++	if s == nil || s.n == nil || d == nil || d.owner.Load() != s.n.b || d.local != s {
+ 		return ErrClaim
+ 	}
+ 	b := s.n.b
+@@ -184,13 +186,13 @@
+ 		d.release = nil
+ 		return invoke(fn)
+ 	}
+-	s := Lookup(ctx)
+-	if s == nil {
++	h := lookup(ctx)
++	if h.r == nil {
+ 		return ErrMissing
+ 	}
+-	r := s.root()
++	r := h.r
+ 	r.mu.Lock()
+-	if !s.live() {
++	if !h.live() {
+ 		r.mu.Unlock()
+ 		return ErrExpired
+ 	}
+@@ -199,21 +201,30 @@
+ 		return ErrClaim
+ 	}
+ 	b := r.n.b
+-	if d.local != s && (d.local != nil || s != r || r.result) {
++	// A scope settles its own private record. Only a root that is not a
++	// result settles a publication.
++	n := r.n
++	if h.s != nil {
++		if d.local != h.s {
++			r.mu.Unlock()
++			return ErrClaim
++		}
++		n = h.s.n
++	} else if d.local != nil || r.result {
+ 		r.mu.Unlock()
+ 		return ErrClaim
+ 	}
+-	if b.busy != 0 || s.n.first != nil {
++	if b.busy != 0 || n.first != nil {
+ 		r.mu.Unlock()
+ 		return ErrBusy
+ 	}
+ 	fn := d.claim(b)
+ 	b.busy++
+-	s.add(1)
++	h.add(1)
+ 	r.mu.Unlock()
+ 	e := invoke(fn)
+ 	r.mu.Lock()
+-	s.add(-1)
++	h.add(-1)
+ 	b.busy--
+ 	b.used--
+ 	b.wake()
+@@ -237,7 +248,11 @@
+ 	if s == nil || s.state.Load() == idle {
+ 		return nil
+ 	}
+-	r := s.root()
++	r := s.r
++	if r == nil {
++		// Ended storage that was never entered, as before the split.
++		return ErrExpired
++	}
+ 	r.mu.Lock()
+ 	// A terminal may already have drained this destination and unlinked
+ 	// its node. Absence of a stage would then be a false success.
+@@ -269,8 +284,8 @@
+ 	if err != nil {
+ 		return
+ 	}
+-	s, r := q.owner, q.r
+-	if mode > Destination || mode != Published && s.up == nil || mode == Destination && s.limit != -1 {
++	s, r := q.owner.s, q.owner.r
++	if mode > Destination || mode != Published && s == nil || mode == Destination && !s.build {
+ 		return value, g, ErrClaim
+ 	}
+ 	defer resolve(&err)
+@@ -280,7 +295,7 @@
+ 		r.mu.Unlock()
+ 		return
+ 	}
+-	s.add(1)
++	q.owner.add(1)
+ 	q.read.add(1)
+ 	b.busy++
+ 	r.mu.Unlock()
+@@ -303,7 +318,7 @@
+ 			value = zero
+ 		}
+ 		b.busy--
+-		s.add(-1)
++		q.owner.add(-1)
+ 		q.read.add(-1)
+ 		b.wake()
+ 		r.mu.Unlock()
+diff --color -ruN -x x2fbench R/pkg/internal/lifetime/boundary.go G/pkg/internal/lifetime/boundary.go
+--- R/pkg/internal/lifetime/boundary.go	2026-12-14 16:04:39
++++ G/pkg/internal/lifetime/boundary.go	2026-12-14 16:04:40
+@@ -16,17 +16,33 @@
+ 
+ type (
+ 	key struct{}
+-	// The context chain is immutable. Only the root mutex is used. No
++	// Root owns one execution or conversion policy. Only the root has a
++	// mutex and a limit. The context chain below it is immutable. No
+ 	// registration or waitable state exists merely because a caller saved ctx.
+-	Boundary struct {
++	Root struct {
+ 		parent context.Context
+-		up     *Boundary
+ 		n      *node
+-		limit  int // on a child -1 marks a destination boundary
++		limit  int
+ 		mu     sync.Mutex
+ 		state  atomic.Uint32
+-		result bool // immutable on the root, including before the first reservation
++		result bool // immutable, including before the first reservation
+ 	}
++	// Boundary is one private consumer scope below a root. It carries only
++	// what a scope needs, so an unused one costs a single small allocation.
++	Boundary struct {
++		parent context.Context
++		up     *Boundary // enclosing scope, nil directly below the root
++		r      *Root
++		n      *node
++		state  atomic.Uint32
++		build  bool // destination boundary
++	}
++	// handle is the authority found in a context: a root, or a scope and
++	// its root. The zero handle is no authority.
++	handle struct {
++		r *Root
++		s *Boundary
++	}
+ 	// Linked until the last callback returns. A first reservation activates
+ 	// the entire path, even ancestors with no private duties of their own.
+ 	node struct {
+@@ -41,8 +57,6 @@
+ 		used, peak, busy int
+ 		wait             *sync.Cond
+ 	}
+-	// Root names the boundary returned by Begin. Stage A keeps one shape.
+-	Root   = Boundary
+ 	Policy struct {
+ 		Limit int
+ 		book  *account
+@@ -64,8 +78,8 @@
+ 	Destination
+ )
+ 
+-// A child is idle until its first reservation links it. A root is idle only
+-// while it has never admitted anything: no account, linked child, pending
++// A scope is idle until its first reservation links it. A root is idle only
++// while it has never admitted anything: no account, linked scope, pending
+ // reference or record can exist. charge moves a root to active before the
+ // account is created, and a resumed account starts there. sealed is a root
+ // stopped while still idle. It sorts with stopped for live.
+@@ -87,23 +101,32 @@
+ 	spent      = new(account)
+ )
+ 
+-func Begin(ctx context.Context, p Policy) *Boundary {
+-	s := &Boundary{parent: ctx, limit: p.Limit}
++func Begin(ctx context.Context, p Policy) *Root {
++	r := &Root{parent: ctx, limit: p.Limit}
+ 	if p.book != nil {
+-		s.n = &p.book.root
+-		s.state.Store(active)
++		r.n = &p.book.root
++		r.state.Store(active)
+ 	}
+-	return s
++	return r
+ }
+ 
+ // BeginResult lends the result budget to one conversion or transfer.
+ // Custody belongs to the result even if there is no account to resume.
+-func BeginResult(ctx context.Context, p Policy) *Boundary {
++func BeginResult(ctx context.Context, p Policy) *Root {
+ 	r := Begin(ctx, p)
+ 	r.result = true
+ 	return r
+ }
+ 
++func (r *Root) Deadline() (time.Time, bool) { return r.parent.Deadline() }
++func (r *Root) Done() <-chan struct{}       { return r.parent.Done() }
++func (r *Root) Err() error                  { return r.parent.Err() }
++func (r *Root) Value(k any) any {
++	if _, ok := k.(key); ok {
++		return r
++	}
++	return r.parent.Value(k)
++}
+ func (s *Boundary) Deadline() (time.Time, bool) { return s.parent.Deadline() }
+ func (s *Boundary) Done() <-chan struct{}       { return s.parent.Done() }
+ func (s *Boundary) Err() error                  { return s.parent.Err() }
+@@ -113,56 +136,76 @@
+ 	}
+ 	return s.parent.Value(k)
+ }
+-func Lookup(ctx context.Context) *Boundary {
+-	if ctx == nil {
+-		return nil
++func lookup(ctx context.Context) handle {
++	if ctx != nil {
++		switch v := ctx.Value(key{}).(type) {
++		case *Boundary:
++			return handle{v.r, v}
++		case *Root:
++			return handle{v, nil}
++		}
+ 	}
+-	s, _ := ctx.Value(key{}).(*Boundary)
+-	return s
++	return handle{}
+ }
+ func Open(ctx context.Context, build bool) (context.Context, *Boundary) {
+-	if p := Lookup(ctx); p != nil {
+-		s := new(Boundary)
+-		s.Init(ctx, p, build)
++	if p := lookup(ctx); p.r != nil {
++		s := &Boundary{parent: ctx, up: p.s, r: p.r, build: build}
+ 		return s, s
+ 	}
+ 	return ctx, nil
+ }
+-func (s *Boundary) Init(ctx context.Context, p *Boundary, build bool) {
+-	s.parent, s.up = ctx, p
+-	if build {
+-		s.limit = -1
++
++// Enter makes caller-embedded storage a scope of ctx. A structurally
++// enclosing scope, when given, is the parent instead of the one in ctx.
++// It reports false, leaving s unentered, when ctx carries no authority.
++func (s *Boundary) Enter(ctx context.Context, enclosing *Boundary, build bool) bool {
++	p := lookup(ctx)
++	if p.r == nil {
++		return false
+ 	}
+-}
+-func (s *Boundary) root() *Boundary {
+-	for s.up != nil {
+-		s = s.up
++	if enclosing != nil {
++		p = handle{enclosing.r, enclosing}
+ 	}
+-	return s
++	s.parent, s.up, s.r, s.build = ctx, p.s, p.r, build
++	return true
+ }
++
++// Entered reports whether Enter or Open made s a scope.
++func (s *Boundary) Entered() bool { return s.r != nil }
++
++func (r *Root) live() bool { return r.state.Load() < stopped }
+ func (s *Boundary) live() bool {
+-	for ; s != nil; s = s.up {
++	return handle{s.r, s}.live()
++}
++func (h handle) live() bool {
++	for s := h.s; s != nil; s = s.up {
+ 		if s.state.Load() >= stopped {
+ 			return false
+ 		}
+ 	}
+-	return true
++	return h.r == nil || h.r.live()
+ }
+ 
+-// activate runs under root.mu. A concurrent empty End may win the CAS on
+-// any level. An activated ancestor remains endable even on refusal.
+-func (s *Boundary) activate() bool {
+-	if s == nil {
+-		return true
++// activate runs under the root lock, after the account exists. A concurrent
++// empty End may win the CAS on any level. An activated ancestor remains
++// endable even on refusal.
++func (h handle) activate() bool {
++	if h.s != nil {
++		return h.s.activate()
+ 	}
+-	if s.up == nil {
+-		return s.live()
+-	}
+-	if !s.up.activate() {
++	return h.r == nil || h.r.live()
++}
++func (s *Boundary) activate() bool {
++	p := s.r.n
++	if s.up != nil {
++		if !s.up.activate() {
++			return false
++		}
++		p = s.up.n
++	} else if !s.r.live() {
+ 		return false
+ 	}
+ 	if s.state.CompareAndSwap(idle, active) {
+-		p := s.up.n
+ 		s.n = &node{b: p.b, next: p.first}
+ 		if p.first != nil {
+ 			p.first.n.prev = s
+@@ -174,11 +217,11 @@
+ 
+ // engage runs under the root lock, before the account can exist. It loses
+ // to a Stop or Detach that sealed the root while it had admitted nothing.
+-func (r *Boundary) engage() bool {
++func (r *Root) engage() bool {
+ 	st := r.state.Load()
+ 	return st == active || st == idle && r.state.CompareAndSwap(idle, active)
+ }
+-func (r *Boundary) ledger() *account {
++func (r *Root) ledger() *account {
+ 	if r.n == nil {
+ 		b := new(account)
+ 		b.root.b = b
+@@ -186,17 +229,21 @@
+ 	}
+ 	return r.n.b
+ }
+-func (s *Boundary) add(delta int) {
+-	for ; s != nil; s = s.up {
++func (h handle) add(delta int) {
++	if h.r == nil {
++		return
++	}
++	for s := h.s; s != nil; s = s.up {
+ 		s.n.pending += delta
+ 	}
++	h.r.n.pending += delta
+ }
+ func (b *account) wake() {
+ 	if b.wait != nil {
+ 		b.wait.Broadcast()
+ 	}
+ }
+-func (b *account) join(r *Boundary) {
++func (b *account) join(r *Root) {
+ 	if b.wait == nil {
+ 		b.wait = sync.NewCond(&r.mu)
+ 	}
+@@ -205,27 +252,50 @@
+ 
+ // Stop is the VM terminal's admission barrier, before guard unwind. A root
+ // that never admitted is sealed on its state word alone.
+-func (s *Boundary) Stop() {
+-	if s.state.CompareAndSwap(idle, sealed) {
++func (r *Root) Stop() {
++	if r.state.CompareAndSwap(idle, sealed) {
+ 		return
+ 	}
+-	s.stop()
++	r.stop()
+ }
+-func (s *Boundary) stop() {
+-	s.mu.Lock()
+-	if s.state.Load() < stopped {
+-		s.state.Store(stopped)
++func (r *Root) stop() {
++	r.mu.Lock()
++	if r.state.Load() < stopped {
++		r.state.Store(stopped)
+ 	}
+-	s.mu.Unlock()
++	r.mu.Unlock()
+ }
+ 
++// settle is entered and left with the root lock held. It waits for pending
++// work, finishes dependent scopes, then pops local records newest first.
++func (n *node) settle(r *Root) (err error) {
++	b := n.b
++	for n.pending != 0 {
++		b.join(r)
++	}
++	for n.first != nil {
++		err = Join(err, n.first.drain())
++	}
++	for n.tail != nil {
++		fn := n.tail.claim(b)
++		b.busy++
++		r.mu.Unlock()
++		e := invoke(fn)
++		r.mu.Lock()
++		err = Join(err, e)
++		b.used--
++		b.busy--
++	}
++	return err
++}
++
+ // drain is entered and left with the root lock held. A competing end
+ // remains linked until all its physical work has finished.
+-func (s *Boundary) drain(r *Boundary) (err error) {
++func (s *Boundary) drain() (err error) {
+ 	if s.state.Load() == ended {
+ 		return nil
+ 	}
+-	n := s.n
++	r, n := s.r, s.n
+ 	if s.state.Load() == closing {
+ 		for s.state.Load() != ended {
+ 			n.b.join(r)
+@@ -234,56 +304,68 @@
+ 	}
+ 	s.state.Store(closing)
+ 	if n != nil {
+-		b := n.b
+-		for n.pending != 0 {
+-			b.join(r)
++		err = n.settle(r)
++		p := r.n
++		if s.up != nil {
++			p = s.up.n
+ 		}
+-		for n.first != nil {
+-			err = Join(err, n.first.drain(r))
++		if n.prev == nil {
++			p.first = n.next
++		} else {
++			n.prev.n.next = n.next
+ 		}
+-		for n.tail != nil {
+-			fn := n.tail.claim(b)
+-			b.busy++
+-			r.mu.Unlock()
+-			e := invoke(fn)
+-			r.mu.Lock()
+-			err = Join(err, e)
+-			b.used--
+-			b.busy--
++		if n.next != nil {
++			n.next.n.prev = n.prev
+ 		}
+-		if s.up != nil {
+-			if n.prev == nil {
+-				s.up.n.first = n.next
+-			} else {
+-				n.prev.n.next = n.next
+-			}
+-			if n.next != nil {
+-				n.next.n.prev = n.prev
+-			}
+-			s.n = nil
+-		}
+-		b.wake()
++		s.n = nil
++		n.b.wake()
+ 	}
+ 	s.state.Store(ended)
+ 	return err
+ }
++func (r *Root) drain() (err error) {
++	if r.state.Load() == ended {
++		return nil
++	}
++	n := r.n
++	if r.state.Load() == closing {
++		for r.state.Load() != ended {
++			n.b.join(r)
++		}
++		return nil
++	}
++	r.state.Store(closing)
++	if n != nil {
++		err = n.settle(r)
++		n.b.wake()
++	}
++	r.state.Store(ended)
++	return err
++}
+ 
+ func (s *Boundary) End() error {
+ 	if s == nil {
+ 		return nil
+ 	}
+-	if s.up == nil {
+-		p, err := s.Detach()
+-		return Join(err, p.Close())
+-	}
+ 	if s.state.CompareAndSwap(idle, ended) {
+ 		return nil
+ 	}
+-	r := s.root()
++	r := s.r
++	if r == nil {
++		// Storage that was never entered has nothing to drain.
++		return nil
++	}
+ 	r.mu.Lock()
+ 	defer r.mu.Unlock()
+-	return s.drain(r)
++	return s.drain()
+ }
++func (r *Root) End() error {
++	if r == nil {
++		return nil
++	}
++	p, err := r.Detach()
++	return Join(err, p.Close())
++}
+ func (s *Boundary) Finish(err *error) {
+ 	if p := recover(); p != nil {
+ 		if e := s.End(); e != nil {
+@@ -296,7 +378,7 @@
+ 
+ // empty ends a root that never admitted. Nothing can be linked or pending,
+ // so there is no account to hand off and no work to join.
+-func (r *Boundary) empty() bool {
++func (r *Root) empty() bool {
+ 	for st := r.state.Load(); st == idle || st == sealed; st = r.state.Load() {
+ 		if r.state.CompareAndSwap(st, ended) {
+ 			return true
+@@ -304,21 +386,21 @@
+ 	}
+ 	return false
+ }
+-func (r *Boundary) Detach() (Policy, error) {
++func (r *Root) Detach() (Policy, error) {
+ 	if r.empty() {
+ 		return Policy{Limit: r.limit}, nil
+ 	}
+ 	return r.detach()
+ }
+-func (r *Boundary) detach() (Policy, error) {
++func (r *Root) detach() (Policy, error) {
+ 	r.mu.Lock()
+ 	defer r.mu.Unlock()
+ 	// empty failed, so the root is engaged. It can never return to idle or
+ 	// sealed, and from here its state changes only under this lock.
+ 	if r.state.Load() >= closing {
+-		return Policy{}, r.drain(r)
++		return Policy{}, r.drain()
+ 	}
+-	err := r.drain(r)
++	err := r.drain()
+ 	p := Policy{Limit: r.limit}
+ 	if r.n != nil {
+ 		p.book = r.n.b
+@@ -343,8 +425,7 @@
+ 	}
+ 	return p.book.used
+ }
+-func (s *Boundary) Stats() (used, peak, busy int) {
+-	r := s.root()
++func (r *Root) Stats() (used, peak, busy int) {
+ 	r.mu.Lock()
+ 	defer r.mu.Unlock()
+ 	if r.n != nil {
+diff --color -ruN -x x2fbench R/pkg/internal/lifetime/enter_test.go G/pkg/internal/lifetime/enter_test.go
+--- R/pkg/internal/lifetime/enter_test.go	1969-12-31 19:00:00
++++ G/pkg/internal/lifetime/enter_test.go	2026-12-14 16:04:40
+@@ -0,0 +1,91 @@
++package lifetime
++
++import (
++	"context"
++	"slices"
++	"testing"
++)
++
++// Storage that was never entered is inert, as it was before the split.
++func TestUnenteredScope(t *testing.T) {
++	var s Boundary
++	if s.Entered() || s.Enter(context.Background(), nil, false) || s.Entered() {
++		t.Fatal("entered without authority")
++	}
++	if e := s.Complete(); e != nil {
++		t.Fatal(e)
++	}
++	if s.End() != nil || s.End() != nil {
++		t.Fatal("end")
++	}
++	if e := s.Complete(); e != ErrExpired {
++		t.Fatal(e)
++	}
++}
++
++// Enter makes embedded storage a scope. Its parent is the structurally
++// enclosing scope when one is given, whatever the context carries, and the
++// scope found in the context otherwise.
++func TestEnterNestsUnderEnclosing(t *testing.T) {
++	for name, structural := range map[string]bool{"enclosing": true, "context": false} {
++		r := Begin(context.Background(), Policy{Limit: 2})
++		var outer, inner Boundary
++		if !outer.Enter(r, nil, false) || !outer.Entered() {
++			t.Fatal(name, "outer")
++		}
++		entered := structural && inner.Enter(r, &outer, false) || !structural && inner.Enter(&outer, nil, false)
++		if !entered || inner.up != &outer || inner.r != r || outer.up != nil || outer.r != r {
++			t.Fatal(name, "inner")
++		}
++		var order []string
++		for _, v := range []struct {
++			ctx  context.Context
++			name string
++		}{{&outer, "outer"}, {&inner, "inner"}} {
++			if _, _, e := Acquire(v.ctx, Private, func(context.Context) (int, func() error, error) {
++				return 1, func() error { order = append(order, v.name); return nil }, nil
++			}); e != nil {
++				t.Fatal(name, e)
++			}
++		}
++		// The enclosing scope drains the nested one first.
++		if e := outer.End(); e != nil || !slices.Equal(order, []string{"inner", "outer"}) {
++			t.Fatal(name, e, order)
++		}
++		if e := inner.End(); e != nil || len(order) != 2 || inner.live() {
++			t.Fatal(name, e, order)
++		}
++		if p, e := r.Detach(); e != nil || p.Limit != 2 || p.Count() != 0 {
++			t.Fatal(name, p, e)
++		}
++	}
++}
++
++// Only storage entered as a destination accepts destination work.
++func TestEnterKeepsDestinationRule(t *testing.T) {
++	r := Begin(context.Background(), Policy{Limit: 2})
++	var plain, build Boundary
++	if !plain.Enter(r, nil, false) || !build.Enter(r, nil, true) {
++		t.Fatal("enter")
++	}
++	w := new(physical)
++	_, _, refused := Acquire(&plain, Destination, w.open)
++	if _, opened := Open(r, false); opened == nil {
++		t.Fatal("open")
++	} else {
++		ctx := context.Context(opened)
++		_, _, want := Acquire(ctx, Destination, w.open)
++		if refused == nil || refused != want {
++			t.Fatal("entered and opened scopes disagree", refused, want)
++		}
++	}
++	w.want(t, 0, 0)
++	if _, _, e := Acquire(&build, Destination, w.open); e != nil {
++		t.Fatal(e)
++	}
++	w.want(t, 1, 0)
++	if plain.End() != nil || build.End() != nil || r.End() != nil {
++		t.Fatal("end")
++	}
++	w.want(t, 1, 1)
++}
+diff --color -ruN -x x2fbench R/pkg/internal/lifetime/layout_test.go G/pkg/internal/lifetime/layout_test.go
+--- R/pkg/internal/lifetime/layout_test.go	1969-12-31 19:00:00
++++ G/pkg/internal/lifetime/layout_test.go	2026-12-14 16:04:40
+@@ -0,0 +1,22 @@
++package lifetime
++
++import (
++	"reflect"
++	"strconv"
++	"testing"
++)
++
++// Both shapes must stay within the 48-byte allocation class on 64-bit
++// targets, with the limit still a full int.
++func TestScopeLayout(t *testing.T) {
++	root, scope := reflect.TypeFor[Root](), reflect.TypeFor[Boundary]()
++	limit, _ := root.FieldByName("limit")
++	t.Logf("Root %d Boundary %d node %d account %d record %d", root.Size(), scope.Size(),
++		reflect.TypeFor[node]().Size(), reflect.TypeFor[account]().Size(), reflect.TypeFor[record]().Size())
++	if strconv.IntSize == 64 && (root.Size() > 48 || scope.Size() > 48) {
++		t.Fatal("a boundary left the 48-byte class")
++	}
++	if limit.Type.Kind() != reflect.Int {
++		t.Fatal("the limit no longer covers the legal int range")
++	}
++}
+diff --color -ruN -x x2fbench R/pkg/internal/lifetime/scope_test.go G/pkg/internal/lifetime/scope_test.go
+--- R/pkg/internal/lifetime/scope_test.go	1969-12-31 19:00:00
++++ G/pkg/internal/lifetime/scope_test.go	2026-12-14 16:04:40
+@@ -0,0 +1,224 @@
++package lifetime
++
++import (
++	"context"
++	"sync/atomic"
++	"testing"
++	"testing/synctest"
++)
++
++func hold(t *testing.T, ctx context.Context, w *physical) Grant {
++	t.Helper()
++	_, g, e := Acquire(ctx, Private, w.open)
++	if e != nil {
++		t.Fatal(e)
++	}
++	return g
++}
++
++// A scope settles its own private record early, exactly once. Neither the
++// root nor a sibling scope can claim it.
++func TestScopeEarlyRelease(t *testing.T) {
++	r := Begin(context.Background(), Policy{Limit: 1})
++	c, s := Open(r, false)
++	other, o := Open(r, false)
++	w := new(physical)
++	g := hold(t, c, w)
++	for name, foreign := range map[string]context.Context{"root": r, "sibling": other} {
++		if e := g.Release(foreign); e != ErrClaim {
++			t.Fatal(name, e)
++		}
++	}
++	w.want(t, 1, 0)
++	if e := g.Release(c); e != nil {
++		t.Fatal(e)
++	}
++	w.want(t, 1, 1)
++	if used, peak, busy := r.Stats(); used != 0 || peak != 1 || busy != 0 {
++		t.Fatal(used, peak, busy)
++	}
++	if e := g.Release(c); e != ErrClaim {
++		t.Fatal("second release", e)
++	}
++	// The limit is one, so this succeeds only because the budget was freed.
++	again := new(physical)
++	hold(t, c, again)
++	if s.End() != nil || o.End() != nil {
++		t.Fatal("end")
++	}
++	w.want(t, 1, 1)
++	again.want(t, 1, 1)
++	if e := g.Release(c); e != ErrExpired {
++		t.Fatal("release through an ended scope", e)
++	}
++	if p, e := r.Detach(); e != nil || p.Count() != 0 || p.Close() != nil {
++		t.Fatal(p, e)
++	}
++}
++
++// Sibling scopes unlink from the head, the middle and the tail of the
++// root's list. Each end releases only its own record. The root terminal
++// drains whatever is still linked.
++func TestSiblingUnlink(t *testing.T) {
++	for _, order := range [][]int{{1, 2, 0}, {0, 1, 2}, {2, 1, 0}, {1, 0, 2}, {1}, {0}, {2}, {}} {
++		r := Begin(context.Background(), Policy{Limit: 3})
++		var scopes [3]*Boundary
++		var ws [3]*physical
++		for i := range scopes {
++			c, s := Open(r, false)
++			scopes[i], ws[i] = s, new(physical)
++			hold(t, c, ws[i])
++		}
++		ended := map[int]bool{}
++		for _, i := range order {
++			if e := scopes[i].End(); e != nil {
++				t.Fatal(order, e)
++			}
++			ended[i] = true
++			for j, w := range ws {
++				var released int32
++				if ended[j] {
++					released = 1
++				}
++				w.want(t, 1, released)
++			}
++			if used, _, _ := r.Stats(); used != 3-len(ended) {
++				t.Fatal(order, used)
++			}
++		}
++		p, e := r.Detach()
++		if e != nil || p.Limit != 3 || p.Count() != 0 || p.Close() != nil {
++			t.Fatal(order, p, e)
++		}
++		for i, w := range ws {
++			w.want(t, 1, 1)
++			if e := scopes[i].End(); e != nil {
++				t.Fatal("repeated end", e)
++			}
++		}
++	}
++}
++
++// A second root terminal that arrives while the first is draining a
++// private scope waits for that drain and takes nothing.
++func TestRootTerminalsShareOneDrain(t *testing.T) {
++	synctest.Test(t, func(t *testing.T) {
++		r := Begin(context.Background(), Policy{Limit: 2})
++		c, _ := Open(r, false)
++		entered, finish := make(chan struct{}), make(chan struct{})
++		var releases atomic.Int32
++		if _, _, e := Acquire(c, Private, func(context.Context) (int, func() error, error) {
++			return 1, func() error { releases.Add(1); close(entered); <-finish; return nil }, nil
++		}); e != nil {
++			t.Fatal(e)
++		}
++		type out struct {
++			p Policy
++			e error
++		}
++		first, second := make(chan out, 1), make(chan out, 1)
++		go func() { p, e := r.Detach(); first <- out{p, e} }()
++		<-entered
++		go func() { p, e := r.Detach(); second <- out{p, e} }()
++		synctest.Wait()
++		select {
++		case <-first:
++			t.Fatal("custodian returned before the private release")
++		case <-second:
++			t.Fatal("competing terminal returned during the private drain")
++		default:
++		}
++		close(finish)
++		a, b := <-first, <-second
++		if a.e != nil || b.e != nil || a.p.Limit != 2 || a.p.Count() != 0 || b.p != (Policy{}) || releases.Load() != 1 {
++			t.Fatal(a, b, releases.Load())
++		}
++	})
++}
++
++// The first admission of a root may come from a scope, eagerly or through
++// a lazy read. It meets the root seal exactly as a root acquisition does.
++func TestScopeFirstAdmission(t *testing.T) {
++	for _, lazy := range []bool{false, true} {
++		acquire := func(saved, read context.Context, open func(context.Context) (int, func() error, error)) error {
++			if lazy {
++				_, e := AcquirePrivate(saved, read, open)
++				return e
++			}
++			_, _, e := Acquire(saved, Private, open)
++			return e
++		}
++		for name, terminal := range terminals {
++			// The seal wins against a request parked before reservation.
++			r := Begin(context.Background(), Policy{Limit: 3})
++			c, s := Open(r, false)
++			read, rs := Open(c, false)
++			p := parked{c, make(chan struct{}), make(chan struct{})}
++			w := new(physical)
++			done := make(chan error, 1)
++			go func() { done <- acquire(p, read, w.open) }()
++			<-p.start
++			out, err := terminal(r)
++			if err != nil || out.book != nil || name != "end" && out.Limit != 3 {
++				t.Fatal(name, lazy, out, err)
++			}
++			close(p.allow)
++			if e := <-done; e != ErrExpired {
++				t.Fatal(name, lazy, e)
++			}
++			w.want(t, 0, 0)
++			if used, peak, busy := r.Stats(); used != 0 || peak != 0 || busy != 0 {
++				t.Fatal("late admission reached the ledger", used, peak, busy)
++			}
++			if s.End() != nil || rs.End() != nil {
++				t.Fatal("unused scopes")
++			}
++
++			// Admission wins. The root terminal joins the scope's factory.
++			synctest.Test(t, func(t *testing.T) {
++				r := Begin(context.Background(), Policy{Limit: 3})
++				c, _ := Open(r, false)
++				read, _ := Open(c, false)
++				w := new(physical)
++				started, resume := make(chan struct{}), make(chan struct{})
++				done, ended := make(chan error, 1), make(chan error, 1)
++				var out Policy
++				go func() {
++					done <- acquire(c, read, func(ctx context.Context) (int, func() error, error) {
++						v, release, _ := w.open(ctx)
++						close(started)
++						<-resume
++						return v, release, nil
++					})
++				}()
++				<-started
++				go func() {
++					p, e := terminal(r)
++					out = p
++					ended <- e
++				}()
++				synctest.Wait()
++				select {
++				case <-ended:
++					t.Fatal("terminal returned before the admitted factory")
++				default:
++				}
++				if used, _, busy := r.Stats(); used != 1 || busy != 1 {
++					t.Fatal(used, busy)
++				}
++				w.want(t, 1, 0)
++				close(resume)
++				if e := <-done; e != ErrExpired {
++					t.Fatal(e)
++				}
++				if e := <-ended; e != nil || out.Count() != 0 || out.Close() != nil {
++					t.Fatal(e, out)
++				}
++				if name != "end" && (out.Limit != 3 || out.book == nil) {
++					t.Fatal("engaged root handed off no account", out)
++				}
++				w.want(t, 1, 1)
++			})
++		}
++	}
++}
+diff --color -ruN -x x2fbench R/pkg/vm/guard.go G/pkg/vm/guard.go
+--- R/pkg/vm/guard.go	2026-12-14 16:04:37
++++ G/pkg/vm/guard.go	2026-12-14 16:04:40
+@@ -16,18 +16,24 @@
+ 	}
+ 	traversal struct {
+ 		data.Iterator
+-		scope    *lifetime.Boundary
+ 		embedded lifetime.Boundary
+ 	}
+ )
+ 
+ func (it *traversal) Next(ctx context.Context) error { return it.Iterator.Next(ctx) }
+ 
++// scope is the embedded boundary once entered. The scopes-disabled control
++// keeps the storage and never enters it.
++func (it *traversal) scope() *lifetime.Boundary {
++	if it.embedded.Entered() {
++		return &it.embedded
++	}
++	return nil
++}
++
+ func (it *traversal) end() error {
+-	h := it.scope
+ 	it.Iterator = data.Iterator{}
+-	it.scope = nil
+-	return h.End()
++	return it.scope().End()
+ }
+ 
+ // Only structured compiler output with a unique matching close is evaluated.
+@@ -72,17 +78,14 @@
+ 	}
+ 	it := new(traversal)
+ 	if lifetime.Automatic {
+-		if p := lifetime.Lookup(ctx); p != nil {
+-			if n := len(s.guards); n > 0 {
+-				p = s.guards[n-1].it.scope
+-			}
+-			it.embedded.Init(ctx, p, false)
+-			it.scope = &it.embedded
++		var enclosing *lifetime.Boundary
++		if n := len(s.guards); n > 0 {
++			enclosing = s.guards[n-1].it.scope()
+ 		}
+-		if it.scope == nil {
++		if !it.embedded.Enter(ctx, enclosing, false) {
+ 			return runtime.Error(runtime.ErrInvalidOperation, "unmanaged traversal")
+ 		}
+-		ctx = it.scope
++		ctx = &it.embedded
+ 	}
+ 	s.guards = append(s.guards, guard{s.frames.Len(), pc, end, dst, it})
+ 	iter, err := src.Iterate(ctx)
+diff --color -ruN -x x2fbench R/pkg/xqualification/x2g_guard_test.go G/pkg/xqualification/x2g_guard_test.go
+--- R/pkg/xqualification/x2g_guard_test.go	1969-12-31 19:00:00
++++ G/pkg/xqualification/x2g_guard_test.go	2026-12-14 16:04:40
+@@ -0,0 +1,149 @@
++package xqualification
++
++import (
++	"context"
++	"errors"
++	"io"
++	"testing"
++
++	"github.com/MontFerret/ferret/v2/pkg/compiler"
++	r "github.com/MontFerret/ferret/v2/pkg/runtime"
++	"github.com/MontFerret/ferret/v2/pkg/sdk"
++	"github.com/MontFerret/ferret/v2/pkg/vm"
++)
++
++// A host source that acquires privately while opening and may then fail.
++type openingSource struct {
++	r.Value
++	w     *witness
++	fail  error
++	rows  int
++	saved []context.Context
++}
++
++func (s *openingSource) Iterate(ctx context.Context) (r.Iterator, error) {
++	s.saved = append(s.saved, ctx)
++	if _, _, e := sdk.AcquireGrant(ctx, sdk.Private, s.w.open); e != nil {
++		return nil, e
++	}
++	if s.fail != nil {
++		return nil, s.fail
++	}
++	return &openedRows{left: s.rows}, nil
++}
++
++type openedRows struct{ left int }
++
++func (i *openedRows) Next(context.Context) (r.Value, r.Value, error) {
++	if i.left == 0 {
++		return r.None, r.None, io.EOF
++	}
++	i.left--
++	return r.Int(i.left), r.Int(i.left), nil
++}
++
++// A traversal whose source fails while opening has already pushed its
++// guard. What the source acquired before failing is released once before
++// the run returns, and with it every enclosing traversal. This observes the
++// outcome, not which exit released it: the terminal unwind would as well.
++func TestOpeningFailureUnwindsGuard(t *testing.T) {
++	fault := errors.New("opening failure")
++	for _, level := range []compiler.OptimizationLevel{compiler.None, compiler.Basic, compiler.Full} {
++		for name, query := range map[string]string{
++			"single": "FOR x IN @inner RETURN x",
++			"nested": "FOR o IN @outer FOR x IN @inner RETURN x",
++		} {
++			outer := &openingSource{Value: r.ZeroInt, w: new(witness), rows: 2}
++			inner := &openingSource{Value: r.ZeroInt, w: new(witness), fail: fault}
++			m, env := program(t, level, query, 2, vm.WithParam("outer", outer), vm.WithParam("inner", inner))
++			res, e := m.Run(t.Context(), env)
++			if !errors.Is(e, fault) || res != nil {
++				t.Fatal(name, level, e)
++			}
++			inner.w.check(t, 1, 1)
++			if name == "nested" {
++				outer.w.check(t, 1, 1)
++			}
++			for _, old := range append(inner.saved, outer.saved...) {
++				refused(t, old, sdk.ErrExpiredAuthority)
++			}
++			// The same VM then runs the same program with a source that opens.
++			good := &openingSource{Value: r.ZeroInt, w: new(witness), rows: 1}
++			again := &openingSource{Value: r.ZeroInt, w: new(witness), rows: 1}
++			env2, e := vm.NewEnvironment([]vm.EnvironmentOption{vm.WithParam("outer", again), vm.WithParam("inner", good)})
++			ok(t, e)
++			res, e = m.Run(t.Context(), env2)
++			ok(t, e)
++			good.w.check(t, 1, 1)
++			ok(t, res.Close())
++			ok(t, m.Close())
++		}
++	}
++}
++
++// The outer source of a nested traversal keeps its private context and the
++// grant it acquired there.
++type outerSource struct {
++	r.Value
++	w     *witness
++	ctx   context.Context
++	grant sdk.Grant
++}
++
++func (s *outerSource) Iterate(ctx context.Context) (r.Iterator, error) {
++	_, g, e := sdk.AcquireGrant(ctx, sdk.Private, s.w.open)
++	if e != nil {
++		return nil, e
++	}
++	s.ctx, s.grant = ctx, g
++	return &openedRows{left: 1}, nil
++}
++
++// The inner source acquires privately. While it holds that duty, its first
++// row tries to release the outer duty through the outer context.
++type innerSource struct {
++	r.Value
++	w     *witness
++	outer *outerSource
++	early []error
++	left  int
++}
++
++func (s *innerSource) Iterate(ctx context.Context) (r.Iterator, error) {
++	if _, _, e := sdk.AcquireGrant(ctx, sdk.Private, s.w.open); e != nil {
++		return nil, e
++	}
++	s.left = 1
++	return s, nil
++}
++
++func (s *innerSource) Next(context.Context) (r.Value, r.Value, error) {
++	if s.left == 0 {
++		return r.None, r.None, io.EOF
++	}
++	s.left--
++	s.early = append(s.early, s.outer.grant.Release(s.outer.ctx))
++	return r.Int(1), r.Int(1), nil
++}
++
++// A nested host traversal is a scope of the enclosing traversal, although
++// the VM hands both the same request context. The enclosing scope therefore
++// refuses an early release while the nested one still holds a duty.
++func TestNestedTraversalIsEnclosed(t *testing.T) {
++	for _, level := range []compiler.OptimizationLevel{compiler.None, compiler.Basic, compiler.Full} {
++		outer := &outerSource{Value: r.ZeroInt, w: new(witness)}
++		inner := &innerSource{Value: r.ZeroInt, w: new(witness), outer: outer}
++		m, env := program(t, level, "FOR o IN @outer FOR x IN @inner RETURN x", 2, vm.WithParam("outer", outer), vm.WithParam("inner", inner))
++		res, e := m.Run(t.Context(), env)
++		ok(t, e)
++		if len(inner.early) != 1 || inner.early[0] != sdk.ErrResourceBusy {
++			t.Fatal(level, "early release through the enclosing traversal", inner.early)
++		}
++		outer.w.check(t, 1, 1)
++		inner.w.check(t, 1, 1)
++		ok(t, res.Close())
++		ok(t, m.Close())
++		outer.w.check(t, 1, 1)
++		inner.w.check(t, 1, 1)
++	}
++}
