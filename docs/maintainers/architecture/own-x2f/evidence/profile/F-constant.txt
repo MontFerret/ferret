@@ -1,0 +1,64 @@
+56a2b1b28ebdc0de52d68f14fe0454a6a9b1cffaccfb17e84b6ce4f1d9da3a5e  /tmp/gen3/x2f-F.test
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2         	 8787666	       270.6 ns/op	     128 B/op	       2 allocs/op
+PASS
+File: x2f-F.test
+Build ID: 126040386d5d719ea2b9e336e8b21ed5ad9ce9cf
+Type: cpu
+Time: 2026-12-14 02:32:37 UTC
+Duration: 2.42s, Total samples = 3.41s (140.73%)
+Showing nodes accounting for 2.60s, 76.25% of 3.41s total
+Dropped 90 nodes (cum <= 0.02s)
+Showing top 30 nodes out of 121
+      flat  flat%   sum%        cum   cum%
+     0.41s 12.02% 12.02%      0.41s 12.02%  time.runtimeNow
+     0.29s  8.50% 20.53%      0.47s 13.78%  runtime.tryDeferToSpanScan
+     0.18s  5.28% 25.81%      0.97s 28.45%  github.com/MontFerret/ferret/v2/pkg/vm.(*VM).runCore
+     0.14s  4.11% 29.91%      0.14s  4.11%  github.com/MontFerret/ferret/v2/pkg/vm.(*execState).returnToCaller
+     0.12s  3.52% 33.43%      0.33s  9.68%  github.com/MontFerret/ferret/v2/pkg/own.Begin
+     0.12s  3.52% 36.95%      0.33s  9.68%  runtime.mallocgcSmallScanNoHeaderSC7
+     0.11s  3.23% 40.18%      0.24s  7.04%  runtime.scanObjectsSmall
+     0.10s  2.93% 43.11%      0.36s 10.56%  runtime.wbBufFlush1
+     0.09s  2.64% 45.75%      0.23s  6.74%  github.com/MontFerret/ferret/v2/pkg/own.(*authority).seal
+     0.09s  2.64% 48.39%      0.15s  4.40%  runtime.findObject
+     0.09s  2.64% 51.03%      0.09s  2.64%  runtime.osyield
+     0.07s  2.05% 53.08%      0.10s  2.93%  runtime.typePointers.next
+     0.06s  1.76% 54.84%      0.31s  9.09%  gcWriteBarrier
+     0.06s  1.76% 56.60%      0.06s  1.76%  runtime.arenaIndex (inline)
+     0.06s  1.76% 58.36%      0.06s  1.76%  runtime.spanOf (inline)
+     0.05s  1.47% 59.82%      0.05s  1.47%  internal/runtime/gc/scan.scanSpanPackedAVX512
+     0.05s  1.47% 61.29%      0.05s  1.47%  runtime.(*spanInlineMarkBits).tryAcquire
+     0.05s  1.47% 62.76%      0.21s  6.16%  runtime.mallocgcSmallScanNoHeaderSC5
+     0.05s  1.47% 64.22%      0.24s  7.04%  runtime.mallocgcSmallScanSlowPath
+     0.05s  1.47% 65.69%      0.27s  7.92%  runtime.scanObject
+     0.05s  1.47% 67.16%      0.14s  4.11%  sync/atomic.SwapPointer
+     0.04s  1.17% 68.33%      0.04s  1.17%  runtime.acquirem (inline)
+     0.04s  1.17% 69.50%      0.04s  1.17%  runtime.futex
+     0.04s  1.17% 70.67%      0.04s  1.17%  runtime.spanClass.sizeclass (inline)
+     0.04s  1.17% 71.85%      0.04s  1.17%  time.now
+     0.03s  0.88% 72.73%      0.09s  2.64%  github.com/MontFerret/ferret/v2/pkg/vm.(*Result).Close
+     0.03s  0.88% 73.61%      0.08s  2.35%  github.com/MontFerret/ferret/v2/pkg/vm.(*Result).reset
+     0.03s  0.88% 74.49%      0.19s  5.57%  github.com/MontFerret/ferret/v2/pkg/vm.(*execState).resetRunStorage
+     0.03s  0.88% 75.37%      0.03s  0.88%  github.com/MontFerret/ferret/v2/pkg/vm.normalizeValue (inline)
+     0.03s  0.88% 76.25%      0.09s  2.64%  github.com/MontFerret/ferret/v2/pkg/vm/internal/mem.fillWithNone (inline)
+File: x2f-F.test
+Build ID: 126040386d5d719ea2b9e336e8b21ed5ad9ce9cf
+Type: alloc_objects
+Time: 2026-12-14 02:32:39 UTC
+Showing nodes accounting for 17479519, 98.79% of 17693313 total
+Dropped 107 nodes (cum <= 88466)
+      flat  flat%   sum%        cum   cum%
+   8795602 49.71% 49.71%    8795602 49.71%  github.com/MontFerret/ferret/v2/pkg/vm.newResult (inline)
+   8683917 49.08% 98.79%    8683917 49.08%  github.com/MontFerret/ferret/v2/pkg/own.Begin
+         0     0% 98.79%   17479519 98.79%  github.com/MontFerret/ferret/v2/pkg/vm.(*VM).Run
+         0     0% 98.79%    8795602 49.71%  github.com/MontFerret/ferret/v2/pkg/vm.(*execState).finishRun (inline)
+         0     0% 98.79%   17567635 99.29%  github.com/MontFerret/ferret/v2/pkg/x2fbench.BenchmarkVM.func1
+         0     0% 98.79%      94676  0.54%  github.com/antlr4-go/antlr/v4.(*ATNConfigSet).Add
+         0     0% 98.79%     147832  0.84%  github.com/antlr4-go/antlr/v4.(*ParserATNSimulator).closureCheckingStopState
+         0     0% 98.79%     147832  0.84%  github.com/antlr4-go/antlr/v4.(*ParserATNSimulator).closureWork
+         0     0% 98.79%      94663  0.54%  github.com/antlr4-go/antlr/v4.merge
+         0     0% 98.79%   17567635 99.29%  testing.(*B).run1.func1
+         0     0% 98.79%   17567635 99.29%  testing.(*B).runN

@@ -1,0 +1,413 @@
+host linux amd64 go1.27.5 logical CPUs 2
+GOMAXPROCS=2
+GOGC=100
+GOWORK=off
+GOTOOLCHAIN=local
+GOFLAGS=
+CGO_ENABLED=1
+OWNX2D_SCOPE=s3
+focus VM/nested17 N
+duration 100ms rounds 16
+binary X 26fde3256e511da7500874f9b069aaab39a63ae710602d0367406dfa6df7ad48
+binary N 094d5b60462599aaae941d1793b7901c4493a667c55c7029fcbd05135d831849
+binary dup 26fde3256e511da7500874f9b069aaab39a63ae710602d0367406dfa6df7ad48
+load 1.55 2.58 2.17 1/191 27535
+round 1 arm 1 X 2026-12-14T02:32:25.521152228Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	    9141	     15020 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 1 arm 2 N 2026-12-14T02:32:25.73815119Z
+exec /tmp/gen3/N /tmp/gen3/x2f-N.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	   10000	     14564 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 1 arm 3 dup 2026-12-14T02:32:25.966128657Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	    7363	     15557 ns/op	    6400 B/op	      43 allocs/op
+PASS
+load 1.55 2.58 2.17 2/191 27552
+round 2 arm 1 dup 2026-12-14T02:32:26.174161687Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	    9600	     14929 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 2 arm 2 N 2026-12-14T02:32:26.403680339Z
+exec /tmp/gen3/N /tmp/gen3/x2f-N.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	   10000	     14630 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 2 arm 3 X 2026-12-14T02:32:26.642917506Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	    7953	     16440 ns/op	    6400 B/op	      43 allocs/op
+PASS
+load 1.55 2.58 2.17 2/192 27569
+round 3 arm 1 N 2026-12-14T02:32:26.861031991Z
+exec /tmp/gen3/N /tmp/gen3/x2f-N.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	   10000	     15313 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 3 arm 2 dup 2026-12-14T02:32:27.091246641Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	   10000	     15676 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 3 arm 3 X 2026-12-14T02:32:27.345835792Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	   10000	     18439 ns/op	    6400 B/op	      43 allocs/op
+PASS
+load 1.55 2.58 2.17 2/192 27584
+round 4 arm 1 X 2026-12-14T02:32:27.612024681Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	    7486	     15531 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 4 arm 2 dup 2026-12-14T02:32:27.808659408Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	   10000	     14936 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 4 arm 3 N 2026-12-14T02:32:28.041442017Z
+exec /tmp/gen3/N /tmp/gen3/x2f-N.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	   10000	     18719 ns/op	    6400 B/op	      43 allocs/op
+PASS
+load 1.59 2.57 2.17 1/192 27601
+round 5 arm 1 dup 2026-12-14T02:32:28.332430806Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	   10000	     15356 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 5 arm 2 X 2026-12-14T02:32:28.569000157Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	    7562	     15539 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 5 arm 3 N 2026-12-14T02:32:28.774577247Z
+exec /tmp/gen3/N /tmp/gen3/x2f-N.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	    8048	     15169 ns/op	    6400 B/op	      43 allocs/op
+PASS
+load 1.59 2.57 2.17 1/192 27617
+round 6 arm 1 N 2026-12-14T02:32:28.979229893Z
+exec /tmp/gen3/N /tmp/gen3/x2f-N.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	   10000	     15760 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 6 arm 2 X 2026-12-14T02:32:29.221147551Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	   10000	     15487 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 6 arm 3 dup 2026-12-14T02:32:29.46598936Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	   10000	     16117 ns/op	    6400 B/op	      43 allocs/op
+PASS
+load 1.59 2.57 2.17 2/192 27633
+round 7 arm 1 X 2026-12-14T02:32:29.794258341Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	   10000	     14787 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 7 arm 2 N 2026-12-14T02:32:30.02764203Z
+exec /tmp/gen3/N /tmp/gen3/x2f-N.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	    7728	     15221 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 7 arm 3 dup 2026-12-14T02:32:30.234453442Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	   10000	     14933 ns/op	    6400 B/op	      43 allocs/op
+PASS
+load 1.59 2.57 2.17 2/191 27650
+round 8 arm 1 dup 2026-12-14T02:32:30.472148083Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	    7020	     17020 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 8 arm 2 N 2026-12-14T02:32:30.672163122Z
+exec /tmp/gen3/N /tmp/gen3/x2f-N.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	   10000	     15020 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 8 arm 3 X 2026-12-14T02:32:30.903588018Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	    8685	     15160 ns/op	    6400 B/op	      43 allocs/op
+PASS
+load 1.59 2.57 2.17 2/191 27682
+round 9 arm 1 N 2026-12-14T02:32:31.12219094Z
+exec /tmp/gen3/N /tmp/gen3/x2f-N.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	    7263	     15564 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 9 arm 2 dup 2026-12-14T02:32:31.323761305Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	   10000	     16502 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 9 arm 3 X 2026-12-14T02:32:31.570759898Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	   10000	     16266 ns/op	    6400 B/op	      43 allocs/op
+PASS
+load 1.59 2.57 2.17 2/191 27698
+round 10 arm 1 X 2026-12-14T02:32:31.862004896Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	   10000	     15961 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 10 arm 2 dup 2026-12-14T02:32:32.117885115Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	    6717	     15693 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 10 arm 3 N 2026-12-14T02:32:32.325125246Z
+exec /tmp/gen3/N /tmp/gen3/x2f-N.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	   10000	     14671 ns/op	    6400 B/op	      43 allocs/op
+PASS
+load 1.59 2.57 2.17 2/191 27714
+round 11 arm 1 dup 2026-12-14T02:32:32.552447331Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	   10000	     15494 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 11 arm 2 X 2026-12-14T02:32:32.787153939Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	   10000	     14839 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 11 arm 3 N 2026-12-14T02:32:33.016864627Z
+exec /tmp/gen3/N /tmp/gen3/x2f-N.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	   10000	     15478 ns/op	    6400 B/op	      43 allocs/op
+PASS
+load 1.62 2.56 2.17 2/191 27729
+round 12 arm 1 N 2026-12-14T02:32:33.251331957Z
+exec /tmp/gen3/N /tmp/gen3/x2f-N.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	   10000	     14839 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 12 arm 2 X 2026-12-14T02:32:33.490192938Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	   10000	     16057 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 12 arm 3 dup 2026-12-14T02:32:33.738333295Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	    8104	     14548 ns/op	    6400 B/op	      43 allocs/op
+PASS
+load 1.62 2.56 2.17 2/191 27744
+round 13 arm 1 X 2026-12-14T02:32:33.935554328Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	    7820	     15076 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 13 arm 2 N 2026-12-14T02:32:34.13175798Z
+exec /tmp/gen3/N /tmp/gen3/x2f-N.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	   10000	     15652 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 13 arm 3 dup 2026-12-14T02:32:34.375623727Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	   10000	     14954 ns/op	    6400 B/op	      43 allocs/op
+PASS
+load 1.62 2.56 2.17 1/191 27760
+round 14 arm 1 dup 2026-12-14T02:32:34.606302538Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	   10000	     15177 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 14 arm 2 N 2026-12-14T02:32:34.836859203Z
+exec /tmp/gen3/N /tmp/gen3/x2f-N.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	   10000	     14846 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 14 arm 3 X 2026-12-14T02:32:35.067365577Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	   10000	     15062 ns/op	    6400 B/op	      43 allocs/op
+PASS
+load 1.62 2.56 2.17 2/191 27776
+round 15 arm 1 N 2026-12-14T02:32:35.303816126Z
+exec /tmp/gen3/N /tmp/gen3/x2f-N.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	    6372	     16010 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 15 arm 2 dup 2026-12-14T02:32:35.489624455Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	   10000	     17718 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 15 arm 3 X 2026-12-14T02:32:35.746390671Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	    7740	     15159 ns/op	    6400 B/op	      43 allocs/op
+PASS
+load 1.62 2.56 2.17 1/191 27791
+round 16 arm 1 X 2026-12-14T02:32:35.94481672Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	   10000	     14948 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 16 arm 2 dup 2026-12-14T02:32:36.176227542Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	    7766	     15665 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 16 arm 3 N 2026-12-14T02:32:36.380429121Z
+exec /tmp/gen3/N /tmp/gen3/x2f-N.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/nested17-2         	   10000	     15486 ns/op	    6400 B/op	      43 allocs/op
+PASS

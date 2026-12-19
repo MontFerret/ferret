@@ -1,0 +1,412 @@
+B0 pkg/encoding/json pass
+B0 pkg/engine pass
+B0 pkg/engine/internal/session pass
+B0 pkg/runtime pass
+B0 pkg/sdk pass
+B0 pkg/stdlib/collections pass
+B0 pkg/vm pass
+B0 test/integration/vm pass
+B0 top pass=956 fail=0 skip=1
+B0 leaf pass=7177 fail=0 skip=16
+X pkg/encoding/json fail
+X pkg/engine fail
+X pkg/engine/internal/session pass
+X pkg/runtime fail
+X pkg/sdk fail
+X pkg/stdlib/collections fail
+X pkg/vm fail
+X test/integration/vm fail
+X top pass=870 fail=87 skip=1
+X leaf pass=6886 fail=293 skip=16
+M pkg/encoding/json pass
+M pkg/engine pass
+M pkg/runtime pass
+M pkg/sdk pass
+M pkg/stdlib/collections pass
+M pkg/vm pass
+M test/integration/vm pass
+M top pass=19 fail=0 skip=0
+M leaf pass=122 fail=0 skip=1
+case	level	B0	X	M	disposition
+pkg/encoding/json TestJSONCancellationAfterOpen	top+leaf			pass	additional migration control
+pkg/encoding/json TestJSONCodecRejectsNonFiniteFloats	top		pass		additional X case
+pkg/encoding/json TestJSONCodecRejectsNonFiniteFloats/NaN	child+leaf		pass		additional X case
+pkg/encoding/json TestJSONCodecRejectsNonFiniteFloats/negative_infinity	child+leaf		pass		additional X case
+pkg/encoding/json TestJSONCodecRejectsNonFiniteFloats/nested_NaN	child+leaf		pass		additional X case
+pkg/encoding/json TestJSONCodecRejectsNonFiniteFloats/positive_infinity	child+leaf		pass		additional X case
+pkg/encoding/json TestJSONWritesIterableBeforeClosingAndSettlesFailures	top+leaf	pass	fail	pass	producer migration (M passed)
+pkg/engine TestAfterRunFailureReleasesProducedResource	top+leaf	pass	fail		producer migration: undeclared registration
+pkg/engine TestDebugTerminationRetainsResourceCleanupFailures	top	pass	fail		outside: retained debugger
+pkg/engine TestDebugTerminationRetainsResourceCleanupFailures/cancel	child+leaf	pass	fail		outside: retained debugger
+pkg/engine TestDebugTerminationRetainsResourceCleanupFailures/close	child+leaf	pass	fail		outside: retained debugger
+pkg/engine TestDebugTerminationRetainsResourceCleanupFailures/close_runtime_error	child+leaf	pass	fail		outside: retained debugger
+pkg/engine TestDebugTerminationRetainsResourceCleanupFailures/deadline	child+leaf	pass	fail		outside: retained debugger
+pkg/engine TestDebugTerminationRetainsResourceCleanupFailures/runtime_error	child+leaf	pass	fail		outside: retained debugger
+pkg/engine TestMsgpackDirectEncodingLeavesYieldedResourcesWithCaller	top	pass	fail		outside: codec adoption/discovery
+pkg/engine TestMsgpackDirectEncodingLeavesYieldedResourcesWithCaller/owned_iterator	child	pass	fail		outside: codec adoption/discovery
+pkg/engine TestMsgpackDirectEncodingLeavesYieldedResourcesWithCaller/owned_iterator/failure	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestRunPanicClosesMaterializedResultAndTemporaryResources	top	pass	fail		producer migration: undeclared registration
+pkg/engine TestRunPanicClosesMaterializedResultAndTemporaryResources/after_hook	child+leaf	pass	fail		producer migration: undeclared registration
+pkg/engine TestRunPanicClosesMaterializedResultAndTemporaryResources/encoder	child+leaf	pass	fail		producer migration: undeclared registration
+pkg/engine TestSessionAfterRunFailurePreservesOutputAndResourceOwnership	top	pass	fail		producer migration: undeclared registration
+pkg/engine TestSessionAfterRunFailurePreservesOutputAndResourceOwnership/encoding_failure	child+leaf	pass	fail		producer migration: undeclared registration
+pkg/engine TestSessionAfterRunFailurePreservesOutputAndResourceOwnership/missing_codec	child+leaf	pass	fail		producer migration: undeclared registration
+pkg/engine TestSessionAfterRunFailurePreservesOutputAndResourceOwnership/output_and_cleanup_failure	child+leaf	pass	fail		producer migration: undeclared registration
+pkg/engine TestSessionAfterRunFailurePreservesOutputAndResourceOwnership/successful_output	child+leaf	pass	fail		producer migration: undeclared registration
+pkg/engine TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook	top	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook/application/json/pointer	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook/application/json/value	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook/application/vnd.msgpack/pointer	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook/application/vnd.msgpack/value	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionCodecAdoptsCanceledCyclicYield	top	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionCodecAdoptsCanceledCyclicYield/application/json	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionCodecAdoptsCanceledCyclicYield/application/vnd.msgpack	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionCodecAdoptsHookMutationsAndDeepStoredResources	top	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionCodecAdoptsHookMutationsAndDeepStoredResources/application/json/post	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionCodecAdoptsHookMutationsAndDeepStoredResources/application/json/pre	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionCodecAdoptsHookMutationsAndDeepStoredResources/application/vnd.msgpack/post	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionCodecAdoptsHookMutationsAndDeepStoredResources/application/vnd.msgpack/pre	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionCodecAdoptsHostAcquisitionsBeforeChildHook	top	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionCodecAdoptsHostAcquisitionsBeforeChildHook/application/json/iterator	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionCodecAdoptsHostAcquisitionsBeforeChildHook/application/json/list	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionCodecAdoptsHostAcquisitionsBeforeChildHook/application/json/map	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionCodecAdoptsHostAcquisitionsBeforeChildHook/application/vnd.msgpack/iterator	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionCodecAdoptsHostAcquisitionsBeforeChildHook/application/vnd.msgpack/list	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionCodecAdoptsHostAcquisitionsBeforeChildHook/application/vnd.msgpack/map	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionCodecAdoptsResourcesAppendedBySuccessfulChildHook	top	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionCodecAdoptsResourcesAppendedBySuccessfulChildHook/application/json	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionCodecAdoptsResourcesAppendedBySuccessfulChildHook/application/vnd.msgpack	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionCustomCodecRetainsOwnershipHook	top	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionCustomCodecRetainsOwnershipHook/application/json	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionCustomCodecRetainsOwnershipHook/application/vnd.msgpack	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackAdoptsMutatedBufferedContainerOnFailure	top	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackAdoptsMutatedBufferedContainerOnFailure/close	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackAdoptsMutatedBufferedContainerOnFailure/hook	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackAdoptsMutatedBufferedContainerOnFailure/next	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackCollectedResourcesSurviveChildHookFailure	top+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackEarlyAdoptionDoesNotReadHostCollections	top+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackEarlyAdoptionPreservesHookAndCleanupOrder	top+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackEarlyAdoptionRescansMutatedYieldedContainer	top+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackOutputAdoptsValueAtCancellationCheckpoint	top	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackOutputAdoptsValueAtCancellationCheckpoint/containers	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackOutputAdoptsValueAtCancellationCheckpoint/direct	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure	top	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/containers/borrowed	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/containers/owned	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/cycle/borrowed	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/cycle/owned	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/deep/borrowed	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/deep/owned	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/direct/borrowed	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/direct/owned	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/nil_containers/borrowed	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/nil_containers/owned	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/resource_aliases/borrowed	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/resource_aliases/owned	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/containers/borrowed	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/containers/owned	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/cycle/borrowed	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/cycle/owned	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/deep/borrowed	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/deep/owned	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/direct/borrowed	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/direct/owned	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/nil_containers/borrowed	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/nil_containers/owned	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/resource_aliases/borrowed	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/resource_aliases/owned	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/containers/borrowed	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/containers/owned	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/cycle/borrowed	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/cycle/owned	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/deep/borrowed	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/deep/owned	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/direct/borrowed	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/direct/owned	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/nil_containers/borrowed	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/nil_containers/owned	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/resource_aliases/borrowed	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/resource_aliases/owned	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackOutputClosesYieldedResourcesWhenIteratorCloseFails	top	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackOutputClosesYieldedResourcesWhenIteratorCloseFails/iterator_and_yielded_resource_failures	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionMsgpackOutputClosesYieldedResourcesWhenIteratorCloseFails/iterator_failure	child+leaf	pass	fail		outside: codec adoption/discovery
+pkg/engine TestSessionOutputClosesSelfIteratorOnce	top	pass	fail		producer migration: undeclared registration
+pkg/engine TestSessionOutputClosesSelfIteratorOnce/application/json	child+leaf	pass	fail		producer migration: undeclared registration
+pkg/engine TestSessionOutputClosesSelfIteratorOnce/application/vnd.msgpack	child+leaf	pass	fail		producer migration: undeclared registration
+pkg/engine TestSessionRunClosesNestedLiveValuesDiscoveredDuringEncoding	top+leaf	pass	fail	pass	producer migration (M passed)
+pkg/engine TestSessionRunClosesResultWhenRequestedCodecIsMissing	top+leaf	pass	fail	pass	producer migration (M passed)
+pkg/engine TestSessionRunReturnsOutputWhenResultCleanupFails	top+leaf	pass	fail	pass	producer migration (M passed)
+pkg/runtime TestForEachPreservesTraversalAndCloseErrors	top	pass	fail	pass	producer migration (M passed)
+pkg/runtime TestForEachPreservesTraversalAndCloseErrors/both_next	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/runtime TestForEachPreservesTraversalAndCloseErrors/both_predicate	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/runtime TestForEachPreservesTraversalAndCloseErrors/close	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/runtime TestForEachPreservesTraversalAndCloseErrors/create	child+leaf	pass	pass	pass	exercised again
+pkg/runtime TestForEachPreservesTraversalAndCloseErrors/eof	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/runtime TestForEachPreservesTraversalAndCloseErrors/next	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/runtime TestForEachPreservesTraversalAndCloseErrors/predicate	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/runtime TestForEachPreservesTraversalAndCloseErrors/stop	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/sdk TestDecode	top+leaf	pass	fail	pass	producer migration (M passed)
+pkg/sdk TestDecodeIteratorFailuresAndCancellation	top	pass	fail	pass	producer migration (M passed)
+pkg/sdk TestDecodeIteratorFailuresAndCancellation/caller_cancellation	child+leaf	pass	pass	pass	exercised again
+pkg/sdk TestDecodeIteratorFailuresAndCancellation/close_failure	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/sdk TestDecodeIteratorFailuresAndCancellation/collection_length_overflow	child+leaf	skip	skip	skip	skip
+pkg/sdk TestDecodeIteratorFailuresAndCancellation/deadline_is_not_exhaustion	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/sdk TestToSliceOversizedHint	top+leaf	skip	skip		skip
+pkg/stdlib/collections TestCollectionContextStates	top	pass	fail		producer migration: unmanaged scan fixture
+pkg/stdlib/collections TestCollectionContextStates/Closed/count	child+leaf	pass	fail		producer migration: unmanaged scan fixture
+pkg/stdlib/collections TestCollectionContextStates/Closed/distinct	child+leaf	pass	fail		producer migration: unmanaged scan fixture
+pkg/stdlib/collections TestCollectionContextStates/Closed/includes	child+leaf	pass	fail		producer migration: unmanaged scan fixture
+pkg/stdlib/collections TestCollectionContextStates/Deadline/count	child+leaf	pass	fail		producer migration: unmanaged scan fixture
+pkg/stdlib/collections TestCollectionContextStates/Deadline/distinct	child+leaf	pass	fail		producer migration: unmanaged scan fixture
+pkg/stdlib/collections TestCollectionContextStates/Deadline/includes	child+leaf	pass	fail		producer migration: unmanaged scan fixture
+pkg/stdlib/collections TestCollectionContextStates/Layered/count	child+leaf	pass	fail		producer migration: unmanaged scan fixture
+pkg/stdlib/collections TestCollectionContextStates/Layered/distinct	child+leaf	pass	fail		producer migration: unmanaged scan fixture
+pkg/stdlib/collections TestCollectionContextStates/Layered/includes	child+leaf	pass	fail		producer migration: unmanaged scan fixture
+pkg/stdlib/collections TestCollectionContextStates/Nil/count	child+leaf	pass	fail		producer migration: unmanaged scan fixture
+pkg/stdlib/collections TestCollectionContextStates/Nil/distinct	child+leaf	pass	fail		producer migration: unmanaged scan fixture
+pkg/stdlib/collections TestCollectionContextStates/Nil/includes	child+leaf	pass	fail		producer migration: unmanaged scan fixture
+pkg/stdlib/collections TestCollectionContextStates/Open/count	child+leaf	pass	fail		producer migration: unmanaged scan fixture
+pkg/stdlib/collections TestCollectionContextStates/Open/distinct	child+leaf	pass	fail		producer migration: unmanaged scan fixture
+pkg/stdlib/collections TestCollectionContextStates/Open/includes	child+leaf	pass	fail		producer migration: unmanaged scan fixture
+pkg/stdlib/collections TestIncludesClosesAfterNonemptyExhaustion	top+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestLayeredScanCancellationPreservesCauses	top	pass	fail		producer migration: unmanaged scan fixture
+pkg/stdlib/collections TestLayeredScanCancellationPreservesCauses/count/close	child+leaf	pass	fail		producer migration: unmanaged scan fixture
+pkg/stdlib/collections TestLayeredScanCancellationPreservesCauses/count/eof	child+leaf	pass	fail		producer migration: unmanaged scan fixture
+pkg/stdlib/collections TestLayeredScanCancellationPreservesCauses/count/next	child+leaf	pass	fail		producer migration: unmanaged scan fixture
+pkg/stdlib/collections TestLayeredScanCancellationPreservesCauses/distinct/close	child+leaf	pass	fail		producer migration: unmanaged scan fixture
+pkg/stdlib/collections TestLayeredScanCancellationPreservesCauses/distinct/eof	child+leaf	pass	fail		producer migration: unmanaged scan fixture
+pkg/stdlib/collections TestLayeredScanCancellationPreservesCauses/distinct/equality	child+leaf	pass	fail		producer migration: unmanaged scan fixture
+pkg/stdlib/collections TestLayeredScanCancellationPreservesCauses/distinct/next	child+leaf	pass	fail		producer migration: unmanaged scan fixture
+pkg/stdlib/collections TestLayeredScanCancellationPreservesCauses/includes/close	child+leaf	pass	fail		producer migration: unmanaged scan fixture
+pkg/stdlib/collections TestLayeredScanCancellationPreservesCauses/includes/eof	child+leaf	pass	fail		producer migration: unmanaged scan fixture
+pkg/stdlib/collections TestLayeredScanCancellationPreservesCauses/includes/equality	child+leaf	pass	fail		producer migration: unmanaged scan fixture
+pkg/stdlib/collections TestLayeredScanCancellationPreservesCauses/includes/next	child+leaf	pass	fail		producer migration: unmanaged scan fixture
+pkg/stdlib/collections TestOwnedScans	top	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestOwnedScans/count/cancel	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestOwnedScans/count/cancel+close	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestOwnedScans/count/cancel-close	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestOwnedScans/count/cancel-close-success	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestOwnedScans/count/cancel-eof	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestOwnedScans/count/close	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestOwnedScans/count/create	child+leaf	pass	pass	pass	exercised again
+pkg/stdlib/collections TestOwnedScans/count/empty	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestOwnedScans/count/next	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestOwnedScans/count/next+close	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestOwnedScans/count/next+close-canceled	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestOwnedScans/count/pre-cancel	child+leaf	pass	pass	pass	exercised again
+pkg/stdlib/collections TestOwnedScans/count/success	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestOwnedScans/distinct/cancel	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestOwnedScans/distinct/cancel+close	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestOwnedScans/distinct/cancel-close	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestOwnedScans/distinct/cancel-close-success	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestOwnedScans/distinct/cancel-eof	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestOwnedScans/distinct/close	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestOwnedScans/distinct/create	child+leaf	pass	pass	pass	exercised again
+pkg/stdlib/collections TestOwnedScans/distinct/empty	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestOwnedScans/distinct/next	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestOwnedScans/distinct/next+close	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestOwnedScans/distinct/next+close-canceled	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestOwnedScans/distinct/pre-cancel	child+leaf	pass	pass	pass	exercised again
+pkg/stdlib/collections TestOwnedScans/distinct/success	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestOwnedScans/includes/cancel	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestOwnedScans/includes/cancel+close	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestOwnedScans/includes/cancel-close	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestOwnedScans/includes/cancel-close-success	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestOwnedScans/includes/cancel-eof	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestOwnedScans/includes/close	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestOwnedScans/includes/create	child+leaf	pass	pass	pass	exercised again
+pkg/stdlib/collections TestOwnedScans/includes/empty	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestOwnedScans/includes/next	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestOwnedScans/includes/next+close	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestOwnedScans/includes/next+close-canceled	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestOwnedScans/includes/pre-cancel	child+leaf	pass	pass	pass	exercised again
+pkg/stdlib/collections TestOwnedScans/includes/success	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures	top	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/collections::count/context_canceled	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/collections::count/host_failed	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/collections::count_distinct/context_canceled	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/collections::count_distinct/host_failed	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/collections::includes/context_canceled	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/collections::includes/host_failed	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/collections::reverse/context_canceled	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/collections::reverse/host_failed	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/count/context_canceled	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/count/host_failed	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/count_distinct/context_canceled	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/count_distinct/host_failed	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/includes/context_canceled	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/includes/host_failed	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/reverse/context_canceled	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/reverse/host_failed	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestReverseClosesPopulatedDestination	top	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestReverseClosesPopulatedDestination/Append/1	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestReverseClosesPopulatedDestination/Append/2	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestReverseClosesPopulatedDestination/Append/3	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestReverseClosesPopulatedDestination/At/1	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestReverseClosesPopulatedDestination/At/2	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestReverseClosesPopulatedDestination/At/3	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestReverseFailureOwnership	top	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestReverseFailureOwnership/Append	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestReverseFailureOwnership/Append+cleanup	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestReverseFailureOwnership/At	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestReverseFailureOwnership/At+cleanup	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestReverseFailureOwnership/Length	child+leaf	pass	pass	pass	exercised again
+pkg/stdlib/collections TestReverseFailureOwnership/Length+cleanup	child+leaf	pass	pass	pass	exercised again
+pkg/stdlib/collections TestReverseFailureOwnership/New	child+leaf	pass	pass	pass	exercised again
+pkg/stdlib/collections TestReverseFailureOwnership/New+cleanup	child+leaf	pass	pass	pass	exercised again
+pkg/stdlib/collections TestReverseFailureOwnership/cancel-Append	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestReverseFailureOwnership/cancel-Append+cleanup	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestReverseFailureOwnership/cancel-At	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestReverseFailureOwnership/cancel-At+cleanup	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestReverseFailureOwnership/cancel-Length	child+leaf	pass	pass	pass	exercised again
+pkg/stdlib/collections TestReverseFailureOwnership/cancel-Length+cleanup	child+leaf	pass	pass	pass	exercised again
+pkg/stdlib/collections TestReverseFailureOwnership/cancel-New	child+leaf	pass	pass	pass	exercised again
+pkg/stdlib/collections TestReverseFailureOwnership/cancel-New+cleanup	child+leaf	pass	pass	pass	exercised again
+pkg/stdlib/collections TestReverseFailureOwnership/pre-cancel	child+leaf	pass	pass	pass	exercised again
+pkg/stdlib/collections TestReverseFailureOwnership/pre-cancel+cleanup	child+leaf	pass	pass	pass	exercised again
+pkg/stdlib/collections TestScanEqualityAndBorrowedValues	top	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestScanEqualityAndBorrowedValues/count/success	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestScanEqualityAndBorrowedValues/distinct/cancel-equality	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestScanEqualityAndBorrowedValues/distinct/cancel-equality-success	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestScanEqualityAndBorrowedValues/distinct/equality	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestScanEqualityAndBorrowedValues/distinct/success	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestScanEqualityAndBorrowedValues/includes/cancel-equality	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestScanEqualityAndBorrowedValues/includes/cancel-equality-success	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestScanEqualityAndBorrowedValues/includes/equality	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/stdlib/collections TestScanEqualityAndBorrowedValues/includes/success	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/vm TestDebugExecutionCloseReturnsAndCachesVMCloseError	top+leaf	pass	fail		outside: retained debugger
+pkg/vm TestDebugExecutionTerminationRetainsOnlyCleanupErrors	top	pass	fail		outside: retained debugger
+pkg/vm TestDebugExecutionTerminationRetainsOnlyCleanupErrors/cancel/clean	child+leaf	pass	fail		outside: retained debugger
+pkg/vm TestDebugExecutionTerminationRetainsOnlyCleanupErrors/cancel/failed	child+leaf	pass	fail		outside: retained debugger
+pkg/vm TestDebugExecutionTerminationRetainsOnlyCleanupErrors/deadline/clean	child+leaf	pass	fail		outside: retained debugger
+pkg/vm TestDebugExecutionTerminationRetainsOnlyCleanupErrors/deadline/failed	child+leaf	pass	fail		outside: retained debugger
+pkg/vm TestDebugExecutionTerminationRetainsOnlyCleanupErrors/source_point/clean	child+leaf	pass	fail		outside: retained debugger
+pkg/vm TestDebugExecutionTerminationRetainsOnlyCleanupErrors/source_point/failed	child+leaf	pass	fail		outside: retained debugger
+pkg/vm TestFailedRunClosesDiscardedDeferredClosers	top+leaf	pass	fail		producer migration: undeclared registration
+pkg/vm TestIteratorCreationOwnsCancellation	top+leaf	pass	fail		outside: hand-written ITER with no CLOSE
+pkg/vm TestLifecycle_AliasesAcrossFrameBoundaries	top+leaf	pass	fail		changed: legacy register or cell custody
+pkg/vm TestLifecycle_ArrayPushReloadedValueClosesExactlyOnce	top+leaf	pass	fail		changed: legacy register or cell custody
+pkg/vm TestLifecycle_CalleeCellsPreserveCallerHandles	top	pass	fail		changed: legacy register or cell custody
+pkg/vm TestLifecycle_CalleeCellsPreserveCallerHandles/protected_unwind	child+leaf	pass	fail		changed: legacy register or cell custody
+pkg/vm TestLifecycle_CalleeCellsPreserveCallerHandles/return	child+leaf	pass	fail		changed: legacy register or cell custody
+pkg/vm TestLifecycle_CellOverwriteAndCleanupCloseValuesExactlyOnce	top+leaf	pass	fail		changed: legacy register or cell custody
+pkg/vm TestLifecycle_ErrorDuringFrameReturnCleansUpCallee	top+leaf	pass	fail		changed: legacy register or cell custody
+pkg/vm TestLifecycle_ExplicitCloseOneAliasLeavesOtherStale	top+leaf	pass	fail		outside: hand-written non-traversal CLOSE
+pkg/vm TestLifecycle_ExplicitCloseRemovesOwnership	top+leaf	pass	fail		outside: hand-written non-traversal CLOSE
+pkg/vm TestLifecycle_LoadParamOverwritesOwnedRegisterWithoutOwningParam	top+leaf	pass	fail		changed: legacy register or cell custody
+pkg/vm TestLifecycle_MultipleCellsCleanupIndependently	top+leaf	pass	fail		changed: legacy register or cell custody
+pkg/vm TestLifecycle_NoLeakedOwnershipAfterError	top+leaf	pass	fail		changed: legacy register or cell custody
+pkg/vm TestLifecycle_OverwriteLastAliasTriggersDeferred	top+leaf	pass	fail		changed: legacy register or cell custody
+pkg/vm TestLifecycle_OverwriteOneAliasKeepsOthersAlive	top+leaf	pass	fail		changed: legacy register or cell custody
+pkg/vm TestLifecycle_ReturnedOwnedResourceClosedByResultClose	top+leaf	pass	fail		changed: legacy register or cell custody
+pkg/vm TestLifecycle_RuntimeErrorAfterOwnedResourceCreation	top+leaf	pass	fail		changed: legacy register or cell custody
+pkg/vm TestLifecycle_SameCloserInMultipleRegisters	top+leaf	pass	fail		changed: legacy register or cell custody
+pkg/vm TestLifecycle_TransferWithMultipleAliases	top+leaf	pass	fail		changed: legacy register or cell custody
+pkg/vm TestOpClose_DoesNotDoubleCloseTrackedValueAtRunEnd	top+leaf	pass	fail		outside: hand-written non-traversal CLOSE
+pkg/vm TestOpClose_DuplicateAliasClosesExactlyOnce	top+leaf	pass	fail		outside: hand-written non-traversal CLOSE
+pkg/vm TestPoolCloseClosesRetainedIdleVMs	top+leaf	pass	fail		changed: manually seeded legacy tracker
+pkg/vm TestPoolDuplicateReleaseOfClosedVMDoesNotBypassTotalCapacity	top+leaf	pass	fail		changed: manually seeded legacy tracker
+pkg/vm TestPoolReleaseAfterCloseClosesBorrowedVM	top+leaf	pass	fail		changed: manually seeded legacy tracker
+pkg/vm TestPoolReleaseOfManuallyClosedVMIgnoresDuplicates	top+leaf	pass	fail		changed: manually seeded legacy tracker
+pkg/vm TestPoolReleaseWhenIdleIsFullClosesDroppedVMAndFreesCapacity	top+leaf	pass	fail		changed: manually seeded legacy tracker
+pkg/vm TestReturnToCaller_ClosesDiscardedOwnedValuesButPreservesBorrowedArgs	top+leaf	pass	fail		changed: frame/register ownership assertions
+pkg/vm TestReturnToCaller_KeepsOwnershipWhileCallerAliasRemains	top+leaf	pass	fail		changed: frame/register ownership assertions
+pkg/vm TestReturnToCaller_MatchingDestinationDoesNotNeedExtraTracking	top+leaf	pass	fail		changed: frame/register ownership assertions
+pkg/vm TestReturnToCaller_TransfersReturnedOwnedCloserToCaller	top+leaf	pass	fail		changed: frame/register ownership assertions
+pkg/vm TestRunResultKeepsReturnedDirectCloserAliveUntilClose	top+leaf	pass	fail	pass	producer migration (M passed)
+pkg/vm TestRun_BenchmarkResultModeReusesHandleAfterClose	top+leaf	pass	fail	pass	producer migration (M passed)
+pkg/vm TestTailCallEliminationFrameOwnedResourcesAcrossOuterRecovery	top	pass	fail		changed: frame/register ownership assertions
+pkg/vm TestTailCallEliminationFrameOwnedResourcesAcrossOuterRecovery/basic	child+leaf	pass	fail		changed: frame/register ownership assertions
+pkg/vm TestTailCallEliminationFrameOwnedResourcesAcrossOuterRecovery/full	child+leaf	pass	fail		changed: frame/register ownership assertions
+pkg/vm TestTailCallEliminationFrameOwnedResourcesAcrossOuterRecovery/none	child+leaf	pass	fail		changed: frame/register ownership assertions
+pkg/vm TestTailCallEliminationFrameOwnedResourcesOnCancellationAndReuse	top	pass	fail		changed: frame/register ownership assertions
+pkg/vm TestTailCallEliminationFrameOwnedResourcesOnCancellationAndReuse/basic	child+leaf	pass	fail		changed: frame/register ownership assertions
+pkg/vm TestTailCallEliminationFrameOwnedResourcesOnCancellationAndReuse/full	child+leaf	pass	fail		changed: frame/register ownership assertions
+pkg/vm TestTailCallEliminationFrameOwnedResourcesOnCancellationAndReuse/none	child+leaf	pass	fail		changed: frame/register ownership assertions
+pkg/vm TestTailCallEliminationFrameOwnedResourcesOnFailure	top	pass	fail		changed: frame/register ownership assertions
+pkg/vm TestTailCallEliminationFrameOwnedResourcesOnFailure/execution_and_cleanup_errors/basic	child+leaf	pass	fail		changed: frame/register ownership assertions
+pkg/vm TestTailCallEliminationFrameOwnedResourcesOnFailure/execution_and_cleanup_errors/full	child+leaf	pass	fail		changed: frame/register ownership assertions
+pkg/vm TestTailCallEliminationFrameOwnedResourcesOnFailure/execution_and_cleanup_errors/none	child+leaf	pass	fail		changed: frame/register ownership assertions
+pkg/vm TestTailCallEliminationFrameOwnedResourcesOnFailure/execution_error/basic	child+leaf	pass	fail		changed: frame/register ownership assertions
+pkg/vm TestTailCallEliminationFrameOwnedResourcesOnFailure/execution_error/full	child+leaf	pass	fail		changed: frame/register ownership assertions
+pkg/vm TestTailCallEliminationFrameOwnedResourcesOnFailure/execution_error/none	child+leaf	pass	fail		changed: frame/register ownership assertions
+pkg/vm TestTailCallEliminationPreservesResourceAliases	top	pass	fail	pass	producer migration (M passed)
+pkg/vm TestTailCallEliminationPreservesResourceAliases/basic	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/vm TestTailCallEliminationPreservesResourceAliases/full	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/vm TestTailCallEliminationPreservesResourceAliases/none	child+leaf	pass	fail	pass	producer migration (M passed)
+pkg/vm TestTailCallEliminationReusesWindowAcrossRuns	top	pass	fail		changed: frame/register ownership assertions
+pkg/vm TestTailCallEliminationReusesWindowAcrossRuns/basic	child+leaf	pass	fail		changed: frame/register ownership assertions
+pkg/vm TestTailCallEliminationReusesWindowAcrossRuns/full	child+leaf	pass	fail		changed: frame/register ownership assertions
+pkg/vm TestTailCallEliminationReusesWindowAcrossRuns/none	child+leaf	pass	fail		changed: frame/register ownership assertions
+pkg/vm TestTailCallEliminationTransfersFrameOwnedResourceAliases	top	pass	fail		changed: frame/register ownership assertions
+pkg/vm TestTailCallEliminationTransfersFrameOwnedResourceAliases/cleanup_error/basic	child+leaf	pass	fail		changed: frame/register ownership assertions
+pkg/vm TestTailCallEliminationTransfersFrameOwnedResourceAliases/cleanup_error/full	child+leaf	pass	fail		changed: frame/register ownership assertions
+pkg/vm TestTailCallEliminationTransfersFrameOwnedResourceAliases/cleanup_error/none	child+leaf	pass	fail		changed: frame/register ownership assertions
+pkg/vm TestTailCallEliminationTransfersFrameOwnedResourceAliases/grown_window/basic	child+leaf	pass	fail		changed: frame/register ownership assertions
+pkg/vm TestTailCallEliminationTransfersFrameOwnedResourceAliases/grown_window/full	child+leaf	pass	fail		changed: frame/register ownership assertions
+pkg/vm TestTailCallEliminationTransfersFrameOwnedResourceAliases/grown_window/none	child+leaf	pass	fail		changed: frame/register ownership assertions
+pkg/vm TestTailCallEliminationTransfersFrameOwnedResourceAliases/reused_window/basic	child+leaf	pass	fail		changed: frame/register ownership assertions
+pkg/vm TestTailCallEliminationTransfersFrameOwnedResourceAliases/reused_window/full	child+leaf	pass	fail		changed: frame/register ownership assertions
+pkg/vm TestTailCallEliminationTransfersFrameOwnedResourceAliases/reused_window/none	child+leaf	pass	fail		changed: frame/register ownership assertions
+pkg/vm TestTailCallUdf_DuplicateOwnedArgsStayLiveUntilLastAliasClears	top+leaf	pass	fail		changed: frame/register ownership assertions
+pkg/vm TestTailCallUdf_FreshWindowTransfersOwnedArgsAndClosesDiscardedValues	top+leaf	pass	fail		changed: frame/register ownership assertions
+pkg/vm TestTailCallUdf_ReusedWindowTransfersOwnedArgsAndClosesDiscardedValues	top+leaf	pass	fail		changed: frame/register ownership assertions
+pkg/vm TestUnwindToProtected_ClosesOwnedResourcesOfUnwoundFramesOnly	top+leaf	pass	fail		changed: frame/register ownership assertions
+pkg/vm TestVMCloseClosesTrackedOwnedResources	top+leaf	pass	fail		changed: manually seeded legacy tracker
+pkg/vm TestVMCloseReturnsAndCachesRetainedCleanupError	top+leaf	pass	fail		outside: retained debugger
+test/integration/vm TestArrayComparisonOperator/VM/full/RETURN_["foo","bar"]_AT_LEAST_(1+1)_==_"foo"	child+leaf	skip	skip		skip
+test/integration/vm TestArrayComparisonOperator/VM/full/RETURN_[1,2,3]_AT_LEAST_(2)_IN_[2,3,4]	child+leaf	skip	skip		skip
+test/integration/vm TestArrayComparisonOperator/VM/none/RETURN_["foo","bar"]_AT_LEAST_(1+1)_==_"foo"	child+leaf	skip	skip		skip
+test/integration/vm TestArrayComparisonOperator/VM/none/RETURN_[1,2,3]_AT_LEAST_(2)_IN_[2,3,4]	child+leaf	skip	skip		skip
+test/integration/vm TestCollectScopeSortHiddenResources	top	pass	fail		producer migration: undeclared registration
+test/integration/vm TestCollectScopeSortHiddenResources/cell/basic	child+leaf	pass	fail		producer migration: undeclared registration
+test/integration/vm TestCollectScopeSortHiddenResources/cell/full	child+leaf	pass	fail		producer migration: undeclared registration
+test/integration/vm TestCollectScopeSortHiddenResources/cell/none	child+leaf	pass	fail		producer migration: undeclared registration
+test/integration/vm TestCollectScopeSortHiddenResources/register/basic	child+leaf	pass	fail		producer migration: undeclared registration
+test/integration/vm TestCollectScopeSortHiddenResources/register/full	child+leaf	pass	fail		producer migration: undeclared registration
+test/integration/vm TestCollectScopeSortHiddenResources/register/none	child+leaf	pass	fail		producer migration: undeclared registration
+test/integration/vm TestDiscardedAndReturnlessForCloseReturnedResources	top	pass	fail		producer migration: undeclared registration
+test/integration/vm TestDiscardedAndReturnlessForCloseReturnedResources/full/(FOR_value_IN_1..3_{_RESOURCE(value)_})	child+leaf	pass	fail		producer migration: undeclared registration
+test/integration/vm TestDiscardedAndReturnlessForCloseReturnedResources/full/(FOR_value_IN_1..3_{_RETURN_RESOURCE(value)_})	child+leaf	pass	fail		producer migration: undeclared registration
+test/integration/vm TestDiscardedAndReturnlessForCloseReturnedResources/full/FOR_value_IN_1..3_{_RESOURCE(value)_}	child+leaf	pass	fail		producer migration: undeclared registration
+test/integration/vm TestDiscardedAndReturnlessForCloseReturnedResources/full/FOR_value_IN_1..3_{_RETURN_RESOURCE(value)_}	child+leaf	pass	fail		producer migration: undeclared registration
+test/integration/vm TestDiscardedAndReturnlessForCloseReturnedResources/none/(FOR_value_IN_1..3_{_RESOURCE(value)_})	child+leaf	pass	fail		producer migration: undeclared registration
+test/integration/vm TestDiscardedAndReturnlessForCloseReturnedResources/none/(FOR_value_IN_1..3_{_RETURN_RESOURCE(value)_})	child+leaf	pass	fail		producer migration: undeclared registration
+test/integration/vm TestDiscardedAndReturnlessForCloseReturnedResources/none/FOR_value_IN_1..3_{_RESOURCE(value)_}	child+leaf	pass	fail		producer migration: undeclared registration
+test/integration/vm TestDiscardedAndReturnlessForCloseReturnedResources/none/FOR_value_IN_1..3_{_RETURN_RESOURCE(value)_}	child+leaf	pass	fail		producer migration: undeclared registration
+test/integration/vm TestForWhileDistinct/VM/full/LET_departments_=_["IT",_"Marketing",_"HR"]_LET_genders_=_["m",_"f"]_LET_statuses_=_["active",_"inactive"]_RETURN_FOR_i_WHILE_UNTIL(LENGTH(departments))_LET_dept_=_departments[i]_FOR_j_WHILE_UNTIL(LENGTH(genders))_LET_gender_=_genders[j]_FOR_k_WHILE_UNTIL(LENGTH(statuses))_RETURN_DISTINCT_{_department:_dept,_gender:_gender_}	child+leaf	skip	skip		skip
+test/integration/vm TestForWhileDistinct/VM/full/LET_departments_=_["IT",_"Marketing",_"HR"]_LET_genders_=_["m",_"f"]_LET_statuses_=_["active",_"inactive"]_RETURN_FOR_i_WHILE_UNTIL(LENGTH(departments))_LET_dept_=_departments[i]_SORT_dept_FOR_j_WHILE_UNTIL(LENGTH(genders))_LET_gender_=_genders[j]_SORT_gender_FOR_k_WHILE_UNTIL(LENGTH(statuses))_LET_status_=_statuses[k]_SORT_status_RETURN_DISTINCT_{_department:_dept,_gender:_gender_}	child+leaf	skip	skip		skip
+test/integration/vm TestForWhileDistinct/VM/full/LET_departments_=_["IT",_"Marketing",_"HR"]_LET_genders_=_["m",_"f"]_RETURN_FOR_i_WHILE_UNTIL(LENGTH(departments))_FOR_j_WHILE_UNTIL(LENGTH(genders))_LET_dept_=_departments[i]_LET_gender_=_genders[j]_RETURN_DISTINCT_{_department:_dept,_gender_}	child+leaf	skip	skip		skip
+test/integration/vm TestForWhileDistinct/VM/none/LET_departments_=_["IT",_"Marketing",_"HR"]_LET_genders_=_["m",_"f"]_LET_statuses_=_["active",_"inactive"]_RETURN_FOR_i_WHILE_UNTIL(LENGTH(departments))_LET_dept_=_departments[i]_FOR_j_WHILE_UNTIL(LENGTH(genders))_LET_gender_=_genders[j]_FOR_k_WHILE_UNTIL(LENGTH(statuses))_RETURN_DISTINCT_{_department:_dept,_gender:_gender_}	child+leaf	skip	skip		skip
+test/integration/vm TestForWhileDistinct/VM/none/LET_departments_=_["IT",_"Marketing",_"HR"]_LET_genders_=_["m",_"f"]_LET_statuses_=_["active",_"inactive"]_RETURN_FOR_i_WHILE_UNTIL(LENGTH(departments))_LET_dept_=_departments[i]_SORT_dept_FOR_j_WHILE_UNTIL(LENGTH(genders))_LET_gender_=_genders[j]_SORT_gender_FOR_k_WHILE_UNTIL(LENGTH(statuses))_LET_status_=_statuses[k]_SORT_status_RETURN_DISTINCT_{_department:_dept,_gender:_gender_}	child+leaf	skip	skip		skip
+test/integration/vm TestForWhileDistinct/VM/none/LET_departments_=_["IT",_"Marketing",_"HR"]_LET_genders_=_["m",_"f"]_RETURN_FOR_i_WHILE_UNTIL(LENGTH(departments))_FOR_j_WHILE_UNTIL(LENGTH(genders))_LET_dept_=_departments[i]_LET_gender_=_genders[j]_RETURN_DISTINCT_{_department:_dept,_gender_}	child+leaf	skip	skip		skip
+test/integration/vm TestForWhileNested/VM/full/LET_departments_=_[_{_name:_"IT",_budget:_500000_},_{_name:_"Marketing",_budget:_300000_},_{_name:_"Management",_budget:_200000_}_]_LET_users_=_[_{_active:_true,_age:_31,_gender:_"m",_married:_true,_salary:_75000,_department:_"IT"_},_{_active:_true,_age:_25,_gender:_"f",_married:_false,_salary:_60000,_department:_"Marketing"_},_{_active:_true,_age:_36,_gender:_"m",_married:_false,_salary:_80000,_department:_"IT"_},_{_active:_false,_age:_69,_gender:_"m",_married:_true,_salary:_95000,_department:_"Management"_},_{_active:_true,_age:_45,_gender:_"f",_married:_true,_salary:_70000,_department:_"Marketing"_}_]_RETURN_FOR_i_WHILE_UNTIL(LENGTH(departments))_LET_d_=_departments[i]_LET_deptUsers_=_(_FOR_j_WHILE_UNTIL(LENGTH(users))_LET_u_=_users[j]_FILTER_u.department_==_d.name_RETURN_u_)_LET_stats_=_(_FOR_k_WHILE_UNTIL(LENGTH(deptUsers))_LET_u_=_deptUsers[k]_COLLECT_AGGREGATE_avgAge_=_AVERAGE(u.age),_totalSalary_=_SUM(u.salary),_kount_=_LENGTH(u)_RETURN_{_avgAge,_totalSalary,_count:_kount_}_)_RETURN_{_department:_d.name,_budget:_d.budget,_stats:_stats[0]_}	child+leaf	skip	skip		skip
+test/integration/vm TestForWhileNested/VM/full/LET_users_=_[_{_active:_true,_married:_true,_age:_31,_gender:_"m"_},_{_active:_true,_married:_false,_age:_25,_gender:_"f"_},_{_active:_true,_married:_false,_age:_36,_gender:_"m"_},_{_active:_false,_married:_true,_age:_69,_gender:_"m"_},_{_active:_true,_married:_true,_age:_45,_gender:_"f"_}_]_RETURN_FOR_n_IN_0..1_FOR_i_WHILE_UNTIL(LENGTH(users))_LET_u_=_users[i]_COLLECT_AGGREGATE_minAge_=_MIN(u.age),_maxAge_=_MAX(u.age)_RETURN_{_iteration:_n,_minAge,_maxAge_}	child+leaf	skip	skip		skip
+test/integration/vm TestForWhileNested/VM/none/LET_departments_=_[_{_name:_"IT",_budget:_500000_},_{_name:_"Marketing",_budget:_300000_},_{_name:_"Management",_budget:_200000_}_]_LET_users_=_[_{_active:_true,_age:_31,_gender:_"m",_married:_true,_salary:_75000,_department:_"IT"_},_{_active:_true,_age:_25,_gender:_"f",_married:_false,_salary:_60000,_department:_"Marketing"_},_{_active:_true,_age:_36,_gender:_"m",_married:_false,_salary:_80000,_department:_"IT"_},_{_active:_false,_age:_69,_gender:_"m",_married:_true,_salary:_95000,_department:_"Management"_},_{_active:_true,_age:_45,_gender:_"f",_married:_true,_salary:_70000,_department:_"Marketing"_}_]_RETURN_FOR_i_WHILE_UNTIL(LENGTH(departments))_LET_d_=_departments[i]_LET_deptUsers_=_(_FOR_j_WHILE_UNTIL(LENGTH(users))_LET_u_=_users[j]_FILTER_u.department_==_d.name_RETURN_u_)_LET_stats_=_(_FOR_k_WHILE_UNTIL(LENGTH(deptUsers))_LET_u_=_deptUsers[k]_COLLECT_AGGREGATE_avgAge_=_AVERAGE(u.age),_totalSalary_=_SUM(u.salary),_kount_=_LENGTH(u)_RETURN_{_avgAge,_totalSalary,_count:_kount_}_)_RETURN_{_department:_d.name,_budget:_d.budget,_stats:_stats[0]_}	child+leaf	skip	skip		skip
+test/integration/vm TestForWhileNested/VM/none/LET_users_=_[_{_active:_true,_married:_true,_age:_31,_gender:_"m"_},_{_active:_true,_married:_false,_age:_25,_gender:_"f"_},_{_active:_true,_married:_false,_age:_36,_gender:_"m"_},_{_active:_false,_married:_true,_age:_69,_gender:_"m"_},_{_active:_true,_married:_true,_age:_45,_gender:_"f"_}_]_RETURN_FOR_n_IN_0..1_FOR_i_WHILE_UNTIL(LENGTH(users))_LET_u_=_users[i]_COLLECT_AGGREGATE_minAge_=_MIN(u.age),_maxAge_=_MAX(u.age)_RETURN_{_iteration:_n,_minAge,_maxAge_}	child+leaf	skip	skip		skip
+test/integration/vm TestImmutableMergeHostResultLifecycle	top	pass	fail		outside: object merge
+test/integration/vm TestImmutableMergeHostResultLifecycle/basic/object::merge/fail=false	child	pass	fail		outside: object merge
+test/integration/vm TestImmutableMergeHostResultLifecycle/basic/object::merge_deep/fail=false	child	pass	fail		outside: object merge
+test/integration/vm TestImmutableMergeHostResultLifecycle/full/object::merge/fail=false	child	pass	fail		outside: object merge
+test/integration/vm TestImmutableMergeHostResultLifecycle/full/object::merge_deep/fail=false	child	pass	fail		outside: object merge
+test/integration/vm TestImmutableMergeHostResultLifecycle/none/object::merge/fail=false	child	pass	fail		outside: object merge
+test/integration/vm TestImmutableMergeHostResultLifecycle/none/object::merge_deep/fail=false	child	pass	fail		outside: object merge
+test/integration/vm TestReverseHostResultLifecycle	top	pass	fail	pass	producer migration (M passed)
+test/integration/vm TestReverseHostResultLifecycle/basic/return_collections::reverse(@source)	child+leaf	pass		pass	not reached: failed parent
+test/integration/vm TestReverseHostResultLifecycle/full/return_collections::reverse(@source)	child+leaf	pass		pass	not reached: failed parent
+test/integration/vm TestReverseHostResultLifecycle/none/return_collections::reverse(@source)	child+leaf	pass	pass	pass	exercised again
+test/integration/vm TestStandaloneForClosesDiscardedIterator	top	pass	fail	pass	producer migration (M passed)
+test/integration/vm TestStandaloneForClosesDiscardedIterator/full/(FOR_value_IN_SOURCE()_{_LET_copy_=_value_})	child+leaf	pass	fail	pass	producer migration (M passed)
+test/integration/vm TestStandaloneForClosesDiscardedIterator/full/(FOR_value_IN_SOURCE()_{_RETURN_value_})	child+leaf	pass	fail	pass	producer migration (M passed)
+test/integration/vm TestStandaloneForClosesDiscardedIterator/full/FOR_value_IN_SOURCE()_{_LET_copy_=_value_}	child+leaf	pass	fail	pass	producer migration (M passed)
+test/integration/vm TestStandaloneForClosesDiscardedIterator/full/FOR_value_IN_SOURCE()_{_RETURN_value_}	child+leaf	pass	fail	pass	producer migration (M passed)
+test/integration/vm TestStandaloneForClosesDiscardedIterator/none/(FOR_value_IN_SOURCE()_{_LET_copy_=_value_})	child+leaf	pass	fail	pass	producer migration (M passed)
+test/integration/vm TestStandaloneForClosesDiscardedIterator/none/(FOR_value_IN_SOURCE()_{_RETURN_value_})	child+leaf	pass	fail	pass	producer migration (M passed)
+test/integration/vm TestStandaloneForClosesDiscardedIterator/none/FOR_value_IN_SOURCE()_{_LET_copy_=_value_}	child+leaf	pass	fail	pass	producer migration (M passed)
+test/integration/vm TestStandaloneForClosesDiscardedIterator/none/FOR_value_IN_SOURCE()_{_RETURN_value_}	child+leaf	pass	fail	pass	producer migration (M passed)
+test/integration/vm TestStreamGroupCallbackPanicsFollowPanicPolicy	top	pass	fail		outside: stream/subscription
+test/integration/vm TestStreamGroupCallbackPanicsFollowPanicPolicy/read/propagate	child+leaf	pass	fail		outside: stream/subscription
+test/integration/vm TestStreamGroupCallbackPanicsFollowPanicPolicy/read/recover	child+leaf	pass	fail		outside: stream/subscription
+test/integration/vm TestWaitforEventSynchronizationCancellationClosesSubscriptions	top	pass	fail		outside: stream/subscription
+test/integration/vm TestWaitforEventSynchronizationCancellationClosesSubscriptions/ALL	child+leaf	pass	fail		outside: stream/subscription
+test/integration/vm TestWaitforEventSynchronizationCancellationClosesSubscriptions/ANY	child+leaf	pass	fail		outside: stream/subscription

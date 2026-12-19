@@ -1,0 +1,8 @@
+arm	workload	n	ns_p25	ns_median	ns_p75	B_median	allocs_median
+X	Destination/failure	16	971.100	1046.250	1425.500	506.0	13.0
+F	Destination/failure	16	990.900	1132.500	1452.500	570.0	14.0
+dup	Destination/failure	16	906.000	1000.850	1205.500	506.0	13.0
+
+comparison	workload	n	pct_p25	pct_median	pct_p75	delta_ns	delta_B	delta_allocs	slower
+X/F	Destination/failure	16	-14.88	2.79	15.98	25.900	-64.0	-1.0	8
+X/dup	Destination/failure	16	-0.80	9.64	23.33	93.650	0.0	0.0	10
