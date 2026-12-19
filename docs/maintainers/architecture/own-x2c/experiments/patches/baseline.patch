@@ -1,0 +1,542 @@
+diff -ruN a/pkg/runtime/iterator.go b/pkg/runtime/iterator.go
+--- a/pkg/runtime/iterator.go
++++ b/pkg/runtime/iterator.go
+@@ -4,6 +4,8 @@
+ 	"context"
+ 	"errors"
+ 	"io"
++
++	"github.com/MontFerret/ferret/v2/pkg/own"
+ )
+ 
+ type (
+@@ -22,7 +24,7 @@
+ )
+ 
+ func ForEach(ctx context.Context, input Iterable, predicate Predicate) error {
+-	iter, err := input.Iterate(ctx)
++	iter, scope, err := iterateScoped(ctx, input)
+ 
+ 	if err != nil {
+ 		return err
+@@ -33,13 +35,33 @@
+ 
+ 	if ok {
+ 		if closeErr := closable.Close(); closeErr != nil {
+-			return errors.Join(err, closeErr)
++			err = errors.Join(err, closeErr)
+ 		}
+ 	}
+ 
++	if scope.Open() {
++		err = joinCleanup(err, scope.End())
++	}
++
+ 	return err
+ }
+ 
++// iterateScoped opens a traversal as an operation-local lifetime (OWN.X2c).
++// What Iterate acquires through ctx and does not publish belongs to the
++// returned scope; rows read through Next with the caller's context do not.
++// Nothing is allocated when Iterate acquires nothing or ctx is unmanaged.
++func iterateScoped(ctx context.Context, input Iterable) (Iterator, own.ScopeHandle, error) {
++	bracket := own.Enter(ctx)
++	iter, err := input.Iterate(ctx)
++	scope := bracket.Capture()
++
++	if err != nil {
++		return nil, own.ScopeHandle{}, joinCleanup(err, scope.End())
++	}
++
++	return iter, scope, nil
++}
++
+ func ForEachIter(ctx context.Context, iter Iterator, predicate Predicate) error {
+ 	for {
+ 		val, key, err := iter.Next(ctx)
+@@ -88,4 +110,18 @@
+ 	default:
+ 		return errors.Is(err, io.EOF)
+ 	}
++}
++
++// joinCleanup adds a cleanup failure to err without changing err's identity
++// when cleanup succeeded.
++func joinCleanup(err, cleanup error) error {
++	if cleanup == nil {
++		return err
++	}
++
++	if err == nil {
++		return cleanup
++	}
++
++	return errors.Join(err, cleanup)
+ }
+diff -ruN a/pkg/runtime/value_helpers.go b/pkg/runtime/value_helpers.go
+--- a/pkg/runtime/value_helpers.go
++++ b/pkg/runtime/value_helpers.go
+@@ -293,7 +293,7 @@
+ 	case List:
+ 		return Copy(value)
+ 	case Iterable:
+-		iterator, err := value.Iterate(ctx)
++		iterator, scope, err := iterateScoped(ctx, value)
+ 
+ 		if err != nil {
+ 			return nil, err
+@@ -309,12 +309,16 @@
+ 			}
+ 
+ 			if err != nil {
+-				return nil, err
++				return nil, joinCleanup(err, scope.End())
+ 			}
+ 
+ 			_ = arr.Append(ctx, val)
+ 		}
+ 
++		if err := scope.End(); err != nil {
++			return nil, err
++		}
++
+ 		return arr, nil
+ 	default:
+ 		return EmptyArray(), nil
+@@ -338,7 +342,7 @@
+ 
+ 		return obj, nil
+ 	case Iterable:
+-		iterator, err := value.Iterate(ctx)
++		iterator, scope, err := iterateScoped(ctx, value)
+ 
+ 		if err != nil {
+ 			return nil, err
+@@ -354,10 +358,14 @@
+ 			}
+ 
+ 			if err != nil {
+-				return nil, err
++				return nil, joinCleanup(err, scope.End())
+ 			}
+ 
+ 			_ = obj.Set(ctx, ToString(key), val)
++		}
++
++		if err := scope.End(); err != nil {
++			return nil, err
+ 		}
+ 
+ 		return obj, nil
+diff -ruN a/pkg/sdk/own.go b/pkg/sdk/own.go
+--- /dev/null
++++ b/pkg/sdk/own.go
+@@ -0,0 +1,65 @@
++package sdk
++
++import (
++	"context"
++	"io"
++
++	"github.com/MontFerret/ferret/v2/pkg/own"
++)
++
++// OWN.X2c research surface. Everything here is additive: no existing
++// declaration in this package or in pkg/runtime changes.
++
++type (
++	// Grant is one accepted cleanup duty.
++	Grant = own.Grant
++
++	// ScopeHandle ends an operation scope.
++	ScopeHandle = own.ScopeHandle
++)
++
++var (
++	// ErrUnmanaged reports a context that carries no execution, scope or
++	// standalone authority. The factory was not called.
++	ErrUnmanaged = own.ErrUnmanaged
++
++	// ErrExpired reports an authority that has ended.
++	ErrExpired = own.ErrExpired
++
++	// ErrResourceLimit reports an account at its limit. The factory was not
++	// called.
++	ErrResourceLimit = own.ErrLimit
++)
++
++// Acquire admits, opens and commits one resource against the authority that
++// ctx carries.
++func Acquire[T io.Closer](ctx context.Context, open func(context.Context) (T, error)) (T, error) {
++	return own.Acquire(ctx, open)
++}
++
++// AcquireGrant is Acquire that also returns the duty, for early release or
++// publication out of an operation scope.
++func AcquireGrant[T io.Closer](ctx context.Context, open func(context.Context) (T, error)) (T, Grant, error) {
++	return own.AcquireGrant(ctx, open)
++}
++
++// Adopt transfers an already open resource. On refusal custody stays with the
++// caller.
++func Adopt(ctx context.Context, resource io.Closer) (Grant, error) {
++	return own.Adopt(ctx, resource)
++}
++
++// Scope runs fn with an operation-local lifetime.
++func Scope(ctx context.Context, fn func(context.Context) error) error {
++	return own.Scope(ctx, fn)
++}
++
++// OpenScope is Scope for callers that cannot use a callback.
++func OpenScope(ctx context.Context) (context.Context, ScopeHandle) {
++	return own.OpenScope(ctx)
++}
++
++// Standalone creates an explicit caller-owned authority for direct Go use.
++func Standalone(ctx context.Context) (context.Context, func() error) {
++	return own.Standalone(ctx)
++}
+diff -ruN a/pkg/vm/internal/data/iterator.go b/pkg/vm/internal/data/iterator.go
+--- a/pkg/vm/internal/data/iterator.go
++++ b/pkg/vm/internal/data/iterator.go
+@@ -2,9 +2,11 @@
+ 
+ import (
+ 	"context"
++	"errors"
+ 	"hash/fnv"
+ 	"io"
+ 
++	"github.com/MontFerret/ferret/v2/pkg/own"
+ 	"github.com/MontFerret/ferret/v2/pkg/runtime"
+ )
+ 
+@@ -132,4 +134,65 @@
+ 	}
+ 
+ 	return it.closer.Close()
++}
++
++// ScopedIterator is a traversal that owns an operation-local scope (OWN.X2c).
++// Closing it closes the cursor, if it is a closer, and ends the scope.
++type ScopedIterator struct {
++	iteratorState
++	closer io.Closer
++	scope  own.ScopeHandle
++}
++
++func NewScopedIterator(src runtime.Iterator, scope own.ScopeHandle) *ScopedIterator {
++	closer, _ := src.(io.Closer)
++
++	return &ScopedIterator{
++		iteratorState: newIteratorState(src),
++		closer:        closer,
++		scope:         scope,
++	}
++}
++
++func (it *ScopedIterator) MarshalJSON() ([]byte, error) {
++	return nil, runtime.Errorf(runtime.ErrUnexpected, "iterator does not support JSON encoding")
++}
++
++func (it *ScopedIterator) String() string {
++	return "[Iterator]"
++}
++
++func (it *ScopedIterator) Hash() uint64 {
++	hasher := fnv.New64a()
++	_, _ = hasher.Write([]byte("vm.iterator"))
++
++	return hasher.Sum64()
++}
++
++func (it *ScopedIterator) Copy() runtime.Value {
++	return it
++}
++
++func (it *ScopedIterator) Close() error {
++	var err error
++
++	if it.closer != nil {
++		err = it.closer.Close()
++	}
++
++	return joinCleanup(err, it.scope.End())
++}
++
++// joinCleanup adds a cleanup failure to err without changing err's identity
++// when cleanup succeeded.
++func joinCleanup(err, cleanup error) error {
++	if cleanup == nil {
++		return err
++	}
++
++	if err == nil {
++		return cleanup
++	}
++
++	return errors.Join(err, cleanup)
+ }
+diff -ruN a/pkg/vm/own_x2c.go b/pkg/vm/own_x2c.go
+--- /dev/null
++++ b/pkg/vm/own_x2c.go
+@@ -0,0 +1,92 @@
++package vm
++
++import (
++	"context"
++	"errors"
++	"os"
++
++	"github.com/MontFerret/ferret/v2/pkg/own"
++	"github.com/MontFerret/ferret/v2/pkg/runtime"
++)
++
++// Research switch for the traversal mechanism:
++//
++//	b2  (default) allocation-free region marks, exact only when no other
++//	    goroutine of the execution acquires during Iterate
++//	b1  a derived scope context kept until the loop exits; exact, and a
++//	    cursor may open lazily through the context Iterate received
++//	b1e a derived scope context ended at once when Iterate acquired
++//	    nothing; exact, lazy opens are refused
++var (
++	traversalMode         = os.Getenv("OWNX2C_TRAVERSAL")
++	derivedTraversalScope = traversalMode == "b1" || traversalMode == "b1e"
++	endUnusedScope        = traversalMode == "b1e"
++)
++
++// iterateScoped opens a traversal. With region marks it reads the acceptance
++// sequence before and after Iterate and captures only what the call accepted;
++// nothing is allocated when the call acquired nothing.
++func iterateScoped(ctx context.Context, exec own.Execution, iterable runtime.Iterable) (runtime.Iterator, own.ScopeHandle, error) {
++	if derivedTraversalScope {
++		sctx, scope := own.OpenScope(ctx)
++
++		iterator, err := iterable.Iterate(sctx)
++		if err != nil {
++			return nil, own.ScopeHandle{}, joinCleanup(err, scope.End())
++		}
++
++		if endUnusedScope && !scope.Used() {
++			return iterator, own.ScopeHandle{}, scope.End()
++		}
++
++		return iterator, scope, nil
++	}
++
++	bracket := exec.Enter()
++	iterator, err := iterable.Iterate(ctx)
++	scope := bracket.Capture()
++
++	if err != nil {
++		return nil, own.ScopeHandle{}, joinCleanup(err, scope.End())
++	}
++
++	return iterator, scope, nil
++}
++
++// ConversionContext returns the result's one conversion authority. Conversion
++// that acquires does so against the account inherited from the execution, not
++// against the VM, which may already be running something else.
++func (r *Result) ConversionContext(parent context.Context) (context.Context, func(), error) {
++	if r == nil || r.closed {
++		return nil, nil, runtime.Error(runtime.ErrInvalidOperation, "result is closed")
++	}
++
++	if r.own == nil {
++		r.own = own.NewResult()
++	}
++
++	return r.own.Conversion(parent)
++}
++
++// OwnStats exposes the result's account counters to the research harness.
++func (r *Result) OwnStats() own.Stats {
++	if r == nil || r.own == nil {
++		return own.Stats{}
++	}
++
++	return r.own.Stats()
++}
++
++// joinCleanup adds a cleanup failure to err without changing err's identity
++// when cleanup succeeded.
++func joinCleanup(err, cleanup error) error {
++	if cleanup == nil {
++		return err
++	}
++
++	if err == nil {
++		return cleanup
++	}
++
++	return errors.Join(err, cleanup)
++}
+diff -ruN a/pkg/vm/result.go b/pkg/vm/result.go
+--- a/pkg/vm/result.go
++++ b/pkg/vm/result.go
+@@ -1,8 +1,10 @@
+ package vm
+ 
+ import (
++	"errors"
+ 	"io"
+ 
++	"github.com/MontFerret/ferret/v2/pkg/own"
+ 	"github.com/MontFerret/ferret/v2/pkg/runtime"
+ 	"github.com/MontFerret/ferret/v2/pkg/vm/internal/mem"
+ )
+@@ -13,6 +15,7 @@
+ 	// it. Use Root for low-level inspection while the result is open, or
+ 	// Materialize for a final ownership-aware conversion.
+ 	Result struct {
++		own          *own.Result
+ 		root         runtime.Value
+ 		set          mem.CloserSet
+ 		closed       bool
+@@ -40,6 +43,7 @@
+ 
+ func (r *Result) reset(root runtime.Value) {
+ 	r.root = normalizeValue(root)
++	r.own = nil
+ 	r.set.Reset()
+ 	r.closed = false
+ 	r.materialized = false
+@@ -138,9 +142,16 @@
+ 	r.closed = true
+ 	r.root = runtime.None
+ 
+-	if r.set.Len() == 0 {
+-		return nil
++	var err error
++
++	if r.set.Len() != 0 {
++		err = r.set.CloseAll()
+ 	}
+ 
+-	return r.set.CloseAll()
++	// OWN.X2c: the duties inherited from the execution end with the result.
++	if r.own != nil {
++		err = errors.Join(err, r.own.Close())
++	}
++
++	return err
+ }
+diff -ruN a/pkg/vm/state.go b/pkg/vm/state.go
+--- a/pkg/vm/state.go
++++ b/pkg/vm/state.go
+@@ -6,6 +6,7 @@
+ 	"time"
+ 
+ 	"github.com/MontFerret/ferret/v2/pkg/bytecode"
++	"github.com/MontFerret/ferret/v2/pkg/own"
+ 	"github.com/MontFerret/ferret/v2/pkg/runtime"
+ 	"github.com/MontFerret/ferret/v2/pkg/vm/internal/diagnostics"
+ 	"github.com/MontFerret/ferret/v2/pkg/vm/internal/frame"
+@@ -25,6 +26,7 @@
+ 	}
+ 
+ 	execState struct {
++		exec        own.Execution
+ 		program     *bytecode.Program
+ 		env         *Environment
+ 		startedAt   time.Time
+diff -ruN a/pkg/vm/vm.go b/pkg/vm/vm.go
+--- a/pkg/vm/vm.go
++++ b/pkg/vm/vm.go
+@@ -9,6 +9,7 @@
+ 
+ 	"github.com/MontFerret/ferret/v2/pkg/bytecode"
+ 	"github.com/MontFerret/ferret/v2/pkg/internal/operator"
++	"github.com/MontFerret/ferret/v2/pkg/own"
+ 	"github.com/MontFerret/ferret/v2/pkg/rnd"
+ 	"github.com/MontFerret/ferret/v2/pkg/runtime"
+ 	"github.com/MontFerret/ferret/v2/pkg/vm/internal/data"
+@@ -84,11 +85,17 @@
+ 		return nil, runtime.Error(runtime.ErrInvalidOperation, "benchmark result must be closed before next run")
+ 	}
+ 
++	// OWN.X2c: the one execution context of this run. Natives and capability
++	// methods receive it exactly where they received the caller's context.
++	ctx, exec := own.Begin(ctx)
++	vm.state.exec = exec
++
+ 	switch vm.config.panicPolicy {
+ 	case PanicPropagate:
+ 		defer func() {
+ 			if r := recover(); r != nil {
+ 				vm.state.endRun()
++				_ = exec.Abort()
+ 				panic(r)
+ 			}
+ 		}()
+@@ -96,29 +103,42 @@
+ 		root, err := vm.runUnchecked(ctx, env)
+ 		if err != nil {
+ 			vm.state.endRun()
+-			return nil, err
++			return nil, joinCleanup(err, exec.Abort())
+ 		}
+ 
+ 		if bench != nil {
+-			return vm.state.finishRunInto(root, bench), nil
++			return handoff(vm.state.finishRunInto(root, bench), exec)
+ 		}
+ 
+-		return vm.state.finishRun(root), nil
++		return handoff(vm.state.finishRun(root), exec)
+ 	default:
+ 		root, err := vm.runRecovered(ctx, env)
+ 		if err != nil {
+ 			vm.state.endRun()
+-			return nil, err
++			return nil, joinCleanup(err, exec.Abort())
+ 		}
+ 
+ 		if bench != nil {
+-			return vm.state.finishRunInto(root, bench), nil
++			return handoff(vm.state.finishRunInto(root, bench), exec)
+ 		}
+ 
+-		return vm.state.finishRun(root), nil
++		return handoff(vm.state.finishRun(root), exec)
+ 	}
+ }
+ 
++// handoff seals the execution and moves its surviving publications, limit and
++// charges to the raw result.
++func handoff(result *Result, exec own.Execution) (*Result, error) {
++	owner, err := exec.HandoffIfUsed()
++	result.own = owner
++
++	if err != nil {
++		return nil, joinCleanup(err, result.Close())
++	}
++
++	return result, nil
++}
++
+ // Close permanently releases the VM's execution state. Closed VMs must not be reused.
+ func (vm *VM) Close() error {
+ 	if vm == nil {
+@@ -1019,10 +1039,16 @@
+ 			iterable, ok := input.(runtime.Iterable)
+ 
+ 			if ok {
+-				iterator, err := iterable.Iterate(ctx)
++				// OWN.X2c: the traversal is an operation-local lifetime. What
++				// Iterate acquires and does not publish ends with the loop.
++				iterator, scope, err := iterateScoped(ctx, state.exec, iterable)
+ 
+ 				if err == nil {
+-					state.writeProducedRegister(dst, data.WrapIterator(iterator))
++					if scope.Open() {
++						state.writeProducedRegister(dst, data.NewScopedIterator(iterator, scope))
++					} else {
++						state.writeProducedRegister(dst, data.WrapIterator(iterator))
++					}
+ 
+ 					continue
+ 				}

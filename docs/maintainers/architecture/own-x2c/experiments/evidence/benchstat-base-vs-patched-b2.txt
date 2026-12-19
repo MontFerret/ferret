@@ -1,0 +1,209 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/bench
+cpu: Apple M2 Max
+                                                │     base     │               patched-b2               │
+                                                │    sec/op    │    sec/op     vs base                  │
+Density/k=000/control-2                            4.591µ ± 0%
+Density/k=000/A-execution-2                        4.751µ ± 0%
+Density/k=000/B1-scope-2                           4.748µ ± 0%
+Density/k=000/B2-marks-2                           5.162µ ± 0%
+Density/k=000/C1-invocation-2                      7.799µ ± 1%
+Density/k=000/C2-arena-2                           7.125µ ± 0%
+Density/k=000/X2T-typed-2                          4.756µ ± 1%
+Density/k=001/A-execution-2                        4.991µ ± 0%
+Density/k=001/B1-scope-2                           5.097µ ± 0%
+Density/k=001/B2-marks-2                           5.424µ ± 1%
+Density/k=001/C1-invocation-2                      8.046µ ± 0%
+Density/k=001/C2-arena-2                           7.414µ ± 1%
+Density/k=001/X2T-typed-2                          4.988µ ± 0%
+Density/k=016/A-execution-2                        7.052µ ± 0%
+Density/k=016/B1-scope-2                           8.523µ ± 0%
+Density/k=016/B2-marks-2                           8.063µ ± 0%
+Density/k=016/C1-invocation-2                      10.43µ ± 0%
+Density/k=016/C2-arena-2                           9.673µ ± 0%
+Density/k=016/X2T-typed-2                          7.015µ ± 0%
+Density/k=128/A-execution-2                        21.93µ ± 0%
+Density/k=128/B1-scope-2                           33.28µ ± 1%
+Density/k=128/B2-marks-2                           27.44µ ± 1%
+Density/k=128/C1-invocation-2                      26.77µ ± 1%
+Density/k=128/C2-arena-2                           25.98µ ± 1%
+Density/k=128/X2T-typed-2                          21.40µ ± 1%
+Ordinary/native-128/plain-context-2                4.594µ ± 0%
+Ordinary/native-128/execution-context-2            4.641µ ± 0%
+Ordinary/capability-128/plain-context-2            7.565µ ± 0%
+Ordinary/capability-128/execution-context-2        7.616µ ± 0%
+Ordinary/compound-count-128/plain-context-2        799.4n ± 1%
+Ordinary/compound-count-128/execution-context-2    845.8n ± 1%
+Micro/pass-existing-context-2                     0.8831n ± 0%
+Micro/execution/begin-seal-2                       24.96n ± 0%
+Micro/execution/withvalue-alternative-2            23.79n ± 0%
+Micro/execution/begin-acquire-drain-2              180.1n ± 0%
+Micro/lookup/depth=1-2                             3.531n ± 0%
+Micro/acquire-release/depth=1-2                    105.8n ± 1%
+Micro/lookup/depth=6-2                             10.29n ± 0%
+Micro/acquire-release/depth=6-2                    160.9n ± 0%
+Micro/lookup/depth=16-2                            19.09n ± 0%
+Micro/acquire-release/depth=16-2                   275.8n ± 0%
+Micro/acquire-release/typed-2                      104.2n ± 0%
+Micro/refusal/expired-2                            7.064n ± 0%
+Micro/refusal/unmanaged-2                          3.828n ± 2%
+Micro/scope/b1-derived/empty-2                     39.75n ± 1%
+Micro/scope/b1-derived/one-2                       194.7n ± 0%
+Micro/scope/b2-marks/empty-2                       5.589n ± 0%
+Micro/scope/b2-marks/one-2                         162.2n ± 1%
+Micro/invocation/c1-derived-2                      20.14n ± 1%
+Micro/invocation/c2-arena-2                        15.51n ± 2%
+Program/return-constant-2                          91.76n ± 1%   140.65n ± 0%  +53.29% (p=0.000 n=16)
+Program/native-128-2                               4.601µ ± 0%    4.577µ ± 0%   -0.53% (p=0.000 n=16)
+Program/capability-128-2                           7.580µ ± 0%    7.847µ ± 0%   +3.53% (p=0.000 n=16)
+Program/loop-128-2                                 5.079µ ± 1%    5.131µ ± 0%   +1.03% (p=0.000 n=16)
+Program/nested-16x8-2                              7.278µ ± 0%    7.378µ ± 0%   +1.37% (p=0.000 n=16)
+Program/count-lent-128-2                           798.0n ± 1%    854.5n ± 1%   +7.08% (p=0.000 n=16)
+Program/to-array-lent-128-2                        2.337µ ± 0%    2.383µ ± 0%   +1.95% (p=0.000 n=16)
+Program/reverse-lent-128-2                         3.206µ ± 0%    3.266µ ± 1%   +1.86% (p=0.000 n=16)
+Program/acquire-1-2                                               409.7n ± 0%
+Program/acquire-16-of-128-2                                       12.32µ ± 0%
+Program/acquire-128-of-128-2                                      23.90µ ± 0%
+Program/fresh-cursor-8-2                                          872.8n ± 0%
+Program/fresh-cursors-16x8-2                                      10.40µ ± 0%
+geomean                                            992.9n         2.969µ        +7.61%                ¹
+¹ benchmark set differs from baseline; geomeans may not be comparable
+
+                                                │      base      │               patched-b2               │
+                                                │      B/op      │     B/op      vs base                  │
+Density/k=000/control-2                             184.0 ± 0%
+Density/k=000/A-execution-2                         232.0 ± 0%
+Density/k=000/B1-scope-2                            232.0 ± 0%
+Density/k=000/B2-marks-2                            232.0 ± 0%
+Density/k=000/C1-invocation-2                     6.227Ki ± 0%
+Density/k=000/C2-arena-2                          6.523Ki ± 0%
+Density/k=000/X2T-typed-2                           232.0 ± 0%
+Density/k=001/A-execution-2                         472.0 ± 0%
+Density/k=001/B1-scope-2                            584.0 ± 0%
+Density/k=001/B2-marks-2                            536.0 ± 0%
+Density/k=001/C1-invocation-2                     6.461Ki ± 0%
+Density/k=001/C2-arena-2                          6.758Ki ± 0%
+Density/k=001/X2T-typed-2                           472.0 ± 0%
+Density/k=016/A-execution-2                       1.398Ki ± 0%
+Density/k=016/B1-scope-2                          3.148Ki ± 0%
+Density/k=016/B2-marks-2                          2.398Ki ± 0%
+Density/k=016/C1-invocation-2                     7.398Ki ± 0%
+Density/k=016/C2-arena-2                          7.695Ki ± 0%
+Density/k=016/X2T-typed-2                         1.398Ki ± 0%
+Density/k=128/A-execution-2                       8.398Ki ± 0%
+Density/k=128/B1-scope-2                          22.40Ki ± 0%
+Density/k=128/B2-marks-2                          16.40Ki ± 0%
+Density/k=128/C1-invocation-2                     14.40Ki ± 0%
+Density/k=128/C2-arena-2                          14.70Ki ± 0%
+Density/k=128/X2T-typed-2                         8.398Ki ± 0%
+Ordinary/native-128/plain-context-2                 184.0 ± 0%
+Ordinary/native-128/execution-context-2             232.0 ± 0%
+Ordinary/capability-128/plain-context-2           3.188Ki ± 0%
+Ordinary/capability-128/execution-context-2       3.234Ki ± 0%
+Ordinary/compound-count-128/plain-context-2         120.0 ± 0%
+Ordinary/compound-count-128/execution-context-2     168.0 ± 0%
+Micro/pass-existing-context-2                       0.000 ± 0%
+Micro/execution/begin-seal-2                        48.00 ± 0%
+Micro/execution/withvalue-alternative-2             52.00 ± 0%
+Micro/execution/begin-acquire-drain-2               240.0 ± 0%
+Micro/lookup/depth=1-2                              0.000 ± 0%
+Micro/acquire-release/depth=1-2                     64.00 ± 0%
+Micro/lookup/depth=6-2                              0.000 ± 0%
+Micro/acquire-release/depth=6-2                     64.00 ± 0%
+Micro/lookup/depth=16-2                             0.000 ± 0%
+Micro/acquire-release/depth=16-2                    64.00 ± 0%
+Micro/acquire-release/typed-2                       64.00 ± 0%
+Micro/refusal/expired-2                             0.000 ± 0%
+Micro/refusal/unmanaged-2                           0.000 ± 0%
+Micro/scope/b1-derived/empty-2                      112.0 ± 0%
+Micro/scope/b1-derived/one-2                        176.0 ± 0%
+Micro/scope/b2-marks/empty-2                        0.000 ± 0%
+Micro/scope/b2-marks/one-2                          128.0 ± 0%
+Micro/invocation/c1-derived-2                       48.00 ± 0%
+Micro/invocation/c2-arena-2                         50.00 ± 0%
+Program/return-constant-2                           64.00 ± 0%      112.00 ± 0%  +75.00% (p=0.000 n=16)
+Program/native-128-2                                184.0 ± 0%       232.0 ± 0%  +26.09% (p=0.000 n=16)
+Program/capability-128-2                          3.188Ki ± 0%     3.234Ki ± 0%   +1.47% (p=0.000 n=16)
+Program/loop-128-2                                4.328Ki ± 0%     4.375Ki ± 0%   +1.08% (p=0.000 n=16)
+Program/nested-16x8-2                             5.828Ki ± 0%     5.875Ki ± 0%   +0.80% (p=0.000 n=16)
+Program/count-lent-128-2                            120.0 ± 0%       168.0 ± 0%  +40.00% (p=0.000 n=16)
+Program/to-array-lent-128-2                       5.672Ki ± 0%     5.719Ki ± 0%   +0.83% (p=0.000 n=16)
+Program/reverse-lent-128-2                        7.945Ki ± 0%     7.992Ki ± 0%   +0.59% (p=0.000 n=16)
+Program/acquire-1-2                                                  384.0 ± 0%
+Program/acquire-16-of-128-2                                        1.523Ki ± 0%
+Program/acquire-128-of-128-2                                       9.398Ki ± 0%
+Program/fresh-cursor-8-2                                             544.0 ± 0%
+Program/fresh-cursors-16x8-2                                       4.023Ki ± 0%
+geomean                                                        ¹   1.489Ki       +15.83%                ²
+¹ summaries must be >0 to compute geomean
+² benchmark set differs from baseline; geomeans may not be comparable
+
+                                                │     base     │              patched-b2               │
+                                                │  allocs/op   │ allocs/op   vs base                   │
+Density/k=000/control-2                           5.000 ± 0%
+Density/k=000/A-execution-2                       6.000 ± 0%
+Density/k=000/B1-scope-2                          6.000 ± 0%
+Density/k=000/B2-marks-2                          6.000 ± 0%
+Density/k=000/C1-invocation-2                     134.0 ± 0%
+Density/k=000/C2-arena-2                          9.000 ± 0%
+Density/k=000/X2T-typed-2                         6.000 ± 0%
+Density/k=001/A-execution-2                       9.000 ± 0%
+Density/k=001/B1-scope-2                          10.00 ± 0%
+Density/k=001/B2-marks-2                          10.00 ± 0%
+Density/k=001/C1-invocation-2                     137.0 ± 0%
+Density/k=001/C2-arena-2                          12.00 ± 0%
+Density/k=001/X2T-typed-2                         9.000 ± 0%
+Density/k=016/A-execution-2                       24.00 ± 0%
+Density/k=016/B1-scope-2                          40.00 ± 0%
+Density/k=016/B2-marks-2                          40.00 ± 0%
+Density/k=016/C1-invocation-2                     152.0 ± 0%
+Density/k=016/C2-arena-2                          27.00 ± 0%
+Density/k=016/X2T-typed-2                         24.00 ± 0%
+Density/k=128/A-execution-2                       136.0 ± 0%
+Density/k=128/B1-scope-2                          264.0 ± 0%
+Density/k=128/B2-marks-2                          264.0 ± 0%
+Density/k=128/C1-invocation-2                     264.0 ± 0%
+Density/k=128/C2-arena-2                          139.0 ± 0%
+Density/k=128/X2T-typed-2                         136.0 ± 0%
+Ordinary/native-128/plain-context-2               5.000 ± 0%
+Ordinary/native-128/execution-context-2           6.000 ± 0%
+Ordinary/capability-128/plain-context-2           262.0 ± 0%
+Ordinary/capability-128/execution-context-2       263.0 ± 0%
+Ordinary/compound-count-128/plain-context-2       4.000 ± 0%
+Ordinary/compound-count-128/execution-context-2   5.000 ± 0%
+Micro/pass-existing-context-2                     0.000 ± 0%
+Micro/execution/begin-seal-2                      1.000 ± 0%
+Micro/execution/withvalue-alternative-2           2.000 ± 0%
+Micro/execution/begin-acquire-drain-2             3.000 ± 0%
+Micro/lookup/depth=1-2                            0.000 ± 0%
+Micro/acquire-release/depth=1-2                   1.000 ± 0%
+Micro/lookup/depth=6-2                            0.000 ± 0%
+Micro/acquire-release/depth=6-2                   1.000 ± 0%
+Micro/lookup/depth=16-2                           0.000 ± 0%
+Micro/acquire-release/depth=16-2                  1.000 ± 0%
+Micro/acquire-release/typed-2                     1.000 ± 0%
+Micro/refusal/expired-2                           0.000 ± 0%
+Micro/refusal/unmanaged-2                         0.000 ± 0%
+Micro/scope/b1-derived/empty-2                    1.000 ± 0%
+Micro/scope/b1-derived/one-2                      2.000 ± 0%
+Micro/scope/b2-marks/empty-2                      0.000 ± 0%
+Micro/scope/b2-marks/one-2                        2.000 ± 0%
+Micro/invocation/c1-derived-2                     1.000 ± 0%
+Micro/invocation/c2-arena-2                       0.000 ± 0%
+Program/return-constant-2                         1.000 ± 0%     2.000 ± 0%  +100.00% (p=0.000 n=16)
+Program/native-128-2                              5.000 ± 0%     6.000 ± 0%   +20.00% (p=0.000 n=16)
+Program/capability-128-2                          262.0 ± 0%     263.0 ± 0%    +0.38% (p=0.000 n=16)
+Program/loop-128-2                                10.00 ± 0%     11.00 ± 0%   +10.00% (p=0.000 n=16)
+Program/nested-16x8-2                             58.00 ± 0%     59.00 ± 0%    +1.72% (p=0.000 n=16)
+Program/count-lent-128-2                          4.000 ± 0%     5.000 ± 0%   +25.00% (p=0.000 n=16)
+Program/to-array-lent-128-2                       10.00 ± 0%     11.00 ± 0%   +10.00% (p=0.000 n=16)
+Program/reverse-lent-128-2                        12.00 ± 0%     13.00 ± 0%    +8.33% (p=0.000 n=16)
+Program/acquire-1-2                                              7.000 ± 0%
+Program/acquire-16-of-128-2                                      40.00 ± 0%
+Program/acquire-128-of-128-2                                     264.0 ± 0%
+Program/fresh-cursor-8-2                                         10.00 ± 0%
+Program/fresh-cursors-16x8-2                                     88.00 ± 0%
+geomean                                                      ¹   20.23        +18.98%                ²
+¹ summaries must be >0 to compute geomean
+² benchmark set differs from baseline; geomeans may not be comparable
