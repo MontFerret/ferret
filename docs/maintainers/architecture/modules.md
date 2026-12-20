@@ -309,11 +309,12 @@ one-pass reservoir sampling with O(n) time and O(1) additional storage. It count
 visits independently of callback indices and returns one uniformly selected
 original value, or `None` for an empty traversal.
 
-Shuffle calls the source's `New(ctx)` factory and traverses the source once,
+Shuffle calls the source's [declared opener or `New`](runtime.md#collection-construction-and-migration)
+and traverses the source once,
 appending original value references into the independent destination. The result
 preserves the source's implementation family and backend configuration; native
-Array inputs produce Arrays. The source needs only `New` and `ForEach` during
-this operation. The destination supplies `Append`, `Length`, and `Swap` for
+Array inputs produce Arrays. The source supplies the factory and `ForEach`.
+The destination supplies `Append`, `Length`, and `Swap` for
 materialization and descending Fisher-Yates. Negative destination lengths fail
 with `ErrInvalidOperation`. This uses O(n) appends/swaps and constant algorithm
 state; operation costs and destination storage depend on the backend. It does
@@ -321,15 +322,18 @@ not force a storage-backed List into an in-memory Array.
 
 Both operations borrow the source and yielded values, preserving value identity
 and leaving source contents unchanged. Traversal owns its iterator cleanup.
-Factories own failed construction; after successful construction, shuffle owns
-the destination until success. Any subsequent operation error, including host
-cancellation, closes a closable destination exactly once and joins its cleanup error with the primary
-failure, retaining source traversal and iterator cleanup causes. Successful
-destinations remain open for normal caller/VM ownership. Borrowed sources and
-elements are never explicitly closed. Context reaches each host operation;
-stdlib traversal and shuffling do not poll it. Host errors, including cancellation,
-are preserved. Successful work and random draws complete even if the context is
-canceled while a host operation returns successfully.
+The factory owns failed construction. After opening, any subsequent operation
+error or panic rolls back a closable destination once. The primary failure
+and traversal cleanup causes precede destination cleanup. Successful
+destinations stay open for the caller or VM. Host operations receive the
+request. Traversal and shuffling do not poll it. Cancellation does not
+undo completed work or random draws.
+
+In [managed runs](own-x3a.md#managed-collection-construction-in-ownx3d)
+`random::shuffle` isolates the requests sent to the source and destination,
+including per-item requests supplied by `ForEach`. A declared managed
+destination holds one slot through the last swap. Cancellation can prevent
+publication even after a successful swap. A plain destination uses no slot.
 
 Both algorithms use the existing unbiased `rnd.Source.Int64` primitive. Choice
 draws for visits 2 through n; shuffle draws only after successful materialization,

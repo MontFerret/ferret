@@ -24,6 +24,10 @@ type (
 		*executionContext
 		afterFuncHook
 	}
+
+	// A builder uses a distinct view of the immutable binding. The host
+	// context itself must never implement OwnershipPermit.
+	constructionScope boundContext
 )
 
 // BindExecution enables cursor admission on the original managed VM callback.
@@ -52,6 +56,27 @@ func BindPrivate(parent context.Context, owner ownership.Owner, reporter Reporte
 	}
 
 	return ctx, ctx.permit
+}
+
+// NewConstructionScope projects only an original VM callback for a registered
+// builder. Derived requests and private SDK scopes cannot issue this permit.
+func NewConstructionScope(ctx context.Context) context.Context {
+	switch c := ctx.(type) {
+	case *executionContext:
+		return (*constructionScope)(&c.boundContext)
+	case executionContextWithAfterFunc:
+		return (*constructionScope)(&c.boundContext)
+	default:
+		return ctx
+	}
+}
+
+func (c *constructionScope) OwnershipPermit() ownership.Permit {
+	return c.permit
+}
+
+func (c *constructionScope) ConstructionRequest() context.Context {
+	return c.parentContext
 }
 
 // A derived host or private request can still isolate traversal callbacks.

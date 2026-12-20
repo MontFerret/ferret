@@ -12,7 +12,7 @@ func RegisterLib(ns runtime.Namespace) {
 	canonical.Function().A1().
 		Add("count_distinct", CountDistinct).
 		Add("count", countFQL).
-		Add("reverse", Reverse)
+		Add("reverse", reverseFQL)
 
 	canonical.Function().A2().
 		Add("includes", Includes)

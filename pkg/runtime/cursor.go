@@ -332,7 +332,11 @@ func openPrivate[T any](scope, ctx context.Context, handle bool, open func(conte
 			return
 		}
 
-		err = ticket.AbortFactory(candidate, err)
+		if _, ok := scope.(ownership.ConstructionScope); ok {
+			err = ticket.AbortConstruction(candidate, err)
+		} else {
+			err = ticket.AbortFactory(candidate, err)
+		}
 	}()
 
 	output, err := open(ctx)

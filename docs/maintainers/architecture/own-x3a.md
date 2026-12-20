@@ -19,9 +19,11 @@ retains its register and frame cleanup rules. The native engine and retained
 debug execution stay on their existing paths. [OWN.X3b](#managed-traversal-in-ownx3b)
 extends the opt-in path to compiled `FOR` loops and standard `count()`.
 [OWN.X3c](#managed-event-waits-in-ownx3c) covers compiled event waits.
-General construction, provider migration, codecs, engine delivery and
-bytecode migration remain separate. Do not enable this option for arbitrary
-unmigrated modules.
+[OWN.X3d](#managed-collection-construction-in-ownx3d) covers four standard
+collection builders. Other producers, provider migration, codecs, engine
+delivery and bytecode migration remain separate. Activation and performance
+decisions remain open. Do not enable this option for arbitrary unmigrated
+modules.
 
 ## Migrating producers
 
@@ -255,6 +257,42 @@ See the [commit and rollback tests](../../../pkg/vm/managed_wait_setup_test.go),
 [recovery boundaries](../../../pkg/vm/managed_wait_single_boundary_test.go),
 [group reader tests](../../../pkg/vm/managed_wait_reader_test.go) and
 [close and cancellation tests](../../../pkg/vm/managed_wait_close_test.go).
+
+## Managed collection construction in OWN.X3d
+
+For `collections::reverse`, `random::shuffle`, `object::merge` and
+`object::merge_deep`, declare independently closable backing with
+[`runtime.ManagedDestination`](runtime.md#collection-construction-and-migration).
+This also covers `reverse`, `merge` and `merge_recursive` and both merge
+argument forms. The first map supplies the destination factory. String
+reversal, an empty list of maps and mutable merges need no destination grant.
+
+Only the registered builders project the original callback's execution
+permit into `runtime.BuildCollection`. An arbitrary host calling that helper
+directly cannot start a managed opener, even with its original request.
+The host can still call `sdk.Acquire`. The builder passes isolated I/O
+requests to argument inspection, declarations, openers and collection
+methods. A custom `ForEach` can supply per-item values and cancellation
+without giving the next copy or write callback access to a saved host
+binding. A provider that detaches its request can delay a blocking write.
+The execution still checks its own cancellation before publication.
+
+Reserve once before the declared opener. The factory owns partial work on
+open failure. After it succeeds, the builder keeps the slot through private
+population and any rollback. Publication moves the same duty to the execution
+before the destination escapes. Keep borrowed sources and elements alive
+independently. Even a scalar result retains the published duty until disposal.
+See the [file and cancellation tests](../../../pkg/vm/managed_construction_test.go).
+
+In the [overlap test](../../../pkg/vm/managed_construction_overlap_test.go),
+a cursor and a subscription already occupy two slots. A third admits the
+managed list. After the predicate accepts event 5, the subscription and
+cursor release, so two host calls can each publish 7. The result is 19
+and conversion sees a full account. Disposal releases both publications
+newest first and then the list. With two slots the managed opener never
+starts and a plain list still succeeds. On a failed write, rollback precedes
+subscription and cursor cleanup. The [recovery tests](../../../pkg/vm/managed_construction_recovery_test.go)
+cover reporting before retry or fallback and reuse after a fault.
 
 ## Migrating result consumers
 

@@ -426,11 +426,12 @@ func (s *execState) runtimeErrorFromPanic(r any) error {
 
 	pc := s.errorPC()
 	if s.execution.active() && !s.hasFail && s.pc > 0 && s.pc <= len(s.program.Bytecode) {
-		// The first provider callback can panic before the guard exists.
-		// A caught operation's lastPC no longer describes this wait.
+		// A new host call or wait can panic before raising a failure or
+		// installing a guard. A previous catch's lastPC is stale here.
 		op := s.program.Bytecode[s.pc-1].Opcode
+		hostCall := op == bytecode.OpHCall || op == bytecode.OpProtectedHCall
 		inWait := len(s.guards) != 0 && s.guards[len(s.guards)-1].wait != nil
-		if op == bytecode.OpStream || op == bytecode.OpStreamGroup || inWait {
+		if hostCall || op == bytecode.OpStream || op == bytecode.OpStreamGroup || inWait {
 			pc = s.pc - 1
 		}
 	}

@@ -3,17 +3,17 @@ package collections
 import (
 	"context"
 
+	"github.com/MontFerret/ferret/v2/pkg/internal/invocation"
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
 // Reverse reverses Unicode code points in a string or indexed elements in a list.
-// Lists construct an independent outer list through New, preserving implementation
-// family and backend configuration. Elements remain shallow borrowed references.
+// Lists construct an independent outer list through their factory, preserving
+// implementation family and backend configuration. Elements remain borrowed.
 // Failed or canceled construction is handled by the factory; subsequent failures
 // close the incomplete destination and preserve cleanup errors. Success transfers
 // destination ownership to the caller. The source and its elements are not closed.
-// @param value {String | List} The string or indexed list to reverse.
-// @return {String | List} A reversed string or new list of the source's implementation family.
 func Reverse(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
 	switch col := arg.(type) {
 	case runtime.String:
@@ -33,8 +33,15 @@ func Reverse(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
 	}
 }
 
+// reverse reverses Unicode code points or list elements, preserving the list family.
+// @param value {String | List} The string or indexed list to reverse.
+// @return {String | List} A reversed string or new list of the source's implementation family.
+func reverseFQL(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
+	return Reverse(invocation.NewConstructionScope(ctx), arg)
+}
+
 func reverseList(ctx context.Context, col runtime.List) (runtime.Value, error) {
-	size, err := col.Length(ctx)
+	size, err := col.Length(ownership.ConstructionRequest(ctx))
 	if err != nil {
 		return runtime.None, err
 	}

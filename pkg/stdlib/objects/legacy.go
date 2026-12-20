@@ -61,7 +61,7 @@ func legacyKeepKeys(ctx context.Context, args ...runtime.Value) (runtime.Value, 
 // @return {Map} Shallow merge with cloned or copied values.
 // @deprecated Use object::merge instead.
 func legacyMerge(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
-	return Merge(ctx, args...)
+	return mergeFQL(ctx, args...)
 }
 
 // merge_recursive copies maps into an independent destination, merging nested maps recursively.
@@ -70,7 +70,7 @@ func legacyMerge(ctx context.Context, args ...runtime.Value) (runtime.Value, err
 // @return {Map} Deep merge with cloned or copied values.
 // @deprecated Use object::merge_deep instead.
 func legacyMergeRecursive(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
-	return MergeDeep(ctx, args...)
+	return mergeDeepFQL(ctx, args...)
 }
 
 // zip constructs an object from parallel key and value lists of equal length.

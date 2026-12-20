@@ -61,15 +61,26 @@ FastObject preserves its shape cache and dictionary threshold, and DataSet
 preserves its distinctness policy with fresh membership state.
 
 Operations that construct and fill a destination use `runtime.BuildCollection`.
-It owns the destination from a successful `New` until it is returned and rolls
-it back with one release attempt when population returns an error or unwinds,
-preserving the primary failure and joining a cleanup error on the error path.
-A factory that opens an independently closable destination may implement
-`DestinationProvider` and return `ManagedDestination`; under issued admission
-authority the helper then reserves one slot before `New`, holds the destination
-privately while it is populated and publishes it to the enclosing owner before
-returning it. In-memory destinations never touch the budget, and without issued
-authority the caller owns the destination as the factory contract already says.
+For an independently closable destination, implement `DestinationProvider`
+and return `ManagedDestination(open)`. Resolve the declaration without
+opening anything. The builder uses that opener exactly once on admission.
+A `PlainDestination` uses its declared opener and an undeclared factory uses
+`New`. Both are uncharged. The builder never infers a duty from a returned
+value or a borrowed source.
+
+With issued collection authority, a managed open reserves one slot first.
+A full account refuses the open. A successful open transfers rollback
+responsibility to the builder through population and publication. The
+canonical acquisition takes precedence over `Close`. A foreign or settled
+claim stays untouched. Failure or panic after acceptance releases the
+incomplete destination once and preserves the work failure. Publication
+transfers the original charge to the enclosing owner.
+
+The [four managed FQL builders](own-x3a.md#managed-collection-construction-in-ownx3d)
+receive this authority only in opt-in runs. A host callback that calls
+`BuildCollection` itself, or passes a derived request, gets
+`ErrOwnershipUnavailable` before a managed open. Standalone calls with no
+Ferret owner keep the existing transfer to the caller on success.
 
 `Copy` makes a shallow copy containing the elements; `Clone` makes a deep copy;
 `Clear` removes elements from the existing collection. None replaces `New`.

@@ -3,6 +3,8 @@ package runtime
 import (
 	"context"
 	"fmt"
+
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 )
 
 // MergeMapsInto copies source entries into dst, with later sources winning.
@@ -51,7 +53,7 @@ func mergeMapsInto(ctx context.Context, dst Map, sources []Map, mergeBranch mapB
 	}
 
 	for _, src := range sources {
-		err := src.ForEach(ctx, func(ctx context.Context, value, key Value) (Boolean, error) {
+		visit := func(ctx context.Context, value, key Value) (Boolean, error) {
 			if err := ctx.Err(); err != nil {
 				return false, err
 			}
@@ -61,8 +63,14 @@ func mergeMapsInto(ctx context.Context, dst Map, sources []Map, mergeBranch mapB
 			}
 
 			return true, nil
-		})
-		if err != nil {
+		}
+
+		// Object.ForEach always passes the supplied request through unchanged.
+		if _, native := src.(*Object); !native {
+			visit = ownership.IsolateVisitor(ctx, visit)
+		}
+
+		if err := src.ForEach(ctx, visit); err != nil {
 			return err
 		}
 	}

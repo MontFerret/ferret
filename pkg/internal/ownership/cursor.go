@@ -7,8 +7,10 @@ type (
 	CursorIsolator func(context.Context) context.Context
 
 	// IsolatedCursorRequest identifies a VM request that already has no
-	// admission rights. A nested count still borrows the lender's iterator.
-	IsolatedCursorRequest struct{}
+	// admission rights. Isolate strips a binding reintroduced by a visitor.
+	IsolatedCursorRequest struct {
+		Isolate CursorIsolator
+	}
 
 	// CursorIssuer projects an execution's existing permit for a cursor only.
 	// The internal return type keeps this capability out of ordinary Go contexts.
@@ -29,7 +31,7 @@ type (
 		Cleanup error
 	}
 
-	// CursorPanic carries a synchronous scan's release failure to the managed
+	// CursorPanic carries a synchronous operation's release failure to the managed
 	// panic boundary without assigning it to another run or callback.
 	CursorPanic struct {
 		Payload any
