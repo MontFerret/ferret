@@ -9,6 +9,7 @@ import (
 
 	"github.com/MontFerret/ferret/v2/pkg/compiler"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
+	"github.com/MontFerret/ferret/v2/pkg/sdk"
 	"github.com/MontFerret/ferret/v2/pkg/stdlib"
 )
 
@@ -74,6 +75,64 @@ func TestManagedConstructionMergeDiagnostics(t *testing.T) {
 				start := strings.Index(tc.query, tc.argument)
 				if len(diag.Spans) == 0 || diag.Spans[0].Span.Start != start || diag.Spans[0].Span.End != start+len(tc.argument) {
 					t.Fatalf("spans=%v, want %s at %d", diag.Spans, tc.argument, start)
+				}
+			})
+		})
+	}
+}
+
+// A full account refuses the open before the first source acts. The refusal
+// belongs to the call, as for reverse, and stays catchable by the fallback.
+func TestManagedConstructionMergeRefusal(t *testing.T) {
+	for _, tc := range []struct{ query, call string }{
+		{"RETURN object::merge(holdx(@m))", "object::merge"},
+		{"RETURN merge_recursive([holdx(@m)])", "merge_recursive"},
+	} {
+		t.Run(tc.call, func(t *testing.T) {
+			traversalModes(t, func(t *testing.T, level compiler.OptimizationLevel, policy PanicPolicy) {
+				opens := 0
+				src := &constructionMap{
+					Map: runtime.NewObject(),
+					grant: runtime.ManagedDestination(func(context.Context) (runtime.Map, error) {
+						opens++
+
+						return &builtMap{runtime.NewObject(), func() error { return nil }}, nil
+					}),
+				}
+				var held slotProbe
+				env := mustNewEnvironment(t, WithNamespace(stdlib.New()), WithParam("m", src),
+					WithFunction("holdx", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+						return args[0], held.acquire(ctx)
+					}))
+
+				m := mustNewVM(t, mustCompileAt(t, level, tc.query), WithResourceLimit(1), WithPanicPolicy(policy))
+				out, err := m.Run(t.Context(), env)
+				requireManaged(t, m.Close())
+
+				var diag *RuntimeError
+				if out != nil || !errors.As(err, &diag) || !errors.Is(err, sdk.ErrResourceLimit) || opens != 0 {
+					t.Fatalf("out=%v error=%v opens=%d", out, err, opens)
+				}
+
+				if pos, ok, _ := runtime.InvalidArgumentDetails(err); ok {
+					t.Fatalf("refusal attributed to argument %d: %v", pos, err)
+				}
+
+				start := strings.Index(tc.query, tc.call)
+				if len(diag.Spans) == 0 || diag.Spans[0].Span.Start != start {
+					t.Fatalf("spans=%v, want %s at %d", diag.Spans, tc.call, start)
+				}
+
+				m = mustNewVM(t, mustCompileAt(t, level, tc.query+" ON ERROR RETURN 1"), WithResourceLimit(1), WithPanicPolicy(policy))
+				fallback := mustRunResult(t, m, env)
+				if fallback.Root() != runtime.Int(1) || opens != 0 {
+					t.Fatalf("fallback=%v opens=%d", fallback.Root(), opens)
+				}
+
+				requireManaged(t, fallback.Close())
+				requireManaged(t, m.Close())
+				if held.starts != 2 || held.releases != 2 {
+					t.Fatalf("host slots=%+v", held)
 				}
 			})
 		})

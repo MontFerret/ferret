@@ -18,6 +18,11 @@ type (
 		runtime.Value
 		inspect func(context.Context)
 	}
+
+	declaredMergeSource struct {
+		runtime.Map
+		open func(context.Context) (runtime.Map, error)
+	}
 )
 
 func (l *mergeSourceList) ForEach(ctx context.Context, visit runtime.IndexReadablePredicate) error {
@@ -32,4 +37,8 @@ func (p *mergeCloneProbe) Clone(ctx context.Context) (runtime.Cloneable, error) 
 	clone := *p
 
 	return &clone, nil
+}
+
+func (m *declaredMergeSource) Destination(context.Context) (runtime.DestinationGrant[runtime.Map], error) {
+	return runtime.ManagedDestination(m.open), nil
 }

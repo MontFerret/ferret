@@ -67,3 +67,59 @@ func TestMergeConstructionRequest(t *testing.T) {
 		})
 	}
 }
+
+// A derived host request has lost collection authority. That refusal belongs
+// to the call in both argument forms. An opener failure still belongs to the
+// first source.
+func TestMergeAdmissionAttribution(t *testing.T) {
+	owner, err := ownership.NewExecution(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	ctx := invocation.Isolate(t.Context())
+	permit := owner.PermitContext(ctx)
+	derived := context.WithValue(invocation.BindExecution(ctx, permit, nil), mergeContextKey{}, 42)
+	opens := 0
+	failed := errors.New("open failed")
+	refused := &declaredMergeSource{runtime.NewObject(), func(context.Context) (runtime.Map, error) {
+		opens++
+
+		return runtime.NewObject(), nil
+	}}
+	broken := &declaredMergeSource{runtime.NewObject(), func(context.Context) (runtime.Map, error) {
+		return nil, failed
+	}}
+
+	for name, merge := range map[string]runtime.Function{"merge": objects.Merge, "deep": objects.MergeDeep} {
+		for _, list := range []bool{false, true} {
+			call := func(c context.Context, src runtime.Value) (runtime.Value, error) {
+				if list {
+					return merge(c, runtime.NewArrayWith(src))
+				}
+
+				return merge(c, src)
+			}
+
+			out, err := call(derived, refused)
+			if out != runtime.None || !errors.Is(err, runtime.ErrOwnershipUnavailable) || opens != 0 {
+				t.Fatalf("%s list=%t: out=%v err=%v opens=%d", name, list, out, err, opens)
+			}
+
+			if pos, ok, _ := runtime.InvalidArgumentDetails(err); ok {
+				t.Fatalf("%s list=%t: refusal attributed to argument %d: %v", name, list, pos, err)
+			}
+
+			out, err = call(context.Background(), broken)
+			pos, ok, cause := runtime.InvalidArgumentDetails(err)
+			if out != runtime.None || !ok || pos != 0 || !errors.Is(cause, failed) {
+				t.Fatalf("%s list=%t: out=%v argument=%d found=%t err=%v", name, list, out, pos, ok, err)
+			}
+		}
+	}
+
+	permit.Seal()
+	if err := owner.Drain(); err != nil {
+		t.Fatal(err)
+	}
+}

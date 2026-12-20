@@ -63,14 +63,7 @@ func mergeObjects(ctx context.Context, args []runtime.Value, mergeInto func(cont
 	})
 	if err != nil {
 		if !populated {
-			if failure, ok := err.(*ownership.CursorFailure); ok {
-				err = &ownership.CursorFailure{
-					Work:    mergeArgumentError(failure.Work, 0, listForm, 0),
-					Cleanup: failure.Cleanup,
-				}
-			} else {
-				err = mergeArgumentError(err, 0, listForm, 0)
-			}
+			err = mergeOpenError(err, listForm)
 		}
 
 		return runtime.None, err

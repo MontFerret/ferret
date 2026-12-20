@@ -2,8 +2,10 @@ package objects
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -48,4 +50,23 @@ func mergeArgumentError(err error, index int, listForm bool, offset int) error {
 	}
 
 	return runtime.ArgError(err, index+offset)
+}
+
+// mergeOpenError attributes a failure before population to the first source,
+// which declared and opened the destination. An admission refusal, such as a
+// full account or unavailable authority, belongs to the call instead. A
+// rollback failure stays outside the argument error.
+func mergeOpenError(err error, listForm bool) error {
+	if failure, ok := err.(*ownership.CursorFailure); ok {
+		return &ownership.CursorFailure{
+			Work:    mergeOpenError(failure.Work, listForm),
+			Cleanup: failure.Cleanup,
+		}
+	}
+
+	if errors.Is(err, runtime.ErrAcquisitionLimit) || errors.Is(err, runtime.ErrOwnershipUnavailable) {
+		return err
+	}
+
+	return mergeArgumentError(err, 0, listForm, 0)
 }
