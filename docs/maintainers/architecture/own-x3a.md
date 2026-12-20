@@ -226,6 +226,11 @@ Ferret can signal them but cannot join them through the stream interface.
 Groups share one deadline, `ANY` accepts the first qualifying event and
 `ALL` returns values in declaration order. A matched `ALL` arm or exhausted
 arm retires as soon as its reader exits. A loan also ends its local read.
+If the caller's `Done` has already closed, group workers stop starting
+receives. Before settlement, the guard waits for both worker exit and
+reader cancellation. This preserves the deadline error, its cause and
+queued loans even when child notification is delayed.
+See the [deadline propagation test](../../../pkg/vm/managed_wait_deadline_test.go).
 
 A single wait checks cancellation again when `Read` returns. A group worker
 checks before each receive, including after forwarding a message. If
