@@ -59,6 +59,12 @@ func (g DestinationGrant[T]) Managed() bool {
 // callback's SDK authority alone and derived contexts lack this capability.
 // A managed open there fails with ErrOwnershipUnavailable. With no Ferret
 // owner at all the caller owns the returned destination.
+//
+// Inside a managed VM run, Destination, the opener and populate receive the
+// run's isolated I/O request instead of scope, even for a plain destination.
+// It keeps cancellation and presentation values but no SDK authority, so
+// sdk.Acquire and sdk.WithPrivate fail there. Acquire host resources before
+// or after the build.
 func BuildCollection[T Collection](scope context.Context, factory Factory[T], populate func(context.Context, T) error) (T, error) {
 	var zero T
 	if factory == nil || populate == nil {

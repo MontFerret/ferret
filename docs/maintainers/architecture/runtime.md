@@ -82,6 +82,14 @@ receive this authority only in opt-in runs. A host callback that calls
 `ErrOwnershipUnavailable` before a managed open. Standalone calls with no
 Ferret owner keep the existing transfer to the caller on success.
 
+Inside an opt-in managed run, the declaration, the opener and population
+receive the run's isolated I/O request rather than the caller's context, even
+for a plain destination. It keeps cancellation and presentation values but
+carries no SDK authority, so `sdk.Acquire` and `sdk.WithPrivate` fail inside
+these callbacks. Acquire host resources before or after the build. A host that
+calls the exported `collections.Reverse`, `objects.Merge`, `objects.MergeDeep`
+or `random.Shuffle` directly passes the same request to collection methods.
+
 `Copy` makes a shallow copy containing the elements; `Clone` makes a deep copy;
 `Clear` removes elements from the existing collection. None replaces `New`.
 Construction may perform I/O or fail and must honor the caller's context when

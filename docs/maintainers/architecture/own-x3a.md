@@ -275,7 +275,8 @@ reversal, an empty list of maps and mutable merges need no destination grant.
 Only the registered builders project the original callback's execution
 permit into `runtime.BuildCollection`. An arbitrary host calling that helper
 directly cannot start a managed opener, even with its original request.
-The host can still call `sdk.Acquire`. The builder passes isolated I/O
+The host can still call `sdk.Acquire` before or after the build, but not
+inside its declaration, opener or population. The builder passes isolated I/O
 requests to argument inspection, declarations, openers and collection
 methods. A custom `ForEach` can supply per-item values and cancellation
 without giving the next copy or write callback access to a saved host

@@ -123,6 +123,58 @@ func TestExecutionConstructionIsolation(t *testing.T) {
 	}
 }
 
+// A direct build under a VM host's binding hands every callback the run's
+// isolated request, even for a plain destination. Presentation values and
+// cancellation survive; SDK authority does not.
+func TestExecutionConstructionPlainIsolation(t *testing.T) {
+	owner := newExecution(t, 1)
+	request := invocation.Isolate(t.Context())
+	issued := invocation.BindExecution(request, owner.PermitContext(request), nil)
+	var presented any
+	isolated := func(stage string, ctx context.Context) {
+		t.Helper()
+		if _, _, err := invocation.Authority(ctx); !errors.Is(err, ownership.ErrMissing) {
+			t.Fatalf("%s authority: %v", stage, err)
+		}
+
+		if ctx.Value(presentationKey{}) != presented || ctx.Done() != request.Done() {
+			t.Fatalf("%s did not receive the isolated request", stage)
+		}
+	}
+	factory := declaredListFactory{declare: func(ctx context.Context) runtime.DestinationGrant[runtime.List] {
+		isolated("declaration", ctx)
+
+		return runtime.PlainDestination(func(ctx context.Context) (runtime.List, error) {
+			isolated("opener", ctx)
+
+			return runtime.NewArray(1), nil
+		})
+	}}
+	populate := func(ctx context.Context, list runtime.List) error {
+		isolated("population", ctx)
+
+		return list.Append(ctx, runtime.Int(7))
+	}
+	for name, scope := range map[string]context.Context{
+		"issued":  issued,
+		"derived": context.WithValue(issued, presentationKey{}, 42),
+	} {
+		presented = scope.Value(presentationKey{})
+		list, err := runtime.BuildCollection(scope, factory, populate)
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+
+		if length, err := list.Length(t.Context()); err != nil || length != 1 {
+			t.Fatalf("%s length=%d err=%v", name, length, err)
+		}
+	}
+
+	if err := owner.Drain(); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestExecutionConstructionSealJoinsRollback(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		owner := newExecution(t, 1)
