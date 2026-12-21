@@ -54,6 +54,12 @@ func reverseList(ctx context.Context, col runtime.List) (runtime.Value, error) {
 	// returned; BuildCollection rolls it back once if population fails or
 	// panics, keeping the source and its elements borrowed.
 	result, err := runtime.BuildCollection(ctx, col, func(ctx context.Context, result runtime.List) error {
+		src, nativeSrc := col.(*runtime.Array)
+		dst, nativeDst := result.(*runtime.Array)
+		if nativeSrc && nativeDst {
+			return reverseArray(ctx, src, dst, size)
+		}
+
 		for i := size; i > 0; i-- {
 			item, err := col.At(ctx, i-1)
 			if err != nil {
@@ -72,4 +78,21 @@ func reverseList(ctx context.Context, col runtime.List) (runtime.Value, error) {
 	}
 
 	return result, nil
+}
+
+// Keep both calls inline for native arrays. Construction and cleanup still
+// belong to BuildCollection, and wrappers keep their own At and Append.
+func reverseArray(ctx context.Context, src, dst *runtime.Array, size runtime.Int) error {
+	for i := size; i > 0; i-- {
+		item, err := src.At(ctx, i-1)
+		if err != nil {
+			return err
+		}
+
+		if err := dst.Append(ctx, item); err != nil {
+			return err
+		}
+	}
+
+	return nil
 }
