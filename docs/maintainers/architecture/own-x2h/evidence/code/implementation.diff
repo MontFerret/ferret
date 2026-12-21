@@ -1,0 +1,64 @@
+diff --git a/G/pkg/internal/lifetime/boundary.go b/H/pkg/internal/lifetime/boundary.go
+index eb1959b..4a9d9a6 100644
+--- a/G/pkg/internal/lifetime/boundary.go
++++ b/H/pkg/internal/lifetime/boundary.go
+@@ -18,0 +19,5 @@ type (
++	// entry keeps a single read paired with its forwarding parent.
++	entry struct {
++		parent context.Context
++		value  any
++	}
+@@ -140,7 +145,18 @@ func lookup(ctx context.Context) handle {
+-	if ctx != nil {
+-		switch v := ctx.Value(key{}).(type) {
+-		case *Boundary:
+-			return handle{v.r, v}
+-		case *Root:
+-			return handle{v, nil}
+-		}
++	return decodeAuthority(authorityValue(ctx))
++}
++
++// Always ask the incoming context, even when there is a structural parent.
++func authorityValue(ctx context.Context) any {
++	if ctx == nil {
++		return nil
++	}
++
++	return ctx.Value(key{})
++}
++
++func decodeAuthority(value any) handle {
++	switch v := value.(type) {
++	case *Boundary:
++		return handle{v.r, v}
++	case *Root:
++		return handle{v, nil}
+@@ -147,0 +164 @@ func lookup(ctx context.Context) handle {
++
+@@ -151 +168 @@ func Open(ctx context.Context, build bool) (context.Context, *Boundary) {
+-	if p := lookup(ctx); p.r != nil {
++	if p := decodeAuthority(authorityValue(ctx)); p.r != nil {
+@@ -162 +179,11 @@ func (s *Boundary) Enter(ctx context.Context, enclosing *Boundary, build bool) b
+-	p := lookup(ctx)
++	return Entry(ctx).Into(s, enclosing, build)
++}
++
++// Entry reads the supplied context once. Use the result immediately with Into.
++func Entry(ctx context.Context) entry {
++	return entry{ctx, authorityValue(ctx)}
++}
++
++// Into initializes embedded storage only if the incoming context is managed.
++func (e entry) Into(s *Boundary, enclosing *Boundary, build bool) bool {
++	p := decodeAuthority(e.value)
+@@ -169 +196 @@ func (s *Boundary) Enter(ctx context.Context, enclosing *Boundary, build bool) b
+-	s.parent, s.up, s.r, s.build = ctx, p.s, p.r, build
++	s.parent, s.up, s.r, s.build = e.parent, p.s, p.r, build
+diff --git a/G/pkg/vm/guard.go b/H/pkg/vm/guard.go
+index a6771d1..459b5ab 100644
+--- a/G/pkg/vm/guard.go
++++ b/H/pkg/vm/guard.go
+@@ -85 +85 @@ func (s *execState) iterate(ctx context.Context, src runtime.Iterable, pc int, d
+-		if !it.embedded.Enter(ctx, enclosing, false) {
++		if !lifetime.Entry(ctx).Into(&it.embedded, enclosing, false) {

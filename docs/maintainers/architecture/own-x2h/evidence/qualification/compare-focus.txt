@@ -1,0 +1,6 @@
+reference	top pass/fail/skip/incomplete 67/0/0/0	leaf 196/0/0/0
+candidate	top pass/fail/skip/incomplete 67/0/0/0	leaf 196/0/0/0
+build failures	0	0
+identical cases	217
+added passing cases	0
+differences	0

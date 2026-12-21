@@ -1,0 +1,30 @@
+== G minimum
+go version go1.26.0 darwin/arm64
+darwin
+arm64
+1
+go build ./pkg/... passed
+go test -c seven packages passed
+== G linux386
+go version go1.27.4 darwin/arm64
+linux
+386
+0
+go build ./pkg/... passed
+go vet six packages passed
+go test -c seven packages passed
+== H minimum
+go version go1.26.0 darwin/arm64
+darwin
+arm64
+1
+go build ./pkg/... passed
+go test -c seven packages passed
+== H linux386
+go version go1.27.4 darwin/arm64
+linux
+386
+0
+go build ./pkg/... passed
+go vet six packages passed
+go test -c seven packages passed
