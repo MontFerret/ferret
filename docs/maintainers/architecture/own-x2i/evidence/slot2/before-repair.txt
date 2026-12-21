@@ -1,0 +1,57 @@
+=== RUN   TestScopeLayout
+    layout_test.go:14: Root 48 Boundary 48 node 48 account 96 record 48
+--- PASS: TestScopeLayout (0.00s)
+=== RUN   TestAdmittedWins
+--- PASS: TestAdmittedWins (0.00s)
+=== RUN   TestFirstUseRacesEnd
+    race_test.go:112: starts=0 releases=0
+--- PASS: TestFirstUseRacesEnd (0.00s)
+=== RUN   TestScopeEarlyRelease
+--- PASS: TestScopeEarlyRelease (0.00s)
+=== RUN   TestSiblingUnlink
+--- PASS: TestSiblingUnlink (0.00s)
+=== RUN   TestRootTerminalsShareOneDrain
+--- PASS: TestRootTerminalsShareOneDrain (0.00s)
+=== RUN   TestScopeFirstAdmission
+--- PASS: TestScopeFirstAdmission (0.00s)
+=== RUN   TestSpareAfterJoin
+    spare_test.go:70: starts=3 opens=3 live=3 peak=3 releases=0
+--- FAIL: TestSpareAfterJoin (0.00s)
+=== RUN   TestWrappedEntry
+=== RUN   TestWrappedEntry/missing
+=== RUN   TestWrappedEntry/root
+=== RUN   TestWrappedEntry/scope
+--- PASS: TestWrappedEntry (0.00s)
+    --- PASS: TestWrappedEntry/missing (0.00s)
+    --- PASS: TestWrappedEntry/root (0.00s)
+    --- PASS: TestWrappedEntry/scope (0.00s)
+FAIL
+FAIL	github.com/MontFerret/ferret/v2/pkg/internal/lifetime	0.260s
+=== RUN   TestCX10PendingSettlement
+=== RUN   TestCX10PendingSettlement/handoff/factory-rollback
+=== RUN   TestCX10PendingSettlement/handoff/release
+=== RUN   TestCX10PendingSettlement/handoff/scope
+=== RUN   TestCX10PendingSettlement/dispose/factory-rollback
+=== RUN   TestCX10PendingSettlement/dispose/release
+=== RUN   TestCX10PendingSettlement/dispose/scope
+--- PASS: TestCX10PendingSettlement (0.00s)
+    --- PASS: TestCX10PendingSettlement/handoff/factory-rollback (0.00s)
+    --- PASS: TestCX10PendingSettlement/handoff/release (0.00s)
+    --- PASS: TestCX10PendingSettlement/handoff/scope (0.00s)
+    --- PASS: TestCX10PendingSettlement/dispose/factory-rollback (0.00s)
+    --- PASS: TestCX10PendingSettlement/dispose/release (0.00s)
+    --- PASS: TestCX10PendingSettlement/dispose/scope (0.00s)
+=== RUN   TestCX11Retention
+    owners_test.go:324: positive held=8388832 dropped=32 live=true
+    owners_test.go:324: parent held=8388720 dropped=16 live=true
+    owners_test.go:324: execution held=64 dropped=32 live=false
+    owners_test.go:324: scope held=112 dropped=16 live=false
+    owners_test.go:324: grant held=64 dropped=16 live=false
+--- PASS: TestCX11Retention (0.01s)
+=== RUN   TestLiveChurn
+    owners_test.go:353: live=1 peak=1 pending=0 releases=1000000
+    owners_test.go:353: live=8 peak=8 pending=0 releases=1000000
+--- PASS: TestLiveChurn (0.18s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/xqualification	0.506s
+FAIL

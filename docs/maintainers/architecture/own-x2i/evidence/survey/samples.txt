@@ -1,0 +1,1285 @@
+host darwin arm64 go1.27.4 logical CPUs 12
+GOMAXPROCS=2
+GOGC=100
+GOWORK=off
+GOTOOLCHAIN=local
+GOFLAGS=
+CGO_ENABLED=1
+GOPROXY=off
+limit 5m0s start 2026-12-15T13:52:28.182694Z
+phase survey
+duration 30ms rounds 16
+arms G NG dup=G B0
+binary G 150e4e519805143c5609aa7f07e2f8459c1e45d5621747d20ee63d9d3aadce5d
+options G -test.run=^$ -test.bench=^Benchmark(App)$/^(scan1|scan10|scan100|scan1000|stress10000|borrow1000|measured1000|reverse100|reverse1000|project100|project1000|fixed|native1000|fresh1000|raw1000|lazy1000|refusal|cleanup)$ -test.benchmem -test.benchtime=30ms -test.cpu=2 -test.count=1 -test.timeout=120s
+binary NG 41db3e965dc5806efeb15c0d9538edcfe3031e08fe941d0dab108fcfda8c46ba
+options NG -test.run=^$ -test.bench=^Benchmark(App)$/^(scan1|scan10|scan100|scan1000|stress10000|borrow1000|measured1000|reverse100|reverse1000|project100|project1000|fixed|native1000|fresh1000|raw1000)$ -test.benchmem -test.benchtime=30ms -test.cpu=2 -test.count=1 -test.timeout=120s
+binary dup=G 150e4e519805143c5609aa7f07e2f8459c1e45d5621747d20ee63d9d3aadce5d
+options dup=G -test.run=^$ -test.bench=^Benchmark(App)$/^(scan1|scan10|scan100|scan1000|stress10000|borrow1000|measured1000|reverse100|reverse1000|project100|project1000|fixed|native1000|fresh1000|raw1000|lazy1000|refusal|cleanup)$ -test.benchmem -test.benchtime=30ms -test.cpu=2 -test.count=1 -test.timeout=120s
+binary B0 bf7b8b35fe60e96f930e0e6deede479d2a3386868d61325c2966e76c1fac79c9
+options B0 -test.run=^$ -test.bench=^Benchmark(App)$/^(scan1000|fixed|native1000)$ -test.benchmem -test.benchtime=30ms -test.cpu=2 -test.count=1 -test.timeout=120s
+load { 2.56 2.21 2.22 }
+round 1 arm 1 G 2026-12-15T13:52:28.320033Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     331	    102831 ns/op	   80167 B/op	    9783 allocs/op
+BenchmarkApp/scan10-2        	     412	     84910 ns/op	   62670 B/op	    7515 allocs/op
+BenchmarkApp/scan100-2       	     747	     50476 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkApp/scan1000-2      	     224	    159404 ns/op	  104068 B/op	    3779 allocs/op
+BenchmarkApp/stress10000-2   	      31	   1266477 ns/op	 1040135 B/op	   39779 allocs/op
+BenchmarkApp/borrow1000-2    	     234	    148462 ns/op	   72065 B/op	    2779 allocs/op
+BenchmarkApp/measured1000-2  	     468	     76646 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     122	    293148 ns/op	  326345 B/op	     542 allocs/op
+BenchmarkApp/reverse1000-2   	      75	    467362 ns/op	  437430 B/op	    5789 allocs/op
+BenchmarkApp/project100-2    	      46	    940775 ns/op	  972676 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      40	   1080828 ns/op	 1108242 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   32374	      1117 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     456	     75147 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     224	    157107 ns/op	  104528 B/op	    3787 allocs/op
+BenchmarkApp/raw1000-2       	     224	    156328 ns/op	  102744 B/op	    3758 allocs/op
+BenchmarkApp/lazy1000-2      	      54	    678208 ns/op	  270645 B/op	    7780 allocs/op
+BenchmarkApp/refusal-2       	     342	    108251 ns/op	   18552 B/op	     804 allocs/op
+BenchmarkApp/cleanup-2       	   15571	      2273 ns/op	    1722 B/op	      39 allocs/op
+PASS
+round 1 arm 2 NG 2026-12-15T13:52:29.439661Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     320	    103153 ns/op	   80120 B/op	    9782 allocs/op
+BenchmarkApp/scan10-2        	     414	     85573 ns/op	   62190 B/op	    7505 allocs/op
+BenchmarkApp/scan100-2       	     750	     48845 ns/op	    6905 B/op	     235 allocs/op
+BenchmarkApp/scan1000-2      	     252	    142233 ns/op	   56062 B/op	    2779 allocs/op
+BenchmarkApp/stress10000-2   	      36	   1098199 ns/op	  560107 B/op	   29779 allocs/op
+BenchmarkApp/borrow1000-2    	     273	    131109 ns/op	   24060 B/op	    1779 allocs/op
+BenchmarkApp/measured1000-2  	     446	     78221 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     120	    298243 ns/op	  321545 B/op	     442 allocs/op
+BenchmarkApp/reverse1000-2   	      79	    457526 ns/op	  389428 B/op	    4789 allocs/op
+BenchmarkApp/project100-2    	      42	    922297 ns/op	  972677 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      37	   1092278 ns/op	 1108243 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   32896	      1141 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     450	     75872 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     254	    138315 ns/op	   56525 B/op	    2787 allocs/op
+BenchmarkApp/raw1000-2       	     254	    136367 ns/op	   54744 B/op	    2758 allocs/op
+PASS
+round 1 arm 3 dup=G 2026-12-15T13:52:30.443364Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     366	     96422 ns/op	   80167 B/op	    9783 allocs/op
+BenchmarkApp/scan10-2        	     415	     85778 ns/op	   62670 B/op	    7515 allocs/op
+BenchmarkApp/scan100-2       	     733	     50126 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkApp/scan1000-2      	     230	    158580 ns/op	  104067 B/op	    3779 allocs/op
+BenchmarkApp/stress10000-2   	      33	   1280686 ns/op	 1040152 B/op	   39779 allocs/op
+BenchmarkApp/borrow1000-2    	     246	    146850 ns/op	   72063 B/op	    2779 allocs/op
+BenchmarkApp/measured1000-2  	     469	     76863 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     122	    290842 ns/op	  326345 B/op	     542 allocs/op
+BenchmarkApp/reverse1000-2   	      75	    467240 ns/op	  437430 B/op	    5789 allocs/op
+BenchmarkApp/project100-2    	      46	    935993 ns/op	  972664 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      40	   1087423 ns/op	 1108238 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   29028	      1155 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     447	     75886 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     220	    160373 ns/op	  104530 B/op	    3787 allocs/op
+BenchmarkApp/raw1000-2       	     223	    157331 ns/op	  102744 B/op	    3758 allocs/op
+BenchmarkApp/lazy1000-2      	      56	    685206 ns/op	  270654 B/op	    7780 allocs/op
+BenchmarkApp/refusal-2       	     337	    111648 ns/op	   18553 B/op	     804 allocs/op
+BenchmarkApp/cleanup-2       	   15807	      2295 ns/op	    1722 B/op	      39 allocs/op
+PASS
+round 1 arm 4 B0 2026-12-15T13:52:31.21596Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     212	    162272 ns/op	   56472 B/op	    2784 allocs/op
+BenchmarkApp/fixed-2            	   31903	      1080 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkApp/native1000-2       	     390	     89512 ns/op	   24468 B/op	    1784 allocs/op
+PASS
+load { 2.56 2.21 2.22 }
+round 2 arm 1 B0 2026-12-15T13:52:31.750967Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     238	    154302 ns/op	   56471 B/op	    2784 allocs/op
+BenchmarkApp/fixed-2            	   33836	      1082 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkApp/native1000-2       	     398	     89091 ns/op	   24468 B/op	    1784 allocs/op
+PASS
+round 2 arm 2 dup=G 2026-12-15T13:52:31.915562Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     358	     98328 ns/op	   80167 B/op	    9783 allocs/op
+BenchmarkApp/scan10-2        	     410	     87296 ns/op	   62671 B/op	    7515 allocs/op
+BenchmarkApp/scan100-2       	     706	     50975 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkApp/scan1000-2      	     223	    160339 ns/op	  104066 B/op	    3779 allocs/op
+BenchmarkApp/stress10000-2   	      28	   1271881 ns/op	 1040129 B/op	   39779 allocs/op
+BenchmarkApp/borrow1000-2    	     244	    148263 ns/op	   72063 B/op	    2779 allocs/op
+BenchmarkApp/measured1000-2  	     468	     76543 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     100	    301622 ns/op	  326347 B/op	     542 allocs/op
+BenchmarkApp/reverse1000-2   	      76	    462729 ns/op	  437433 B/op	    5789 allocs/op
+BenchmarkApp/project100-2    	      46	    931743 ns/op	  972671 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      39	   1074451 ns/op	 1108229 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   30583	      1126 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     457	     75974 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     220	    159981 ns/op	  104529 B/op	    3787 allocs/op
+BenchmarkApp/raw1000-2       	     211	    165240 ns/op	  102744 B/op	    3758 allocs/op
+BenchmarkApp/lazy1000-2      	      50	    700728 ns/op	  270648 B/op	    7780 allocs/op
+BenchmarkApp/refusal-2       	     333	    111571 ns/op	   18553 B/op	     804 allocs/op
+BenchmarkApp/cleanup-2       	   15810	      2284 ns/op	    1722 B/op	      39 allocs/op
+PASS
+round 2 arm 3 NG 2026-12-15T13:52:32.669108Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     349	     97351 ns/op	   80120 B/op	    9782 allocs/op
+BenchmarkApp/scan10-2        	     410	     86041 ns/op	   62190 B/op	    7505 allocs/op
+BenchmarkApp/scan100-2       	     752	     49074 ns/op	    6905 B/op	     235 allocs/op
+BenchmarkApp/scan1000-2      	     253	    141578 ns/op	   56062 B/op	    2779 allocs/op
+BenchmarkApp/stress10000-2   	      39	   1053576 ns/op	  560097 B/op	   29779 allocs/op
+BenchmarkApp/borrow1000-2    	     283	    126266 ns/op	   24060 B/op	    1779 allocs/op
+BenchmarkApp/measured1000-2  	     453	     78678 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     122	    291647 ns/op	  321549 B/op	     442 allocs/op
+BenchmarkApp/reverse1000-2   	      79	    440185 ns/op	  389429 B/op	    4789 allocs/op
+BenchmarkApp/project100-2    	      48	    943808 ns/op	  972687 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      39	   1110296 ns/op	 1108237 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   27934	      1206 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     434	     77543 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     253	    137940 ns/op	   56524 B/op	    2787 allocs/op
+BenchmarkApp/raw1000-2       	     259	    135409 ns/op	   54744 B/op	    2758 allocs/op
+PASS
+round 2 arm 4 G 2026-12-15T13:52:33.319713Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     379	     96695 ns/op	   80168 B/op	    9783 allocs/op
+BenchmarkApp/scan10-2        	     417	     85093 ns/op	   62670 B/op	    7515 allocs/op
+BenchmarkApp/scan100-2       	     750	     50361 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkApp/scan1000-2      	     228	    158703 ns/op	  104066 B/op	    3779 allocs/op
+BenchmarkApp/stress10000-2   	      32	   1263982 ns/op	 1040129 B/op	   39779 allocs/op
+BenchmarkApp/borrow1000-2    	     247	    145112 ns/op	   72064 B/op	    2779 allocs/op
+BenchmarkApp/measured1000-2  	     471	     76059 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     123	    289100 ns/op	  326347 B/op	     542 allocs/op
+BenchmarkApp/reverse1000-2   	      78	    460088 ns/op	  437430 B/op	    5789 allocs/op
+BenchmarkApp/project100-2    	      48	    927849 ns/op	  972664 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      40	   1082522 ns/op	 1108237 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   31048	      1137 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     458	     75214 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     219	    159068 ns/op	  104528 B/op	    3787 allocs/op
+BenchmarkApp/raw1000-2       	     222	    158838 ns/op	  102744 B/op	    3758 allocs/op
+BenchmarkApp/lazy1000-2      	      56	    683944 ns/op	  270651 B/op	    7780 allocs/op
+BenchmarkApp/refusal-2       	     327	    110238 ns/op	   18553 B/op	     804 allocs/op
+BenchmarkApp/cleanup-2       	   15592	      2250 ns/op	    1722 B/op	      39 allocs/op
+PASS
+load { 2.43 2.19 2.21 }
+round 3 arm 1 NG 2026-12-15T13:52:34.092624Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     378	     96018 ns/op	   80120 B/op	    9782 allocs/op
+BenchmarkApp/scan10-2        	     429	     83855 ns/op	   62191 B/op	    7505 allocs/op
+BenchmarkApp/scan100-2       	     745	     48318 ns/op	    6904 B/op	     235 allocs/op
+BenchmarkApp/scan1000-2      	     255	    137920 ns/op	   56063 B/op	    2779 allocs/op
+BenchmarkApp/stress10000-2   	      37	   1066099 ns/op	  560096 B/op	   29779 allocs/op
+BenchmarkApp/borrow1000-2    	     291	    123232 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/measured1000-2  	     460	     77374 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     123	    289863 ns/op	  321550 B/op	     442 allocs/op
+BenchmarkApp/reverse1000-2   	      80	    439701 ns/op	  389422 B/op	    4789 allocs/op
+BenchmarkApp/project100-2    	      44	    942997 ns/op	  972668 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      37	   1084961 ns/op	 1108237 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   32665	      1127 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     430	     79447 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     249	    139647 ns/op	   56525 B/op	    2787 allocs/op
+BenchmarkApp/raw1000-2       	     252	    136899 ns/op	   54744 B/op	    2758 allocs/op
+PASS
+round 3 arm 2 dup=G 2026-12-15T13:52:34.736027Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     372	     96732 ns/op	   80168 B/op	    9783 allocs/op
+BenchmarkApp/scan10-2        	     428	     86250 ns/op	   62670 B/op	    7515 allocs/op
+BenchmarkApp/scan100-2       	     714	     50626 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkApp/scan1000-2      	     229	    160838 ns/op	  104067 B/op	    3779 allocs/op
+BenchmarkApp/stress10000-2   	      33	   1289620 ns/op	 1040139 B/op	   39779 allocs/op
+BenchmarkApp/borrow1000-2    	     246	    145404 ns/op	   72064 B/op	    2779 allocs/op
+BenchmarkApp/measured1000-2  	     469	     75221 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     121	    291385 ns/op	  326347 B/op	     542 allocs/op
+BenchmarkApp/reverse1000-2   	      76	    463990 ns/op	  437431 B/op	    5789 allocs/op
+BenchmarkApp/project100-2    	      42	    934094 ns/op	  972678 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      42	   1081320 ns/op	 1108237 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   29419	      1142 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     462	     75685 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     219	    159757 ns/op	  104529 B/op	    3787 allocs/op
+BenchmarkApp/raw1000-2       	     223	    157723 ns/op	  102744 B/op	    3758 allocs/op
+BenchmarkApp/lazy1000-2      	      51	    671291 ns/op	  270647 B/op	    7780 allocs/op
+BenchmarkApp/refusal-2       	     346	    108924 ns/op	   18553 B/op	     804 allocs/op
+BenchmarkApp/cleanup-2       	   15894	      2231 ns/op	    1722 B/op	      39 allocs/op
+PASS
+round 3 arm 3 B0 2026-12-15T13:52:35.502041Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     234	    154661 ns/op	   56471 B/op	    2784 allocs/op
+BenchmarkApp/fixed-2            	   33486	      1095 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkApp/native1000-2       	     405	     88683 ns/op	   24469 B/op	    1784 allocs/op
+PASS
+round 3 arm 4 G 2026-12-15T13:52:35.666345Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     367	     97331 ns/op	   80169 B/op	    9783 allocs/op
+BenchmarkApp/scan10-2        	     408	     85888 ns/op	   62671 B/op	    7515 allocs/op
+BenchmarkApp/scan100-2       	     766	     50329 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkApp/scan1000-2      	     220	    162579 ns/op	  104067 B/op	    3779 allocs/op
+BenchmarkApp/stress10000-2   	      33	   1275894 ns/op	 1040134 B/op	   39779 allocs/op
+BenchmarkApp/borrow1000-2    	     235	    147408 ns/op	   72064 B/op	    2779 allocs/op
+BenchmarkApp/measured1000-2  	     466	     76423 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     122	    292227 ns/op	  326352 B/op	     542 allocs/op
+BenchmarkApp/reverse1000-2   	      76	    467069 ns/op	  437431 B/op	    5789 allocs/op
+BenchmarkApp/project100-2    	      48	    936734 ns/op	  972676 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      42	   1080223 ns/op	 1108244 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   31311	      1129 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     460	     75376 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     222	    156137 ns/op	  104528 B/op	    3787 allocs/op
+BenchmarkApp/raw1000-2       	     225	    157704 ns/op	  102744 B/op	    3758 allocs/op
+BenchmarkApp/lazy1000-2      	      52	    683291 ns/op	  270643 B/op	    7780 allocs/op
+BenchmarkApp/refusal-2       	     332	    110090 ns/op	   18553 B/op	     804 allocs/op
+BenchmarkApp/cleanup-2       	   15444	      2295 ns/op	    1722 B/op	      39 allocs/op
+PASS
+load { 2.43 2.19 2.21 }
+round 4 arm 1 G 2026-12-15T13:52:36.440025Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     378	     96612 ns/op	   80168 B/op	    9783 allocs/op
+BenchmarkApp/scan10-2        	     411	     85568 ns/op	   62670 B/op	    7515 allocs/op
+BenchmarkApp/scan100-2       	     724	     50608 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkApp/scan1000-2      	     223	    160628 ns/op	  104069 B/op	    3779 allocs/op
+BenchmarkApp/stress10000-2   	      32	   1259622 ns/op	 1040142 B/op	   39779 allocs/op
+BenchmarkApp/borrow1000-2    	     237	    148492 ns/op	   72066 B/op	    2779 allocs/op
+BenchmarkApp/measured1000-2  	     475	     75791 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     100	    302853 ns/op	  326348 B/op	     542 allocs/op
+BenchmarkApp/reverse1000-2   	      74	    473795 ns/op	  437428 B/op	    5789 allocs/op
+BenchmarkApp/project100-2    	      48	    970523 ns/op	  972677 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      42	   1097097 ns/op	 1108241 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   30556	      1150 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     459	     75749 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     222	    157853 ns/op	  104528 B/op	    3787 allocs/op
+BenchmarkApp/raw1000-2       	     223	    156508 ns/op	  102744 B/op	    3758 allocs/op
+BenchmarkApp/lazy1000-2      	      55	    681525 ns/op	  270650 B/op	    7780 allocs/op
+BenchmarkApp/refusal-2       	     342	    110162 ns/op	   18553 B/op	     804 allocs/op
+BenchmarkApp/cleanup-2       	   15258	      2319 ns/op	    1722 B/op	      39 allocs/op
+PASS
+round 4 arm 2 B0 2026-12-15T13:52:37.207437Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     231	    155633 ns/op	   56472 B/op	    2784 allocs/op
+BenchmarkApp/fixed-2            	   33480	      1107 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkApp/native1000-2       	     400	     86628 ns/op	   24467 B/op	    1784 allocs/op
+PASS
+round 4 arm 3 dup=G 2026-12-15T13:52:37.369078Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     370	     97219 ns/op	   80168 B/op	    9783 allocs/op
+BenchmarkApp/scan10-2        	     426	     83934 ns/op	   62670 B/op	    7515 allocs/op
+BenchmarkApp/scan100-2       	     733	     50516 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkApp/scan1000-2      	     225	    158549 ns/op	  104068 B/op	    3779 allocs/op
+BenchmarkApp/stress10000-2   	      31	   1259183 ns/op	 1040136 B/op	   39779 allocs/op
+BenchmarkApp/borrow1000-2    	     243	    143786 ns/op	   72064 B/op	    2779 allocs/op
+BenchmarkApp/measured1000-2  	     478	     74949 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     100	    306283 ns/op	  326348 B/op	     542 allocs/op
+BenchmarkApp/reverse1000-2   	      75	    475791 ns/op	  437430 B/op	    5789 allocs/op
+BenchmarkApp/project100-2    	      48	    946679 ns/op	  972685 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      39	   1076940 ns/op	 1108230 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   30334	      1140 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     446	     76087 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     219	    160904 ns/op	  104528 B/op	    3787 allocs/op
+BenchmarkApp/raw1000-2       	     225	    157248 ns/op	  102744 B/op	    3758 allocs/op
+BenchmarkApp/lazy1000-2      	      55	    687202 ns/op	  270655 B/op	    7780 allocs/op
+BenchmarkApp/refusal-2       	     331	    109732 ns/op	   18552 B/op	     804 allocs/op
+BenchmarkApp/cleanup-2       	   15616	      2278 ns/op	    1722 B/op	      39 allocs/op
+PASS
+round 4 arm 4 NG 2026-12-15T13:52:38.131634Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     376	     95638 ns/op	   80120 B/op	    9782 allocs/op
+BenchmarkApp/scan10-2        	     421	     84285 ns/op	   62190 B/op	    7505 allocs/op
+BenchmarkApp/scan100-2       	     776	     48373 ns/op	    6904 B/op	     235 allocs/op
+BenchmarkApp/scan1000-2      	     258	    138431 ns/op	   56063 B/op	    2779 allocs/op
+BenchmarkApp/stress10000-2   	      36	   1041071 ns/op	  560105 B/op	   29779 allocs/op
+BenchmarkApp/borrow1000-2    	     285	    125613 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/measured1000-2  	     450	     77645 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     120	    298145 ns/op	  321544 B/op	     442 allocs/op
+BenchmarkApp/reverse1000-2   	      79	    451075 ns/op	  389432 B/op	    4789 allocs/op
+BenchmarkApp/project100-2    	      45	    942458 ns/op	  972668 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      40	   1071588 ns/op	 1108252 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   32294	      1119 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     441	     76973 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     252	    136621 ns/op	   56524 B/op	    2787 allocs/op
+BenchmarkApp/raw1000-2       	     253	    138133 ns/op	   54744 B/op	    2758 allocs/op
+PASS
+load { 2.40 2.18 2.21 }
+round 5 arm 1 dup=G 2026-12-15T13:52:38.782688Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     382	     95697 ns/op	   80168 B/op	    9783 allocs/op
+BenchmarkApp/scan10-2        	     422	     84026 ns/op	   62670 B/op	    7515 allocs/op
+BenchmarkApp/scan100-2       	     742	     50627 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkApp/scan1000-2      	     222	    162352 ns/op	  104068 B/op	    3779 allocs/op
+BenchmarkApp/stress10000-2   	      32	   1244724 ns/op	 1040133 B/op	   39779 allocs/op
+BenchmarkApp/borrow1000-2    	     241	    146504 ns/op	   72064 B/op	    2779 allocs/op
+BenchmarkApp/measured1000-2  	     459	     75802 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     121	    293340 ns/op	  326346 B/op	     542 allocs/op
+BenchmarkApp/reverse1000-2   	      76	    462374 ns/op	  437431 B/op	    5789 allocs/op
+BenchmarkApp/project100-2    	      49	    939116 ns/op	  972679 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      42	   1089521 ns/op	 1108240 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   30709	      1143 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     462	     73961 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     220	    158847 ns/op	  104528 B/op	    3787 allocs/op
+BenchmarkApp/raw1000-2       	     225	    156175 ns/op	  102744 B/op	    3758 allocs/op
+BenchmarkApp/lazy1000-2      	      54	    675848 ns/op	  270643 B/op	    7780 allocs/op
+BenchmarkApp/refusal-2       	     338	    111431 ns/op	   18552 B/op	     804 allocs/op
+BenchmarkApp/cleanup-2       	   15782	      2279 ns/op	    1722 B/op	      39 allocs/op
+PASS
+round 5 arm 2 B0 2026-12-15T13:52:39.556144Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     230	    152874 ns/op	   56471 B/op	    2784 allocs/op
+BenchmarkApp/fixed-2            	   34324	      1102 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkApp/native1000-2       	     399	     88919 ns/op	   24467 B/op	    1784 allocs/op
+PASS
+round 5 arm 3 G 2026-12-15T13:52:39.719969Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     372	     97442 ns/op	   80168 B/op	    9783 allocs/op
+BenchmarkApp/scan10-2        	     417	     84545 ns/op	   62671 B/op	    7515 allocs/op
+BenchmarkApp/scan100-2       	     733	     50386 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkApp/scan1000-2      	     225	    161895 ns/op	  104066 B/op	    3779 allocs/op
+BenchmarkApp/stress10000-2   	      32	   1261832 ns/op	 1040137 B/op	   39779 allocs/op
+BenchmarkApp/borrow1000-2    	     241	    148650 ns/op	   72063 B/op	    2779 allocs/op
+BenchmarkApp/measured1000-2  	     460	     76550 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     121	    294928 ns/op	  326345 B/op	     542 allocs/op
+BenchmarkApp/reverse1000-2   	      75	    465339 ns/op	  437430 B/op	    5789 allocs/op
+BenchmarkApp/project100-2    	      43	    930870 ns/op	  972680 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      42	   1088536 ns/op	 1108240 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   30764	      1145 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     458	     75238 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     217	    161310 ns/op	  104528 B/op	    3787 allocs/op
+BenchmarkApp/raw1000-2       	     228	    155717 ns/op	  102744 B/op	    3758 allocs/op
+BenchmarkApp/lazy1000-2      	      56	    690005 ns/op	  270648 B/op	    7780 allocs/op
+BenchmarkApp/refusal-2       	     330	    111832 ns/op	   18553 B/op	     804 allocs/op
+BenchmarkApp/cleanup-2       	   15403	      2301 ns/op	    1722 B/op	      39 allocs/op
+PASS
+round 5 arm 4 NG 2026-12-15T13:52:40.488865Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     375	     96651 ns/op	   80120 B/op	    9782 allocs/op
+BenchmarkApp/scan10-2        	     390	     85729 ns/op	   62190 B/op	    7505 allocs/op
+BenchmarkApp/scan100-2       	     740	     48763 ns/op	    6905 B/op	     235 allocs/op
+BenchmarkApp/scan1000-2      	     260	    138624 ns/op	   56062 B/op	    2779 allocs/op
+BenchmarkApp/stress10000-2   	      38	   1061039 ns/op	  560099 B/op	   29779 allocs/op
+BenchmarkApp/borrow1000-2    	     290	    126451 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/measured1000-2  	     456	     78699 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     122	    290105 ns/op	  321547 B/op	     442 allocs/op
+BenchmarkApp/reverse1000-2   	      91	    445114 ns/op	  389429 B/op	    4789 allocs/op
+BenchmarkApp/project100-2    	      49	    925453 ns/op	  972658 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      39	   1095937 ns/op	 1108236 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   30045	      1174 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     422	     79643 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     253	    138177 ns/op	   56525 B/op	    2787 allocs/op
+BenchmarkApp/raw1000-2       	     258	    136816 ns/op	   54744 B/op	    2758 allocs/op
+PASS
+load { 2.40 2.18 2.21 }
+round 6 arm 1 NG 2026-12-15T13:52:41.149364Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     376	     96898 ns/op	   80120 B/op	    9782 allocs/op
+BenchmarkApp/scan10-2        	     420	     84953 ns/op	   62190 B/op	    7505 allocs/op
+BenchmarkApp/scan100-2       	     780	     48544 ns/op	    6905 B/op	     235 allocs/op
+BenchmarkApp/scan1000-2      	     255	    138082 ns/op	   56062 B/op	    2779 allocs/op
+BenchmarkApp/stress10000-2   	      38	   1050566 ns/op	  560104 B/op	   29779 allocs/op
+BenchmarkApp/borrow1000-2    	     285	    125823 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/measured1000-2  	     454	     77351 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     122	    294124 ns/op	  321548 B/op	     442 allocs/op
+BenchmarkApp/reverse1000-2   	      79	    445109 ns/op	  389430 B/op	    4789 allocs/op
+BenchmarkApp/project100-2    	      46	    927497 ns/op	  972667 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      40	   1070718 ns/op	 1108239 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   30700	      1139 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     451	     77260 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     255	    137866 ns/op	   56524 B/op	    2787 allocs/op
+BenchmarkApp/raw1000-2       	     255	    137218 ns/op	   54744 B/op	    2758 allocs/op
+PASS
+round 6 arm 2 G 2026-12-15T13:52:41.798422Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     361	     95124 ns/op	   80169 B/op	    9783 allocs/op
+BenchmarkApp/scan10-2        	     411	     85438 ns/op	   62671 B/op	    7515 allocs/op
+BenchmarkApp/scan100-2       	     742	     50873 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkApp/scan1000-2      	     222	    161294 ns/op	  104066 B/op	    3779 allocs/op
+BenchmarkApp/stress10000-2   	      31	   1345219 ns/op	 1040140 B/op	   39779 allocs/op
+BenchmarkApp/borrow1000-2    	     224	    152302 ns/op	   72063 B/op	    2779 allocs/op
+BenchmarkApp/measured1000-2  	     457	     77470 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     120	    294560 ns/op	  326347 B/op	     542 allocs/op
+BenchmarkApp/reverse1000-2   	      75	    475965 ns/op	  437427 B/op	    5789 allocs/op
+BenchmarkApp/project100-2    	      45	    938269 ns/op	  972669 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      39	   1085571 ns/op	 1108233 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   30164	      1143 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     451	     75614 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     217	    161417 ns/op	  104528 B/op	    3787 allocs/op
+BenchmarkApp/raw1000-2       	     219	    159303 ns/op	  102744 B/op	    3758 allocs/op
+BenchmarkApp/lazy1000-2      	      51	    700264 ns/op	  270652 B/op	    7780 allocs/op
+BenchmarkApp/refusal-2       	     330	    111976 ns/op	   18553 B/op	     804 allocs/op
+BenchmarkApp/cleanup-2       	   15721	      2282 ns/op	    1722 B/op	      39 allocs/op
+PASS
+round 6 arm 3 B0 2026-12-15T13:52:42.559784Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     226	    154086 ns/op	   56472 B/op	    2784 allocs/op
+BenchmarkApp/fixed-2            	   31849	      1114 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkApp/native1000-2       	     396	     90796 ns/op	   24467 B/op	    1784 allocs/op
+PASS
+round 6 arm 4 dup=G 2026-12-15T13:52:42.722365Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     369	     96897 ns/op	   80168 B/op	    9783 allocs/op
+BenchmarkApp/scan10-2        	     418	     84460 ns/op	   62671 B/op	    7515 allocs/op
+BenchmarkApp/scan100-2       	     715	     50463 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkApp/scan1000-2      	     220	    161595 ns/op	  104067 B/op	    3779 allocs/op
+BenchmarkApp/stress10000-2   	      32	   1264902 ns/op	 1040129 B/op	   39779 allocs/op
+BenchmarkApp/borrow1000-2    	     234	    149450 ns/op	   72066 B/op	    2779 allocs/op
+BenchmarkApp/measured1000-2  	     463	     76197 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     122	    291444 ns/op	  326347 B/op	     542 allocs/op
+BenchmarkApp/reverse1000-2   	      76	    455912 ns/op	  437429 B/op	    5789 allocs/op
+BenchmarkApp/project100-2    	      42	    929538 ns/op	  972670 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      42	   1089041 ns/op	 1108244 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   31882	      1129 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     453	     78121 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     220	    159285 ns/op	  104529 B/op	    3787 allocs/op
+BenchmarkApp/raw1000-2       	     228	    155776 ns/op	  102744 B/op	    3758 allocs/op
+BenchmarkApp/lazy1000-2      	      50	    683658 ns/op	  270653 B/op	    7780 allocs/op
+BenchmarkApp/refusal-2       	     332	    111771 ns/op	   18553 B/op	     804 allocs/op
+BenchmarkApp/cleanup-2       	   15568	      2275 ns/op	    1722 B/op	      39 allocs/op
+PASS
+load { 2.44 2.20 2.22 }
+round 7 arm 1 B0 2026-12-15T13:52:43.488318Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     236	    153121 ns/op	   56471 B/op	    2784 allocs/op
+BenchmarkApp/fixed-2            	   33465	      1091 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkApp/native1000-2       	     397	     88436 ns/op	   24467 B/op	    1784 allocs/op
+PASS
+round 7 arm 2 G 2026-12-15T13:52:43.651155Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     357	     98458 ns/op	   80168 B/op	    9783 allocs/op
+BenchmarkApp/scan10-2        	     412	     85387 ns/op	   62671 B/op	    7515 allocs/op
+BenchmarkApp/scan100-2       	     726	     51228 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkApp/scan1000-2      	     220	    161666 ns/op	  104066 B/op	    3779 allocs/op
+BenchmarkApp/stress10000-2   	      31	   1275188 ns/op	 1040135 B/op	   39779 allocs/op
+BenchmarkApp/borrow1000-2    	     238	    149407 ns/op	   72064 B/op	    2779 allocs/op
+BenchmarkApp/measured1000-2  	     465	     76233 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     122	    294997 ns/op	  326348 B/op	     542 allocs/op
+BenchmarkApp/reverse1000-2   	      75	    465368 ns/op	  437433 B/op	    5789 allocs/op
+BenchmarkApp/project100-2    	      48	    930203 ns/op	  972674 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      42	   1085626 ns/op	 1108238 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   30834	      1140 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     458	     75210 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     219	    159670 ns/op	  104528 B/op	    3787 allocs/op
+BenchmarkApp/raw1000-2       	     219	    159293 ns/op	  102744 B/op	    3758 allocs/op
+BenchmarkApp/lazy1000-2      	      56	    686400 ns/op	  270653 B/op	    7780 allocs/op
+BenchmarkApp/refusal-2       	     325	    112163 ns/op	   18553 B/op	     804 allocs/op
+BenchmarkApp/cleanup-2       	   15650	      2271 ns/op	    1722 B/op	      39 allocs/op
+PASS
+round 7 arm 3 NG 2026-12-15T13:52:44.422492Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     364	     96840 ns/op	   80120 B/op	    9782 allocs/op
+BenchmarkApp/scan10-2        	     414	     85480 ns/op	   62190 B/op	    7505 allocs/op
+BenchmarkApp/scan100-2       	     764	     48554 ns/op	    6905 B/op	     235 allocs/op
+BenchmarkApp/scan1000-2      	     258	    138454 ns/op	   56062 B/op	    2779 allocs/op
+BenchmarkApp/stress10000-2   	      39	   1047361 ns/op	  560105 B/op	   29779 allocs/op
+BenchmarkApp/borrow1000-2    	     289	    124796 ns/op	   24060 B/op	    1779 allocs/op
+BenchmarkApp/measured1000-2  	     458	     77483 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     121	    294775 ns/op	  321545 B/op	     442 allocs/op
+BenchmarkApp/reverse1000-2   	      80	    444428 ns/op	  389426 B/op	    4789 allocs/op
+BenchmarkApp/project100-2    	      46	    932862 ns/op	  972675 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      42	   1095595 ns/op	 1108244 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   31280	      1126 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     448	     77469 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     252	    136913 ns/op	   56525 B/op	    2787 allocs/op
+BenchmarkApp/raw1000-2       	     256	    136598 ns/op	   54744 B/op	    2758 allocs/op
+PASS
+round 7 arm 4 dup=G 2026-12-15T13:52:45.075517Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     367	     98607 ns/op	   80167 B/op	    9783 allocs/op
+BenchmarkApp/scan10-2        	     393	     87174 ns/op	   62670 B/op	    7515 allocs/op
+BenchmarkApp/scan100-2       	     711	     51692 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkApp/scan1000-2      	     219	    164137 ns/op	  104066 B/op	    3779 allocs/op
+BenchmarkApp/stress10000-2   	      28	   1281176 ns/op	 1040125 B/op	   39779 allocs/op
+BenchmarkApp/borrow1000-2    	     240	    151239 ns/op	   72064 B/op	    2779 allocs/op
+BenchmarkApp/measured1000-2  	     474	     76537 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     120	    296232 ns/op	  326348 B/op	     542 allocs/op
+BenchmarkApp/reverse1000-2   	      75	    467382 ns/op	  437426 B/op	    5789 allocs/op
+BenchmarkApp/project100-2    	      45	    944295 ns/op	  972678 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      39	   1077766 ns/op	 1108231 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   31400	      1118 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     469	     74747 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     218	    159981 ns/op	  104529 B/op	    3787 allocs/op
+BenchmarkApp/raw1000-2       	     224	    157550 ns/op	  102744 B/op	    3758 allocs/op
+BenchmarkApp/lazy1000-2      	      56	    672293 ns/op	  270649 B/op	    7780 allocs/op
+BenchmarkApp/refusal-2       	     337	    110709 ns/op	   18553 B/op	     804 allocs/op
+BenchmarkApp/cleanup-2       	   15841	      2305 ns/op	    1722 B/op	      39 allocs/op
+PASS
+load { 2.44 2.20 2.22 }
+round 8 arm 1 dup=G 2026-12-15T13:52:45.845354Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     373	     97345 ns/op	   80168 B/op	    9783 allocs/op
+BenchmarkApp/scan10-2        	     387	     87677 ns/op	   62672 B/op	    7515 allocs/op
+BenchmarkApp/scan100-2       	     709	     50955 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkApp/scan1000-2      	     224	    159541 ns/op	  104067 B/op	    3779 allocs/op
+BenchmarkApp/stress10000-2   	      30	   1296399 ns/op	 1040134 B/op	   39779 allocs/op
+BenchmarkApp/borrow1000-2    	     240	    148317 ns/op	   72064 B/op	    2779 allocs/op
+BenchmarkApp/measured1000-2  	     468	     75265 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     120	    297637 ns/op	  326349 B/op	     542 allocs/op
+BenchmarkApp/reverse1000-2   	      75	    469138 ns/op	  437429 B/op	    5789 allocs/op
+BenchmarkApp/project100-2    	      48	    929622 ns/op	  972680 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      42	   1094110 ns/op	 1108243 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   32397	      1127 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     447	     75995 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     220	    159141 ns/op	  104528 B/op	    3787 allocs/op
+BenchmarkApp/raw1000-2       	     220	    158259 ns/op	  102744 B/op	    3758 allocs/op
+BenchmarkApp/lazy1000-2      	      51	    695525 ns/op	  270644 B/op	    7780 allocs/op
+BenchmarkApp/refusal-2       	     319	    166985 ns/op	   18553 B/op	     804 allocs/op
+BenchmarkApp/cleanup-2       	    7130	      5146 ns/op	    1722 B/op	      39 allocs/op
+PASS
+round 8 arm 2 NG 2026-12-15T13:52:46.629701Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     301	    105911 ns/op	   80120 B/op	    9782 allocs/op
+BenchmarkApp/scan10-2        	     406	     85477 ns/op	   62190 B/op	    7505 allocs/op
+BenchmarkApp/scan100-2       	     764	     49406 ns/op	    6905 B/op	     235 allocs/op
+BenchmarkApp/scan1000-2      	     248	    144550 ns/op	   56062 B/op	    2779 allocs/op
+BenchmarkApp/stress10000-2   	      34	   1071132 ns/op	  560113 B/op	   29779 allocs/op
+BenchmarkApp/borrow1000-2    	     280	    125676 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/measured1000-2  	     469	     77156 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     122	    292848 ns/op	  321549 B/op	     442 allocs/op
+BenchmarkApp/reverse1000-2   	      80	    443772 ns/op	  389426 B/op	    4789 allocs/op
+BenchmarkApp/project100-2    	      44	    947635 ns/op	  972676 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      40	   1063638 ns/op	 1108241 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   30796	      1132 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     450	     76768 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     253	    137964 ns/op	   56525 B/op	    2787 allocs/op
+BenchmarkApp/raw1000-2       	     260	    134738 ns/op	   54744 B/op	    2758 allocs/op
+PASS
+round 8 arm 3 G 2026-12-15T13:52:47.310822Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     384	     94030 ns/op	   80168 B/op	    9783 allocs/op
+BenchmarkApp/scan10-2        	     420	     82689 ns/op	   62671 B/op	    7515 allocs/op
+BenchmarkApp/scan100-2       	     770	     48552 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkApp/scan1000-2      	     224	    160127 ns/op	  104066 B/op	    3779 allocs/op
+BenchmarkApp/stress10000-2   	      31	   1293290 ns/op	 1040140 B/op	   39779 allocs/op
+BenchmarkApp/borrow1000-2    	     247	    145021 ns/op	   72064 B/op	    2779 allocs/op
+BenchmarkApp/measured1000-2  	     466	     75713 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     123	    289913 ns/op	  326347 B/op	     542 allocs/op
+BenchmarkApp/reverse1000-2   	      78	    461233 ns/op	  437429 B/op	    5789 allocs/op
+BenchmarkApp/project100-2    	      46	    936762 ns/op	  972677 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      39	   1091286 ns/op	 1108233 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   31611	      1143 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     458	     75394 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     222	    160324 ns/op	  104529 B/op	    3787 allocs/op
+BenchmarkApp/raw1000-2       	     222	    158223 ns/op	  102744 B/op	    3758 allocs/op
+BenchmarkApp/lazy1000-2      	      52	    694889 ns/op	  270646 B/op	    7780 allocs/op
+BenchmarkApp/refusal-2       	     328	    110458 ns/op	   18553 B/op	     804 allocs/op
+BenchmarkApp/cleanup-2       	   15696	      2282 ns/op	    1722 B/op	      39 allocs/op
+PASS
+round 8 arm 4 B0 2026-12-15T13:52:48.074401Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     232	    154186 ns/op	   56474 B/op	    2784 allocs/op
+BenchmarkApp/fixed-2            	   33970	      1082 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkApp/native1000-2       	     405	     87316 ns/op	   24468 B/op	    1784 allocs/op
+PASS
+load { 2.49 2.21 2.22 }
+round 9 arm 1 G 2026-12-15T13:52:48.239509Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     364	     95062 ns/op	   80168 B/op	    9783 allocs/op
+BenchmarkApp/scan10-2        	     430	     81549 ns/op	   62671 B/op	    7515 allocs/op
+BenchmarkApp/scan100-2       	     770	     49713 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkApp/scan1000-2      	     222	    161019 ns/op	  104068 B/op	    3779 allocs/op
+BenchmarkApp/stress10000-2   	      33	   1276847 ns/op	 1040146 B/op	   39779 allocs/op
+BenchmarkApp/borrow1000-2    	     242	    147029 ns/op	   72065 B/op	    2779 allocs/op
+BenchmarkApp/measured1000-2  	     475	     74901 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     121	    293228 ns/op	  326344 B/op	     542 allocs/op
+BenchmarkApp/reverse1000-2   	      78	    461939 ns/op	  437434 B/op	    5789 allocs/op
+BenchmarkApp/project100-2    	      46	    921684 ns/op	  972678 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      43	   1102220 ns/op	 1108241 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   31646	      1122 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     440	     76295 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     222	    161109 ns/op	  104530 B/op	    3787 allocs/op
+BenchmarkApp/raw1000-2       	     224	    156527 ns/op	  102744 B/op	    3758 allocs/op
+BenchmarkApp/lazy1000-2      	      52	    681721 ns/op	  270646 B/op	    7780 allocs/op
+BenchmarkApp/refusal-2       	     327	    111576 ns/op	   18553 B/op	     804 allocs/op
+BenchmarkApp/cleanup-2       	   15480	      2308 ns/op	    1722 B/op	      39 allocs/op
+PASS
+round 9 arm 2 NG 2026-12-15T13:52:49.012331Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     366	     97516 ns/op	   80120 B/op	    9782 allocs/op
+BenchmarkApp/scan10-2        	     410	     84969 ns/op	   62190 B/op	    7505 allocs/op
+BenchmarkApp/scan100-2       	     758	     48379 ns/op	    6904 B/op	     235 allocs/op
+BenchmarkApp/scan1000-2      	     255	    138082 ns/op	   56061 B/op	    2779 allocs/op
+BenchmarkApp/stress10000-2   	      37	   1059492 ns/op	  560104 B/op	   29779 allocs/op
+BenchmarkApp/borrow1000-2    	     286	    126302 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/measured1000-2  	     463	     77259 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     123	    290616 ns/op	  321548 B/op	     442 allocs/op
+BenchmarkApp/reverse1000-2   	      79	    447010 ns/op	  389426 B/op	    4789 allocs/op
+BenchmarkApp/project100-2    	      44	    937229 ns/op	  972680 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      39	   1078065 ns/op	 1108237 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   31920	      1122 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     463	     76801 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     253	    137808 ns/op	   56524 B/op	    2787 allocs/op
+BenchmarkApp/raw1000-2       	     260	    135335 ns/op	   54744 B/op	    2758 allocs/op
+PASS
+round 9 arm 3 dup=G 2026-12-15T13:52:49.65865Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     364	     97752 ns/op	   80168 B/op	    9783 allocs/op
+BenchmarkApp/scan10-2        	     405	     85073 ns/op	   62671 B/op	    7515 allocs/op
+BenchmarkApp/scan100-2       	     723	     50480 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkApp/scan1000-2      	     217	    163371 ns/op	  104068 B/op	    3779 allocs/op
+BenchmarkApp/stress10000-2   	      32	   1270333 ns/op	 1040141 B/op	   39779 allocs/op
+BenchmarkApp/borrow1000-2    	     232	    150881 ns/op	   72064 B/op	    2779 allocs/op
+BenchmarkApp/measured1000-2  	     476	     76080 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     100	    303539 ns/op	  326351 B/op	     542 allocs/op
+BenchmarkApp/reverse1000-2   	      74	    469265 ns/op	  437428 B/op	    5789 allocs/op
+BenchmarkApp/project100-2    	      45	    940038 ns/op	  972675 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      38	   1084224 ns/op	 1108230 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   29898	      1149 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     457	     76733 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     223	    160025 ns/op	  104529 B/op	    3787 allocs/op
+BenchmarkApp/raw1000-2       	     218	    159242 ns/op	  102744 B/op	    3758 allocs/op
+BenchmarkApp/lazy1000-2      	      50	    700062 ns/op	  270648 B/op	    7780 allocs/op
+BenchmarkApp/refusal-2       	     332	    111669 ns/op	   18553 B/op	     804 allocs/op
+BenchmarkApp/cleanup-2       	   15597	      2278 ns/op	    1722 B/op	      39 allocs/op
+PASS
+round 9 arm 4 B0 2026-12-15T13:52:50.415836Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     238	    151984 ns/op	   56471 B/op	    2784 allocs/op
+BenchmarkApp/fixed-2            	   32644	      1088 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkApp/native1000-2       	     396	     89178 ns/op	   24468 B/op	    1784 allocs/op
+PASS
+load { 2.49 2.21 2.22 }
+round 10 arm 1 B0 2026-12-15T13:52:50.581246Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     232	    154971 ns/op	   56473 B/op	    2784 allocs/op
+BenchmarkApp/fixed-2            	   33925	      1076 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkApp/native1000-2       	     385	     90969 ns/op	   24468 B/op	    1784 allocs/op
+PASS
+round 10 arm 2 dup=G 2026-12-15T13:52:50.742934Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     363	     97487 ns/op	   80167 B/op	    9783 allocs/op
+BenchmarkApp/scan10-2        	     402	     86852 ns/op	   62671 B/op	    7515 allocs/op
+BenchmarkApp/scan100-2       	     765	     50145 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkApp/scan1000-2      	     222	    160567 ns/op	  104066 B/op	    3779 allocs/op
+BenchmarkApp/stress10000-2   	      33	   1281018 ns/op	 1040147 B/op	   39779 allocs/op
+BenchmarkApp/borrow1000-2    	     243	    146852 ns/op	   72063 B/op	    2779 allocs/op
+BenchmarkApp/measured1000-2  	     464	     75294 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     121	    294860 ns/op	  326348 B/op	     542 allocs/op
+BenchmarkApp/reverse1000-2   	      76	    465539 ns/op	  437432 B/op	    5789 allocs/op
+BenchmarkApp/project100-2    	      48	    924622 ns/op	  972677 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      39	   1082988 ns/op	 1108228 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   29598	      1144 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     456	     75714 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     225	    154794 ns/op	  104528 B/op	    3787 allocs/op
+BenchmarkApp/raw1000-2       	     226	    155592 ns/op	  102744 B/op	    3758 allocs/op
+BenchmarkApp/lazy1000-2      	      52	    692329 ns/op	  270652 B/op	    7780 allocs/op
+BenchmarkApp/refusal-2       	     337	    114788 ns/op	   18553 B/op	     804 allocs/op
+BenchmarkApp/cleanup-2       	   15560	      2307 ns/op	    1722 B/op	      39 allocs/op
+PASS
+round 10 arm 3 NG 2026-12-15T13:52:51.512805Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     346	     98201 ns/op	   80120 B/op	    9782 allocs/op
+BenchmarkApp/scan10-2        	     400	     86214 ns/op	   62190 B/op	    7505 allocs/op
+BenchmarkApp/scan100-2       	     720	     49289 ns/op	    6905 B/op	     235 allocs/op
+BenchmarkApp/scan1000-2      	     255	    138087 ns/op	   56062 B/op	    2779 allocs/op
+BenchmarkApp/stress10000-2   	      36	   1081881 ns/op	  560102 B/op	   29779 allocs/op
+BenchmarkApp/borrow1000-2    	     286	    126870 ns/op	   24060 B/op	    1779 allocs/op
+BenchmarkApp/measured1000-2  	     453	     78177 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     100	    301258 ns/op	  321550 B/op	     442 allocs/op
+BenchmarkApp/reverse1000-2   	      79	    448511 ns/op	  389426 B/op	    4789 allocs/op
+BenchmarkApp/project100-2    	      44	    938433 ns/op	  972678 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      39	   1078577 ns/op	 1108235 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   30588	      1151 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     438	     77571 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     255	    137041 ns/op	   56525 B/op	    2787 allocs/op
+BenchmarkApp/raw1000-2       	     256	    135511 ns/op	   54744 B/op	    2758 allocs/op
+PASS
+round 10 arm 4 G 2026-12-15T13:52:52.146897Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     361	     97833 ns/op	   80168 B/op	    9783 allocs/op
+BenchmarkApp/scan10-2        	     411	     88273 ns/op	   62670 B/op	    7515 allocs/op
+BenchmarkApp/scan100-2       	     742	     50451 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkApp/scan1000-2      	     218	    161618 ns/op	  104067 B/op	    3779 allocs/op
+BenchmarkApp/stress10000-2   	      26	   1318551 ns/op	 1040141 B/op	   39779 allocs/op
+BenchmarkApp/borrow1000-2    	     250	    145305 ns/op	   72064 B/op	    2779 allocs/op
+BenchmarkApp/measured1000-2  	     487	     74208 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     122	    288164 ns/op	  326344 B/op	     542 allocs/op
+BenchmarkApp/reverse1000-2   	      76	    464439 ns/op	  437426 B/op	    5789 allocs/op
+BenchmarkApp/project100-2    	      45	    946593 ns/op	  972675 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      40	   1087130 ns/op	 1108228 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   30770	      1151 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     453	     76065 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     218	    161513 ns/op	  104529 B/op	    3787 allocs/op
+BenchmarkApp/raw1000-2       	     220	    160747 ns/op	  102744 B/op	    3758 allocs/op
+BenchmarkApp/lazy1000-2      	      55	    701443 ns/op	  270647 B/op	    7780 allocs/op
+BenchmarkApp/refusal-2       	     306	    112919 ns/op	   18553 B/op	     804 allocs/op
+BenchmarkApp/cleanup-2       	   15240	      2359 ns/op	    1722 B/op	      39 allocs/op
+PASS
+load { 2.49 2.21 2.22 }
+round 11 arm 1 NG 2026-12-15T13:52:52.912489Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     360	     99205 ns/op	   80121 B/op	    9782 allocs/op
+BenchmarkApp/scan10-2        	     418	     83904 ns/op	   62191 B/op	    7505 allocs/op
+BenchmarkApp/scan100-2       	     758	     48221 ns/op	    6905 B/op	     235 allocs/op
+BenchmarkApp/scan1000-2      	     258	    138194 ns/op	   56061 B/op	    2779 allocs/op
+BenchmarkApp/stress10000-2   	      38	   1054635 ns/op	  560103 B/op	   29779 allocs/op
+BenchmarkApp/borrow1000-2    	     290	    125073 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/measured1000-2  	     463	     77710 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     122	    289634 ns/op	  321548 B/op	     442 allocs/op
+BenchmarkApp/reverse1000-2   	      80	    442430 ns/op	  389424 B/op	    4789 allocs/op
+BenchmarkApp/project100-2    	      44	    937211 ns/op	  972663 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      30	   1094583 ns/op	 1108248 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   30250	      1124 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     446	     76932 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     253	    136976 ns/op	   56524 B/op	    2787 allocs/op
+BenchmarkApp/raw1000-2       	     256	    136502 ns/op	   54744 B/op	    2758 allocs/op
+PASS
+round 11 arm 2 dup=G 2026-12-15T13:52:53.54768Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     351	     98013 ns/op	   80168 B/op	    9783 allocs/op
+BenchmarkApp/scan10-2        	     423	     83682 ns/op	   62671 B/op	    7515 allocs/op
+BenchmarkApp/scan100-2       	     746	     50181 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkApp/scan1000-2      	     225	    160735 ns/op	  104067 B/op	    3779 allocs/op
+BenchmarkApp/stress10000-2   	      30	   1287678 ns/op	 1040129 B/op	   39779 allocs/op
+BenchmarkApp/borrow1000-2    	     243	    149242 ns/op	   72064 B/op	    2779 allocs/op
+BenchmarkApp/measured1000-2  	     460	     78274 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     121	    294773 ns/op	  326344 B/op	     542 allocs/op
+BenchmarkApp/reverse1000-2   	      75	    468179 ns/op	  437431 B/op	    5789 allocs/op
+BenchmarkApp/project100-2    	      44	    953330 ns/op	  972687 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      40	   1078034 ns/op	 1108237 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   30400	      1129 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     445	     76138 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     223	    158087 ns/op	  104528 B/op	    3787 allocs/op
+BenchmarkApp/raw1000-2       	     224	    156475 ns/op	  102744 B/op	    3758 allocs/op
+BenchmarkApp/lazy1000-2      	      51	    692817 ns/op	  270648 B/op	    7780 allocs/op
+BenchmarkApp/refusal-2       	     321	    113003 ns/op	   18553 B/op	     804 allocs/op
+BenchmarkApp/cleanup-2       	   15781	      2273 ns/op	    1722 B/op	      39 allocs/op
+PASS
+round 11 arm 3 B0 2026-12-15T13:52:54.30978Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     240	    153081 ns/op	   56471 B/op	    2784 allocs/op
+BenchmarkApp/fixed-2            	   33415	      1085 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkApp/native1000-2       	     394	     90079 ns/op	   24467 B/op	    1784 allocs/op
+PASS
+round 11 arm 4 G 2026-12-15T13:52:54.474092Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     370	     97091 ns/op	   80170 B/op	    9783 allocs/op
+BenchmarkApp/scan10-2        	     406	     85055 ns/op	   62670 B/op	    7515 allocs/op
+BenchmarkApp/scan100-2       	     746	     50024 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkApp/scan1000-2      	     229	    158995 ns/op	  104067 B/op	    3779 allocs/op
+BenchmarkApp/stress10000-2   	      32	   1265818 ns/op	 1040141 B/op	   39779 allocs/op
+BenchmarkApp/borrow1000-2    	     242	    146249 ns/op	   72065 B/op	    2779 allocs/op
+BenchmarkApp/measured1000-2  	     474	     75217 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     120	    298059 ns/op	  326349 B/op	     542 allocs/op
+BenchmarkApp/reverse1000-2   	      74	    475826 ns/op	  437424 B/op	    5789 allocs/op
+BenchmarkApp/project100-2    	      46	    939046 ns/op	  972679 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      39	   1091196 ns/op	 1108237 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   32246	      1114 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     468	     76434 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     220	    159064 ns/op	  104529 B/op	    3787 allocs/op
+BenchmarkApp/raw1000-2       	     224	    156299 ns/op	  102744 B/op	    3758 allocs/op
+BenchmarkApp/lazy1000-2      	      54	    677515 ns/op	  270653 B/op	    7780 allocs/op
+BenchmarkApp/refusal-2       	     321	    111658 ns/op	   18553 B/op	     804 allocs/op
+BenchmarkApp/cleanup-2       	   15471	      2272 ns/op	    1722 B/op	      39 allocs/op
+PASS
+load { 2.29 2.17 2.21 }
+round 12 arm 1 G 2026-12-15T13:52:55.243555Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     369	     96614 ns/op	   80168 B/op	    9783 allocs/op
+BenchmarkApp/scan10-2        	     420	     83364 ns/op	   62670 B/op	    7515 allocs/op
+BenchmarkApp/scan100-2       	     727	     50564 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkApp/scan1000-2      	     222	    161911 ns/op	  104069 B/op	    3779 allocs/op
+BenchmarkApp/stress10000-2   	      32	   1314358 ns/op	 1040133 B/op	   39779 allocs/op
+BenchmarkApp/borrow1000-2    	     238	    149404 ns/op	   72064 B/op	    2779 allocs/op
+BenchmarkApp/measured1000-2  	     466	     76769 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     100	    302080 ns/op	  326350 B/op	     542 allocs/op
+BenchmarkApp/reverse1000-2   	      75	    468488 ns/op	  437430 B/op	    5789 allocs/op
+BenchmarkApp/project100-2    	      46	    935860 ns/op	  972672 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      39	   1095449 ns/op	 1108230 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   30085	      1142 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     458	     75918 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     220	    160386 ns/op	  104528 B/op	    3787 allocs/op
+BenchmarkApp/raw1000-2       	     231	    154217 ns/op	  102744 B/op	    3758 allocs/op
+BenchmarkApp/lazy1000-2      	      51	    694972 ns/op	  270647 B/op	    7780 allocs/op
+BenchmarkApp/refusal-2       	     334	    112267 ns/op	   18553 B/op	     804 allocs/op
+BenchmarkApp/cleanup-2       	   15597	      2272 ns/op	    1722 B/op	      39 allocs/op
+PASS
+round 12 arm 2 B0 2026-12-15T13:52:56.003121Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     232	    154912 ns/op	   56473 B/op	    2784 allocs/op
+BenchmarkApp/fixed-2            	   32539	      1092 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkApp/native1000-2       	     404	     89730 ns/op	   24468 B/op	    1784 allocs/op
+PASS
+round 12 arm 3 dup=G 2026-12-15T13:52:56.165423Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     361	     96528 ns/op	   80167 B/op	    9783 allocs/op
+BenchmarkApp/scan10-2        	     402	     86584 ns/op	   62671 B/op	    7515 allocs/op
+BenchmarkApp/scan100-2       	     750	     52841 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkApp/scan1000-2      	     212	    163965 ns/op	  104066 B/op	    3779 allocs/op
+BenchmarkApp/stress10000-2   	      30	   1295229 ns/op	 1040134 B/op	   39779 allocs/op
+BenchmarkApp/borrow1000-2    	     235	    149007 ns/op	   72064 B/op	    2779 allocs/op
+BenchmarkApp/measured1000-2  	     456	     77128 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     120	    300668 ns/op	  326349 B/op	     542 allocs/op
+BenchmarkApp/reverse1000-2   	      74	    470061 ns/op	  437428 B/op	    5789 allocs/op
+BenchmarkApp/project100-2    	      46	    970861 ns/op	  972682 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      40	   1084352 ns/op	 1108240 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   30207	      1129 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     446	     76634 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     216	    160909 ns/op	  104530 B/op	    3787 allocs/op
+BenchmarkApp/raw1000-2       	     218	    160917 ns/op	  102744 B/op	    3758 allocs/op
+BenchmarkApp/lazy1000-2      	      55	    682725 ns/op	  270644 B/op	    7780 allocs/op
+BenchmarkApp/refusal-2       	     343	    110444 ns/op	   18553 B/op	     804 allocs/op
+BenchmarkApp/cleanup-2       	   15696	      2288 ns/op	    1722 B/op	      39 allocs/op
+PASS
+round 12 arm 4 NG 2026-12-15T13:52:56.932701Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     368	     97627 ns/op	   80120 B/op	    9782 allocs/op
+BenchmarkApp/scan10-2        	     428	     84102 ns/op	   62190 B/op	    7505 allocs/op
+BenchmarkApp/scan100-2       	     759	     48313 ns/op	    6905 B/op	     235 allocs/op
+BenchmarkApp/scan1000-2      	     258	    137981 ns/op	   56063 B/op	    2779 allocs/op
+BenchmarkApp/stress10000-2   	      37	   1056238 ns/op	  560105 B/op	   29779 allocs/op
+BenchmarkApp/borrow1000-2    	     280	    125891 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/measured1000-2  	     456	     76939 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     122	    291144 ns/op	  321545 B/op	     442 allocs/op
+BenchmarkApp/reverse1000-2   	      80	    446098 ns/op	  389432 B/op	    4789 allocs/op
+BenchmarkApp/project100-2    	      46	    916786 ns/op	  972674 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      42	   1116390 ns/op	 1108248 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   30441	      1103 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     464	     74381 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     267	    132931 ns/op	   56525 B/op	    2787 allocs/op
+BenchmarkApp/raw1000-2       	     266	    130446 ns/op	   54744 B/op	    2758 allocs/op
+PASS
+load { 2.29 2.17 2.21 }
+round 13 arm 1 dup=G 2026-12-15T13:52:57.586999Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     372	     95343 ns/op	   80168 B/op	    9783 allocs/op
+BenchmarkApp/scan10-2        	     412	     85432 ns/op	   62670 B/op	    7515 allocs/op
+BenchmarkApp/scan100-2       	     728	     50777 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkApp/scan1000-2      	     213	    162834 ns/op	  104066 B/op	    3779 allocs/op
+BenchmarkApp/stress10000-2   	      31	   1278853 ns/op	 1040130 B/op	   39779 allocs/op
+BenchmarkApp/borrow1000-2    	     240	    148166 ns/op	   72063 B/op	    2779 allocs/op
+BenchmarkApp/measured1000-2  	     466	     75492 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     120	    297140 ns/op	  326350 B/op	     542 allocs/op
+BenchmarkApp/reverse1000-2   	      76	    462589 ns/op	  437430 B/op	    5789 allocs/op
+BenchmarkApp/project100-2    	      46	    928591 ns/op	  972670 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      42	   1082697 ns/op	 1108234 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   29521	      1159 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     452	     75596 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     219	    158579 ns/op	  104529 B/op	    3787 allocs/op
+BenchmarkApp/raw1000-2       	     223	    156575 ns/op	  102744 B/op	    3758 allocs/op
+BenchmarkApp/lazy1000-2      	      52	    688610 ns/op	  270644 B/op	    7780 allocs/op
+BenchmarkApp/refusal-2       	     348	    108018 ns/op	   18553 B/op	     804 allocs/op
+BenchmarkApp/cleanup-2       	   15834	      2255 ns/op	    1722 B/op	      39 allocs/op
+PASS
+round 13 arm 2 B0 2026-12-15T13:52:58.348427Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     226	    159101 ns/op	   56472 B/op	    2784 allocs/op
+BenchmarkApp/fixed-2            	   33278	      1115 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkApp/native1000-2       	     399	     89130 ns/op	   24468 B/op	    1784 allocs/op
+PASS
+round 13 arm 3 G 2026-12-15T13:52:58.513101Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     373	     96539 ns/op	   80167 B/op	    9783 allocs/op
+BenchmarkApp/scan10-2        	     418	     85476 ns/op	   62670 B/op	    7515 allocs/op
+BenchmarkApp/scan100-2       	     724	     51036 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkApp/scan1000-2      	     218	    162127 ns/op	  104068 B/op	    3779 allocs/op
+BenchmarkApp/stress10000-2   	      30	   1294442 ns/op	 1040138 B/op	   39779 allocs/op
+BenchmarkApp/borrow1000-2    	     236	    148355 ns/op	   72064 B/op	    2779 allocs/op
+BenchmarkApp/measured1000-2  	     457	     75577 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     121	    297962 ns/op	  326355 B/op	     542 allocs/op
+BenchmarkApp/reverse1000-2   	      75	    471184 ns/op	  437426 B/op	    5789 allocs/op
+BenchmarkApp/project100-2    	      44	    943854 ns/op	  972668 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      40	   1090928 ns/op	 1108229 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   32773	      1113 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     456	     76461 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     219	    159797 ns/op	  104529 B/op	    3787 allocs/op
+BenchmarkApp/raw1000-2       	     228	    156040 ns/op	  102744 B/op	    3758 allocs/op
+BenchmarkApp/lazy1000-2      	      50	    687625 ns/op	  270643 B/op	    7780 allocs/op
+BenchmarkApp/refusal-2       	     325	    110472 ns/op	   18552 B/op	     804 allocs/op
+BenchmarkApp/cleanup-2       	   15303	      2322 ns/op	    1722 B/op	      39 allocs/op
+PASS
+round 13 arm 4 NG 2026-12-15T13:52:59.2745Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     370	     95044 ns/op	   80119 B/op	    9782 allocs/op
+BenchmarkApp/scan10-2        	     410	     84379 ns/op	   62190 B/op	    7505 allocs/op
+BenchmarkApp/scan100-2       	     768	     48634 ns/op	    6905 B/op	     235 allocs/op
+BenchmarkApp/scan1000-2      	     261	    137474 ns/op	   56062 B/op	    2779 allocs/op
+BenchmarkApp/stress10000-2   	      39	   1053265 ns/op	  560098 B/op	   29779 allocs/op
+BenchmarkApp/borrow1000-2    	     286	    125313 ns/op	   24060 B/op	    1779 allocs/op
+BenchmarkApp/measured1000-2  	     463	     76815 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     121	    293558 ns/op	  321548 B/op	     442 allocs/op
+BenchmarkApp/reverse1000-2   	      79	    444128 ns/op	  389422 B/op	    4789 allocs/op
+BenchmarkApp/project100-2    	      46	    935407 ns/op	  972673 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      40	   1082242 ns/op	 1108238 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   30331	      1136 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     454	     77048 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     253	    137655 ns/op	   56525 B/op	    2787 allocs/op
+BenchmarkApp/raw1000-2       	     258	    137272 ns/op	   54744 B/op	    2758 allocs/op
+PASS
+load { 2.27 2.17 2.21 }
+round 14 arm 1 NG 2026-12-15T13:52:59.92707Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     352	     98508 ns/op	   80120 B/op	    9782 allocs/op
+BenchmarkApp/scan10-2        	     417	     83896 ns/op	   62190 B/op	    7505 allocs/op
+BenchmarkApp/scan100-2       	     750	     48660 ns/op	    6905 B/op	     235 allocs/op
+BenchmarkApp/scan1000-2      	     260	    136728 ns/op	   56061 B/op	    2779 allocs/op
+BenchmarkApp/stress10000-2   	      36	   1049234 ns/op	  560101 B/op	   29779 allocs/op
+BenchmarkApp/borrow1000-2    	     286	    125105 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/measured1000-2  	     464	     76716 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     121	    296207 ns/op	  321546 B/op	     442 allocs/op
+BenchmarkApp/reverse1000-2   	      79	    453082 ns/op	  389428 B/op	    4789 allocs/op
+BenchmarkApp/project100-2    	      44	    942919 ns/op	  972673 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      42	   1096810 ns/op	 1108233 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   31051	      1122 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     435	     77673 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     252	    138007 ns/op	   56524 B/op	    2787 allocs/op
+BenchmarkApp/raw1000-2       	     256	    138645 ns/op	   54744 B/op	    2758 allocs/op
+PASS
+round 14 arm 2 G 2026-12-15T13:53:00.571304Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     367	     98498 ns/op	   80169 B/op	    9783 allocs/op
+BenchmarkApp/scan10-2        	     396	     87465 ns/op	   62670 B/op	    7515 allocs/op
+BenchmarkApp/scan100-2       	     718	     52525 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkApp/scan1000-2      	     216	    161372 ns/op	  104068 B/op	    3779 allocs/op
+BenchmarkApp/stress10000-2   	      31	   1278734 ns/op	 1040141 B/op	   39779 allocs/op
+BenchmarkApp/borrow1000-2    	     238	    151449 ns/op	   72064 B/op	    2779 allocs/op
+BenchmarkApp/measured1000-2  	     477	     74191 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     120	    299225 ns/op	  326353 B/op	     542 allocs/op
+BenchmarkApp/reverse1000-2   	      75	    464889 ns/op	  437428 B/op	    5789 allocs/op
+BenchmarkApp/project100-2    	      46	    936065 ns/op	  972672 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      37	   1094026 ns/op	 1108245 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   29854	      1142 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     453	     75112 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     219	    160324 ns/op	  104528 B/op	    3787 allocs/op
+BenchmarkApp/raw1000-2       	     222	    157712 ns/op	  102744 B/op	    3758 allocs/op
+BenchmarkApp/lazy1000-2      	      56	    704502 ns/op	  270642 B/op	    7780 allocs/op
+BenchmarkApp/refusal-2       	     315	    116274 ns/op	   18553 B/op	     804 allocs/op
+BenchmarkApp/cleanup-2       	   15265	      2324 ns/op	    1722 B/op	      39 allocs/op
+PASS
+round 14 arm 3 B0 2026-12-15T13:53:01.337182Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     228	    155775 ns/op	   56473 B/op	    2784 allocs/op
+BenchmarkApp/fixed-2            	   32230	      1121 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkApp/native1000-2       	     399	     88582 ns/op	   24468 B/op	    1784 allocs/op
+PASS
+round 14 arm 4 dup=G 2026-12-15T13:53:01.50023Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     368	     96609 ns/op	   80167 B/op	    9783 allocs/op
+BenchmarkApp/scan10-2        	     409	     85268 ns/op	   62671 B/op	    7515 allocs/op
+BenchmarkApp/scan100-2       	     748	     50203 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkApp/scan1000-2      	     226	    160784 ns/op	  104066 B/op	    3779 allocs/op
+BenchmarkApp/stress10000-2   	      32	   1262009 ns/op	 1040139 B/op	   39779 allocs/op
+BenchmarkApp/borrow1000-2    	     238	    147706 ns/op	   72063 B/op	    2779 allocs/op
+BenchmarkApp/measured1000-2  	     451	     76862 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     121	    297709 ns/op	  326347 B/op	     542 allocs/op
+BenchmarkApp/reverse1000-2   	      74	    479240 ns/op	  437426 B/op	    5789 allocs/op
+BenchmarkApp/project100-2    	      48	    952978 ns/op	  972679 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      42	   1096482 ns/op	 1108236 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   29943	      1149 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     462	     76308 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     220	    158539 ns/op	  104529 B/op	    3787 allocs/op
+BenchmarkApp/raw1000-2       	     219	    163139 ns/op	  102744 B/op	    3758 allocs/op
+BenchmarkApp/lazy1000-2      	      51	    722595 ns/op	  270650 B/op	    7780 allocs/op
+BenchmarkApp/refusal-2       	     310	    115464 ns/op	   18552 B/op	     804 allocs/op
+BenchmarkApp/cleanup-2       	   15174	      2372 ns/op	    1722 B/op	      39 allocs/op
+PASS
+load { 2.27 2.17 2.21 }
+round 15 arm 1 B0 2026-12-15T13:53:02.274515Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     230	    154184 ns/op	   56473 B/op	    2784 allocs/op
+BenchmarkApp/fixed-2            	   33624	      1077 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkApp/native1000-2       	     400	     88315 ns/op	   24467 B/op	    1784 allocs/op
+PASS
+round 15 arm 2 G 2026-12-15T13:53:02.437254Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     372	     97280 ns/op	   80168 B/op	    9783 allocs/op
+BenchmarkApp/scan10-2        	     417	     83138 ns/op	   62671 B/op	    7515 allocs/op
+BenchmarkApp/scan100-2       	     752	     50243 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkApp/scan1000-2      	     229	    158811 ns/op	  104067 B/op	    3779 allocs/op
+BenchmarkApp/stress10000-2   	      33	   1270413 ns/op	 1040138 B/op	   39779 allocs/op
+BenchmarkApp/borrow1000-2    	     242	    147185 ns/op	   72064 B/op	    2779 allocs/op
+BenchmarkApp/measured1000-2  	     472	     76288 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     120	    296901 ns/op	  326348 B/op	     542 allocs/op
+BenchmarkApp/reverse1000-2   	      75	    471484 ns/op	  437433 B/op	    5789 allocs/op
+BenchmarkApp/project100-2    	      44	    940840 ns/op	  972686 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      39	   1085376 ns/op	 1108247 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   31994	      1126 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     460	     75249 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     223	    158003 ns/op	  104528 B/op	    3787 allocs/op
+BenchmarkApp/raw1000-2       	     225	    155857 ns/op	  102744 B/op	    3758 allocs/op
+BenchmarkApp/lazy1000-2      	      55	    664577 ns/op	  270642 B/op	    7780 allocs/op
+BenchmarkApp/refusal-2       	     320	    115716 ns/op	   18553 B/op	     804 allocs/op
+BenchmarkApp/cleanup-2       	   15618	      2279 ns/op	    1722 B/op	      39 allocs/op
+PASS
+round 15 arm 3 NG 2026-12-15T13:53:03.207698Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     367	     95261 ns/op	   80120 B/op	    9782 allocs/op
+BenchmarkApp/scan10-2        	     418	     83584 ns/op	   62191 B/op	    7505 allocs/op
+BenchmarkApp/scan100-2       	     750	     48220 ns/op	    6905 B/op	     235 allocs/op
+BenchmarkApp/scan1000-2      	     260	    138102 ns/op	   56062 B/op	    2779 allocs/op
+BenchmarkApp/stress10000-2   	      38	   1068004 ns/op	  560110 B/op	   29779 allocs/op
+BenchmarkApp/borrow1000-2    	     288	    125261 ns/op	   24060 B/op	    1779 allocs/op
+BenchmarkApp/measured1000-2  	     460	     77570 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     122	    293632 ns/op	  321547 B/op	     442 allocs/op
+BenchmarkApp/reverse1000-2   	      80	    442325 ns/op	  389424 B/op	    4789 allocs/op
+BenchmarkApp/project100-2    	      46	    931800 ns/op	  972676 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      39	   1083228 ns/op	 1108236 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   30042	      1154 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     432	     77818 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     252	    139409 ns/op	   56524 B/op	    2787 allocs/op
+BenchmarkApp/raw1000-2       	     256	    136441 ns/op	   54744 B/op	    2758 allocs/op
+PASS
+round 15 arm 4 dup=G 2026-12-15T13:53:03.852581Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     375	     96792 ns/op	   80168 B/op	    9783 allocs/op
+BenchmarkApp/scan10-2        	     418	     85171 ns/op	   62670 B/op	    7515 allocs/op
+BenchmarkApp/scan100-2       	     727	     50422 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkApp/scan1000-2      	     217	    162042 ns/op	  104068 B/op	    3779 allocs/op
+BenchmarkApp/stress10000-2   	      31	   1267364 ns/op	 1040152 B/op	   39779 allocs/op
+BenchmarkApp/borrow1000-2    	     243	    144903 ns/op	   72063 B/op	    2779 allocs/op
+BenchmarkApp/measured1000-2  	     463	     76757 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     121	    295288 ns/op	  326348 B/op	     542 allocs/op
+BenchmarkApp/reverse1000-2   	      76	    465745 ns/op	  437435 B/op	    5789 allocs/op
+BenchmarkApp/project100-2    	      49	    938121 ns/op	  972671 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      39	   1089700 ns/op	 1108248 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   31358	      1123 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     463	     76490 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     220	    158426 ns/op	  104530 B/op	    3787 allocs/op
+BenchmarkApp/raw1000-2       	     224	    155643 ns/op	  102744 B/op	    3758 allocs/op
+BenchmarkApp/lazy1000-2      	      50	    700082 ns/op	  270647 B/op	    7780 allocs/op
+BenchmarkApp/refusal-2       	     324	    113100 ns/op	   18553 B/op	     804 allocs/op
+BenchmarkApp/cleanup-2       	   15915	      2256 ns/op	    1722 B/op	      39 allocs/op
+PASS
+load { 2.32 2.18 2.21 }
+round 16 arm 1 dup=G 2026-12-15T13:53:04.623299Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     374	     98595 ns/op	   80168 B/op	    9783 allocs/op
+BenchmarkApp/scan10-2        	     420	     84130 ns/op	   62669 B/op	    7515 allocs/op
+BenchmarkApp/scan100-2       	     726	     50646 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkApp/scan1000-2      	     219	    162119 ns/op	  104067 B/op	    3779 allocs/op
+BenchmarkApp/stress10000-2   	      32	   1268509 ns/op	 1040133 B/op	   39779 allocs/op
+BenchmarkApp/borrow1000-2    	     241	    145808 ns/op	   72063 B/op	    2779 allocs/op
+BenchmarkApp/measured1000-2  	     483	     75339 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     122	    294103 ns/op	  326348 B/op	     542 allocs/op
+BenchmarkApp/reverse1000-2   	      76	    466911 ns/op	  437431 B/op	    5789 allocs/op
+BenchmarkApp/project100-2    	      44	    949138 ns/op	  972676 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      42	   1090680 ns/op	 1108233 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   30789	      1147 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     453	     75829 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     224	    157204 ns/op	  104529 B/op	    3787 allocs/op
+BenchmarkApp/raw1000-2       	     220	    157599 ns/op	  102744 B/op	    3758 allocs/op
+BenchmarkApp/lazy1000-2      	      54	    705623 ns/op	  270650 B/op	    7780 allocs/op
+BenchmarkApp/refusal-2       	     312	    114468 ns/op	   18553 B/op	     804 allocs/op
+BenchmarkApp/cleanup-2       	   15706	      2275 ns/op	    1722 B/op	      39 allocs/op
+PASS
+round 16 arm 2 NG 2026-12-15T13:53:05.393269Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     366	     96278 ns/op	   80119 B/op	    9782 allocs/op
+BenchmarkApp/scan10-2        	     403	     84942 ns/op	   62191 B/op	    7505 allocs/op
+BenchmarkApp/scan100-2       	     733	     49104 ns/op	    6905 B/op	     235 allocs/op
+BenchmarkApp/scan1000-2      	     256	    138047 ns/op	   56061 B/op	    2779 allocs/op
+BenchmarkApp/stress10000-2   	      38	   1040383 ns/op	  560105 B/op	   29779 allocs/op
+BenchmarkApp/borrow1000-2    	     286	    125723 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/measured1000-2  	     462	     77109 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     121	    293187 ns/op	  321546 B/op	     442 allocs/op
+BenchmarkApp/reverse1000-2   	      79	    448857 ns/op	  389426 B/op	    4789 allocs/op
+BenchmarkApp/project100-2    	      45	    939720 ns/op	  972672 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      42	   1096251 ns/op	 1108234 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   31440	      1120 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     444	     77761 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     248	    139255 ns/op	   56525 B/op	    2787 allocs/op
+BenchmarkApp/raw1000-2       	     260	    135234 ns/op	   54744 B/op	    2758 allocs/op
+PASS
+round 16 arm 3 G 2026-12-15T13:53:06.042652Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1-2         	     355	     97232 ns/op	   80167 B/op	    9783 allocs/op
+BenchmarkApp/scan10-2        	     410	     85050 ns/op	   62670 B/op	    7515 allocs/op
+BenchmarkApp/scan100-2       	     732	     50504 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkApp/scan1000-2      	     223	    161131 ns/op	  104068 B/op	    3779 allocs/op
+BenchmarkApp/stress10000-2   	      31	   1285978 ns/op	 1040140 B/op	   39779 allocs/op
+BenchmarkApp/borrow1000-2    	     242	    148514 ns/op	   72064 B/op	    2779 allocs/op
+BenchmarkApp/measured1000-2  	     474	     75634 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/reverse100-2    	     120	    299843 ns/op	  326347 B/op	     542 allocs/op
+BenchmarkApp/reverse1000-2   	      76	    463334 ns/op	  437424 B/op	    5789 allocs/op
+BenchmarkApp/project100-2    	      49	    944592 ns/op	  972678 B/op	   10351 allocs/op
+BenchmarkApp/project1000-2   	      39	   1077596 ns/op	 1108236 B/op	   13795 allocs/op
+BenchmarkApp/fixed-2         	   31252	      1135 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2    	     440	     75943 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/fresh1000-2     	     220	    162786 ns/op	  104528 B/op	    3787 allocs/op
+BenchmarkApp/raw1000-2       	     206	    165540 ns/op	  102744 B/op	    3758 allocs/op
+BenchmarkApp/lazy1000-2      	      51	    702234 ns/op	  270647 B/op	    7780 allocs/op
+BenchmarkApp/refusal-2       	     313	    113105 ns/op	   18552 B/op	     804 allocs/op
+BenchmarkApp/cleanup-2       	   15274	      2349 ns/op	    1722 B/op	      39 allocs/op
+PASS
+round 16 arm 4 B0 2026-12-15T13:53:06.808397Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     231	    153396 ns/op	   56470 B/op	    2784 allocs/op
+BenchmarkApp/fixed-2            	   34575	      1100 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkApp/native1000-2       	     386	     90492 ns/op	   24468 B/op	    1784 allocs/op
+PASS
+finished 2026-12-15T13:53:06.972064Z 38.789257375s

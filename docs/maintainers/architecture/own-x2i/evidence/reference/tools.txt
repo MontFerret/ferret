@@ -1,0 +1,7 @@
+?   	example.org/ownx2g	[no test files]
+ok  	example.org/ownx2g/bench	0.227s
+?   	example.org/ownx2g/cmd/decompose	[no test files]
+?   	example.org/ownx2g/cmd/freeze	[no test files]
+?   	example.org/ownx2g/cmd/mutate	[no test files]
+?   	example.org/ownx2g/cmd/probe	[no test files]
+ok  	example.org/ownx2g/cmd/regress	0.201s
