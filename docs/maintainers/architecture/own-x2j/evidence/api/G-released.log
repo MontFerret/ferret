@@ -1,0 +1,6 @@
+# command-line-arguments [command-line-arguments.test]
+./released_test.go:14:6: out.AdoptValue undefined (type *"github.com/MontFerret/ferret/v2/pkg/vm".Result has no field or method AdoptValue)
+./released_test.go:15:6: out.AdoptCloser undefined (type *"github.com/MontFerret/ferret/v2/pkg/vm".Result has no field or method AdoptCloser)
+./released_test.go:17:41: unknown field Closers in struct literal of type "github.com/MontFerret/ferret/v2/pkg/vm".Materialized[int]
+FAIL	command-line-arguments [build failed]
+FAIL

@@ -1,0 +1,5 @@
+# github.com/MontFerret/ferret/v2/pkg/xqualification [github.com/MontFerret/ferret/v2/pkg/xqualification.test]
+pkg/xqualification/traversal_test.go:20:2: source already declared through import of package source ("github.com/MontFerret/ferret/v2/pkg/source")
+	../../own-x2j/testdata/migration/replacement_test.go:11:2: other declaration of source
+FAIL	github.com/MontFerret/ferret/v2/pkg/xqualification [build failed]
+FAIL

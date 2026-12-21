@@ -1,0 +1,52 @@
+vet legacy
+vet legacy exit 0
+vet g
+vet g exit 0
+vet codec-p
+vet codec-p exit 0
+vet debug-p
+vet debug-p exit 0
+vet stream-p
+vet stream-p exit 0
+vet vm-p
+pkg/vm/debug.go:147:11: literal copies lock value from points: github.com/MontFerret/ferret/v2/pkg/internal/debugpoint.Index contains sync.Once contains sync.noCopy
+pkg/vm/debug_bench_test.go:17:39: literal copies lock value from points: github.com/MontFerret/ferret/v2/pkg/internal/debugpoint.Index contains sync.Once contains sync.noCopy
+pkg/vm/debug_frame_inspection_test.go:47:12: literal copies lock value from points: github.com/MontFerret/ferret/v2/pkg/internal/debugpoint.Index contains sync.Once contains sync.noCopy
+pkg/vm/debug_point_resolution_test.go:26:11: literal copies lock value from index: github.com/MontFerret/ferret/v2/pkg/internal/debugpoint.Index contains sync.Once contains sync.noCopy
+vet vm-p exit 1
+vet rows-p
+vet rows-p exit 0
+vet codec-g
+vet codec-g exit 0
+vet debug-g
+vet debug-g exit 0
+vet stream-g
+vet stream-g exit 0
+vet vm-g
+pkg/vm/debug.go:147:11: literal copies lock value from points: github.com/MontFerret/ferret/v2/pkg/internal/debugpoint.Index contains sync.Once contains sync.noCopy
+pkg/vm/debug_bench_test.go:17:39: literal copies lock value from points: github.com/MontFerret/ferret/v2/pkg/internal/debugpoint.Index contains sync.Once contains sync.noCopy
+pkg/vm/debug_frame_inspection_test.go:47:12: literal copies lock value from points: github.com/MontFerret/ferret/v2/pkg/internal/debugpoint.Index contains sync.Once contains sync.noCopy
+pkg/vm/debug_point_resolution_test.go:26:11: literal copies lock value from index: github.com/MontFerret/ferret/v2/pkg/internal/debugpoint.Index contains sync.Once contains sync.noCopy
+vet vm-g exit 1
+vet rows-g
+vet rows-g exit 0
+vet J
+vet J exit 0
+vet alpha
+vet alpha exit 0
+vet P
+vet P exit 0
+vet G
+vet G exit 0
+vet P/cost
+vet P/cost exit 0
+vet P/cost-audit
+vet P/cost-audit exit 0
+vet G/cost
+vet G/cost exit 0
+vet G/cost-audit
+vet G/cost-audit exit 0
+vet NG/cost
+vet NG/cost exit 0
+vet NG/cost-audit
+vet NG/cost-audit exit 0

@@ -1,0 +1,22 @@
+eight [. ./pkg/runtime ./pkg/sdk ./pkg/module ./pkg/vm ./pkg/engine ./pkg/encoding ./uapi]
+eight-alpha 1733 entries f15f56ccafee7f86b31f3bc402aefef9a2bb907f5cfd5624a743a25c60b3eb5a
+eight-alpha-typeinfo 95 entries e976200647b2ab08c904e85d8a5b1b8ea9394c003166995f2317baa834ce57bf
+eight-P 1837 entries fc74fb0eb4bc7fcacab6021e92a76b2aa76887392c2964b887c85255bd7d0671
+eight-P-typeinfo 100 entries d11963c9d78922d26de9bd40a9131176098c4702d4acc96de2098222f09ac0cb
+eight-G 1759 entries cabf2bc3e448638786cf39debe2e896150050d790c1af6a0b1f3630052eaae12
+eight-G-typeinfo 98 entries de3871fa05198e36b043cb81817d3ef1d58ab4ff09f87663cadcf7cdeddf889b
+eight-alpha-to-G {Added:29 Removed:3 Changed:0 Same:1730}
+eight-alpha-to-G-typeinfo {Added:3 Removed:0 Changed:0 Same:95}
+eight-P-to-G {Added:28 Removed:106 Changed:13 Same:1718}
+eight-P-to-G-typeinfo {Added:3 Removed:5 Changed:6 Same:89}
+compat [./compat/runtime/core]
+compat-alpha 61 entries 36434116cf9c0c0c11e2fbb538b3114b92fa2f50c3fb4a92fe78dce8373aaf20
+compat-alpha-typeinfo 1 entries c94c88dbdb3467b188c74c9a39490c04831d0827eac51b0992dd5108f7e55b3d
+compat-P 61 entries 36434116cf9c0c0c11e2fbb538b3114b92fa2f50c3fb4a92fe78dce8373aaf20
+compat-P-typeinfo 1 entries c94c88dbdb3467b188c74c9a39490c04831d0827eac51b0992dd5108f7e55b3d
+compat-G 61 entries 36434116cf9c0c0c11e2fbb538b3114b92fa2f50c3fb4a92fe78dce8373aaf20
+compat-G-typeinfo 1 entries c94c88dbdb3467b188c74c9a39490c04831d0827eac51b0992dd5108f7e55b3d
+compat-alpha-to-G {Added:0 Removed:0 Changed:0 Same:61}
+compat-alpha-to-G-typeinfo {Added:0 Removed:0 Changed:0 Same:1}
+compat-P-to-G {Added:0 Removed:0 Changed:0 Same:61}
+compat-P-to-G-typeinfo {Added:0 Removed:0 Changed:0 Same:1}

@@ -1,0 +1,52 @@
+=== RUN   TestJVM
+=== RUN   TestJVM/alias/none
+    x2j_vm_test.go:38: regs=5 catches=[] instructions=[LOADP 2 1 0 MOVET 1 2 0 LOADC 3 -1 0 CALL 3 1 1 RET 3 0 0 LOADARR 3 2 0 PUSHA 3 1 0 PUSHA 3 2 0 RET 3 0 0 MOVET 2 1 0 MOVET 3 1 0 LOADC 4 -2 0 CALL 4 2 3 RET 4 0 0]
+    x2j_vm_test.go:64: aliases read=2 close attempts=0 after result="open"
+=== RUN   TestJVM/nested/none
+    x2j_vm_test.go:38: regs=15 catches=[[5 18 18]] instructions=[LOADP 2 1 0 DSET 1 0 0 ITER 4 2 0 ITNEXT 24 4 0 ITVAL 3 4 0 LOADP 6 2 0 DSET 5 0 0 ITER 8 6 0 ITNEXT 17 8 0 ITVAL 7 8 0 LOADC 9 -1 0 ITLIM 17 10 9 MOVET 11 7 0 LOADC 12 -2 0 HCALL 12 11 11 PUSH 5 12 0 JMP 8 0 0 CLOSE 8 0 0 LOADZ 10 0 0 MOVET 13 5 0 LOADC 14 -1 0 HCALL 14 13 13 PUSH 1 14 0 JMP 3 0 0 CLOSE 4 0 0 RET 1 0 0]
+=== RUN   TestJVM/alias/basic
+    x2j_vm_test.go:38: regs=5 catches=[] instructions=[LOADP 2 1 0 MOVET 1 2 0 LOADC 3 -1 0 CALL 3 1 1 RET 3 0 0 LOADARR 3 2 0 PUSHA 3 1 0 PUSHA 3 2 0 RET 3 0 0 MOVET 2 1 0 MOVET 3 1 0 LOADC 4 -2 0 TAILCALL 4 2 3 RET 4 0 0]
+    x2j_vm_test.go:64: aliases read=2 close attempts=0 after result="open"
+=== RUN   TestJVM/nested/basic
+    x2j_vm_test.go:38: regs=15 catches=[[5 18 18]] instructions=[LOADP 2 1 0 DSET 1 0 0 ITER 4 2 0 ITNEXT 24 4 0 ITVAL 3 4 0 LOADP 6 2 0 DSET 5 0 0 ITER 8 6 0 ITNEXT 17 8 0 ITVAL 7 8 0 LOADC 9 -1 0 ITLIM 17 10 9 MOVET 11 7 0 LOADC 12 -2 0 HCALL 12 11 11 PUSH 5 12 0 JMP 8 0 0 CLOSE 8 0 0 LOADZ 10 0 0 MOVET 13 5 0 LOADC 14 -1 0 HCALL 14 13 13 PUSH 1 14 0 JMP 3 0 0 CLOSE 4 0 0 RET 1 0 0]
+=== RUN   TestJVM/alias/full
+    x2j_vm_test.go:38: regs=5 catches=[] instructions=[LOADP 2 1 0 MOVET 1 2 0 LOADC 3 -1 0 CALL 3 1 1 RET 3 0 0 LOADARR 3 2 0 PUSHA 3 1 0 PUSHA 3 2 0 RET 3 0 0 MOVET 2 1 0 MOVET 3 1 0 LOADC 4 -2 0 TAILCALL 4 2 3 RET 4 0 0]
+    x2j_vm_test.go:64: aliases read=2 close attempts=0 after result="open"
+=== RUN   TestJVM/nested/full
+    x2j_vm_test.go:38: regs=8 catches=[[5 17 17]] instructions=[LOADP 4 1 0 DSET 1 0 0 ITER 2 4 0 ITNEXT 22 2 0 ITVAL 4 2 0 LOADP 6 2 0 DSET 4 0 0 ITER 5 6 0 ITNEXT 16 5 0 ITVAL 6 5 0 LOADC 7 -1 0 ITLIM 16 3 7 LOADC 7 -2 0 HCALL 7 6 6 PUSH 4 7 0 JMP 8 0 0 CLOSE 5 0 0 LOADZ 3 0 0 LOADC 5 -1 0 HCALL 5 4 4 PUSH 1 5 0 JMP 3 0 0 CLOSE 2 0 0 RET 1 0 0]
+=== RUN   TestJVM/explicit-stale
+    x2j_vm_test.go:98: code=[LOADC 0 -1 0 HCALL 0 0 0 MOVE 1 0 0 MOVE 2 0 0 CLOSE 0 0 0 RET 1 0 0] vm.New=<nil> ValidateProgram=<nil>
+    x2j_vm_test.go:110: marshal=ok loader=<nil>
+    x2j_vm_test.go:116: constant runtime.Int -> runtime.Int
+=== RUN   TestJVM/explicit-private-simulation
+    x2j_vm_test.go:98: code=[] vm.New=<nil> ValidateProgram=bytecode: invalid program: bytecode must not be empty
+    x2j_vm_test.go:106: marshal=bytecode: invalid program: bytecode must not be empty loader not reached
+=== RUN   TestJVM/explicit-once
+    x2j_vm_test.go:98: code=[LOADC 0 -1 0 HCALL 0 0 0 CLOSE 0 0 0 LOADZ 1 0 0 RET 1 0 0] vm.New=<nil> ValidateProgram=<nil>
+    x2j_vm_test.go:110: marshal=ok loader=<nil>
+    x2j_vm_test.go:116: constant runtime.Int -> runtime.Int
+=== RUN   TestJVM/explicit-duplicate
+    x2j_vm_test.go:98: code=[LOADC 0 -1 0 HCALL 0 0 0 MOVE 1 0 0 CLOSE 0 0 0 LOADZ 2 0 0 RET 2 0 0] vm.New=<nil> ValidateProgram=<nil>
+    x2j_vm_test.go:110: marshal=ok loader=<nil>
+    x2j_vm_test.go:116: constant runtime.Int -> runtime.Int
+=== RUN   TestJVM/iter-probe
+    x2j_vm_test.go:98: code=[LOADC 0 -1 0 ITER 1 0 0 RET 1 0 0] vm.New=<nil> ValidateProgram=<nil>
+    x2j_vm_test.go:106: marshal=encode constant 0: bytecode: invalid constant: unsupported constant type *vm.cancellationProbeValue loader not reached
+=== RUN   TestJVM/iter-serializable
+    x2j_vm_test.go:98: code=[LOADC 0 -1 0 ITER 1 0 0 RET 1 0 0] vm.New=<nil> ValidateProgram=<nil>
+    x2j_vm_test.go:106: marshal=encode constant 0: bytecode: invalid constant: unsupported constant type *runtime.Array loader not reached
+--- PASS: TestJVM (0.05s)
+    --- PASS: TestJVM/alias/none (0.03s)
+    --- PASS: TestJVM/nested/none (0.02s)
+    --- PASS: TestJVM/alias/basic (0.00s)
+    --- PASS: TestJVM/nested/basic (0.00s)
+    --- PASS: TestJVM/alias/full (0.00s)
+    --- PASS: TestJVM/nested/full (0.00s)
+    --- PASS: TestJVM/explicit-stale (0.00s)
+    --- PASS: TestJVM/explicit-private-simulation (0.00s)
+    --- PASS: TestJVM/explicit-once (0.00s)
+    --- PASS: TestJVM/explicit-duplicate (0.00s)
+    --- PASS: TestJVM/iter-probe (0.00s)
+    --- PASS: TestJVM/iter-serializable (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/vm	0.358s

@@ -1,0 +1,3 @@
+Self-check setup with original cache, test exit 1 and vet exit 1, both reported: budget_test.go:4:2: package encoding/csv is not in std ($GOROOT/src/encoding/csv). Source present. One reservation for the combined kit check with a writable isolated cache.
+ok  	command-line-arguments	0.300s
+kit self-check exit 0

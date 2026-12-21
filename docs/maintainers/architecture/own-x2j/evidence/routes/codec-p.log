@@ -1,0 +1,43 @@
+=== RUN   TestSessionCustomCodecRetainsOwnershipHook
+=== RUN   TestSessionCustomCodecRetainsOwnershipHook/application/json
+=== RUN   TestSessionCustomCodecRetainsOwnershipHook/application/vnd.msgpack
+--- PASS: TestSessionCustomCodecRetainsOwnershipHook (0.02s)
+    --- PASS: TestSessionCustomCodecRetainsOwnershipHook/application/json (0.02s)
+    --- PASS: TestSessionCustomCodecRetainsOwnershipHook/application/vnd.msgpack (0.00s)
+=== RUN   TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook
+=== RUN   TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook/application/json/value
+=== RUN   TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook/application/json/pointer
+=== RUN   TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook/application/vnd.msgpack/value
+=== RUN   TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook/application/vnd.msgpack/pointer
+--- PASS: TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook (0.00s)
+    --- PASS: TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook/application/json/value (0.00s)
+    --- PASS: TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook/application/json/pointer (0.00s)
+    --- PASS: TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook/application/vnd.msgpack/value (0.00s)
+    --- PASS: TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook/application/vnd.msgpack/pointer (0.00s)
+=== RUN   TestJCodecAdmission
+    x2j_codec-p_test.go:37: calls=1 starts=0 refusal=ownership authority unavailable loanReleases=0 run=<nil>
+    x2j_codec-p_test.go:39: expected pre-open refusal
+--- FAIL: TestJCodecAdmission (0.00s)
+FAIL
+FAIL	github.com/MontFerret/ferret/v2/pkg/engine	0.337s
+=== RUN   TestMaterializeCanceledRootRetainsDiscoveredResources
+=== RUN   TestMaterializeCanceledRootRetainsDiscoveredResources/application/json
+=== RUN   TestMaterializeCanceledRootRetainsDiscoveredResources/application/vnd.msgpack
+--- PASS: TestMaterializeCanceledRootRetainsDiscoveredResources (0.02s)
+    --- PASS: TestMaterializeCanceledRootRetainsDiscoveredResources/application/json (0.00s)
+    --- PASS: TestMaterializeCanceledRootRetainsDiscoveredResources/application/vnd.msgpack (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/engine/internal/session	0.350s
+=== RUN   TestJSONCodecRejectsNonFiniteFloats
+=== RUN   TestJSONCodecRejectsNonFiniteFloats/NaN
+=== RUN   TestJSONCodecRejectsNonFiniteFloats/positive_infinity
+=== RUN   TestJSONCodecRejectsNonFiniteFloats/negative_infinity
+=== RUN   TestJSONCodecRejectsNonFiniteFloats/nested_NaN
+--- PASS: TestJSONCodecRejectsNonFiniteFloats (0.00s)
+    --- PASS: TestJSONCodecRejectsNonFiniteFloats/NaN (0.00s)
+    --- PASS: TestJSONCodecRejectsNonFiniteFloats/positive_infinity (0.00s)
+    --- PASS: TestJSONCodecRejectsNonFiniteFloats/negative_infinity (0.00s)
+    --- PASS: TestJSONCodecRejectsNonFiniteFloats/nested_NaN (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/encoding/json	0.344s
+FAIL

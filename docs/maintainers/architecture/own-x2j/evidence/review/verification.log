@@ -1,0 +1,5 @@
+research module
+ok  	example.org/ferret/own-x2j/cmd/join	0.269s
+ok  	example.org/ferret/own-x2j/cmd/pairs	0.422s
+ok  	example.org/ferret/own-x2j/cmd/surface	0.195s
+$scratch/verification.sh: line 7: cd: /evidence/qualification: No such file or directory
