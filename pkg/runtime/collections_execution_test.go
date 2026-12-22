@@ -227,3 +227,46 @@ func TestExecutionConstructionSealJoinsRollback(t *testing.T) {
 		}
 	})
 }
+
+func TestExecutionConstructionRevokedOpenerAttribution(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		owner := newExecution(t, 1)
+		request := invocation.Isolate(t.Context())
+		permit := owner.PermitContext(request)
+		scope := invocation.NewConstructionScope(invocation.BindExecution(request, permit, nil))
+		attribution := &ownership.ConstructionAttribution{Context: scope}
+		work := errors.New("opener failed")
+		opened, resume := make(chan struct{}), make(chan struct{})
+		factory := declaredListFactory{declare: func(context.Context) runtime.DestinationGrant[runtime.List] {
+			return runtime.ManagedDestination(func(context.Context) (runtime.List, error) {
+				close(opened)
+				<-resume
+
+				return nil, work
+			})
+		}}
+		done := make(chan error, 1)
+		go func() {
+			_, err := runtime.BuildCollection(attribution, factory, fill())
+			done <- err
+		}()
+
+		<-opened
+		sealed := make(chan struct{})
+		go func() {
+			permit.Seal()
+			close(sealed)
+		}()
+		synctest.Wait()
+		close(resume)
+		err := <-done
+		<-sealed
+		if !attribution.SourceFailed || !errors.Is(err, work) || !errors.Is(err, runtime.ErrOwnershipUnavailable) {
+			t.Fatalf("source failure=%t, error=%v", attribution.SourceFailed, err)
+		}
+
+		if err := owner.Drain(); err != nil {
+			t.Fatal(err)
+		}
+	})
+}

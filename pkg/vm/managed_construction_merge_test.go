@@ -3,6 +3,7 @@ package vm
 import (
 	"context"
 	"errors"
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -81,61 +82,173 @@ func TestManagedConstructionMergeDiagnostics(t *testing.T) {
 	}
 }
 
+type failingMergeFactory struct {
+	runtime.Map
+	declare func(context.Context) (runtime.DestinationGrant[runtime.Map], error)
+}
+
+func (m *failingMergeFactory) Copy() runtime.Value { return m }
+
+func (m *failingMergeFactory) Destination(ctx context.Context) (runtime.DestinationGrant[runtime.Map], error) {
+	return m.declare(ctx)
+}
+
+func TestManagedConstructionMergeFactoryAttribution(t *testing.T) {
+	for _, path := range []string{"managed denial", "managed join", "declaration denial", "plain denial", "ordinary failure"} {
+		for _, name := range []string{"object::merge", "object::merge_deep", "merge", "merge_recursive"} {
+			for _, list := range []bool{false, true} {
+				t.Run(fmt.Sprintf("%s/%s/list=%t", path, name, list), func(t *testing.T) {
+					traversalModes(t, func(t *testing.T, level compiler.OptimizationLevel, policy PanicPolicy) {
+						checkMergeFactoryAttribution(t, path, name, list, level, policy)
+					})
+				})
+			}
+		}
+	}
+}
+
+func checkMergeFactoryAttribution(t *testing.T, path, name string, list bool, level compiler.OptimizationLevel, policy PanicPolicy) {
+	t.Helper()
+
+	primary := errors.New("backend failed")
+	var work error
+	var declares, opens int
+	denied := func(ctx context.Context) error {
+		_, err := sdk.Acquire(ctx, func(context.Context) (int, func() error, error) {
+			t.Error("isolated SDK acquisition unexpectedly started")
+
+			return 0, nil, errors.New("unexpected acquisition")
+		})
+		if !errors.Is(err, sdk.ErrMissingAuthority) {
+			t.Fatalf("expected SDK denial, got %v", err)
+		}
+
+		return fmt.Errorf("provider metadata: %w", err)
+	}
+	src := &failingMergeFactory{Map: runtime.NewObject(), declare: func(ctx context.Context) (runtime.DestinationGrant[runtime.Map], error) {
+		declares++
+		if path == "declaration denial" {
+			work = denied(ctx)
+
+			return runtime.DestinationGrant[runtime.Map]{}, work
+		}
+
+		open := func(ctx context.Context) (runtime.Map, error) {
+			opens++
+			switch path {
+			case "managed join":
+				work = errors.Join(primary, runtime.ErrAcquisitionLimit)
+			case "ordinary failure":
+				work = primary
+			default:
+				work = denied(ctx)
+			}
+
+			return nil, work
+		}
+		if path == "plain denial" {
+			return runtime.PlainDestination(open), nil
+		}
+
+		return runtime.ManagedDestination(open), nil
+	}}
+
+	var arg runtime.Value = src
+	param := "@src"
+	if list {
+		arg, param = runtime.NewArrayWith(src), "@sources"
+	}
+
+	query := "RETURN " + name + "(" + param + ")"
+	env := mustNewEnvironment(t, WithNamespace(stdlib.New()), WithParam(param[1:], arg))
+	m := mustNewVM(t, mustCompileAt(t, level, query), WithResourceLimit(1), WithPanicPolicy(policy),
+		WithCleanupReporter(func(err error) { t.Errorf("unexpected cleanup report: %v", err) }))
+	out, err := m.Run(t.Context(), env)
+	requireManaged(t, m.Close())
+
+	wantOpens := 1
+	if path == "declaration denial" {
+		wantOpens = 0
+	}
+	var diag *RuntimeError
+	if out != nil || declares != 1 || opens != wantOpens || work == nil || !errors.As(err, &diag) || !errors.Is(err, work) {
+		t.Fatalf("out=%v declares=%d opens=%d work=%v err=%v", out, declares, opens, work, err)
+	}
+
+	if path == "managed join" && !slices.Equal(traversalCauses(err), []error{primary, runtime.ErrAcquisitionLimit}) {
+		t.Fatalf("joined error causes=%v", traversalCauses(err))
+	}
+
+	start := strings.Index(query, param)
+	if len(diag.Spans) == 0 || diag.Spans[0].Span.Start != start || diag.Spans[0].Span.End != start+len(param) {
+		t.Fatalf("spans=%v, want %s at %d", diag.Spans, param, start)
+	}
+
+	if list && !strings.Contains(diag.Cause.Error(), "item 0") {
+		t.Fatalf("missing item 0: %v", diag.Cause)
+	}
+}
+
 // A full account refuses the open before the first source acts. The refusal
 // belongs to the call, as for reverse, and stays catchable by the fallback.
 func TestManagedConstructionMergeRefusal(t *testing.T) {
-	for _, tc := range []struct{ query, call string }{
-		{"RETURN object::merge(holdx(@m))", "object::merge"},
-		{"RETURN merge_recursive([holdx(@m)])", "merge_recursive"},
-	} {
-		t.Run(tc.call, func(t *testing.T) {
-			traversalModes(t, func(t *testing.T, level compiler.OptimizationLevel, policy PanicPolicy) {
-				opens := 0
-				src := &constructionMap{
-					Map: runtime.NewObject(),
-					grant: runtime.ManagedDestination(func(context.Context) (runtime.Map, error) {
-						opens++
-
-						return &builtMap{runtime.NewObject(), func() error { return nil }}, nil
-					}),
-				}
-				var held slotProbe
-				env := mustNewEnvironment(t, WithNamespace(stdlib.New()), WithParam("m", src),
-					WithFunction("holdx", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
-						return args[0], held.acquire(ctx)
-					}))
-
-				m := mustNewVM(t, mustCompileAt(t, level, tc.query), WithResourceLimit(1), WithPanicPolicy(policy))
-				out, err := m.Run(t.Context(), env)
-				requireManaged(t, m.Close())
-
-				var diag *RuntimeError
-				if out != nil || !errors.As(err, &diag) || !errors.Is(err, sdk.ErrResourceLimit) || opens != 0 {
-					t.Fatalf("out=%v error=%v opens=%d", out, err, opens)
-				}
-
-				if pos, ok, _ := runtime.InvalidArgumentDetails(err); ok {
-					t.Fatalf("refusal attributed to argument %d: %v", pos, err)
-				}
-
-				start := strings.Index(tc.query, tc.call)
-				if len(diag.Spans) == 0 || diag.Spans[0].Span.Start != start {
-					t.Fatalf("spans=%v, want %s at %d", diag.Spans, tc.call, start)
-				}
-
-				m = mustNewVM(t, mustCompileAt(t, level, tc.query+" ON ERROR RETURN 1"), WithResourceLimit(1), WithPanicPolicy(policy))
-				fallback := mustRunResult(t, m, env)
-				if fallback.Root() != runtime.Int(1) || opens != 0 {
-					t.Fatalf("fallback=%v opens=%d", fallback.Root(), opens)
-				}
-
-				requireManaged(t, fallback.Close())
-				requireManaged(t, m.Close())
-				if held.starts != 2 || held.releases != 2 {
-					t.Fatalf("host slots=%+v", held)
-				}
+	for _, name := range []string{"object::merge", "object::merge_deep", "merge", "merge_recursive"} {
+		for _, arg := range []string{"holdx(@m)", "[holdx(@m)]"} {
+			t.Run(name+"/"+arg, func(t *testing.T) {
+				traversalModes(t, func(t *testing.T, level compiler.OptimizationLevel, policy PanicPolicy) {
+					checkManagedMergeRefusal(t, name, "RETURN "+name+"("+arg+")", level, policy)
+				})
 			})
-		})
+		}
+	}
+}
+
+func checkManagedMergeRefusal(t *testing.T, name, query string, level compiler.OptimizationLevel, policy PanicPolicy) {
+	t.Helper()
+
+	opens := 0
+	src := &constructionMap{
+		Map: runtime.NewObject(),
+		grant: runtime.ManagedDestination(func(context.Context) (runtime.Map, error) {
+			opens++
+
+			return &builtMap{runtime.NewObject(), func() error { return nil }}, nil
+		}),
+	}
+	var held slotProbe
+	env := mustNewEnvironment(t, WithNamespace(stdlib.New()), WithParam("m", src),
+		WithFunction("holdx", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+			return args[0], held.acquire(ctx)
+		}))
+
+	m := mustNewVM(t, mustCompileAt(t, level, query), WithResourceLimit(1), WithPanicPolicy(policy))
+	out, err := m.Run(t.Context(), env)
+	requireManaged(t, m.Close())
+
+	var diag *RuntimeError
+	if out != nil || !errors.As(err, &diag) || !errors.Is(err, sdk.ErrResourceLimit) || opens != 0 {
+		t.Fatalf("out=%v error=%v opens=%d", out, err, opens)
+	}
+
+	if pos, ok, _ := runtime.InvalidArgumentDetails(err); ok {
+		t.Fatalf("refusal attributed to argument %d: %v", pos, err)
+	}
+
+	start := strings.Index(query, name)
+	if len(diag.Spans) == 0 || diag.Spans[0].Span.Start != start || diag.Spans[0].Span.End != start+len(name) {
+		t.Fatalf("spans=%v, want %s at %d", diag.Spans, name, start)
+	}
+
+	m = mustNewVM(t, mustCompileAt(t, level, query+" ON ERROR RETURN 1"), WithResourceLimit(1), WithPanicPolicy(policy))
+	fallback := mustRunResult(t, m, env)
+	if fallback.Root() != runtime.Int(1) || opens != 0 {
+		t.Fatalf("fallback=%v opens=%d", fallback.Root(), opens)
+	}
+
+	requireManaged(t, fallback.Close())
+	requireManaged(t, m.Close())
+	if held.starts != 2 || held.releases != 2 {
+		t.Fatalf("host slots=%+v", held)
 	}
 }
 

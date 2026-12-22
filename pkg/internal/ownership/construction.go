@@ -9,6 +9,23 @@ type ConstructionScope interface {
 	ConstructionRequest() context.Context
 }
 
+// ConstructionAttribution records whether a failed build should point to the
+// source that supplied the destination. BuildCollection unwraps it before
+// checking authority or passing a request to collection code.
+type ConstructionAttribution struct {
+	context.Context
+	SourceFailed bool
+}
+
+// SourceError records a source failure and returns the original error.
+func (a *ConstructionAttribution) SourceError(err error) error {
+	if a != nil {
+		a.SourceFailed = true
+	}
+
+	return err
+}
+
 // ConstructionRequest also isolates implicit builds and argument inspection,
 // which can invoke providers before a destination is declared.
 func ConstructionRequest(scope context.Context) context.Context {

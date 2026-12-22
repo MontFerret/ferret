@@ -50,9 +50,8 @@ func mergeObjects(ctx context.Context, args []runtime.Value, mergeInto func(cont
 	// The first source's factory transfers the destination to this operation
 	// until it is returned. BuildCollection rolls it back once if population
 	// fails or panics; every source remains borrowed.
-	populated := false
-	dst, err := runtime.BuildCollection(ctx, sources[0], func(ctx context.Context, dst runtime.Map) error {
-		populated = true
+	attribution := &ownership.ConstructionAttribution{Context: ctx}
+	dst, err := runtime.BuildCollection(attribution, sources[0], func(ctx context.Context, dst runtime.Map) error {
 		for index, src := range sources {
 			if err := mergeInto(ctx, dst, src); err != nil {
 				return mergeArgumentError(err, index, listForm, 0)
@@ -62,7 +61,7 @@ func mergeObjects(ctx context.Context, args []runtime.Value, mergeInto func(cont
 		return nil
 	})
 	if err != nil {
-		if !populated {
+		if attribution.SourceFailed {
 			err = mergeOpenError(err, listForm)
 		}
 

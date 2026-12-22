@@ -3,12 +3,15 @@ package objects_test
 import (
 	"context"
 	"errors"
+	"fmt"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/MontFerret/ferret/v2/pkg/internal/invocation"
 	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
+	"github.com/MontFerret/ferret/v2/pkg/sdk"
 	"github.com/MontFerret/ferret/v2/pkg/stdlib/objects"
 )
 
@@ -121,5 +124,44 @@ func TestMergeAdmissionAttribution(t *testing.T) {
 	permit.Seal()
 	if err := owner.Drain(); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestMergeNewErrorAttribution(t *testing.T) {
+	_, denied := sdk.Acquire(t.Context(), func(context.Context) (int, func() error, error) {
+		t.Fatal("standalone SDK acquisition unexpectedly started")
+
+		return 0, nil, nil
+	})
+	if !errors.Is(denied, sdk.ErrMissingAuthority) {
+		t.Fatalf("expected SDK denial, got %v", denied)
+	}
+
+	for name, work := range map[string]error{
+		"wrapped denial": fmt.Errorf("loading backend metadata: %w", denied),
+		"joined limit":   errors.Join(errors.New("backend failed"), runtime.ErrAcquisitionLimit),
+		"ordinary":       errors.New("backend failed"),
+	} {
+		for mergeName, merge := range map[string]runtime.Function{"merge": objects.Merge, "deep": objects.MergeDeep} {
+			for _, list := range []bool{false, true} {
+				t.Run(fmt.Sprintf("%s/%s/list=%t", name, mergeName, list), func(t *testing.T) {
+					src := &configuredMap{Object: runtime.NewObject(), newErr: work}
+					var arg runtime.Value = src
+					if list {
+						arg = runtime.NewArrayWith(src)
+					}
+
+					out, err := merge(t.Context(), arg)
+					pos, ok, cause := runtime.InvalidArgumentDetails(err)
+					if out != runtime.None || src.creations != 1 || !ok || pos != 0 || !errors.Is(cause, work) {
+						t.Fatalf("out=%v opens=%d argument=%d found=%t err=%v", out, src.creations, pos, ok, err)
+					}
+
+					if list && !strings.Contains(cause.Error(), "item 0") {
+						t.Fatalf("missing item 0: %v", cause)
+					}
+				})
+			}
+		}
 	}
 }

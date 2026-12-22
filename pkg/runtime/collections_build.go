@@ -71,26 +71,35 @@ func BuildCollection[T Collection](scope context.Context, factory Factory[T], po
 		return zero, Error(ErrInvalidArgument, "collection factory and population are required")
 	}
 
+	attribution, _ := scope.(*ownership.ConstructionAttribution)
+	if attribution != nil {
+		scope = attribution.Context
+	}
+
 	ctx := ownership.ConstructionRequest(scope)
 	grant := PlainDestination(factory.New)
 	if provider, ok := any(factory).(DestinationProvider[T]); ok {
 		declared, err := provider.Destination(ctx)
 		if err != nil {
-			return zero, err
+			return zero, attribution.SourceError(err)
 		}
 
 		grant = declared
 	}
 
 	if grant.open == nil {
-		return zero, ErrInvalidAcquisition
+		return zero, attribution.SourceError(ErrInvalidAcquisition)
 	}
 
 	if grant.managed {
 		switch _, kind := admissionOf(scope); kind {
 		case admissionIssued:
-			destination, private, err := openPrivate(scope, ctx, false, grant.open, releaseOf[T])
+			destination, private, sourceFailed, err := openPrivate(scope, ctx, false, grant.open, releaseOf[T])
 			if err != nil {
+				if sourceFailed {
+					err = attribution.SourceError(err)
+				}
+
 				return zero, err
 			}
 
@@ -102,7 +111,7 @@ func BuildCollection[T Collection](scope context.Context, factory Factory[T], po
 
 	destination, err := grant.open(ctx)
 	if err != nil {
-		return zero, err
+		return zero, attribution.SourceError(err)
 	}
 
 	return populateCollection(scope, ctx, destination, nil, populate)

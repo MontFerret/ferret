@@ -240,7 +240,7 @@ func (c *Cursor) Publish() error {
 }
 
 func openFreshCursor(scope, ctx context.Context, open CursorFactory) (Cursor, error) {
-	iter, grant, err := openPrivate(scope, ctx, true, open, releaseOf[Iterator])
+	iter, grant, _, err := openPrivate(scope, ctx, true, open, releaseOf[Iterator])
 	if err != nil {
 		return Cursor{}, err
 	}
@@ -299,12 +299,12 @@ func (p *privateGrant) publish() error {
 // returned with ErrOwnershipUnavailable when the invocation was revoked. A
 // handle output, such as a cursor, outlives the calling frame: if its holder
 // never settles it, the issuing execution settles it at termination.
-func openPrivate[T any](scope, ctx context.Context, handle bool, open func(context.Context) (T, error), acquisitionOf func(T) Acquisition) (_ T, _ *privateGrant, err error) {
+func openPrivate[T any](scope, ctx context.Context, handle bool, open func(context.Context) (T, error), acquisitionOf func(T) Acquisition) (_ T, _ *privateGrant, sourceFailed bool, err error) {
 	var zero T
 	arm, _ := scope.(*ownership.StreamScope)
 	owner, standalone, err := privateScope(scope, handle)
 	if err != nil {
-		return zero, nil, arm.Rejected(err)
+		return zero, nil, false, arm.Rejected(err)
 	}
 
 	transferred := false
@@ -323,7 +323,7 @@ func openPrivate[T any](scope, ctx context.Context, handle bool, open func(conte
 	}
 
 	if err != nil {
-		return zero, nil, arm.Rejected(err)
+		return zero, nil, false, arm.Rejected(err)
 	}
 
 	var candidate Acquisition
@@ -341,7 +341,7 @@ func openPrivate[T any](scope, ctx context.Context, handle bool, open func(conte
 
 	output, err := open(ctx)
 	if err != nil {
-		return zero, nil, err
+		return zero, nil, true, err
 	}
 
 	candidate = acquisitionOf(output)
@@ -356,10 +356,15 @@ func openPrivate[T any](scope, ctx context.Context, handle bool, open func(conte
 	}
 
 	if err != nil {
-		return zero, nil, err
+		// The commit can reject a source's output or fail because the owner
+		// revoked the operation. These are the commit's own errors, before
+		// rollback can add another cause.
+		sourceFailed := err != ErrOwnershipUnavailable && err != ErrAcquisitionLimit
+
+		return zero, nil, sourceFailed, err
 	}
 
-	return output, &privateGrant{owner: owner, acquisition: candidate, standalone: standalone}, nil
+	return output, &privateGrant{owner: owner, acquisition: candidate, standalone: standalone}, false, nil
 }
 
 // privateScope opens the operation's private scope. An issued scope publishes

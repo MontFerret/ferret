@@ -91,10 +91,11 @@ the factory owns failed-construction cleanup. See the runtime guide's
 Immutable merge uses `runtime.BuildCollection` with the first source's
 declared opener or `New`. The builder rolls back an incomplete closable
 destination once on population error, cancellation failure or panic.
-An opener failure belongs to the first source. An admission refusal, such as a
-full account or unavailable authority, belongs to the call instead. Population
-errors retain the failing argument or list item, with rollback errors following
-separately.
+A declaration or opener failure belongs to the first argument, with item 0
+identified in list form. This includes ownership errors returned by the source.
+An outer admission refusal, such as a full account or unavailable authority,
+belongs to the call. Population errors retain the failing argument or list item,
+with rollback errors following separately.
 Failed calls return `runtime.None`. Sources stay borrowed.
 
 In [managed runs](../architecture/own-x3a.md#managed-collection-construction-in-ownx3d)

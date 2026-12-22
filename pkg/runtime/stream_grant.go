@@ -96,7 +96,7 @@ func OpenScopedStream(scope, ctx context.Context, source Observable, subscriptio
 		}
 	}
 
-	stream, private, err := openPrivate(scope, ctx, true, open, releaseOf[Stream])
+	stream, private, _, err := openPrivate(scope, ctx, true, open, releaseOf[Stream])
 	if err != nil {
 		return OpenedStream{}, err
 	}
