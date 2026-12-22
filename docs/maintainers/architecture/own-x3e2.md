@@ -118,6 +118,16 @@ route. In particular, the cursor close fault has a recovery edge back to the
 same `CLOSE`. We observe two distinct generations released there and no extra
 attempt. A visit that makes no callback is inferred from the control flow.
 
+**Reporting assumption for review.** Both close-only faults can select
+`ON ERROR`. Under the [operation-specific rules](own-x3a.md), `RetryClose`
+expects one report before retry because the caught traversal loses its
+return channel for the cursor cleanup fault. In `WaitRetry/close` the
+ordinary subscription close failure is the primary error assigned to the
+wait's handler, so the test expects no additional report. When work has
+already failed, the secondary subscription fault follows that work on
+rethrow or reaches the reporter before recovery. Please confirm the
+distinction between the two close-only cases when reviewing K4.
+
 | Fixture family | Distinguishing observation |
 |---|---|
 | [Traversal and calls](../../../pkg/vm/ownership_flow_test.go) | Empty and exhausted inner loops, filter continuation, LIMIT, reused sites and a close fault followed by retry. Protected host failure keeps both cursors. A protected UDF unwinds three recursive cursors. Ordinary calls at None and tail replacement at Basic and Full preserve the caller and publication on return and unwind. |
@@ -140,6 +150,15 @@ step 2: got release a#1@4[main/0] (live [b#2@10[main/0]]),
 Separate controls change just the producer, opening PC, frame depth or serial
 in one observed survivor list. The event identities, counts, order of release
 and depths of the lists stay unchanged. Each substitution is rejected.
+
+Three additional experiments changed only temporary copies of the test
+files. Each used the same three compiler levels.
+
+| Deliberate change | Observed sensitivity |
+|---|---|
+| In `flowModel.check`, compare only action names and live-list lengths. | The reduced checker accepted wrong traces. The negative controls caught the omission in 15 cases. The three correctly wired nested waits still passed. |
+| In `flowProbe.keep`, exchange the two H callbacks with matching producer, PC and frame in `WaitRetry`. | All six cases failed even though both handles closed once. At Full the first wrong release was H#3 at PC 17 where H#6 was due. |
+| Return a no-op release for H in `FrameReplacement`. | All six cases failed at disposal with H still live. |
 
 ## Architectural recommendation
 
