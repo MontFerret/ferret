@@ -1,0 +1,175 @@
+# OWN.X3e.2 · Control-flow ownership verification
+
+**The combined implementation fails a recovery contract.** On
+[#1222 at `abca568e`](https://github.com/MontFerret/ferret/commit/abca568e322868f3ee88443bb6621f0821aa816b),
+a downstream `SORT` or `COLLECT` can make a failed WAITFOR trigger return
+success or skip its retry and fallback. In the first case a publication stays
+live until the caller disposes the unexpected result. In the second the
+fallback never publishes its resource. The observed handles still close once.
+
+## Replay
+
+From the repository root, run the bounded [VM tests](../../../pkg/vm/ownership_flow_test.go)
+with the actual compiler at None, Basic and Full. The default selection
+has 32 cases per level, including the deliberate fault controls.
+
+```sh
+go test -count=1 -run '^TestOwnershipFlow' ./pkg/vm
+go test -race -count=3 -run '^TestOwnershipFlow' ./pkg/vm
+go test -v -count=1 -run '^TestOwnershipFlow(BalancedRelease|Join|RetryClose|RecursiveUnwind)$' ./pkg/vm
+```
+
+The following commands **should fail on this revision**. They run six plain
+controls and twelve [shifted cases](../../../pkg/vm/ownership_flow_repro_test.go)
+against the [same assertions](../../../pkg/vm/ownership_flow_failure_test.go).
+Keep the failures open. Move the shifted cases into the default suite with a fix.
+
+```sh
+go test -count=1 -tags=own_x3e2_repro -run '^TestOwnershipFlow(WaitHandler|ShiftedCatch)$' ./pkg/vm
+go test -race -count=1 -tags=own_x3e2_repro -run '^TestOwnershipFlow(WaitHandler|ShiftedCatch)$' ./pkg/vm
+```
+
+### One-loop reproducer
+
+```fql
+LET p = keepx('P')
+FOR b IN @rows
+    WAITFOR EVENT 'x' IN @watch TRIGGER (failx())
+    SORT b RETURN b
+RETURN 7
+```
+
+Use three managed slots. `keepx` publishes P, `@rows` opens a one-row cursor,
+`@watch` offers one queued value and returns a distinct error on release,
+and `failx` returns a trigger error. Replace `SORT b RETURN b` with
+`COLLECT key = b RETURN key` for the second case. Use `RETURN b` for the
+control. For the retry variant, append
+`ON ERROR RETRY 1 OR RETURN fallbackx('H')` to the WAITFOR statement.
+The fallback publishes H in the same way as P.
+
+All runs first open P, rows and watch, fail the trigger and attempt the
+watch release. The following differences held at all three levels.
+
+| Route | Contract and plain control | With either downstream clause |
+|---|---|---|
+| Rethrow | Release rows then P. Return trigger followed by watch close, with no report or result. | Report watch close, continue to EOF, release rows and return 7 without error. P survives VM close and releases on result close. |
+| Retry | Report watch close, open a new watch, fail and report its close, then publish H. Release rows, return 7 and dispose H then P. | Report once and go straight to EOF. Return 7 after releasing rows. Only P reaches disposal. |
+
+### Why the handler matters
+
+[Loop destination allocation](../../../pkg/compiler/internal/core/loop.go)
+inserts a dataset instruction before this loop. [Handler labels](../../../pkg/compiler/internal/core/emitter_managed.go)
+move with the insertion. The recorded catch still targets the earlier PC.
+[Program construction](../../../pkg/compiler/program_build.go) drops the
+unreachable marker to preserve a [documented legacy behavior](runtime.md#resource-ownership).
+[Validation](../../../pkg/bytecode/managed_metadata.go) checks markers that
+remain. The missing marker passes validation. This evidence establishes the
+consequence on the combined branch, without dating the original defect.
+
+In the Full rethrow example the catch remains `[9, 21, 22]`. PC 22 now
+jumps past the handler at 23. In the retry example the catch remains
+`[12, 25, 28]` with the prelude at 29. Its jump at 30 targets 23 instead of
+the guard at 24. The retry jump at 36 targets 9 instead of 10, pointing at
+counter initialization. The stale catch bypasses these jumps in the repro.
+
+In a separate diagnostic run on private compiled copies, advancing the
+three catch fields by one restored the trigger error in all six rethrow
+cases. The close error still went to the reporter. Restoring the matching
+cleanup marker as well, and moving both backward jump targets by one for
+retry, satisfied all twelve assertions. The committed tests run unmodified
+compiler output.
+
+## What the tests check
+
+The independent expectations come from the OWN.X2k
+[producer and consumer rules](https://github.com/MontFerret/ferret/blob/76c2c3116f0453cebab9b7ec9bd1b974e6e5f18c/docs/maintainers/architecture/own-x2k/contract.md)
+and [cleanup channels](https://github.com/MontFerret/ferret/blob/76c2c3116f0453cebab9b7ec9bd1b974e6e5f18c/docs/maintainers/architecture/own-x2k/cleanup.md#error-channels),
+applied to the [opt-in OWN.X3 execution](own-x3a.md).
+
+1. The [model](../../../pkg/vm/ownership_flow_model_test.go) predicts the
+   trace before execution. An identity contains the producer, opening PC,
+   opening frame (function and depth) and a per-run acquisition serial.
+   Source anchors resolve to unique instructions at the requested optimization
+   level. A shared group opening PC can have multiple producers. Recursion
+   can have multiple active instances of a site. A retry gets a new serial.
+2. Save the ordered active identities at a continuation. On exit, keep the
+   saved prefix, retire newer private duties newest first and retain loans
+   and publications. A matched ALL arm may retire individually. A builder
+   either rolls back its destination or publishes that same identity.
+3. Only the lender can close a loan. A publication survives a catch,
+   retry, frame exit and unrelated cleanup. On success, end private work
+   before return. VM close leaves the publications for result disposal in
+   reverse order. A second disposal has no actions. On terminal failure,
+   settle private duties then publications before returning or propagating.
+4. A failed or panicking release consumes the attempt. Check the primary
+   error and ordered cleanup causes, including repeated occurrences. Check
+   reporter calls before resumption and preservation of the original panic
+   on propagation. Check the cleanup panic's payload and stack separately.
+5. The [test producers](../../../pkg/vm/ownership_flow_probe_test.go) keep a
+   separate handle per acquisition or loan. They sample the dispatch PC and
+   frame when opened. A physical release callback retains its original handle.
+   At each event, rebuild the ordered survivors from the handles with zero
+   attempts. Compare event kind, identity and the complete list, including
+   at host checkpoints, EOF, reporting, return, VM close and disposal.
+
+No VM guard stack, register contents or chosen catch supplies the expected
+survivors. Bytecode checks establish that a fixture still exercises its intended
+route. In particular, the cursor close fault has a recovery edge back to the
+same `CLOSE`. We observe two distinct generations released there and no extra
+attempt. A visit that makes no callback is inferred from the control flow.
+
+| Fixture family | Distinguishing observation |
+|---|---|
+| [Traversal and calls](../../../pkg/vm/ownership_flow_test.go) | Empty and exhausted inner loops, filter continuation, LIMIT, reused sites and a close fault followed by retry. Protected host failure keeps both cursors. A protected UDF unwinds three recursive cursors. Ordinary calls at None and tail replacement at Basic and Full preserve the caller and publication on return and unwind. |
+| [Waits](../../../pkg/vm/ownership_flow_wait_test.go) | Traversal inside a trigger or predicate, a wait inside traversal, a catch inside or outside the wait, fresh and borrowed timeouts, refusal before factory start, destination rollback and publication across retry. ANY and ALL use both commit orders and a fixed first sender. |
+| [Failure routes](../../../pkg/vm/ownership_flow_failure_test.go) | A wait between two nested cursors, with a publication already live. Work failure, cancellation with cause or panic, plus failing and panicking releases under both panic policies. Separate trigger controls check rethrow and retry. |
+| [Sensitivity](../../../pkg/vm/ownership_flow_controls_test.go) | Legal equal-depth joins with distinct publications and distinct cursor producers. A loan remains readable after disposal. Deliberate substitutions and swapped backing releases must fail comparison. |
+
+### Why counts miss the failure
+
+In the nested wait control, the inner wait finishes while the outer trigger
+is running. Both variants return 5 and release each backing exactly once.
+Swapping the test providers' backing actions produces this first disagreement
+at Full, before the outer trigger resumes.
+
+```text
+step 2: got release a#1@4[main/0] (live [b#2@10[main/0]]),
+        want release b#2@10[main/0] (live [a#1@4[main/0]])
+```
+
+Separate controls change just the producer, opening PC, frame depth or serial
+in one observed survivor list. The event identities, counts, order of release
+and depths of the lists stay unchanged. Each substitution is rejected.
+
+## Architectural recommendation
+
+[Rhai Grain at 6dbe2734](https://github.com/rhaiscript/rhai/blob/6dbe2734251bb39e6443c20260693ae5aef35a57/src/grain/bytecode/verify.rs#L307-L581)
+uses a worklist and requires matching operand, iterator and handler depths
+at joins. `IterInit` adds one iterator, `IterDrop` checks underflow and
+`IterNext` retains the iterator and pushes the item on yield. Exhaustion
+removes the iterator. On the catch edge of `PushHandler`, operand and
+iterator depths match the start of the try and the handler is still
+installed. `PopHandler` checks the depth. Return and throw end a path and
+rely on frame teardown.
+
+Keep the identity model in tests. Grain's separate successor states are useful
+for reasoning about exits. Depth agreement alone misses a swapped backing,
+while requiring one concrete identity at a join would reject legitimate
+branches. A static analysis also lacks the actual provider, commit order and
+release outcome. The concrete finding warrants a narrower compiler follow-up
+to relocate catch bounds, handlers and backward jumps together and check the
+required cleanup edges after layout and optimization. Reassess the need for
+a production verifier after that work and additional evidence.
+
+This is bounded path evidence. Fixtures use at most three nested UDF calls,
+at most one retry, two grouped arms, at most six managed slots, bounded
+inputs and a run deadline. Group setup uses a channel handoff and
+`testing/synctest` quiescence to order the two factories. Fake time drives
+timeouts. The probes cover declared producers and observable checkpoints.
+They cannot prove every interleaving, every instruction between checkpoints,
+arbitrary bytecode or providers outside the fixtures.
+
+All performance and rollout holds remain, including managed ANY, the
+historical +3.27% nested traversal hold, migration, activation, merge and
+release. OWN.X3e.1 retains migration, main integration and the two-slot
+UDF retry investigation.
