@@ -216,10 +216,13 @@ Reading starts after the trigger. A managed single wait passes a cancellable
 child of the isolated request to `Read`. It keeps that reader through filtered
 messages. A queued message can be received without starting a timer. The
 receive still observes caller cancellation. If the queue is empty or another
-reader wins the message, `Next` uses the full per-receive timeout. On every
-exit, including retry, unwind and panic, the guard cancels the read before
-settlement.
-Ending the local read leaves the caller's request live and never closes a loan.
+reader wins the message, `Next` uses the full per-receive timeout.
+
+On every exit, including retry, unwind and panic, the guard ends the read
+before settlement. If the caller's `Done` has closed, the guard waits for
+the reader to inherit the caller's error and exact cause. Otherwise it
+cancels the reader locally, leaving the caller live. Neither path closes a loan.
+See the [single-reader cancellation tests](../../../pkg/vm/managed_wait_single_cancellation_test.go).
 The provider must stop its own forwarding workers when the read ends.
 Ferret can signal them but cannot join them through the stream interface.
 
@@ -232,7 +235,8 @@ reader cancellation. This preserves the deadline error, its cause and
 queued loans even when child notification is delayed.
 See the [deadline propagation test](../../../pkg/vm/managed_wait_deadline_test.go).
 
-A single wait checks cancellation again when `Read` returns. A group worker
+A single wait checks cancellation after registering the child, before
+entering `Read`, and again before each receive. A group worker
 checks before each receive, including after forwarding a message. If
 cancellation has completed at those checks, the reader leaves the next
 message with the lender. A receive that races a new cancellation follows Go's

@@ -246,9 +246,12 @@ abandoned. It can then join pending admissions and rollbacks. See the
 
 In the same opt-in runs, [event waits](own-x3a.md#managed-event-waits-in-ownx3c)
 use a [wait guard](../../../pkg/vm/wait_guard.go) for the subscription.
-The guard cancels the single reader's child context before settling the
-subscription, including when recovery skips the ordinary close. A loan
-ends its read without releasing the lender's stream.
+The guard ends the single reader's child context before settling the
+subscription, including when recovery skips the ordinary close. If caller
+cancellation is already visible, the [iterator](../../../pkg/runtime/observable_iter.go)
+waits for it to reach the child so local cancellation cannot replace the
+caller's deadline or cause. A loan ends its read without releasing the
+lender's stream.
 For a fresh stream, the account reserves the slot and registers the
 factory as running under one lock. There is no unused reservation to
 refund on revocation. Commit still checks both the issuing permit and

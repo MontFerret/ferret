@@ -17,7 +17,9 @@ type (
 	}
 
 	managedStreamIterator struct {
-		cancel context.CancelFunc
+		reader     context.Context
+		callerDone <-chan struct{}
+		cancel     context.CancelFunc
 		StreamIterator
 	}
 )
@@ -59,28 +61,32 @@ func (s *StreamIterator) Close() error {
 }
 
 func (s *managedStreamIterator) Next(ctx context.Context) (Value, Value, error) {
-	if err := ctx.Err(); err != nil {
-		return None, None, err
-	}
-
+	done := ctx.Done()
 	if !s.initialized && !s.closed {
-		// One provider read spans all filtered messages. Arm cancellation
-		// before entering Read so the guard can stop it even on panic.
+		// Registering the child can run the caller's AfterFunc hook.
+		// Recheck the caller before handing the request to the provider.
 		request, cancel := context.WithCancel(ctx)
-		s.cancel = cancel
-		s.start(request)
-
-		// Read can return a ready loan after cancellation. A select with
-		// two ready cases could consume the lender's next message.
 		if err := ctx.Err(); err != nil {
+			cancel()
+
 			return None, None, err
 		}
+
+		// One provider read spans all filtered messages. Arm cancellation
+		// before entering Read so the guard can stop it even on panic.
+		s.reader, s.callerDone, s.cancel = request, done, cancel
+		s.start(request)
+	}
+
+	// Read can return a ready loan after cancellation. A select with
+	// two ready cases could consume the lender's next message.
+	if err := ctx.Err(); err != nil {
+		return None, None, err
 	}
 
 	// Skip the timer for queued messages. The length is only a hint:
 	// another reader can drain the queue before the select, so keep
 	// cancellation and fall back to the timed receive on a miss.
-	done := ctx.Done()
 	if !s.closed && s.timeout > 0 && len(s.channel) > 0 {
 		select {
 		case <-done:
@@ -98,8 +104,16 @@ func (s *managedStreamIterator) Next(ctx context.Context) (Value, Value, error) 
 // a fresh subscription, and the lender retains a borrowed one.
 func (s *managedStreamIterator) Close() error {
 	if s.cancel != nil {
-		s.cancel()
-		s.cancel = nil
+		// The caller's Done can close before its cause reaches the reader.
+		// A local cancel in that window would replace it with context.Canceled.
+		select {
+		case <-s.callerDone:
+			<-s.reader.Done()
+		default:
+			s.cancel()
+		}
+
+		s.reader, s.callerDone, s.cancel = nil, nil, nil
 	}
 
 	return s.StreamIterator.Close()

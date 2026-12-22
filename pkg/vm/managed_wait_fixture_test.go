@@ -27,6 +27,13 @@ type (
 	waitLoan struct{ *strictObservable }
 
 	waitPanicMessage struct{ payload any }
+
+	// A separate Done channel makes WithCancel register through AfterFunc.
+	cancelAtReaderSetup struct {
+		context.Context
+		done   chan struct{}
+		cancel context.CancelFunc
+	}
 )
 
 func (s *waitCanonical) Read(context.Context) <-chan runtime.Message {
@@ -65,4 +72,13 @@ func (d *waitDeclaration) Subscribe(context.Context, runtime.Subscription) (runt
 
 func (d *waitDeclaration) StreamGrant(ctx context.Context, _ runtime.Subscription) (runtime.StreamGrant, error) {
 	return d.resolve(ctx)
+}
+
+func (c *cancelAtReaderSetup) Done() <-chan struct{} { return c.done }
+
+func (c *cancelAtReaderSetup) AfterFunc(f func()) func() bool {
+	c.cancel()
+	close(c.done)
+
+	return context.AfterFunc(c.Context, f)
 }
