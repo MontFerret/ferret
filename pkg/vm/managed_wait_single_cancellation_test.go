@@ -93,9 +93,16 @@ func checkSingleReaderPropagation(t *testing.T, m *VM, policy PanicPolicy, calle
 
 	checkReader := func() {
 		t.Helper()
-		if reader.Err() != wantErr || context.Cause(reader) != cause {
+		if !readerStopped(reader) || reader.Err() != wantErr || context.Cause(reader) != cause {
 			t.Errorf("reader error=%v cause=%v, want %v and %v", reader.Err(), context.Cause(reader), wantErr, cause)
 		}
+	}
+
+	var opens int
+	var reserved bool
+	obs.onSubscribe = func() {
+		opens++
+		reserved = accountFull(t, m)
 	}
 
 	message := runtime.NewValueMessage(runtime.Int(7))
@@ -182,7 +189,8 @@ func checkSingleReaderPropagation(t *testing.T, m *VM, policy PanicPolicy, calle
 		t.Error("stopped the live caller")
 	}
 
-	if caller != "live" && path == "queued" && (len(obs.stream.events) != 1 || <-obs.stream.events != message) {
+	queued := len(obs.stream.events)
+	if caller != "live" && path == "queued" && (queued != 1 || <-obs.stream.events != message) {
 		t.Error("consumed the lender's queued message")
 	}
 
@@ -191,7 +199,21 @@ func checkSingleReaderPropagation(t *testing.T, m *VM, policy PanicPolicy, calle
 	}
 
 	requireManaged(t, m.Close())
-	if obs.stream.reads.Load() != 1 || obs.subscriptions != 0 || obs.stream.closeCount() != wantCloses {
-		t.Errorf("reads=%d direct subscriptions=%d closes=%d, want 1/0/%d", obs.stream.reads.Load(), obs.subscriptions, obs.stream.closeCount(), wantCloses)
+	grants, reads, closes := obs.grants.Load(), obs.stream.reads.Load(), obs.stream.closeCount()
+	child := reader.Done() != nil && reader.Done() != ctx.Done()
+	route, duty := "unknown", "unknown"
+	if child && reads == 1 && obs.subscriptions == 0 {
+		switch {
+		case grants == 1 && opens == 0 && closes == 0:
+			route, duty = "managed", "borrowed"
+		case grants == 0 && opens == 1 && reserved && closes == 1:
+			route, duty = "managed", "private"
+		}
+	}
+
+	t.Logf("OWN.X3 %s %s grant=%d opens=%d full-at-open=%t child=%t stopped=%t reads=%d err=%q cause=%t queued=%d closes=%d",
+		route, duty, grants, opens, reserved, child, readerStopped(reader), reads, reader.Err(), context.Cause(reader) == cause, queued, closes)
+	if route != "managed" || closes != wantCloses {
+		t.Errorf("grants=%d reads=%d direct subscriptions=%d closes=%d, want one child read and %d closes", grants, reads, obs.subscriptions, closes, wantCloses)
 	}
 }
