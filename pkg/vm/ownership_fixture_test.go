@@ -29,8 +29,10 @@ type (
 	// fails, so a duplicate release is observable through the run or result.
 	strictObservable struct {
 		stream        *strictStream
+		onSubscribe   func()
 		subscribeErr  error
 		subscriptions int
+		grants        atomic.Int32
 	}
 
 	strictStream struct {
@@ -134,7 +136,9 @@ func hashLabel(label string) uint64 {
 // cursor. The declared variant lends it through a borrowed grant; the
 // undeclared variant exposes only the legacy Iterate.
 type selfIterableSource struct {
+	onOpen   func(string)
 	values   []runtime.Value
+	reads    int
 	pos      int
 	closes   int
 	declared bool
@@ -145,12 +149,17 @@ func (s *selfIterableSource) Hash() uint64        { return hashLabel("self-itera
 func (s *selfIterableSource) Copy() runtime.Value { return s }
 
 func (s *selfIterableSource) Iterate(context.Context) (runtime.Iterator, error) {
+	if s.onOpen != nil {
+		s.onOpen("Iterate")
+	}
+
 	s.pos = 0
 
 	return s, nil
 }
 
 func (s *selfIterableSource) Next(context.Context) (runtime.Value, runtime.Value, error) {
+	s.reads++
 	if s.pos >= len(s.values) {
 		return runtime.None, runtime.None, io.EOF
 	}
@@ -171,6 +180,10 @@ func (s *selfIterableSource) Close() error {
 type declaredSelfIterableSource struct{ *selfIterableSource }
 
 func (s declaredSelfIterableSource) CursorGrant(context.Context) (runtime.CursorGrant, error) {
+	if s.onOpen != nil {
+		s.onOpen("CursorGrant")
+	}
+
 	s.pos = 0
 
 	return runtime.BorrowedCursor(s.selfIterableSource), nil

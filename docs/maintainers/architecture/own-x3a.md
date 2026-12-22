@@ -23,7 +23,8 @@ extends the opt-in path to compiled `FOR` loops and standard `count()`.
 collection builders. Other producers, provider migration, codecs, engine
 delivery and bytecode migration remain separate. Activation and performance
 decisions remain open. Do not enable this option for arbitrary unmigrated
-modules.
+modules. See the [ownership coverage report](own-x3e-coverage.md) for the
+executable cases and integration limitations.
 
 ## Migrating producers
 

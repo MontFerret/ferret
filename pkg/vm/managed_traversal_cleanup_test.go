@@ -31,6 +31,10 @@ func (s *borrowedTraversal) CursorGrant(context.Context) (runtime.CursorGrant, e
 }
 
 func (o *traversalObservable) Subscribe(context.Context, runtime.Subscription) (runtime.Stream, error) {
+	if o.onSubscribe != nil {
+		o.onSubscribe()
+	}
+
 	return &traversalSubscription{o.stream, o.close}, nil
 }
 

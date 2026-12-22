@@ -1,0 +1,7 @@
+{
+  "Replace": {
+    "pkg/vm/udf_retry_fixture_test.go": "pkg/vm/testdata/ownership/udf_retry_fixture_test.go",
+    "pkg/vm/udf_retry_test.go": "pkg/vm/testdata/ownership/udf_retry_test.go",
+    "pkg/vm/udf_wait_test.go": "pkg/vm/testdata/ownership/udf_wait_test.go"
+  }
+}

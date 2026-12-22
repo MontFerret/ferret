@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"io"
+	"slices"
 	"strings"
 	"testing"
 
@@ -82,7 +83,7 @@ func traversalModes(t *testing.T, run func(*testing.T, compiler.OptimizationLeve
 	}
 }
 
-func requireTraversalRows(t *testing.T, out *Result) {
+func requireTraversalRows(t *testing.T, out *Result) [2]runtime.Value {
 	t.Helper()
 	rows, ok := out.Root().(runtime.List)
 	if !ok {
@@ -93,12 +94,17 @@ func requireTraversalRows(t *testing.T, out *Result) {
 	if n != 2 {
 		t.Fatalf("row count = %d", n)
 	}
+	var observed [2]runtime.Value
 	for i, want := range []runtime.Int{10, 20} {
 		v, err := rows.At(t.Context(), runtime.Int(i))
 		if err != nil || v != want {
 			t.Fatalf("row %d = %v, %v", i, v, err)
 		}
+
+		observed[i] = v
 	}
+
+	return observed
 }
 
 // A protected UDF can discard several frames or replace its caller with a
@@ -288,16 +294,61 @@ func TestManagedTraversalLoansAtCapacity(t *testing.T) {
 		outer := &traversalSource{Value: runtime.String("A"), trace: &trace}
 		m := mustNewVM(t, mustCompileAt(t, level, query), WithResourceLimit(1), WithPanicPolicy(policy))
 		src := &selfIterableSource{values: []runtime.Value{runtime.Int(10), runtime.Int(20)}}
-		for _, lender := range []runtime.Iterable{src, declaredSelfIterableSource{src}} {
-			wrapped := sdk.NewIterableValue(sdk.NewIterableValue(lender))
-			env := mustNewEnvironment(t, WithNamespace(stdlib.New()), WithParam("outer", outer), WithParam("src", wrapped))
-			out, err := m.Run(t.Context(), env)
-			requireManaged(t, err)
-			requireTraversalRows(t, out)
-			requireManaged(t, out.Close())
+		runs := 0
+		for _, tc := range []struct {
+			lender       runtime.Iterable
+			name, method string
+		}{{src, "undeclared", "Iterate"}, {declaredSelfIterableSource{src}, "declared", "CursorGrant"}} {
+			t.Run(tc.name, func(t *testing.T) {
+				runs++
+				var full int
+				var events []string
+				var positions []int
+				reads, before := src.reads, trace.Len()
+				src.onOpen = func(method string) {
+					if accountFull(t, m) {
+						full++
+					}
+
+					positions = append(positions, src.reads-reads)
+					events = append(events, cursorConsumer()+":"+method)
+				}
+				wrapped := sdk.NewIterableValue(sdk.NewIterableValue(tc.lender))
+				env := mustNewEnvironment(t, WithNamespace(stdlib.New()), WithParam("outer", outer), WithParam("src", wrapped))
+				out, err := m.Run(t.Context(), env)
+				requireManaged(t, err)
+				rows := requireTraversalRows(t, out)
+				requireManaged(t, out.Close())
+
+				positions = append(positions, src.reads-reads)
+				got := strings.Join(events, " ")
+				route := "unknown"
+				switch {
+				case strings.Contains(got, "loop:") || strings.Contains(got, "forEach:"):
+					route = "legacy"
+				case strings.Count(got, "scoped:") == 4:
+					route = "managed"
+				}
+
+				duty := "unknown"
+				if src.closes == 0 {
+					duty = "borrowed"
+				}
+
+				outerEvents := trace.String()[before:]
+				t.Logf("OWN.X3 %s %s outer=%s events=%s rows=%v reads=%v closes=%d full=%d",
+					route, duty, outerEvents, got, rows, positions, src.closes, full)
+				scan := "scoped:" + tc.method
+				want := []string{scan, scan, scan, scan}
+				if !slices.Equal(events, want) || !slices.Equal(positions, []int{0, 3, 6, 9, 12}) ||
+					outerEvents != "+A-A" || src.closes != 0 || src.pos != 2 || full != 4 {
+					t.Fatalf("loan events=%s reads=%d closes=%d position=%d full=%d", got, src.reads-reads, src.closes, src.pos, full)
+				}
+			})
 		}
+
 		requireManaged(t, m.Close())
-		if src.closes != 0 || src.pos != 2 || trace.String() != "+A-A+A-A" {
+		if src.closes != 0 || outer.starts != runs || trace.String() != strings.Repeat("+A-A", runs) {
 			t.Fatalf("loan closes=%d position=%d outer=%s", src.closes, src.pos, trace.String())
 		}
 	})
