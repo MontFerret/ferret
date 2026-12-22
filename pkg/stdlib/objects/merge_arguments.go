@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -48,4 +49,16 @@ func mergeArgumentError(err error, index int, listForm bool, offset int) error {
 	}
 
 	return runtime.ArgError(err, index+offset)
+}
+
+// mergeOpenError attributes the source failure and leaves rollback separate.
+func mergeOpenError(err error, listForm bool) error {
+	if failure, ok := err.(*ownership.CursorFailure); ok {
+		return &ownership.CursorFailure{
+			Work:    mergeOpenError(failure.Work, listForm),
+			Cleanup: failure.Cleanup,
+		}
+	}
+
+	return mergeArgumentError(err, 0, listForm, 0)
 }

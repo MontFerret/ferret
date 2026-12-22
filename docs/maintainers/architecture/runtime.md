@@ -61,15 +61,34 @@ FastObject preserves its shape cache and dictionary threshold, and DataSet
 preserves its distinctness policy with fresh membership state.
 
 Operations that construct and fill a destination use `runtime.BuildCollection`.
-It owns the destination from a successful `New` until it is returned and rolls
-it back with one release attempt when population returns an error or unwinds,
-preserving the primary failure and joining a cleanup error on the error path.
-A factory that opens an independently closable destination may implement
-`DestinationProvider` and return `ManagedDestination`; under issued admission
-authority the helper then reserves one slot before `New`, holds the destination
-privately while it is populated and publishes it to the enclosing owner before
-returning it. In-memory destinations never touch the budget, and without issued
-authority the caller owns the destination as the factory contract already says.
+For an independently closable destination, implement `DestinationProvider`
+and return `ManagedDestination(open)`. Resolve the declaration without
+opening anything. The builder uses that opener exactly once on admission.
+A `PlainDestination` uses its declared opener and an undeclared factory uses
+`New`. Both are uncharged. The builder never infers a duty from a returned
+value or a borrowed source.
+
+With issued collection authority, a managed open reserves one slot first.
+A full account refuses the open. A successful open transfers rollback
+responsibility to the builder through population and publication. The
+canonical acquisition takes precedence over `Close`. A foreign or settled
+claim stays untouched. Failure or panic after acceptance releases the
+incomplete destination once and preserves the work failure. Publication
+transfers the original charge to the enclosing owner.
+
+The [four managed FQL builders](own-x3a.md#managed-collection-construction-in-ownx3d)
+receive this authority only in opt-in runs. A host callback that calls
+`BuildCollection` itself, or passes a derived request, gets
+`ErrOwnershipUnavailable` before a managed open. Standalone calls with no
+Ferret owner keep the existing transfer to the caller on success.
+
+Inside an opt-in managed run, the declaration, the opener and population
+receive the run's isolated I/O request rather than the caller's context, even
+for a plain destination. It keeps cancellation and presentation values but
+carries no SDK authority, so `sdk.Acquire` and `sdk.WithPrivate` fail inside
+these callbacks. Acquire host resources before or after the build. A host that
+calls the exported `collections.Reverse`, `objects.Merge`, `objects.MergeDeep`
+or `random.Shuffle` directly passes the same request to collection methods.
 
 `Copy` makes a shallow copy containing the elements; `Clone` makes a deep copy;
 `Clear` removes elements from the existing collection. None replaces `New`.
@@ -227,9 +246,12 @@ abandoned. It can then join pending admissions and rollbacks. See the
 
 In the same opt-in runs, [event waits](own-x3a.md#managed-event-waits-in-ownx3c)
 use a [wait guard](../../../pkg/vm/wait_guard.go) for the subscription.
-The guard cancels the single reader's child context before settling the
-subscription, including when recovery skips the ordinary close. A loan
-ends its read without releasing the lender's stream.
+The guard ends the single reader's child context before settling the
+subscription, including when recovery skips the ordinary close. If caller
+cancellation is already visible, the [iterator](../../../pkg/runtime/observable_iter.go)
+waits for it to reach the child so local cancellation cannot replace the
+caller's deadline or cause. A loan ends its read without releasing the
+lender's stream.
 For a fresh stream, the account reserves the slot and registers the
 factory as running under one lock. There is no unused reservation to
 refund on revocation. Commit still checks both the issuing permit and

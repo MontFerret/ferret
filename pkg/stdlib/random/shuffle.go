@@ -3,15 +3,14 @@ package random
 import (
 	"context"
 
+	"github.com/MontFerret/ferret/v2/pkg/internal/invocation"
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
-// shuffle randomizes the input values using the Session's pseudo-random source.
+// Shuffle randomizes the input values using the Session's pseudo-random source.
 // Materialization and Fisher-Yates use O(n) append/swap operations; their cost
 // and the destination's storage depend on the source's collection backend.
-// @param values {List} Input list, traversed once and never modified. Its factory creates the destination; values retain their identity.
-// @return {List} A new list preserving the source's implementation family and backend configuration, containing the original values in randomized order. Empty and singleton lists consume no randomness.
-// @throws {TypeError} The argument is not a List.
 func Shuffle(ctx context.Context, values runtime.Value) (runtime.Value, error) {
 	list, err := runtime.CastArg[runtime.List](values, 0)
 	if err != nil {
@@ -27,14 +26,20 @@ func Shuffle(ctx context.Context, values runtime.Value) (runtime.Value, error) {
 	// operation until it is returned. BuildCollection rolls it back once if
 	// population fails or panics; the source and yielded values remain borrowed.
 	destination, err := runtime.BuildCollection(ctx, list, func(ctx context.Context, destination runtime.List) error {
-		err := list.ForEach(ctx, func(c context.Context, value runtime.Value, _ runtime.Int) (runtime.Boolean, error) {
+		visit := func(c context.Context, value runtime.Value, _ runtime.Int) (runtime.Boolean, error) {
 			if err := destination.Append(c, value); err != nil {
 				return false, err
 			}
 
 			return true, nil
-		})
-		if err != nil {
+		}
+
+		// Array.ForEach always passes the supplied request through unchanged.
+		if _, native := list.(*runtime.Array); !native {
+			visit = ownership.IsolateVisitor(ctx, visit)
+		}
+
+		if err := list.ForEach(ctx, visit); err != nil {
 			return err
 		}
 
@@ -62,4 +67,14 @@ func Shuffle(ctx context.Context, values runtime.Value) (runtime.Value, error) {
 	}
 
 	return destination, nil
+}
+
+// shuffle randomizes the input values using the Session's pseudo-random source.
+// Materialization and Fisher-Yates use O(n) append/swap operations; their cost
+// and the destination's storage depend on the source's collection backend.
+// @param values {List} Input list, traversed once and never modified. Its factory creates the destination; values retain their identity.
+// @return {List} A new list preserving the source's implementation family and backend configuration, containing the original values in randomized order. Empty and singleton lists consume no randomness.
+// @throws {TypeError} The argument is not a List.
+func shuffleFQL(ctx context.Context, values runtime.Value) (runtime.Value, error) {
+	return Shuffle(invocation.NewConstructionScope(ctx), values)
 }

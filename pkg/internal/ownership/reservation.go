@@ -76,7 +76,7 @@ func (r Reservation) CommitAcquisition(candidate Acquisition) error {
 	return r.commitAcquisition(candidate, nil)
 }
 
-func (r Reservation) commitAcquisition(candidate Acquisition, arm *StreamScope) error {
+func (r Reservation) commitAcquisition(candidate Acquisition, arm *StreamGroupScope) error {
 	g := r.currentGrant()
 	if g == nil {
 		return ErrUnavailable
@@ -147,12 +147,27 @@ func (r Reservation) RollbackFactory(candidate Acquisition) (bool, error) {
 // comes last. A nil err stays free of the revocation cause: it marks a factory
 // that is unwinding with its own panic.
 func (r Reservation) AbortFactory(candidate Acquisition, err error) error {
+	return r.abortFactory(candidate, err, false)
+}
+
+// AbortConstruction keeps a refused commit's physical rollback separate for
+// FQL recovery. The factory still owns all partial work if open itself failed.
+func (r Reservation) AbortConstruction(candidate Acquisition, err error) error {
+	return r.abortFactory(candidate, err, true)
+}
+
+func (r Reservation) abortFactory(candidate Acquisition, err error, construction bool) error {
 	revoked, cleanup := r.RollbackFactory(candidate)
+	var expired error
 	if revoked && err != nil && !errors.Is(err, ErrUnavailable) {
-		return Join(err, ErrExpired, cleanup)
+		expired = ErrExpired
 	}
 
-	return Join(err, cleanup)
+	if construction && cleanup != nil {
+		return &CursorFailure{Work: Join(err, expired), Cleanup: cleanup}
+	}
+
+	return Join(err, expired, cleanup)
 }
 
 func (r Reservation) currentGrant() *grant {

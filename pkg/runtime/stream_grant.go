@@ -70,7 +70,7 @@ func OpenScopedStream(scope, ctx context.Context, source Observable, subscriptio
 		return OpenedStream{}, Error(ErrInvalidArgument, "observable is nil")
 	}
 
-	_, managed := scope.(*ownership.StreamScope)
+	_, managed := ownership.StreamAdmissionOf(scope)
 	var open StreamFactory
 	if provider, ok := source.(StreamProvider); ok {
 		grant, err := provider.StreamGrant(ctx, subscription)
@@ -96,7 +96,7 @@ func OpenScopedStream(scope, ctx context.Context, source Observable, subscriptio
 		}
 	}
 
-	stream, private, err := openPrivate(scope, ctx, true, open, releaseOf[Stream])
+	stream, private, _, err := openPrivate(scope, ctx, true, open, releaseOf[Stream])
 	if err != nil {
 		return OpenedStream{}, err
 	}

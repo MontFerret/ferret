@@ -18,8 +18,8 @@ func RegisterLib(ns runtime.Namespace) {
 	canonical.Function().Var().
 		Add("keep_keys", KeepKeys).
 		Add("omit_keys", OmitKeys).
-		Add("merge", Merge).
-		Add("merge_deep", MergeDeep)
+		Add("merge", mergeFQL).
+		Add("merge_deep", mergeDeepFQL)
 
 	canonical.Namespace("mut").Function().Var().
 		Add("keep_keys", KeepKeysMutable).

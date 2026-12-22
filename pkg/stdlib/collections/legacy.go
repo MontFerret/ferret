@@ -47,5 +47,5 @@ func legacyIncludes(ctx context.Context, arg1, arg2 runtime.Value) (runtime.Valu
 // @return {String | List} A reversed string or new list of the source's implementation family.
 // @deprecated Use collections::reverse instead.
 func legacyReverse(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
-	return Reverse(ctx, arg)
+	return reverseFQL(ctx, arg)
 }

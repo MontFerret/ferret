@@ -21,8 +21,9 @@ non-string key fails the call with an argument-attributed type error.
 
 Both merge functions accept variadic maps or one `runtime.List` of maps.
 At least one argument is required; an empty list produces an empty object.
-The first source's `New` method creates the destination, preserving its
-implementation family and relevant configuration. Later sources win.
+The first source's declared opener takes precedence over `New`. Both
+preserve the source's implementation family and relevant configuration.
+Later sources win.
 Deep merge recurses only when both conflicting values implement `runtime.Map`;
 arrays, scalars, and `none` are replaced.
 
@@ -53,7 +54,7 @@ They use canonical signatures and semantics, including unary `keys`; the old
 sorting argument is not restored.
 
 Compatibility registration and private forwarding functions live together in
-`pkg/stdlib/objects/legacy.go`. Each forwarder calls the canonical Go function
+`pkg/stdlib/objects/legacy.go`. Each forwarder calls the canonical FQL binding
 without changing arguments, context, results, or errors. Its structured
 `@deprecated` comment names the replacement in generated Core API metadata,
 using the existing array compatibility mechanism. This does not add compiler
@@ -87,15 +88,22 @@ produce independent destinations. `New` transfers ownership only on success;
 the factory owns failed-construction cleanup. See the runtime guide's
 [collection construction migration](../architecture/runtime.md#collection-construction-and-migration).
 
-After successful factory construction, immutable merge owns its destination until
-successful return through `runtime.BuildCollection`. Population or cancellation
-failures and a panic during population close that incomplete destination
-exactly once when it implements `io.Closer`; a returned failure joins cleanup
-failures with the attributed primary error, while a panic propagates unchanged.
-Failed calls return `runtime.None`; successful destinations stay open and
-transfer through normal result lifecycle handling. Sources remain borrowed. This
-is resource cleanup, not transactional rollback; mutable merge never closes its
-caller-owned target.
+Immutable merge uses `runtime.BuildCollection` with the first source's
+declared opener or `New`. The builder rolls back an incomplete closable
+destination once on population error, cancellation failure or panic.
+A declaration or opener failure belongs to the first argument, with item 0
+identified in list form. This includes ownership errors returned by the source.
+An outer admission refusal, such as a full account or unavailable authority,
+belongs to the call. Population errors retain the failing argument or list item,
+with rollback errors following separately.
+Failed calls return `runtime.None`. Sources stay borrowed.
+
+In [managed runs](../architecture/own-x3a.md#managed-collection-construction-in-ownx3d)
+the registered immutable merges and their aliases isolate the request
+from list normalization through traversal, nested lookup, clone and write.
+Only a declared managed destination uses a slot. Publication keeps its
+backing live through result disposal. Mutable merges continue to use the
+caller-owned target without constructing or closing it.
 
 Mutable shallow merge and key filters use the same runtime operations directly
 on their target, without cloning it. Retained existing values are untouched.
@@ -123,9 +131,10 @@ Failed calls return `runtime.None`; immutable calls preserve their sources while
 mutable calls can leave their target partially updated.
 Runtime errors retain their causes with argument and key/entry context.
 Wrappers and traversals propagate context without polling. Runtime merge
-and key-filter operations own their internal cancellation. Immutable merge joins
-errors returned by population with destination cleanup errors; it does not
-sample cancellation after successful population.
+and key-filter operations own their internal cancellation. Immutable merge
+preserves population errors ahead of destination cleanup errors. For a
+managed destination the owner also checks cancellation at publication,
+even if every write succeeded.
 Entry iteration closes the acquired iterator exactly once when it implements
 `io.Closer`; the source iterable remains borrowed. Runtime traversal preserves
 both iteration/predicate and close errors through `errors.Join`.

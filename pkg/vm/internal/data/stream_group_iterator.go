@@ -25,6 +25,13 @@ type (
 		retired    bool
 	}
 
+	// A provider can finish Read before its child context observes a caller
+	// deadline. The managed guard needs both events before settling a loan.
+	managedGroupReader struct {
+		canceled <-chan struct{}
+		exited   sync.WaitGroup
+	}
+
 	// StreamGroupIterator fans in active arms under one deadline and reports declaration indexes as keys.
 	// An exhausted arm is reported once with a None key and its declaration index as the value.
 	StreamGroupIterator struct {
@@ -32,12 +39,13 @@ type (
 		value       runtime.Value
 		group       *StreamGroupValue
 		done        chan struct{}
+		callerDone  <-chan struct{}
 		events      chan streamGroupEvent
 		panics      chan int
 		cancel      context.CancelFunc
 		timer       *time.Timer
 		readers     []streamGroupReader
-		exited      []sync.WaitGroup
+		managed     []managedGroupReader
 		workers     sync.WaitGroup
 		activeCount int
 		timeout     time.Duration
@@ -67,7 +75,7 @@ func newStreamGroupIterator(group *StreamGroupValue, timeout runtime.Duration) *
 		key:         runtime.None,
 	}
 	if group.managed != nil {
-		it.exited = make([]sync.WaitGroup, n)
+		it.managed = make([]managedGroupReader, n)
 	}
 
 	return it
@@ -109,7 +117,7 @@ func (it *StreamGroupIterator) Next(ctx context.Context) error {
 			if event.closed {
 				_, err := it.completeArm(event.index)
 				if err != nil {
-					if it.exited != nil {
+					if it.managed != nil {
 						return &ownership.CursorFailure{Cleanup: err}
 					}
 
@@ -166,7 +174,7 @@ func (it *StreamGroupIterator) ArmDone(index runtime.Int) error {
 }
 
 func (it *StreamGroupIterator) Close() error {
-	if it.exited != nil {
+	if it.managed != nil {
 		payload := it.StopReaders()
 		err := it.group.Close()
 		if payload != nil {
@@ -220,9 +228,8 @@ func (it *StreamGroupIterator) StopReaders() any {
 	it.mu.Unlock()
 
 	if cancel != nil {
-		cancel()
 		timer.Stop()
-		<-it.done
+		it.joinReaders(cancel)
 	}
 
 	if idx, ok := it.takeWorkerPanic(); ok {
@@ -250,21 +257,26 @@ func (it *StreamGroupIterator) Copy() runtime.Value {
 func (it *StreamGroupIterator) start(ctx context.Context) {
 	it.startOnce.Do(func() {
 		groupCtx, cancel := context.WithCancel(ctx)
+		if it.managed != nil {
+			it.callerDone = ctx.Done()
+		}
+
 		it.mu.Lock()
 		it.cancel = cancel
 		it.timer = time.NewTimer(it.timeout)
 		it.mu.Unlock()
 
 		for idx := range it.readers {
-			if it.exited != nil && groupCtx.Err() != nil {
+			if it.readerStopped(groupCtx) {
 				break
 			}
 
 			armCtx, armCancel := context.WithCancel(groupCtx)
 			it.mu.Lock()
 			it.readers[idx].cancel = armCancel
-			if it.exited != nil {
-				it.exited[idx].Add(1)
+			if it.managed != nil {
+				it.managed[idx].canceled = armCtx.Done()
+				it.managed[idx].exited.Add(1)
 			}
 
 			it.mu.Unlock()
@@ -281,6 +293,35 @@ func (it *StreamGroupIterator) start(ctx context.Context) {
 	})
 }
 
+func (it *StreamGroupIterator) readerStopped(ctx context.Context) bool {
+	return it.managed != nil && (ctx.Err() != nil || it.callerCanceled())
+}
+
+// The caller can close Done before its deadline and cause reach the children.
+// In this window a local cancel would replace the reader's outcome with
+// context.Canceled. Stop receiving and let the caller's cancellation finish.
+func (it *StreamGroupIterator) callerCanceled() bool {
+	select {
+	case <-it.callerDone:
+		return true
+	default:
+		return false
+	}
+}
+
+func (it *StreamGroupIterator) joinReaders(cancel context.CancelFunc) {
+	if !it.callerCanceled() {
+		cancel()
+	}
+
+	<-it.done
+	for i := range it.managed {
+		if canceled := it.managed[i].canceled; canceled != nil {
+			<-canceled
+		}
+	}
+}
+
 func (it *StreamGroupIterator) consumeArm(ctx context.Context, index int) {
 	defer func() {
 		if recovered := recover(); recovered != nil {
@@ -288,14 +329,14 @@ func (it *StreamGroupIterator) consumeArm(ctx context.Context, index int) {
 			it.panics <- index
 		}
 
-		if it.exited != nil {
-			it.exited[index].Done()
+		if it.managed != nil {
+			it.managed[index].exited.Done()
 		}
 
 		it.workers.Done()
 	}()
 
-	if it.exited != nil && ctx.Err() != nil {
+	if it.readerStopped(ctx) {
 		return
 	}
 
@@ -303,7 +344,7 @@ func (it *StreamGroupIterator) consumeArm(ctx context.Context, index int) {
 	for {
 		// A managed arm can retire during Read or while forwarding an
 		// event. Leave the next message with the lender in either case.
-		if it.exited != nil && ctx.Err() != nil {
+		if it.readerStopped(ctx) {
 			return
 		}
 
@@ -331,8 +372,7 @@ func (it *StreamGroupIterator) propagateWorkerPanic(first int) {
 	it.mu.Unlock()
 
 	if cancel != nil {
-		cancel()
-		<-it.done
+		it.joinReaders(cancel)
 	}
 
 	panic(it.readers[it.lowestWorkerPanic(first)].panicValue)
@@ -387,9 +427,13 @@ func (it *StreamGroupIterator) completeArm(index int) (int, error) {
 	it.mu.Unlock()
 
 	if cancel != nil {
-		cancel()
-		if it.exited != nil {
-			it.exited[index].Wait()
+		if !it.callerCanceled() {
+			cancel()
+		}
+
+		if it.managed != nil {
+			<-it.managed[index].canceled
+			it.managed[index].exited.Wait()
 		}
 	}
 

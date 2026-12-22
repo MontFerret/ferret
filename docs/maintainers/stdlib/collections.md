@@ -89,7 +89,7 @@ return control. Global iterator and equality semantics are unchanged.
 ## Reversal and destination ownership
 
 String reversal reverses Unicode code points, not grapheme clusters. List
-reversal obtains length, calls `source.New(ctx)`, reads descending indexes, and
+reversal obtains length, opens the source's destination, reads descending indexes, and
 checks every append error. It propagates context to each host operation without
 polling before transferring the completed destination.
 Negative host lengths fail before construction. It returns
@@ -97,15 +97,17 @@ the same implementation family with the source's
 relevant configuration. Only the outer list is new; element references remain
 shallow and the source is unchanged. Non-list iterables are not materialized.
 
-Factories own construction failure, as specified by
-[Factory](../architecture/runtime.md#collection-construction-and-migration). Reversal
-builds through `runtime.BuildCollection`: after successful creation it owns the
-destination until success. Access and append errors, including host
-cancellation failures, and a panic during population close that incomplete
-destination exactly once when closable; a returned failure joins cleanup errors
-with the primary failure, while a panic propagates unchanged. Successful results
-transfer ownership through normal VM/result lifecycle handling. The borrowed
-source and element values are never explicitly closed.
+The [factory](../architecture/runtime.md#collection-construction-and-migration)
+owns failed construction. `runtime.BuildCollection` uses the declared opener
+or falls back to `New`. After a successful open, an access or append failure,
+cancellation error or panic rolls back a closable destination once. The work
+failure precedes cleanup errors. The source and its elements stay borrowed.
+
+During [managed construction](../architecture/own-x3a.md#managed-collection-construction-in-ownx3d)
+both `collections::reverse` and `reverse` isolate the request starting at
+`Length`. A declared managed destination occupies one slot from before the
+opener until rollback or eventual disposal. A plain destination works even
+at capacity.
 
 ## Verification and compatibility
 

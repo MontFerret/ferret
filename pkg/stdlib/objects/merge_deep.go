@@ -3,6 +3,7 @@ package objects
 import (
 	"context"
 
+	"github.com/MontFerret/ferret/v2/pkg/internal/invocation"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -11,8 +12,6 @@ import (
 // After successful factory construction, population failure closes a closable
 // destination and joins cleanup errors. Successful results transfer to the caller;
 // source maps remain borrowed. Failed construction is the factory's responsibility.
-// @param values {Map|Map[], repeated} Variadic maps, or one list of maps.
-// @return {Map} Deep merge with cloned or copied values.
 func MergeDeep(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
 	return mergeObjects(ctx, args, runtime.MergeMapsDeepInto)
 }
@@ -26,4 +25,12 @@ func MergeDeep(ctx context.Context, args ...runtime.Value) (runtime.Value, error
 // @return {Map} The original target with independently merged nested branches.
 func MergeDeepMutable(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
 	return mergeMutableObjects(ctx, args, runtime.MergeMapsDeepIsolatedInto)
+}
+
+// merge_deep copies maps into an independent destination, merging nested maps recursively.
+// Arrays, scalars, and none are replaced by later values.
+// @param values {Map|Map[], repeated} Variadic maps, or one list of maps.
+// @return {Map} Deep merge with cloned or copied values.
+func mergeDeepFQL(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
+	return MergeDeep(invocation.NewConstructionScope(ctx), args...)
 }

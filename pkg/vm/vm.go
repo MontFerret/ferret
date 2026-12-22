@@ -168,7 +168,10 @@ func (vm *VM) runRecovered(ctx context.Context, env *Environment) (result runtim
 
 		if r := recover(); r != nil {
 			if scan, ok := r.(*ownership.CursorPanic); ok && state.execution.active() {
-				err = ownership.Join(state.runtimeErrorFromPanic(scan.Payload), scan.Cleanup)
+				// The caller's cause belongs to the work. A release can
+				// independently return the same error and must follow it.
+				work := ownership.WithCancellationCause(ctx, state.runtimeErrorFromPanic(scan.Payload))
+				err = ownership.Join(work, scan.Cleanup)
 			} else {
 				err = state.runtimeErrorFromPanic(r)
 			}

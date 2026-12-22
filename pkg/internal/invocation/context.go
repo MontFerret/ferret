@@ -54,7 +54,7 @@ func (c callContext) OwnershipPermit() ownership.Permit {
 // Invoke's independent callContext shares the origin but not this rule.
 func (c isolatedRequest) Value(key any) any {
 	if key == ownership.CursorIsolation {
-		return ownership.IsolatedCursorRequest{}
+		return ownership.IsolatedCursorRequest{Isolate: traversalRequest}
 	}
 
 	return c.managedContext.Value(key)
