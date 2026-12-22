@@ -52,8 +52,8 @@ func mergeObjects(ctx context.Context, args []runtime.Value, mergeInto func(cont
 	// fails or panics; every source remains borrowed.
 	attribution := &ownership.ConstructionAttribution{Context: ctx}
 	dst, err := runtime.BuildCollection(attribution, sources[0], func(ctx context.Context, dst runtime.Map) error {
-		for index, src := range sources {
-			if err := mergeInto(ctx, dst, src); err != nil {
+		for index := range sources {
+			if err := mergeInto(ctx, dst, sources[index:index+1:index+1]...); err != nil {
 				return mergeArgumentError(err, index, listForm, 0)
 			}
 		}
