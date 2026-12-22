@@ -286,7 +286,7 @@ func (g *grant) admit(resource ManagedResource, r *reservation, request cancella
 	return by.explain(err)
 }
 
-func (g *grant) commit(key *acquisitionState, r *reservation, request cancellation, arm *StreamScope) (cancellation, error) {
+func (g *grant) commit(key *acquisitionState, r *reservation, request cancellation, arm *StreamGroupScope) (cancellation, error) {
 	a := g.account
 	a.mu.Lock()
 	defer a.mu.Unlock()

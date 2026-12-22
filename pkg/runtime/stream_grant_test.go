@@ -136,6 +136,39 @@ func TestOpenedStreamReadyLoan(t *testing.T) {
 	}
 }
 
+// Borrowing skips admission. The compiled wait still owns cancellation,
+// including when only the concrete type of the scope is available.
+func TestOpenedStreamCanceledLoan(t *testing.T) {
+	for _, scope := range []context.Context{
+		&ownership.StreamScope{}, (*ownership.StreamScope)(nil),
+		&ownership.StreamGroupScope{}, (*ownership.StreamGroupScope)(nil),
+	} {
+		lent := newCountingStream(runtime.Int(7))
+		source := &providerObservable{grant: func(context.Context, runtime.Subscription) (runtime.StreamGrant, error) {
+			return runtime.BorrowedStream(lent), nil
+		}}
+		opened, err := runtime.OpenScopedStream(scope, t.Context(), source, tick)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		reader := opened.Iterator(0)
+		ctx, cancel := context.WithCancel(t.Context())
+		cancel()
+		if _, _, err := reader.Next(ctx); !errors.Is(err, context.Canceled) || lent.reads != 0 || len(lent.events) != 1 {
+			t.Fatalf("scope=%#v receive=%v reads=%d pending=%d", scope, err, lent.reads, len(lent.events))
+		}
+
+		if err := reader.(io.Closer).Close(); err != nil {
+			t.Fatal(err)
+		}
+
+		if err := opened.Close(); err != nil || lent.closes != 0 {
+			t.Fatalf("scope=%#v close=%v releases=%d", scope, err, lent.closes)
+		}
+	}
+}
+
 func TestOpenStreamReservesUnderIssuedAuthority(t *testing.T) {
 	owner, err := ownership.NewExecution(1)
 	if err != nil {

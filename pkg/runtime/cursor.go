@@ -301,7 +301,7 @@ func (p *privateGrant) publish() error {
 // never settles it, the issuing execution settles it at termination.
 func openPrivate[T any](scope, ctx context.Context, handle bool, open func(context.Context) (T, error), acquisitionOf func(T) Acquisition) (_ T, _ *privateGrant, sourceFailed bool, err error) {
 	var zero T
-	arm, _ := scope.(*ownership.StreamScope)
+	arm, waiting := ownership.StreamAdmissionOf(scope)
 	owner, standalone, err := privateScope(scope, handle)
 	if err != nil {
 		return zero, nil, false, arm.Rejected(err)
@@ -316,7 +316,7 @@ func openPrivate[T any](scope, ctx context.Context, handle bool, open func(conte
 
 	var ticket ownership.Reservation
 	permit := owner.PermitContext(ctx)
-	if arm != nil {
+	if waiting {
 		ticket, err = permit.ReserveAndStart()
 	} else if ticket, err = permit.Reserve(); err == nil {
 		err = ticket.Start()
@@ -345,7 +345,7 @@ func openPrivate[T any](scope, ctx context.Context, handle bool, open func(conte
 	}
 
 	candidate = acquisitionOf(output)
-	if arm != nil {
+	if waiting {
 		// Compiled waits keep rollback separate from the work failure.
 		// A group also defers that rollback until all arms have joined.
 		err = arm.CommitArm(ticket, candidate, owner)

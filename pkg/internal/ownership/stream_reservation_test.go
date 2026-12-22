@@ -46,13 +46,18 @@ func TestStreamReservationRevokedDuringSetup(t *testing.T) {
 
 			return fault
 		})
-		var arm ownership.StreamScope
+		var scope ownership.StreamScope
+		arm, ok := ownership.StreamAdmissionOf(&scope)
+		if !ok {
+			t.Fatal("missing stream admission")
+		}
+
 		check(t, arm.CommitArm(ticket, *candidate, child), ownership.ErrUnavailable)
 		parentDone, workerDone := make(chan struct{}), make(chan struct{})
 		go func() { parent.Seal(); close(parentDone) }()
 		go func() { worker.Seal(); close(workerDone) }()
 		rolledBack := make(chan error, 1)
-		go func() { rolledBack <- arm.Rollback() }()
+		go func() { rolledBack <- scope.Rollback() }()
 		synctest.Wait()
 		select {
 		case <-parentDone:
@@ -66,7 +71,7 @@ func TestStreamReservationRevokedDuringSetup(t *testing.T) {
 		<-workerDone
 		<-parentDone
 		check(t, <-rolledBack, fault)
-		check(t, arm.Rollback(), nil)
+		check(t, scope.Rollback(), nil)
 		check(t, ticket.Rollback(candidate), ownership.ErrUnavailable)
 		if calls != 1 {
 			t.Fatalf("rollback attempts = %d", calls)

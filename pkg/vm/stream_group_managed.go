@@ -13,7 +13,7 @@ import (
 type managedStreamArm struct {
 	work    error
 	payload any
-	scope   ownership.StreamScope
+	scope   ownership.StreamGroupScope
 	aborted bool
 }
 
@@ -35,8 +35,8 @@ func openStreamGroup(ctx context.Context, permit ownership.Permit, descriptors [
 		}
 
 		arm := &arms[i]
-		arm.scope = ownership.StreamScope{
-			CursorScope: ownership.CursorScope{Context: ctx, Permit: permit},
+		arm.scope = ownership.StreamGroupScope{
+			StreamScope: ownership.StreamScope{CursorScope: ownership.CursorScope{Context: ctx, Permit: permit}},
 			Order:       &order,
 			Index:       i,
 		}

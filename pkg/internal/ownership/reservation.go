@@ -76,7 +76,7 @@ func (r Reservation) CommitAcquisition(candidate Acquisition) error {
 	return r.commitAcquisition(candidate, nil)
 }
 
-func (r Reservation) commitAcquisition(candidate Acquisition, arm *StreamScope) error {
+func (r Reservation) commitAcquisition(candidate Acquisition, arm *StreamGroupScope) error {
 	g := r.currentGrant()
 	if g == nil {
 		return ErrUnavailable
