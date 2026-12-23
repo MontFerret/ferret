@@ -4,8 +4,9 @@
 The integrated [emitter anchors](https://github.com/MontFerret/ferret/pull/1217)
 already repair the shifted handlers. The twelve `SORT` and `COLLECT` cases
 now run by default with their original names and assertions. For the
-separate UDF failure and the remaining diagnostic blocker, see the
-[ownership inventory](own-x3e-coverage.md#caller-recovery-in-ownx3e4).
+[UDF recovery](own-x3e-coverage.md#caller-recovery-in-ownx3e4) and
+[diagnostic compatibility](own-x3e-coverage.md#diagnostic-compatibility-in-ownx3e5)
+results, see the ownership inventory.
 
 On the original
 [#1222 at `abca568e`](https://github.com/MontFerret/ferret/commit/abca568e322868f3ee88443bb6621f0821aa816b),
@@ -197,4 +198,4 @@ arbitrary bytecode or providers outside the fixtures.
 
 All performance and rollout holds remain, including managed ANY, the
 historical +3.27% nested traversal hold, migration, activation, merge and
-release. Diagnostic compatibility remains open in OWN.X3e.5.
+release.
