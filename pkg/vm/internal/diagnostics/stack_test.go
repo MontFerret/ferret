@@ -105,3 +105,35 @@ func TestBorrowedMixedTraceSet(t *testing.T) {
 		t.Fatal("lost match order or changed a completed trace")
 	}
 }
+
+func TestBorrowedTraceRewrap(t *testing.T) {
+	p := &bytecode.Program{Source: source.NewAnonymous("RETURN run()")}
+	p.Metadata.DebugSpans = []source.Span{{Start: 7, End: 10}}
+	inner := []frame.TraceEntry{{FnName: "inner"}}
+	outer := []frame.TraceEntry{{FnName: "outer"}}
+	single := NewRuntimeError(p, 1, UncaughtError, "single", "", "", "", nil)
+	set := NewRuntimeErrorSet(1)
+	set.Add(NewRuntimeError(p, 1, UncaughtError, "member", "", "", "", nil))
+
+	for _, cached := range []error{single, set} {
+		host := errors.Join(fmt.Errorf("host: %w", cached), set)
+		first := WrapRuntimeError(p, 1, inner, host, true)
+		if again := WrapRuntimeError(p, 1, outer, first, true); again != first {
+			t.Errorf("reclassified or replaced the first %T trace", cached)
+		}
+
+		later, _ := errors.AsType[*RuntimeErrorSet](first)
+		if cached == single && later != set {
+			t.Error("decorated a later set")
+		}
+
+		work := errors.New("work failed")
+		ordinary := WrapRuntimeError(p, 1, inner, errors.Join(work, cached), false)
+		managed := WrapRuntimeError(p, 1, outer, ordinary, true)
+		d, ok := errors.AsType[*RuntimeError](managed)
+		if !ok || d.Message != work.Error() || d.Note != "VM stack: outer" ||
+			!errors.Is(managed, ordinary) || !errors.Is(managed, work) || !errors.Is(managed, cached) {
+			t.Errorf("managed wrap selected a later %T: %v", cached, managed)
+		}
+	}
+}

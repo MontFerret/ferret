@@ -62,6 +62,22 @@ func TestReusedPortableDiagnostics(t *testing.T) {
 				}
 			}
 
+			view, ok := errors.AsType[*vm.RuntimeError](failure)
+			if !ok {
+				t.Fatal("missing runtime diagnostic")
+			}
+
+			for _, pair := range []error{
+				errors.Join(failure, view), errors.Join(view, failure),
+				errors.Join(cached, view, failure), errors.Join(view, cached, failure),
+			} {
+				projection := wrapDiagnosticError(pair)
+				aliases, ok := errors.AsType[apidiagnostics.Diagnostics](projection)
+				if !ok || len(aliases) != len(values) || !errors.Is(projection, pair) {
+					t.Errorf("duplicate diagnostic after joining typed view: %+v", aliases)
+				}
+			}
+
 			untouched, ok := errors.AsType[apidiagnostics.Diagnostics](wrapDiagnosticError(cached))
 			if !ok || len(untouched) != len(before) {
 				t.Fatal("lost the original diagnostics")
@@ -73,5 +89,36 @@ func TestReusedPortableDiagnostics(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestReusedNestedDiagnosticViews(t *testing.T) {
+	seed, err := spec.Compile("RETURN [@missinga, @missingb]")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	_, set := spec.Run(seed)
+	single := &vm.RuntimeError{Diagnostic: diagnostics.NewUnexpectedError(source.Source{}, "single")}
+	run := func(name string, host error, opts ...vm.Option) error {
+		t.Helper()
+		program, err := spec.Compile("FUNC " + name + "() => FAIL() RETURN " + name + "()")
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		_, err = spec.RunWith(program, opts, vm.WithFunction("FAIL", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+			return runtime.None, host
+		}))
+
+		return err
+	}
+
+	managed := run("innerx", errors.Join(single, set), vm.WithResourceLimit(1))
+	ordinary := run("outerx", managed)
+	got, ok := errors.AsType[apidiagnostics.Diagnostics](wrapDiagnosticError(ordinary))
+	if !ok || len(got) != 3 || got[0].Note != "VM stack: innerx" ||
+		!strings.HasSuffix(got[1].Note, "VM stack: outerx") || !strings.HasSuffix(got[2].Note, "VM stack: outerx") {
+		t.Fatalf("lost nested traces: %#v", got)
 	}
 }
