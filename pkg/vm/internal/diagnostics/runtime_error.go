@@ -41,12 +41,19 @@ func NewRuntimeErrorSet(size int) *RuntimeErrorSet {
 	}
 }
 
-func WrapRuntimeError(program *bytecode.Program, pc int, callStack []frame.TraceEntry, err error) error {
+// WrapRuntimeError preserves a joined failure even when its diagnostic
+// would normally reduce the cause to a category.
+func WrapRuntimeError(program *bytecode.Program, pc int, callStack []frame.TraceEntry, err error, managed bool) error {
 	if err == nil {
 		return nil
 	}
 
 	primary, aggregate := primaryFailure(err)
+	if !managed {
+		// Ordinary execution classifies the whole host error. In a managed
+		// run, later branches can describe rollback of the failed work.
+		primary = err
+	}
 
 	var runtimeSet *RuntimeErrorSet
 	if errors.As(primary, &runtimeSet) && runtimeSet != nil {
@@ -90,8 +97,8 @@ func WrapRuntimeError(program *bytecode.Program, pc int, callStack []frame.Trace
 // WrapRuntimeErrorWithCleanup classifies the primary failure independently of
 // cleanup. Preserve the entire original error tree on a newly built diagnostic
 // even when classification normally reduces the cause to a category.
-func WrapRuntimeErrorWithCleanup(program *bytecode.Program, pc int, callStack []frame.TraceEntry, primary, cleanup error) error {
-	wrapped := WrapRuntimeError(program, pc, callStack, primary)
+func WrapRuntimeErrorWithCleanup(program *bytecode.Program, pc int, callStack []frame.TraceEntry, primary, cleanup error, managed bool) error {
+	wrapped := WrapRuntimeError(program, pc, callStack, primary, managed)
 	if diagnostic, ok := wrapped.(*RuntimeError); ok && diagnostic != primary {
 		diagnostic.Cause = primary
 	}
@@ -139,8 +146,8 @@ func ToRuntimeError(program *bytecode.Program, pc int, callStack []frame.TraceEn
 	return describeFailure(program, pc, callStack, primary, aggregate)
 }
 
-// primaryFailure separates presentation from identity. Only the first branch
-// describes the work. Keep the complete original tree for errors.Is/As.
+// primaryFailure finds the first work branch for managed diagnostics and
+// returns the original aggregate, when present, for errors.Is/As in both modes.
 func primaryFailure(err error) (error, error) {
 	switch e := err.(type) {
 	case *operator.ZeroDivisorError:

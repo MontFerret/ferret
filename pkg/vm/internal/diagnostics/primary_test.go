@@ -48,7 +48,7 @@ func TestPrimaryRuntimeDiagnostic(t *testing.T) {
 		{fmt.Errorf("host: %w", errors.Join(errors.Join(context.Canceled, timeout), work, work)), nil, "wrapped cancellation", context.Canceled.Error(), UncaughtError, call},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			result := WrapRuntimeError(program, 1, nil, tc.err)
+			result := WrapRuntimeError(program, 1, nil, tc.err, true)
 			diag, ok := result.(*RuntimeError)
 			if !ok || diag.Kind != tc.kind || diag.Message != tc.message || len(diag.Spans) != 1 || !diag.Spans[0].Main || diag.Spans[0].Span != tc.span {
 				t.Fatalf("unexpected diagnostic: %#v (%v)", result, result)
