@@ -124,12 +124,22 @@ func runFileHandoff(t *testing.T, path string, m *vm.VM) {
 			}, nil
 		})
 	}
+	var expired, full int
 	refused := func(ctx context.Context, want error) {
 		t.Helper()
 
 		before := starts
-		if v, err := open(ctx); !errors.Is(err, want) || v != nil || starts != before {
+		v, err := open(ctx)
+		if !errors.Is(err, want) || v != nil || starts != before {
 			t.Fatalf("refusal = %v, opens = %d, want %v with no opens", err, starts-before, want)
+		}
+
+		if errors.Is(err, sdk.ErrExpiredAuthority) {
+			expired++
+		}
+
+		if errors.Is(err, sdk.ErrResourceLimit) {
+			full++
 		}
 	}
 
@@ -236,7 +246,16 @@ func runFileHandoff(t *testing.T, path string, m *vm.VM) {
 		}
 	}
 	read(wrapped.Target().file)
-	if loan.attempts != 0 || starts != 3 || sink.writes != 1 || sink.held != views[0] {
+
+	route := "unknown"
+	if starts == 3 && trace == "CBA" && expired == 4 && full == 1 {
+		route = "managed"
+	}
+
+	t.Logf("OWN.X3 %s published calls=%d writes=%d opens=%d expired=%d full=%d releases=%s loan-closes=%d",
+		route, calls, sink.writes, starts, expired, full, trace, loan.attempts)
+
+	if route != "managed" || loan.attempts != 0 || starts != 3 || sink.writes != 1 || sink.held != views[0] {
 		t.Fatalf("loan closes=%d opens=%d writes=%d", loan.attempts, starts, sink.writes)
 	}
 }

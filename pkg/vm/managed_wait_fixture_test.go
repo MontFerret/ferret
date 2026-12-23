@@ -47,6 +47,8 @@ func (s *waitCanonical) Close() error {
 func (s *waitLoan) Copy() runtime.Value { return s }
 
 func (s *waitLoan) StreamGrant(context.Context, runtime.Subscription) (runtime.StreamGrant, error) {
+	s.grants.Add(1)
+
 	return runtime.BorrowedStream(s.stream), nil
 }
 

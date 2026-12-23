@@ -40,7 +40,6 @@ func TestManagedWaitGroupDeadlinePropagation(t *testing.T) {
 					synctest.Test(t, func(t *testing.T) {
 						m := mustNewVM(t, prog, WithResourceLimit(1), WithPanicPolicy(policy))
 						checkWaitGroupDeadline(t, m, path)
-						requireManaged(t, m.Close())
 					})
 				})
 			})
@@ -78,7 +77,9 @@ func checkWaitGroupDeadline(t *testing.T, m *VM, path string) {
 		out, err := m.Run(ctx, env)
 		if out != nil {
 			t.Errorf("unexpected result %v", out.Root())
-			_ = out.Close()
+			if closeErr := out.Close(); closeErr != nil {
+				t.Error(closeErr)
+			}
 		}
 
 		done <- err
@@ -100,14 +101,32 @@ func checkWaitGroupDeadline(t *testing.T, m *VM, path string) {
 	}
 
 	for _, c := range []context.Context{a, b} {
-		if c.Err() != context.DeadlineExceeded || context.Cause(c) != cause {
+		if c.Done() == ctx.Done() || !readerStopped(c) || c.Err() != context.DeadlineExceeded || context.Cause(c) != cause {
 			t.Errorf("reader error = %v, cause = %v", c.Err(), context.Cause(c))
 		}
 	}
 
+	queued := len(first.stream.events)
 	if path == "queued" {
 		if got, ok := <-first.stream.events; !ok || got != event {
 			t.Fatal("group consumed the lender's queued message after shutdown")
 		}
 	}
+
+	requireManaged(t, m.Close())
+
+	// Compare by provider. Setup and reader arrival are concurrent.
+	route := "managed"
+	for _, lender := range []*strictObservable{first, second} {
+		if lender.grants.Load() != 1 || lender.subscriptions != 0 || lender.stream.reads.Load() != 1 || lender.stream.closeCount() != 0 {
+			route = "unknown"
+			t.Errorf("lender grants=%d subscriptions=%d reads=%d closes=%d", lender.grants.Load(), lender.subscriptions, lender.stream.reads.Load(), lender.stream.closeCount())
+		}
+	}
+
+	t.Logf("OWN.X3 %s borrowed grants=%d/%d reads=%d/%d closes=%d/%d stopped=%t deadline=%t cause=%t queued=%d",
+		route, first.grants.Load(), second.grants.Load(), first.stream.reads.Load(), second.stream.reads.Load(),
+		first.stream.closeCount(), second.stream.closeCount(), readerStopped(a) && readerStopped(b),
+		a.Err() == context.DeadlineExceeded && b.Err() == context.DeadlineExceeded,
+		context.Cause(a) == cause && context.Cause(b) == cause, queued)
 }
