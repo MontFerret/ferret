@@ -42,6 +42,9 @@ type (
 	}
 
 	Metadata struct {
+		// RethrowHandlers lists catch targets that close a ready subscription
+		// before rethrowing. A close failure there belongs to the caught error.
+		RethrowHandlers        []int            `json:"rethrowHandlers,omitempty"`
 		Labels                 map[int]string   `json:"labels"`
 		CompilerVersion        string           `json:"compilerVersion"`
 		AggregatePlans         []AggregatePlan  `json:"aggregatePlans"`

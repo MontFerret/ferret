@@ -21,6 +21,7 @@ func buildProgram(visitor *Visitor, src source.Source, level optimization.Level)
 		}
 	}
 
+	catches, rethrows := visitor.Session.Program.CatchTable.Resolve(visitor.Session.Program.Emitter)
 	program := &bytecode.Program{
 		ISAVersion: bytecode.Version,
 		Functions: bytecode.Functions{
@@ -29,6 +30,7 @@ func buildProgram(visitor *Visitor, src source.Source, level optimization.Level)
 		},
 		Metadata: bytecode.Metadata{
 			CompilerVersion:        Version,
+			RethrowHandlers:        rethrows,
 			OptimizationLevel:      int(level),
 			AggregatePlans:         visitor.Session.Program.AggregatePlans(),
 			AggregateSelectorSlots: visitor.Session.Program.Emitter.AggregateSelectorSlots(),
@@ -37,13 +39,13 @@ func buildProgram(visitor *Visitor, src source.Source, level optimization.Level)
 			ManagedLoops:           visitor.Session.Program.Emitter.ManagedLoops(),
 			CleanupHandlers:        visitor.Session.Program.Emitter.CleanupHandlers(),
 			DebugSpans:             visitor.Session.Program.Emitter.Spans(),
-			DebugPoints:            visitor.Session.Program.DebugPoints,
+			DebugPoints:            visitor.Session.Program.ResolveDebugPoints(),
 			Labels:                 visitor.Session.Program.Emitter.Labels(),
 		},
 		Source:     src,
 		Bytecode:   visitor.Session.Program.Emitter.Bytecode(),
 		Constants:  visitor.Session.Function.Symbols.Constants(),
-		CatchTable: visitor.Session.Program.CatchTable.All(),
+		CatchTable: catches,
 		Registers:  registers,
 		Params:     visitor.Session.Program.HostParams.Names(),
 	}

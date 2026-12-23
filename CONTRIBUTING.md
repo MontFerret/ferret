@@ -60,11 +60,32 @@ the complete diff. See the
   - Expected vs actual behavior
   - Your environment (OS, Go version, Ferret version)
 
-### Suggesting Features
+### Before You Start
 
-- Open an issue describing the feature
-- Explain the use case and benefits
-- Be open to discussion about implementation approaches
+For new features, architectural changes, or changes to the public API, open or
+join an issue and agree on the approach with a maintainer before implementing
+it. Describe the use case and any compatibility concerns. You can submit a
+focused bug fix or documentation correction directly.
+
+Keep each pull request focused on one problem. Leave unrelated refactoring for
+a separate change. To help us keep up with reviews, please follow through on
+open pull requests before starting several more.
+
+Get maintainer agreement before using automation to open pull requests
+unattended or in bulk.
+
+### AI-Assisted Contributions
+
+We use AI tools in Ferret development and welcome AI-assisted contributions.
+You are responsible for the entire change, including code, tests, and
+documentation that a tool generated.
+
+If AI substantially shaped the design, implementation, tests, or documentation,
+briefly describe what it helped with and what you verified yourself. Routine
+autocomplete and proofreading need no disclosure.
+
+> AI helped draft the parser fix and tests. I checked the precedence rules and
+> confirmed the regression test fails on the base branch and passes with the fix.
 
 ### Pull Requests
 
@@ -75,17 +96,27 @@ the complete diff. See the
 
 2. Make your changes following the coding guidelines below
 
-3. Write or update tests for behavior changes and run the applicable checks above
+3. Write or update tests for behavior changes and run the applicable checks
+   above. For bug fixes, show the regression test failing before the fix and
+   passing afterward when practical.
 
-4. Review the complete diff using [REVIEW.md](REVIEW.md) and record what you verified
+4. Personally review the complete diff, including tests and generated files,
+   using [REVIEW.md](REVIEW.md). Record what you verified.
 
 5. Commit your changes with a clear message:
    ```bash
    git commit -m "Add feature X that does Y"
    ```
 
-6. Push to your fork and open a pull request. Include the verification results
-   and any skipped or blocked checks.
+6. Push to your fork and open a pull request using the
+   [PR template](.github/PULL_REQUEST_TEMPLATE.md). Report the commands you ran
+   and their results, including failures. Explain any relevant checks you
+   skipped or could not run.
+
+Be ready to explain why your change works, discuss trade-offs, and address
+review feedback. Maintainers may ask you to narrow the scope or may close a
+pull request if the change lacks verification, you cannot explain it, or its
+scope makes a thorough review impractical.
 
 ### Coding Guidelines
 
@@ -104,8 +135,9 @@ the complete diff. See the
 
 ## Community
 
-- [Discord](https://discord.gg/kzet32U)
-- [Telegram](https://t.me/montferret_chat)
+Ask questions and share ideas in [GitHub Discussions](https://github.com/MontFerret/ferret/discussions)
+so others can find the answers later. For informal chat, join the
+[Telegram group](https://t.me/montferret_chat).
 
 ## License
 

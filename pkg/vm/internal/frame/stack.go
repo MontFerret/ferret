@@ -71,6 +71,16 @@ func (s *CallStack) CurrentFunctionID() bytecode.FunctionID {
 	return top.FnID
 }
 
+// At returns the frame at index i, counted from the bottom of the stack, or nil
+// when i is out of range.
+func (s *CallStack) At(i int) *CallFrame {
+	if i < 0 || i >= len(s.frames) {
+		return nil
+	}
+
+	return &s.frames[i]
+}
+
 // NearestRecoveryBoundary returns the index of the nearest protected frame.
 func (s *CallStack) NearestRecoveryBoundary() int {
 	for i := len(s.frames) - 1; i >= 0; i-- {

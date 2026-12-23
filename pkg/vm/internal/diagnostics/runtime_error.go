@@ -87,6 +87,18 @@ func WrapRuntimeError(program *bytecode.Program, pc int, callStack []frame.Trace
 	return describeFailure(program, pc, callStack, primary, aggregate)
 }
 
+// WrapRuntimeErrorWithCleanup classifies the primary failure independently of
+// cleanup. Preserve the entire original error tree on a newly built diagnostic
+// even when classification normally reduces the cause to a category.
+func WrapRuntimeErrorWithCleanup(program *bytecode.Program, pc int, callStack []frame.TraceEntry, primary, cleanup error) error {
+	wrapped := WrapRuntimeError(program, pc, callStack, primary)
+	if diagnostic, ok := wrapped.(*RuntimeError); ok && diagnostic != primary {
+		diagnostic.Cause = primary
+	}
+
+	return errors.Join(wrapped, cleanup)
+}
+
 func RuntimeErrorFromPanic(program *bytecode.Program, pc int, callStack []frame.TraceEntry, r any) error {
 	cause := fmt.Errorf("panic: %v", r)
 

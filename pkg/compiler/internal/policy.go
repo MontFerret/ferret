@@ -32,15 +32,16 @@ type (
 		Options              core.RecoveryPlanOptions
 	}
 
-	// ProtectedRecoveryRegion describes the guarded portion of an operation.
-	// CatchHandlerPC == -1 means the catch table should jump directly to the
-	// generic recovery handler emitted by RecoveryCompiler.
+	// ProtectedRecoveryRegion describes the guarded portion of an operation,
+	// from StartCatch up to the EndCatch boundary. A zero CatchHandler means the
+	// catch table should jump directly to the generic recovery handler emitted
+	// by RecoveryCompiler.
 	ProtectedRecoveryRegion struct {
-		Result            bytecode.Operand
-		StartCatch        int
-		EndCatchExclusive int
-		CatchHandlerPC    int
-		HasTimeout        bool
+		Result       bytecode.Operand
+		StartCatch   core.Anchor
+		EndCatch     core.Anchor
+		CatchHandler core.Anchor
+		HasTimeout   bool
 	}
 )
 
@@ -67,27 +68,38 @@ func (c *RecoveryCompiler) CompileWithErrorPolicy(policy core.ErrorPolicy, jumpM
 		return compile()
 	}
 
-	startCatch := c.ctx.Program.Emitter.Size()
+	firstTemp := c.ctx.Function.Registers.Size()
+	startCatch := c.ctx.Program.Emitter.MarkAnchor()
 	out := compile()
-	endCatchExclusive := c.ctx.Program.Emitter.Size()
-	if endCatchExclusive <= startCatch {
+	endCatch := c.ctx.Program.Emitter.MarkAnchor()
+	if c.ctx.Program.Emitter.IsEmptyRange(startCatch, endCatch) {
 		return out
 	}
 
-	endCatch := endCatchExclusive - 1
-	jump := -1
-
-	if jumpMode == core.CatchJumpModeEnd {
-		jump = endCatch
-	} else {
-		endLabel := c.ctx.Program.Emitter.NewLabel("error", "suppress", "end")
-		c.ctx.Program.Emitter.EmitJump(endLabel)
-		jump = c.ctx.Program.Emitter.Size()
-		c.ctx.Program.Emitter.EmitJump(endLabel)
-		c.ctx.Program.Emitter.MarkLabel(endLabel)
+	// A failure can skip the instruction that would have replaced a previous
+	// iteration's result. Only clear our own result, never a caller's binding.
+	clearResult := jumpMode == core.CatchJumpModeNone && out != bytecode.NoopOperand
+	if clearResult {
+		out = ensureOperandRegister(c.ctx, c.facts, out)
+		if out.Register() < firstTemp {
+			dst := c.ctx.Function.Registers.Allocate()
+			c.facts.EmitMoveAuto(dst, out)
+			out = dst
+		}
+		c.ctx.Function.Types.Set(out, core.TypeAny)
 	}
 
-	c.ctx.Program.CatchTable.Push(startCatch, endCatch, jump)
+	endLabel := c.ctx.Program.Emitter.NewLabel("error", "suppress", "end")
+	c.ctx.Program.Emitter.EmitJump(endLabel)
+	handler := c.ctx.Program.Emitter.MarkAnchor()
+	if clearResult {
+		c.ctx.Program.Emitter.EmitLoadNone(out)
+	} else {
+		c.ctx.Program.Emitter.EmitJump(endLabel)
+	}
+	c.ctx.Program.Emitter.MarkLabel(endLabel)
+
+	c.ctx.Program.CatchTable.Push(startCatch, endCatch, handler)
 
 	return out
 }
@@ -193,28 +205,22 @@ func (c *RecoveryCompiler) compileWithTimeoutRecovery(
 
 func (c *RecoveryCompiler) directProtectedRegionBuilder(compile func() bytecode.Operand) func(recoveryLabel, timeoutLabel, endLabel core.Label) ProtectedRecoveryRegion {
 	return func(_ core.Label, _ core.Label, endLabel core.Label) ProtectedRecoveryRegion {
-		startCatch := c.ctx.Program.Emitter.Size()
+		startCatch := c.ctx.Program.Emitter.MarkAnchor()
 		out := ensureOperandRegister(c.ctx, c.facts, compile())
-		endCatchExclusive := c.ctx.Program.Emitter.Size()
+		endCatch := c.ctx.Program.Emitter.MarkAnchor()
+		region := ProtectedRecoveryRegion{
+			Result:     out,
+			StartCatch: startCatch,
+			EndCatch:   endCatch,
+		}
 
-		if out == bytecode.NoopOperand || endCatchExclusive <= startCatch {
-			return ProtectedRecoveryRegion{
-				Result:            out,
-				StartCatch:        startCatch,
-				EndCatchExclusive: endCatchExclusive,
-				CatchHandlerPC:    -1,
-			}
+		if region.isEmpty(c.ctx.Program.Emitter) {
+			return region
 		}
 
 		c.ctx.Program.Emitter.EmitJump(endLabel)
 
-		return ProtectedRecoveryRegion{
-			Result:            out,
-			StartCatch:        startCatch,
-			EndCatchExclusive: endCatchExclusive,
-			CatchHandlerPC:    -1,
-			HasTimeout:        false,
-		}
+		return region
 	}
 }
 
@@ -228,11 +234,11 @@ func (c *RecoveryCompiler) compileOperationWithErrorReturn(
 	endLabel := c.ctx.Program.Emitter.NewLabel("recovery", "error", "end")
 	region := buildProtected(recoveryLabel, timeoutLabel, endLabel)
 
-	if region.Result == bytecode.NoopOperand || region.EndCatchExclusive <= region.StartCatch {
+	if region.isEmpty(c.ctx.Program.Emitter) {
 		return region.Result
 	}
 
-	handlerPC := c.ctx.Program.Emitter.Size()
+	handlerStart := c.ctx.Program.Emitter.MarkAnchor()
 	c.ctx.Program.Emitter.MarkLabel(recoveryLabel)
 
 	fallback := c.exprs.Compile(plan.OnError.Expr)
@@ -245,7 +251,7 @@ func (c *RecoveryCompiler) compileOperationWithErrorReturn(
 
 	c.ctx.Program.Emitter.MarkLabel(endLabel)
 
-	c.pushProtectedCatch(region, handlerPC)
+	c.pushProtectedCatch(region, handlerStart)
 
 	return c.WidenResultType(region.Result, plan)
 }
@@ -292,13 +298,13 @@ func (c *RecoveryCompiler) compileOperationWithErrorRetry(
 	c.ctx.Program.Emitter.MarkLabel(retryStart)
 	region := buildProtected(recoveryLabel, timeoutLabel, endLabel)
 
-	if region.Result == bytecode.NoopOperand || region.EndCatchExclusive <= region.StartCatch {
+	if region.isEmpty(c.ctx.Program.Emitter) {
 		return region.Result
 	}
 
 	resultReg = ensureOperandRegister(c.ctx, c.facts, region.Result)
 
-	handlerPC := c.ctx.Program.Emitter.Size()
+	handlerStart := c.ctx.Program.Emitter.MarkAnchor()
 	c.ctx.Program.Emitter.MarkLabel(recoveryLabel)
 
 	retriesAvailableReg := c.ctx.Function.Registers.Allocate()
@@ -342,7 +348,7 @@ func (c *RecoveryCompiler) compileOperationWithErrorRetry(
 		}
 	}
 
-	c.pushProtectedCatch(region, handlerPC)
+	c.pushProtectedCatch(region, handlerStart)
 	c.ctx.Program.Emitter.MarkLabel(endLabel)
 
 	return c.WidenResultType(resultReg, plan)
@@ -368,6 +374,16 @@ func (c *RecoveryCompiler) emitTimeoutHandler(
 	}
 }
 
+// isEmpty reports whether the region guards no instructions, including when
+// its operation produced no result and recorded no boundaries.
+func (r ProtectedRecoveryRegion) isEmpty(emitter *core.Emitter) bool {
+	if r.Result == bytecode.NoopOperand || !r.StartCatch.Valid() || !r.EndCatch.Valid() {
+		return true
+	}
+
+	return emitter.IsEmptyRange(r.StartCatch, r.EndCatch)
+}
+
 func (spec OperationRecoverySpec) shouldBuildProtected(plan core.RecoveryPlan) bool {
 	if spec.BuildProtected == nil {
 		return false
@@ -380,15 +396,14 @@ func (spec OperationRecoverySpec) shouldBuildProtected(plan core.RecoveryPlan) b
 	return true
 }
 
-func (c *RecoveryCompiler) pushProtectedCatch(region ProtectedRecoveryRegion, handlerPC int) {
-	if region.EndCatchExclusive <= region.StartCatch {
+func (c *RecoveryCompiler) pushProtectedCatch(region ProtectedRecoveryRegion, handler core.Anchor) {
+	if region.isEmpty(c.ctx.Program.Emitter) {
 		return
 	}
 
-	catchHandlerPC := handlerPC
-	if region.CatchHandlerPC >= 0 {
-		catchHandlerPC = region.CatchHandlerPC
+	if region.CatchHandler.Valid() {
+		handler = region.CatchHandler
 	}
 
-	c.ctx.Program.CatchTable.Push(region.StartCatch, region.EndCatchExclusive-1, catchHandlerPC)
+	c.ctx.Program.CatchTable.Push(region.StartCatch, region.EndCatch, handler)
 }
