@@ -18,8 +18,9 @@ type (
 
 	tracedErrorSet struct {
 		*RuntimeErrorSet
-		cause error
-		views map[*diagnostics.Diagnostic]*RuntimeError
+		cause    error
+		original *RuntimeErrorSet
+		views    map[*diagnostics.Diagnostic]*RuntimeError
 	}
 )
 
@@ -98,6 +99,7 @@ func newTracedErrorSet(cause error, set *RuntimeErrorSet, views map[*diagnostics
 	traced := &tracedErrorSet{
 		RuntimeErrorSet: NewRuntimeErrorSet(set.Size()),
 		cause:           cause,
+		original:        set,
 		views:           views,
 	}
 

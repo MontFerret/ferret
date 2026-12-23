@@ -156,8 +156,10 @@ Diagnostic projection preserves kind, message, hint, note, each diagnostic's sou
 annotation order, and byte spans. Error-tree traversal preserves branch order and
 distinct diagnostics while projecting repeated Native diagnostic pointers once.
 For a [VM caller trace](runtime.md#vm-execution), the adapter reads the
-execution's view at the original diagnostic's position. It still uses the
-original pointer for deduplication and visits that node's original causes.
+execution's view at the original diagnostic's position. It traverses the
+original causes and resolves aliases before emitting portable diagnostics.
+A host can join the error with the view returned by `errors.As` in either
+order. Each original diagnostic appears once.
 `errors.As` exposes `api/diagnostics.Diagnostics`; standard Go error traversal
 still reaches Native causes. Causes remain outside portable diagnostic fields.
 Projection preserves Native error messages and available output or completion events.

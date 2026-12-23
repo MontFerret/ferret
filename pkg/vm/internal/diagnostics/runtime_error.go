@@ -144,7 +144,7 @@ func primaryFailure(err error) (error, error) {
 	case *operator.ZeroDivisorError:
 		// The category and operation identify one failure.
 		return err, nil
-	case *RuntimeError, *RuntimeErrorSet, *WarmupErrorSet, *tracedError, *tracedErrorSet:
+	case *RuntimeError, *RuntimeErrorSet, *WarmupErrorSet:
 		// Diagnostic collections have their own ordering and source locations.
 		return err, nil
 	case interface{ Unwrap() []error }:
@@ -158,6 +158,19 @@ func primaryFailure(err error) (error, error) {
 	case interface{ Unwrap() error }:
 		primary, aggregate := primaryFailure(e.Unwrap())
 		if aggregate != nil {
+			// A reused trace can cover a join. Keep its presentation only
+			// when it belongs to the selected work branch.
+			switch traced := e.(type) {
+			case *tracedError:
+				if first, _ := errors.AsType[*RuntimeError](primary); first == traced.original {
+					return traced.view, err
+				}
+			case *tracedErrorSet:
+				if first, _ := errors.AsType[*RuntimeErrorSet](primary); first == traced.original {
+					return traced.RuntimeErrorSet, err
+				}
+			}
+
 			// An argument wrapper outside the join still owns the call-site span.
 			if matcher, ok := err.(interface{ Is(error) bool }); ok && matcher.Is(runtime.ErrInvalidArgument) {
 				if pos, ok, _ := runtime.InvalidArgumentDetails(err); ok {

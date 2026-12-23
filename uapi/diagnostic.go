@@ -17,12 +17,19 @@ func wrapDiagnosticError(err error) error {
 		return nil
 	}
 
-	var values apidiagnostics.Diagnostics
-	var nativeFound bool
-	seen := make(map[*ferretdiagnostics.Diagnostic]struct{})
+	// The original and its typed view can both precede the wrapper that
+	// relates them. Record tree order now and emit once aliases are known.
+	type entry struct {
+		native   *ferretdiagnostics.Diagnostic
+		portable apidiagnostics.Diagnostics
+	}
 
-	var visit func(error, diagnosticView)
-	visit = func(current error, view diagnosticView) {
+	var ordered []entry
+	seen := make(map[*ferretdiagnostics.Diagnostic]bool)
+	aliases := make(map[*ferretdiagnostics.Diagnostic]*ferretdiagnostics.Diagnostic)
+
+	var visit func(error, []diagnosticView)
+	visit = func(current error, views []diagnosticView) {
 		if current == nil {
 			return
 		}
@@ -30,19 +37,19 @@ func wrapDiagnosticError(err error) error {
 		// Revisit the original tree rather than counting both an earlier
 		// projection and the diagnostics from which it was constructed.
 		if projected, ok := current.(*diagnosticError); ok {
-			visit(projected.cause, view)
+			visit(projected.cause, views)
 
 			return
 		}
 
 		if portable, ok := current.(apidiagnostics.Diagnostics); ok {
-			values = append(values, portable...)
+			ordered = append(ordered, entry{portable: portable})
 
 			return
 		}
 
 		if local, ok := current.(diagnosticView); ok {
-			view = local
+			views = append(views, local)
 		}
 
 		// Inspect this node only: errors.As would select the first descendant
@@ -52,35 +59,64 @@ func wrapDiagnosticError(err error) error {
 				return
 			}
 
-			if _, exists := seen[diagnostic]; exists {
+			// Nested executions may have traced different members.
+			for i := len(views) - 1; i >= 0; i-- {
+				local := views[i].DiagnosticView(diagnostic)
+				if local == nil || local == diagnostic {
+					continue
+				}
+
+				if first := aliases[diagnostic]; first != nil {
+					aliases[local] = first
+				} else {
+					aliases[diagnostic] = local
+				}
+
+				break
+			}
+
+			if seen[diagnostic] {
 				return
 			}
 
-			seen[diagnostic] = struct{}{}
-			if view != nil {
-				if local := view.DiagnosticView(diagnostic); local != nil {
-					diagnostic = local
-				}
-			}
-
-			nativeFound = true
-			values = append(values, convertDiagnostic(diagnostic))
+			seen[diagnostic] = true
+			ordered = append(ordered, entry{native: diagnostic})
 		}
 
 		switch current := current.(type) { //nolint:errorlint // Traverse immediate children in their original order.
 		case interface{ Unwrap() []error }:
 			for _, child := range current.Unwrap() {
-				visit(child, view)
+				visit(child, views)
 			}
 		case interface{ Unwrap() error }:
-			visit(current.Unwrap(), view)
+			visit(current.Unwrap(), views)
 		}
 	}
 
 	visit(err, nil)
 
-	if !nativeFound {
+	if len(seen) == 0 {
 		return err
+	}
+
+	clear(seen)
+	values := make(apidiagnostics.Diagnostics, 0, len(ordered))
+	for _, item := range ordered {
+		d := item.native
+		if d == nil {
+			values = append(values, item.portable...)
+
+			continue
+		}
+
+		if local := aliases[d]; local != nil {
+			d = local
+		}
+
+		if !seen[d] {
+			seen[d] = true
+			values = append(values, convertDiagnostic(d))
+		}
 	}
 
 	return newDiagnosticError(err, values)
