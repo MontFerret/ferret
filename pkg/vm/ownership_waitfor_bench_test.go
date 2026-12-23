@@ -2,6 +2,7 @@ package vm_test
 
 import (
 	"context"
+	"errors"
 	"testing"
 
 	"github.com/MontFerret/ferret/v2/pkg/compiler"
@@ -106,5 +107,69 @@ func BenchmarkOwnershipWaitFor(b *testing.B) {
 				}
 			})
 		}
+	}
+}
+
+// Both attempts do the same work even on the pre-fix VM. A failed release
+// or a skipped nested retry would measure different operations.
+func BenchmarkOwnershipUDFRecovery(b *testing.B) {
+	const query = `FUNC boom() => failx()
+		RETURN WAITFOR EVENT 'a' IN @a WHEN boom()
+			TIMEOUT 1s ON ERROR RETRY 1 DELAY 0s OR RETURN 7`
+	ctx := context.Background()
+	c, err := compiler.New(compiler.WithOptimizationLevel(compiler.Full))
+	if err != nil {
+		b.Fatal(err)
+	}
+
+	program, err := c.Compile(ctx, source.NewAnonymous(query))
+	if err != nil {
+		b.Fatal(err)
+	}
+
+	m, err := vm.NewWith(program, vm.WithResourceLimit(1))
+	if err != nil {
+		b.Fatal(err)
+	}
+
+	b.Cleanup(func() {
+		if err := m.Close(); err != nil {
+			b.Error(err)
+		}
+	})
+
+	a := newWaitBenchSource(5)
+	work := errors.New("predicate failed")
+	calls := 0
+	env, err := vm.NewEnvironment([]vm.EnvironmentOption{
+		vm.WithParam("a", a),
+		vm.WithFunction("failx", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+			calls++
+
+			return nil, work
+		}),
+	})
+	if err != nil {
+		b.Fatal(err)
+	}
+
+	b.ReportAllocs()
+	for b.Loop() {
+		out, err := m.Run(ctx, env)
+		if err != nil {
+			b.Fatal(err)
+		}
+
+		if out.Root() != runtime.Int(7) {
+			b.Fatalf("fallback = %v", out.Root())
+		}
+
+		if err := out.Close(); err != nil {
+			b.Fatal(err)
+		}
+	}
+
+	if want := 2 * b.N; calls != want || a.starts != want || a.releases != want {
+		b.Fatalf("work=%d starts=%d releases=%d, want %d each", calls, a.starts, a.releases, want)
 	}
 }
