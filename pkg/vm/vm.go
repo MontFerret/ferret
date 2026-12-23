@@ -544,7 +544,7 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 		case bytecode.OpRethrow:
 			if pending := state.execution.rethrow; pending != nil {
 				if err := cancellation.Check(); err != nil {
-					return nil, sourcePointContinue, state.cancelRethrow(err)
+					return nil, sourcePointContinue, state.cancelRethrow(pc, err)
 				}
 
 				if pending.Cleanup != nil {
@@ -1537,10 +1537,10 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 			state.writeBorrowedRegister(dst, runtime.NewString(runtime.TypeName(runtime.TypeOf(reg[src1]))))
 		case bytecode.OpClose:
 			if err := cancellation.Check(); err != nil {
-				return nil, sourcePointContinue, state.cancelRethrow(err)
+				return nil, sourcePointContinue, state.cancelRethrow(pc, err)
 			}
 
-			if inst.InlineSlot >= 0 && state.execution.active() {
+			if inst.InlineSlot >= 0 && state.execution.active() && state.program.Bytecode[inst.InlineSlot].Opcode == bytecode.OpIter {
 				if err := state.closeLoop(pc, dst); err != nil {
 					state.raiseRuntimeAt(pc, &ownership.CursorFailure{Cleanup: err}, recoverDefault, bytecode.NoopOperand, nil, false)
 				}
@@ -1573,8 +1573,8 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 			state.writeBorrowedRegister(dst, runtime.None)
 
 			if ok {
-				if err := state.closeResource(pc, closer); err != nil {
-					state.raiseRuntimeAt(pc, err, recoverDefault, bytecode.NoopOperand, nil, false)
+				if closeErr := state.closeResource(pc, closer); closeErr != nil {
+					state.raiseCloseError(pc, inst.InlineSlot, closeErr)
 				}
 			} else if state.execution.recoveryClose == pc {
 				// Recovery from CLOSE itself revisits an empty register.
@@ -1614,7 +1614,7 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 
 		// Sticky checkpoint: opcode branches only raise failures; resolution happens here.
 		if state.hasFail {
-			err := state.failure.err
+			err := state.failureError()
 			primary := err
 			if scan, ok := err.(*ownership.CursorFailure); ok {
 				primary = scan.Work
@@ -1630,13 +1630,8 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 				return nil, sourcePointContinue, err
 			}
 
-			streamClose := state.failure.streamClose
 			if state.resolveFailure() == errReturn {
 				return nil, sourcePointContinue, err
-			}
-
-			if state.execution.active() {
-				state.resumeGuards(err, streamClose)
 			}
 
 			continue

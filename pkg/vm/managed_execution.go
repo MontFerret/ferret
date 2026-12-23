@@ -127,7 +127,7 @@ func (s *execState) sealAndDrainPrivate(failures []error) []error {
 	failures = s.execution.permit.SettleAbandoned(failures)
 	if len(s.guards) != 0 {
 		// Fresh handles are settled already. This only ends the guards.
-		failures = s.unwindGuards(-1, -1, failures)
+		failures = s.unwindGuards(-1, -1, nil, failures)
 	}
 
 	s.execution.permit.Seal()

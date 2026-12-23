@@ -82,6 +82,7 @@ type (
 		AggregateSelectorSlots []int                 `json:"aggregateSelectorSlots,omitempty" msgpack:"aggregateSelectorSlots,omitempty"`
 		CallArgumentSpans      [][]SpanFrame         `json:"callArgumentSpans,omitempty" msgpack:"callArgumentSpans,omitempty"`
 		MatchFailTargets       []int                 `json:"matchFailTargets,omitempty" msgpack:"matchFailTargets,omitempty"`
+		RethrowHandlers        []int                 `json:"rethrowHandlers,omitempty" msgpack:"rethrowHandlers,omitempty"`
 		ManagedLoops           []ManagedLoopFrame    `json:"managedLoops,omitempty" msgpack:"managedLoops,omitempty"`
 		CleanupHandlers        []CleanupHandlerFrame `json:"cleanupHandlers,omitempty" msgpack:"cleanupHandlers,omitempty"`
 		DebugSpans             []SpanFrame           `json:"debugSpans,omitempty" msgpack:"debugSpans,omitempty"`
@@ -307,6 +308,7 @@ func FromProgram(program *bytecode.Program) (ProgramFrame, error) {
 			MatchFailTargets:       append([]int(nil), program.Metadata.MatchFailTargets...),
 			ManagedLoops:           managedLoopFrames(program.Metadata.ManagedLoops),
 			CleanupHandlers:        cleanupHandlerFrames(program.Metadata.CleanupHandlers),
+			RethrowHandlers:        append([]int(nil), program.Metadata.RethrowHandlers...),
 			DebugSpans:             debugSpans,
 			DebugPoints:            debugPoints,
 			OptimizationLevel:      program.Metadata.OptimizationLevel,
@@ -488,6 +490,7 @@ func ToProgram(frame ProgramFrame) (*bytecode.Program, error) {
 			MatchFailTargets:       append([]int(nil), frame.Metadata.MatchFailTargets...),
 			ManagedLoops:           managedLoops(frame.Metadata.ManagedLoops),
 			CleanupHandlers:        cleanupHandlers(frame.Metadata.CleanupHandlers),
+			RethrowHandlers:        append([]int(nil), frame.Metadata.RethrowHandlers...),
 			DebugSpans:             debugSpans,
 			DebugPoints:            debugPoints,
 			OptimizationLevel:      frame.Metadata.OptimizationLevel,

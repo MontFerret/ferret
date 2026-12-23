@@ -23,7 +23,8 @@ extends the opt-in path to compiled `FOR` loops and standard `count()`.
 collection builders. Other producers, provider migration, codecs, engine
 delivery and bytecode migration remain separate. Activation and performance
 decisions remain open. Do not enable this option for arbitrary unmigrated
-modules.
+modules. See the [ownership coverage report](own-x3e-coverage.md) for the
+executable cases and integration limitations.
 
 ## Migrating producers
 
@@ -264,6 +265,7 @@ attempt contributes at most once, even if two releases return the same error.
 See the [commit and rollback tests](../../../pkg/vm/managed_wait_setup_test.go),
 [single-reader tests](../../../pkg/vm/managed_wait_single_test.go),
 [recovery boundaries](../../../pkg/vm/managed_wait_single_boundary_test.go),
+[caller recovery](own-x3e-coverage.md#caller-recovery-in-ownx3e4),
 [group reader tests](../../../pkg/vm/managed_wait_reader_test.go) and
 [close and cancellation tests](../../../pkg/vm/managed_wait_close_test.go).
 

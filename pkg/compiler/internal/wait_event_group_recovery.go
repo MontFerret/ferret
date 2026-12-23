@@ -26,7 +26,7 @@ func (c *WaitCompiler) buildProtectedEventGroupRecovery(
 	c.ctx.Program.Emitter.EmitBoolean(errorStateReg, false)
 	c.ctx.Program.Emitter.EmitBoolean(streamReadyReg, false)
 
-	startCatch := c.ctx.Program.Emitter.Size()
+	startCatch := c.ctx.Program.Emitter.MarkAnchor()
 	state, ok := c.buildWaitEventGroupState(ctx)
 	if !ok {
 		return ProtectedRecoveryRegion{Result: bytecode.NoopOperand}
@@ -48,7 +48,7 @@ func (c *WaitCompiler) buildProtectedEventGroupRecovery(
 	c.ctx.Program.Emitter.MarkLabel(cleanup)
 	c.emitWaitEventGroupCleanupIfReady(state, streamReg, streamReadyReg)
 
-	endCatchExclusive := c.ctx.Program.Emitter.Size()
+	endCatch := c.ctx.Program.Emitter.MarkAnchor()
 	if hasTimeout {
 		c.ctx.Program.Emitter.EmitJumpIfTrue(timeoutStateReg, timeoutLabel)
 	}
@@ -56,7 +56,7 @@ func (c *WaitCompiler) buildProtectedEventGroupRecovery(
 	c.ctx.Program.Emitter.EmitJumpIfTrue(errorStateReg, routeRecovery)
 	c.ctx.Program.Emitter.EmitJump(endLabel)
 
-	errorPreludePC := c.ctx.Program.Emitter.Size()
+	errorPrelude := c.ctx.Program.Emitter.MarkAnchor()
 	prelude := c.ctx.Program.Emitter.NewLabel("waitfor", "event", "group", "recover", "prelude")
 	c.ctx.Program.Emitter.MarkLabel(prelude)
 	c.ctx.Program.Emitter.MarkCleanupHandler(prelude, cleanup, false)
@@ -78,10 +78,10 @@ func (c *WaitCompiler) buildProtectedEventGroupRecovery(
 	c.ctx.Program.Emitter.EmitJump(recoveryLabel)
 
 	return ProtectedRecoveryRegion{
-		Result:            resultReg,
-		StartCatch:        startCatch,
-		EndCatchExclusive: endCatchExclusive,
-		CatchHandlerPC:    errorPreludePC,
-		HasTimeout:        hasTimeout,
+		Result:       resultReg,
+		StartCatch:   startCatch,
+		EndCatch:     endCatch,
+		CatchHandler: errorPrelude,
+		HasTimeout:   hasTimeout,
 	}
 }

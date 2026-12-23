@@ -188,8 +188,8 @@ func TestManagedTraversalCloseCancellation(t *testing.T) {
 	}
 }
 
-// Full optimization can give these queries identical instructions. Verify
-// source provenance by observing the lender after both artifact round trips.
+// Full optimization can give these queries identical instructions. Observe
+// the actual consumer and the lender on both sides of the opt-in boundary.
 func TestManagedTraversalCompilerMarkers(t *testing.T) {
 	for _, tc := range []struct {
 		name       string
@@ -198,25 +198,70 @@ func TestManagedTraversalCompilerMarkers(t *testing.T) {
 	}{
 		{"source", "RETURN (FOR x IN @src RETURN x)", 0},
 		{"projection", "RETURN @src[*]", 1},
+		{"ordinary", "RETURN (FOR x IN @src RETURN x)", 1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			traversalModes(t, func(t *testing.T, level compiler.OptimizationLevel, policy PanicPolicy) {
 				program := mustCompileAt(t, level, tc.query)
-				for _, format := range []artifact.FormatID{artifact.FormatJSON, artifact.FormatMsgPack} {
-					payload, err := artifact.Marshal(program, artifact.WithFormat(format))
-					requireManaged(t, err)
-					loaded, err := artifact.Unmarshal(payload)
-					requireManaged(t, err)
-					loan := &selfIterableSource{values: []runtime.Value{runtime.Int(10), runtime.Int(20)}}
-					m := mustNewVM(t, loaded, WithResourceLimit(1), WithPanicPolicy(policy))
-					out, err := m.Run(t.Context(), mustNewEnvironment(t, WithParam("src", loan)))
-					requireManaged(t, err)
-					requireTraversalRows(t, out)
-					requireManaged(t, out.Close())
-					requireManaged(t, m.Close())
-					if loan.closes != tc.wantCloses {
-						t.Fatalf("format=%v closes=%d loops=%v", format, loan.closes, loaded.Metadata.ManagedLoops)
-					}
+				for _, format := range []struct {
+					name string
+					id   artifact.FormatID
+				}{{"direct", 0}, {"json", artifact.FormatJSON}, {"msgpack", artifact.FormatMsgPack}} {
+					t.Run(format.name, func(t *testing.T) {
+						loaded := program
+						if format.id != 0 {
+							payload, err := artifact.Marshal(program, artifact.WithFormat(format.id))
+							requireManaged(t, err)
+							loaded, err = artifact.Unmarshal(payload)
+							requireManaged(t, err)
+						}
+
+						if compiler.OptimizationLevel(loaded.Metadata.OptimizationLevel) != level {
+							t.Fatal("artifact changed optimization level")
+						}
+
+						opts := []Option{WithPanicPolicy(policy)}
+						if tc.name != "ordinary" {
+							opts = append(opts, WithResourceLimit(1))
+						}
+
+						m := mustNewVM(t, loaded, opts...)
+						var calls []string
+						var managedRun bool
+						loan := &selfIterableSource{
+							values: []runtime.Value{runtime.Int(10), runtime.Int(20)},
+							onOpen: func(method string) {
+								managedRun = m.state.execution.active()
+								calls = append(calls, cursorConsumer()+":"+method)
+							},
+						}
+						out, err := m.Run(t.Context(), mustNewEnvironment(t, WithParam("src", loan)))
+						requireManaged(t, err)
+						rows := requireTraversalRows(t, out)
+						requireManaged(t, out.Close())
+						requireManaged(t, m.Close())
+
+						route, duty := "unknown", "unknown"
+						switch strings.Join(calls, ",") {
+						case "scoped:Iterate":
+							route = "managed"
+						case "loop:Iterate":
+							route = "legacy"
+						}
+
+						switch loan.closes {
+						case 0:
+							duty = "borrowed"
+						case 1:
+							duty = "iterator"
+						}
+
+						t.Logf("OWN.X3 %s %s managed-run=%t opens=%v rows=%v reads=%d closes=%d", route, duty, managedRun, calls, rows, loan.reads, loan.closes)
+						if loan.reads != 3 || loan.closes != tc.wantCloses || managedRun != (tc.name != "ordinary") ||
+							route == "unknown" || (route == "managed") != (tc.name == "source") {
+							t.Fatalf("opens=%v reads=%d closes=%d want=%d", calls, loan.reads, loan.closes, tc.wantCloses)
+						}
+					})
 				}
 			})
 		})

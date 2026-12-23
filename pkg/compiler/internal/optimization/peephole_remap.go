@@ -110,6 +110,10 @@ func remapCatchTable(prog *bytecode.Program, indexMap []int, keep []bool) {
 	}
 
 	prog.CatchTable = updated
+
+	for i, handler := range prog.Metadata.RethrowHandlers {
+		prog.Metadata.RethrowHandlers[i] = remapIndexForward(indexMap, keep, handler)
+	}
 }
 
 func remapDebugSpans(prog *bytecode.Program, keep []bool) {

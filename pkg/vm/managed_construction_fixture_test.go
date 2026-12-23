@@ -13,6 +13,12 @@ type (
 		file *os.File
 	}
 
+	overlapList struct {
+		runtime.List
+		grant        runtime.DestinationGrant[runtime.List]
+		declarations int
+	}
+
 	hookedDestination struct {
 		runtime.List
 		write func(context.Context) error
@@ -39,6 +45,14 @@ func (l *fileDestination) At(_ context.Context, index runtime.Int) (runtime.Valu
 	}
 
 	return runtime.Int(b[0]), nil
+}
+
+func (l *overlapList) Copy() runtime.Value { return l }
+
+func (l *overlapList) Destination(context.Context) (runtime.DestinationGrant[runtime.List], error) {
+	l.declarations++
+
+	return l.grant, nil
 }
 
 func (l *hookedDestination) Append(ctx context.Context, value runtime.Value) error {

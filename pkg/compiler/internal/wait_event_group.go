@@ -28,10 +28,6 @@ type (
 )
 
 func (c *WaitCompiler) compileEventGroup(ctx fql.IWaitForEventGroupExpressionContext) bytecode.Operand {
-	if waitForEventGroupTriggerClause(ctx) != nil {
-		return c.compileEventGroupWithTriggerCleanup(ctx)
-	}
-
 	state, ok := c.buildWaitEventGroupState(ctx)
 	if !ok {
 		return bytecode.NoopOperand
@@ -41,7 +37,6 @@ func (c *WaitCompiler) compileEventGroup(ctx fql.IWaitForEventGroupExpressionCon
 	resultReg := c.ctx.Function.Registers.Allocate()
 	c.ctx.Program.Emitter.EmitLoadNone(resultReg)
 	c.emitWaitEventGroupStreamSetup(state, streamReg)
-	c.compileWaitEventGroupTrigger(ctx)
 
 	start := c.ctx.Program.Emitter.NewLabel()
 	done := c.ctx.Program.Emitter.NewLabel()
@@ -57,10 +52,6 @@ func (c *WaitCompiler) compileEventGroupWithTimeoutRecovery(
 	ctx fql.IWaitForEventGroupExpressionContext,
 	timeoutLabel, endLabel core.Label,
 ) bytecode.Operand {
-	if waitForEventGroupTriggerClause(ctx) != nil {
-		return c.compileEventGroupWithTriggerTimeoutCleanup(ctx, timeoutLabel, endLabel)
-	}
-
 	state, ok := c.buildWaitEventGroupState(ctx)
 	if !ok {
 		return bytecode.NoopOperand
@@ -72,7 +63,6 @@ func (c *WaitCompiler) compileEventGroupWithTimeoutRecovery(
 	c.ctx.Program.Emitter.EmitLoadNone(resultReg)
 	c.ctx.Program.Emitter.EmitBoolean(timeoutStateReg, false)
 	c.emitWaitEventGroupStreamSetup(state, streamReg)
-	c.compileWaitEventGroupTrigger(ctx)
 
 	start := c.ctx.Program.Emitter.NewLabel()
 	done := c.ctx.Program.Emitter.NewLabel()
@@ -90,7 +80,7 @@ func (c *WaitCompiler) compileEventGroupWithTimeoutRecovery(
 	return resultReg
 }
 
-func (c *WaitCompiler) compileEventGroupWithTriggerCleanup(
+func (c *WaitCompiler) compileEventGroupWithGuardedCleanup(
 	ctx fql.IWaitForEventGroupExpressionContext,
 ) bytecode.Operand {
 	streamReg := c.ctx.Function.Registers.Allocate()
@@ -99,7 +89,7 @@ func (c *WaitCompiler) compileEventGroupWithTriggerCleanup(
 	c.ctx.Program.Emitter.EmitLoadNone(resultReg)
 	c.ctx.Program.Emitter.EmitBoolean(streamReadyReg, false)
 
-	startCatch := c.ctx.Program.Emitter.Size()
+	startCatch := c.ctx.Program.Emitter.MarkAnchor()
 	state, ok := c.buildWaitEventGroupState(ctx)
 	if !ok {
 		return bytecode.NoopOperand
@@ -117,8 +107,8 @@ func (c *WaitCompiler) compileEventGroupWithTriggerCleanup(
 	c.emitWaitEventGroupCleanupIfReady(state, streamReg, streamReadyReg)
 	c.ctx.Program.Emitter.EmitJump(exit)
 
-	endCatchExclusive := c.ctx.Program.Emitter.Size()
-	errorHandlerPC := c.ctx.Program.Emitter.Size()
+	// The cleanup handler begins where the protected region ends.
+	endCatch := c.ctx.Program.Emitter.MarkAnchor()
 	handler := c.ctx.Program.Emitter.NewLabel("waitfor", "event", "group", "cleanup")
 	c.ctx.Program.Emitter.MarkLabel(handler)
 	c.ctx.Program.Emitter.MarkCleanupHandler(handler, handler, true)
@@ -126,12 +116,12 @@ func (c *WaitCompiler) compileEventGroupWithTriggerCleanup(
 	c.ctx.Program.Emitter.Emit(bytecode.OpRethrow)
 	c.ctx.Program.Emitter.MarkLabel(exit)
 	c.ctx.Program.Emitter.EmitAB(bytecode.OpMove, resultReg, resultReg)
-	c.ctx.Program.CatchTable.Push(startCatch, endCatchExclusive-1, errorHandlerPC)
+	c.ctx.Program.CatchTable.PushRethrow(startCatch, endCatch)
 
 	return resultReg
 }
 
-func (c *WaitCompiler) compileEventGroupWithTriggerTimeoutCleanup(
+func (c *WaitCompiler) compileEventGroupWithGuardedTimeoutCleanup(
 	ctx fql.IWaitForEventGroupExpressionContext,
 	timeoutLabel, endLabel core.Label,
 ) bytecode.Operand {
@@ -143,7 +133,7 @@ func (c *WaitCompiler) compileEventGroupWithTriggerTimeoutCleanup(
 	c.ctx.Program.Emitter.EmitBoolean(timeoutStateReg, false)
 	c.ctx.Program.Emitter.EmitBoolean(streamReadyReg, false)
 
-	startCatch := c.ctx.Program.Emitter.Size()
+	startCatch := c.ctx.Program.Emitter.MarkAnchor()
 	state, ok := c.buildWaitEventGroupState(ctx)
 	if !ok {
 		return bytecode.NoopOperand
@@ -165,14 +155,14 @@ func (c *WaitCompiler) compileEventGroupWithTriggerTimeoutCleanup(
 	c.ctx.Program.Emitter.EmitJumpIfTrue(timeoutStateReg, timeoutLabel)
 	c.ctx.Program.Emitter.EmitJump(endLabel)
 
-	endCatchExclusive := c.ctx.Program.Emitter.Size()
-	errorHandlerPC := c.ctx.Program.Emitter.Size()
+	// The cleanup handler begins where the protected region ends.
+	endCatch := c.ctx.Program.Emitter.MarkAnchor()
 	handler := c.ctx.Program.Emitter.NewLabel("waitfor", "event", "group", "cleanup")
 	c.ctx.Program.Emitter.MarkLabel(handler)
 	c.ctx.Program.Emitter.MarkCleanupHandler(handler, handler, true)
 	c.emitWaitEventGroupCleanupIfReady(state, streamReg, streamReadyReg)
 	c.ctx.Program.Emitter.Emit(bytecode.OpRethrow)
-	c.ctx.Program.CatchTable.Push(startCatch, endCatchExclusive-1, errorHandlerPC)
+	c.ctx.Program.CatchTable.PushRethrow(startCatch, endCatch)
 
 	return resultReg
 }

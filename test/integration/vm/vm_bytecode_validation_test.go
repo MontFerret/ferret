@@ -68,3 +68,15 @@ func TestFailsOnUnknownOpcode(t *testing.T) {
 		})),
 	})
 }
+
+func TestVMRejectsUnboundRethrowHandler(t *testing.T) {
+	program := &bytecode.Program{
+		ISAVersion: bytecode.Version,
+		Registers:  1,
+		Bytecode:   []bytecode.Instruction{bytecode.NewInstruction(bytecode.OpReturn, 0)},
+		Metadata:   bytecode.Metadata{RethrowHandlers: []int{0}},
+	}
+	if _, err := vm.New(program); !errors.Is(err, bytecode.ErrInvalidProgram) {
+		t.Fatalf("expected invalid rethrow handler, got %v", err)
+	}
+}

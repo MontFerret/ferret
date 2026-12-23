@@ -31,10 +31,15 @@ func TestManagedConstructionMergeDiagnostics(t *testing.T) {
 				work, rollback := errors.New("failed read"), errors.New("failed rollback")
 				ctx, cancel := context.WithCancelCause(t.Context())
 				defer cancel(nil)
-				closes := 0
+				m := mustNewVM(t, mustCompileAt(t, level, tc.query), WithResourceLimit(1), WithPanicPolicy(policy),
+					WithCleanupReporter(func(err error) { t.Errorf("assigned error reported: %v", err) }))
+				var opens, closes int
+				var reserved bool
 				src := &constructionMap{
 					Map: runtime.NewObject(),
 					grant: runtime.ManagedDestination(func(context.Context) (runtime.Map, error) {
+						opens++
+						reserved = accountFull(t, m)
 						if tc.cancelOpen {
 							cancel(work)
 						}
@@ -49,8 +54,6 @@ func TestManagedConstructionMergeDiagnostics(t *testing.T) {
 				bad := &failedMergeSource{runtime.NewObject(), work}
 				env := mustNewEnvironment(t, WithNamespace(stdlib.New()), WithParam("src", src),
 					WithParam("bad", bad), WithParam("sources", runtime.NewArrayWith(src, bad)))
-				m := mustNewVM(t, mustCompileAt(t, level, tc.query), WithResourceLimit(1), WithPanicPolicy(policy),
-					WithCleanupReporter(func(err error) { t.Errorf("assigned error reported: %v", err) }))
 				out, err := m.Run(ctx, env)
 				requireManaged(t, m.Close())
 
@@ -59,9 +62,14 @@ func TestManagedConstructionMergeDiagnostics(t *testing.T) {
 					want = []error{context.Canceled, work, rollback}
 				}
 
+				route := "unknown"
+				if opens == 1 && reserved && closes == 1 {
+					route = "managed"
+				}
+
 				var diag *RuntimeError
-				if out != nil || !errors.As(err, &diag) || !slices.Equal(traversalCauses(err), want) || closes != 1 {
-					t.Fatalf("out=%v error=%v causes=%v closes=%d", out, err, traversalCauses(err), closes)
+				if out != nil || !errors.As(err, &diag) || !slices.Equal(traversalCauses(err), want) || route != "managed" {
+					t.Fatalf("out=%v error=%v causes=%v opens=%d closes=%d full-at-open=%t", out, err, traversalCauses(err), opens, closes, reserved)
 				}
 
 				pos, ok, cause := runtime.InvalidArgumentDetails(err)
@@ -77,6 +85,9 @@ func TestManagedConstructionMergeDiagnostics(t *testing.T) {
 				if len(diag.Spans) == 0 || diag.Spans[0].Span.Start != start || diag.Spans[0].Span.End != start+len(tc.argument) {
 					t.Fatalf("spans=%v, want %s at %d", diag.Spans, tc.argument, start)
 				}
+
+				t.Logf("OWN.X3 %s rollback full-at-open=%t opens=%d argument=%d span=%v closes=%d causes=%v",
+					route, reserved, opens, pos, diag.Spans[0].Span, closes, traversalCauses(err))
 			})
 		})
 	}

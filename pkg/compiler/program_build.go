@@ -21,6 +21,7 @@ func buildProgram(visitor *Visitor, src source.Source, level optimization.Level)
 		}
 	}
 
+	catches, rethrows := visitor.Session.Program.CatchTable.Resolve(visitor.Session.Program.Emitter)
 	program := &bytecode.Program{
 		ISAVersion: bytecode.Version,
 		Functions: bytecode.Functions{
@@ -29,6 +30,7 @@ func buildProgram(visitor *Visitor, src source.Source, level optimization.Level)
 		},
 		Metadata: bytecode.Metadata{
 			CompilerVersion:        Version,
+			RethrowHandlers:        rethrows,
 			OptimizationLevel:      int(level),
 			AggregatePlans:         visitor.Session.Program.AggregatePlans(),
 			AggregateSelectorSlots: visitor.Session.Program.Emitter.AggregateSelectorSlots(),
@@ -37,13 +39,13 @@ func buildProgram(visitor *Visitor, src source.Source, level optimization.Level)
 			ManagedLoops:           visitor.Session.Program.Emitter.ManagedLoops(),
 			CleanupHandlers:        visitor.Session.Program.Emitter.CleanupHandlers(),
 			DebugSpans:             visitor.Session.Program.Emitter.Spans(),
-			DebugPoints:            visitor.Session.Program.DebugPoints,
+			DebugPoints:            visitor.Session.Program.ResolveDebugPoints(),
 			Labels:                 visitor.Session.Program.Emitter.Labels(),
 		},
 		Source:     src,
 		Bytecode:   visitor.Session.Program.Emitter.Bytecode(),
 		Constants:  visitor.Session.Function.Symbols.Constants(),
-		CatchTable: visitor.Session.Program.CatchTable.All(),
+		CatchTable: catches,
 		Registers:  registers,
 		Params:     visitor.Session.Program.HostParams.Names(),
 	}
@@ -60,10 +62,9 @@ func buildProgram(visitor *Visitor, src source.Source, level optimization.Level)
 }
 
 // reachableCleanupHandlers keeps the WAITFOR cleanup markers that the catch
-// table reaches. Inserting an instruction ahead of an already recorded catch
-// entry (for example SORT in a nested FOR) shifts the handler but not the
-// entry. The shape recognition these markers replace did not match such a
-// handler either, so dropping its marker keeps the program's behavior.
+// table reaches. Catch anchors and cleanup labels have already resolved
+// after instruction insertion. An unreachable marker cannot identify a
+// guarded close on the recovery path.
 func reachableCleanupHandlers(program *bytecode.Program) []bytecode.CleanupHandler {
 	handlers := program.Metadata.CleanupHandlers
 	if len(handlers) == 0 {

@@ -100,10 +100,10 @@ func (s *execState) closeLoop(pc int, dst bytecode.Operand) error {
 
 // A negative PC leaves the entire indicated frame. When a catch skips an
 // inner wait's ordinary CLOSE, settle it before entering the outer handler.
-func (s *execState) unwindGuards(depth, pc int, faults []error) []error {
+func (s *execState) unwindGuards(depth, pc int, region *bytecode.Catch, faults []error) []error {
 	for len(s.guards) > 0 {
 		g := &s.guards[len(s.guards)-1]
-		if g.depth < depth || (g.depth == depth && pc >= 0 && s.guardContinues(g, pc)) {
+		if g.depth < depth || (g.depth == depth && pc >= 0 && g.continues(pc, region)) {
 			break
 		}
 
@@ -135,7 +135,7 @@ func (s *execState) unwindGuards(depth, pc int, faults []error) []error {
 	return faults
 }
 
-func (s *execState) guardContinues(g *resourceGuard, pc int) bool {
+func (g *resourceGuard) continues(pc int, region *bytecode.Catch) bool {
 	if g.wait == nil {
 		return g.start < pc && pc < g.end
 	}
@@ -143,24 +143,18 @@ func (s *execState) guardContinues(g *resourceGuard, pc int) bool {
 	// Protected calls and catches inside a predicate or trigger leave the
 	// surrounding subscription live. An untriggered inner wait can have
 	// no handler of its own.
-	if !s.hasCaught {
-		return true
-	}
-
-	region, caught := s.tryCatch(s.caught.pc)
-
-	return !caught || region[2] != pc || g.start < region[0] || g.start > region[1]
+	return region == nil || g.start < region[0] || g.start > region[1]
 }
 
 func (s *execState) leaveGuardFrame() {
 	if len(s.guards) != 0 {
-		s.execution.reporter.Notify(ownership.Join(s.unwindGuards(s.frames.Len(), -1, nil)...))
+		s.execution.reporter.Notify(ownership.Join(s.unwindGuards(s.frames.Len(), -1, nil, nil)...))
 	}
 }
 
 // Suppressed operation errors have no caller for their known cleanup part.
 // Keep ordinary host joins opaque and finish reporting before the next attempt.
-func (s *execState) resumeGuards(err error, streamClose bool) {
+func (s *execState) resumeGuards(region *bytecode.Catch, err error, streamClose bool) {
 	var cleanup error
 	work := err
 	if failed, ok := err.(*ownership.CursorFailure); ok {
@@ -178,7 +172,13 @@ func (s *execState) resumeGuards(err error, streamClose bool) {
 		faults = append(faults, cleanup)
 	}
 
-	faults = s.unwindGuards(s.frames.Len(), s.pc, faults)
+	// A catch without a jump target resumes in place. Only an actual
+	// transfer to a handler can leave a wait in the surviving frame.
+	if region != nil && region[2] != s.pc {
+		region = nil
+	}
+
+	faults = s.unwindGuards(s.frames.Len(), s.pc, region, faults)
 	if streamClose {
 		faults = faults[1:]
 	}
@@ -187,14 +187,17 @@ func (s *execState) resumeGuards(err error, streamClose bool) {
 
 	// The subscription can be the first release to fail, even for a loan.
 	// Preserve the destination now and attach only actual faults at RETHROW.
-	handler, marked := s.cleanup[s.pc]
-	if s.hasCaught && marked && handler.Rethrow {
-		s.execution.rethrow = &ownership.CursorFailure{Work: work, Cleanup: fault}
+	s.execution.recoveryClose = 0
+	if handler, marked := s.cleanup[s.pc]; region != nil && marked {
+		if handler.Rethrow {
+			s.execution.rethrow = &ownership.CursorFailure{Work: work, Cleanup: fault}
 
-		return
+			return
+		}
+
+		s.execution.recoveryClose = s.caughtCleanupPC(handler)
 	}
 
-	s.execution.recoveryClose = s.caughtCleanupPC(handler, marked)
 	s.execution.reporter.Notify(fault)
 }
 
@@ -203,16 +206,7 @@ func (s *execState) resumeGuards(err error, streamClose bool) {
 // the recovery flag, clears an optional timeout flag and jumps back to CLOSE.
 // Remember only the immediate, armed cleanup of this caught traversal.
 // A later successful retry may execute the same CLOSE in ordinary code.
-func (s *execState) caughtCleanupPC(handler bytecode.CleanupHandler, marked bool) int {
-	if !s.hasCaught || !marked || handler.Rethrow {
-		return 0
-	}
-
-	region, ok := s.tryCatch(s.caught.pc)
-	if !ok || region[2] != s.pc {
-		return 0
-	}
-
+func (s *execState) caughtCleanupPC(handler bytecode.CleanupHandler) int {
 	guard := handler.Guard
 	ready := s.program.Bytecode[guard].Operands[1]
 	if !ready.IsRegister() || int(ready) >= len(s.registers) || s.registers[ready] != runtime.True {
@@ -245,24 +239,29 @@ func (s *execState) closeResource(pc int, closer io.Closer) error {
 // Cancellation before or during the guarded CLOSE can preempt RETHROW.
 // Attribute the work to its original instruction and keep the caller's
 // cause ahead of the release faults.
-func (s *execState) cancelRethrow(err error) error {
+func (s *execState) cancelRethrow(pc int, err error) error {
 	pending := s.execution.rethrow
 	if pending == nil {
 		return err
 	}
 
 	s.execution.rethrow = nil
-	s.lastPC = s.caught.originPC
 
 	work, cleanup := pending.Work, pending.Cleanup
 	if s.caught.streamClose {
 		work, cleanup = nil, ownership.Join(work, cleanup)
+		s.caught.streamClose = false
 	}
 
 	work = ownership.Join(work, ownership.WithCancellationCause(s.execution.Context, err))
 	if cleanup != nil {
-		return &ownership.CursorFailure{Work: work, Cleanup: cleanup}
+		work = &ownership.CursorFailure{Work: work, Cleanup: cleanup}
 	}
 
-	return work
+	// Cancellation is terminal. Transfer the caught location and deepest
+	// trace just as RETHROW does, without looking for another handler.
+	s.caught.err = work
+	s.rethrowRuntimeAt(pc)
+
+	return s.failureError()
 }
