@@ -62,10 +62,9 @@ func buildProgram(visitor *Visitor, src source.Source, level optimization.Level)
 }
 
 // reachableCleanupHandlers keeps the WAITFOR cleanup markers that the catch
-// table reaches. Inserting an instruction ahead of an already recorded catch
-// entry (for example SORT in a nested FOR) shifts the handler but not the
-// entry. The shape recognition these markers replace did not match such a
-// handler either, so dropping its marker keeps the program's behavior.
+// table reaches. Catch anchors and cleanup labels have already resolved
+// after instruction insertion. An unreachable marker cannot identify a
+// guarded close on the recovery path.
 func reachableCleanupHandlers(program *bytecode.Program) []bytecode.CleanupHandler {
 	handlers := program.Metadata.CleanupHandlers
 	if len(handlers) == 0 {

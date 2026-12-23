@@ -265,6 +265,7 @@ attempt contributes at most once, even if two releases return the same error.
 See the [commit and rollback tests](../../../pkg/vm/managed_wait_setup_test.go),
 [single-reader tests](../../../pkg/vm/managed_wait_single_test.go),
 [recovery boundaries](../../../pkg/vm/managed_wait_single_boundary_test.go),
+[caller recovery](own-x3e-coverage.md#caller-recovery-in-ownx3e4),
 [group reader tests](../../../pkg/vm/managed_wait_reader_test.go) and
 [close and cancellation tests](../../../pkg/vm/managed_wait_close_test.go).
 

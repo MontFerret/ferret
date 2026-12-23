@@ -188,6 +188,10 @@ first, then the call sites from the innermost frame outward. A protected call
 stops the search. The VM saves the original trace before unwinding to a caller's
 catch so nested rethrows retain the failing location and the full call chain.
 The debugger uses the call site in the surviving frame for local inspection.
+In a managed run, the VM passes the selected catch to guard recovery for
+that transition only. The failure saved for a possible `RETHROW` can
+outlive the transition. Its original PC identifies the work for diagnostics.
+
 When a suppressed scalar expression fails, its handler writes `NONE` even if
 an earlier iteration succeeded. An optional `FOR IN` returns `NONE` when
 evaluating its source fails, before it has an iterator to close. Once
@@ -245,10 +249,10 @@ same register and exits to that register's `CLOSE`, and each handler is a
 catch target that reaches the guarded `CLOSE`. `bytecode.ValidateProgram`
 includes these checks, so artifact encoding and debug execution reject a
 malformed marker, and a managed VM checks them at construction. The compiler
-omits a cleanup marker that its catch table does not reach: an instruction
-inserted ahead of an already recorded catch entry shifts the handler but not
-the entry. Such a handler keeps the legacy cleanup it had before. Labels are debug
-names only. At Full optimization, `RETURN (FOR x IN @src RETURN x)` and
+resolves [catch anchors](../../../pkg/compiler/internal/core/catch.go) and
+cleanup labels after instruction insertion, then omits any unreachable
+cleanup marker. Debug label names carry no ownership information.
+At Full optimization, `RETURN (FOR x IN @src RETURN x)` and
 `RETURN @src[*]` can produce identical instructions, and only the marker
 tells them apart. Preserve program metadata when caching or transforming
 programs. Both JSON and MessagePack artifacts keep the markers. See the
@@ -267,6 +271,14 @@ abandoned. It can then join pending admissions and rollbacks. See the
 
 In the same opt-in runs, [event waits](own-x3a.md#managed-event-waits-in-ownx3c)
 use a [wait guard](../../../pkg/vm/wait_guard.go) for the subscription.
+On a jump to a catch, the VM retires waits in discarded frames and those
+opened within the selected region of the surviving frame. A catch inside a
+trigger leaves its enclosing subscription usable. A marked handler performs
+its own guarded `CLOSE`. Unassigned secondary faults reach the reporter
+before resumption or follow the original work on rethrow. An ordinary close
+on a later attempt can still select its own handler. See the
+[caller recovery tests](../../../pkg/vm/managed_wait_caller_test.go).
+
 The guard ends the single reader's child context before settling the
 subscription, including when recovery skips the ordinary close. If caller
 cancellation is already visible, the [iterator](../../../pkg/runtime/observable_iter.go)
