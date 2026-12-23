@@ -140,50 +140,113 @@ func TestManagedWaitCallerInsideTrigger(t *testing.T) {
 	})
 }
 
+// The retry visits the same CLOSE with a new subscription. Its predicate
+// succeeds, so the second close fault is primary and must select the fallback.
+func TestManagedWaitCallerRetryClose(t *testing.T) {
+	const query = `FUNC ready() => stepx()
+		RETURN WAITFOR EVENT 'a' IN @a WHEN ready()
+			TIMEOUT 1s ON ERROR RETRY 1 OR RETURN markx('fallback', 7)`
+	traversalModes(t, func(t *testing.T, level compiler.OptimizationLevel, policy PanicPolicy) {
+		p, m := newFlowProbe(t, level, query, 1, policy)
+		first, second := errors.New("secondary"), errors.New("ordinary")
+		p.onClose = func(id flowID) error {
+			if id.serial == 1 {
+				return first
+			}
+
+			return second
+		}
+
+		for attempt := range 2 {
+			m.wait("a")
+			m.call("ready")
+			m.mark("work")
+			m.resume(flowBoundary{})
+			if attempt == 0 {
+				m.mark("report")
+			}
+		}
+
+		m.mark("fallback")
+		calls := 0
+		step := WithFunction("stepx", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+			p.record("work", flowID{frame: p.frame()})
+			calls++
+			if calls == 1 {
+				return nil, errors.New("work")
+			}
+
+			return runtime.True, nil
+		})
+		p.succeed(t, m, runtime.Int(7), []error{first}, p.events("a", runtime.NewValueMessage(runtime.Int(5))), step)
+	})
+}
+
 // Two successive cleanup handlers cross different call sites. Both releases
 // belong to the original failure, in physical order, with its deepest trace.
 func TestManagedWaitCallerRethrow(t *testing.T) {
 	const query = `FUNC boom() => failx()
 		FUNC mid() => WAITFOR EVENT 'b' IN @b TRIGGER boom()
 		RETURN WAITFOR EVENT 'a' IN @a TRIGGER mid()`
-	traversalModes(t, func(t *testing.T, level compiler.OptimizationLevel, policy PanicPolicy) {
-		p, m := newFlowProbe(t, level, query, 2, policy)
-		work, inner, outer := errors.New("work"), errors.New("inner"), errors.New("outer")
-		p.onClose = func(id flowID) error {
-			if id.producer == "b" {
-				return inner
-			}
+	for _, tc := range []struct{ name, cancelAt string }{
+		{"terminal", ""},
+		{"cancel inner", "b"},
+		{"cancel outer", "a"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			traversalModes(t, func(t *testing.T, level compiler.OptimizationLevel, policy PanicPolicy) {
+				ctx, cancel := context.WithCancelCause(t.Context())
+				defer cancel(nil)
 
-			return outer
-		}
+				p, m := newFlowProbe(t, level, query, 2, policy)
+				cause := errors.New("canceled at close")
+				work, inner, outer := errors.New("work"), errors.New("inner"), errors.New("outer")
+				p.onClose = func(id flowID) error {
+					if id.producer == tc.cancelAt {
+						cancel(cause)
+					}
 
-		m.wait("a")
-		m.call("mid")
-		m.wait("b")
-		m.call("boom")
-		m.mark("fail")
-		m.failure(false)
+					if id.producer == "b" {
+						return inner
+					}
 
-		root, payload, err := p.run(t, t.Context(), p.events("a"), p.events("b"), flowFailure(p, work))
-		p.verify(t, m)
+					return outer
+				}
 
-		var diag *RuntimeError
-		if root != nil || payload != nil || len(p.reports) != 0 || !errors.As(err, &diag) ||
-			!slices.Equal(traversalCauses(err), []error{work, inner, outer}) {
-			t.Fatalf("root=%v panic=%v reports=%v causes=%v", root, payload, p.reports, traversalCauses(err))
-		}
+				m.wait("a")
+				m.call("mid")
+				m.wait("b")
+				m.call("boom")
+				m.mark("fail")
+				m.failure(false)
 
-		start := -1
-		for _, span := range diag.Spans {
-			if span.Main {
-				start = span.Span.Start
-			}
-		}
+				root, payload, err := p.run(t, ctx, p.events("a"), p.events("b"), flowFailure(p, work))
+				p.verify(t, m)
 
-		if diag.Message != work.Error() || start != strings.Index(query, "failx") || diag.Note != "VM stack: mid -> boom" {
-			t.Fatalf("lost failure attribution: %s", diag.Format())
-		}
-	})
+				want := []error{work, inner, outer}
+				if tc.cancelAt != "" {
+					want = []error{work, context.Canceled, cause, inner, outer}
+				}
+
+				var diag *RuntimeError
+				if root != nil || payload != nil || len(p.reports) != 0 || !errors.As(err, &diag) ||
+					!slices.Equal(traversalCauses(err), want) {
+					t.Fatalf("root=%v panic=%v reports=%v causes=%v", root, payload, p.reports, traversalCauses(err))
+				}
+
+				start := -1
+				for _, span := range diag.Spans {
+					if span.Main {
+						start = span.Span.Start
+					}
+				}
+
+				if diag.Message != work.Error() || start != strings.Index(query, "failx") || diag.Note != "VM stack: mid -> boom" {
+					t.Fatalf("lost failure attribution: %s", diag.Format())
+				}
+			})
+		})
+	}
 }
 
 func callerWait(t *testing.T, p *flowProbe, name string) EnvironmentOption {
