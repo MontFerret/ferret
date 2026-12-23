@@ -11,10 +11,15 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
-// The same two handler contracts apply to the tagged SORT and COLLECT
-// reproducers. Neither downstream clause changes the trigger's authority.
 func TestOwnershipFlowWaitHandler(t *testing.T) {
 	checkFlowWaitHandler(t, "RETURN b")
+}
+
+// A downstream dataset insertion must move the catch and its cleanup
+// together. Both clauses have the same recovery contract as the plain loop.
+func TestOwnershipFlowShiftedCatch(t *testing.T) {
+	t.Run("sort", func(t *testing.T) { checkFlowWaitHandler(t, "SORT b RETURN b") })
+	t.Run("collect", func(t *testing.T) { checkFlowWaitHandler(t, "COLLECT key = b RETURN key") })
 }
 
 func TestOwnershipFlowTerminal(t *testing.T) {
