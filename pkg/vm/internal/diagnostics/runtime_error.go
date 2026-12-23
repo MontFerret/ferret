@@ -56,17 +56,11 @@ func WrapRuntimeError(program *bytecode.Program, pc int, callStack []frame.Trace
 	}
 
 	if runtimeSet, ok := errors.AsType[*RuntimeErrorSet](primary); ok && runtimeSet != nil {
-		for _, item := range runtimeSet.Errors() {
-			attachCallStack(item, program, callStack)
-		}
-
-		return err
+		return traceRuntimeSet(err, runtimeSet, program, callStack)
 	}
 
 	if runtimeError, ok := errors.AsType[*RuntimeError](primary); ok {
-		attachCallStack(runtimeError, program, callStack)
-
-		return err
+		return traceRuntimeError(err, runtimeError, program, callStack)
 	}
 
 	var wpErrorSet *WarmupErrorSet
@@ -164,6 +158,26 @@ func primaryFailure(err error) (error, error) {
 	case interface{ Unwrap() error }:
 		primary, aggregate := primaryFailure(e.Unwrap())
 		if aggregate != nil {
+			// A reused trace can cover a join. Keep its presentation only
+			// when it belongs to the selected work branch.
+			switch traced := e.(type) {
+			case *tracedError:
+				if first, _ := errors.AsType[*RuntimeError](primary); first == traced.original {
+					return traced.view, err
+				}
+			case *tracedErrorSet:
+				if first, _ := errors.AsType[*RuntimeErrorSet](primary); first == traced.original {
+					return traced.RuntimeErrorSet, err
+				}
+
+				// The first branch can also be a member of the traced set.
+				if first, ok := errors.AsType[*RuntimeError](primary); ok {
+					if view := traced.member(first); view != first {
+						return view, err
+					}
+				}
+			}
+
 			// An argument wrapper outside the join still owns the call-site span.
 			if matcher, ok := err.(interface{ Is(error) bool }); ok && matcher.Is(runtime.ErrInvalidArgument) {
 				if pos, ok, _ := runtime.InvalidArgumentDetails(err); ok {

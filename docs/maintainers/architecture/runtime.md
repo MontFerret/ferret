@@ -175,6 +175,16 @@ on the ordinary path. All three paths preserve the original aggregate for
 `errors.Is` and `errors.As`. A separate failure while closing a resource
 after the work failed cannot change the work diagnostic.
 
+A host can reuse an error from a completed query in several VMs. The VM
+borrows the complete error tree. When a caller trace is missing, it gives
+the selected runtime diagnostic or set members execution-local notes and
+spans. An existing deeper trace wins, even if only the names or only the
+call sites are available. With no decoration to add, the original wrapper
+retains its identity. Use `errors.As` to read the traced diagnostic.
+Unwrapping follows the original host tree, including repeated causes.
+[Portable projection](universal-api.md#diagnostic-projection) keeps each
+diagnostic in its original position.
+
 The VM observes cancellation at its own safepoints. Context-aware host
 operations receive the execution context and are responsible for observing
 cancellation while they retain control.

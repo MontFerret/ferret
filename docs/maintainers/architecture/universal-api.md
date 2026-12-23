@@ -150,9 +150,16 @@ publication preserves the previous set. An already-decided hit retains its IDs
 after removal. The adapter adds no queue, pause/resume behavior, or breakpoint
 state, and cancellation of a replacement does not cancel the debuggee.
 
+## Diagnostic projection
+
 Diagnostic projection preserves kind, message, hint, note, each diagnostic's source,
 annotation order, and byte spans. Error-tree traversal preserves branch order and
 distinct diagnostics while projecting repeated Native diagnostic pointers once.
+For a [VM caller trace](runtime.md#vm-execution), the adapter reads the
+execution's view at the original diagnostic's position. It traverses the
+original causes and resolves aliases before emitting portable diagnostics.
+A host can join the error with the view returned by `errors.As` in either
+order. Each original diagnostic appears once.
 `errors.As` exposes `api/diagnostics.Diagnostics`; standard Go error traversal
 still reaches Native causes. Causes remain outside portable diagnostic fields.
 Projection preserves Native error messages and available output or completion events.

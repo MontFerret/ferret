@@ -176,3 +176,34 @@ cases, 36/36 managed rollback cases, 24/24 two-slot recovery probes,
 controls. The strict inventory passed 258/258 with 222 managed and 36
 intentional legacy routes, zero unknown and zero unexecuted. These results
 leave the managed ANY and historical +3.27% nested traversal holds in place.
+
+## Reused host diagnostics in OWN.X3e.6
+
+A host cached the error from `RETURN 1 / @zero` and returned it inside a
+fresh join to two independent UDFs. On
+[#1233](https://github.com/MontFerret/ferret/commit/50bab6ae2f751536d8c92723d2c26b6e84ab0475),
+`betax` reported `alphax` as its caller, even when the calls ran in order.
+Concurrent calls raced on the cached note and spans. The same mutation
+affected the members of a missing-parameter set.
+
+The [VM](../../../pkg/vm/diagnostic_reuse_test.go) now presents each
+caller's trace without changing the borrowed errors. The
+[trace tests](../../../pkg/vm/internal/diagnostics/stack_test.go) check
+repeated wrapping and mixed sets. The
+[wait test](../../../test/integration/vm/vm_diagnostic_reuse_test.go)
+checks a real failing close. The
+[portable tests](../../../uapi/diagnostic_reuse_test.go) check order and
+deduplication through nested projections.
+
+Run the regression tests normally and again with `-race`.
+
+```sh
+go test -count=1 -run '^Test(Borrowed(RuntimeTrace|PartialTrace|MixedTraceSet|TraceRewrap|SharedMember)|Reused(PortableDiagnostics|NestedDiagnosticViews|DiagnosticAncestor|WaitDiagnostic|Diagnostic(Callers|Set)))$' ./pkg/vm/internal/diagnostics ./pkg/vm ./test/integration/vm ./uapi
+```
+
+The independent reuse probe ran on Go 1.26.9 and 1.27.4. It covers
+ordinary and managed execution plus retained debugging with and without
+a configured limit, in both join orders. Each toolchain went from 2/16
+to 16/16 serial cases and from 4/32 to 32/32 under the race detector.
+The race selection includes the serial cases. The isolated later-branch
+witness now passes without a race. The F2 selection rules still apply.
