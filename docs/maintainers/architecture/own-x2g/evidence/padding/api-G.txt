@@ -1,0 +1,51 @@
+alpha 1733 entries f15f56ccafee7f86b31f3bc402aefef9a2bb907f5cfd5624a743a25c60b3eb5a
+=== RUN   TestOrdinary
+--- PASS: TestOrdinary (0.05s)
+PASS
+ok  	example.org/partner	0.355s
+B0 1733 entries f15f56ccafee7f86b31f3bc402aefef9a2bb907f5cfd5624a743a25c60b3eb5a
+=== RUN   TestOrdinary
+--- PASS: TestOrdinary (0.04s)
+PASS
+ok  	example.org/partner	0.360s
+X 1759 entries cabf2bc3e448638786cf39debe2e896150050d790c1af6a0b1f3630052eaae12
+removed /pkg/vm.Materialized.Closers field Closers []io.Closer
+removed /pkg/vm.Result[1].AdoptCloser func(closer io.Closer)
+removed /pkg/vm.Result[1].AdoptValue func(val github.com/MontFerret/ferret/v2/pkg/runtime.Value)
+added /pkg/runtime.Grant type github.com/MontFerret/ferret/v2/pkg/runtime.Grant = github.com/MontFerret/ferret/v2/pkg/internal/lifetime.Grant
+added /pkg/runtime.Grant[0].Publish func(ctx context.Context) (err error)
+added /pkg/runtime.Grant[0].Release func(ctx context.Context) error
+added /pkg/runtime.Grant[1].Publish func(ctx context.Context) (err error)
+added /pkg/runtime.Grant[1].Release func(ctx context.Context) error
+added /pkg/sdk.Acquire func github.com/MontFerret/ferret/v2/pkg/sdk.Acquire[T any](ctx context.Context, open func(context.Context) (T, func() error, error)) (T, error)
+added /pkg/sdk.AcquireGrant func github.com/MontFerret/ferret/v2/pkg/sdk.AcquireGrant[T any](ctx context.Context, mode github.com/MontFerret/ferret/v2/pkg/sdk.Custody, open func(context.Context) (T, func() error, error)) (T, github.com/MontFerret/ferret/v2/pkg/sdk.Grant, error)
+added /pkg/sdk.AcquirePrivate func github.com/MontFerret/ferret/v2/pkg/sdk.AcquirePrivate[T any](saved context.Context, request context.Context, open func(context.Context) (T, func() error, error)) (T, error)
+added /pkg/sdk.Custody type github.com/MontFerret/ferret/v2/pkg/sdk.Custody = github.com/MontFerret/ferret/v2/pkg/internal/lifetime.Mode uint8
+added /pkg/sdk.Destination const github.com/MontFerret/ferret/v2/pkg/sdk.Destination github.com/MontFerret/ferret/v2/pkg/internal/lifetime.Mode
+added /pkg/sdk.ErrExpiredAuthority var github.com/MontFerret/ferret/v2/pkg/sdk.ErrExpiredAuthority error
+added /pkg/sdk.ErrInvalidGrant var github.com/MontFerret/ferret/v2/pkg/sdk.ErrInvalidGrant error
+added /pkg/sdk.ErrMissingAuthority var github.com/MontFerret/ferret/v2/pkg/sdk.ErrMissingAuthority error
+added /pkg/sdk.ErrResourceBusy var github.com/MontFerret/ferret/v2/pkg/sdk.ErrResourceBusy error
+added /pkg/sdk.ErrResourceLimit var github.com/MontFerret/ferret/v2/pkg/sdk.ErrResourceLimit error
+added /pkg/sdk.Grant type github.com/MontFerret/ferret/v2/pkg/sdk.Grant = github.com/MontFerret/ferret/v2/pkg/internal/lifetime.Grant
+added /pkg/sdk.Grant[0].Publish func(ctx context.Context) (err error)
+added /pkg/sdk.Grant[0].Release func(ctx context.Context) error
+added /pkg/sdk.Grant[1].Publish func(ctx context.Context) (err error)
+added /pkg/sdk.Grant[1].Release func(ctx context.Context) error
+added /pkg/sdk.NewGrant func(release func() error) github.com/MontFerret/ferret/v2/pkg/sdk.Grant
+added /pkg/sdk.Private const github.com/MontFerret/ferret/v2/pkg/sdk.Private github.com/MontFerret/ferret/v2/pkg/internal/lifetime.Mode
+added /pkg/sdk.Published const github.com/MontFerret/ferret/v2/pkg/sdk.Published github.com/MontFerret/ferret/v2/pkg/internal/lifetime.Mode
+added /pkg/sdk.Scope func(ctx context.Context, fn func(context.Context) error) error
+added /pkg/sdk.Standalone func(ctx context.Context, limit int) (context.Context, func() error)
+added /pkg/sdk.Transfer func(ctx context.Context, g github.com/MontFerret/ferret/v2/pkg/sdk.Grant) error
+added /pkg/vm.MaterializeContext func github.com/MontFerret/ferret/v2/pkg/vm.MaterializeContext[T any](ctx context.Context, r *github.com/MontFerret/ferret/v2/pkg/vm.Result, fn func(context.Context, github.com/MontFerret/ferret/v2/pkg/runtime.Value) (T, error)) (out T, err error)
+added /pkg/vm.TransferToResult func(ctx context.Context, r *github.com/MontFerret/ferret/v2/pkg/vm.Result, g github.com/MontFerret/ferret/v2/pkg/runtime.Grant) error
+added /pkg/vm.WithResourceLimit func(n int) github.com/MontFerret/ferret/v2/pkg/vm.Option
+=== RUN   TestCX12Catalog
+--- PASS: TestCX12Catalog (0.03s)
+=== RUN   TestOptional
+--- PASS: TestOptional (0.00s)
+=== RUN   TestOrdinary
+--- PASS: TestOrdinary (0.02s)
+PASS
+ok  	example.org/partner	0.354s

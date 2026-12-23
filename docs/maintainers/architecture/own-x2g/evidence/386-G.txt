@@ -1,0 +1,104 @@
+GOOS=linux GOARCH=386 CGO_ENABLED=0 go build ./... && \
+	GOOS=linux GOARCH=386 CGO_ENABLED=0 go test -run '^$' -exec=true ./...
+ok  	github.com/MontFerret/ferret/v2	0.003s
+ok  	github.com/MontFerret/ferret/v2/compat	0.003s
+ok  	github.com/MontFerret/ferret/v2/compat/compiler	0.003s
+?   	github.com/MontFerret/ferret/v2/compat/runtime	[no test files]
+ok  	github.com/MontFerret/ferret/v2/compat/runtime/core	0.003s
+ok  	github.com/MontFerret/ferret/v2/compat/runtime/values	0.003s
+ok  	github.com/MontFerret/ferret/v2/compat/runtime/values/types	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/asm	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/bytecode	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/bytecode/artifact	0.003s
+?   	github.com/MontFerret/ferret/v2/pkg/bytecode/format	[no test files]
+ok  	github.com/MontFerret/ferret/v2/pkg/bytecode/format/json	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/bytecode/format/msgpack	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/bytecode/internal/persist	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/compiler	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/compiler/internal	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/compiler/internal/core	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/compiler/internal/optimization	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/debugger	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/diagnostics	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/encoding	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/encoding/internal/codecutil	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/encoding/json	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/encoding/msgpack	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/engine	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/engine/internal/bootstrap	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/engine/internal/host	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/engine/internal/resource	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/engine/internal/session	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/formatter	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/formatter/internal	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/fs	0.003s
+?   	github.com/MontFerret/ferret/v2/pkg/internal/debugmap	[no test files]
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/debugpoint	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/encodingownership	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/lifetime	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/operator	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/sourceoffset	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/valueset	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/logging	0.003s
+?   	github.com/MontFerret/ferret/v2/pkg/module	[no test files]
+ok  	github.com/MontFerret/ferret/v2/pkg/net	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/net/http	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/parser	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/parser/diagnostics	0.004s
+?   	github.com/MontFerret/ferret/v2/pkg/parser/fql	[no test files]
+?   	github.com/MontFerret/ferret/v2/pkg/parser/internal/lexinput	[no test files]
+?   	github.com/MontFerret/ferret/v2/pkg/parser/tools	[no test files]
+ok  	github.com/MontFerret/ferret/v2/pkg/review	0.003s
+?   	github.com/MontFerret/ferret/v2/pkg/review/fixture	[no test files]
+?   	github.com/MontFerret/ferret/v2/pkg/review/harness	[no test files]
+ok  	github.com/MontFerret/ferret/v2/pkg/rnd	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/runtime	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/sdk	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/sdk/sdktest	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/source	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/arrays	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/collections	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/crypto	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/datetime	0.006s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/encoding	0.004s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/io	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/io/fs	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/io/net	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/io/net/http	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/math	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/objects	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/path	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/random	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/strings	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/testing	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/types	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/utils	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/vm	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/vm/internal/data	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/vm/internal/diagnostics	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/vm/internal/frame	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/vm/internal/mem	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/vm/test	0.003s
+ok  	github.com/MontFerret/ferret/v2/pkg/xqualification	0.003s
+ok  	github.com/MontFerret/ferret/v2/scripts	0.003s
+ok  	github.com/MontFerret/ferret/v2/scripts/verify-test	0.003s
+?   	github.com/MontFerret/ferret/v2/test	[no test files]
+ok  	github.com/MontFerret/ferret/v2/test/benchmarks	0.003s
+ok  	github.com/MontFerret/ferret/v2/test/integration/compiler	0.003s
+ok  	github.com/MontFerret/ferret/v2/test/integration/formatter	0.003s
+ok  	github.com/MontFerret/ferret/v2/test/integration/optimization	0.003s
+ok  	github.com/MontFerret/ferret/v2/test/integration/vm	0.003s
+ok  	github.com/MontFerret/ferret/v2/test/security	0.003s
+ok  	github.com/MontFerret/ferret/v2/test/spec	0.003s
+ok  	github.com/MontFerret/ferret/v2/test/spec/assert	0.003s
+ok  	github.com/MontFerret/ferret/v2/test/spec/compile	0.003s
+?   	github.com/MontFerret/ferret/v2/test/spec/compile/inspect	[no test files]
+ok  	github.com/MontFerret/ferret/v2/test/spec/exec	0.003s
+ok  	github.com/MontFerret/ferret/v2/test/spec/format	0.003s
+?   	github.com/MontFerret/ferret/v2/test/spec/mock	[no test files]
+ok  	github.com/MontFerret/ferret/v2/test/spec/native	0.003s
+?   	github.com/MontFerret/ferret/v2/test/spec/objects	[no test files]
+?   	github.com/MontFerret/ferret/v2/test/spec/optimize	[no test files]
+ok  	github.com/MontFerret/ferret/v2/uapi	0.003s
+compile-32bit passed
