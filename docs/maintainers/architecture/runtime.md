@@ -162,11 +162,18 @@ execution state. The compiler owns emission; the VM owns the runtime meaning of
 the emitted instructions.
 
 Normal execution errors are returned as user-facing runtime errors with source
-context where possible. For joined host failures the first branch determines
-the message and source span. The error tree retains all causes in both
-default and managed execution. Internal invariant violations remain distinct.
-The VM's panic policy may recover runtime failures or propagate invariants, so
-new failure handling must preserve that distinction.
+context where possible. Internal invariant violations remain distinct. The
+VM's panic policy may recover runtime failures or propagate invariants, so new
+failure handling must preserve that distinction.
+
+For a joined host error, ordinary `Run` and retained debug execution apply
+the [diagnostic categories](../../../pkg/vm/internal/diagnostics/runtime_error.go)
+and argument attribution to the whole host error. Only an active managed
+`Run` uses the first branch for presentation, since later branches can
+describe rollback. A configured resource limit leaves retained debugging
+on the ordinary path. All three paths preserve the original aggregate for
+`errors.Is` and `errors.As`. A separate failure while closing a resource
+after the work failed cannot change the work diagnostic.
 
 The VM observes cancellation at its own safepoints. Context-aware host
 operations receive the execution context and are responsible for observing

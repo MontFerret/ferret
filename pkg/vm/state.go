@@ -449,13 +449,16 @@ func (s *execState) wrapRuntimeError(err error) error {
 		err = &ownership.CursorFailure{Cleanup: err}
 	}
 
-	// A cleanup error can have its own diagnostic category (e.g. timeout).
-	// Classify the original failure first, then expose both causes to the caller.
+	// Retained debug execution has no active owner, even on a VM with a limit.
+	managed := s.execution.active()
+	pc, trace := s.toRuntimePC(s.errorPC()), s.errorTrace()
+
+	// Classify the work before attaching a guarded close's own failure.
 	if s.hasFail && s.failure.cleanup != nil {
-		return diagnostics.WrapRuntimeErrorWithCleanup(s.program, s.toRuntimePC(s.errorPC()), s.errorTrace(), s.failure.err, s.failure.cleanup)
+		return diagnostics.WrapRuntimeErrorWithCleanup(s.program, pc, trace, s.failure.err, s.failure.cleanup, managed)
 	}
 
-	return diagnostics.WrapRuntimeError(s.program, s.toRuntimePC(s.errorPC()), s.errorTrace(), err)
+	return diagnostics.WrapRuntimeError(s.program, pc, trace, err, managed)
 }
 
 func (s *execState) pendingCleanup(err error) error {

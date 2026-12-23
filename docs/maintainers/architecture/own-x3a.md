@@ -349,10 +349,15 @@ access. Copy data or obtain an independent lease to outlive disposal.
 ## Errors and reporting
 
 After FQL recovery is exhausted, a failed run returns no result. The primary
-diagnostic precedes physical cleanup failures. When a host returns a joined
-error, the first branch determines the diagnostic and source attribution.
-The returned error preserves the complete aggregate, including cancellation
-causes and factory rollback failures. Terminal drain faults follow separately.
+diagnostic precedes physical cleanup failures. In an active managed run the
+first branch of a joined host error determines the diagnostic and source
+span. For example, if an opener fails and its rollback times out, the
+diagnostic still describes the opener. Ordinary runs and retained debugging
+use the [whole host error](runtime.md#vm-execution) for classification.
+
+In every mode the returned error preserves the complete host aggregate,
+including cancellation causes and factory rollback failures. Terminal
+drain faults follow separately.
 Raw close returns its own errors. Zero occurrences yield nil, a sole occurrence
 keeps its identity and multiple errors retain duplicates and aggregate
 boundaries. Each release panic becomes a `*runtime.CleanupPanic` carrying

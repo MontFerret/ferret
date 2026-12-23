@@ -3205,7 +3205,7 @@ func TestWrapRuntimeErrorSingleWarmupFailureReturnsRuntimeError(t *testing.T) {
 	warmup := &rtdiagnostics.WarmupErrorSet{}
 	warmup.Add(ErrInvalidFunctionName, 0, bytecode.NewRegister(0))
 
-	err := rtdiagnostics.WrapRuntimeError(program, 1, nil, warmup)
+	err := rtdiagnostics.WrapRuntimeError(program, 1, nil, warmup, false)
 	if err == nil {
 		t.Fatal("expected wrapped error")
 	}
@@ -3347,7 +3347,7 @@ func TestWrapRuntimeErrorPreservesExistingNoteAndDoesNotDuplicateStackDetails(t 
 		{CallSitePC: 0, FnID: 1, FnName: "outer"},
 	}
 
-	wrapped := rtdiagnostics.WrapRuntimeError(program, 1, stack, base)
+	wrapped := rtdiagnostics.WrapRuntimeError(program, 1, stack, base, false)
 
 	var rtErr *RuntimeError
 	if !errors.As(wrapped, &rtErr) {
@@ -3362,7 +3362,7 @@ func TestWrapRuntimeErrorPreservesExistingNoteAndDoesNotDuplicateStackDetails(t 
 		t.Fatalf("expected VM stack note, got %q", rtErr.Note)
 	}
 
-	wrappedTwice := rtdiagnostics.WrapRuntimeError(program, 1, stack, wrapped)
+	wrappedTwice := rtdiagnostics.WrapRuntimeError(program, 1, stack, wrapped, false)
 	if !errors.As(wrappedTwice, &rtErr) {
 		t.Fatalf("expected runtime error, got %T", wrappedTwice)
 	}
@@ -3401,7 +3401,7 @@ func TestWrapRuntimeErrorRecognizesLegacyCallStackLabelWithoutDuplicatingSpans(t
 		{CallSitePC: 0, FnID: 1, FnName: "boo"},
 	}
 
-	wrapped := rtdiagnostics.WrapRuntimeError(program, 1, stack, base)
+	wrapped := rtdiagnostics.WrapRuntimeError(program, 1, stack, base, false)
 
 	var rtErr *RuntimeError
 	if !errors.As(wrapped, &rtErr) {

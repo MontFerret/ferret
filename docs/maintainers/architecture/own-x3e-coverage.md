@@ -120,17 +120,59 @@ All 228 X3a–d variants and 12 direct host controls pass on both trees.
 
 ## Diagnostic compatibility in OWN.X3e.5
 
-Run the minimal wait reproducer, the incoming UDF controls and the separate
-diagnostic regression from the integrated root.
+`RETURN FAIL()` alone reproduced F2. The host returned
+`errors.Join(errors.New("trigger failed"), runtime.ErrTimeout)`. Before and
+after F1, the ordinary VM reported `trigger failed`. The
+[main reference](https://github.com/MontFerret/ferret/commit/57927983c2074eeb133f5be4cee1cac598c99af2)
+reported `operation timed out` but lost the join and first cause on this
+direct call. OWN.X3e.5 restores the message and preserves the join and
+each branch.
+
+The [VM tests](../../../pkg/vm/joined_host_error_test.go) check the host
+aggregate, category, label and byte range. For `RETURN FAIL(1)`, joining
+the work error with `runtime.ArgError(runtime.ErrInvalidType, 0)` gives
+`TypeError` at `1` (offset 12) in ordinary execution. An active managed
+run keeps `UncaughtError` at `FAIL` (offset 7). The
+[debug and wait tests](../../../test/integration/vm/vm_joined_host_error_test.go)
+check attribution across unwind. A physical close that alone times out
+leaves the work diagnostic intact.
+
+Run these checks from the integrated root, then repeat with `-race`.
 
 ```sh
+go test -count=1 -run '^TestJoinedHost.*Diagnostic$' ./pkg/vm ./test/integration/vm
 go test -count=1 -overlay=pkg/vm/testdata/ownership/overlay.json -run '^TestManagedUDFWaitCleanup$/^(host|udf)$/^TRIGGER$/^none$/^recover$' -v ./pkg/vm
 go test -count=1 ./test/integration/vm -run '^TestUDFCallError(ReturnFallback|RetryFallbackAttemptCount)$'
 go test -count=1 -run '^TestWaitforTriggerCleanupDiagnostic$/^(none|basic|full)$/^joined$' ./test/integration/vm
 ```
 
-The controls pass on OWN.X3e.4. **F2 still blocks integration.** The ordinary
-VM's joined trigger test fails at all three levels before and after F1.
-Main expects `operation timed out`. The [first-branch rule](own-x3a.md#errors-and-reporting)
-selects `trigger failed`. Both keep the joined error and the cleanup error
-and close the subscription once. The expectation remains unchanged.
+The UDF and wait recovery controls passed on OWN.X3e.4. The
+[incoming joined trigger test](../../../test/integration/vm/vm_waitfor_trigger_cleanup_test.go)
+failed at all three optimization levels before and after F1. It expected
+`operation timed out` and saw `trigger failed` despite retaining both
+errors and closing once. Its assertions are unchanged.
+
+### Results per run
+
+Go 1.26.9 and 1.27.4 on darwin/arm64 gave the same counts with and
+without `-race`. The external F2 probes used the baseline profile on the
+pre-F1 integration and [#1232](https://github.com/MontFerret/ferret/commit/b3d52e2977f572f920d438e5e3c09a5c3f371f78),
+then the candidate profile on [OWN.X3e.5](https://github.com/MontFerret/ferret/commit/771d68a6c826207b69ed5f102c2ae833888723c8).
+The last row compares the [tests alone](https://github.com/MontFerret/ferret/commit/7a612eea5664319f6bb17914c5a27cb3170429bd)
+on #1232 with the same tests after the fix.
+
+| Selection | Before | OWN.X3e.5 |
+| --- | ---: | ---: |
+| Ordinary host errors | 12/48 | 48/48 |
+| Active managed host errors | 48/48 | 48/48 |
+| Retained debug | 0/2 | 2/2 |
+| **External F2 total** | **60/98** | **98/98** |
+| Incoming UDF and trigger diagnostics | 51/54 | 54/54 |
+| New VM and integration regressions | 10/18 | 18/18 |
+
+The following selections overlap. Each run also passed 6/6 X3a identity
+cases, 36/36 managed rollback cases, 24/24 two-slot recovery probes,
+108/108 default flow cases, 87/87 F1 regressions and 313/313 additional
+controls. The strict inventory passed 258/258 with 222 managed and 36
+intentional legacy routes, zero unknown and zero unexecuted. These results
+leave the managed ANY and historical +3.27% nested traversal holds in place.

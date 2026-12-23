@@ -18,7 +18,7 @@ func TestRuntimeAggregateUnwrapPreservesEveryCause(t *testing.T) {
 	set.Add(&RuntimeError{Diagnostic: diagnostics.NewUnexpectedErrorWith(source.NewAnonymous("RETURN 2"), "second", second)})
 	wrapped := fmt.Errorf("aggregate: %w", set)
 
-	result := WrapRuntimeError(nil, 0, nil, wrapped)
+	result := WrapRuntimeError(nil, 0, nil, wrapped, false)
 	if result != wrapped || !errors.Is(result, first) || !errors.Is(result, second) {
 		t.Fatalf("aggregate lost causes: %v", result)
 	}
@@ -65,7 +65,7 @@ func TestWrappedRuntimeErrorPreservesJoinedSiblings(t *testing.T) {
 	diagnostic := &RuntimeError{Diagnostic: diagnostics.NewUnexpectedErrorWith(source.NewAnonymous("RETURN 1"), "first", first)}
 	joined := errors.Join(fmt.Errorf("host: %w", diagnostic), second)
 
-	result := WrapRuntimeError(nil, 0, nil, joined)
+	result := WrapRuntimeError(nil, 0, nil, joined, false)
 	if result != joined || !errors.Is(result, first) || !errors.Is(result, second) {
 		t.Fatalf("runtime error lost joined siblings: %v", result)
 	}
