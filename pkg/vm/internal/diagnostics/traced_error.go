@@ -41,7 +41,10 @@ func (e *tracedError) As(target any) bool {
 			return false
 		}
 
-		*dst = e.DiagnosticView(first)
+		*dst = first
+		if first == e.original.Diagnostic {
+			*dst = e.view.Diagnostic
+		}
 	default:
 		return false
 	}
@@ -49,13 +52,10 @@ func (e *tracedError) As(target any) bool {
 	return true
 }
 
-// DiagnosticView lets portable projection substitute at the original node.
-func (e *tracedError) DiagnosticView(d *diagnostics.Diagnostic) *diagnostics.Diagnostic {
-	if d == e.original.Diagnostic {
-		return e.view.Diagnostic
-	}
-
-	return d
+// DiagnosticViews exposes the original and its presentation together, even
+// when a consumer has already visited the underlying host error.
+func (e *tracedError) DiagnosticViews(yield func(*diagnostics.Diagnostic, *diagnostics.Diagnostic) bool) {
+	yield(e.original.Diagnostic, e.view.Diagnostic)
 }
 
 func (e *tracedErrorSet) Error() string { return e.cause.Error() }
@@ -79,7 +79,10 @@ func (e *tracedErrorSet) As(target any) bool {
 			return false
 		}
 
-		*dst = e.DiagnosticView(first)
+		*dst = first
+		if view := e.views[first]; view != nil {
+			*dst = view.Diagnostic
+		}
 	default:
 		return false
 	}
@@ -87,12 +90,12 @@ func (e *tracedErrorSet) As(target any) bool {
 	return true
 }
 
-func (e *tracedErrorSet) DiagnosticView(d *diagnostics.Diagnostic) *diagnostics.Diagnostic {
-	if view := e.views[d]; view != nil {
-		return view.Diagnostic
+func (e *tracedErrorSet) DiagnosticViews(yield func(*diagnostics.Diagnostic, *diagnostics.Diagnostic) bool) {
+	for original, view := range e.views {
+		if !yield(original, view.Diagnostic) {
+			return
+		}
 	}
-
-	return d
 }
 
 func newTracedErrorSet(cause error, set *RuntimeErrorSet, views map[*diagnostics.Diagnostic]*RuntimeError) *tracedErrorSet {

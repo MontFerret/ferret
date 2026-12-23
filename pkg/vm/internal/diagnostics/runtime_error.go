@@ -169,6 +169,13 @@ func primaryFailure(err error) (error, error) {
 				if first, _ := errors.AsType[*RuntimeErrorSet](primary); first == traced.original {
 					return traced.RuntimeErrorSet, err
 				}
+
+				// The first branch can also be a member of the traced set.
+				if first, ok := errors.AsType[*RuntimeError](primary); ok {
+					if view := traced.member(first); view != first {
+						return view, err
+					}
+				}
 			}
 
 			// An argument wrapper outside the join still owns the call-site span.

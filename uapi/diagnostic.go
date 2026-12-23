@@ -9,7 +9,7 @@ import (
 // A VM can attach a caller trace while retaining the original cause tree.
 // Project the view in place and deduplicate by the original pointer.
 type diagnosticView interface {
-	DiagnosticView(*ferretdiagnostics.Diagnostic) *ferretdiagnostics.Diagnostic
+	DiagnosticViews(func(*ferretdiagnostics.Diagnostic, *ferretdiagnostics.Diagnostic) bool)
 }
 
 func wrapDiagnosticError(err error) error {
@@ -28,8 +28,8 @@ func wrapDiagnosticError(err error) error {
 	seen := make(map[*ferretdiagnostics.Diagnostic]bool)
 	aliases := make(map[*ferretdiagnostics.Diagnostic]*ferretdiagnostics.Diagnostic)
 
-	var visit func(error, []diagnosticView)
-	visit = func(current error, views []diagnosticView) {
+	var visit func(error)
+	visit = func(current error) {
 		if current == nil {
 			return
 		}
@@ -37,7 +37,7 @@ func wrapDiagnosticError(err error) error {
 		// Revisit the original tree rather than counting both an earlier
 		// projection and the diagnostics from which it was constructed.
 		if projected, ok := current.(*diagnosticError); ok {
-			visit(projected.cause, views)
+			visit(projected.cause)
 
 			return
 		}
@@ -49,33 +49,21 @@ func wrapDiagnosticError(err error) error {
 		}
 
 		if local, ok := current.(diagnosticView); ok {
-			views = append(views, local)
+			// A shared ancestor can already be in seen. Register the
+			// aliases here before descending into its original causes.
+			for original, view := range local.DiagnosticViews {
+				if first := aliases[original]; first != nil {
+					aliases[view] = first
+				} else {
+					aliases[original] = view
+				}
+			}
 		}
 
 		// Inspect this node only: errors.As would select the first descendant
 		// and hide later branches or change diagnostic ordering.
 		if diagnostic, ok := current.(*ferretdiagnostics.Diagnostic); ok { //nolint:errorlint // Explicit error-tree traversal requires a node-local assertion.
-			if diagnostic == nil {
-				return
-			}
-
-			// Nested executions may have traced different members.
-			for i := len(views) - 1; i >= 0; i-- {
-				local := views[i].DiagnosticView(diagnostic)
-				if local == nil || local == diagnostic {
-					continue
-				}
-
-				if first := aliases[diagnostic]; first != nil {
-					aliases[local] = first
-				} else {
-					aliases[diagnostic] = local
-				}
-
-				break
-			}
-
-			if seen[diagnostic] {
+			if diagnostic == nil || seen[diagnostic] {
 				return
 			}
 
@@ -86,14 +74,14 @@ func wrapDiagnosticError(err error) error {
 		switch current := current.(type) { //nolint:errorlint // Traverse immediate children in their original order.
 		case interface{ Unwrap() []error }:
 			for _, child := range current.Unwrap() {
-				visit(child, views)
+				visit(child)
 			}
 		case interface{ Unwrap() error }:
-			visit(current.Unwrap(), views)
+			visit(current.Unwrap())
 		}
 	}
 
-	visit(err, nil)
+	visit(err)
 
 	if len(seen) == 0 {
 		return err

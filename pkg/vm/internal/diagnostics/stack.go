@@ -1,6 +1,7 @@
 package diagnostics
 
 import (
+	"errors"
 	"fmt"
 	"slices"
 	"strings"
@@ -19,6 +20,7 @@ func traceRuntimeSet(cause error, set *RuntimeErrorSet, program *bytecode.Progra
 	}
 
 	var views map[*diagnostics.Diagnostic]*RuntimeError
+	var previous *tracedError
 	var spans []diagnostics.ErrorSpan
 	var note string
 
@@ -34,9 +36,18 @@ func traceRuntimeSet(cause error, set *RuntimeErrorSet, program *bytecode.Progra
 			}
 
 			views = make(map[*diagnostics.Diagnostic]*RuntimeError, set.Size())
+			if cause != set {
+				previous, _ = errors.AsType[*tracedError](cause)
+			}
 		}
 
-		views[item.Diagnostic] = withTrace(item, spans, note)
+		// A managed inner execution may have traced this member on
+		// its own before ordinary execution selected the whole set.
+		if previous != nil && previous.original.Diagnostic == item.Diagnostic {
+			views[item.Diagnostic] = previous.view
+		} else {
+			views[item.Diagnostic] = withTrace(item, spans, note)
+		}
 	}
 
 	if views == nil {

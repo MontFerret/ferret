@@ -198,7 +198,7 @@ deduplication through nested projections.
 Run the regression tests normally and again with `-race`.
 
 ```sh
-go test -count=1 -run '^Test(Borrowed(RuntimeTrace|PartialTrace|MixedTraceSet|TraceRewrap)|Reused(PortableDiagnostics|NestedDiagnosticViews|WaitDiagnostic|Diagnostic(Callers|Set)))$' ./pkg/vm/internal/diagnostics ./pkg/vm ./test/integration/vm ./uapi
+go test -count=1 -run '^Test(Borrowed(RuntimeTrace|PartialTrace|MixedTraceSet|TraceRewrap|SharedMember)|Reused(PortableDiagnostics|NestedDiagnosticViews|DiagnosticAncestor|WaitDiagnostic|Diagnostic(Callers|Set)))$' ./pkg/vm/internal/diagnostics ./pkg/vm ./test/integration/vm ./uapi
 ```
 
 The independent reuse probe ran on Go 1.26.9 and 1.27.4. It covers
