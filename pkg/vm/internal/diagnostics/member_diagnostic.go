@@ -9,18 +9,15 @@ type structuredRuntimeDiagnostic interface {
 }
 
 func runtimeDiagnosticDetails(err error) (structuredRuntimeDiagnostic, bool) {
-	var accessErr *MemberAccessError
-	if errors.As(err, &accessErr) {
+	if accessErr, ok := errors.AsType[*MemberAccessError](err); ok {
 		return accessErr, true
 	}
 
-	var mutationErr *MemberMutationError
-	if errors.As(err, &mutationErr) {
+	if mutationErr, ok := errors.AsType[*MemberMutationError](err); ok {
 		return mutationErr, true
 	}
 
-	var deletionErr *MemberDeletionError
-	if errors.As(err, &deletionErr) {
+	if deletionErr, ok := errors.AsType[*MemberDeletionError](err); ok {
 		return deletionErr, true
 	}
 

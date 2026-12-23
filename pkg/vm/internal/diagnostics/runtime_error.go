@@ -55,8 +55,7 @@ func WrapRuntimeError(program *bytecode.Program, pc int, callStack []frame.Trace
 		primary = err
 	}
 
-	var runtimeSet *RuntimeErrorSet
-	if errors.As(primary, &runtimeSet) && runtimeSet != nil {
+	if runtimeSet, ok := errors.AsType[*RuntimeErrorSet](primary); ok && runtimeSet != nil {
 		for _, item := range runtimeSet.Errors() {
 			attachCallStack(item, program, callStack)
 		}
@@ -64,9 +63,7 @@ func WrapRuntimeError(program *bytecode.Program, pc int, callStack []frame.Trace
 		return err
 	}
 
-	var runtimeError *RuntimeError
-
-	if errors.As(primary, &runtimeError) {
+	if runtimeError, ok := errors.AsType[*RuntimeError](primary); ok {
 		attachCallStack(runtimeError, program, callStack)
 
 		return err
@@ -190,10 +187,8 @@ func describeFailure(program *bytecode.Program, pc int, callStack []frame.TraceE
 	}
 
 	structuredErr, hasStructuredErr := runtimeDiagnosticDetails(err)
-	var destructureErr *DestructureError
-	hasDestructureErr := errors.As(err, &destructureErr)
-	var spreadErr *SpreadError
-	hasSpreadErr := errors.As(err, &spreadErr)
+	destructureErr, hasDestructureErr := errors.AsType[*DestructureError](err)
+	spreadErr, hasSpreadErr := errors.AsType[*SpreadError](err)
 	var invariantErr *InvariantError
 	argPos, hasArg, argCause := runtime.InvalidArgumentDetails(err)
 
