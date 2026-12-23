@@ -122,3 +122,29 @@ func TestReusedNestedDiagnosticViews(t *testing.T) {
 		t.Fatalf("lost nested traces: %#v", got)
 	}
 }
+
+func TestReusedDiagnosticAncestor(t *testing.T) {
+	cached := &vm.RuntimeError{Diagnostic: diagnostics.NewUnexpectedError(source.Source{}, "cached")}
+	parent := diagnostics.NewUnexpectedErrorWith(source.Source{}, "parent", cached)
+	caller, err := spec.Compile("FUNC caller() => FAIL() RETURN caller()")
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	_, failure := spec.Run(caller, vm.WithFunction("FAIL", func(context.Context, ...runtime.Value) (runtime.Value, error) {
+		return runtime.None, parent
+	}))
+
+	view, ok := errors.AsType[*vm.RuntimeError](failure)
+	if !ok {
+		t.Fatal("missing view")
+	}
+
+	for _, input := range []error{errors.Join(parent, failure), errors.Join(parent, view, failure)} {
+		got, ok := errors.AsType[apidiagnostics.Diagnostics](wrapDiagnosticError(input))
+		if !ok || len(got) != 2 || got[0].Message != "parent" || got[0].Note != "" ||
+			got[1].Message != "cached" || got[1].Note != "VM stack: caller" {
+			t.Errorf("lost nested view: %#v", got)
+		}
+	}
+}

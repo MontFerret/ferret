@@ -137,3 +137,35 @@ func TestBorrowedTraceRewrap(t *testing.T) {
 		}
 	}
 }
+
+func TestBorrowedSharedMember(t *testing.T) {
+	p := &bytecode.Program{Source: source.NewAnonymous("RETURN run()")}
+	p.Metadata.DebugSpans = []source.Span{{Start: 7, End: 10}}
+	set := NewRuntimeErrorSet(2)
+	set.Add(NewRuntimeError(p, 1, UncaughtError, "one", "", "", "", nil))
+	set.Add(NewRuntimeError(p, 1, UncaughtError, "two", "", "", "", nil))
+	host := errors.Join(set.First(), set)
+
+	for _, managed := range []bool{false, true} {
+		inner := WrapRuntimeError(p, 1, []frame.TraceEntry{{FnName: "inner"}}, host, managed)
+		outer := WrapRuntimeError(p, 1, []frame.TraceEntry{{FnName: "outer"}}, inner, !managed)
+		view, ok := errors.AsType[*RuntimeErrorSet](outer)
+		if !ok || view.Size() != 2 {
+			t.Fatalf("lost the diagnostic set: %v", outer)
+		}
+
+		first, _ := errors.AsType[*RuntimeError](outer)
+		if first != view.First() || first.Note != "VM stack: inner" {
+			t.Errorf("managed inner=%t: inconsistent first member, %q vs %q", managed, first.Note, view.First().Note)
+		}
+
+		want := "VM stack: inner"
+		if managed {
+			want = "VM stack: outer"
+		}
+
+		if view.Last().Note != want || set.First().Note != "" || set.Last().Note != "" {
+			t.Errorf("wrong remaining trace: %q", view.Last().Note)
+		}
+	}
+}
