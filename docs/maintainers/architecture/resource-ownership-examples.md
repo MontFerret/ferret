@@ -79,6 +79,33 @@ them in a native array or inside an opaque host value. If opening the second
 file fails, the first stays owned by the enclosing scope. A file used only
 inside a single callback can use ordinary Go `defer`, as in `fileSize`.
 
+## Choose a file lifetime
+
+Ask who can still use the file when this operation returns. The
+[three runnable callbacks](../../../pkg/sdk/file_lifetime_examples_test.go)
+use `*os.File` to read the same byte privately, through a published view
+or on loan. They share a one-slot
+`sdktest.ManagedScope` to exercise admission and disposal in isolation.
+
+| Obligation | What the producer does | Who closes the file |
+| --- | --- | --- |
+| Return a detached byte | Call `openFile(inner, path)` inside `sdk.WithPrivate(ctx, func(inner context.Context) error { … })`. Return only the byte. | The private scope settles before `WithPrivate` returns. |
+| Return a live view or pass it to a setter that might save it | Call `openFile(ctx, path)` on the execution context before exposing the view. The setter may store it even if it returns an error. | The managed run drains on terminal failure. On success the caller closes the raw result, even for a scalar root. |
+| Read a caller-owned file | Read the loan directly. Leave acquisition, transfer and close to its owner. | The lender closes it after the last use. |
+
+A private open shares the run's budget. To reuse one slot over many reads,
+put the private scope **inside** the loop. One private scope around the
+whole loop holds every acquisition until the loop ends. Passing the outer
+context to `openFile` publishes the file even inside a private callback.
+A loan still works when all slots are occupied.
+
+On a raw `vm.Run` with a positive `vm.WithResourceLimit`, unassigned
+private cleanup faults go to `vm.WithCleanupReporter` before retry. They
+preserve the work outcome. Ordinary Go-local work outside managed admission
+can use `defer` and handle its own close error, as in `fileSize`.
+The [lifetime tests and producer review](own-x3e3.md) show where each
+choice releases the backing.
+
 ## Iterating with a cursor grant
 
 This example exercises the isolated cursor contract. The draft raw host
