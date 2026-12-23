@@ -56,17 +56,11 @@ func WrapRuntimeError(program *bytecode.Program, pc int, callStack []frame.Trace
 	}
 
 	if runtimeSet, ok := errors.AsType[*RuntimeErrorSet](primary); ok && runtimeSet != nil {
-		for _, item := range runtimeSet.Errors() {
-			attachCallStack(item, program, callStack)
-		}
-
-		return err
+		return traceRuntimeSet(err, runtimeSet, program, callStack)
 	}
 
 	if runtimeError, ok := errors.AsType[*RuntimeError](primary); ok {
-		attachCallStack(runtimeError, program, callStack)
-
-		return err
+		return traceRuntimeError(err, runtimeError, program, callStack)
 	}
 
 	var wpErrorSet *WarmupErrorSet
@@ -150,7 +144,7 @@ func primaryFailure(err error) (error, error) {
 	case *operator.ZeroDivisorError:
 		// The category and operation identify one failure.
 		return err, nil
-	case *RuntimeError, *RuntimeErrorSet, *WarmupErrorSet:
+	case *RuntimeError, *RuntimeErrorSet, *WarmupErrorSet, *tracedError, *tracedErrorSet:
 		// Diagnostic collections have their own ordering and source locations.
 		return err, nil
 	case interface{ Unwrap() []error }:

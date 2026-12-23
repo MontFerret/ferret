@@ -6,6 +6,12 @@ import (
 	ferretdiagnostics "github.com/MontFerret/ferret/v2/pkg/diagnostics"
 )
 
+// A VM can attach a caller trace while retaining the original cause tree.
+// Project the view in place and deduplicate by the original pointer.
+type diagnosticView interface {
+	DiagnosticView(*ferretdiagnostics.Diagnostic) *ferretdiagnostics.Diagnostic
+}
+
 func wrapDiagnosticError(err error) error {
 	if err == nil {
 		return nil
@@ -15,8 +21,8 @@ func wrapDiagnosticError(err error) error {
 	var nativeFound bool
 	seen := make(map[*ferretdiagnostics.Diagnostic]struct{})
 
-	var visit func(error)
-	visit = func(current error) {
+	var visit func(error, diagnosticView)
+	visit = func(current error, view diagnosticView) {
 		if current == nil {
 			return
 		}
@@ -24,7 +30,7 @@ func wrapDiagnosticError(err error) error {
 		// Revisit the original tree rather than counting both an earlier
 		// projection and the diagnostics from which it was constructed.
 		if projected, ok := current.(*diagnosticError); ok {
-			visit(projected.cause)
+			visit(projected.cause, view)
 
 			return
 		}
@@ -33,6 +39,10 @@ func wrapDiagnosticError(err error) error {
 			values = append(values, portable...)
 
 			return
+		}
+
+		if local, ok := current.(diagnosticView); ok {
+			view = local
 		}
 
 		// Inspect this node only: errors.As would select the first descendant
@@ -47,6 +57,12 @@ func wrapDiagnosticError(err error) error {
 			}
 
 			seen[diagnostic] = struct{}{}
+			if view != nil {
+				if local := view.DiagnosticView(diagnostic); local != nil {
+					diagnostic = local
+				}
+			}
+
 			nativeFound = true
 			values = append(values, convertDiagnostic(diagnostic))
 		}
@@ -54,14 +70,14 @@ func wrapDiagnosticError(err error) error {
 		switch current := current.(type) { //nolint:errorlint // Traverse immediate children in their original order.
 		case interface{ Unwrap() []error }:
 			for _, child := range current.Unwrap() {
-				visit(child)
+				visit(child, view)
 			}
 		case interface{ Unwrap() error }:
-			visit(current.Unwrap())
+			visit(current.Unwrap(), view)
 		}
 	}
 
-	visit(err)
+	visit(err, nil)
 
 	if !nativeFound {
 		return err

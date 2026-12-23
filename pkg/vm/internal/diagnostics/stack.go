@@ -2,6 +2,7 @@ package diagnostics
 
 import (
 	"fmt"
+	"slices"
 	"strings"
 
 	"github.com/MontFerret/ferret/v2/pkg/bytecode"
@@ -10,18 +11,66 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/vm/internal/frame"
 )
 
-func attachCallStack(err *RuntimeError, program *bytecode.Program, callStack []frame.TraceEntry) *RuntimeError {
-	if err == nil || len(callStack) == 0 || err.Diagnostic == nil {
-		return err
+// Render one trace per set, with independent spans for each distinct
+// diagnostic. A repeated member keeps its position and shares its view.
+func traceRuntimeSet(cause error, set *RuntimeErrorSet, program *bytecode.Program, stack []frame.TraceEntry) error {
+	if len(stack) == 0 {
+		return cause
 	}
 
-	if !hasStackTraceLabel(err.Spans) {
-		err.Spans = append(callStackSpans(program, callStack), err.Spans...)
+	var views map[*diagnostics.Diagnostic]*RuntimeError
+	var spans []diagnostics.ErrorSpan
+	var note string
+
+	for _, item := range set.Errors() {
+		if !needsTrace(item) || views[item.Diagnostic] != nil {
+			continue
+		}
+
+		if views == nil {
+			spans, note = callStackSpans(program, stack), stackNote(stack)
+			if len(spans) == 0 && note == "" {
+				return cause
+			}
+
+			views = make(map[*diagnostics.Diagnostic]*RuntimeError, set.Size())
+		}
+
+		views[item.Diagnostic] = withTrace(item, spans, note)
 	}
 
-	err.Note = appendStackNote(err.Note, callStack)
+	if views == nil {
+		return cause
+	}
 
-	return err
+	return newTracedErrorSet(cause, set, views)
+}
+
+func traceRuntimeError(cause error, item *RuntimeError, program *bytecode.Program, stack []frame.TraceEntry) error {
+	if len(stack) == 0 || !needsTrace(item) {
+		return cause
+	}
+
+	spans, note := callStackSpans(program, stack), stackNote(stack)
+	if len(spans) == 0 && note == "" {
+		return cause
+	}
+
+	return &tracedError{cause: cause, original: item, view: withTrace(item, spans, note)}
+}
+
+func needsTrace(err *RuntimeError) bool {
+	// A deeper frame may have had only names or only source locations.
+	// Never combine its partial trace with a different caller's.
+	return err != nil && err.Diagnostic != nil && !strings.Contains(err.Note, vmStackNotePrefix) && !hasStackTraceLabel(err.Spans)
+}
+
+func withTrace(err *RuntimeError, spans []diagnostics.ErrorSpan, note string) *RuntimeError {
+	view := *err.Diagnostic
+	view.Note = joinStackNote(view.Note, note)
+	view.Spans = slices.Concat(spans, err.Spans)
+
+	return &RuntimeError{Diagnostic: &view}
 }
 
 func hasStackTraceLabel(spans []diagnostics.ErrorSpan) bool {
@@ -47,9 +96,11 @@ func callStackSpans(program *bytecode.Program, callStack []frame.TraceEntry) []d
 			continue
 		}
 
-		label := fmt.Sprintf("called from (#%d)", i+1)
+		var label string
 		if name := strings.TrimSpace(entry.FnName); name != "" {
 			label = fmt.Sprintf("called from %s (#%d)", name, i+1)
+		} else {
+			label = fmt.Sprintf("called from (#%d)", i+1)
 		}
 
 		spans = append(spans, diagnostics.NewSecondaryErrorSpan(span, label))
@@ -95,7 +146,10 @@ func stackNote(callStack []frame.TraceEntry) string {
 }
 
 func appendStackNote(note string, callStack []frame.TraceEntry) string {
-	stack := stackNote(callStack)
+	return joinStackNote(note, stackNote(callStack))
+}
+
+func joinStackNote(note, stack string) string {
 	if stack == "" {
 		return note
 	}
