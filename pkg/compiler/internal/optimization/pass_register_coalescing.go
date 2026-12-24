@@ -59,8 +59,16 @@ func (p *RegisterCoalescingPass) Run(ctx *PassContext) (*PassResult, error) {
 		liveness = computeLiveness(cfg)
 	}
 
-	// Build interference graph
-	interferenceGraph := buildInterferenceGraph(cfg, liveness, ctx.Program.Registers)
+	// Renumbering colors the whole interference graph only when control flow
+	// branches. Coalescing alone asks only about the two sides of each move.
+	interference := func() map[int]map[int]bool {
+		if isLinearCFG(cfg) {
+			return buildMoveInterference(cfg, liveness)
+		}
+
+		return buildInterferenceGraph(cfg, liveness, ctx.Program.Registers)
+	}
+	interferenceGraph := interference()
 
 	// Count register definitions to keep move coalescing safe.
 	defCounts := countRegisterDefs(ctx.Program)
@@ -83,7 +91,7 @@ func (p *RegisterCoalescingPass) Run(ctx *PassContext) (*PassResult, error) {
 		cfg = newCFG
 		liveness = computeLiveness(cfg)
 		unsafeRegs = collectPinnedRegs(ctx.Program)
-		interferenceGraph = buildInterferenceGraph(cfg, liveness, ctx.Program.Registers)
+		interferenceGraph = interference()
 	}
 
 	// Then, perform register renumbering based on liveness intervals

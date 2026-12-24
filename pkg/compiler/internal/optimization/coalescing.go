@@ -65,20 +65,6 @@ func countRegisterDefs(program *bytecode.Program) map[int]int {
 func foldMovesIntoDefs(program *bytecode.Program, cfg *ControlFlowGraph, liveness map[int]*LivenessInfo, unsafeRegs map[int]bool) bool {
 	modified := false
 
-	copySet := func(src map[int]bool) map[int]bool {
-		if len(src) == 0 {
-			return map[int]bool{}
-		}
-
-		dst := make(map[int]bool, len(src))
-
-		for k := range src {
-			dst[k] = true
-		}
-
-		return dst
-	}
-
 	for _, block := range cfg.Blocks {
 		if len(block.Instructions) < 2 {
 			continue
@@ -90,21 +76,9 @@ func foldMovesIntoDefs(program *bytecode.Program, cfg *ControlFlowGraph, livenes
 		}
 
 		insts := block.Instructions
-		live := copySet(info.LiveOut)
-		liveAfter := make([]map[int]bool, len(insts))
-
-		for i := len(insts) - 1; i >= 0; i-- {
-			liveAfter[i] = copySet(live)
-			uses, defs := instructionUseDef(insts[i])
-
-			for _, def := range defs {
-				delete(live, def)
-			}
-
-			for _, use := range uses {
-				live[use] = true
-			}
-		}
+		// Built before any rewrite below: the answers describe the block as it
+		// entered this pass.
+		liveAfter := newLiveAfterIndex(insts, info.LiveOut)
 
 		for i := 0; i < len(insts)-1; i++ {
 			inst := insts[i]
@@ -118,7 +92,7 @@ func foldMovesIntoDefs(program *bytecode.Program, cfg *ControlFlowGraph, livenes
 					dstReg, srcReg := dst.Register(), src.Register()
 
 					if dstReg != srcReg && !unsafeRegs[dstReg] && !unsafeRegs[srcReg] {
-						if !liveAfter[i+1][srcReg] {
+						if !liveAfter.live(i+1, srcReg) {
 							uses, defs := instructionUseDef(inst)
 
 							if len(defs) == 1 && defs[0] == srcReg &&
@@ -154,7 +128,7 @@ func foldMovesIntoDefs(program *bytecode.Program, cfg *ControlFlowGraph, livenes
 				if dstLoad.IsRegister() {
 					tmpReg := dstLoad.Register()
 
-					if !unsafeRegs[tmpReg] && !liveAfter[i+1][tmpReg] {
+					if !unsafeRegs[tmpReg] && !liveAfter.live(i+1, tmpReg) {
 						if next.Operands[0].IsRegister() {
 							dstReg := next.Operands[0].Register()
 
