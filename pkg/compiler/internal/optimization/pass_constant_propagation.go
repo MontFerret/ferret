@@ -18,7 +18,7 @@ type (
 	constState map[int]runtime.Value
 
 	constFoldEnv struct {
-		state      constState
+		state      constReader
 		program    *bytecode.Program
 		constIndex map[string]int
 		bg         context.Context
@@ -48,8 +48,9 @@ func (p *ConstantPropagationPass) Run(ctx *PassContext) (*PassResult, error) {
 	}
 
 	constIndex := buildConstIndex(ctx.Program.Constants)
-	in := make(map[int]constState)
-	out := make(map[int]constState)
+	empty := newConstTable(maxDefinedRegister(ctx.CFG))
+	in := make(map[int]constTable)
+	out := make(map[int]constTable)
 
 	modified := false
 	changed := true
@@ -63,20 +64,20 @@ func (p *ConstantPropagationPass) Run(ctx *PassContext) (*PassResult, error) {
 				continue
 			}
 
-			inState := meetPreds(block, out)
+			inState := meetPreds(block, out, empty)
 			prevIn := in[block.ID]
 
-			if !statesEqual(prevIn, inState) {
+			if !equalConstTables(prevIn, inState) {
 				in[block.ID] = inState
 				changed = true
 			}
 
-			state := copyState(inState)
+			state := inState.clone()
 
 			for i := 0; i < len(block.Instructions); i++ {
 				inst := block.Instructions[i]
 
-				if applyConstFolding(&inst, state, ctx.Program, constIndex, bg) {
+				if applyConstFolding(&inst, &state, ctx.Program, constIndex, bg) {
 					block.Instructions[i] = inst
 					ctx.Program.Bytecode[block.Start+i] = inst
 					modified = true
@@ -84,8 +85,8 @@ func (p *ConstantPropagationPass) Run(ctx *PassContext) (*PassResult, error) {
 				}
 			}
 
-			if !statesEqual(out[block.ID], state) {
-				out[block.ID] = state
+			if !equalConstTables(out[block.ID], state) {
+				out[block.ID] = state.clone()
 				changed = true
 			}
 		}
@@ -97,78 +98,46 @@ func (p *ConstantPropagationPass) Run(ctx *PassContext) (*PassResult, error) {
 	}, nil
 }
 
-func copyState(in constState) constState {
-	if len(in) == 0 {
-		return constState{}
-	}
+func maxDefinedRegister(cfg *ControlFlowGraph) int {
+	maxReg := 0
 
-	out := make(constState, len(in))
-
-	for k, v := range in {
-		out[k] = v
-	}
-
-	return out
-}
-
-func statesEqual(a, b constState) bool {
-	if len(a) != len(b) {
-		return false
-	}
-
-	for k, v := range a {
-		if bv, ok := b[k]; !ok || !constEqual(v, bv) {
-			return false
-		}
-	}
-
-	return true
-}
-
-func meetPreds(block *BasicBlock, out map[int]constState) constState {
-	if len(block.Predecessors) == 0 {
-		return constState{}
-	}
-
-	var base constState
-
-	for _, pred := range block.Predecessors {
-		if pred == nil {
-			continue
-		}
-
-		base = out[pred.ID]
-
-		break
-	}
-
-	if len(base) == 0 {
-		return constState{}
-	}
-
-	result := make(constState, len(base))
-	for reg, val := range base {
-		keep := true
-
-		for _, pred := range block.Predecessors {
-			ps := out[pred.ID]
-			pv, ok := ps[reg]
-
-			if !ok || !constEqual(val, pv) {
-				keep = false
-				break
+	for _, block := range cfg.Blocks {
+		for _, inst := range block.Instructions {
+			for _, reg := range defsOnly(inst) {
+				maxReg = max(maxReg, reg)
 			}
 		}
+	}
 
-		if keep {
-			result[reg] = val
+	return maxReg
+}
+
+// meetPreds keeps the registers on which every predecessor agrees.
+func meetPreds(block *BasicBlock, out map[int]constTable, empty constTable) constTable {
+	result := empty
+
+	for _, pred := range block.Predecessors {
+		if pred != nil {
+			// out holds released tables, so sharing their nodes is safe.
+			result.root = out[pred.ID].root
+
+			break
 		}
+	}
+
+	for _, pred := range block.Predecessors {
+		if result.root == nil {
+			break
+		}
+
+		other := out[pred.ID]
+		result = meetConstTables(&result, &other)
 	}
 
 	return result
 }
 
-func applyConstFolding(inst *bytecode.Instruction, state constState, program *bytecode.Program, constIndex map[string]int, bg context.Context) bool {
+func applyConstFolding(inst *bytecode.Instruction, state *constTable, program *bytecode.Program, constIndex map[string]int, bg context.Context) bool {
 	defs := defsOnly(*inst)
 	env := constFoldEnv{
 		state:      state,
@@ -182,12 +151,12 @@ func applyConstFolding(inst *bytecode.Instruction, state constState, program *by
 	return result.modified
 }
 
-func applyConstUpdates(state constState, defs []int, newConsts map[int]runtime.Value) {
+func applyConstUpdates(state *constTable, defs []int, newConsts map[int]runtime.Value) {
 	for _, reg := range defs {
 		if val, ok := newConsts[reg]; ok {
-			state[reg] = val
+			state.set(reg, val)
 		} else {
-			delete(state, reg)
+			state.remove(reg)
 		}
 	}
 }

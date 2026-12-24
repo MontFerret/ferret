@@ -60,7 +60,7 @@ func foldMoveInstruction(inst *bytecode.Instruction, env constFoldEnv, result *c
 		return true
 	}
 
-	val, ok := env.state[inst.Operands[1].Register()]
+	val, ok := env.state.lookup(inst.Operands[1].Register())
 	if !ok {
 		return true
 	}
@@ -80,7 +80,7 @@ func foldIncDecInstruction(inst *bytecode.Instruction, env constFoldEnv, result 
 		return true
 	}
 
-	val, ok := env.state[dst]
+	val, ok := env.state.lookup(dst)
 	if !ok {
 		return true
 	}
@@ -119,7 +119,7 @@ func foldUnaryInstruction(inst *bytecode.Instruction, env constFoldEnv, result *
 		return true
 	}
 
-	val, ok := env.state[inst.Operands[1].Register()]
+	val, ok := env.state.lookup(inst.Operands[1].Register())
 	if !ok {
 		return true
 	}
@@ -187,12 +187,12 @@ func normalizeBinaryFoldOpcode(op bytecode.Opcode) bytecode.Opcode {
 	return op
 }
 
-func resolveBinaryFoldOperands(inst bytecode.Instruction, state constState, program *bytecode.Program) (runtime.Value, runtime.Value, bool) {
+func resolveBinaryFoldOperands(inst bytecode.Instruction, state constReader, program *bytecode.Program) (runtime.Value, runtime.Value, bool) {
 	if !inst.Operands[1].IsRegister() {
 		return nil, nil, false
 	}
 
-	left, ok := state[inst.Operands[1].Register()]
+	left, ok := state.lookup(inst.Operands[1].Register())
 	if !ok {
 		return nil, nil, false
 	}
@@ -209,7 +209,7 @@ func resolveBinaryFoldOperands(inst bytecode.Instruction, state constState, prog
 		return nil, nil, false
 	}
 
-	right, ok := state[inst.Operands[2].Register()]
+	right, ok := state.lookup(inst.Operands[2].Register())
 	if !ok {
 		return nil, nil, false
 	}
@@ -254,11 +254,11 @@ func resolveConcatFoldOperands(inst bytecode.Instruction) (dst int, start int, c
 	return inst.Operands[0].Register(), inst.Operands[1].Register(), int(inst.Operands[2]), true
 }
 
-func buildConcatFoldConst(state constState, start, count int) (runtime.Value, bool) {
+func buildConcatFoldConst(state constReader, start, count int) (runtime.Value, bool) {
 	var builder strings.Builder
 
 	for i := 0; i < count; i++ {
-		val, ok := state[start+i]
+		val, ok := state.lookup(start + i)
 		if !ok {
 			return nil, false
 		}
