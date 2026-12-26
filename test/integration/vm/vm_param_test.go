@@ -33,6 +33,29 @@ RETURN read()
 	)
 }
 
+func TestParamReservedWordNames(t *testing.T) {
+	RunSpecs(t, []spec.Spec{
+		S("RETURN LOWER(@query)", "an", "Should pass a reserved word parameter to a function"),
+		S("RETURN @QUERY", "upper", "Should keep parameter names case-sensitive"),
+		S("RETURN @for.return", "foo", "Should access a member of a reserved word parameter"),
+		S("RETURN `${@none}!`", "none!", "Should interpolate a reserved word parameter"),
+		S("RETURN @true ? @null : @func", "null", "Should use reserved word parameters in a ternary"),
+		S("FUNC read() => @return\nRETURN read()", "ret", "Should read a reserved word parameter in a UDF"),
+		Array("RETURN FOR i IN @in LIMIT @limit RETURN i", []any{1, 2}, "Should use reserved word parameters in a loop"),
+	},
+		spec.WithParam("query", "An"),
+		spec.WithParam("QUERY", "upper"),
+		spec.WithParam("for", map[string]any{"return": "foo"}),
+		spec.WithParam("none", "none"),
+		spec.WithParam("true", true),
+		spec.WithParam("null", "null"),
+		spec.WithParam("func", "func"),
+		spec.WithParam("return", "ret"),
+		spec.WithParam("in", []int{1, 2, 3}),
+		spec.WithParam("limit", 2),
+	)
+}
+
 func TestParamInNestedUdf(t *testing.T) {
 	expr := `
 FUNC outer() {

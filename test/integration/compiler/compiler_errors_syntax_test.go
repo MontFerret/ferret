@@ -52,6 +52,15 @@ func TestSyntaxErrors(t *testing.T) {
 				Hint:    "Did you forget to provide a value to return?",
 			}, "Missing return value"),
 		Failure(
+			`
+			LET i = @
+			RETURN i
+		`, E{
+				Kind:    parserd.SyntaxError,
+				Message: "Expected expression after '=' for variable 'i'",
+				Hint:    "Did you forget to provide a value?",
+			}, "Missing parameter name before a keyword on the next line"),
+		Failure(
 			"RETURN DISTINCT",
 			E{
 				Kind:    parserd.SyntaxError,
