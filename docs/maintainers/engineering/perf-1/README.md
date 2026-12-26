@@ -76,7 +76,7 @@ closers. A disposable panic probe in the changed float case never fired for
 the seven benchmarks. Separate untimed runs verified the complete results,
 including the aggregate and all 500 UDF values.
 
-On the Mac the same-binary controls moved +0.89% (#1251) and −0.21% (#1244).
+On the Mac the same-binary controls moved +0.88% (#1251) and −0.21% (#1244).
 The historical builds moved −1.54% and +5.09% respectively. For #1244 the
 encoder-only overlay on the original checkout moved +0.33% (p = 0.105).
 The historical candidate and overlay both shifted the linked addresses

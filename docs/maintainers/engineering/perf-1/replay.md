@@ -187,5 +187,5 @@ The maintainer-local evidence copy is under
 the complete commands for the Go overlay, negative controls, profiles and
 CSV export. Verify the directory with `shasum -a 256 -c SHA256SUMS`.
 The SHA-256 of that manifest is
-`28c23c79295093f86d27e154cd7982f30f556a448c3fd1eee0b373e7fa52539b`. Raw logs, build identities, profiles, binaries and experimental
+`4db9cf565d046db11bdfda9ca7339a53bafa4b8097660691ad413925c1bbf1dc`. Raw logs, build identities, profiles, binaries and experimental
 overlays stay outside the PR.
