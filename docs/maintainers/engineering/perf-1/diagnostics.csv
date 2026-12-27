@@ -1,0 +1,55 @@
+comparison,selector,baseline,candidate,benchmark,metric,pairs,baseline_median,candidate_median,delta,change_pct,baseline_first_pct,candidate_first_pct,test,positive,ties,negative,p,family_size,holm_p,outcome
+aa,aa-7ddea064-7ddea064-BenchmarkGlobalCollectAggregateLarge_Basic,7ddea064,7ddea064,BenchmarkGlobalCollectAggregateLarge_Basic,ns/op,16,1365975,1378063,12088,0.8849356686616,0.04289168183936,0.3483226266952,increase,8,0,8,0.5981903076172,1,0.5981903076172,inconclusive confirmation
+aa,aa-7ddea064-7ddea064-BenchmarkGlobalCollectAggregateLarge_Basic,7ddea064,7ddea064,BenchmarkGlobalCollectAggregateLarge_Basic,B/op,16,157109,157109,0,0,0.0003182503866742,0,,,,,,,,
+aa,aa-7ddea064-7ddea064-BenchmarkGlobalCollectAggregateLarge_Basic,7ddea064,7ddea064,BenchmarkGlobalCollectAggregateLarge_Basic,allocs/op,16,19511,19511,0,0,0,0,,,,,,,,
+history,history-7ddea064-6c656a22-BenchmarkGlobalCollectAggregateLarge_Basic,7ddea064,6c656a22,BenchmarkGlobalCollectAggregateLarge_Basic,ns/op,16,1441651.5,1419445.5,-22206,-1.540316782523,-2.028090700145,-1.705250871867,increase,4,0,12,0.9893646240234,1,0.9893646240234,inconclusive confirmation
+history,history-7ddea064-6c656a22-BenchmarkGlobalCollectAggregateLarge_Basic,7ddea064,6c656a22,BenchmarkGlobalCollectAggregateLarge_Basic,B/op,16,157110,157109,-1,-0.0006364967220419,-0.0003182493738444,-0.0006364967220419,,,,,,,,
+history,history-7ddea064-6c656a22-BenchmarkGlobalCollectAggregateLarge_Basic,7ddea064,6c656a22,BenchmarkGlobalCollectAggregateLarge_Basic,allocs/op,16,19511,19511,0,0,0,0,,,,,,,,
+aa,aa-7ddea064-7ddea064-BenchmarkWaitForValuePresent_Full,7ddea064,7ddea064,BenchmarkWaitForValuePresent_Full,ns/op,16,117.6,117.35,-0.25,-0.2125850340136,1.288106483469,-2.593057298202,increase,6,1,9,0.84912109375,1,0.84912109375,inconclusive confirmation
+aa,aa-7ddea064-7ddea064-BenchmarkWaitForValuePresent_Full,7ddea064,7ddea064,BenchmarkWaitForValuePresent_Full,B/op,16,0,0,0,,,,,,,,,,,
+aa,aa-7ddea064-7ddea064-BenchmarkWaitForValuePresent_Full,7ddea064,7ddea064,BenchmarkWaitForValuePresent_Full,allocs/op,16,0,0,0,,,,,,,,,,,
+history,history-7ddea064-6c656a22-BenchmarkWaitForValuePresent_Full,7ddea064,6c656a22,BenchmarkWaitForValuePresent_Full,ns/op,16,119.95,126.05,6.1,5.08545227178,6.105263157895,4.910528506034,increase,14,0,2,0.002090454101562,1,0.002090454101562,inconclusive confirmation
+history,history-7ddea064-6c656a22-BenchmarkWaitForValuePresent_Full,7ddea064,6c656a22,BenchmarkWaitForValuePresent_Full,B/op,16,0,0,0,,,,,,,,,,,
+history,history-7ddea064-6c656a22-BenchmarkWaitForValuePresent_Full,7ddea064,6c656a22,BenchmarkWaitForValuePresent_Full,allocs/op,16,0,0,0,,,,,,,,,,,
+direct,direct-01b3ee1a-main-BenchmarkCountDistinct_Basic,01b3ee1a,57927983,BenchmarkCountDistinct_Basic,ns/op,16,919.2,974.05,54.85,5.967145343777,8.209161912148,3.690751600581,,,,,,,,
+direct,direct-01b3ee1a-main-BenchmarkCountDistinct_Basic,01b3ee1a,57927983,BenchmarkCountDistinct_Basic,B/op,16,328,344,16,4.878048780488,4.878048780488,4.878048780488,,,,,,,,
+direct,direct-01b3ee1a-main-BenchmarkCountDistinct_Basic,01b3ee1a,57927983,BenchmarkCountDistinct_Basic,allocs/op,16,4,5,1,25,25,25,increase,16,0,0,1.52587890625e-05,1,1.52587890625e-05,confirmed
+direct,direct-01b3ee1a-main-BenchmarkStdlibTrimChars_None,01b3ee1a,57927983,BenchmarkStdlibTrimChars_None,ns/op,16,158.4,179.25,20.85,13.16287878788,12.22748815166,14.70495424424,,,,,,,,
+direct,direct-01b3ee1a-main-BenchmarkStdlibTrimChars_None,01b3ee1a,57927983,BenchmarkStdlibTrimChars_None,B/op,16,40,56,16,40,40,40,increase,16,0,0,1.52587890625e-05,2,3.0517578125e-05,confirmed
+direct,direct-01b3ee1a-main-BenchmarkStdlibTrimChars_None,01b3ee1a,57927983,BenchmarkStdlibTrimChars_None,allocs/op,16,2,3,1,50,50,50,increase,16,0,0,1.52587890625e-05,2,3.0517578125e-05,confirmed
+direct,direct-01b3ee1a-main-BenchmarkStdlibTrimDefault_Full,01b3ee1a,57927983,BenchmarkStdlibTrimDefault_Full,ns/op,16,149.75,175.1,25.35,16.92821368948,16.026272578,17.51677852349,,,,,,,,
+direct,direct-01b3ee1a-main-BenchmarkStdlibTrimDefault_Full,01b3ee1a,57927983,BenchmarkStdlibTrimDefault_Full,B/op,16,40,56,16,40,40,40,increase,16,0,0,1.52587890625e-05,2,3.0517578125e-05,confirmed
+direct,direct-01b3ee1a-main-BenchmarkStdlibTrimDefault_Full,01b3ee1a,57927983,BenchmarkStdlibTrimDefault_Full,allocs/op,16,2,3,1,50,50,50,increase,16,0,0,1.52587890625e-05,2,3.0517578125e-05,confirmed
+direct,direct-01b3ee1a-main-BenchmarkStdlibTrimDefault_None,01b3ee1a,57927983,BenchmarkStdlibTrimDefault_None,ns/op,16,146.4,175.5,29.1,19.87704918033,18.88661202186,21.52542372881,,,,,,,,
+direct,direct-01b3ee1a-main-BenchmarkStdlibTrimDefault_None,01b3ee1a,57927983,BenchmarkStdlibTrimDefault_None,B/op,16,40,56,16,40,40,40,increase,16,0,0,1.52587890625e-05,2,3.0517578125e-05,confirmed
+direct,direct-01b3ee1a-main-BenchmarkStdlibTrimDefault_None,01b3ee1a,57927983,BenchmarkStdlibTrimDefault_None,allocs/op,16,2,3,1,50,50,50,increase,16,0,0,1.52587890625e-05,2,3.0517578125e-05,confirmed
+direct,direct-7ddea064-main-BenchmarkGlobalCollectAggregateLarge_Basic,7ddea064,57927983,BenchmarkGlobalCollectAggregateLarge_Basic,ns/op,16,1391066,1390229.5,-836.5,-0.06013373916119,-0.2020949796239,0.08786840114067,recovery,14,0,2,0.002090454101562,1,0.002090454101562,recovered
+direct,direct-7ddea064-main-BenchmarkGlobalCollectAggregateLarge_Basic,7ddea064,57927983,BenchmarkGlobalCollectAggregateLarge_Basic,B/op,16,157109,157109,0,0,-0.0006364967220419,0,,,,,,,,
+direct,direct-7ddea064-main-BenchmarkGlobalCollectAggregateLarge_Basic,7ddea064,57927983,BenchmarkGlobalCollectAggregateLarge_Basic,allocs/op,16,19511,19511,0,0,0,0,,,,,,,,
+direct,direct-7ddea064-main-BenchmarkGlobalCollectAggregateLarge_Full,7ddea064,57927983,BenchmarkGlobalCollectAggregateLarge_Full,ns/op,16,1347070,1348914,1844,0.1368896939283,-0.2057047653889,0.3403958314054,recovery,13,0,3,0.01063537597656,1,0.01063537597656,recovered
+direct,direct-7ddea064-main-BenchmarkGlobalCollectAggregateLarge_Full,7ddea064,57927983,BenchmarkGlobalCollectAggregateLarge_Full,B/op,16,157109,157109,0,0,0,0.0009547511600227,,,,,,,,
+direct,direct-7ddea064-main-BenchmarkGlobalCollectAggregateLarge_Full,7ddea064,57927983,BenchmarkGlobalCollectAggregateLarge_Full,allocs/op,16,19511,19511,0,0,0,0,,,,,,,,
+direct,direct-7ddea064-main-BenchmarkGlobalCollectAggregateLarge_None,7ddea064,57927983,BenchmarkGlobalCollectAggregateLarge_None,ns/op,16,1408773.5,1401268,-7505.5,-0.5327683974748,-1.158546443347,0.3195240310685,recovery,15,0,1,0.0002593994140625,1,0.0002593994140625,recovered
+direct,direct-7ddea064-main-BenchmarkGlobalCollectAggregateLarge_None,7ddea064,57927983,BenchmarkGlobalCollectAggregateLarge_None,B/op,16,157109,157109,0,0,-0.0003182493738444,0,,,,,,,,
+direct,direct-7ddea064-main-BenchmarkGlobalCollectAggregateLarge_None,7ddea064,57927983,BenchmarkGlobalCollectAggregateLarge_None,allocs/op,16,19511,19511,0,0,0,0,,,,,,,,
+direct,direct-7ddea064-main-BenchmarkMatch_ConstScrutinee_None,7ddea064,57927983,BenchmarkMatch_ConstScrutinee_None,ns/op,16,85.595,82.76,-2.835,-3.312109352182,-6.313485605253,-3.678851021249,recovery,15,0,1,0.0002593994140625,1,0.0002593994140625,recovered
+direct,direct-7ddea064-main-BenchmarkMatch_ConstScrutinee_None,7ddea064,57927983,BenchmarkMatch_ConstScrutinee_None,B/op,16,0,0,0,,,,,,,,,,,
+direct,direct-7ddea064-main-BenchmarkMatch_ConstScrutinee_None,7ddea064,57927983,BenchmarkMatch_ConstScrutinee_None,allocs/op,16,0,0,0,,,,,,,,,,,
+direct,direct-7ddea064-main-BenchmarkUdfCalls_TransitiveCapture_Basic,7ddea064,57927983,BenchmarkUdfCalls_TransitiveCapture_Basic,ns/op,16,103897,108353.5,4456.5,4.289344254406,1.837324924553,6.618771595265,recovery,13,0,3,0.01063537597656,1,0.01063537597656,recovered
+direct,direct-7ddea064-main-BenchmarkUdfCalls_TransitiveCapture_Basic,7ddea064,57927983,BenchmarkUdfCalls_TransitiveCapture_Basic,B/op,16,24584,24584,0,0,0,0,,,,,,,,
+direct,direct-7ddea064-main-BenchmarkUdfCalls_TransitiveCapture_Basic,7ddea064,57927983,BenchmarkUdfCalls_TransitiveCapture_Basic,allocs/op,16,746,746,0,0,0,0,,,,,,,,
+direct,direct-7ddea064-main-BenchmarkUdfCalls_TransitiveCapture_Full,7ddea064,57927983,BenchmarkUdfCalls_TransitiveCapture_Full,ns/op,16,93737.5,95124.5,1387,1.479663955194,0.6615051623863,2.233841325796,recovery,15,0,1,0.0002593994140625,1,0.0002593994140625,recovered
+direct,direct-7ddea064-main-BenchmarkUdfCalls_TransitiveCapture_Full,7ddea064,57927983,BenchmarkUdfCalls_TransitiveCapture_Full,B/op,16,24584,24584,0,0,0,0,,,,,,,,
+direct,direct-7ddea064-main-BenchmarkUdfCalls_TransitiveCapture_Full,7ddea064,57927983,BenchmarkUdfCalls_TransitiveCapture_Full,allocs/op,16,746,746,0,0,0,0,,,,,,,,
+direct,direct-7ddea064-main-BenchmarkWaitForValuePresent_Full,7ddea064,57927983,BenchmarkWaitForValuePresent_Full,ns/op,16,109,109.65,0.65,0.5963302752294,-0.3199268738574,0.8727606798347,recovery,15,0,1,0.0002593994140625,1,0.0002593994140625,recovered
+direct,direct-7ddea064-main-BenchmarkWaitForValuePresent_Full,7ddea064,57927983,BenchmarkWaitForValuePresent_Full,B/op,16,0,0,0,,,,,,,,,,,
+direct,direct-7ddea064-main-BenchmarkWaitForValuePresent_Full,7ddea064,57927983,BenchmarkWaitForValuePresent_Full,allocs/op,16,0,0,0,,,,,,,,,,,
+boundary,boundary-b4c281cd-93541bfb-BenchmarkStdlibTrimChars_Basic,b4c281cd,93541bfb,BenchmarkStdlibTrimChars_Basic,ns/op,16,147.4,171.85,24.45,16.58751696065,17.19810040706,15.76086956522,,,,,,,,
+boundary,boundary-b4c281cd-93541bfb-BenchmarkStdlibTrimChars_Basic,b4c281cd,93541bfb,BenchmarkStdlibTrimChars_Basic,B/op,16,40,56,16,40,40,40,increase,16,0,0,1.52587890625e-05,2,3.0517578125e-05,confirmed
+boundary,boundary-b4c281cd-93541bfb-BenchmarkStdlibTrimChars_Basic,b4c281cd,93541bfb,BenchmarkStdlibTrimChars_Basic,allocs/op,16,2,3,1,50,50,50,increase,16,0,0,1.52587890625e-05,2,3.0517578125e-05,confirmed
+boundary,boundary-b4c281cd-93541bfb-BenchmarkCountDistinct_Basic,b4c281cd,93541bfb,BenchmarkCountDistinct_Basic,ns/op,16,838.55,868.3,29.75,3.547790829408,3.580151307559,4.051044362848,,,,,,,,
+boundary,boundary-b4c281cd-93541bfb-BenchmarkCountDistinct_Basic,b4c281cd,93541bfb,BenchmarkCountDistinct_Basic,B/op,16,328,344,16,4.878048780488,4.878048780488,4.878048780488,,,,,,,,
+boundary,boundary-b4c281cd-93541bfb-BenchmarkCountDistinct_Basic,b4c281cd,93541bfb,BenchmarkCountDistinct_Basic,allocs/op,16,4,5,1,25,25,25,increase,16,0,0,1.52587890625e-05,1,1.52587890625e-05,confirmed
+hunk,hunk-7ddea064-hunk-BenchmarkWaitForValuePresent_Full,7ddea064,hunk,BenchmarkWaitForValuePresent_Full,ns/op,16,106.8,107.15,0.35,0.3277153558052,-0.18630647415,0.9868421052632,increase,11,0,5,0.1050567626953,1,0.1050567626953,inconclusive confirmation
+hunk,hunk-7ddea064-hunk-BenchmarkWaitForValuePresent_Full,7ddea064,hunk,BenchmarkWaitForValuePresent_Full,B/op,16,0,0,0,,,,,,,,,,,
+hunk,hunk-7ddea064-hunk-BenchmarkWaitForValuePresent_Full,7ddea064,hunk,BenchmarkWaitForValuePresent_Full,allocs/op,16,0,0,0,,,,,,,,,,,
