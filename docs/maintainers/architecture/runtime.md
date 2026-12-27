@@ -143,6 +143,12 @@ catching, host-function dispatch, iterators, collectors, streams, and other
 execution state. The compiler owns emission; the VM owns the runtime meaning of
 the emitted instructions.
 
+The VM reuses host function bindings only after a complete bind to the same
+function registry. Rebinding updates slots in place. If it fails, the VM keeps
+the last successful registry reference but invalidates the bindings. The next
+run must bind every referenced host function again, even when it returns to
+that registry.
+
 Normal execution errors are returned as user-facing runtime errors with source
 context where possible. Internal invariant violations remain a distinct class.
 The VM's panic policy may recover runtime failures or propagate invariants, so
