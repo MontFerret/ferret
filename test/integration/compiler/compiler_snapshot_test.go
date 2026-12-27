@@ -46,15 +46,12 @@ import (
 //	FERRET_COMPILER_SNAPSHOT_QUERIES   file of extra queries, {"id":..,"q":..} per line; they
 //	                                   are compiled and never run, at whatever cost their
 //	                                   compilation has, so use a file you trust
-//	FERRET_COMPILER_SNAPSHOT_JOINS     "1" runs the cases of a known optimizer defect; see
-//	                                   snapshotJoinsEnv
 //	FERRET_COMPILER_SNAPSHOT_LABELS    "names" keeps label names in the program text; needs OUT
 //	FERRET_COMPILER_SNAPSHOT_PROGRAMS  "1" writes the query and the program text beside their
 //	                                   hashes; needs OUT
 //
-// The id of a generated query names its seed and its variant, so an id always
-// stands for the same text: "generated/7", "generated-long/7" for a long
-// program and "generated-joins/7" with JOINS.
+// Keep the archived "-joins" IDs for queries that use branch results directly.
+// The "-long" suffix distinguishes longer programs built in file mode.
 const (
 	snapshotOutEnv      = "FERRET_COMPILER_SNAPSHOT_OUT"
 	snapshotCountEnv    = "FERRET_COMPILER_SNAPSHOT_COUNT"
@@ -62,23 +59,6 @@ const (
 	snapshotQueriesEnv  = "FERRET_COMPILER_SNAPSHOT_QUERIES"
 	snapshotLabelsEnv   = "FERRET_COMPILER_SNAPSHOT_LABELS"
 	snapshotProgramsEnv = "FERRET_COMPILER_SNAPSHOT_PROGRAMS"
-
-	// snapshotJoinsEnv runs the cases that a defect of the peephole pass
-	// miscompiles. At Basic and Full the pass merges a constant load into the
-	// addition that follows it even when a jump targets the addition, so
-	//
-	//	LET a = @p
-	//	RETURN a + (a > 3 ? a : 1)
-	//
-	// returns 14 with @p = 7 at None and 8 at Basic and Full. The value on the
-	// right of "+" may equally be a MATCH expression, or a variable that the
-	// preceding statement bound to either.
-	//
-	// Without the variable, TestCompilerEvaluationOrder skips its cases of this
-	// shape, and generated queries pass such a value through T before adding
-	// it. With "1" the cases run, and fail until the optimizer is corrected,
-	// and generated queries add the value directly.
-	snapshotJoinsEnv = "FERRET_COMPILER_SNAPSHOT_JOINS"
 
 	snapshotDefaultCount = 6
 	snapshotDefaultSeed  = 1089
@@ -101,7 +81,6 @@ type (
 		queries string
 		seed    uint64
 		count   int
-		joins   bool
 		options snapshotOptions
 	}
 
@@ -168,8 +147,8 @@ func TestCompilerSnapshots(t *testing.T) {
 		cases = append(cases, scalingSnapshotCases()...)
 	}
 
-	cases = append(cases, orderSnapshotCases(config.joins)...)
-	cases = append(cases, generatedSnapshotCases(seed, count, config.joins, outPath != "")...)
+	cases = append(cases, orderSnapshotCases()...)
+	cases = append(cases, generatedSnapshotCases(seed, count, outPath != "")...)
 
 	if config.queries != "" {
 		cases = append(cases, externalSnapshotCases(t, config.queries)...)
@@ -246,7 +225,7 @@ func TestCompilerSnapshots(t *testing.T) {
 // state between calls, so every goroutine must observe what a single caller
 // does. Run it under the race detector.
 func TestCompilerSnapshotsConcurrent(t *testing.T) {
-	cases := append(orderSnapshotCases(false), generatedSnapshotCases(snapshotDefaultSeed, 4, false, false)...)
+	cases := append(orderSnapshotCases(), generatedSnapshotCases(snapshotDefaultSeed, 4, false)...)
 	modes := snapshotModes(t)
 	want := make([][]snapshotRecord, len(modes))
 
@@ -601,17 +580,13 @@ func scalingSnapshotCases() []snapshotCase {
 
 // generatedSnapshotCases returns count generated queries, which must compile
 // and run, and a damaged copy of each.
-func generatedSnapshotCases(seed uint64, count int, joins, large bool) []snapshotCase {
+func generatedSnapshotCases(seed uint64, count int, large bool) []snapshotCase {
 	cases := make([]snapshotCase, 0, 2*count)
 
 	for i := range count {
 		s := seed + uint64(i)
-		query, long := newSnapshotQueryGenerator(s, joins).program(large)
-		variant := ""
-
-		if joins {
-			variant += "-joins"
-		}
+		query, long := newSnapshotQueryGenerator(s).program(large)
+		variant := "-joins"
 
 		if long {
 			variant += "-long"
@@ -698,7 +673,6 @@ func snapshotConfigFromEnv(t testing.TB) snapshotConfig {
 		queries: os.Getenv(snapshotQueriesEnv),
 		seed:    snapshotEnvInt(t, snapshotSeedEnv, snapshotDefaultSeed, math.MaxUint64),
 		count:   int(snapshotEnvInt(t, snapshotCountEnv, snapshotDefaultCount, snapshotMaxCount)),
-		joins:   snapshotEnvFlag(t, snapshotJoinsEnv, "1"),
 		options: snapshotOptions{
 			labelNames: snapshotEnvFlag(t, snapshotLabelsEnv, "names"),
 			programs:   snapshotEnvFlag(t, snapshotProgramsEnv, "1"),

@@ -22,9 +22,6 @@ type (
 		name  string
 		query string
 		want  compilerObserved
-		// joins marks a case that a known defect of the peephole pass
-		// miscompiles at Basic and Full; see snapshotJoinsEnv.
-		joins bool
 	}
 )
 
@@ -32,15 +29,9 @@ type (
 // level and with debug information.
 func TestCompilerEvaluationOrder(t *testing.T) {
 	modes := snapshotModes(t)
-	joins := snapshotEnvFlag(t, snapshotJoinsEnv, "1")
 
 	for _, c := range compilerOrderCases() {
 		t.Run(c.name, func(t *testing.T) {
-			if c.joins && !joins {
-				t.Skipf("the peephole pass merges a constant load into an addition that a jump targets; %s=1 runs the case",
-					snapshotJoinsEnv)
-			}
-
 			for _, mode := range modes {
 				t.Run(mode.name, func(t *testing.T) {
 					record := takeSnapshot(mode, snapshotCase{id: c.name, query: c.query, execute: true}, snapshotOptions{})
@@ -339,19 +330,16 @@ func compilerOrderCases() []compilerOrderCase {
 			name:  "conditional-on-the-right-of-addition",
 			query: "LET a = @p\nRETURN a + (a > 3 ? a : 1)",
 			want:  compilerObserved{result: "14"},
-			joins: true,
 		},
 		{
 			name:  "bound-conditional-on-the-right-of-addition",
 			query: "LET a = @p\nLET b = (a > 3 ? a : 1)\nRETURN a + b",
 			want:  compilerObserved{result: "14"},
-			joins: true,
 		},
 		{
 			name:  "match-on-the-right-of-addition",
 			query: "LET a = @p\nRETURN a + (MATCH a { 7 => a, _ => 5 })",
 			want:  compilerObserved{result: "14"},
-			joins: true,
 		},
 	}
 }
@@ -374,14 +362,12 @@ func compilerOrderVariants() map[string]string {
 }
 
 // orderSnapshotCases adds the ordering cases and their variants to the
-// snapshot corpus. The cases of the known defect join it only on request.
-func orderSnapshotCases(joins bool) []snapshotCase {
+// snapshot corpus.
+func orderSnapshotCases() []snapshotCase {
 	var cases []snapshotCase
 
 	for _, c := range compilerOrderCases() {
-		if joins || !c.joins {
-			cases = append(cases, snapshotCase{id: "order/" + c.name, query: c.query, execute: true})
-		}
+		cases = append(cases, snapshotCase{id: "order/" + c.name, query: c.query, execute: true})
 	}
 
 	for name, query := range compilerOrderVariants() {

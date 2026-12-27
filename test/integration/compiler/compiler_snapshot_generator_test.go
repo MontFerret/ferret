@@ -37,11 +37,7 @@ type (
 	// integers stay within range, and FAIL is only called where the failure is
 	// recovered. Loops range over short lists or count to a small constant.
 	snapshotQueryGenerator struct {
-		rnd *snapshotRand
-		// joined holds the expressions and variables whose value arrives from
-		// one of several branches: conditional and MATCH expressions, recovery
-		// fallbacks and the variables bound to them.
-		joined map[string]bool
+		rnd    *snapshotRand
 		vars   []snapshotVar
 		funcs  []snapshotFunc
 		names  int
@@ -55,9 +51,6 @@ type (
 		// linear programs contain no branch, loop or handler, so the optimizer
 		// sees a single basic block.
 		linear bool
-		// joins lets a joined value stand directly to the right of "+". See
-		// snapshotJoinsEnv.
-		joins bool
 	}
 )
 
@@ -91,8 +84,8 @@ const (
 	snapshotGrownBits = snapshotMaxBits + 12
 )
 
-func newSnapshotQueryGenerator(seed uint64, joins bool) *snapshotQueryGenerator {
-	g := &snapshotQueryGenerator{rnd: &snapshotRand{state: seed}, joined: map[string]bool{}, joins: joins}
+func newSnapshotQueryGenerator(seed uint64) *snapshotQueryGenerator {
+	g := &snapshotQueryGenerator{rnd: &snapshotRand{state: seed}}
 	g.linear = g.rnd.chance(30)
 
 	return g
@@ -273,23 +266,6 @@ func (g *snapshotQueryGenerator) pickKind(kind snapshotKind) (string, bool) {
 	return v.name, ok
 }
 
-// join records an expression whose value arrives from one of several branches.
-func (g *snapshotQueryGenerator) join(expr string) string {
-	g.joined[expr] = true
-
-	return expr
-}
-
-// addend returns expr as an operand on the right of "+". Unless joins is set, a
-// joined value passes through the identity probe first.
-func (g *snapshotQueryGenerator) addend(expr string) string {
-	if g.joins || !g.joined[expr] {
-		return expr
-	}
-
-	return g.probe(expr)
-}
-
 func (g *snapshotQueryGenerator) probe(expr string) string {
 	g.probes++
 
@@ -391,10 +367,6 @@ func (g *snapshotQueryGenerator) intExpr(depth int) string {
 		for i := range parts {
 			parts[i] = g.intLeaf()
 			bits = max(bits, g.bits)
-
-			if i > 0 {
-				parts[i] = g.addend(parts[i])
-			}
 		}
 
 		g.bits = bits + snapshotDigitBits
@@ -427,10 +399,6 @@ func (g *snapshotQueryGenerator) sum(depth int, operator string) string {
 	bits := g.bits
 	right := g.reduced(g.intExpr(depth - 1))
 
-	if operator == " + " {
-		right = g.addend(right)
-	}
-
 	g.bits = max(bits, g.bits) + 1
 
 	return "(" + left + operator + right + ")"
@@ -444,7 +412,7 @@ func (g *snapshotQueryGenerator) conditional(depth int, arm func(int) string) st
 	second := arm(depth - 1)
 	g.bits = max(bits, g.bits)
 
-	return g.join("(" + test + " ? " + first + " : " + second + ")")
+	return "(" + test + " ? " + first + " : " + second + ")"
 }
 
 // match writes a MATCH expression over subject, which the caller has just
@@ -470,7 +438,7 @@ func (g *snapshotQueryGenerator) match(subject string, kind snapshotKind, depth 
 		out.WriteString("_ => " + next() + " })")
 		g.bits = bits
 
-		return g.join(out.String())
+		return out.String()
 	}
 
 	out.WriteString("(MATCH " + subject + " { ")
@@ -495,7 +463,7 @@ func (g *snapshotQueryGenerator) match(subject string, kind snapshotKind, depth 
 	out.WriteString("_ => " + next() + " })")
 	g.bits = bits
 
-	return g.join(out.String())
+	return out.String()
 }
 
 func (g *snapshotQueryGenerator) strLeaf() string {
@@ -552,8 +520,6 @@ func (g *snapshotQueryGenerator) concatChain(depth int) string {
 		default:
 			parts[i] = g.intExpr(depth - 1)
 		}
-
-		parts[i] = g.addend(parts[i])
 	}
 
 	return "(" + strings.Join(parts, " + ") + ")"
@@ -722,21 +688,19 @@ func (g *snapshotQueryGenerator) declare(out *strings.Builder, keyword, prefix s
 	g.vars = append(g.vars, snapshotVar{
 		name: name, kind: kind, mutable: keyword == "VAR", weight: kind.weightOf(g.weight), bits: g.bits,
 	})
-	g.joined[name] = g.joined[expr]
 	g.weight = 0
 
 	return name
 }
 
 // rebind records what a variable holds after an assignment.
-func (g *snapshotQueryGenerator) rebind(name string, kind snapshotKind, weight, bits int, joined bool) {
+func (g *snapshotQueryGenerator) rebind(name string, kind snapshotKind, weight, bits int) {
 	for i := range g.vars {
 		if g.vars[i].name == name {
 			g.vars[i].kind, g.vars[i].weight, g.vars[i].bits = kind, kind.weightOf(weight), bits
 		}
 	}
 
-	g.joined[name] = joined
 	g.weight = 0
 }
 
@@ -836,20 +800,12 @@ func (g *snapshotQueryGenerator) store(out *strings.Builder, target snapshotVar,
 		}
 	}
 
-	joined := false
-
-	switch operator {
-	case "=":
-		joined = g.joined[expr]
-	case "+=":
-		expr = g.addend(expr)
-		weight += target.weight
-	default:
+	if operator != "=" {
 		weight += target.weight
 	}
 
 	out.WriteString(target.name + " " + operator + " " + expr + "\n")
-	g.rebind(target.name, kind, weight, g.bits, joined)
+	g.rebind(target.name, kind, weight, g.bits)
 }
 
 // enclose opens a body that runs when the mutable variables may hold another
@@ -946,19 +902,15 @@ func (g *snapshotQueryGenerator) recovery(out *strings.Builder) {
 		return
 	}
 
-	name := ""
-
 	switch g.rnd.intn(3) {
 	case 0:
-		name = g.declare(out, "LET", "i", snapshotInt, g.fail()+" ON ERROR RETURN "+g.intExpr(1))
+		g.declare(out, "LET", "i", snapshotInt, g.fail()+" ON ERROR RETURN "+g.intExpr(1))
 	case 1:
-		name = g.declare(out, "LET", "i", snapshotInt,
+		g.declare(out, "LET", "i", snapshotInt,
 			"("+g.probe(g.intLeaf())+" + "+g.fail()+" + "+g.probe(g.intLeaf())+") ON ERROR RETURN "+g.intExpr(1))
 	default:
-		name = g.declare(out, "LET", "n", snapshotAny, g.fail()+"?")
+		g.declare(out, "LET", "n", snapshotAny, g.fail()+"?")
 	}
-
-	g.joined[name] = true
 }
 
 // loop writes a statement loop whose body adds to outer variables.
@@ -1005,7 +957,7 @@ func (g *snapshotQueryGenerator) loop(out *strings.Builder) {
 			target := targets[g.rnd.intn(len(targets))]
 			grown = append(grown, target)
 
-			out.WriteString(target + " += " + g.addend(g.reduced(g.intExpr(1))) + "\n")
+			out.WriteString(target + " += " + g.reduced(g.intExpr(1)) + "\n")
 		case g.rnd.chance(50):
 			out.WriteString(g.probe(g.intExpr(1)) + "\n")
 		default:
@@ -1017,7 +969,7 @@ func (g *snapshotQueryGenerator) loop(out *strings.Builder) {
 	leave()
 
 	for _, name := range grown {
-		g.rebind(name, snapshotInt, 0, snapshotGrownBits, false)
+		g.rebind(name, snapshotInt, 0, snapshotGrownBits)
 	}
 }
 
@@ -1045,7 +997,7 @@ func (g *snapshotQueryGenerator) mutatingChain(out *strings.Builder) {
 	held := max(target.weight, g.weight)
 	typed := "(" + target.name + " + 1)"
 
-	chain := []string{g.strLeaf(), g.addend(target.name), g.addend(g.anyLeaf()), typed,
+	chain := []string{g.strLeaf(), target.name, g.anyLeaf(), typed,
 		"(FOR " + item + " IN [1, 2] { " + target.name + " = " + value + " RETURN " + item + " })[0]"}
 
 	// The operands after the loop see the variable hold the other kind.
@@ -1055,14 +1007,14 @@ func (g *snapshotQueryGenerator) mutatingChain(out *strings.Builder) {
 		}
 	}
 
-	chain = append(chain, typed, g.addend(g.strLeaf()), target.name)
+	chain = append(chain, typed, g.strLeaf(), target.name)
 
 	if g.rnd.chance(50) {
 		g.bits = valueBits
-		chain = append(chain, g.addend(g.match(target.name, kind, 2, g.strExpr)), target.name)
+		chain = append(chain, g.match(target.name, kind, 2, g.strExpr), target.name)
 	}
 
 	g.weight += len(chain) * held
 	g.declare(out, "LET", "s", snapshotString, strings.Join(chain, " + "))
-	g.rebind(target.name, snapshotAny, held, 0, false)
+	g.rebind(target.name, snapshotAny, held, 0)
 }
