@@ -132,8 +132,9 @@ func ensureHostFunctionsBound(vm *VM, env *Environment) error {
 		return nil
 	}
 
-	var warmupErrs diagnostics.WarmupErrorSet
 	if len(vm.cache.HostFunctions) != len(vm.program.Functions.Host) {
+		var warmupErrs diagnostics.WarmupErrorSet
+
 		descriptor := hostCallDescriptors[0]
 		warmupErrs.Add(
 			diagnostics.NewInvariantError(
@@ -150,6 +151,10 @@ func ensureHostFunctionsBound(vm *VM, env *Environment) error {
 	if vm.cache.FunctionsRef == env.Functions {
 		return nil
 	}
+
+	// Returning the diagnostic set by address makes it escape. Keep its
+	// allocation off the cache hit path.
+	var warmupErrs diagnostics.WarmupErrorSet
 
 	attempted := make([]bool, len(vm.cache.HostFunctions))
 

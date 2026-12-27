@@ -28,6 +28,28 @@ func BenchmarkWarmupBindHostCall_ArityMismatchSparseRegistry(b *testing.B) {
 	}
 }
 
+func BenchmarkWarmupHostCacheHit(b *testing.B) {
+	program := newHostCallProgram(hostCallSpec{name: "F", args: []runtime.Value{runtime.Int(1)}})
+	instance, err := New(program)
+	if err != nil {
+		b.Fatal(err)
+	}
+	defer instance.Close()
+
+	env := &Environment{Functions: mustBuildSparseBenchmarkFunctions(b)}
+	if err := ensureHostFunctionsBound(instance, env); err != nil {
+		b.Fatal(err)
+	}
+
+	b.ReportAllocs()
+
+	for b.Loop() {
+		if err := ensureHostFunctionsBound(instance, env); err != nil {
+			b.Fatal(err)
+		}
+	}
+}
+
 func mustBuildSparseBenchmarkFunctions(b *testing.B) *runtime.Functions {
 	b.Helper()
 
