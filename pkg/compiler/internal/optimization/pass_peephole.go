@@ -123,7 +123,9 @@ func runPeepholeScanAndRewrite(state *peepholeRunState) bool {
 }
 
 func tryRewriteComparisonJump(state *peepholeRunState, index int) bool {
-	if index+1 >= state.bytecodeLen || state.targets[index] {
+	// A path that enters at the jump tests a value it computed elsewhere, so
+	// the comparison may replace that test only when it always runs first.
+	if index+1 >= state.bytecodeLen || state.targets[index] || state.targets[index+1] {
 		return false
 	}
 

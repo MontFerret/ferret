@@ -335,6 +335,60 @@ var comparisonJumpRewriteCases = []peepholeJumpRewriteCase{
 	},
 }
 
+// A path that jumps to the conditional jump tests a value it computed
+// elsewhere, so the comparison in front of that jump cannot replace the test.
+var targetedComparisonJumpCases = []peepholeOpcodeCase{
+	{
+		name: "keeps eq when the conditional jump is jump target",
+		program: func() *bytecode.Program {
+			return &bytecode.Program{
+				Bytecode: []bytecode.Instruction{
+					bytecode.NewInstruction(bytecode.OpJumpIfTrue, bytecode.Operand(2), bytecode.NewRegister(4)),
+					bytecode.NewInstruction(bytecode.OpEq, bytecode.NewRegister(3), bytecode.NewRegister(1), bytecode.NewRegister(2)),
+					bytecode.NewInstruction(bytecode.OpJumpIfFalse, bytecode.Operand(4), bytecode.NewRegister(3)),
+					bytecode.NewInstruction(bytecode.OpReturn, bytecode.NewRegister(1)),
+					bytecode.NewInstruction(bytecode.OpReturn, bytecode.NewRegister(2)),
+				},
+			}
+		},
+		wantModified: false,
+		wantOpcodes: []bytecode.Opcode{
+			bytecode.OpJumpIfTrue,
+			bytecode.OpEq,
+			bytecode.OpJumpIfFalse,
+			bytecode.OpReturn,
+			bytecode.OpReturn,
+		},
+	},
+	{
+		name: "keeps const load and ne when the conditional jump is jump target",
+		program: func() *bytecode.Program {
+			return &bytecode.Program{
+				Constants: []runtime.Value{
+					runtime.NewInt(7),
+				},
+				Bytecode: []bytecode.Instruction{
+					bytecode.NewInstruction(bytecode.OpJumpIfTrue, bytecode.Operand(3), bytecode.NewRegister(5)),
+					bytecode.NewInstruction(bytecode.OpLoadConst, bytecode.NewRegister(3), bytecode.NewConstant(0)),
+					bytecode.NewInstruction(bytecode.OpNe, bytecode.NewRegister(4), bytecode.NewRegister(1), bytecode.NewRegister(3)),
+					bytecode.NewInstruction(bytecode.OpJumpIfTrue, bytecode.Operand(5), bytecode.NewRegister(4)),
+					bytecode.NewInstruction(bytecode.OpReturn, bytecode.NewRegister(1)),
+					bytecode.NewInstruction(bytecode.OpReturn, bytecode.NewRegister(2)),
+				},
+			}
+		},
+		wantModified: false,
+		wantOpcodes: []bytecode.Opcode{
+			bytecode.OpJumpIfTrue,
+			bytecode.OpLoadConst,
+			bytecode.OpNe,
+			bytecode.OpJumpIfTrue,
+			bytecode.OpReturn,
+			bytecode.OpReturn,
+		},
+	},
+}
+
 func runPeepholeOpcodeCase(t *testing.T, tc peepholeOpcodeCase) {
 	t.Helper()
 
@@ -441,6 +495,14 @@ func TestPeephole_RewritesComparisonJumps(t *testing.T) {
 	for _, tc := range comparisonJumpRewriteCases {
 		t.Run(tc.name, func(t *testing.T) {
 			runPeepholeJumpRewriteCase(t, tc)
+		})
+	}
+}
+
+func TestPeephole_DoesNotRewriteComparisonWhenJumpIsTargeted(t *testing.T) {
+	for _, tc := range targetedComparisonJumpCases {
+		t.Run(tc.name, func(t *testing.T) {
+			runPeepholeOpcodeCase(t, tc)
 		})
 	}
 }
