@@ -41,14 +41,12 @@ against its base, which shows any program it changes; see
 [Regression coverage](#regression-coverage). A and D can follow in either
 order.
 
-**An existing defect surfaced, independent of the proposal.** On the base,
-`LET a = @p RETURN a + (a > 3 ? a : 1)` with `@p = 7` returns 14 without
-optimization and 8 at Basic and Full. The peephole pass merges a constant load
-into the following addition although a jump targets the addition. A
-conditional or a `MATCH` on the right of `+`, or a variable just bound to
-one, reaches it. The proposal neither causes nor changes it. It has no issue
-yet and needs its own fix; three cases of `TestCompilerEvaluationOrder` state
-the correct results and are skipped by name until then.
+**[#1255](https://github.com/MontFerret/ferret/pull/1255) fixed a pre-existing compiler defect.**
+On the historical base and proposal, `LET a = @p RETURN a + (a > 3 ? a : 1)`
+with `@p = 7` gave 14 at None but 8 at Basic and Full. The peephole pass
+folded a constant into an addition that another branch could jump to.
+[COMP.1a](#comp1a-after-1255) now exercises all three regressions by
+default. The timings and the three CSVs describe the original study.
 
 ## Reproduction
 
@@ -125,7 +123,7 @@ revision. The counts add less than their size suggests. All 1,144,205
 lookups in the suites and the corpus, counted on both arms that contain A
 and 451,510 of them answered from the cache, returned what uncached
 inference returns. But the advances overlap. With the advances switched off
-in all 128 combinations, the four default tests of this pull request and
+in all 128 combinations, the four default tests at `99b6a0a1` and
 the contributor's cache test all passed in 120 of them, among them every
 single removal. The cache gave a wrong answer in the other eight, which are
 exactly those that remove four together: `SetBindingType`, scope entry, scope
@@ -212,7 +210,9 @@ elements the proposal already allocates fewer objects on all three shapes.
 
 ## Behavior
 
-Two independent comparisons were run, both requiring exact equality.
+The original study used the six fixtures at
+[`99b6a0a1`](https://github.com/MontFerret/ferret/commit/99b6a0a16b2d9cfdfd0a23fcee8b1af589ee2f44).
+Both comparisons required exact equality.
 
 Inside one process, a copy of the base optimizer ran beside each arm's
 optimizer on a clone of every program, and a copy of the base inference
@@ -223,7 +223,7 @@ them on the full proposal. None differed from the base optimizer's result.
 Arm A and the unchanged baseline ran the same inputs as controls; their
 optimizer is the base's.
 
-Across processes, the snapshot fixture added here wrote one record per query
+Across processes, the original snapshot fixture wrote one record per query
 and mode on each revision: acceptance, diagnostics with byte spans, effective
 level, bytecode validity, the complete program, the result or run error and
 the ordered host calls with their arguments. The modes are every level of
@@ -242,27 +242,31 @@ The comparison detects what it should. A copy of the proposal that swaps the
 first two call arguments differs from the base in 1,116 of 4,800
 records. Copies with a type cache that ignores the revision, missing
 interference edges, ignored live-out registers and an unsound constant join
-differ in 112, 10, 6 and 126. The tests that run by
-default fail for all five. For the two coalescing copies they fail only
+differ in 112, 10, 6 and 126. The original default tests
+failed for all five. For the two coalescing copies they failed only
 because of two cases reduced from the generated programs that exposed them;
 the copies change few programs, and the comparison of files is the broader
 check. The contributor's 71,410 comparisons were not replayed; their corpus
 and method are not part of the commit.
 
-Two base behaviors had to be understood first. Label names differ between
-two runs of the same base binary in 72 of 4,800 records, because
-labels that share an address come out of a map; the snapshot keeps every
-address and drops the names. And the generated corpus found the peephole
-defect above in 18 of 900 generated queries, once the generator may
-join values after a branch.
-With one guarding condition added in a disposable copy of the base, all
-levels agree on all of them and the three skipped cases pass. Until the
-defect is fixed the generator routes such values through an instrumented
-call unless `FERRET_COMPILER_SNAPSHOT_JOINS=1`.
+Label names differed between two runs of the same base binary in 72 of
+4,800 records because labels that share an address come out of a map.
+The snapshot keeps every address and drops the names.
 
-The contributor's tests and the compiler, parser, bytecode and VM suites pass
-on both revisions with Go 1.26.9, normally and under the race detector, and
-with Go 1.27.4. `make verify-full` passes on the unmodified proposal and on
+**Historical defect.** The original defaults skipped three cases and
+passed branch results through an identity call before addition. Enabling
+direct use exposed disagreements in results or calls for 18 of 900 valid
+generated queries across two runs. The first run also compiled 4,894
+harvested queries. Those do not contribute to the 900.
+
+**Disposable experiment.** A guard added only to a copy of the base
+made all modes agree for both cohorts and the three named cases pass.
+The guard rows in [differential.csv](differential.csv) describe that
+experiment. The merged fix was verified separately below.
+
+The contributor's tests and the compiler, parser, bytecode and VM suites passed
+on both historical revisions with Go 1.26.9, normally and under the race detector, and
+with Go 1.27.4. `make verify-full` passed on the unmodified proposal and on
 the base. At 1,000 and 4,000 elements every scaling shape defined at that
 size returns its stated result in every mode on both revisions; the
 4,000-argument call receives 4,000 arguments in order.
@@ -271,6 +275,44 @@ Independent AI reviewers replayed the argument-list comparison in three
 sessions, at ×228 to ×270. They ran 30,000 random programs through both
 optimizers and about 3,100 queries, written or generated to defeat the type
 cache, through both compilers, and found no difference.
+
+## COMP.1a after #1255
+
+The compiler at [`0b746fb5`](https://github.com/MontFerret/ferret/commit/0b746fb50c3660a05eea71c66e2da2762d07b17a)
+includes the fix at [`a321eb9f`](https://github.com/MontFerret/ferret/commit/a321eb9f1fbc48420496a046d6c27827b2fa0125).
+At `@p = 7` the selected branch yields 7, so each addition must return
+14 with no host calls. Overlaying only the six revised fixtures on
+`57927983` reproduced exactly six failures without any switch.
+
+| Case | Historical Basic / Full | Historical None / debug | Fixed, all modes |
+| --- | ---: | ---: | ---: |
+| `conditional-on-the-right-of-addition` | 8 / 8 | 14 / 14 | 14 |
+| `bound-conditional-on-the-right-of-addition` | 8 / 8 | 14 / 14 | 14 |
+| `match-on-the-right-of-addition` | 12 / 12 | 14 / 14 | 14 |
+
+The original defaults passed 112 leaves and skipped three parent cases.
+The revised defaults passed all 124 leaves (31 cases × 4 modes),
+including the 12 previously absent leaves, with no skips or failures.
+Debug ran at effective None with debug points. The four COMP.1 tests
+passed both normally and under the race detector.
+
+**All 18 historical disagreements are resolved.** Each row below compares
+the original fixtures with direct branch use enabled against the revised
+defaults on the same fixed compiler. The [opt-in replay](replay.md#replay-comp1a)
+used Go 1.26.9 on macOS/arm64, without harvested inputs.
+
+| Seed | Valid + malformed | Valid queries with disagreements, before → after | Records per file | Comparison |
+| ---: | ---: | ---: | ---: | --- |
+| 1089 | 300 + 300 | 5 → 0 | 6,012 | Byte-identical |
+| 500000 | 600 + 600 | 13 → 0 | 8,412 | Byte-identical |
+
+Every ID appeared once per mode. The full files matched within each pair,
+including source and program hashes, diagnostics, results and ordered calls.
+All IDs and source hashes also matched the original study after excluding
+harvested queries. For each of the 18 affected queries, all four modes
+now reproduce the archived None result and calls. The single count-900
+run in [#1255](https://github.com/MontFerret/ferret/pull/1255) used a
+different set of seeds.
 
 ## What remains
 
@@ -314,14 +356,15 @@ pull request instead adds its shapes, the additional ones and the limit
 probes to `test/integration/compiler`, which no nightly or `make bench`
 target runs. Nothing here changes what nightly measures.
 
-Four tests run by default, in 2.5 s and 18.5 s under the race detector.
+Four tests run by default.
 `TestCompilerScalingWorkloadSemantics` runs every shape at its smallest size
 in every mode and checks results and host-call arguments.
 `TestCompilerEvaluationOrder` holds 31 cases: evaluation order,
 mid-expression retyping, and two programs that compute a wrong result when
 register coalescing gets an interference or liveness answer wrong.
 `TestCompilerSnapshots` and `TestCompilerSnapshotsConcurrent` check a small
-corpus across modes and across goroutines that share a compiler. The first
+corpus across modes and across goroutines that share a compiler. Both
+include the three branch cases and use branch values directly. The first
 two tests assert stated results and host calls in every mode. The snapshot
 tests catch a result or call order that differs between modes or between
 goroutines; a result that is wrong in every mode alike passes them. None
@@ -335,7 +378,7 @@ test, up to each shape's largest; at 4,000 elements the base needs 8 to
 10 GB of memory. The snapshot comparison
 is the check a component follow-up should attach: write the file on its base
 and on its head with `FERRET_COMPILER_SNAPSHOT_OUT` and
-`FERRET_COMPILER_SNAPSHOT_COUNT=2000`, and compare. [The replay notes](replay.md#replay-the-behavior-comparison)
+`FERRET_COMPILER_SNAPSHOT_COUNT=2000`, and compare. [The replay notes](replay.md#replay-comp1a)
 give the commands.
 
 For [#1082](https://github.com/MontFerret/ferret/issues/1082), these
@@ -355,7 +398,8 @@ The four optimizations, their tests and the scaling benchmark are the work of
 This pull request contains no production change; a follow-up that ports a
 component should carry that credit.
 
-The evaluation, the fixtures and this report were produced with Claude Code.
+The original evaluation, fixtures and report were produced with Claude Code.
+Codex restored default coverage and checked the replays for COMP.1a.
 The independent reviewers this report cites are AI agents with no part in
 writing it.
 
@@ -381,5 +425,5 @@ writing it.
 - Equality was shown on a corpus, not proved. The generated queries use
   declarations, loops, calls, recovery, mutation, `COLLECT` and `MATCH`; they
   do not use streams, waits or dispatch.
-- `make verify-full` ran locally on the proposal and on the base; the checks
-  on this pull request cover only its fixtures and documents.
+- `make verify-full` ran locally on the proposal and on the base; COMP.1a
+  used `make verify`, focused race and regression tests, lint and replay checks.

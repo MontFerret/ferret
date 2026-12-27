@@ -28,10 +28,14 @@ the public commit. The three tables use these arm names.
 | `candidate` | all 18 files | `0d101f2f6cc272701c01b935415b7af7081081c5` |
 
 Four more arms are not parts of the commit. `fixbase` and `fixcandidate` are
-the base and the proposal with the six fixture files of this pull request.
+the base and the proposal with the six original fixtures from
+[`99b6a0a1`](https://github.com/MontFerret/ferret/commit/99b6a0a16b2d9cfdfd0a23fcee8b1af589ee2f44).
 `Dalt` is arm `D` with the simpler constant table that was tried in its
 place. `Bfunc` is arm `B` with its closure replaced by a function that takes
 `cfg` and `liveness` as arguments. Their trees are in the evidence archive.
+
+The tables record that study. For the revised fixtures after #1255, see
+[Replay COMP.1a](#replay-comp1a).
 
 ## Environment
 
@@ -80,7 +84,7 @@ and arm.
 | `levels-warm` | `baseline`, `candidate` | 1 or 3 | None and Basic |
 | `component-*`, `component-small-*` | `baseline`, one component | 1 or 3 | A, B, C, D and B with C |
 | `limits-cold`, `limits-warm` | `baseline`, `candidate` | 1 | Bounded probes of the reported limits |
-| `sum16k`, `headline-final` | `fixbase`, `fixcandidate` | 3 | The 16 KiB `SUM` and a replay with the fixtures of this pull request |
+| `sum16k`, `headline-final` | `fixbase`, `fixcandidate` | 3 | The 16 KiB `SUM` and a replay with the original fixtures |
 | `dalt-warm`, `dalt-small-warm` | `D`, `baseline`, `Dalt` | 3 | Patch D against the simpler constant table; `Dalt` ran in both positions of a pair and has 6 samples |
 
 Two limits on reading the table. A cell with one pair has no spread. And the
@@ -122,23 +126,31 @@ profile shares in `profiles/`.
 
 ## Replay a headline comparison
 
-The fixtures of this pull request compile on the base, so the comparison
-needs two checkouts and no patch file. Save the block as a script and run it
-from a clone that has this pull request's branch,
-`claude/comp-1-compiler-scaling-evaluation`, checked out.
+Run the Bash examples from a full clone that contains `99b6a0a1`. The
+historical replay extracts that revision's six test files over each pinned
+source tree. Changes in your checkout cannot change either set of fixtures.
+Save this block as a Bash script. It prints a temporary directory. In
+your shell, set `export work=/path/printed/by/the/script` for the later
+examples, using that directory.
 
 ```bash
 set -euo pipefail
 repo=$(git rev-parse --show-toplevel)
+cd "$repo"
 work=$(mktemp -d)
-trap 'git -C "$repo" worktree remove --force "$work/base"; git -C "$repo" worktree remove --force "$work/candidate"' EXIT
+echo "Replay directory: $work"
 export GOTOOLCHAIN=go1.26.9 GOWORK=off CGO_ENABLED=0 GOFLAGS=-mod=readonly GOMAXPROCS=4
-git -C "$repo" fetch -q https://github.com/DabbleLabs-UK/ferret 4e61a179d4ea6ad342974e63e98cdfbdfc38ef0e
-git -C "$repo" worktree add -q --detach "$work/base" 57927983c2074eeb133f5be4cee1cac598c99af2
-git -C "$repo" worktree add -q --detach "$work/candidate" 4e61a179d4ea6ad342974e63e98cdfbdfc38ef0e
-test "$(git -C "$work/candidate" rev-parse 'HEAD^{tree}')" = 0d101f2f6cc272701c01b935415b7af7081081c5
+base=57927983c2074eeb133f5be4cee1cac598c99af2
+candidate=4e61a179d4ea6ad342974e63e98cdfbdfc38ef0e
+fixtures=99b6a0a16b2d9cfdfd0a23fcee8b1af589ee2f44
+git cat-file -e "$candidate^{commit}" 2>/dev/null ||
+  git fetch -q https://github.com/DabbleLabs-UK/ferret "$candidate"
+test "$(git rev-parse "$candidate^{tree}")" = 0d101f2f6cc272701c01b935415b7af7081081c5
 for arm in base candidate; do
-  cp "$repo"/test/integration/compiler/compiler_{scaling,snapshot,evaluation}*_test.go "$work/$arm/test/integration/compiler/"
+  mkdir "$work/$arm"
+  git archive "${!arm}" | tar -x -C "$work/$arm"
+  git archive "$fixtures" test/integration/compiler/compiler_{evaluation_order,scaling_bench,scaling_semantics,scaling_workloads,snapshot,snapshot_generator}_test.go |
+    tar -x -C "$work/$arm"
   (cd "$work/$arm/test/integration/compiler" && go test -p=2 -trimpath -c -o "$work/$arm.test" .)
 done
 for arm in base candidate base candidate; do
@@ -146,7 +158,6 @@ for arm in base candidate base candidate; do
     -test.bench='^BenchmarkCompilerScalingWarm$/^ArgumentList$/^n=4000$/^Full$' \
     -test.benchmem -test.benchtime=3x -test.count=1 -test.timeout=15m)
 done
-echo "binaries and snapshot files stay in $work"
 ```
 
 That is two pairs, base first. The report's cell is the median of five pairs
@@ -185,29 +196,38 @@ with C as proposed and for B with C repaired.
 
 ## Replay the behavior comparison
 
-The same two binaries write one record per query and mode. Two revisions
-behave the same on the corpus when the files are identical. The script's
-cleanup has removed the two checkouts; the binaries need neither. Set `work`
-to the directory the script printed, then run:
+Use the historical binaries built above. Set `work` to the printed path.
+This block and the current replay require Bash and `jq`. Run each block
+as a script so a failed test, missing test, wrong count, incomplete set of
+modes, duplicate ID/mode pair or byte difference stops the comparison.
 
 ```bash
 (
-  set -eu
+  set -euo pipefail
   : "${work:?set work to the directory the script printed}"
+  unset FERRET_COMPILER_SNAPSHOT_{JOINS,QUERIES,LABELS,PROGRAMS}
+  export FERRET_COMPILER_SNAPSHOT_SEED=1089 FERRET_COMPILER_SNAPSHOT_COUNT=2000 GOMAXPROCS=4
+  out=$(mktemp -d "$work/history.XXXXXXXX")
+  echo "$out"
   for arm in base candidate; do
-    FERRET_COMPILER_SNAPSHOT_OUT="$work/$arm.jsonl" FERRET_COMPILER_SNAPSHOT_COUNT=2000 \
-      "$work/$arm.test" -test.run='^TestCompilerSnapshots$' -test.timeout=60m
+    file="$out/$arm.jsonl"
+    FERRET_COMPILER_SNAPSHOT_OUT="$file" "$work/$arm.test" \
+      -test.run='^TestCompilerSnapshots$' -test.v -test.timeout=60m | tee "$out/$arm.log"
+    grep -q '^--- PASS: TestCompilerSnapshots ' "$out/$arm.log"
+    test "$(wc -l < "$file")" -eq 19600
+    jq -es 'length == 19600 and (group_by(.id) | all(
+      (map(.mode) | sort) == ["basic","debug","full","none"]))' "$file"
   done
-  wc -l "$work/base.jsonl" "$work/candidate.jsonl"
-  cmp "$work/base.jsonl" "$work/candidate.jsonl"
+  cmp "$out/base.jsonl" "$out/candidate.jsonl"
 )
 ```
 
-Each run must print `PASS`, each file must hold 19,600 records, and `cmp`
-must print nothing. A run that fails can leave an empty file, and two empty
-files compare equal, so check the count. Each arm takes about seven minutes
-and 1.3 GB of memory. Remove `$work` when done. The fetched commit stays in
-the clone's object store until git prunes it.
+Each arm writes 19,600 records across four modes with the original
+default fixtures. A count of 2,000 adds 2,000 valid queries and their
+2,000 malformed partners to 900 fixed inputs. Each arm took about seven
+minutes and 1.3 GB of memory in the study. Keep the logs and files until
+you have checked the results. The fetched commit stays in the clone's
+object store until Git prunes it.
 
 That is the reported comparison without the 4,894 harvested queries. They
 are every `.fql` file and every Go string literal containing `RETURN` in the
@@ -223,36 +243,110 @@ its byte spans, the effective optimization level, the result of
 error and the ordered host calls with their arguments. The program text lists
 instructions with jump targets, catch ranges, source spans, constants by
 type and value, parameters, functions, register counts and the compiler
-version, so a revision that changes `compiler.Version` differs in every
-record. When two files differ, `diff` shows the records; each carries its
-id, and the id of a generated query names its seed and variant, so it stands
-for the same text in every run. `FERRET_COMPILER_SNAPSHOT_PROGRAMS=1` writes
+version. Changing `compiler.Version` changes every accepted program hash.
+Rejected inputs have diagnostics and no program. Use `diff` to find the
+first differing record. Each generated ID names its seed and variant. `FERRET_COMPILER_SNAPSHOT_PROGRAMS=1` writes
 the query and the program text into each record.
 
-`FERRET_COMPILER_SNAPSHOT_JOINS=1` enables the queries that reach the
-peephole defect described in the report. With it
-`TestCompilerEvaluationOrder` and `TestCompilerSnapshots` fail on the base
-and on the proposal, by design; the files of two revisions still compare.
-The block above stops at the first failing run, so write each file with its
-own command then. A file then holds twelve records more than without the
-variable, 19,612 at a count of 2,000. The exit status no longer tells a run
-that failed as designed from one that wrote nothing, so check that count.
-
-A change that alters compiled programs on purpose, such as a fix for that
-defect, differs in `programSha256` in every record it touches. To compare
-behavior alone, drop the program from both files first:
-
-```bash
-jq -c 'del(.programSha256, .program)' "${work:?}/base.jsonl" > "${work:?}/base.behavior.jsonl"
-```
-
-Repeat that for `candidate.jsonl`, then compare the two results with `cmp`.
+Only the **original** fixtures recognize `FERRET_COMPILER_SNAPSHOT_JOINS=1`.
+It restores three more order cases and uses branch values directly. At
+count 2,000 that gives 19,612 records without harvested inputs. On the
+historical compilers those cases expose the defect, so both
+`TestCompilerEvaluationOrder` and `TestCompilerSnapshots` fail with that
+setting. A failed run can still write a full file. Use it for diagnosis only,
+even if another run produces identical bytes. Keep all fields, including
+`programSha256`, for an equivalence check.
 
 The in-process comparisons used disposable overlays that renamed the base
 optimizer and the base inference into each arm and compared their results
 with the arm's own on every call.
 
-## Verification
+## Replay COMP.1a
+
+For the default coverage check, clear the snapshot variables and run
+`go test -json -count=1 -run '^TestCompilerEvaluationOrder$' ./test/integration/compiler`.
+Count the outcomes at `TestCompilerEvaluationOrder/<case>/<mode>`. Require
+each of the 31 cases once in each of `none`, `basic`, `full` and `debug`,
+all passing with no skips. For the negative control, extract `57927983`
+into a fresh directory. Use the same six paths as in the historical script
+but extract those files from the revised `HEAD`. Run the same command
+there and require 118 passes and exactly the six [reported failures](README.md#comp1a-after-1255).
+Check the actual values as well as the case names.
+
+Run this opt-in check from a clean checkout of the revised branch. It
+compares **two sets of fixtures on one compiler**. Both start from the same
+committed `HEAD`. Only the original arm gets the six files from `99b6a0a1`
+and the old switch. The current arm uses direct branch results by default.
+Neither arm uses harvested queries. Each command creates a fresh directory
+outside the checkout for source trees, logs and raw JSONL.
+
+Save the block as `/path/to/compare.sh`. Run `bash /path/to/compare.sh 1089 300`
+and `bash /path/to/compare.sh 500000 600`. The optional larger check is
+`bash /path/to/compare.sh 1089 2000`.
+
+| Seed | Valid + malformed | Fixed inputs | Records per file |
+| ---: | ---: | ---: | ---: |
+| 1089 | 300 + 300 | 903 | 6,012 |
+| 500000 | 600 + 600 | 903 | 8,412 |
+| 1089 | 2,000 + 2,000 | 903 | 19,612 |
+
+```bash
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+fixed=$(git rev-parse HEAD)
+fixtures=99b6a0a16b2d9cfdfd0a23fcee8b1af589ee2f44
+export GOTOOLCHAIN=go1.26.9 GOWORK=off CGO_ENABLED=0 GOFLAGS=-mod=readonly GOMAXPROCS=4
+unset FERRET_COMPILER_SNAPSHOT_{JOINS,QUERIES,LABELS,PROGRAMS}
+case "$1/$2" in
+  1089/300)   expected=6012 ;;
+  500000/600) expected=8412 ;;
+  1089/2000)  expected=19612 ;;
+  *) exit 2 ;;
+esac
+export FERRET_COMPILER_SNAPSHOT_SEED=$1 FERRET_COMPILER_SNAPSHOT_COUNT=$2
+out=$(mktemp -d)
+echo "Compiler $fixed, seed $1, count $2, output $out"
+for arm in original current; do
+  mkdir "$out/$arm"
+  git archive "$fixed" | tar -x -C "$out/$arm"
+  if [[ $arm == original ]]; then
+    git archive "$fixtures" test/integration/compiler/compiler_{evaluation_order,scaling_bench,scaling_semantics,scaling_workloads,snapshot,snapshot_generator}_test.go |
+      tar -x -C "$out/$arm"
+  fi
+  file="$out/$arm.jsonl"
+  (
+    cd "$out/$arm"
+    if [[ $arm == original ]]; then export FERRET_COMPILER_SNAPSHOT_JOINS=1; fi
+    FERRET_COMPILER_SNAPSHOT_OUT="$file" go test -v -count=1 -timeout=60m \
+      -run '^TestCompilerSnapshots$' ./test/integration/compiler
+  ) | tee "$out/$arm.log"
+  grep -q '^--- PASS: TestCompilerSnapshots ' "$out/$arm.log"
+  test "$(wc -l < "$file")" -eq "$expected"
+  jq -es --argjson n "$expected" --argjson seed "$1" --argjson count "$2" '
+    def seeds($kind):
+      [.[].id | select(startswith($kind + "-joins")) | split("/")[1] | tonumber] | sort;
+    length == $n and all(.id | startswith("external/") | not) and
+    (group_by(.id) | all((map(.mode) | sort) == ["basic","debug","full","none"])
+      and (map(.[0]) | seeds("generated") == [range($seed; $seed+$count)]
+        and seeds("malformed") == [range($seed; $seed+$count)]))' "$file"
+done
+cmp "$out/original.jsonl" "$out/current.jsonl"
+shasum -a 256 "$out/"*.jsonl
+```
+
+Require exit zero, both named passes, complete seed and mode coverage,
+and byte equality before recording a match. Each test also compares
+results and ordered calls across modes. Save both files, SHA-256 hashes
+and the log with the compiler revision. If a difference remains, preserve
+the smallest reproducer with its ID, mode and original records.
+
+For a **compiler change** such as a scaling follow-up, use the same
+revised fixtures on its base and head. Run the count-2,000 command on
+each revision and compare the two `current.jsonl` files with `cmp` after
+both checks succeed. A match within one revision alone only checks the
+fixture change.
+
+## Historical verification
 
 Go 1.26.9 unless stated, `-p=2`, on the host above. The focused packages are
 `./pkg/compiler/... ./pkg/parser/... ./pkg/bytecode/... ./pkg/vm/...
@@ -272,20 +366,20 @@ Go 1.26.9 unless stated, `-p=2`, on the host above. The focused packages are
 | `go test -count=1 ./...` with the in-process comparisons | proposal | exit 0, 87 packages | |
 | `GOOS=linux GOARCH=386 go build ./...` and `go test -run '^$' -exec=true ./...` | proposal | exit 0, 87 packages | |
 | `gofmt -l`, `goimports -l`, `fieldalignment` on the changed packages | proposal | no finding | |
-| `go test -count=1 ./test/integration/compiler/...` | this branch | exit 0 | 15 s |
-| `CGO_ENABLED=1 go test -race -count=1 ./test/integration/compiler/...` | this branch | exit 0 | 117 s |
-| `go test -count=1 ./test/integration/compiler/...`, Go 1.27.4 | this branch | exit 0 | 16 s |
-| `GOOS=linux GOARCH=386 go test -run '^$' -exec=true ./test/integration/compiler/...` | this branch | exit 0, compiled and not run | 2 s |
-| `gofmt -l`, `goimports -l`, `go vet`, `revive`, `staticcheck`, `fieldalignment` on the fixtures | this branch | no finding | |
+| `go test -count=1 ./test/integration/compiler/...` | `99b6a0a1` | exit 0 | 15 s |
+| `CGO_ENABLED=1 go test -race -count=1 ./test/integration/compiler/...` | `99b6a0a1` | exit 0 | 117 s |
+| `go test -count=1 ./test/integration/compiler/...`, Go 1.27.4 | `99b6a0a1` | exit 0 | 16 s |
+| `GOOS=linux GOARCH=386 go test -run '^$' -exec=true ./test/integration/compiler/...` | `99b6a0a1` | exit 0, compiled and not run | 2 s |
+| `gofmt -l`, `goimports -l`, `go vet`, `revive`, `staticcheck`, `fieldalignment` on the fixtures | `99b6a0a1` | no finding | |
 
-The rows for the base and the proposal are the unmodified revisions, without
-the fixtures. The rows for this branch, and every behavior comparison in
-`differential.csv`, were run with the fixtures as published. The four added
-tests take 2.5 s, and 18.5 s under the race detector, where the whole
-package takes 115 s. The 32-bit build of the fixtures was compiled but not run
-locally. Three cases of `TestCompilerEvaluationOrder` are skipped by name
-for the peephole defect; nothing else was skipped or blocked. No check was
-run on Linux.
+In this historical table, the base and proposal suites ran on the
+unmodified revisions. The original fixtures at `99b6a0a1` also supplied
+the behavior comparisons in `differential.csv`. The
+four added tests took 2.5 s, or 18.5 s under the race detector out of 115 s
+for the package. The 32-bit build was compiled only. Three parent cases
+in `TestCompilerEvaluationOrder` were skipped by default for the peephole
+defect. No check ran on Linux. The [COMP.1a results](README.md#comp1a-after-1255)
+cover the revised defaults and the merged fix.
 
 ## Evidence archive
 
@@ -294,3 +388,7 @@ component patches, the disposable overlays, the probe output and the logs are
 kept outside the repository in `comp-1-57927983-20261226` of the
 maintainer's evidence directory, with a `SHA256SUMS` file, a `REPLAY.md` and
 the scripts that produced them. They are not part of this pull request.
+
+The separate `comp-1a-0b746fb5-20261227` directory holds the COMP.1a
+snapshots, hashes, comparison logs and Go test JSON. Neither archive is
+needed to run the commands above.
