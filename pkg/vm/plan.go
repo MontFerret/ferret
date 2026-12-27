@@ -15,10 +15,12 @@ type (
 		udfCallDescriptors     []callDescriptor
 		udfTailCallDescriptors []callDescriptor
 		paramLoadDescriptors   []paramLoadDescriptor
-		// hostReachable reports whether a run can reach code the host
-		// supplied. Parameters, host functions, and in-memory constants can
-		// carry host values. Programs with only native literals need no route.
+		// Debugger commands keep a separate route whenever parameters,
+		// functions or in-memory constants can carry host code.
 		hostReachable bool
+		// Ordinary runs can also skip the route if no instruction passes
+		// the execution context to an operation that could retain it.
+		needsRunRoute bool
 	}
 
 	paramLoadDescriptor struct {
@@ -252,14 +254,37 @@ func buildExecPlan(program *bytecode.Program) (execPlan, error) {
 		paramLoadDesc = nil
 	}
 
+	hostReachable := len(program.Params) > 0 || len(program.Functions.Host) > 0 || hasHostConstants(constants)
+
 	return execPlan{
 		instructions:           instructions,
 		hostCallDescriptors:    hostCallDesc,
 		udfCallDescriptors:     udfCallDesc,
 		udfTailCallDescriptors: udfTailCallDesc,
 		paramLoadDescriptors:   paramLoadDesc,
-		hostReachable:          len(program.Params) > 0 || len(program.Functions.Host) > 0 || hasHostConstants(constants),
+		hostReachable:          hostReachable,
+		needsRunRoute:          hostReachable && mayExposeRunContext(instructions),
 	}, nil
+}
+
+// Check the entire plan, including untaken branches. Even without a host
+// call, an iterator or comparison can pass the context to a host value.
+// Only exempt instructions whose implementation keeps the context in the VM.
+func mayExposeRunContext(instructions []execInstruction) bool {
+	for i := range instructions {
+		switch instructions[i].Opcode {
+		case bytecode.OpLoadNone, bytecode.OpLoadBool, bytecode.OpLoadZero,
+			bytecode.OpLoadConst, bytecode.OpLoadParam,
+			bytecode.OpMove, bytecode.OpMoveTracked, bytecode.OpCastBool,
+			bytecode.OpJump, bytecode.OpJumpIfFalse, bytecode.OpJumpIfTrue,
+			bytecode.OpJumpIfNone, bytecode.OpReturn:
+			continue
+		default:
+			return true
+		}
+	}
+
+	return false
 }
 
 // hasHostConstants admits arbitrary in-memory values without invoking their

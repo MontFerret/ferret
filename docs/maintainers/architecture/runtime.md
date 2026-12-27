@@ -143,6 +143,12 @@ catching, host-function dispatch, iterators, collectors, streams, and other
 execution state. The compiler owns emission; the VM owns the runtime meaning of
 the emitted instructions.
 
+The VM reuses host function bindings only after a complete bind to the same
+function registry. Rebinding updates slots in place. If it fails, the VM keeps
+the last successful registry reference but invalidates the bindings. The next
+run must bind every referenced host function again, even when it returns to
+that registry.
+
 Normal execution errors are returned as user-facing runtime errors with source
 context where possible. Internal invariant violations remain a distinct class.
 The VM's panic policy may recover runtime failures or propagate invariants, so
@@ -182,6 +188,15 @@ lists each boundary and its channel.
 The VM observes cancellation at its own safepoints. Context-aware host
 operations receive the execution context and are responsible for observing
 cancellation while they retain control.
+
+The execution plan decides once whether an ordinary run needs a private
+cleanup route. Even with host-supplied values, a plan consisting only of
+simple loads, moves, boolean coercion, simple branches and returns can keep
+the caller's context. These instructions never hand that context to a host
+operation. For a potentially host-reachable plan, any other instruction
+keeps the route, including calls in untaken branches, iteration, comparisons
+and source points. New opcodes default to keeping it. Debugger commands
+retain their own route whenever the program can reach host code.
 
 Tail replacement can shorten a register window while retaining its backing
 capacity. The VM's internal window pool scrubs and returns the full capacity
