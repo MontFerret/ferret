@@ -2,6 +2,22 @@ package optimization
 
 import "github.com/MontFerret/ferret/v2/pkg/bytecode"
 
+// coalescingInterference returns the interference answers register coalescing
+// needs for cfg. Renumbering colors the whole graph only when control flow
+// branches; without branches, move coalescing asks only about the two sides of
+// each move.
+//
+// cfg and liveness are arguments on purpose. The pass replaces both after it
+// coalesces moves, and a closure over them would keep the superseded liveness
+// sets reachable while the next ones are computed.
+func coalescingInterference(cfg *ControlFlowGraph, liveness map[int]*LivenessInfo, numRegisters int) map[int]map[int]bool {
+	if isLinearCFG(cfg) {
+		return buildMoveInterference(cfg, liveness)
+	}
+
+	return buildInterferenceGraph(cfg, liveness, numRegisters)
+}
+
 // movePairs returns, for every register of a register-to-register move, the
 // registers it is moved to or from. These are the only pairs whose interference
 // move coalescing asks about.

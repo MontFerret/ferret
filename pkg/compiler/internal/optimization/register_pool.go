@@ -2,14 +2,18 @@ package optimization
 
 import "container/heap"
 
-// registerPool hands out the lowest register that is neither pinned nor in use,
-// without scanning up from the first register on every request.
-type registerPool struct {
-	pinned map[int]bool
-	inUse  map[int]bool
-	freed  intHeap
-	next   int // every free register below next is in freed
-}
+type (
+	// registerPool hands out the lowest register that is neither pinned nor in
+	// use, without scanning up from the first register on every request.
+	registerPool struct {
+		pinned map[int]bool
+		inUse  map[int]bool
+		freed  intHeap
+		next   int // every free register below next is in freed
+	}
+
+	intHeap []int
+)
 
 func newRegisterPool(pinned map[int]bool) *registerPool {
 	return &registerPool{pinned: pinned, inUse: make(map[int]bool), next: 1}
@@ -36,15 +40,17 @@ func (p *registerPool) claim(reg int) {
 	p.inUse[reg] = true
 }
 
+// release frees reg, whether or not lowest handed it out. Only a register
+// below next goes into freed. The upward scan of lowest reaches the others,
+// and an entry above next would be returned ahead of the free registers
+// between next and it.
 func (p *registerPool) release(reg int) {
 	p.inUse[reg] = false
 
-	if reg > 0 {
+	if reg > 0 && reg < p.next {
 		heap.Push(&p.freed, reg)
 	}
 }
-
-type intHeap []int
 
 func (h intHeap) Len() int           { return len(h) }
 func (h intHeap) Less(i, j int) bool { return h[i] < h[j] }
