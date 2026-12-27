@@ -103,6 +103,59 @@ var addConstRewriteCases = []peepholeOpcodeCase{
 			bytecode.OpReturn,
 		},
 	},
+	{
+		// R1 + (R3 ? R1 : 1) after constant propagation: the addition is the
+		// join of both arms, and only the fallthrough arm loads the constant.
+		name: "does not rewrite when add is jump target",
+		program: func() *bytecode.Program {
+			return &bytecode.Program{
+				Constants: []runtime.Value{
+					runtime.NewInt(1),
+				},
+				Bytecode: []bytecode.Instruction{
+					bytecode.NewInstruction(bytecode.OpJumpIfFalse, bytecode.Operand(3), bytecode.NewRegister(3)),
+					bytecode.NewInstruction(bytecode.OpMove, bytecode.NewRegister(2), bytecode.NewRegister(1)),
+					bytecode.NewInstruction(bytecode.OpJump, bytecode.Operand(5)),
+					bytecode.NewInstruction(bytecode.OpLoadConst, bytecode.NewRegister(5), bytecode.NewConstant(0)),
+					bytecode.NewInstruction(bytecode.OpLoadConst, bytecode.NewRegister(2), bytecode.NewConstant(0)),
+					bytecode.NewInstruction(bytecode.OpAdd, bytecode.NewRegister(4), bytecode.NewRegister(1), bytecode.NewRegister(2)),
+					bytecode.NewInstruction(bytecode.OpReturn, bytecode.NewRegister(4)),
+				},
+			}
+		},
+		wantModified: false,
+		wantOpcodes: []bytecode.Opcode{
+			bytecode.OpJumpIfFalse,
+			bytecode.OpMove,
+			bytecode.OpJump,
+			bytecode.OpLoadConst,
+			bytecode.OpLoadConst,
+			bytecode.OpAdd,
+			bytecode.OpReturn,
+		},
+	},
+	{
+		name: "rewrites when only the instruction after add is jump target",
+		program: func() *bytecode.Program {
+			return &bytecode.Program{
+				Constants: []runtime.Value{
+					runtime.NewInt(1),
+				},
+				Bytecode: []bytecode.Instruction{
+					bytecode.NewInstruction(bytecode.OpJumpIfFalse, bytecode.Operand(3), bytecode.NewRegister(4)),
+					bytecode.NewInstruction(bytecode.OpLoadConst, bytecode.NewRegister(2), bytecode.NewConstant(0)),
+					bytecode.NewInstruction(bytecode.OpAdd, bytecode.NewRegister(4), bytecode.NewRegister(1), bytecode.NewRegister(2)),
+					bytecode.NewInstruction(bytecode.OpReturn, bytecode.NewRegister(4)),
+				},
+			}
+		},
+		wantModified: true,
+		wantOpcodes: []bytecode.Opcode{
+			bytecode.OpJumpIfFalse,
+			bytecode.OpAddConst,
+			bytecode.OpReturn,
+		},
+	},
 }
 
 var redundantDefRemovalCases = []peepholeOpcodeCase{

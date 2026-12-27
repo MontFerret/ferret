@@ -236,7 +236,9 @@ func rewriteJumpUsingPreviousConstLoad(state *peepholeRunState, index int, compa
 }
 
 func tryRewriteAddConst(state *peepholeRunState, index int) bool {
-	if index+1 >= state.bytecodeLen || state.targets[index] {
+	// A path that enters at the addition brings its own right operand, so the
+	// constant may replace that operand only when the load always runs first.
+	if index+1 >= state.bytecodeLen || state.targets[index] || state.targets[index+1] {
 		return false
 	}
 
