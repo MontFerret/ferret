@@ -13,6 +13,7 @@ type (
 		Regexps         []*CachedRegexp
 		LoadKeyICs      []*LoadKeyCache
 		LoadKeyConstICs []*LoadKeyConstCache
+		FunctionsBound  bool
 		RegexpsWarmed   bool
 	}
 

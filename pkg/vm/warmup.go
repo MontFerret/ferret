@@ -133,6 +133,8 @@ func ensureHostFunctionsBound(vm *VM, env *Environment) error {
 	}
 
 	if len(vm.cache.HostFunctions) != len(vm.program.Functions.Host) {
+		vm.cache.FunctionsBound = false
+
 		var warmupErrs diagnostics.WarmupErrorSet
 
 		descriptor := hostCallDescriptors[0]
@@ -148,9 +150,13 @@ func ensureHostFunctionsBound(vm *VM, env *Environment) error {
 		return &warmupErrs
 	}
 
-	if vm.cache.FunctionsRef == env.Functions {
+	if vm.cache.FunctionsBound && vm.cache.FunctionsRef == env.Functions {
 		return nil
 	}
+
+	// Rebinding writes slots in place. On failure FunctionsRef still names
+	// the last successful registry, but its slots may have been replaced.
+	vm.cache.FunctionsBound = false
 
 	// Returning the diagnostic set by address makes it escape. Keep its
 	// allocation off the cache hit path.
@@ -195,6 +201,7 @@ func ensureHostFunctionsBound(vm *VM, env *Environment) error {
 	}
 
 	vm.cache.FunctionsRef = env.Functions
+	vm.cache.FunctionsBound = true
 
 	return nil
 }
@@ -224,6 +231,10 @@ func resolveHostFn[T runtime.FunctionConstraint](
 func warmupBindHostCall(descriptor callDescriptor, functions *runtime.Functions) (mem.CachedHostFunction, error) {
 	if descriptor.DisplayName == "" {
 		return mem.CachedHostFunction{}, ErrInvalidFunctionName
+	}
+
+	if functions == nil {
+		return mem.CachedHostFunction{}, ErrUnresolvedFunction
 	}
 
 	argCount := descriptor.ArgCount

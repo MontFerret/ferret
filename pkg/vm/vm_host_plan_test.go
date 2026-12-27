@@ -253,14 +253,7 @@ func TestWarmupHostCacheHitDoesNotAllocate(t *testing.T) {
 		t.Fatal("initial warmup did not cache the binding")
 	}
 
-	allocs := testing.AllocsPerRun(100, func() {
-		if err := ensureHostFunctionsBound(instance, env); err != nil {
-			t.Fatal(err)
-		}
-	})
-	if allocs != 0 {
-		t.Fatalf("cached host binding allocations per run = %.0f, want 0", allocs)
-	}
+	assertHostCacheHitDoesNotAllocate(t, instance, env)
 }
 
 func TestWarmupRejectsHostCacheSizeMismatch(t *testing.T) {
@@ -283,6 +276,10 @@ func TestWarmupRejectsHostCacheSizeMismatch(t *testing.T) {
 	if err == nil || !strings.Contains(pkgdiagnostics.Format(err), "invalid host cache size") {
 		t.Fatalf("expected invalid host cache size error, got %v", err)
 	}
+
+	// Replacing the invalid storage requires a fresh bind even for the same registry.
+	instance.cache.HostFunctions = make([]mem.CachedHostFunction, len(program.Functions.Host))
+	mustResultRootAndClose(t, mustRunResult(t, instance, env))
 }
 
 func TestWarmupRejectsTopLevelSentinelAsHostBindingID(t *testing.T) {
@@ -465,6 +462,79 @@ func TestWarmupPreservesFunctionsRefAcrossFailedAndRecoveredRuns(t *testing.T) {
 	}
 }
 
+func TestWarmupRebindsOriginalRegistryAfterPartialFailure(t *testing.T) {
+	for _, level := range optimizationLevels {
+		t.Run(level.String(), func(t *testing.T) {
+			// G must bind during warmup even when only F executes.
+			program := mustCompileAt(t, level, "RETURN @flag ? F() : G()")
+			instance := mustNewVM(t, program)
+			defer instance.Close()
+
+			var callsA, callsB int
+			envA := mustNewEnvironment(t,
+				WithParam("flag", runtime.True),
+				WithFunction("F", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
+					callsA++
+
+					return runtime.Int(1), nil
+				}),
+				WithFunction("G", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
+					return runtime.Int(2), nil
+				}),
+			)
+			envB := mustNewEnvironment(t,
+				WithParam("flag", runtime.True),
+				WithFunction("F", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
+					callsB++
+
+					return runtime.Int(20), nil
+				}),
+			)
+
+			first := mustResultRootAndClose(t, mustRunResult(t, instance, envA))
+			assertRuntimeValueEquals(t, first, runtime.Int(1))
+
+			result, err := instance.Run(t.Context(), envB)
+			assertUnresolvedFunctionError(t, err)
+			if result != nil || callsA != 1 || callsB != 0 {
+				t.Fatalf("failed bind returned %v, F calls A=%d B=%d", result, callsA, callsB)
+			}
+
+			again := mustResultRootAndClose(t, mustRunResult(t, instance, envA))
+			if again != runtime.Int(1) || callsA != 2 || callsB != 0 {
+				t.Fatalf("A after failed B returned %v, F calls A=%d B=%d", again, callsA, callsB)
+			}
+
+			envA.Params["flag"] = runtime.False
+			other := mustResultRootAndClose(t, mustRunResult(t, instance, envA))
+			assertRuntimeValueEquals(t, other, runtime.Int(2))
+			assertHostCacheHitDoesNotAllocate(t, instance, envA)
+		})
+	}
+}
+
+func TestWarmupNilRegistryAfterFailedInitialBind(t *testing.T) {
+	program := newHostCallProgram(hostCallSpec{name: "F"}, hostCallSpec{name: "G"})
+	instance := mustNewVM(t, program, WithPanicPolicy(PanicPropagate))
+	defer instance.Close()
+
+	calls := 0
+	incomplete := mustNewEnvironment(t, WithFunction("F", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
+		calls++
+
+		return runtime.Int(20), nil
+	}))
+
+	_, err := instance.Run(t.Context(), incomplete)
+	assertUnresolvedFunctionError(t, err)
+
+	// A nil registry must not match the zero-value reference and run F.
+	result, err := instance.Run(t.Context(), &Environment{})
+	if result != nil || !errors.Is(err, ErrUnresolvedFunction) || calls != 0 {
+		t.Fatalf("run without a registry returned %v, error %v, F calls=%d", result, err, calls)
+	}
+}
+
 func TestWarmupRebindReplacesCachedFunctionShapeForCurrentEnvironment(t *testing.T) {
 	program := newHostCallProgram(hostCallSpec{name: "F", args: []runtime.Value{runtime.NewInt(1), runtime.NewInt(2)}})
 	instance := mustNewVM(t, program)
@@ -588,5 +658,18 @@ func TestWarmupPartialFailureLeavesMissingSlotsUnboundUntilRecovery(t *testing.T
 		if !instance.cache.HostFunctions[descriptor.ID].Bound {
 			t.Fatalf("expected host slot %d (%s) to be rebound after recovery", descriptor.ID, descriptor.DisplayName)
 		}
+	}
+}
+
+func assertHostCacheHitDoesNotAllocate(t *testing.T, instance *VM, env *Environment) {
+	t.Helper()
+
+	allocs := testing.AllocsPerRun(100, func() {
+		if err := ensureHostFunctionsBound(instance, env); err != nil {
+			t.Fatal(err)
+		}
+	})
+	if allocs != 0 {
+		t.Fatalf("cached host binding allocations per run = %.0f, want 0", allocs)
 	}
 }
