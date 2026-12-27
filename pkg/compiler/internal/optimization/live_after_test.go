@@ -60,3 +60,21 @@ func TestLiveAfterIndexAgainstLiveSets(t *testing.T) {
 		}
 	}
 }
+
+// TestInstructionDefinesAtMostOneRegister pins what the index relies on when
+// it counts an instruction that reads and writes a register as a read: no
+// register appears twice among an instruction's definitions. An opcode with two
+// definitions would break that whenever both operands name the same register.
+func TestInstructionDefinesAtMostOneRegister(t *testing.T) {
+	r1, r2, r3 := bytecode.NewRegister(1), bytecode.NewRegister(2), bytecode.NewRegister(3)
+
+	for opcode := range 256 {
+		for _, operands := range [][3]bytecode.Operand{{r1, r2, r3}, {r1, r1, r1}, {r1, r1, r2}, {r1, r2, r1}, {r1, r2, r2}} {
+			inst := bytecode.NewInstruction(bytecode.Opcode(opcode), operands[0], operands[1], operands[2])
+
+			if _, defs := instructionUseDef(inst); len(defs) > 1 {
+				t.Fatalf("%s defines %v, want at most one register", inst.Opcode, defs)
+			}
+		}
+	}
+}
