@@ -115,9 +115,11 @@ proposal, such as `candidate, first two call arguments swapped`, or the
 repaired base, `base with the peephole guard`.
 
 Some figures of the report are in none of the three tables. They are in the
-evidence archive: peak resident memory per arm in `logs/peak-rss.tsv` and
-`logs/peak-rss-bfunc.tsv`, the output of those runs and the two runs behind
-the timing of B's repair in `raw/peak-rss/`, parse cost per statement and
+evidence archive. The separate peak-memory runs by arm are in
+`logs/peak-rss.tsv` and `logs/peak-rss-bfunc.tsv`. Their raw output is in
+`raw/peak-rss/`, alongside the two argument-list timings for B's repair,
+`raw/peak-rss/repair-warm-B.txt` and `raw/peak-rss/repair-warm-Bfunc.txt`.
+The archive also holds parse cost per statement and
 prediction mode in `logs/probe-sll-base.log` and
 `logs/probe-variants-base.log`, right-nested
 chains in `logs/probe-nested-base.log` and `logs/probe-nested-candidate.log`,

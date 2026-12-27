@@ -407,21 +407,24 @@ writing it.
 
 - Timing is from one macOS/arm64 host shared with other work; 7 of 1,858
   samples started below 75% idle CPU. Linux was not measured.
-- Component, level, growth and limit cells are one pair each and have no
-  spread. The conclusions drawn from them rest on effects of ×3 or more. C
-  alone at ×1.2 and the limit probes at ×1.0 to ×1.1 are within what one pair
-  can show and are reported as measured. The headline and small-query cells
-  carry the repeated pairs.
+- Component and level checks used three pairs for `RETURN 1` and the
+  32-element cases. Larger component and level cases, the growth screens
+  and the limit probes used one pair each, so they give no measure of
+  spread. Conclusions from single pairs rest on effects of ×3 or more.
+  C alone at ×1.2 and the limit probes at ×1.0 to ×1.1 are observations
+  from one pair. The headline and small-query comparisons used repeated pairs.
 - The contributed `ConditionalDeclarations` shape is 127 KiB of source at
   4,000 elements; it was run because the claim is stated at that size. Six
   screening samples of other shapes above 64 KiB are left out of the tables
   and support no conclusion.
-- B's repair was measured on one shape at one size, five runs per arm, and
-  its behavior was compared with the base on a 1,200-query corpus only.
-- Peak memory per arm, the timing of B's repair, the combinations of revision
-  advances, the parse-cost probes, the right-nested probe and the profile
-  shares are in none of the three tables. The replay notes name their
-  files in the evidence archive.
+- The peak-memory check for B's repair used five runs per arm at 500 live
+  variables. The 538 and 534 ms timings came from one separate warm pair
+  at 4,000 arguments, with three timed compilations per arm. The behavior
+  comparison for the repair covered 1,200 queries.
+- `measurements.csv` includes process peak memory for its benchmark rows.
+  The separate peak-memory runs by arm, the timing of B's repair, the
+  revision combinations, parse-cost and right-nesting probes and profile
+  shares are in the [evidence archive](replay.md#evidence-archive).
 - Equality was shown on a corpus, not proved. The generated queries use
   declarations, loops, calls, recovery, mutation, `COLLECT` and `MATCH`; they
   do not use streams, waits or dispatch.
