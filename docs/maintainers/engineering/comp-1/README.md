@@ -18,7 +18,7 @@ per compilation.
 | B · move interference | **Revise**, then adopt with C | The full interference graph of a program without branches | `F(1, 1, …)` 2,998 → 523 ms | −208 B, −4 objects |
 | C · liveness index and register pool | **Adopt**, with B | A live set per instruction and a scan per register request | `F(1, 1, …)` 3,009 → 2,502 ms | +520 B, +5 objects |
 | D · persistent constant table | **Adopt** | A copy of every known constant at every block | `a == 1 AND …` 3,871 → 117 ms | +144 B, +4 objects |
-| All four | **Adopt**, in three parts | | ×29, ×269 and ×30 | +464 B (+3.2%), +5 objects |
+| All four | **Adopt**, in three parts, with B's repair | | ×29, ×269 and ×30 | +464 B (+3.2%), +5 objects |
 
 B and C each leave the other's quadratic step in place. Alone they give ×5.7
 and ×1.2 on the argument list; together, ×259 (3,015 → 11.6 ms). A, B with
@@ -125,14 +125,17 @@ revision. The counts add less than their size suggests. All 1,144,205
 lookups in the suites and the corpus, counted on both arms that contain A
 and 451,510 of them answered from the cache, returned what uncached
 inference returns. But the advances overlap. With the advances switched off
-in all 128 combinations, no test failed in 120 of them, among them every
+in all 128 combinations, the four default tests of this pull request and
+the contributor's cache test all passed in 120 of them, among them every
 single removal. The cache gave a wrong answer in the other eight, which are
 exactly those that remove four together: `SetBindingType`, scope entry, scope
 exit and the declaration of a local, the four a retyping subquery passes
 through. With any one of those four kept and the other six removed, a
-1,200-query corpus still compiled to the base's snapshot file. An independent
-AI reviewer found this and the evaluation repeated it. So no test here pins
-an individual advance.
+1,200-query corpus still compiled to the base's snapshot file. Removing the
+other three, `ReplaceRowScope`, `restoreProjected` and
+`AssignGlobalWithOptions`, changed no outcome in any combination. An
+independent AI reviewer found the overlap and the evaluation repeated it. So
+no test here pins an individual advance.
 What the tests do catch is a cache that ignores the revision: 112 of
 4,800 records differ, among them `["p251",5]` for `["p26",5]` where a
 subquery retypes a variable in the middle of one expression. The follow-up
@@ -180,9 +183,9 @@ check the register range that `lookup` checks, so a write above the declared
 range would replace another register's constant. No caller can do that
 today, because the table is sized from the registers the program defines.
 
-**Combined · Adopt, in three parts.** No component slows another's case and
-only B and C depend on each other, so removing one from the full set would
-change no verdict. The contributor's four test files each detect a
+**Combined · Adopt, in three parts, with B's repair.** No component slows
+another's case and only B and C depend on each other, so removing one from
+the full set would change no verdict. The contributor's four test files each detect a
 deliberately broken copy of their component.
 
 ## Ordinary queries
@@ -371,8 +374,9 @@ writing it.
   and support no conclusion.
 - B's repair was measured on one shape at one size, five runs per arm, and
   its behavior was compared with the base on a 1,200-query corpus only.
-- Peak memory per arm, the parse-cost probes, the right-nested probe and the
-  profile shares are in none of the three tables. The replay notes name their
+- Peak memory per arm, the timing of B's repair, the combinations of revision
+  advances, the parse-cost probes, the right-nested probe and the profile
+  shares are in none of the three tables. The replay notes name their
   files in the evidence archive.
 - Equality was shown on a corpus, not proved. The generated queries use
   declarations, loops, calls, recovery, mutation, `COLLECT` and `MATCH`; they

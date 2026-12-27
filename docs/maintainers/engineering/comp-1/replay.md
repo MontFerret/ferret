@@ -112,8 +112,10 @@ repaired base, `base with the peephole guard`.
 
 Some figures of the report are in none of the three tables. They are in the
 evidence archive: peak resident memory per arm in `logs/peak-rss.tsv` and
-`logs/peak-rss-bfunc.tsv`, parse cost per statement and prediction mode in
-`logs/probe-sll-base.log` and `logs/probe-variants-base.log`, right-nested
+`logs/peak-rss-bfunc.tsv`, the output of those runs and the two runs behind
+the timing of B's repair in `raw/peak-rss/`, parse cost per statement and
+prediction mode in `logs/probe-sll-base.log` and
+`logs/probe-variants-base.log`, right-nested
 chains in `logs/probe-nested-base.log` and `logs/probe-nested-candidate.log`,
 the combinations of revision advances in `logs/a-advance-sweep.tsv`, and
 profile shares in `profiles/`.
@@ -156,6 +158,30 @@ process. The 16 KiB `SUM` is `^SumArguments$/^n=5460$`. The benchmarks take
 their sizes from the fixture; `FERRET_COMPILER_SCALING_SIZES` belongs to
 `TestCompilerScalingWorkloadSemantics`. A size above a shape's largest is not
 run for that shape, and only `-test.v` names the shapes.
+
+## Read peak memory
+
+Peak resident memory is the `maximum resident set size` of one benchmark
+process. For the verdict on B it was read with `/usr/bin/time -l` around one
+cold compilation of 500 variables live across 500 conditionals. Set `work`
+to the directory the script printed, then run:
+
+```bash
+GOMAXPROCS=4 /usr/bin/time -l "${work:?}/base.test" -test.run='^$' -test.bench='^BenchmarkCompilerScalingCold$/^LiveAcrossBranches$/^n=500$/^Full$' -test.benchtime=1x
+```
+
+Run it again with `candidate.test`. The report's ranges count the runs in
+the two `peak-rss` files and the `limits-cold` and `limits-warm` rows of
+`measurements.csv` at that size: 282 to 337 MB on the base, 367 to 371 MB on
+an arm with B as proposed, 293 to 341 MB with B repaired. In those runs the
+compilation took 1.0 to 1.2 s. Five later runs per arm on a fully loaded
+host, where it took 1.4 to 3.6 s, read 300 to 315 MB on the base and 364 to
+387 MB with the proposal, so compare arms measured together, not a reading
+against these ranges. At 1,000 variables
+there is one pair, 1.1 GB on the base and 1.4 GB with the proposal; the
+repair was not run there, so there is no expected value for it. A follow-up
+that repairs B should give this reading at both sizes for the base, for B
+with C as proposed and for B with C repaired.
 
 ## Replay the behavior comparison
 
@@ -204,10 +230,13 @@ for the same text in every run. `FERRET_COMPILER_SNAPSHOT_PROGRAMS=1` writes
 the query and the program text into each record.
 
 `FERRET_COMPILER_SNAPSHOT_JOINS=1` enables the queries that reach the
-peephole defect described in the report. With it both tests fail on the base
+peephole defect described in the report. With it
+`TestCompilerEvaluationOrder` and `TestCompilerSnapshots` fail on the base
 and on the proposal, by design; the files of two revisions still compare.
 The block above stops at the first failing run, so write each file with its
-own command then.
+own command then. A file then holds twelve records more than without the
+variable, 19,612 at a count of 2,000. The exit status no longer tells a run
+that failed as designed from one that wrote nothing, so check that count.
 
 A change that alters compiled programs on purpose, such as a fix for that
 defect, differs in `programSha256` in every record it touches. To compare
@@ -216,6 +245,8 @@ behavior alone, drop the program from both files first:
 ```bash
 jq -c 'del(.programSha256, .program)' "${work:?}/base.jsonl" > "${work:?}/base.behavior.jsonl"
 ```
+
+Repeat that for `candidate.jsonl`, then compare the two results with `cmp`.
 
 The in-process comparisons used disposable overlays that renamed the base
 optimizer and the base inference into each arm and compared their results
