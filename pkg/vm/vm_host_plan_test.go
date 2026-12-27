@@ -237,6 +237,32 @@ func assertInitializationInvariant(t *testing.T, err error, message string) {
 	}
 }
 
+func TestWarmupHostCacheHitDoesNotAllocate(t *testing.T) {
+	instance := mustNewVM(t, newHostCallProgram(hostCallSpec{name: "F"}))
+	defer instance.Close()
+
+	env := mustNewEnvironment(t, WithFunction("F", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
+		return runtime.None, nil
+	}))
+
+	if err := ensureHostFunctionsBound(instance, env); err != nil {
+		t.Fatal(err)
+	}
+
+	if instance.cache.FunctionsRef != env.Functions || !instance.cache.HostFunctions[0].Bound {
+		t.Fatal("initial warmup did not cache the binding")
+	}
+
+	allocs := testing.AllocsPerRun(100, func() {
+		if err := ensureHostFunctionsBound(instance, env); err != nil {
+			t.Fatal(err)
+		}
+	})
+	if allocs != 0 {
+		t.Fatalf("cached host binding allocations per run = %.0f, want 0", allocs)
+	}
+}
+
 func TestWarmupRejectsHostCacheSizeMismatch(t *testing.T) {
 	program := newHostCallProgram(hostCallSpec{name: "F"})
 	instance := mustNewVM(t, program)
