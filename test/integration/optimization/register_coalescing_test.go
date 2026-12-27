@@ -54,6 +54,28 @@ RETURN c
 	})
 }
 
+// TestRegisterCoalescingKeepsLiveValuesApart runs programs whose result is
+// wrong when coalescing lets two registers share one while both values are
+// still read. The parameter keeps constant propagation from resolving them.
+func TestRegisterCoalescingKeepsLiveValuesApart(t *testing.T) {
+	param := vm.WithParams(map[string]runtime.Value{"p": runtime.NewInt(7)})
+
+	exec.RunSpecsLevels(t, []spec.Spec{
+		exec.Array(`
+VAR m = @p
+LET a = m
+m = m + 1
+RETURN [a, m]
+`, []any{7, 8}, "A copy keeps its value when its source is reassigned without a branch").Env(param),
+		exec.Array(`
+LET m = @p
+LET a = m
+LET c = (a > 3 ? 1 : 2)
+RETURN [a, m, c]
+`, []any{7, 7, 1}, "A copied register that is read after a branch stays defined").Env(param),
+	}, spec.AllOptimizationLevels()...)
+}
+
 func TestRegisterCoalescing(t *testing.T) {
 	RunUseCases(t, compiler.Full, []spec.Spec{
 		Registers("LET foo = 'bar' RETURN `${foo} baz`", 1, "bar baz", "Should coalesce registers across string interpolation"),

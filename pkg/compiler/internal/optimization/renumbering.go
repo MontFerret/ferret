@@ -288,31 +288,14 @@ func applyLinearRenumbering(program *bytecode.Program, unsafeRegs map[int]bool) 
 		return updateRegisterCount(program)
 	}
 
-	liveAfter := computeLinearLiveAfter(program.Bytecode)
+	liveAfter := newLiveAfterIndex(program.Bytecode, nil)
 	mapping := make(map[int]int)
-	inUse := make(map[int]bool)
+	pool := newRegisterPool(unsafeRegs)
 	modified := false
 
 	for reg := range unsafeRegs {
 		mapping[reg] = reg
-		inUse[reg] = true
-	}
-
-	allocate := func() int {
-		newReg := 1
-
-		for {
-			if unsafeRegs[newReg] {
-				newReg++
-				continue
-			}
-
-			if !inUse[newReg] {
-				return newReg
-			}
-
-			newReg++
-		}
+		pool.claim(reg)
 	}
 
 	for i := 0; i < len(program.Bytecode); i++ {
@@ -337,13 +320,12 @@ func applyLinearRenumbering(program *bytecode.Program, unsafeRegs map[int]bool) 
 			}
 
 			if _, ok := mapping[reg]; !ok {
-				newReg := allocate()
+				newReg := pool.lowest()
 				mapping[reg] = newReg
-				inUse[newReg] = true
+				pool.claim(newReg)
 			}
 		}
 
-		liveAfterSet := liveAfter[i]
 		// Collect reuse candidates from source regs that die after this instruction.
 		reuseCandidates := make([]int, 0)
 
@@ -352,7 +334,7 @@ func applyLinearRenumbering(program *bytecode.Program, unsafeRegs map[int]bool) 
 				continue
 			}
 
-			if !liveAfterSet[reg] {
+			if !liveAfter.live(i, reg) {
 				if newReg, ok := mapping[reg]; ok {
 					reuseCandidates = append(reuseCandidates, newReg)
 				}
@@ -380,9 +362,9 @@ func applyLinearRenumbering(program *bytecode.Program, unsafeRegs map[int]bool) 
 				continue
 			}
 
-			newReg := allocate()
+			newReg := pool.lowest()
 			defRenames[reg] = newReg
-			inUse[newReg] = true
+			pool.claim(newReg)
 		}
 
 		// Rewrite operands.
@@ -421,56 +403,31 @@ func applyLinearRenumbering(program *bytecode.Program, unsafeRegs map[int]bool) 
 			}
 		}
 
-		// Free mappings for regs not live after this instruction.
-		for reg, newReg := range mapping {
-			if unsafeRegs[reg] {
+		// Free mappings for regs not live after this instruction. A mapped
+		// register was live before it, so only one it reads can have died.
+		for _, reg := range uses {
+			if unsafeRegs[reg] || liveAfter.live(i, reg) {
 				continue
 			}
 
-			if !liveAfterSet[reg] {
+			if newReg, ok := mapping[reg]; ok {
 				delete(mapping, reg)
-				inUse[newReg] = false
+				pool.release(newReg)
 			}
 		}
 
 		// Apply mappings for definitions that are live after this instruction.
 		for reg, newReg := range defRenames {
-			if !liveAfterSet[reg] {
-				inUse[newReg] = false
+			if !liveAfter.live(i, reg) {
+				pool.release(newReg)
 
 				continue
 			}
 
 			mapping[reg] = newReg
-			inUse[newReg] = true
+			pool.claim(newReg)
 		}
 	}
 
 	return updateRegisterCount(program) || modified
-}
-
-func computeLinearLiveAfter(instructions []bytecode.Instruction) []map[int]bool {
-	live := make(map[int]bool)
-	liveAfter := make([]map[int]bool, len(instructions))
-
-	for i := len(instructions) - 1; i >= 0; i-- {
-		snapshot := make(map[int]bool, len(live))
-
-		for reg := range live {
-			snapshot[reg] = true
-		}
-
-		liveAfter[i] = snapshot
-		uses, defs := instructionUseDef(instructions[i])
-
-		for _, reg := range defs {
-			delete(live, reg)
-		}
-
-		for _, reg := range uses {
-			live[reg] = true
-		}
-	}
-
-	return liveAfter
 }
