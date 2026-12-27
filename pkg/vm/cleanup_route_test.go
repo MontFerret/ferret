@@ -3,10 +3,12 @@ package vm
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"testing"
 	"time"
 
+	"github.com/MontFerret/ferret/v2/pkg/bytecode"
 	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
 	"github.com/MontFerret/ferret/v2/pkg/internal/invocation"
 	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
@@ -24,7 +26,22 @@ type (
 	routeCursor struct{ source *routeSource }
 
 	routeKey struct{}
+
+	routeEntryContext struct {
+		context.Context
+		vm     *VM
+		calls  int
+		routed bool
+	}
 )
+
+// The VM samples Done at entry, before it executes the first instruction.
+func (c *routeEntryContext) Done() <-chan struct{} {
+	c.calls++
+	c.routed = c.vm.state.route.owned != nil
+
+	return c.Context.Done()
+}
 
 func (s *routeSource) String() string      { return "route-source" }
 func (s *routeSource) Hash() uint64        { return hashLabel("route-source") }
@@ -327,7 +344,118 @@ func TestHostUnreachableProgramResolvesNoRoute(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if plan.hostReachable {
-		t.Fatal("a program without parameters or host functions was marked host-reachable")
+	if plan.hostReachable || plan.needsRunRoute {
+		t.Fatal("a native literal program was marked for cleanup routing")
+	}
+}
+
+func TestRunCleanupRouteConservativeOpcodes(t *testing.T) {
+	instructions := make([]execInstruction, 3)
+	instructions[0].Opcode = bytecode.OpLoadParam
+	instructions[2].Opcode = bytecode.OpReturn
+
+	for _, op := range []bytecode.Opcode{
+		bytecode.OpHCall, bytecode.OpProtectedHCall, bytecode.OpCall,
+		bytecode.OpSourcePoint, bytecode.OpIter, bytecode.OpLoadProperty,
+		bytecode.OpJumpIfEq, bytecode.OpAdd, 255,
+	} {
+		instructions[1].Opcode = op
+		if !mayExposeRunContext(instructions) {
+			t.Errorf("unexpectedly removed the route for opcode %d", op)
+		}
+	}
+}
+
+func TestRunCleanupRouteSelection(t *testing.T) {
+	for _, tc := range []struct {
+		name, query string
+		want        runtime.Int
+		routed      bool
+	}{
+		{"parameter", "RETURN @value", 42, false},
+		{"conditional", "RETURN @flag ? 0 : @value", 42, false},
+		{"arithmetic", "RETURN @value + 1", 43, true},
+		{"skipped host", "RETURN @flag ? PING() : @value", 42, true},
+	} {
+		for _, level := range optimizationLevels {
+			for _, policy := range []PanicPolicy{PanicRecover, PanicPropagate} {
+				t.Run(fmt.Sprintf("%s/%s/%v", tc.name, level, policy), func(t *testing.T) {
+					program := mustCompileAt(t, level, tc.query)
+					instance := mustNewVM(t, program, WithPanicPolicy(policy))
+					defer instance.Close()
+
+					env := mustNewEnvironment(t,
+						WithParam("value", runtime.Int(42)),
+						WithParam("flag", runtime.False),
+						WithFunction("PING", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
+							return runtime.None, errors.New("called the skipped branch")
+						}),
+					)
+
+					parent := &routeEntryContext{Context: t.Context(), vm: instance}
+					result, err := instance.Run(parent, env)
+					if err != nil {
+						t.Fatal(err)
+					}
+
+					if got := mustResultRootAndClose(t, result); got != tc.want {
+						t.Fatalf("got %v, want %v", got, tc.want)
+					}
+
+					if !instance.plan.hostReachable {
+						t.Fatal("lost the conservative debugger classification")
+					}
+
+					if parent.calls != 1 || parent.routed != tc.routed {
+						t.Fatalf("Done calls = %d, routed = %t, want one call, routed = %t", parent.calls, parent.routed, tc.routed)
+					}
+
+					cause := errors.New("caller stopped")
+					canceled, cancel := context.WithCancelCause(t.Context())
+					cancel(cause)
+					result, err = instance.Run(canceled, env)
+					if result != nil || !errors.Is(err, context.Canceled) || !errors.Is(err, cause) {
+						t.Fatalf("canceled run returned %v, %v", result, err)
+					}
+				})
+			}
+		}
+	}
+}
+
+// A producer can retain its context in a program without a host call.
+func TestRunCleanupRouteRetainedByIterator(t *testing.T) {
+	for _, level := range optimizationLevels {
+		t.Run(level.String(), func(t *testing.T) {
+			var reports []error
+
+			program := mustCompileAt(t, level, "FOR x IN @source RETURN x")
+			instance := mustNewVM(t, program, WithCleanupErrorReporter(func(err error) {
+				reports = append(reports, err)
+			}))
+			defer instance.Close()
+
+			outer := cleanup.NewScope(nil)
+			source := &cancellationProbeValue{}
+			env := mustNewEnvironment(t, WithParam("source", source))
+
+			result, err := instance.Run(cleanup.WithScope(t.Context(), outer), env)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			mustResultRootAndClose(t, result)
+
+			if scope := cleanup.ScopeOf(source.lastContext); scope == nil || scope == outer {
+				t.Fatal("iterator lost its run's private cleanup scope")
+			}
+
+			late := errors.New("late iterator cleanup")
+			cleanup.Unwinding(source.lastContext, late)
+
+			if pending := outer.Seal(); pending != nil || len(reports) != 1 || reports[0] != late {
+				t.Fatalf("late failure reached outer scope %v or unexpected reports %v", pending, reports)
+			}
+		})
 	}
 }

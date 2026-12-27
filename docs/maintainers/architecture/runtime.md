@@ -183,6 +183,15 @@ The VM observes cancellation at its own safepoints. Context-aware host
 operations receive the execution context and are responsible for observing
 cancellation while they retain control.
 
+The execution plan decides once whether an ordinary run needs a private
+cleanup route. Even with host-supplied values, a plan consisting only of
+simple loads, moves, boolean coercion, simple branches and returns can keep
+the caller's context. These instructions never hand that context to a host
+operation. For a potentially host-reachable plan, any other instruction
+keeps the route, including calls in untaken branches, iteration, comparisons
+and source points. New opcodes default to keeping it. Debugger commands
+retain their own route whenever the program can reach host code.
+
 Tail replacement can shorten a register window while retaining its backing
 capacity. The VM's internal window pool scrubs and returns the full capacity
 when releasing that window, so repeated execution can reuse the original

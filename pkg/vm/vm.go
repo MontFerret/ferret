@@ -149,7 +149,7 @@ func (vm *VM) runRecovering(ctx context.Context, env *Environment) (result *Resu
 		result, err = nil, cleanup.WithFailures(fault, state.abandonRun())
 	}()
 
-	if vm.plan.hostReachable {
+	if vm.plan.needsRunRoute {
 		// Private operations the run starts record here the cleanup failures
 		// they cannot return while a panic unwinds through them.
 		ctx = vm.state.route.resolve(ctx, vm.config.cleanupErrorReporter)
@@ -182,7 +182,7 @@ func (vm *VM) runPropagating(ctx context.Context, env *Environment) (*Result, er
 		}
 	}()
 
-	if vm.plan.hostReachable {
+	if vm.plan.needsRunRoute {
 		// Private operations the run starts record here the cleanup failures
 		// they cannot return while a panic unwinds through them.
 		ctx = vm.state.route.resolve(ctx, vm.config.cleanupErrorReporter)
