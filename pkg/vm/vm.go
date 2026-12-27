@@ -1495,8 +1495,8 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 			if ok {
 				// The obligation left the ownership state above, so the
 				// release is attempted once. A panic of the release itself
-				// is a cleanup failure and fails this instruction like any
-				// returned close error.
+				// is a cleanup failure and is raised like any returned close
+				// error.
 				closeErr := ownership.AttemptRelease(closer.Close)
 
 				var fault pendingFault
@@ -1513,7 +1513,7 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 				}
 
 				if closeErr != nil {
-					state.raiseRuntimeAt(pc, cleanup.WithFailures(nil, closeErr), recoverDefault, bytecode.NoopOperand, nil, false)
+					state.raiseCloseError(pc, inst.InlineSlot, closeErr)
 				}
 			}
 		case bytecode.OpSleep:
@@ -1549,12 +1549,14 @@ func (vm *VM) runCore(ctx context.Context, env *Environment, retained bool) (run
 
 		// Sticky checkpoint: opcode branches only raise failures; resolution happens here.
 		if state.hasFail {
-			if isExecutionCancellation(state.failure.err) {
-				return nil, sourcePointContinue, withCancellationCause(ctx, state.failure.err)
+			err := state.failureError()
+
+			if isExecutionCancellation(err) {
+				return nil, sourcePointContinue, withCancellationCause(ctx, err)
 			}
 
 			if state.resolveFailure() == errReturn {
-				return nil, sourcePointContinue, state.failure.err
+				return nil, sourcePointContinue, err
 			}
 
 			continue

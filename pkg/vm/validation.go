@@ -14,5 +14,5 @@ func validate(program *bytecode.Program) error {
 		return runtime.Error(runtime.ErrInvalidOperation, "unsupported bytecode version; recompile query")
 	}
 
-	return nil
+	return bytecode.ValidateRethrowHandlers(program)
 }

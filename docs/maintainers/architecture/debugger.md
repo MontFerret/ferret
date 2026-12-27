@@ -78,6 +78,11 @@ called functions. `StepOver` stops at the next debuggable location at the same
 or shallower call depth. `StepOut` stops at the next debuggable location in a
 caller after the current frame exits; at main it runs to completion.
 
+If a runtime error reaches the debugger after a cleanup handler has unwound
+a UDF, the diagnostic still points to the failing instruction in that UDF.
+The paused location and visible bindings come from the call site in the
+surviving frame.
+
 Breakpoints and pause requests take precedence over stepping, including inside
 deeper calls. All three stepping operations report the shared `ReasonStep` stop
 reason when their stepping condition is reached. Execution and inspection

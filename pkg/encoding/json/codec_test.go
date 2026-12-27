@@ -148,6 +148,33 @@ func hookValueLabel(value runtime.Value) string {
 	}
 }
 
+func TestJSONCodecRejectsNonFiniteFloats(t *testing.T) {
+	tests := []struct {
+		name   string
+		value  runtime.Value
+		want   string
+		prefix string
+	}{
+		{name: "NaN", value: runtime.NaN(), want: "NaN"},
+		{name: "positive infinity", value: runtime.NewFloat(math.Inf(1)), want: "+Inf"},
+		{name: "negative infinity", value: runtime.NewFloat(math.Inf(-1)), want: "-Inf"},
+		{name: "nested NaN", value: runtime.NewArrayWith(runtime.NewInt(1), runtime.NaN()), want: "NaN", prefix: "[1,"},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			out, err := ferretencoding.EncodeBytes(t.Context(), json.Default, test.value)
+			var unsupported *stdjson.UnsupportedValueError
+			if !errors.As(err, &unsupported) || unsupported.Str != test.want {
+				t.Fatalf("encoded %q with error %v; want unsupported value error for %s", out, err, test.want)
+			}
+			if string(out) != test.prefix {
+				t.Fatalf("encoded prefix = %q, want %q", out, test.prefix)
+			}
+		})
+	}
+}
+
 func TestJSONCodecEncode(t *testing.T) {
 	codec := json.Default
 

@@ -94,19 +94,3 @@ func isNoneLiteralExpression(expr fql.IExpressionContext) bool {
 	literal := atom.Literal()
 	return literal != nil && literal.NoneLiteral() != nil
 }
-
-func catchJumpModeForForExpression(ctx fql.IForExpressionContext) core.CatchJumpMode {
-	if ctx != nil && ctx.In() != nil {
-		return core.CatchJumpModeEnd
-	}
-
-	return core.CatchJumpModeNone
-}
-
-func catchJumpModeForWaitForExpression(ctx fql.IWaitForExpressionContext) core.CatchJumpMode {
-	if ctx != nil && (ctx.WaitForEventExpression() != nil || ctx.WaitForEventGroupExpression() != nil) {
-		return core.CatchJumpModeEnd
-	}
-
-	return core.CatchJumpModeNone
-}

@@ -476,3 +476,48 @@ func withProgramMutation(mutate func(program *Program)) *Program {
 
 	return program
 }
+
+func TestValidateRethrowHandlers(t *testing.T) {
+	for _, tc := range []struct {
+		mutate func(*Program)
+		name   string
+	}{
+		{name: "valid"},
+		{name: "duplicate", mutate: func(p *Program) { p.Metadata.RethrowHandlers = []int{1, 1} }},
+		{name: "not a catch target", mutate: func(p *Program) { p.CatchTable = nil }},
+		{name: "out of bounds", mutate: func(p *Program) { p.Metadata.RethrowHandlers[0], p.CatchTable[0][2] = -1, -1 }},
+		{name: "truncated", mutate: func(p *Program) { p.Bytecode = p.Bytecode[:4] }},
+		{name: "wrong skip", mutate: func(p *Program) { p.Bytecode[1].Operands[0] = 3 }},
+		{name: "missing close", mutate: func(p *Program) { p.Bytecode[2].Opcode = OpLoadNone }},
+		{name: "different flag", mutate: func(p *Program) { p.Bytecode[3].Operands[0] = 2 }},
+		{name: "flag remains armed", mutate: func(p *Program) { p.Bytecode[3].Operands[1] = 1 }},
+		{name: "missing rethrow", mutate: func(p *Program) { p.Bytecode[4].Opcode = OpReturn }},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			p := &Program{
+				Registers: 3,
+				Bytecode: []Instruction{
+					NewInstruction(OpFailTimeout),
+					NewInstruction(OpJumpIfFalse, 4, 1),
+					NewInstruction(OpClose, 2),
+					NewInstruction(OpLoadBool, 1, 0),
+					NewInstruction(OpRethrow),
+				},
+				CatchTable: []Catch{{0, 0, 1}},
+				Metadata:   Metadata{RethrowHandlers: []int{1}},
+			}
+			if tc.mutate == nil {
+				if err := ValidateProgram(p); err != nil {
+					t.Fatal(err)
+				}
+
+				return
+			}
+
+			tc.mutate(p)
+			if err := ValidateRethrowHandlers(p); !errors.Is(err, ErrInvalidProgram) {
+				t.Fatalf("want invalid program, got %v", err)
+			}
+		})
+	}
+}

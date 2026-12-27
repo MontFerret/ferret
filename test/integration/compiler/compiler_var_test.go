@@ -622,6 +622,20 @@ func TestVarRegisterBackedCompoundAssignmentAvoidsCellOps(t *testing.T) {
 	}
 }
 
+func TestVarInitializerTemporaryIsNotCopied(t *testing.T) {
+	prog := compileWithLevel(t, compiler.None, `
+LET a = 1
+VAR b = a + 0
+RETURN [a, b]
+`)
+
+	for _, op := range []bytecode.Opcode{bytecode.OpMove, bytecode.OpMoveTracked} {
+		if got := inspect.CountOpcode(prog, op); got != 0 {
+			t.Fatalf("expected no %s opcodes, got %d", op, got)
+		}
+	}
+}
+
 func TestVarReadOnlyCaptureStaysByValueAcrossOptimizationLevels(t *testing.T) {
 	expr := `
 	VAR base = 1

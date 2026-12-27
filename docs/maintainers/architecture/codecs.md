@@ -82,6 +82,8 @@ shortcut declines it and uses the normal pooled string writer, avoiding repeated
 duration formatting. The collecting helper has no separate codec dispatch API.
 
 JSON writes numbers, containers, escaped strings, and Base64 progressively.
+NaN and positive or negative infinity are rejected with an
+`encoding/json.UnsupportedValueError` instead of being written as JSON numbers.
 Numeric scratch and bounded 4 KiB payload scratch avoid container materialization
 for generic iterables. Custom marshalers and generic Go-value fallbacks may
 buffer. Its standard JSON tokenizer handles fragmented readers and strictly
