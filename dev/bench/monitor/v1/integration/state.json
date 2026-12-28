@@ -4,21 +4,27 @@
     "016d0811b8c4f144d5708288de2351c821c3c1c9ee7b515562b54e7e78629207": true,
     "021ad373752c9c804d4dff237a762ee52446cbb6e49d0aba851615f713b92901": true,
     "029397c60b81b974a6b2d2d779a2dcda34250d4949228c9105e96620dfa68951": true,
+    "0367a26351d729ae36aa5155fdc6318b534f448417c6d2c3450a1101f826b612": true,
     "044f53c37027a8572fea920e8aca40ecccb51fdc501371f00071cfeaf42d471a": true,
     "053845b35466ce0062a878c67da7469409a2ead0684e5cf3c2d30f73c787ec29": true,
     "055a336b94559c23437733c95fa6b0a1aa2db49187e026178e968389fc0fa5a2": true,
     "0613c5aecb2d575fb5cd0d1a5bbf51a21eb1ea49513dfc670eb3d3ded6b5e629": true,
     "06bade838ff59ebcaea6f231203bb2f1359c51d95b0ff90e33090a240ec4f285": true,
     "0750276ece2d9d13381c8564ef5ad41a1276b64a269b1d15d052453ae81d6527": true,
+    "0862b57b462d6cac2d108e88665ecb9d9a4c3dce1b67abcad7139ab2c6e18dc8": true,
+    "08df7879070b673a068195a1c21769cf8f22d1e9fe0b6a6e9e4c0cd7a323943b": true,
     "09745755c5c5a58166964ae5f5a27f7dfd9f974d2d62bc2c4aeeea0176c83d65": true,
     "0ce3fa4ca9459b15b7ae0b9834dfd8f921a1c36e9513b8959c829958cdb26e9a": true,
     "0dc26cc57769c30991c8c1af4863237093d757318ae9c95df62df56228477c4d": true,
     "0ddbe79bee08e527e5f0b43163c5291d3d6fa33d789806e055dea4ad953eab50": true,
     "0ea0664da770b71157b52f8cef1c2a21f3bcb07d5610df5d5de3ee6742856356": true,
+    "0eaf1d10202d9929e6d57d1eb54f261fbca14034dff547527851bc9a5ed9fba8": true,
     "1210624fbf1dcbba7ed5de6d02e933d4f97b363c12894d8a7a45bae44d5e9e16": true,
+    "12429e7cbe80d8f8971ad62166b02df360272df3dc5de059b22d4a6178c5ce6a": true,
     "12589cc422d0cc61a9e1d967be1280f9054b113586e8924b1cde782c22890c98": true,
     "1427d27bfbcac729b7db87c2b55d7250e0939e2bc91f530947c924bd917b327d": true,
     "19ecf43e080335121f635264a59e686c93128ab64271417922180c2bdccfcd2b": true,
+    "19ef4786e6e195e4c0e9d23a1fb063b529aa17887a39697fabafb49240756932": true,
     "19f5581f3cb91086e04a7237ff0e174e5b13be558ec0713caef8b83503c6761d": true,
     "1ae2aa3f9a831158da89c2157c92adad3c2fff1102ac109943ae7ed7b7d648fa": true,
     "1bcc89eae0f8f03ca41c923df404b225e5603f47ed9691b7851c289ec62ad544": true,
@@ -27,11 +33,15 @@
     "2113929ff67d798e87a3c1a2b96dc0a1360eedd3cbc6c965bde92991ab03a99e": true,
     "223f85030a1a45a06e0ae4138027b8db710b4ea97b2323852dfa211b9b3cb899": true,
     "233fdb7f4c217e7ea8c3f53eb3fe8736aa9e15770cb57820367c3ad673617d63": true,
+    "235702a024aa27167188f624b0054c177649daafe2ce1dcff41e42be875bfcfb": true,
     "2674d4c8846b1acf8e69ac758985bb67d7ff60cc4149dd97c752e4e63c24e614": true,
     "28324d5bd840217ec2f2c927a5a6af17e13a13c94009d196d09af74d633cbeb2": true,
+    "2b16f31bd45feb0640dc77fb042e0515af811e576dab8efe115decf2784c4ed0": true,
     "2c7bff650ddd5c6db12bc67fd77d7e20ecf1ec782a5f16c7657e8dfdb2c0b70c": true,
     "2d4763ed451914d5dd99bc7eacd64ab28a3af1dca149cef833f929ef156b2567": true,
+    "2e244a11bbb74891c92082065c533339d1e644087b4841d0d069c7f852c4a2c8": true,
     "2feb025faea2049642a9d18393fdb058ac0252854cc03c44c8276b66168b5d46": true,
+    "3110354f0a08840e944ddd6e93e2921a8b86e9b7215dd8ed9d825704f1804420": true,
     "3200bce10bd50ddf2ec738ed7f5a125789c471a7aeef5b2c88ae97cde9109a92": true,
     "367b6db3dfad4cab2730a22e997fc8a69f30ccfb68b307b425be7bd3ff295fed": true,
     "38f31e22b5a2c4f22c73d0292c76e25b97c483de40fd96fa19de9708a779610c": true,
@@ -47,20 +57,32 @@
     "428a13062df6b1b950c2525071c5a57b5d3696dab3bc39bc4de86fd2144cd1ab": true,
     "42ae50442ce3120922ec46994149e2abdd5d70d3b917face13fd0a55432e623f": true,
     "4447154a24f21dcdb7398c99444fead37001c0ff7a1e1a6b9cdff4b08d73cc69": true,
+    "46655f45014359a2e25523cfdb22a4aa5210e25cc95fa2840bfe2f4b3df8a88a": true,
+    "4827ee97db6d7ea5a01c7ee9be7f373954429bc3656b38a02cc52d962a3fe3f7": true,
     "4890b9696e0441ef81ddd1e3fc11c498f84405756b70febd774867814dc6351a": true,
     "48b839ecb8241b16398f739902c4351a60e4b2d4c54c6d6c82a37f92e4a86a06": true,
     "4a0308e8beeaf2703c5e1fb093dd3808603ef8629734699de3eefc03b0a9203c": true,
     "4a4caf2d4da57d0244f1299f6e774bd41eb68566586bbe33ae96c03d6db065e9": true,
+    "4af374bc47048445f71c8117d0bb6ff019898b3ef7d028877d3af5d3d52f016a": true,
+    "4d43086c2a84a7f9c147fdff4e0bdbc676a9e7e6ccd7356010f63dc992890734": true,
     "4da7831687b4033094c7980bf819d7e78336dc0a230f681dd4d235568bcc3d80": true,
     "51fc6fb7791f522176f9e74077ebe2ad691af62db946ad535b117696b640ee9b": true,
     "52c9529e4d3aed47dc7b7af198754f9130c346f5b1b0e95c174700bdc05c798c": true,
     "561cd511ea0ff2fc5bbb01cd749b199497d22327a9376121ab9c30dfb1e7a1ee": true,
     "56a152c72faf32e5aae6f70102505376b8deb7eec2aba731b46740f0fcb14b1f": true,
+    "5704bfd747a5fddf2dc1a8f346f31e763b9a67d622c8e46af51d0b47d7414956": true,
     "5723eecc73a8fba9afcf1b8b1f4887a0573bacef7624b6dd36f9cc7aa0040597": true,
+    "572bedeb836affdf4bc0444d458fd4f79897ea91e2b60204007d297615f10cd4": true,
+    "57d88b13cb2f73e89c4a42eb547b6345940efe01dfd4baf41f072f9ac4346d73": true,
+    "584af58119e3393298c63097b1ad828e9b701bf8d9ed7334c600d56574127304": true,
     "5af8019a6896b57e4c7a8df87db9e65bd6c1a80628ebcb15dd59c6671f4f09cc": true,
     "5c581cc4d8afeb46ce616afe35dd104139e3ade072a02e309a4eda6175e6393b": true,
     "5d9988d02cecd900292faba02f7affadfc2ef982f370e645411cb90548ee4ad6": true,
+    "5e19568c5eb21aad9bd6569350498343e4be60a0d8f096330c193995e8c6fab7": true,
     "5ed40d5b2373a199e037f33d9e28a2d702e88ec4e3ca6e706fda6d9e987a0c0a": true,
+    "6162aec5120e09e3ca614274d8e5f6e8a764fa626d20f0dbbfd243247fffb39f": true,
+    "62a749d89d01caabc09385c65cd27d337f3746448b3776cb0f4a94574846e143": true,
+    "642634293c53215ed134efbca083a7595ceee6224bd6f5a370272490a756f83d": true,
     "64ac09502b58dcfd76617552da060be0838114ca4d7bb05e07b010fbc561850a": true,
     "65084661a314fee23009b6f6b6ee34957ab9503fec3990e744da196234dc3b2d": true,
     "65ec635acd4e075b0872b1d68f927c434a3084ec351d30413250f72c2dffcebf": true,
@@ -87,6 +109,7 @@
     "84dda30096f992af0fe6d7d8e48bd9cd418d6ec7b8829e5cff9d161400d404d5": true,
     "863f14eca2a5d0f0c20b8f5b5c2cb13054de8b0c36d89ac7c6fa6f3363840f3c": true,
     "8774d154097ab9c377d6f6fffad59db922aee371a3e98833e23cf42279b004b4": true,
+    "8869e80259c8258a8a9aa28d544ffd7b1011f0fd7c0e57c0127c08e69d4a3fc7": true,
     "89fd53cdec1b7611554a97cb8d569edadad4b26f89dfc98cbd7ea460663ef667": true,
     "8c73eff96c2435a481e7caadbea53f8bce900e14ad455bbfac44df86754f049b": true,
     "8e5319ef5e149c1cf44fd585993d679bb7b6c3735b0b8a19363b7ddaa2de66a6": true,
@@ -95,16 +118,20 @@
     "9208584a18d1092a42b69c0f913226df932a984c7d3cff102cc738657366ce11": true,
     "94501902e9b517906a061d41184cd65e14e63ade1fca97d149a9e7c859a0cec6": true,
     "957607ab603708de5f5f61d45ad44069ffa57dc0af3d526ac9832f3bd2bd4d33": true,
+    "9a6130a937579ebd345aecbc1ae91bdf84878c3422be1049738864c25d9f833c": true,
     "9adbc2838d660d8d179c0af52dd6242bf92ecf7c4dabbe56650b84faef4a858d": true,
     "9af517e8421035248e74c93dd91635b5f754a443eee8b63ecf140c15aa1b93c1": true,
     "9b855af9018fa459a7aed01ffd86747b839527097910601cab247798a7294304": true,
     "9bc18b8cc2adc6bdc6870efa3ace88c76e68e76f63fa2548f24764e977e01e8f": true,
     "9de9305b4edc5a8fb2729afe4800ce526aafef2a5159e3bee5ad536b7da78d0b": true,
     "a30ea5faa096b34c7a720fecbad51ad53efb70893cb02c3d16ef2e8d5096d692": true,
+    "a6c9fd2eb9c2c2c78555ee21482b814a213679e189219ce9cfc25425b9277228": true,
+    "a733736fc06c16e2af9df4ae419ed3d96eab4de5fc075367b2fce110a6ea559a": true,
     "a8208cacdca76e8a0d9ced7c0ccf3781145ca9990a43132511a2d35ba60d7b15": true,
     "a9996486b239c80839591c8b4b5737bea4322f59101d64932d07219324fc0d0c": true,
     "aa89ff26a9b92cdae2ba6f93eb62583d61d4a64a458a662049b209c1ada60200": true,
     "ad358b3a5f152bda678695e0f22c66b78c54d767bfcf84c47b367f546f8ab29b": true,
+    "b03bd2902ba5789dae7646706a0608747d65b1d90e7ab04be6b2b99663fd24ab": true,
     "b0a9d932927dcfbc8a0fddef6c4a9d5fdd615736849eb07fef526c2012c467dd": true,
     "b119c32089a9df6c32770286d9e1ebec5c1cfdd482b0795c13dc38989f1414fc": true,
     "b4e4c721dd75a194b7f4c05b5661804850a02b8657fee179a43b81b0652870d8": true,
@@ -120,10 +147,14 @@
     "c3b3c1f3be829514625853c1b71fc69398ee8c325c43435a5ae459caa521bd5e": true,
     "c3e62370cf0d46c4f14576448815753a5f2d512565caa7bf90fff2bc9edb53ab": true,
     "c8a77b2d559830ced4a011b26a42ad64785919a473e7e3a8bac6802ed34a0d9a": true,
+    "c8f9537ecdf109bd21f06315a77741e55743dd518661f6649f14685c47b63170": true,
     "c92b4748214125632d8c91e6d1a67c801f30818a335de2c4d1ab59a962ab64f1": true,
+    "c935e6e438b4700adf1670230e08cf8dd68e6f89fe7d7bc0db17e2204a6952ec": true,
     "ca74c0d0155d23243f1ba093b52c8bb6b130b0aaa385d692e11bbc0a8c1e710c": true,
     "cac811b2201d084f95b3f46eb4cd8f6e3c45d1ca7c56c8efda2d9446794fa95b": true,
+    "cc00ee2498960105c94e1c5f6d6d28f3b005ac695d9937c6acdadfe59d07d99f": true,
     "ce0f881f4fc443dce84642cf8af2869cc1d2b553efaf3c3e12dc0fbcd487f83b": true,
+    "cfb0a4f54d4c1b5308968b2fb6e768efbefcb27fe2ec486851ce1f94e0776d5a": true,
     "d01e13fdcc3853a8a870241f4f12099567ae2ca4a17a7d319f6f938c4da43ff4": true,
     "d0bc5ee8120d0acb502252ab9f8a4119aab7ce22a5c67f99f46a0d3795eb8ae1": true,
     "d262ab69e5270ed6e7381b4f4d46adf8e6ab71fbc1fbe5860cbcee6ff224e1d4": true,
@@ -135,6 +166,7 @@
     "dcf3aff36723c2c64e0b742e369f3f175d307d964a7f1e15dfcdc8a1eb732d08": true,
     "df9bf734b4b989f296c6f929131530e0ed2a859c96d55cf512ac77e1bc5f59f3": true,
     "dfcdac845a49773b256767c7b10e4b3f15c2169ff85841a2be2dbd99efde5303": true,
+    "e00c815102dbb5dc42d78d1b13ad655b3c810833f2985acf75a479d9c1be7c12": true,
     "e0c5e5a979f10215265e9f5b1831cfdeebbf99731226b844a6628f3e9304c55a": true,
     "e22ae879feefc459936f03e0634aa27a3e1a9574c82ee5b1ee87489cf122e1b0": true,
     "e3ed1420a0399b3a5a328ba9ea383c3de6a5d051c95745e737c35010a8a4ba30": true,
@@ -145,7 +177,9 @@
     "e917e942ce471db718ca17ebbba3feae3344f87db0bd7b3eadd0e59ccc60f1c0": true,
     "e9797833842f45ac8a3943dc832a569b97b38c4bb5b31bbd4ac3e06b62299c7f": true,
     "eacf205b5157cda357b0352386326a160bb1e2d8cc8d9fd013696844df89a92c": true,
+    "eb05e97052756cb104e7d59fbff995cf5aec82d39902de58f611ac7a41ac41d9": true,
     "eb742f295353dd0821e146040d5aab178dcfba85d792ca2855bbe18229857620": true,
+    "f566c3d3263e46ee28f1e9f858b06466abf65b91e988e309b9478ef21ba87d6c": true,
     "fb7c32c6fdd5d5ac1864a2c0b306fd4ba3bbf270a57422af7689239bf3162e45": true,
     "ff74eaae20dc8f0dffba8b376de9b242f581cb6692c3d20ea22ef1168f7dd83c": true
   },
@@ -1307,458 +1341,15 @@
     "Version": 2
   },
   "Stable": {},
-  "Pending": {
-    "0367a26351d729ae36aa5155fdc6318b534f448417c6d2c3450a1101f826b612": {
-      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimDefault_Basic",
-      "Metric": "B/op",
-      "Base": "47059780561-1",
-      "Candidate": "52248507521-1",
-      "Reference": "incident baseline",
-      "Limits": {
-        "Warning": 10,
-        "Significant": 25,
-        "Floor": 1
-      },
-      "Recover": true
-    },
-    "0862b57b462d6cac2d108e88665ecb9d9a4c3dce1b67abcad7139ab2c6e18dc8": {
-      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimDefault_Full",
-      "Metric": "B/op",
-      "Base": "47289740535-1",
-      "Candidate": "52248507521-1",
-      "Reference": "incident baseline",
-      "Limits": {
-        "Warning": 10,
-        "Significant": 25,
-        "Floor": 1
-      },
-      "Recover": true
-    },
-    "08df7879070b673a068195a1c21769cf8f22d1e9fe0b6a6e9e4c0cd7a323943b": {
-      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimChars_Basic",
-      "Metric": "allocs/op",
-      "Base": "47059780561-1",
-      "Candidate": "52248507521-1",
-      "Reference": "incident baseline",
-      "Limits": {
-        "Warning": 10,
-        "Significant": 25,
-        "Floor": 1
-      },
-      "Recover": true
-    },
-    "0eaf1d10202d9929e6d57d1eb54f261fbca14034dff547527851bc9a5ed9fba8": {
-      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimChars_Basic",
-      "Metric": "B/op",
-      "Base": "47059780561-1",
-      "Candidate": "52248507521-1",
-      "Reference": "incident baseline",
-      "Limits": {
-        "Warning": 10,
-        "Significant": 25,
-        "Floor": 1
-      },
-      "Recover": true
-    },
-    "12429e7cbe80d8f8971ad62166b02df360272df3dc5de059b22d4a6178c5ce6a": {
-      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkMatch_ConstScrutinee_None",
-      "Metric": "ns/op",
-      "Base": "48737381658-1",
-      "Candidate": "52248507521-1",
-      "Reference": "incident baseline",
-      "Limits": {
-        "Warning": 10,
-        "Significant": 25,
-        "Floor": 1
-      },
-      "Recover": true
-    },
-    "19ef4786e6e195e4c0e9d23a1fb063b529aa17887a39697fabafb49240756932": {
-      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkWaitForValuePresent_Full",
-      "Metric": "ns/op",
-      "Base": "48737381658-1",
-      "Candidate": "51276375787-1",
-      "Reference": "incident baseline",
-      "Limits": {
-        "Warning": 10,
-        "Significant": 25,
-        "Floor": 1
-      },
-      "Recover": true
-    },
-    "235702a024aa27167188f624b0054c177649daafe2ce1dcff41e42be875bfcfb": {
-      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkWaitForTimeoutReturnNone_None",
-      "Metric": "B/op",
-      "Base": "47059780561-1",
-      "Candidate": "52248507521-1",
-      "Reference": "accepted",
-      "Limits": {
-        "Warning": 10,
-        "Significant": 25,
-        "Floor": 1
-      },
-      "Recover": false
-    },
-    "2b16f31bd45feb0640dc77fb042e0515af811e576dab8efe115decf2784c4ed0": {
-      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimDefault_None",
-      "Metric": "B/op",
-      "Base": "47289740535-1",
-      "Candidate": "52248507521-1",
-      "Reference": "incident baseline",
-      "Limits": {
-        "Warning": 10,
-        "Significant": 25,
-        "Floor": 1
-      },
-      "Recover": true
-    },
-    "2e244a11bbb74891c92082065c533339d1e644087b4841d0d069c7f852c4a2c8": {
-      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkGlobalCollectAggregateLarge_Basic",
-      "Metric": "ns/op",
-      "Base": "48737381658-1",
-      "Candidate": "52248507521-1",
-      "Reference": "incident baseline",
-      "Limits": {
-        "Warning": 10,
-        "Significant": 25,
-        "Floor": 1
-      },
-      "Recover": true
-    },
-    "3110354f0a08840e944ddd6e93e2921a8b86e9b7215dd8ed9d825704f1804420": {
-      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkGlobalCollectAggregateLarge_None",
-      "Metric": "ns/op",
-      "Base": "48737381658-1",
-      "Candidate": "51276375787-1",
-      "Reference": "incident baseline",
-      "Limits": {
-        "Warning": 10,
-        "Significant": 25,
-        "Floor": 1
-      },
-      "Recover": true
-    },
-    "46655f45014359a2e25523cfdb22a4aa5210e25cc95fa2840bfe2f4b3df8a88a": {
-      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimDefault_None",
-      "Metric": "allocs/op",
-      "Base": "47059780561-1",
-      "Candidate": "52248507521-1",
-      "Reference": "incident baseline",
-      "Limits": {
-        "Warning": 10,
-        "Significant": 25,
-        "Floor": 1
-      },
-      "Recover": true
-    },
-    "4827ee97db6d7ea5a01c7ee9be7f373954429bc3656b38a02cc52d962a3fe3f7": {
-      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkWaitForTimeoutReturnNone_None",
-      "Metric": "allocs/op",
-      "Base": "47059780561-1",
-      "Candidate": "52248507521-1",
-      "Reference": "accepted",
-      "Limits": {
-        "Warning": 10,
-        "Significant": 25,
-        "Floor": 1
-      },
-      "Recover": false
-    },
-    "4af374bc47048445f71c8117d0bb6ff019898b3ef7d028877d3af5d3d52f016a": {
-      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkWaitForTimeoutReturnNone_Full",
-      "Metric": "B/op",
-      "Base": "47059780561-1",
-      "Candidate": "52248507521-1",
-      "Reference": "accepted",
-      "Limits": {
-        "Warning": 10,
-        "Significant": 25,
-        "Floor": 1
-      },
-      "Recover": false
-    },
-    "4d43086c2a84a7f9c147fdff4e0bdbc676a9e7e6ccd7356010f63dc992890734": {
-      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkGlobalCollectAggregateLarge_Full",
-      "Metric": "ns/op",
-      "Base": "48737381658-1",
-      "Candidate": "52248507521-1",
-      "Reference": "incident baseline",
-      "Limits": {
-        "Warning": 10,
-        "Significant": 25,
-        "Floor": 1
-      },
-      "Recover": true
-    },
-    "5704bfd747a5fddf2dc1a8f346f31e763b9a67d622c8e46af51d0b47d7414956": {
-      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimChars_Full",
-      "Metric": "B/op",
-      "Base": "47059780561-1",
-      "Candidate": "52248507521-1",
-      "Reference": "incident baseline",
-      "Limits": {
-        "Warning": 10,
-        "Significant": 25,
-        "Floor": 1
-      },
-      "Recover": true
-    },
-    "572bedeb836affdf4bc0444d458fd4f79897ea91e2b60204007d297615f10cd4": {
-      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkCountDistinct_None",
-      "Metric": "allocs/op",
-      "Base": "47059780561-1",
-      "Candidate": "52248507521-1",
-      "Reference": "incident baseline",
-      "Limits": {
-        "Warning": 10,
-        "Significant": 25,
-        "Floor": 1
-      },
-      "Recover": true
-    },
-    "57d88b13cb2f73e89c4a42eb547b6345940efe01dfd4baf41f072f9ac4346d73": {
-      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkMatch_ConstScrutinee_None",
-      "Metric": "ns/op",
-      "Base": "48737381658-1",
-      "Candidate": "51276375787-1",
-      "Reference": "incident baseline",
-      "Limits": {
-        "Warning": 10,
-        "Significant": 25,
-        "Floor": 1
-      },
-      "Recover": true
-    },
-    "584af58119e3393298c63097b1ad828e9b701bf8d9ed7334c600d56574127304": {
-      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkUdfCalls_TransitiveCapture_Full",
-      "Metric": "ns/op",
-      "Base": "48737381658-1",
-      "Candidate": "51276375787-1",
-      "Reference": "incident baseline",
-      "Limits": {
-        "Warning": 10,
-        "Significant": 25,
-        "Floor": 1
-      },
-      "Recover": true
-    },
-    "5e19568c5eb21aad9bd6569350498343e4be60a0d8f096330c193995e8c6fab7": {
-      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkWaitForTimeoutReturnNone_Full",
-      "Metric": "allocs/op",
-      "Base": "47059780561-1",
-      "Candidate": "52248507521-1",
-      "Reference": "accepted",
-      "Limits": {
-        "Warning": 10,
-        "Significant": 25,
-        "Floor": 1
-      },
-      "Recover": false
-    },
-    "6162aec5120e09e3ca614274d8e5f6e8a764fa626d20f0dbbfd243247fffb39f": {
-      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkGlobalCollectAggregateLarge_Full",
-      "Metric": "ns/op",
-      "Base": "48737381658-1",
-      "Candidate": "51276375787-1",
-      "Reference": "incident baseline",
-      "Limits": {
-        "Warning": 10,
-        "Significant": 25,
-        "Floor": 1
-      },
-      "Recover": true
-    },
-    "62a749d89d01caabc09385c65cd27d337f3746448b3776cb0f4a94574846e143": {
-      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkGlobalCollectAggregateLarge_None",
-      "Metric": "ns/op",
-      "Base": "48737381658-1",
-      "Candidate": "52248507521-1",
-      "Reference": "incident baseline",
-      "Limits": {
-        "Warning": 10,
-        "Significant": 25,
-        "Floor": 1
-      },
-      "Recover": true
-    },
-    "642634293c53215ed134efbca083a7595ceee6224bd6f5a370272490a756f83d": {
-      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkCountDistinct_Full",
-      "Metric": "allocs/op",
-      "Base": "47059780561-1",
-      "Candidate": "52248507521-1",
-      "Reference": "incident baseline",
-      "Limits": {
-        "Warning": 10,
-        "Significant": 25,
-        "Floor": 1
-      },
-      "Recover": true
-    },
-    "8869e80259c8258a8a9aa28d544ffd7b1011f0fd7c0e57c0127c08e69d4a3fc7": {
-      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkWaitForTimeoutReturnNone_Basic",
-      "Metric": "B/op",
-      "Base": "47059780561-1",
-      "Candidate": "52248507521-1",
-      "Reference": "accepted",
-      "Limits": {
-        "Warning": 10,
-        "Significant": 25,
-        "Floor": 1
-      },
-      "Recover": false
-    },
-    "9a6130a937579ebd345aecbc1ae91bdf84878c3422be1049738864c25d9f833c": {
-      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimChars_Full",
-      "Metric": "allocs/op",
-      "Base": "47059780561-1",
-      "Candidate": "52248507521-1",
-      "Reference": "incident baseline",
-      "Limits": {
-        "Warning": 10,
-        "Significant": 25,
-        "Floor": 1
-      },
-      "Recover": true
-    },
-    "a6c9fd2eb9c2c2c78555ee21482b814a213679e189219ce9cfc25425b9277228": {
-      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkUdfCalls_TransitiveCapture_Full",
-      "Metric": "ns/op",
-      "Base": "48737381658-1",
-      "Candidate": "52248507521-1",
-      "Reference": "incident baseline",
-      "Limits": {
-        "Warning": 10,
-        "Significant": 25,
-        "Floor": 1
-      },
-      "Recover": true
-    },
-    "a733736fc06c16e2af9df4ae419ed3d96eab4de5fc075367b2fce110a6ea559a": {
-      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkUdfCalls_TransitiveCapture_Basic",
-      "Metric": "ns/op",
-      "Base": "48737381658-1",
-      "Candidate": "52248507521-1",
-      "Reference": "incident baseline",
-      "Limits": {
-        "Warning": 10,
-        "Significant": 25,
-        "Floor": 1
-      },
-      "Recover": true
-    },
-    "b03bd2902ba5789dae7646706a0608747d65b1d90e7ab04be6b2b99663fd24ab": {
-      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkCountDistinct_Basic",
-      "Metric": "allocs/op",
-      "Base": "47289740535-1",
-      "Candidate": "52248507521-1",
-      "Reference": "incident baseline",
-      "Limits": {
-        "Warning": 10,
-        "Significant": 25,
-        "Floor": 1
-      },
-      "Recover": true
-    },
-    "c8f9537ecdf109bd21f06315a77741e55743dd518661f6649f14685c47b63170": {
-      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimDefault_Basic",
-      "Metric": "allocs/op",
-      "Base": "47059780561-1",
-      "Candidate": "52248507521-1",
-      "Reference": "incident baseline",
-      "Limits": {
-        "Warning": 10,
-        "Significant": 25,
-        "Floor": 1
-      },
-      "Recover": true
-    },
-    "c935e6e438b4700adf1670230e08cf8dd68e6f89fe7d7bc0db17e2204a6952ec": {
-      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimChars_None",
-      "Metric": "B/op",
-      "Base": "47289740535-1",
-      "Candidate": "52248507521-1",
-      "Reference": "incident baseline",
-      "Limits": {
-        "Warning": 10,
-        "Significant": 25,
-        "Floor": 1
-      },
-      "Recover": true
-    },
-    "cc00ee2498960105c94e1c5f6d6d28f3b005ac695d9937c6acdadfe59d07d99f": {
-      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimChars_None",
-      "Metric": "allocs/op",
-      "Base": "47059780561-1",
-      "Candidate": "52248507521-1",
-      "Reference": "incident baseline",
-      "Limits": {
-        "Warning": 10,
-        "Significant": 25,
-        "Floor": 1
-      },
-      "Recover": true
-    },
-    "cfb0a4f54d4c1b5308968b2fb6e768efbefcb27fe2ec486851ce1f94e0776d5a": {
-      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkWaitForTimeoutReturnNone_Basic",
-      "Metric": "allocs/op",
-      "Base": "47059780561-1",
-      "Candidate": "52248507521-1",
-      "Reference": "accepted",
-      "Limits": {
-        "Warning": 10,
-        "Significant": 25,
-        "Floor": 1
-      },
-      "Recover": false
-    },
-    "e00c815102dbb5dc42d78d1b13ad655b3c810833f2985acf75a479d9c1be7c12": {
-      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkWaitForValuePresent_Full",
-      "Metric": "ns/op",
-      "Base": "48737381658-1",
-      "Candidate": "52248507521-1",
-      "Reference": "incident baseline",
-      "Limits": {
-        "Warning": 10,
-        "Significant": 25,
-        "Floor": 1
-      },
-      "Recover": true
-    },
-    "eb05e97052756cb104e7d59fbff995cf5aec82d39902de58f611ac7a41ac41d9": {
-      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkGlobalCollectAggregateLarge_Basic",
-      "Metric": "ns/op",
-      "Base": "48737381658-1",
-      "Candidate": "51276375787-1",
-      "Reference": "incident baseline",
-      "Limits": {
-        "Warning": 10,
-        "Significant": 25,
-        "Floor": 1
-      },
-      "Recover": true
-    },
-    "f566c3d3263e46ee28f1e9f858b06466abf65b91e988e309b9478ef21ba87d6c": {
-      "Series": "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimDefault_Full",
-      "Metric": "allocs/op",
-      "Base": "47289740535-1",
-      "Candidate": "52248507521-1",
-      "Reference": "incident baseline",
-      "Limits": {
-        "Warning": 10,
-        "Significant": 25,
-        "Floor": 1
-      },
-      "Recover": true
-    }
-  },
+  "Pending": {},
   "Progress": {},
   "LastSelector": {},
   "Findings": {
     "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkCountDistinct_Basic allocs/op 00cdecddf7e7fa31f92766517a2bb26c9970e3e2e431f4c2c412c3245bb17abc": {
       "Anchor": "47289740535-1",
       "Latest": {
-        "At": "2026-12-23T07:29:16Z",
-        "Percent": 25,
+        "At": "2026-12-28T07:31:17Z",
+        "Percent": 0,
         "Series": {
           "Suite": "integration",
           "Module": "github.com/MontFerret/ferret/v2",
@@ -1766,82 +1357,10 @@
           "Name": "BenchmarkCountDistinct_Basic",
           "Family": "BenchmarkCountDistinct_Basic"
         },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
         "Metric": "allocs/op",
-        "Reference": "accepted",
-        "Note": "",
-        "Base": {
-          "SHA": "49c1ad8cd9e5016d6e353d752283054ede2d4196",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/47059780561",
-          "Environment": {
-            "Go": "go1.26.0",
-            "OS": "linux",
-            "Arch": "amd64",
-            "CPU": "AMD EPYC 9V74 80-Core Processor",
-            "Image": "ubuntu24",
-            "ImageVersion": "20261122.23.1",
-            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-            "BenchTime": "1s",
-            "Timeout": "55m",
-            "Epoch": "1",
-            "CPUs": 4,
-            "Procs": 4
-          }
-        },
-        "Candidate": {
-          "SHA": "57927983c2074eeb133f5be4cee1cac598c99af2",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/51276375787",
-          "Environment": {
-            "Go": "go1.26.0",
-            "OS": "linux",
-            "Arch": "amd64",
-            "CPU": "AMD EPYC 9V74 80-Core Processor",
-            "Image": "ubuntu24",
-            "ImageVersion": "20261129.29.1",
-            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-            "BenchTime": "1s",
-            "Timeout": "55m",
-            "Epoch": "1",
-            "CPUs": 4,
-            "Procs": 4
-          }
-        },
-        "PairEnvironment": {
-          "Go": "go1.26.0",
-          "OS": "linux",
-          "Arch": "amd64",
-          "CPU": "AMD EPYC 9V74 80-Core Processor",
-          "Image": "ubuntu24",
-          "ImageVersion": "20261129.29.1",
-          "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-          "BenchTime": "1s",
-          "Timeout": "55m",
-          "Epoch": "1",
-          "CPUs": 4,
-          "Procs": 4
-        },
-        "Absolute": 1,
-        "Pairs": 16,
-        "AdjustedP": 0.0000152587890625,
-        "P": 0.0000152587890625,
-        "New": 5,
-        "Old": 4
-      },
-      "Reported": {
-        "At": "2026-12-05T07:29:27Z",
-        "Percent": 25,
-        "Series": {
-          "Suite": "integration",
-          "Module": "github.com/MontFerret/ferret/v2",
-          "Package": "github.com/MontFerret/ferret/v2/test/benchmarks",
-          "Name": "BenchmarkCountDistinct_Basic",
-          "Family": "BenchmarkCountDistinct_Basic"
-        },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
-        "Metric": "allocs/op",
-        "Reference": "previous",
+        "Reference": "incident baseline",
         "Note": "",
         "Base": {
           "SHA": "01b3ee1a3b745af09f8eed56cc022603acf23d15",
@@ -1862,8 +1381,8 @@
           }
         },
         "Candidate": {
-          "SHA": "a9fe980bfdcf87c6155211329c820bf12f57fe20",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/47494294344",
+          "SHA": "0566c89c75888673ded22505dcbf9aacc4c4d98d",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
           "Environment": {
             "Go": "go1.26.0",
             "OS": "linux",
@@ -1893,19 +1412,91 @@
           "CPUs": 4,
           "Procs": 4
         },
-        "Absolute": 1,
+        "Absolute": 0,
         "Pairs": 16,
-        "AdjustedP": 0.000030517578125,
+        "AdjustedP": 0.0000152587890625,
         "P": 0.0000152587890625,
-        "New": 5,
+        "New": 4,
+        "Old": 4
+      },
+      "Reported": {
+        "At": "2026-12-28T07:31:17Z",
+        "Percent": 0,
+        "Series": {
+          "Suite": "integration",
+          "Module": "github.com/MontFerret/ferret/v2",
+          "Package": "github.com/MontFerret/ferret/v2/test/benchmarks",
+          "Name": "BenchmarkCountDistinct_Basic",
+          "Family": "BenchmarkCountDistinct_Basic"
+        },
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
+        "Metric": "allocs/op",
+        "Reference": "incident baseline",
+        "Note": "",
+        "Base": {
+          "SHA": "01b3ee1a3b745af09f8eed56cc022603acf23d15",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/47289740535",
+          "Environment": {
+            "Go": "go1.26.0",
+            "OS": "linux",
+            "Arch": "amd64",
+            "CPU": "AMD EPYC 9V74 80-Core Processor",
+            "Image": "ubuntu24",
+            "ImageVersion": "20261129.29.1",
+            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+            "BenchTime": "1s",
+            "Timeout": "55m",
+            "Epoch": "1",
+            "CPUs": 4,
+            "Procs": 4
+          }
+        },
+        "Candidate": {
+          "SHA": "0566c89c75888673ded22505dcbf9aacc4c4d98d",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+          "Environment": {
+            "Go": "go1.26.0",
+            "OS": "linux",
+            "Arch": "amd64",
+            "CPU": "AMD EPYC 9V74 80-Core Processor",
+            "Image": "ubuntu24",
+            "ImageVersion": "20261129.29.1",
+            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+            "BenchTime": "1s",
+            "Timeout": "55m",
+            "Epoch": "1",
+            "CPUs": 4,
+            "Procs": 4
+          }
+        },
+        "PairEnvironment": {
+          "Go": "go1.26.0",
+          "OS": "linux",
+          "Arch": "amd64",
+          "CPU": "AMD EPYC 9V74 80-Core Processor",
+          "Image": "ubuntu24",
+          "ImageVersion": "20261129.29.1",
+          "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+          "BenchTime": "1s",
+          "Timeout": "55m",
+          "Epoch": "1",
+          "CPUs": 4,
+          "Procs": 4
+        },
+        "Absolute": 0,
+        "Pairs": 16,
+        "AdjustedP": 0.0000152587890625,
+        "P": 0.0000152587890625,
+        "New": 4,
         "Old": 4
       }
     },
     "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkCountDistinct_Full allocs/op 7f3f65ebc18b878d040c85320ba7ff569fc2b220412fea8b7b5a75be8dafc2b3": {
       "Anchor": "47059780561-1",
       "Latest": {
-        "At": "2026-12-23T07:29:16Z",
-        "Percent": 25,
+        "At": "2026-12-28T07:31:17Z",
+        "Percent": 0,
         "Series": {
           "Suite": "integration",
           "Module": "github.com/MontFerret/ferret/v2",
@@ -1913,10 +1504,10 @@
           "Name": "BenchmarkCountDistinct_Full",
           "Family": "BenchmarkCountDistinct_Full"
         },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
         "Metric": "allocs/op",
-        "Reference": "accepted",
+        "Reference": "incident baseline",
         "Note": "",
         "Base": {
           "SHA": "49c1ad8cd9e5016d6e353d752283054ede2d4196",
@@ -1937,8 +1528,8 @@
           }
         },
         "Candidate": {
-          "SHA": "57927983c2074eeb133f5be4cee1cac598c99af2",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/51276375787",
+          "SHA": "0566c89c75888673ded22505dcbf9aacc4c4d98d",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
           "Environment": {
             "Go": "go1.26.0",
             "OS": "linux",
@@ -1968,16 +1559,16 @@
           "CPUs": 4,
           "Procs": 4
         },
-        "Absolute": 1,
+        "Absolute": 0,
         "Pairs": 16,
         "AdjustedP": 0.0000152587890625,
         "P": 0.0000152587890625,
-        "New": 5,
+        "New": 4,
         "Old": 4
       },
       "Reported": {
-        "At": "2026-12-05T07:29:27Z",
-        "Percent": 25,
+        "At": "2026-12-28T07:31:17Z",
+        "Percent": 0,
         "Series": {
           "Suite": "integration",
           "Module": "github.com/MontFerret/ferret/v2",
@@ -1985,10 +1576,10 @@
           "Name": "BenchmarkCountDistinct_Full",
           "Family": "BenchmarkCountDistinct_Full"
         },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
         "Metric": "allocs/op",
-        "Reference": "accepted",
+        "Reference": "incident baseline",
         "Note": "",
         "Base": {
           "SHA": "49c1ad8cd9e5016d6e353d752283054ede2d4196",
@@ -2009,8 +1600,8 @@
           }
         },
         "Candidate": {
-          "SHA": "a9fe980bfdcf87c6155211329c820bf12f57fe20",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/47494294344",
+          "SHA": "0566c89c75888673ded22505dcbf9aacc4c4d98d",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
           "Environment": {
             "Go": "go1.26.0",
             "OS": "linux",
@@ -2040,19 +1631,19 @@
           "CPUs": 4,
           "Procs": 4
         },
-        "Absolute": 1,
+        "Absolute": 0,
         "Pairs": 16,
-        "AdjustedP": 0.000030517578125,
+        "AdjustedP": 0.0000152587890625,
         "P": 0.0000152587890625,
-        "New": 5,
+        "New": 4,
         "Old": 4
       }
     },
     "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkCountDistinct_None allocs/op a6aa39720d63162dc70ef6782c5c7d4c1db426a9fa04bc88c04a627f296fd056": {
       "Anchor": "47059780561-1",
       "Latest": {
-        "At": "2026-12-23T07:29:16Z",
-        "Percent": 25,
+        "At": "2026-12-28T07:31:17Z",
+        "Percent": 0,
         "Series": {
           "Suite": "integration",
           "Module": "github.com/MontFerret/ferret/v2",
@@ -2060,10 +1651,10 @@
           "Name": "BenchmarkCountDistinct_None",
           "Family": "BenchmarkCountDistinct_None"
         },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
         "Metric": "allocs/op",
-        "Reference": "accepted",
+        "Reference": "incident baseline",
         "Note": "",
         "Base": {
           "SHA": "49c1ad8cd9e5016d6e353d752283054ede2d4196",
@@ -2084,8 +1675,8 @@
           }
         },
         "Candidate": {
-          "SHA": "57927983c2074eeb133f5be4cee1cac598c99af2",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/51276375787",
+          "SHA": "0566c89c75888673ded22505dcbf9aacc4c4d98d",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
           "Environment": {
             "Go": "go1.26.0",
             "OS": "linux",
@@ -2115,16 +1706,16 @@
           "CPUs": 4,
           "Procs": 4
         },
-        "Absolute": 1,
+        "Absolute": 0,
         "Pairs": 16,
         "AdjustedP": 0.0000152587890625,
         "P": 0.0000152587890625,
-        "New": 5,
+        "New": 4,
         "Old": 4
       },
       "Reported": {
-        "At": "2026-12-05T07:29:27Z",
-        "Percent": 25,
+        "At": "2026-12-28T07:31:17Z",
+        "Percent": 0,
         "Series": {
           "Suite": "integration",
           "Module": "github.com/MontFerret/ferret/v2",
@@ -2132,10 +1723,10 @@
           "Name": "BenchmarkCountDistinct_None",
           "Family": "BenchmarkCountDistinct_None"
         },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
         "Metric": "allocs/op",
-        "Reference": "accepted",
+        "Reference": "incident baseline",
         "Note": "",
         "Base": {
           "SHA": "49c1ad8cd9e5016d6e353d752283054ede2d4196",
@@ -2156,8 +1747,8 @@
           }
         },
         "Candidate": {
-          "SHA": "a9fe980bfdcf87c6155211329c820bf12f57fe20",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/47494294344",
+          "SHA": "0566c89c75888673ded22505dcbf9aacc4c4d98d",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
           "Environment": {
             "Go": "go1.26.0",
             "OS": "linux",
@@ -2187,19 +1778,19 @@
           "CPUs": 4,
           "Procs": 4
         },
-        "Absolute": 1,
+        "Absolute": 0,
         "Pairs": 16,
-        "AdjustedP": 0.000030517578125,
+        "AdjustedP": 0.0000152587890625,
         "P": 0.0000152587890625,
-        "New": 5,
+        "New": 4,
         "Old": 4
       }
     },
     "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkGlobalCollectAggregateLarge_Basic ns/op 0048940341e043240843722c40976329f3b1f22cdc6744f83718e7d7ba202ff3": {
       "Anchor": "48737381658-1",
       "Latest": {
-        "At": "2026-12-15T07:35:05Z",
-        "Percent": 40.69226029078136,
+        "At": "2026-12-28T07:31:17Z",
+        "Percent": -3.049443941771369,
         "Series": {
           "Suite": "integration",
           "Module": "github.com/MontFerret/ferret/v2",
@@ -2207,10 +1798,10 @@
           "Name": "BenchmarkGlobalCollectAggregateLarge_Basic",
           "Family": "BenchmarkGlobalCollectAggregateLarge_Basic"
         },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
         "Metric": "ns/op",
-        "Reference": "previous",
+        "Reference": "incident baseline",
         "Note": "",
         "Base": {
           "SHA": "7ddea06439c4110e5ae54be0cfb09849d267fc7b",
@@ -2231,8 +1822,8 @@
           }
         },
         "Candidate": {
-          "SHA": "6c656a22056df37da4103596ba31510b4801c0f6",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/49489286354",
+          "SHA": "0566c89c75888673ded22505dcbf9aacc4c4d98d",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
           "Environment": {
             "Go": "go1.26.0",
             "OS": "linux",
@@ -2262,554 +1853,38 @@
           "CPUs": 4,
           "Procs": 4
         },
-        "Absolute": 678182.5,
+        "Absolute": -50587.5,
         "Pairs": 16,
         "AdjustedP": 0.0000152587890625,
         "P": 0.0000152587890625,
-        "New": 2344795.5,
-        "Old": 1666613
+        "New": 1608321.5,
+        "Old": 1658909
       },
       "Reported": {
-        "At": "2026-12-15T07:35:05Z",
-        "Percent": 40.69226029078136,
-        "Series": {
-          "Suite": "integration",
-          "Module": "github.com/MontFerret/ferret/v2",
-          "Package": "github.com/MontFerret/ferret/v2/test/benchmarks",
-          "Name": "BenchmarkGlobalCollectAggregateLarge_Basic",
-          "Family": "BenchmarkGlobalCollectAggregateLarge_Basic"
-        },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
-        "Metric": "ns/op",
-        "Reference": "previous",
-        "Note": "",
-        "Base": {
-          "SHA": "7ddea06439c4110e5ae54be0cfb09849d267fc7b",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/48737381658",
-          "Environment": {
-            "Go": "go1.26.0",
-            "OS": "linux",
-            "Arch": "amd64",
-            "CPU": "AMD EPYC 9V74 80-Core Processor",
-            "Image": "ubuntu24",
-            "ImageVersion": "20261129.29.1",
-            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-            "BenchTime": "1s",
-            "Timeout": "55m",
-            "Epoch": "1",
-            "CPUs": 4,
-            "Procs": 4
-          }
-        },
-        "Candidate": {
-          "SHA": "6c656a22056df37da4103596ba31510b4801c0f6",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/49489286354",
-          "Environment": {
-            "Go": "go1.26.0",
-            "OS": "linux",
-            "Arch": "amd64",
-            "CPU": "AMD EPYC 9V74 80-Core Processor",
-            "Image": "ubuntu24",
-            "ImageVersion": "20261129.29.1",
-            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-            "BenchTime": "1s",
-            "Timeout": "55m",
-            "Epoch": "1",
-            "CPUs": 4,
-            "Procs": 4
-          }
-        },
-        "PairEnvironment": {
-          "Go": "go1.26.0",
-          "OS": "linux",
-          "Arch": "amd64",
-          "CPU": "AMD EPYC 9V74 80-Core Processor",
-          "Image": "ubuntu24",
-          "ImageVersion": "20261129.29.1",
-          "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-          "BenchTime": "1s",
-          "Timeout": "55m",
-          "Epoch": "1",
-          "CPUs": 4,
-          "Procs": 4
-        },
-        "Absolute": 678182.5,
-        "Pairs": 16,
-        "AdjustedP": 0.0000152587890625,
-        "P": 0.0000152587890625,
-        "New": 2344795.5,
-        "Old": 1666613
-      }
-    },
-    "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkGlobalCollectAggregateLarge_Full ns/op 1536207af1a1febb3e3ed701d5123852ad2eee3b8fc48d405ede20b552c98085": {
-      "Anchor": "48737381658-1",
-      "Latest": {
-        "At": "2026-12-15T07:35:05Z",
-        "Percent": 32.71373394685821,
-        "Series": {
-          "Suite": "integration",
-          "Module": "github.com/MontFerret/ferret/v2",
-          "Package": "github.com/MontFerret/ferret/v2/test/benchmarks",
-          "Name": "BenchmarkGlobalCollectAggregateLarge_Full",
-          "Family": "BenchmarkGlobalCollectAggregateLarge_Full"
-        },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
-        "Metric": "ns/op",
-        "Reference": "previous",
-        "Note": "",
-        "Base": {
-          "SHA": "7ddea06439c4110e5ae54be0cfb09849d267fc7b",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/48737381658",
-          "Environment": {
-            "Go": "go1.26.0",
-            "OS": "linux",
-            "Arch": "amd64",
-            "CPU": "AMD EPYC 9V74 80-Core Processor",
-            "Image": "ubuntu24",
-            "ImageVersion": "20261129.29.1",
-            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-            "BenchTime": "1s",
-            "Timeout": "55m",
-            "Epoch": "1",
-            "CPUs": 4,
-            "Procs": 4
-          }
-        },
-        "Candidate": {
-          "SHA": "6c656a22056df37da4103596ba31510b4801c0f6",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/49489286354",
-          "Environment": {
-            "Go": "go1.26.0",
-            "OS": "linux",
-            "Arch": "amd64",
-            "CPU": "AMD EPYC 9V74 80-Core Processor",
-            "Image": "ubuntu24",
-            "ImageVersion": "20261129.29.1",
-            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-            "BenchTime": "1s",
-            "Timeout": "55m",
-            "Epoch": "1",
-            "CPUs": 4,
-            "Procs": 4
-          }
-        },
-        "PairEnvironment": {
-          "Go": "go1.26.0",
-          "OS": "linux",
-          "Arch": "amd64",
-          "CPU": "AMD EPYC 9V74 80-Core Processor",
-          "Image": "ubuntu24",
-          "ImageVersion": "20261129.29.1",
-          "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-          "BenchTime": "1s",
-          "Timeout": "55m",
-          "Epoch": "1",
-          "CPUs": 4,
-          "Procs": 4
-        },
-        "Absolute": 517000,
-        "Pairs": 16,
-        "AdjustedP": 0.0000152587890625,
-        "P": 0.0000152587890625,
-        "New": 2097376,
-        "Old": 1580376
-      },
-      "Reported": {
-        "At": "2026-12-15T07:35:05Z",
-        "Percent": 32.71373394685821,
-        "Series": {
-          "Suite": "integration",
-          "Module": "github.com/MontFerret/ferret/v2",
-          "Package": "github.com/MontFerret/ferret/v2/test/benchmarks",
-          "Name": "BenchmarkGlobalCollectAggregateLarge_Full",
-          "Family": "BenchmarkGlobalCollectAggregateLarge_Full"
-        },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
-        "Metric": "ns/op",
-        "Reference": "previous",
-        "Note": "",
-        "Base": {
-          "SHA": "7ddea06439c4110e5ae54be0cfb09849d267fc7b",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/48737381658",
-          "Environment": {
-            "Go": "go1.26.0",
-            "OS": "linux",
-            "Arch": "amd64",
-            "CPU": "AMD EPYC 9V74 80-Core Processor",
-            "Image": "ubuntu24",
-            "ImageVersion": "20261129.29.1",
-            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-            "BenchTime": "1s",
-            "Timeout": "55m",
-            "Epoch": "1",
-            "CPUs": 4,
-            "Procs": 4
-          }
-        },
-        "Candidate": {
-          "SHA": "6c656a22056df37da4103596ba31510b4801c0f6",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/49489286354",
-          "Environment": {
-            "Go": "go1.26.0",
-            "OS": "linux",
-            "Arch": "amd64",
-            "CPU": "AMD EPYC 9V74 80-Core Processor",
-            "Image": "ubuntu24",
-            "ImageVersion": "20261129.29.1",
-            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-            "BenchTime": "1s",
-            "Timeout": "55m",
-            "Epoch": "1",
-            "CPUs": 4,
-            "Procs": 4
-          }
-        },
-        "PairEnvironment": {
-          "Go": "go1.26.0",
-          "OS": "linux",
-          "Arch": "amd64",
-          "CPU": "AMD EPYC 9V74 80-Core Processor",
-          "Image": "ubuntu24",
-          "ImageVersion": "20261129.29.1",
-          "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-          "BenchTime": "1s",
-          "Timeout": "55m",
-          "Epoch": "1",
-          "CPUs": 4,
-          "Procs": 4
-        },
-        "Absolute": 517000,
-        "Pairs": 16,
-        "AdjustedP": 0.0000152587890625,
-        "P": 0.0000152587890625,
-        "New": 2097376,
-        "Old": 1580376
-      }
-    },
-    "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkGlobalCollectAggregateLarge_None ns/op 4887c7a4de1f7cfedbf663731e7e2c5852eccbe23ef55a2363b189c4b03a8aad": {
-      "Anchor": "48737381658-1",
-      "Latest": {
-        "At": "2026-12-15T07:35:05Z",
-        "Percent": 38.9542454515709,
-        "Series": {
-          "Suite": "integration",
-          "Module": "github.com/MontFerret/ferret/v2",
-          "Package": "github.com/MontFerret/ferret/v2/test/benchmarks",
-          "Name": "BenchmarkGlobalCollectAggregateLarge_None",
-          "Family": "BenchmarkGlobalCollectAggregateLarge_None"
-        },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
-        "Metric": "ns/op",
-        "Reference": "previous",
-        "Note": "",
-        "Base": {
-          "SHA": "7ddea06439c4110e5ae54be0cfb09849d267fc7b",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/48737381658",
-          "Environment": {
-            "Go": "go1.26.0",
-            "OS": "linux",
-            "Arch": "amd64",
-            "CPU": "AMD EPYC 9V74 80-Core Processor",
-            "Image": "ubuntu24",
-            "ImageVersion": "20261129.29.1",
-            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-            "BenchTime": "1s",
-            "Timeout": "55m",
-            "Epoch": "1",
-            "CPUs": 4,
-            "Procs": 4
-          }
-        },
-        "Candidate": {
-          "SHA": "6c656a22056df37da4103596ba31510b4801c0f6",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/49489286354",
-          "Environment": {
-            "Go": "go1.26.0",
-            "OS": "linux",
-            "Arch": "amd64",
-            "CPU": "AMD EPYC 9V74 80-Core Processor",
-            "Image": "ubuntu24",
-            "ImageVersion": "20261129.29.1",
-            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-            "BenchTime": "1s",
-            "Timeout": "55m",
-            "Epoch": "1",
-            "CPUs": 4,
-            "Procs": 4
-          }
-        },
-        "PairEnvironment": {
-          "Go": "go1.26.0",
-          "OS": "linux",
-          "Arch": "amd64",
-          "CPU": "AMD EPYC 9V74 80-Core Processor",
-          "Image": "ubuntu24",
-          "ImageVersion": "20261129.29.1",
-          "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-          "BenchTime": "1s",
-          "Timeout": "55m",
-          "Epoch": "1",
-          "CPUs": 4,
-          "Procs": 4
-        },
-        "Absolute": 646457,
-        "Pairs": 16,
-        "AdjustedP": 0.0000152587890625,
-        "P": 0.0000152587890625,
-        "New": 2305986,
-        "Old": 1659529
-      },
-      "Reported": {
-        "At": "2026-12-15T07:35:05Z",
-        "Percent": 38.9542454515709,
-        "Series": {
-          "Suite": "integration",
-          "Module": "github.com/MontFerret/ferret/v2",
-          "Package": "github.com/MontFerret/ferret/v2/test/benchmarks",
-          "Name": "BenchmarkGlobalCollectAggregateLarge_None",
-          "Family": "BenchmarkGlobalCollectAggregateLarge_None"
-        },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
-        "Metric": "ns/op",
-        "Reference": "previous",
-        "Note": "",
-        "Base": {
-          "SHA": "7ddea06439c4110e5ae54be0cfb09849d267fc7b",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/48737381658",
-          "Environment": {
-            "Go": "go1.26.0",
-            "OS": "linux",
-            "Arch": "amd64",
-            "CPU": "AMD EPYC 9V74 80-Core Processor",
-            "Image": "ubuntu24",
-            "ImageVersion": "20261129.29.1",
-            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-            "BenchTime": "1s",
-            "Timeout": "55m",
-            "Epoch": "1",
-            "CPUs": 4,
-            "Procs": 4
-          }
-        },
-        "Candidate": {
-          "SHA": "6c656a22056df37da4103596ba31510b4801c0f6",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/49489286354",
-          "Environment": {
-            "Go": "go1.26.0",
-            "OS": "linux",
-            "Arch": "amd64",
-            "CPU": "AMD EPYC 9V74 80-Core Processor",
-            "Image": "ubuntu24",
-            "ImageVersion": "20261129.29.1",
-            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-            "BenchTime": "1s",
-            "Timeout": "55m",
-            "Epoch": "1",
-            "CPUs": 4,
-            "Procs": 4
-          }
-        },
-        "PairEnvironment": {
-          "Go": "go1.26.0",
-          "OS": "linux",
-          "Arch": "amd64",
-          "CPU": "AMD EPYC 9V74 80-Core Processor",
-          "Image": "ubuntu24",
-          "ImageVersion": "20261129.29.1",
-          "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-          "BenchTime": "1s",
-          "Timeout": "55m",
-          "Epoch": "1",
-          "CPUs": 4,
-          "Procs": 4
-        },
-        "Absolute": 646457,
-        "Pairs": 16,
-        "AdjustedP": 0.0000152587890625,
-        "P": 0.0000152587890625,
-        "New": 2305986,
-        "Old": 1659529
-      }
-    },
-    "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkMatch_ConstScrutinee_None ns/op feaab172777e02dbe7f7fa21988b9edc26fa26e0e35d39c50f94ba6329d737cf": {
-      "Anchor": "48737381658-1",
-      "Latest": {
-        "At": "2026-12-15T07:35:05Z",
-        "Percent": 28.040540540540555,
-        "Series": {
-          "Suite": "integration",
-          "Module": "github.com/MontFerret/ferret/v2",
-          "Package": "github.com/MontFerret/ferret/v2/test/benchmarks",
-          "Name": "BenchmarkMatch_ConstScrutinee_None",
-          "Family": "BenchmarkMatch_ConstScrutinee_None"
-        },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
-        "Metric": "ns/op",
-        "Reference": "previous",
-        "Note": "",
-        "Base": {
-          "SHA": "7ddea06439c4110e5ae54be0cfb09849d267fc7b",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/48737381658",
-          "Environment": {
-            "Go": "go1.26.0",
-            "OS": "linux",
-            "Arch": "amd64",
-            "CPU": "AMD EPYC 9V74 80-Core Processor",
-            "Image": "ubuntu24",
-            "ImageVersion": "20261129.29.1",
-            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-            "BenchTime": "1s",
-            "Timeout": "55m",
-            "Epoch": "1",
-            "CPUs": 4,
-            "Procs": 4
-          }
-        },
-        "Candidate": {
-          "SHA": "6c656a22056df37da4103596ba31510b4801c0f6",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/49489286354",
-          "Environment": {
-            "Go": "go1.26.0",
-            "OS": "linux",
-            "Arch": "amd64",
-            "CPU": "AMD EPYC 9V74 80-Core Processor",
-            "Image": "ubuntu24",
-            "ImageVersion": "20261129.29.1",
-            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-            "BenchTime": "1s",
-            "Timeout": "55m",
-            "Epoch": "1",
-            "CPUs": 4,
-            "Procs": 4
-          }
-        },
-        "PairEnvironment": {
-          "Go": "go1.26.0",
-          "OS": "linux",
-          "Arch": "amd64",
-          "CPU": "AMD EPYC 9V74 80-Core Processor",
-          "Image": "ubuntu24",
-          "ImageVersion": "20261129.29.1",
-          "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-          "BenchTime": "1s",
-          "Timeout": "55m",
-          "Epoch": "1",
-          "CPUs": 4,
-          "Procs": 4
-        },
-        "Absolute": 29.05000000000001,
-        "Pairs": 16,
-        "AdjustedP": 0.0000152587890625,
-        "P": 0.0000152587890625,
-        "New": 132.65,
-        "Old": 103.6
-      },
-      "Reported": {
-        "At": "2026-12-15T07:35:05Z",
-        "Percent": 28.040540540540555,
-        "Series": {
-          "Suite": "integration",
-          "Module": "github.com/MontFerret/ferret/v2",
-          "Package": "github.com/MontFerret/ferret/v2/test/benchmarks",
-          "Name": "BenchmarkMatch_ConstScrutinee_None",
-          "Family": "BenchmarkMatch_ConstScrutinee_None"
-        },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
-        "Metric": "ns/op",
-        "Reference": "previous",
-        "Note": "",
-        "Base": {
-          "SHA": "7ddea06439c4110e5ae54be0cfb09849d267fc7b",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/48737381658",
-          "Environment": {
-            "Go": "go1.26.0",
-            "OS": "linux",
-            "Arch": "amd64",
-            "CPU": "AMD EPYC 9V74 80-Core Processor",
-            "Image": "ubuntu24",
-            "ImageVersion": "20261129.29.1",
-            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-            "BenchTime": "1s",
-            "Timeout": "55m",
-            "Epoch": "1",
-            "CPUs": 4,
-            "Procs": 4
-          }
-        },
-        "Candidate": {
-          "SHA": "6c656a22056df37da4103596ba31510b4801c0f6",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/49489286354",
-          "Environment": {
-            "Go": "go1.26.0",
-            "OS": "linux",
-            "Arch": "amd64",
-            "CPU": "AMD EPYC 9V74 80-Core Processor",
-            "Image": "ubuntu24",
-            "ImageVersion": "20261129.29.1",
-            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-            "BenchTime": "1s",
-            "Timeout": "55m",
-            "Epoch": "1",
-            "CPUs": 4,
-            "Procs": 4
-          }
-        },
-        "PairEnvironment": {
-          "Go": "go1.26.0",
-          "OS": "linux",
-          "Arch": "amd64",
-          "CPU": "AMD EPYC 9V74 80-Core Processor",
-          "Image": "ubuntu24",
-          "ImageVersion": "20261129.29.1",
-          "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-          "BenchTime": "1s",
-          "Timeout": "55m",
-          "Epoch": "1",
-          "CPUs": 4,
-          "Procs": 4
-        },
-        "Absolute": 29.05000000000001,
-        "Pairs": 16,
-        "AdjustedP": 0.0000152587890625,
-        "P": 0.0000152587890625,
-        "New": 132.65,
-        "Old": 103.6
-      }
-    },
-    "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimChars_Basic B/op 388b175c35ca0ade208d0b4a5bd06df224231102f5ce3b0f2e432a55ad2c15a4": {
-      "Anchor": "47059780561-1",
-      "Latest": {
         "At": "2026-12-23T07:29:16Z",
-        "Percent": 40,
+        "Percent": -3.847636041610429,
         "Series": {
           "Suite": "integration",
           "Module": "github.com/MontFerret/ferret/v2",
           "Package": "github.com/MontFerret/ferret/v2/test/benchmarks",
-          "Name": "BenchmarkStdlibTrimChars_Basic",
-          "Family": "BenchmarkStdlibTrimChars_Basic"
+          "Name": "BenchmarkGlobalCollectAggregateLarge_Basic",
+          "Family": "BenchmarkGlobalCollectAggregateLarge_Basic"
         },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
-        "Metric": "B/op",
-        "Reference": "accepted",
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
+        "Metric": "ns/op",
+        "Reference": "incident baseline",
         "Note": "",
         "Base": {
-          "SHA": "49c1ad8cd9e5016d6e353d752283054ede2d4196",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/47059780561",
+          "SHA": "7ddea06439c4110e5ae54be0cfb09849d267fc7b",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/48737381658",
           "Environment": {
             "Go": "go1.26.0",
             "OS": "linux",
             "Arch": "amd64",
             "CPU": "AMD EPYC 9V74 80-Core Processor",
             "Image": "ubuntu24",
-            "ImageVersion": "20261122.23.1",
+            "ImageVersion": "20261129.29.1",
             "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
             "BenchTime": "1s",
             "Timeout": "55m",
@@ -2850,38 +1925,41 @@
           "CPUs": 4,
           "Procs": 4
         },
-        "Absolute": 16,
+        "Absolute": -63999,
         "Pairs": 16,
-        "AdjustedP": 0.000030517578125,
+        "AdjustedP": 0.0000152587890625,
         "P": 0.0000152587890625,
-        "New": 56,
-        "Old": 40
-      },
-      "Reported": {
-        "At": "2026-12-05T07:29:27Z",
-        "Percent": 40,
+        "New": 1599334,
+        "Old": 1663333
+      }
+    },
+    "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkGlobalCollectAggregateLarge_Full ns/op 1536207af1a1febb3e3ed701d5123852ad2eee3b8fc48d405ede20b552c98085": {
+      "Anchor": "48737381658-1",
+      "Latest": {
+        "At": "2026-12-28T07:31:17Z",
+        "Percent": -3.1743282923817584,
         "Series": {
           "Suite": "integration",
           "Module": "github.com/MontFerret/ferret/v2",
           "Package": "github.com/MontFerret/ferret/v2/test/benchmarks",
-          "Name": "BenchmarkStdlibTrimChars_Basic",
-          "Family": "BenchmarkStdlibTrimChars_Basic"
+          "Name": "BenchmarkGlobalCollectAggregateLarge_Full",
+          "Family": "BenchmarkGlobalCollectAggregateLarge_Full"
         },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
-        "Metric": "B/op",
-        "Reference": "accepted",
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
+        "Metric": "ns/op",
+        "Reference": "incident baseline",
         "Note": "",
         "Base": {
-          "SHA": "49c1ad8cd9e5016d6e353d752283054ede2d4196",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/47059780561",
+          "SHA": "7ddea06439c4110e5ae54be0cfb09849d267fc7b",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/48737381658",
           "Environment": {
             "Go": "go1.26.0",
             "OS": "linux",
             "Arch": "amd64",
             "CPU": "AMD EPYC 9V74 80-Core Processor",
             "Image": "ubuntu24",
-            "ImageVersion": "20261122.23.1",
+            "ImageVersion": "20261129.29.1",
             "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
             "BenchTime": "1s",
             "Timeout": "55m",
@@ -2891,8 +1969,8 @@
           }
         },
         "Candidate": {
-          "SHA": "a9fe980bfdcf87c6155211329c820bf12f57fe20",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/47494294344",
+          "SHA": "0566c89c75888673ded22505dcbf9aacc4c4d98d",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
           "Environment": {
             "Go": "go1.26.0",
             "OS": "linux",
@@ -2922,19 +2000,532 @@
           "CPUs": 4,
           "Procs": 4
         },
-        "Absolute": 16,
+        "Absolute": -49949.5,
         "Pairs": 16,
-        "AdjustedP": 0.00006103515625,
+        "AdjustedP": 0.0002593994140625,
+        "P": 0.0002593994140625,
+        "New": 1523596,
+        "Old": 1573545.5
+      },
+      "Reported": {
+        "At": "2026-12-23T07:29:16Z",
+        "Percent": -4.66618307176688,
+        "Series": {
+          "Suite": "integration",
+          "Module": "github.com/MontFerret/ferret/v2",
+          "Package": "github.com/MontFerret/ferret/v2/test/benchmarks",
+          "Name": "BenchmarkGlobalCollectAggregateLarge_Full",
+          "Family": "BenchmarkGlobalCollectAggregateLarge_Full"
+        },
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
+        "Metric": "ns/op",
+        "Reference": "incident baseline",
+        "Note": "",
+        "Base": {
+          "SHA": "7ddea06439c4110e5ae54be0cfb09849d267fc7b",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/48737381658",
+          "Environment": {
+            "Go": "go1.26.0",
+            "OS": "linux",
+            "Arch": "amd64",
+            "CPU": "AMD EPYC 9V74 80-Core Processor",
+            "Image": "ubuntu24",
+            "ImageVersion": "20261129.29.1",
+            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+            "BenchTime": "1s",
+            "Timeout": "55m",
+            "Epoch": "1",
+            "CPUs": 4,
+            "Procs": 4
+          }
+        },
+        "Candidate": {
+          "SHA": "57927983c2074eeb133f5be4cee1cac598c99af2",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/51276375787",
+          "Environment": {
+            "Go": "go1.26.0",
+            "OS": "linux",
+            "Arch": "amd64",
+            "CPU": "AMD EPYC 9V74 80-Core Processor",
+            "Image": "ubuntu24",
+            "ImageVersion": "20261129.29.1",
+            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+            "BenchTime": "1s",
+            "Timeout": "55m",
+            "Epoch": "1",
+            "CPUs": 4,
+            "Procs": 4
+          }
+        },
+        "PairEnvironment": {
+          "Go": "go1.26.0",
+          "OS": "linux",
+          "Arch": "amd64",
+          "CPU": "AMD EPYC 9V74 80-Core Processor",
+          "Image": "ubuntu24",
+          "ImageVersion": "20261129.29.1",
+          "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+          "BenchTime": "1s",
+          "Timeout": "55m",
+          "Epoch": "1",
+          "CPUs": 4,
+          "Procs": 4
+        },
+        "Absolute": -73525,
+        "Pairs": 16,
+        "AdjustedP": 0.0000152587890625,
         "P": 0.0000152587890625,
-        "New": 56,
+        "New": 1502174,
+        "Old": 1575699
+      }
+    },
+    "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkGlobalCollectAggregateLarge_None ns/op 4887c7a4de1f7cfedbf663731e7e2c5852eccbe23ef55a2363b189c4b03a8aad": {
+      "Anchor": "48737381658-1",
+      "Latest": {
+        "At": "2026-12-28T07:31:17Z",
+        "Percent": -2.3686289383536825,
+        "Series": {
+          "Suite": "integration",
+          "Module": "github.com/MontFerret/ferret/v2",
+          "Package": "github.com/MontFerret/ferret/v2/test/benchmarks",
+          "Name": "BenchmarkGlobalCollectAggregateLarge_None",
+          "Family": "BenchmarkGlobalCollectAggregateLarge_None"
+        },
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
+        "Metric": "ns/op",
+        "Reference": "incident baseline",
+        "Note": "",
+        "Base": {
+          "SHA": "7ddea06439c4110e5ae54be0cfb09849d267fc7b",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/48737381658",
+          "Environment": {
+            "Go": "go1.26.0",
+            "OS": "linux",
+            "Arch": "amd64",
+            "CPU": "AMD EPYC 9V74 80-Core Processor",
+            "Image": "ubuntu24",
+            "ImageVersion": "20261129.29.1",
+            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+            "BenchTime": "1s",
+            "Timeout": "55m",
+            "Epoch": "1",
+            "CPUs": 4,
+            "Procs": 4
+          }
+        },
+        "Candidate": {
+          "SHA": "0566c89c75888673ded22505dcbf9aacc4c4d98d",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+          "Environment": {
+            "Go": "go1.26.0",
+            "OS": "linux",
+            "Arch": "amd64",
+            "CPU": "AMD EPYC 9V74 80-Core Processor",
+            "Image": "ubuntu24",
+            "ImageVersion": "20261129.29.1",
+            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+            "BenchTime": "1s",
+            "Timeout": "55m",
+            "Epoch": "1",
+            "CPUs": 4,
+            "Procs": 4
+          }
+        },
+        "PairEnvironment": {
+          "Go": "go1.26.0",
+          "OS": "linux",
+          "Arch": "amd64",
+          "CPU": "AMD EPYC 9V74 80-Core Processor",
+          "Image": "ubuntu24",
+          "ImageVersion": "20261129.29.1",
+          "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+          "BenchTime": "1s",
+          "Timeout": "55m",
+          "Epoch": "1",
+          "CPUs": 4,
+          "Procs": 4
+        },
+        "Absolute": -39219,
+        "Pairs": 16,
+        "AdjustedP": 0.0106353759765625,
+        "P": 0.0106353759765625,
+        "New": 1616549,
+        "Old": 1655768
+      },
+      "Reported": {
+        "At": "2026-12-23T07:29:16Z",
+        "Percent": -4.300191563323559,
+        "Series": {
+          "Suite": "integration",
+          "Module": "github.com/MontFerret/ferret/v2",
+          "Package": "github.com/MontFerret/ferret/v2/test/benchmarks",
+          "Name": "BenchmarkGlobalCollectAggregateLarge_None",
+          "Family": "BenchmarkGlobalCollectAggregateLarge_None"
+        },
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
+        "Metric": "ns/op",
+        "Reference": "incident baseline",
+        "Note": "",
+        "Base": {
+          "SHA": "7ddea06439c4110e5ae54be0cfb09849d267fc7b",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/48737381658",
+          "Environment": {
+            "Go": "go1.26.0",
+            "OS": "linux",
+            "Arch": "amd64",
+            "CPU": "AMD EPYC 9V74 80-Core Processor",
+            "Image": "ubuntu24",
+            "ImageVersion": "20261129.29.1",
+            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+            "BenchTime": "1s",
+            "Timeout": "55m",
+            "Epoch": "1",
+            "CPUs": 4,
+            "Procs": 4
+          }
+        },
+        "Candidate": {
+          "SHA": "57927983c2074eeb133f5be4cee1cac598c99af2",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/51276375787",
+          "Environment": {
+            "Go": "go1.26.0",
+            "OS": "linux",
+            "Arch": "amd64",
+            "CPU": "AMD EPYC 9V74 80-Core Processor",
+            "Image": "ubuntu24",
+            "ImageVersion": "20261129.29.1",
+            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+            "BenchTime": "1s",
+            "Timeout": "55m",
+            "Epoch": "1",
+            "CPUs": 4,
+            "Procs": 4
+          }
+        },
+        "PairEnvironment": {
+          "Go": "go1.26.0",
+          "OS": "linux",
+          "Arch": "amd64",
+          "CPU": "AMD EPYC 9V74 80-Core Processor",
+          "Image": "ubuntu24",
+          "ImageVersion": "20261129.29.1",
+          "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+          "BenchTime": "1s",
+          "Timeout": "55m",
+          "Epoch": "1",
+          "CPUs": 4,
+          "Procs": 4
+        },
+        "Absolute": -71395.5,
+        "Pairs": 16,
+        "AdjustedP": 0.0000152587890625,
+        "P": 0.0000152587890625,
+        "New": 1588891,
+        "Old": 1660286.5
+      }
+    },
+    "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkMatch_ConstScrutinee_None ns/op feaab172777e02dbe7f7fa21988b9edc26fa26e0e35d39c50f94ba6329d737cf": {
+      "Anchor": "48737381658-1",
+      "Latest": {
+        "At": "2026-12-28T07:31:17Z",
+        "Percent": 2.8019323671497642,
+        "Series": {
+          "Suite": "integration",
+          "Module": "github.com/MontFerret/ferret/v2",
+          "Package": "github.com/MontFerret/ferret/v2/test/benchmarks",
+          "Name": "BenchmarkMatch_ConstScrutinee_None",
+          "Family": "BenchmarkMatch_ConstScrutinee_None"
+        },
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
+        "Metric": "ns/op",
+        "Reference": "incident baseline",
+        "Note": "",
+        "Base": {
+          "SHA": "7ddea06439c4110e5ae54be0cfb09849d267fc7b",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/48737381658",
+          "Environment": {
+            "Go": "go1.26.0",
+            "OS": "linux",
+            "Arch": "amd64",
+            "CPU": "AMD EPYC 9V74 80-Core Processor",
+            "Image": "ubuntu24",
+            "ImageVersion": "20261129.29.1",
+            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+            "BenchTime": "1s",
+            "Timeout": "55m",
+            "Epoch": "1",
+            "CPUs": 4,
+            "Procs": 4
+          }
+        },
+        "Candidate": {
+          "SHA": "0566c89c75888673ded22505dcbf9aacc4c4d98d",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+          "Environment": {
+            "Go": "go1.26.0",
+            "OS": "linux",
+            "Arch": "amd64",
+            "CPU": "AMD EPYC 9V74 80-Core Processor",
+            "Image": "ubuntu24",
+            "ImageVersion": "20261129.29.1",
+            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+            "BenchTime": "1s",
+            "Timeout": "55m",
+            "Epoch": "1",
+            "CPUs": 4,
+            "Procs": 4
+          }
+        },
+        "PairEnvironment": {
+          "Go": "go1.26.0",
+          "OS": "linux",
+          "Arch": "amd64",
+          "CPU": "AMD EPYC 9V74 80-Core Processor",
+          "Image": "ubuntu24",
+          "ImageVersion": "20261129.29.1",
+          "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+          "BenchTime": "1s",
+          "Timeout": "55m",
+          "Epoch": "1",
+          "CPUs": 4,
+          "Procs": 4
+        },
+        "Absolute": 2.9000000000000057,
+        "Pairs": 16,
+        "AdjustedP": 0.0000152587890625,
+        "P": 0.0000152587890625,
+        "New": 106.4,
+        "Old": 103.5
+      },
+      "Reported": {
+        "At": "2026-12-23T07:29:16Z",
+        "Percent": 1.6900048285852245,
+        "Series": {
+          "Suite": "integration",
+          "Module": "github.com/MontFerret/ferret/v2",
+          "Package": "github.com/MontFerret/ferret/v2/test/benchmarks",
+          "Name": "BenchmarkMatch_ConstScrutinee_None",
+          "Family": "BenchmarkMatch_ConstScrutinee_None"
+        },
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
+        "Metric": "ns/op",
+        "Reference": "incident baseline",
+        "Note": "",
+        "Base": {
+          "SHA": "7ddea06439c4110e5ae54be0cfb09849d267fc7b",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/48737381658",
+          "Environment": {
+            "Go": "go1.26.0",
+            "OS": "linux",
+            "Arch": "amd64",
+            "CPU": "AMD EPYC 9V74 80-Core Processor",
+            "Image": "ubuntu24",
+            "ImageVersion": "20261129.29.1",
+            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+            "BenchTime": "1s",
+            "Timeout": "55m",
+            "Epoch": "1",
+            "CPUs": 4,
+            "Procs": 4
+          }
+        },
+        "Candidate": {
+          "SHA": "57927983c2074eeb133f5be4cee1cac598c99af2",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/51276375787",
+          "Environment": {
+            "Go": "go1.26.0",
+            "OS": "linux",
+            "Arch": "amd64",
+            "CPU": "AMD EPYC 9V74 80-Core Processor",
+            "Image": "ubuntu24",
+            "ImageVersion": "20261129.29.1",
+            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+            "BenchTime": "1s",
+            "Timeout": "55m",
+            "Epoch": "1",
+            "CPUs": 4,
+            "Procs": 4
+          }
+        },
+        "PairEnvironment": {
+          "Go": "go1.26.0",
+          "OS": "linux",
+          "Arch": "amd64",
+          "CPU": "AMD EPYC 9V74 80-Core Processor",
+          "Image": "ubuntu24",
+          "ImageVersion": "20261129.29.1",
+          "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+          "BenchTime": "1s",
+          "Timeout": "55m",
+          "Epoch": "1",
+          "CPUs": 4,
+          "Procs": 4
+        },
+        "Absolute": 1.75,
+        "Pairs": 16,
+        "AdjustedP": 0.0000152587890625,
+        "P": 0.0000152587890625,
+        "New": 105.3,
+        "Old": 103.55
+      }
+    },
+    "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimChars_Basic B/op 388b175c35ca0ade208d0b4a5bd06df224231102f5ce3b0f2e432a55ad2c15a4": {
+      "Anchor": "47059780561-1",
+      "Latest": {
+        "At": "2026-12-28T07:31:17Z",
+        "Percent": -20,
+        "Series": {
+          "Suite": "integration",
+          "Module": "github.com/MontFerret/ferret/v2",
+          "Package": "github.com/MontFerret/ferret/v2/test/benchmarks",
+          "Name": "BenchmarkStdlibTrimChars_Basic",
+          "Family": "BenchmarkStdlibTrimChars_Basic"
+        },
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
+        "Metric": "B/op",
+        "Reference": "incident baseline",
+        "Note": "",
+        "Base": {
+          "SHA": "49c1ad8cd9e5016d6e353d752283054ede2d4196",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/47059780561",
+          "Environment": {
+            "Go": "go1.26.0",
+            "OS": "linux",
+            "Arch": "amd64",
+            "CPU": "AMD EPYC 9V74 80-Core Processor",
+            "Image": "ubuntu24",
+            "ImageVersion": "20261122.23.1",
+            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+            "BenchTime": "1s",
+            "Timeout": "55m",
+            "Epoch": "1",
+            "CPUs": 4,
+            "Procs": 4
+          }
+        },
+        "Candidate": {
+          "SHA": "0566c89c75888673ded22505dcbf9aacc4c4d98d",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+          "Environment": {
+            "Go": "go1.26.0",
+            "OS": "linux",
+            "Arch": "amd64",
+            "CPU": "AMD EPYC 9V74 80-Core Processor",
+            "Image": "ubuntu24",
+            "ImageVersion": "20261129.29.1",
+            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+            "BenchTime": "1s",
+            "Timeout": "55m",
+            "Epoch": "1",
+            "CPUs": 4,
+            "Procs": 4
+          }
+        },
+        "PairEnvironment": {
+          "Go": "go1.26.0",
+          "OS": "linux",
+          "Arch": "amd64",
+          "CPU": "AMD EPYC 9V74 80-Core Processor",
+          "Image": "ubuntu24",
+          "ImageVersion": "20261129.29.1",
+          "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+          "BenchTime": "1s",
+          "Timeout": "55m",
+          "Epoch": "1",
+          "CPUs": 4,
+          "Procs": 4
+        },
+        "Absolute": -8,
+        "Pairs": 16,
+        "AdjustedP": 0.000030517578125,
+        "P": 0.0000152587890625,
+        "New": 32,
+        "Old": 40
+      },
+      "Reported": {
+        "At": "2026-12-28T07:31:17Z",
+        "Percent": -20,
+        "Series": {
+          "Suite": "integration",
+          "Module": "github.com/MontFerret/ferret/v2",
+          "Package": "github.com/MontFerret/ferret/v2/test/benchmarks",
+          "Name": "BenchmarkStdlibTrimChars_Basic",
+          "Family": "BenchmarkStdlibTrimChars_Basic"
+        },
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
+        "Metric": "B/op",
+        "Reference": "incident baseline",
+        "Note": "",
+        "Base": {
+          "SHA": "49c1ad8cd9e5016d6e353d752283054ede2d4196",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/47059780561",
+          "Environment": {
+            "Go": "go1.26.0",
+            "OS": "linux",
+            "Arch": "amd64",
+            "CPU": "AMD EPYC 9V74 80-Core Processor",
+            "Image": "ubuntu24",
+            "ImageVersion": "20261122.23.1",
+            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+            "BenchTime": "1s",
+            "Timeout": "55m",
+            "Epoch": "1",
+            "CPUs": 4,
+            "Procs": 4
+          }
+        },
+        "Candidate": {
+          "SHA": "0566c89c75888673ded22505dcbf9aacc4c4d98d",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+          "Environment": {
+            "Go": "go1.26.0",
+            "OS": "linux",
+            "Arch": "amd64",
+            "CPU": "AMD EPYC 9V74 80-Core Processor",
+            "Image": "ubuntu24",
+            "ImageVersion": "20261129.29.1",
+            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+            "BenchTime": "1s",
+            "Timeout": "55m",
+            "Epoch": "1",
+            "CPUs": 4,
+            "Procs": 4
+          }
+        },
+        "PairEnvironment": {
+          "Go": "go1.26.0",
+          "OS": "linux",
+          "Arch": "amd64",
+          "CPU": "AMD EPYC 9V74 80-Core Processor",
+          "Image": "ubuntu24",
+          "ImageVersion": "20261129.29.1",
+          "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+          "BenchTime": "1s",
+          "Timeout": "55m",
+          "Epoch": "1",
+          "CPUs": 4,
+          "Procs": 4
+        },
+        "Absolute": -8,
+        "Pairs": 16,
+        "AdjustedP": 0.000030517578125,
+        "P": 0.0000152587890625,
+        "New": 32,
         "Old": 40
       }
     },
     "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimChars_Basic allocs/op 388b175c35ca0ade208d0b4a5bd06df224231102f5ce3b0f2e432a55ad2c15a4": {
       "Anchor": "47059780561-1",
       "Latest": {
-        "At": "2026-12-23T07:29:16Z",
-        "Percent": 50,
+        "At": "2026-12-28T07:31:17Z",
+        "Percent": 0,
         "Series": {
           "Suite": "integration",
           "Module": "github.com/MontFerret/ferret/v2",
@@ -2942,10 +2533,10 @@
           "Name": "BenchmarkStdlibTrimChars_Basic",
           "Family": "BenchmarkStdlibTrimChars_Basic"
         },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
         "Metric": "allocs/op",
-        "Reference": "accepted",
+        "Reference": "incident baseline",
         "Note": "",
         "Base": {
           "SHA": "49c1ad8cd9e5016d6e353d752283054ede2d4196",
@@ -2966,8 +2557,8 @@
           }
         },
         "Candidate": {
-          "SHA": "57927983c2074eeb133f5be4cee1cac598c99af2",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/51276375787",
+          "SHA": "0566c89c75888673ded22505dcbf9aacc4c4d98d",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
           "Environment": {
             "Go": "go1.26.0",
             "OS": "linux",
@@ -2997,16 +2588,16 @@
           "CPUs": 4,
           "Procs": 4
         },
-        "Absolute": 1,
+        "Absolute": 0,
         "Pairs": 16,
         "AdjustedP": 0.000030517578125,
         "P": 0.0000152587890625,
-        "New": 3,
+        "New": 2,
         "Old": 2
       },
       "Reported": {
-        "At": "2026-12-05T07:29:27Z",
-        "Percent": 50,
+        "At": "2026-12-28T07:31:17Z",
+        "Percent": 0,
         "Series": {
           "Suite": "integration",
           "Module": "github.com/MontFerret/ferret/v2",
@@ -3014,10 +2605,10 @@
           "Name": "BenchmarkStdlibTrimChars_Basic",
           "Family": "BenchmarkStdlibTrimChars_Basic"
         },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
         "Metric": "allocs/op",
-        "Reference": "accepted",
+        "Reference": "incident baseline",
         "Note": "",
         "Base": {
           "SHA": "49c1ad8cd9e5016d6e353d752283054ede2d4196",
@@ -3038,8 +2629,8 @@
           }
         },
         "Candidate": {
-          "SHA": "a9fe980bfdcf87c6155211329c820bf12f57fe20",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/47494294344",
+          "SHA": "0566c89c75888673ded22505dcbf9aacc4c4d98d",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
           "Environment": {
             "Go": "go1.26.0",
             "OS": "linux",
@@ -3069,19 +2660,19 @@
           "CPUs": 4,
           "Procs": 4
         },
-        "Absolute": 1,
+        "Absolute": 0,
         "Pairs": 16,
-        "AdjustedP": 0.00006103515625,
+        "AdjustedP": 0.000030517578125,
         "P": 0.0000152587890625,
-        "New": 3,
+        "New": 2,
         "Old": 2
       }
     },
     "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimChars_Full B/op fd4d8f3b32b379f9cb7727de0265fe6286dff552580ad77cbdc5f5ca5aeafb3a": {
       "Anchor": "47059780561-1",
       "Latest": {
-        "At": "2026-12-23T07:29:16Z",
-        "Percent": 40,
+        "At": "2026-12-28T07:31:17Z",
+        "Percent": -20,
         "Series": {
           "Suite": "integration",
           "Module": "github.com/MontFerret/ferret/v2",
@@ -3089,10 +2680,10 @@
           "Name": "BenchmarkStdlibTrimChars_Full",
           "Family": "BenchmarkStdlibTrimChars_Full"
         },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
         "Metric": "B/op",
-        "Reference": "accepted",
+        "Reference": "incident baseline",
         "Note": "",
         "Base": {
           "SHA": "49c1ad8cd9e5016d6e353d752283054ede2d4196",
@@ -3113,8 +2704,8 @@
           }
         },
         "Candidate": {
-          "SHA": "57927983c2074eeb133f5be4cee1cac598c99af2",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/51276375787",
+          "SHA": "0566c89c75888673ded22505dcbf9aacc4c4d98d",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
           "Environment": {
             "Go": "go1.26.0",
             "OS": "linux",
@@ -3144,16 +2735,16 @@
           "CPUs": 4,
           "Procs": 4
         },
-        "Absolute": 16,
+        "Absolute": -8,
         "Pairs": 16,
         "AdjustedP": 0.000030517578125,
         "P": 0.0000152587890625,
-        "New": 56,
+        "New": 32,
         "Old": 40
       },
       "Reported": {
-        "At": "2026-12-05T07:29:27Z",
-        "Percent": 40,
+        "At": "2026-12-28T07:31:17Z",
+        "Percent": -20,
         "Series": {
           "Suite": "integration",
           "Module": "github.com/MontFerret/ferret/v2",
@@ -3161,10 +2752,10 @@
           "Name": "BenchmarkStdlibTrimChars_Full",
           "Family": "BenchmarkStdlibTrimChars_Full"
         },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
         "Metric": "B/op",
-        "Reference": "accepted",
+        "Reference": "incident baseline",
         "Note": "",
         "Base": {
           "SHA": "49c1ad8cd9e5016d6e353d752283054ede2d4196",
@@ -3185,8 +2776,8 @@
           }
         },
         "Candidate": {
-          "SHA": "a9fe980bfdcf87c6155211329c820bf12f57fe20",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/47494294344",
+          "SHA": "0566c89c75888673ded22505dcbf9aacc4c4d98d",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
           "Environment": {
             "Go": "go1.26.0",
             "OS": "linux",
@@ -3216,19 +2807,19 @@
           "CPUs": 4,
           "Procs": 4
         },
-        "Absolute": 16,
+        "Absolute": -8,
         "Pairs": 16,
-        "AdjustedP": 0.00006103515625,
+        "AdjustedP": 0.000030517578125,
         "P": 0.0000152587890625,
-        "New": 56,
+        "New": 32,
         "Old": 40
       }
     },
     "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimChars_Full allocs/op fd4d8f3b32b379f9cb7727de0265fe6286dff552580ad77cbdc5f5ca5aeafb3a": {
       "Anchor": "47059780561-1",
       "Latest": {
-        "At": "2026-12-23T07:29:16Z",
-        "Percent": 50,
+        "At": "2026-12-28T07:31:17Z",
+        "Percent": 0,
         "Series": {
           "Suite": "integration",
           "Module": "github.com/MontFerret/ferret/v2",
@@ -3236,10 +2827,10 @@
           "Name": "BenchmarkStdlibTrimChars_Full",
           "Family": "BenchmarkStdlibTrimChars_Full"
         },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
         "Metric": "allocs/op",
-        "Reference": "accepted",
+        "Reference": "incident baseline",
         "Note": "",
         "Base": {
           "SHA": "49c1ad8cd9e5016d6e353d752283054ede2d4196",
@@ -3260,8 +2851,8 @@
           }
         },
         "Candidate": {
-          "SHA": "57927983c2074eeb133f5be4cee1cac598c99af2",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/51276375787",
+          "SHA": "0566c89c75888673ded22505dcbf9aacc4c4d98d",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
           "Environment": {
             "Go": "go1.26.0",
             "OS": "linux",
@@ -3291,16 +2882,16 @@
           "CPUs": 4,
           "Procs": 4
         },
-        "Absolute": 1,
+        "Absolute": 0,
         "Pairs": 16,
         "AdjustedP": 0.000030517578125,
         "P": 0.0000152587890625,
-        "New": 3,
+        "New": 2,
         "Old": 2
       },
       "Reported": {
-        "At": "2026-12-05T07:29:27Z",
-        "Percent": 50,
+        "At": "2026-12-28T07:31:17Z",
+        "Percent": 0,
         "Series": {
           "Suite": "integration",
           "Module": "github.com/MontFerret/ferret/v2",
@@ -3308,10 +2899,10 @@
           "Name": "BenchmarkStdlibTrimChars_Full",
           "Family": "BenchmarkStdlibTrimChars_Full"
         },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
         "Metric": "allocs/op",
-        "Reference": "accepted",
+        "Reference": "incident baseline",
         "Note": "",
         "Base": {
           "SHA": "49c1ad8cd9e5016d6e353d752283054ede2d4196",
@@ -3332,8 +2923,8 @@
           }
         },
         "Candidate": {
-          "SHA": "a9fe980bfdcf87c6155211329c820bf12f57fe20",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/47494294344",
+          "SHA": "0566c89c75888673ded22505dcbf9aacc4c4d98d",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
           "Environment": {
             "Go": "go1.26.0",
             "OS": "linux",
@@ -3363,19 +2954,19 @@
           "CPUs": 4,
           "Procs": 4
         },
-        "Absolute": 1,
+        "Absolute": 0,
         "Pairs": 16,
-        "AdjustedP": 0.00006103515625,
+        "AdjustedP": 0.000030517578125,
         "P": 0.0000152587890625,
-        "New": 3,
+        "New": 2,
         "Old": 2
       }
     },
     "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimChars_None B/op 798ce4c7eff76a35f3ce33f0e88824175ad5bb6374ce19a9701116790f0cd29d": {
       "Anchor": "47289740535-1",
       "Latest": {
-        "At": "2026-12-23T07:29:16Z",
-        "Percent": 40,
+        "At": "2026-12-28T07:31:17Z",
+        "Percent": -20,
         "Series": {
           "Suite": "integration",
           "Module": "github.com/MontFerret/ferret/v2",
@@ -3383,82 +2974,10 @@
           "Name": "BenchmarkStdlibTrimChars_None",
           "Family": "BenchmarkStdlibTrimChars_None"
         },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
         "Metric": "B/op",
-        "Reference": "accepted",
-        "Note": "",
-        "Base": {
-          "SHA": "49c1ad8cd9e5016d6e353d752283054ede2d4196",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/47059780561",
-          "Environment": {
-            "Go": "go1.26.0",
-            "OS": "linux",
-            "Arch": "amd64",
-            "CPU": "AMD EPYC 9V74 80-Core Processor",
-            "Image": "ubuntu24",
-            "ImageVersion": "20261122.23.1",
-            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-            "BenchTime": "1s",
-            "Timeout": "55m",
-            "Epoch": "1",
-            "CPUs": 4,
-            "Procs": 4
-          }
-        },
-        "Candidate": {
-          "SHA": "57927983c2074eeb133f5be4cee1cac598c99af2",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/51276375787",
-          "Environment": {
-            "Go": "go1.26.0",
-            "OS": "linux",
-            "Arch": "amd64",
-            "CPU": "AMD EPYC 9V74 80-Core Processor",
-            "Image": "ubuntu24",
-            "ImageVersion": "20261129.29.1",
-            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-            "BenchTime": "1s",
-            "Timeout": "55m",
-            "Epoch": "1",
-            "CPUs": 4,
-            "Procs": 4
-          }
-        },
-        "PairEnvironment": {
-          "Go": "go1.26.0",
-          "OS": "linux",
-          "Arch": "amd64",
-          "CPU": "AMD EPYC 9V74 80-Core Processor",
-          "Image": "ubuntu24",
-          "ImageVersion": "20261129.29.1",
-          "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-          "BenchTime": "1s",
-          "Timeout": "55m",
-          "Epoch": "1",
-          "CPUs": 4,
-          "Procs": 4
-        },
-        "Absolute": 16,
-        "Pairs": 16,
-        "AdjustedP": 0.000030517578125,
-        "P": 0.0000152587890625,
-        "New": 56,
-        "Old": 40
-      },
-      "Reported": {
-        "At": "2026-12-05T07:29:27Z",
-        "Percent": 40,
-        "Series": {
-          "Suite": "integration",
-          "Module": "github.com/MontFerret/ferret/v2",
-          "Package": "github.com/MontFerret/ferret/v2/test/benchmarks",
-          "Name": "BenchmarkStdlibTrimChars_None",
-          "Family": "BenchmarkStdlibTrimChars_None"
-        },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
-        "Metric": "B/op",
-        "Reference": "previous",
+        "Reference": "incident baseline",
         "Note": "",
         "Base": {
           "SHA": "01b3ee1a3b745af09f8eed56cc022603acf23d15",
@@ -3479,8 +2998,8 @@
           }
         },
         "Candidate": {
-          "SHA": "a9fe980bfdcf87c6155211329c820bf12f57fe20",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/47494294344",
+          "SHA": "0566c89c75888673ded22505dcbf9aacc4c4d98d",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
           "Environment": {
             "Go": "go1.26.0",
             "OS": "linux",
@@ -3510,19 +3029,91 @@
           "CPUs": 4,
           "Procs": 4
         },
-        "Absolute": 16,
+        "Absolute": -8,
         "Pairs": 16,
-        "AdjustedP": 0.00006103515625,
+        "AdjustedP": 0.000030517578125,
         "P": 0.0000152587890625,
-        "New": 56,
+        "New": 32,
+        "Old": 40
+      },
+      "Reported": {
+        "At": "2026-12-28T07:31:17Z",
+        "Percent": -20,
+        "Series": {
+          "Suite": "integration",
+          "Module": "github.com/MontFerret/ferret/v2",
+          "Package": "github.com/MontFerret/ferret/v2/test/benchmarks",
+          "Name": "BenchmarkStdlibTrimChars_None",
+          "Family": "BenchmarkStdlibTrimChars_None"
+        },
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
+        "Metric": "B/op",
+        "Reference": "incident baseline",
+        "Note": "",
+        "Base": {
+          "SHA": "01b3ee1a3b745af09f8eed56cc022603acf23d15",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/47289740535",
+          "Environment": {
+            "Go": "go1.26.0",
+            "OS": "linux",
+            "Arch": "amd64",
+            "CPU": "AMD EPYC 9V74 80-Core Processor",
+            "Image": "ubuntu24",
+            "ImageVersion": "20261129.29.1",
+            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+            "BenchTime": "1s",
+            "Timeout": "55m",
+            "Epoch": "1",
+            "CPUs": 4,
+            "Procs": 4
+          }
+        },
+        "Candidate": {
+          "SHA": "0566c89c75888673ded22505dcbf9aacc4c4d98d",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+          "Environment": {
+            "Go": "go1.26.0",
+            "OS": "linux",
+            "Arch": "amd64",
+            "CPU": "AMD EPYC 9V74 80-Core Processor",
+            "Image": "ubuntu24",
+            "ImageVersion": "20261129.29.1",
+            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+            "BenchTime": "1s",
+            "Timeout": "55m",
+            "Epoch": "1",
+            "CPUs": 4,
+            "Procs": 4
+          }
+        },
+        "PairEnvironment": {
+          "Go": "go1.26.0",
+          "OS": "linux",
+          "Arch": "amd64",
+          "CPU": "AMD EPYC 9V74 80-Core Processor",
+          "Image": "ubuntu24",
+          "ImageVersion": "20261129.29.1",
+          "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+          "BenchTime": "1s",
+          "Timeout": "55m",
+          "Epoch": "1",
+          "CPUs": 4,
+          "Procs": 4
+        },
+        "Absolute": -8,
+        "Pairs": 16,
+        "AdjustedP": 0.000030517578125,
+        "P": 0.0000152587890625,
+        "New": 32,
         "Old": 40
       }
     },
     "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimChars_None allocs/op 798ce4c7eff76a35f3ce33f0e88824175ad5bb6374ce19a9701116790f0cd29d": {
       "Anchor": "47059780561-1",
       "Latest": {
-        "At": "2026-12-23T07:29:16Z",
-        "Percent": 50,
+        "At": "2026-12-28T07:31:17Z",
+        "Percent": 0,
         "Series": {
           "Suite": "integration",
           "Module": "github.com/MontFerret/ferret/v2",
@@ -3530,10 +3121,10 @@
           "Name": "BenchmarkStdlibTrimChars_None",
           "Family": "BenchmarkStdlibTrimChars_None"
         },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
         "Metric": "allocs/op",
-        "Reference": "accepted",
+        "Reference": "incident baseline",
         "Note": "",
         "Base": {
           "SHA": "49c1ad8cd9e5016d6e353d752283054ede2d4196",
@@ -3554,8 +3145,8 @@
           }
         },
         "Candidate": {
-          "SHA": "57927983c2074eeb133f5be4cee1cac598c99af2",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/51276375787",
+          "SHA": "0566c89c75888673ded22505dcbf9aacc4c4d98d",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
           "Environment": {
             "Go": "go1.26.0",
             "OS": "linux",
@@ -3585,16 +3176,16 @@
           "CPUs": 4,
           "Procs": 4
         },
-        "Absolute": 1,
+        "Absolute": 0,
         "Pairs": 16,
         "AdjustedP": 0.000030517578125,
         "P": 0.0000152587890625,
-        "New": 3,
+        "New": 2,
         "Old": 2
       },
       "Reported": {
-        "At": "2026-12-05T07:29:27Z",
-        "Percent": 50,
+        "At": "2026-12-28T07:31:17Z",
+        "Percent": 0,
         "Series": {
           "Suite": "integration",
           "Module": "github.com/MontFerret/ferret/v2",
@@ -3602,10 +3193,10 @@
           "Name": "BenchmarkStdlibTrimChars_None",
           "Family": "BenchmarkStdlibTrimChars_None"
         },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
         "Metric": "allocs/op",
-        "Reference": "accepted",
+        "Reference": "incident baseline",
         "Note": "",
         "Base": {
           "SHA": "49c1ad8cd9e5016d6e353d752283054ede2d4196",
@@ -3626,8 +3217,8 @@
           }
         },
         "Candidate": {
-          "SHA": "a9fe980bfdcf87c6155211329c820bf12f57fe20",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/47494294344",
+          "SHA": "0566c89c75888673ded22505dcbf9aacc4c4d98d",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
           "Environment": {
             "Go": "go1.26.0",
             "OS": "linux",
@@ -3657,19 +3248,19 @@
           "CPUs": 4,
           "Procs": 4
         },
-        "Absolute": 1,
+        "Absolute": 0,
         "Pairs": 16,
-        "AdjustedP": 0.00006103515625,
+        "AdjustedP": 0.000030517578125,
         "P": 0.0000152587890625,
-        "New": 3,
+        "New": 2,
         "Old": 2
       }
     },
     "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimDefault_Basic B/op 82f1d5a8a059097af546390b381eb9b642e92b4208fcdde9bc8fb1d5e0d37e46": {
       "Anchor": "47059780561-1",
       "Latest": {
-        "At": "2026-12-23T07:29:16Z",
-        "Percent": 40,
+        "At": "2026-12-28T07:31:17Z",
+        "Percent": -20,
         "Series": {
           "Suite": "integration",
           "Module": "github.com/MontFerret/ferret/v2",
@@ -3677,10 +3268,10 @@
           "Name": "BenchmarkStdlibTrimDefault_Basic",
           "Family": "BenchmarkStdlibTrimDefault_Basic"
         },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
         "Metric": "B/op",
-        "Reference": "accepted",
+        "Reference": "incident baseline",
         "Note": "",
         "Base": {
           "SHA": "49c1ad8cd9e5016d6e353d752283054ede2d4196",
@@ -3701,8 +3292,8 @@
           }
         },
         "Candidate": {
-          "SHA": "57927983c2074eeb133f5be4cee1cac598c99af2",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/51276375787",
+          "SHA": "0566c89c75888673ded22505dcbf9aacc4c4d98d",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
           "Environment": {
             "Go": "go1.26.0",
             "OS": "linux",
@@ -3732,16 +3323,16 @@
           "CPUs": 4,
           "Procs": 4
         },
-        "Absolute": 16,
+        "Absolute": -8,
         "Pairs": 16,
         "AdjustedP": 0.000030517578125,
         "P": 0.0000152587890625,
-        "New": 56,
+        "New": 32,
         "Old": 40
       },
       "Reported": {
-        "At": "2026-12-05T07:29:27Z",
-        "Percent": 40,
+        "At": "2026-12-28T07:31:17Z",
+        "Percent": -20,
         "Series": {
           "Suite": "integration",
           "Module": "github.com/MontFerret/ferret/v2",
@@ -3749,10 +3340,10 @@
           "Name": "BenchmarkStdlibTrimDefault_Basic",
           "Family": "BenchmarkStdlibTrimDefault_Basic"
         },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
         "Metric": "B/op",
-        "Reference": "accepted",
+        "Reference": "incident baseline",
         "Note": "",
         "Base": {
           "SHA": "49c1ad8cd9e5016d6e353d752283054ede2d4196",
@@ -3773,8 +3364,8 @@
           }
         },
         "Candidate": {
-          "SHA": "a9fe980bfdcf87c6155211329c820bf12f57fe20",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/47494294344",
+          "SHA": "0566c89c75888673ded22505dcbf9aacc4c4d98d",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
           "Environment": {
             "Go": "go1.26.0",
             "OS": "linux",
@@ -3804,19 +3395,19 @@
           "CPUs": 4,
           "Procs": 4
         },
-        "Absolute": 16,
+        "Absolute": -8,
         "Pairs": 16,
-        "AdjustedP": 0.00006103515625,
+        "AdjustedP": 0.000030517578125,
         "P": 0.0000152587890625,
-        "New": 56,
+        "New": 32,
         "Old": 40
       }
     },
     "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimDefault_Basic allocs/op 82f1d5a8a059097af546390b381eb9b642e92b4208fcdde9bc8fb1d5e0d37e46": {
       "Anchor": "47059780561-1",
       "Latest": {
-        "At": "2026-12-23T07:29:16Z",
-        "Percent": 50,
+        "At": "2026-12-28T07:31:17Z",
+        "Percent": 0,
         "Series": {
           "Suite": "integration",
           "Module": "github.com/MontFerret/ferret/v2",
@@ -3824,10 +3415,10 @@
           "Name": "BenchmarkStdlibTrimDefault_Basic",
           "Family": "BenchmarkStdlibTrimDefault_Basic"
         },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
         "Metric": "allocs/op",
-        "Reference": "accepted",
+        "Reference": "incident baseline",
         "Note": "",
         "Base": {
           "SHA": "49c1ad8cd9e5016d6e353d752283054ede2d4196",
@@ -3848,8 +3439,8 @@
           }
         },
         "Candidate": {
-          "SHA": "57927983c2074eeb133f5be4cee1cac598c99af2",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/51276375787",
+          "SHA": "0566c89c75888673ded22505dcbf9aacc4c4d98d",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
           "Environment": {
             "Go": "go1.26.0",
             "OS": "linux",
@@ -3879,16 +3470,16 @@
           "CPUs": 4,
           "Procs": 4
         },
-        "Absolute": 1,
+        "Absolute": 0,
         "Pairs": 16,
         "AdjustedP": 0.000030517578125,
         "P": 0.0000152587890625,
-        "New": 3,
+        "New": 2,
         "Old": 2
       },
       "Reported": {
-        "At": "2026-12-05T07:29:27Z",
-        "Percent": 50,
+        "At": "2026-12-28T07:31:17Z",
+        "Percent": 0,
         "Series": {
           "Suite": "integration",
           "Module": "github.com/MontFerret/ferret/v2",
@@ -3896,10 +3487,10 @@
           "Name": "BenchmarkStdlibTrimDefault_Basic",
           "Family": "BenchmarkStdlibTrimDefault_Basic"
         },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
         "Metric": "allocs/op",
-        "Reference": "accepted",
+        "Reference": "incident baseline",
         "Note": "",
         "Base": {
           "SHA": "49c1ad8cd9e5016d6e353d752283054ede2d4196",
@@ -3920,8 +3511,8 @@
           }
         },
         "Candidate": {
-          "SHA": "a9fe980bfdcf87c6155211329c820bf12f57fe20",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/47494294344",
+          "SHA": "0566c89c75888673ded22505dcbf9aacc4c4d98d",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
           "Environment": {
             "Go": "go1.26.0",
             "OS": "linux",
@@ -3951,19 +3542,19 @@
           "CPUs": 4,
           "Procs": 4
         },
-        "Absolute": 1,
+        "Absolute": 0,
         "Pairs": 16,
-        "AdjustedP": 0.00006103515625,
+        "AdjustedP": 0.000030517578125,
         "P": 0.0000152587890625,
-        "New": 3,
+        "New": 2,
         "Old": 2
       }
     },
     "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimDefault_Full B/op 0a1ca8a1660d55908b2a14ff88179dec37c9bcf28bd67de4ad7a7191288b9eb9": {
       "Anchor": "47289740535-1",
       "Latest": {
-        "At": "2026-12-23T07:29:16Z",
-        "Percent": 40,
+        "At": "2026-12-28T07:31:17Z",
+        "Percent": -20,
         "Series": {
           "Suite": "integration",
           "Module": "github.com/MontFerret/ferret/v2",
@@ -3971,82 +3562,10 @@
           "Name": "BenchmarkStdlibTrimDefault_Full",
           "Family": "BenchmarkStdlibTrimDefault_Full"
         },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
         "Metric": "B/op",
-        "Reference": "accepted",
-        "Note": "",
-        "Base": {
-          "SHA": "49c1ad8cd9e5016d6e353d752283054ede2d4196",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/47059780561",
-          "Environment": {
-            "Go": "go1.26.0",
-            "OS": "linux",
-            "Arch": "amd64",
-            "CPU": "AMD EPYC 9V74 80-Core Processor",
-            "Image": "ubuntu24",
-            "ImageVersion": "20261122.23.1",
-            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-            "BenchTime": "1s",
-            "Timeout": "55m",
-            "Epoch": "1",
-            "CPUs": 4,
-            "Procs": 4
-          }
-        },
-        "Candidate": {
-          "SHA": "57927983c2074eeb133f5be4cee1cac598c99af2",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/51276375787",
-          "Environment": {
-            "Go": "go1.26.0",
-            "OS": "linux",
-            "Arch": "amd64",
-            "CPU": "AMD EPYC 9V74 80-Core Processor",
-            "Image": "ubuntu24",
-            "ImageVersion": "20261129.29.1",
-            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-            "BenchTime": "1s",
-            "Timeout": "55m",
-            "Epoch": "1",
-            "CPUs": 4,
-            "Procs": 4
-          }
-        },
-        "PairEnvironment": {
-          "Go": "go1.26.0",
-          "OS": "linux",
-          "Arch": "amd64",
-          "CPU": "AMD EPYC 9V74 80-Core Processor",
-          "Image": "ubuntu24",
-          "ImageVersion": "20261129.29.1",
-          "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-          "BenchTime": "1s",
-          "Timeout": "55m",
-          "Epoch": "1",
-          "CPUs": 4,
-          "Procs": 4
-        },
-        "Absolute": 16,
-        "Pairs": 16,
-        "AdjustedP": 0.000030517578125,
-        "P": 0.0000152587890625,
-        "New": 56,
-        "Old": 40
-      },
-      "Reported": {
-        "At": "2026-12-05T07:29:27Z",
-        "Percent": 40,
-        "Series": {
-          "Suite": "integration",
-          "Module": "github.com/MontFerret/ferret/v2",
-          "Package": "github.com/MontFerret/ferret/v2/test/benchmarks",
-          "Name": "BenchmarkStdlibTrimDefault_Full",
-          "Family": "BenchmarkStdlibTrimDefault_Full"
-        },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
-        "Metric": "B/op",
-        "Reference": "previous",
+        "Reference": "incident baseline",
         "Note": "",
         "Base": {
           "SHA": "01b3ee1a3b745af09f8eed56cc022603acf23d15",
@@ -4067,8 +3586,8 @@
           }
         },
         "Candidate": {
-          "SHA": "a9fe980bfdcf87c6155211329c820bf12f57fe20",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/47494294344",
+          "SHA": "0566c89c75888673ded22505dcbf9aacc4c4d98d",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
           "Environment": {
             "Go": "go1.26.0",
             "OS": "linux",
@@ -4098,19 +3617,91 @@
           "CPUs": 4,
           "Procs": 4
         },
-        "Absolute": 16,
+        "Absolute": -8,
         "Pairs": 16,
-        "AdjustedP": 0.00006103515625,
+        "AdjustedP": 0.000030517578125,
         "P": 0.0000152587890625,
-        "New": 56,
+        "New": 32,
+        "Old": 40
+      },
+      "Reported": {
+        "At": "2026-12-28T07:31:17Z",
+        "Percent": -20,
+        "Series": {
+          "Suite": "integration",
+          "Module": "github.com/MontFerret/ferret/v2",
+          "Package": "github.com/MontFerret/ferret/v2/test/benchmarks",
+          "Name": "BenchmarkStdlibTrimDefault_Full",
+          "Family": "BenchmarkStdlibTrimDefault_Full"
+        },
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
+        "Metric": "B/op",
+        "Reference": "incident baseline",
+        "Note": "",
+        "Base": {
+          "SHA": "01b3ee1a3b745af09f8eed56cc022603acf23d15",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/47289740535",
+          "Environment": {
+            "Go": "go1.26.0",
+            "OS": "linux",
+            "Arch": "amd64",
+            "CPU": "AMD EPYC 9V74 80-Core Processor",
+            "Image": "ubuntu24",
+            "ImageVersion": "20261129.29.1",
+            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+            "BenchTime": "1s",
+            "Timeout": "55m",
+            "Epoch": "1",
+            "CPUs": 4,
+            "Procs": 4
+          }
+        },
+        "Candidate": {
+          "SHA": "0566c89c75888673ded22505dcbf9aacc4c4d98d",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+          "Environment": {
+            "Go": "go1.26.0",
+            "OS": "linux",
+            "Arch": "amd64",
+            "CPU": "AMD EPYC 9V74 80-Core Processor",
+            "Image": "ubuntu24",
+            "ImageVersion": "20261129.29.1",
+            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+            "BenchTime": "1s",
+            "Timeout": "55m",
+            "Epoch": "1",
+            "CPUs": 4,
+            "Procs": 4
+          }
+        },
+        "PairEnvironment": {
+          "Go": "go1.26.0",
+          "OS": "linux",
+          "Arch": "amd64",
+          "CPU": "AMD EPYC 9V74 80-Core Processor",
+          "Image": "ubuntu24",
+          "ImageVersion": "20261129.29.1",
+          "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+          "BenchTime": "1s",
+          "Timeout": "55m",
+          "Epoch": "1",
+          "CPUs": 4,
+          "Procs": 4
+        },
+        "Absolute": -8,
+        "Pairs": 16,
+        "AdjustedP": 0.000030517578125,
+        "P": 0.0000152587890625,
+        "New": 32,
         "Old": 40
       }
     },
     "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimDefault_Full allocs/op 0a1ca8a1660d55908b2a14ff88179dec37c9bcf28bd67de4ad7a7191288b9eb9": {
       "Anchor": "47289740535-1",
       "Latest": {
-        "At": "2026-12-23T07:29:16Z",
-        "Percent": 50,
+        "At": "2026-12-28T07:31:17Z",
+        "Percent": 0,
         "Series": {
           "Suite": "integration",
           "Module": "github.com/MontFerret/ferret/v2",
@@ -4118,82 +3709,10 @@
           "Name": "BenchmarkStdlibTrimDefault_Full",
           "Family": "BenchmarkStdlibTrimDefault_Full"
         },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
         "Metric": "allocs/op",
-        "Reference": "accepted",
-        "Note": "",
-        "Base": {
-          "SHA": "49c1ad8cd9e5016d6e353d752283054ede2d4196",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/47059780561",
-          "Environment": {
-            "Go": "go1.26.0",
-            "OS": "linux",
-            "Arch": "amd64",
-            "CPU": "AMD EPYC 9V74 80-Core Processor",
-            "Image": "ubuntu24",
-            "ImageVersion": "20261122.23.1",
-            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-            "BenchTime": "1s",
-            "Timeout": "55m",
-            "Epoch": "1",
-            "CPUs": 4,
-            "Procs": 4
-          }
-        },
-        "Candidate": {
-          "SHA": "57927983c2074eeb133f5be4cee1cac598c99af2",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/51276375787",
-          "Environment": {
-            "Go": "go1.26.0",
-            "OS": "linux",
-            "Arch": "amd64",
-            "CPU": "AMD EPYC 9V74 80-Core Processor",
-            "Image": "ubuntu24",
-            "ImageVersion": "20261129.29.1",
-            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-            "BenchTime": "1s",
-            "Timeout": "55m",
-            "Epoch": "1",
-            "CPUs": 4,
-            "Procs": 4
-          }
-        },
-        "PairEnvironment": {
-          "Go": "go1.26.0",
-          "OS": "linux",
-          "Arch": "amd64",
-          "CPU": "AMD EPYC 9V74 80-Core Processor",
-          "Image": "ubuntu24",
-          "ImageVersion": "20261129.29.1",
-          "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-          "BenchTime": "1s",
-          "Timeout": "55m",
-          "Epoch": "1",
-          "CPUs": 4,
-          "Procs": 4
-        },
-        "Absolute": 1,
-        "Pairs": 16,
-        "AdjustedP": 0.000030517578125,
-        "P": 0.0000152587890625,
-        "New": 3,
-        "Old": 2
-      },
-      "Reported": {
-        "At": "2026-12-05T07:29:27Z",
-        "Percent": 50,
-        "Series": {
-          "Suite": "integration",
-          "Module": "github.com/MontFerret/ferret/v2",
-          "Package": "github.com/MontFerret/ferret/v2/test/benchmarks",
-          "Name": "BenchmarkStdlibTrimDefault_Full",
-          "Family": "BenchmarkStdlibTrimDefault_Full"
-        },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
-        "Metric": "allocs/op",
-        "Reference": "previous",
+        "Reference": "incident baseline",
         "Note": "",
         "Base": {
           "SHA": "01b3ee1a3b745af09f8eed56cc022603acf23d15",
@@ -4214,8 +3733,8 @@
           }
         },
         "Candidate": {
-          "SHA": "a9fe980bfdcf87c6155211329c820bf12f57fe20",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/47494294344",
+          "SHA": "0566c89c75888673ded22505dcbf9aacc4c4d98d",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
           "Environment": {
             "Go": "go1.26.0",
             "OS": "linux",
@@ -4245,19 +3764,91 @@
           "CPUs": 4,
           "Procs": 4
         },
-        "Absolute": 1,
+        "Absolute": 0,
         "Pairs": 16,
-        "AdjustedP": 0.00006103515625,
+        "AdjustedP": 0.000030517578125,
         "P": 0.0000152587890625,
-        "New": 3,
+        "New": 2,
+        "Old": 2
+      },
+      "Reported": {
+        "At": "2026-12-28T07:31:17Z",
+        "Percent": 0,
+        "Series": {
+          "Suite": "integration",
+          "Module": "github.com/MontFerret/ferret/v2",
+          "Package": "github.com/MontFerret/ferret/v2/test/benchmarks",
+          "Name": "BenchmarkStdlibTrimDefault_Full",
+          "Family": "BenchmarkStdlibTrimDefault_Full"
+        },
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
+        "Metric": "allocs/op",
+        "Reference": "incident baseline",
+        "Note": "",
+        "Base": {
+          "SHA": "01b3ee1a3b745af09f8eed56cc022603acf23d15",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/47289740535",
+          "Environment": {
+            "Go": "go1.26.0",
+            "OS": "linux",
+            "Arch": "amd64",
+            "CPU": "AMD EPYC 9V74 80-Core Processor",
+            "Image": "ubuntu24",
+            "ImageVersion": "20261129.29.1",
+            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+            "BenchTime": "1s",
+            "Timeout": "55m",
+            "Epoch": "1",
+            "CPUs": 4,
+            "Procs": 4
+          }
+        },
+        "Candidate": {
+          "SHA": "0566c89c75888673ded22505dcbf9aacc4c4d98d",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+          "Environment": {
+            "Go": "go1.26.0",
+            "OS": "linux",
+            "Arch": "amd64",
+            "CPU": "AMD EPYC 9V74 80-Core Processor",
+            "Image": "ubuntu24",
+            "ImageVersion": "20261129.29.1",
+            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+            "BenchTime": "1s",
+            "Timeout": "55m",
+            "Epoch": "1",
+            "CPUs": 4,
+            "Procs": 4
+          }
+        },
+        "PairEnvironment": {
+          "Go": "go1.26.0",
+          "OS": "linux",
+          "Arch": "amd64",
+          "CPU": "AMD EPYC 9V74 80-Core Processor",
+          "Image": "ubuntu24",
+          "ImageVersion": "20261129.29.1",
+          "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+          "BenchTime": "1s",
+          "Timeout": "55m",
+          "Epoch": "1",
+          "CPUs": 4,
+          "Procs": 4
+        },
+        "Absolute": 0,
+        "Pairs": 16,
+        "AdjustedP": 0.000030517578125,
+        "P": 0.0000152587890625,
+        "New": 2,
         "Old": 2
       }
     },
     "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimDefault_None B/op 5511b6840cb68a9d3d2067c7bff4fc8a5eec30250312442e1eebd5c21d4365bc": {
       "Anchor": "47289740535-1",
       "Latest": {
-        "At": "2026-12-23T07:29:16Z",
-        "Percent": 40,
+        "At": "2026-12-28T07:31:17Z",
+        "Percent": -20,
         "Series": {
           "Suite": "integration",
           "Module": "github.com/MontFerret/ferret/v2",
@@ -4265,82 +3856,10 @@
           "Name": "BenchmarkStdlibTrimDefault_None",
           "Family": "BenchmarkStdlibTrimDefault_None"
         },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
         "Metric": "B/op",
-        "Reference": "accepted",
-        "Note": "",
-        "Base": {
-          "SHA": "49c1ad8cd9e5016d6e353d752283054ede2d4196",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/47059780561",
-          "Environment": {
-            "Go": "go1.26.0",
-            "OS": "linux",
-            "Arch": "amd64",
-            "CPU": "AMD EPYC 9V74 80-Core Processor",
-            "Image": "ubuntu24",
-            "ImageVersion": "20261122.23.1",
-            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-            "BenchTime": "1s",
-            "Timeout": "55m",
-            "Epoch": "1",
-            "CPUs": 4,
-            "Procs": 4
-          }
-        },
-        "Candidate": {
-          "SHA": "57927983c2074eeb133f5be4cee1cac598c99af2",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/51276375787",
-          "Environment": {
-            "Go": "go1.26.0",
-            "OS": "linux",
-            "Arch": "amd64",
-            "CPU": "AMD EPYC 9V74 80-Core Processor",
-            "Image": "ubuntu24",
-            "ImageVersion": "20261129.29.1",
-            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-            "BenchTime": "1s",
-            "Timeout": "55m",
-            "Epoch": "1",
-            "CPUs": 4,
-            "Procs": 4
-          }
-        },
-        "PairEnvironment": {
-          "Go": "go1.26.0",
-          "OS": "linux",
-          "Arch": "amd64",
-          "CPU": "AMD EPYC 9V74 80-Core Processor",
-          "Image": "ubuntu24",
-          "ImageVersion": "20261129.29.1",
-          "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-          "BenchTime": "1s",
-          "Timeout": "55m",
-          "Epoch": "1",
-          "CPUs": 4,
-          "Procs": 4
-        },
-        "Absolute": 16,
-        "Pairs": 16,
-        "AdjustedP": 0.000030517578125,
-        "P": 0.0000152587890625,
-        "New": 56,
-        "Old": 40
-      },
-      "Reported": {
-        "At": "2026-12-05T07:29:27Z",
-        "Percent": 40,
-        "Series": {
-          "Suite": "integration",
-          "Module": "github.com/MontFerret/ferret/v2",
-          "Package": "github.com/MontFerret/ferret/v2/test/benchmarks",
-          "Name": "BenchmarkStdlibTrimDefault_None",
-          "Family": "BenchmarkStdlibTrimDefault_None"
-        },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
-        "Metric": "B/op",
-        "Reference": "previous",
+        "Reference": "incident baseline",
         "Note": "",
         "Base": {
           "SHA": "01b3ee1a3b745af09f8eed56cc022603acf23d15",
@@ -4361,8 +3880,8 @@
           }
         },
         "Candidate": {
-          "SHA": "a9fe980bfdcf87c6155211329c820bf12f57fe20",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/47494294344",
+          "SHA": "0566c89c75888673ded22505dcbf9aacc4c4d98d",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
           "Environment": {
             "Go": "go1.26.0",
             "OS": "linux",
@@ -4392,19 +3911,16 @@
           "CPUs": 4,
           "Procs": 4
         },
-        "Absolute": 16,
+        "Absolute": -8,
         "Pairs": 16,
-        "AdjustedP": 0.00006103515625,
+        "AdjustedP": 0.000030517578125,
         "P": 0.0000152587890625,
-        "New": 56,
+        "New": 32,
         "Old": 40
-      }
-    },
-    "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimDefault_None allocs/op 5511b6840cb68a9d3d2067c7bff4fc8a5eec30250312442e1eebd5c21d4365bc": {
-      "Anchor": "47059780561-1",
-      "Latest": {
-        "At": "2026-12-23T07:29:16Z",
-        "Percent": 50,
+      },
+      "Reported": {
+        "At": "2026-12-28T07:31:17Z",
+        "Percent": -20,
         "Series": {
           "Suite": "integration",
           "Module": "github.com/MontFerret/ferret/v2",
@@ -4412,10 +3928,85 @@
           "Name": "BenchmarkStdlibTrimDefault_None",
           "Family": "BenchmarkStdlibTrimDefault_None"
         },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
+        "Metric": "B/op",
+        "Reference": "incident baseline",
+        "Note": "",
+        "Base": {
+          "SHA": "01b3ee1a3b745af09f8eed56cc022603acf23d15",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/47289740535",
+          "Environment": {
+            "Go": "go1.26.0",
+            "OS": "linux",
+            "Arch": "amd64",
+            "CPU": "AMD EPYC 9V74 80-Core Processor",
+            "Image": "ubuntu24",
+            "ImageVersion": "20261129.29.1",
+            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+            "BenchTime": "1s",
+            "Timeout": "55m",
+            "Epoch": "1",
+            "CPUs": 4,
+            "Procs": 4
+          }
+        },
+        "Candidate": {
+          "SHA": "0566c89c75888673ded22505dcbf9aacc4c4d98d",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+          "Environment": {
+            "Go": "go1.26.0",
+            "OS": "linux",
+            "Arch": "amd64",
+            "CPU": "AMD EPYC 9V74 80-Core Processor",
+            "Image": "ubuntu24",
+            "ImageVersion": "20261129.29.1",
+            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+            "BenchTime": "1s",
+            "Timeout": "55m",
+            "Epoch": "1",
+            "CPUs": 4,
+            "Procs": 4
+          }
+        },
+        "PairEnvironment": {
+          "Go": "go1.26.0",
+          "OS": "linux",
+          "Arch": "amd64",
+          "CPU": "AMD EPYC 9V74 80-Core Processor",
+          "Image": "ubuntu24",
+          "ImageVersion": "20261129.29.1",
+          "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+          "BenchTime": "1s",
+          "Timeout": "55m",
+          "Epoch": "1",
+          "CPUs": 4,
+          "Procs": 4
+        },
+        "Absolute": -8,
+        "Pairs": 16,
+        "AdjustedP": 0.000030517578125,
+        "P": 0.0000152587890625,
+        "New": 32,
+        "Old": 40
+      }
+    },
+    "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimDefault_None allocs/op 5511b6840cb68a9d3d2067c7bff4fc8a5eec30250312442e1eebd5c21d4365bc": {
+      "Anchor": "47059780561-1",
+      "Latest": {
+        "At": "2026-12-28T07:31:17Z",
+        "Percent": 0,
+        "Series": {
+          "Suite": "integration",
+          "Module": "github.com/MontFerret/ferret/v2",
+          "Package": "github.com/MontFerret/ferret/v2/test/benchmarks",
+          "Name": "BenchmarkStdlibTrimDefault_None",
+          "Family": "BenchmarkStdlibTrimDefault_None"
+        },
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
         "Metric": "allocs/op",
-        "Reference": "accepted",
+        "Reference": "incident baseline",
         "Note": "",
         "Base": {
           "SHA": "49c1ad8cd9e5016d6e353d752283054ede2d4196",
@@ -4427,6 +4018,372 @@
             "CPU": "AMD EPYC 9V74 80-Core Processor",
             "Image": "ubuntu24",
             "ImageVersion": "20261122.23.1",
+            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+            "BenchTime": "1s",
+            "Timeout": "55m",
+            "Epoch": "1",
+            "CPUs": 4,
+            "Procs": 4
+          }
+        },
+        "Candidate": {
+          "SHA": "0566c89c75888673ded22505dcbf9aacc4c4d98d",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+          "Environment": {
+            "Go": "go1.26.0",
+            "OS": "linux",
+            "Arch": "amd64",
+            "CPU": "AMD EPYC 9V74 80-Core Processor",
+            "Image": "ubuntu24",
+            "ImageVersion": "20261129.29.1",
+            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+            "BenchTime": "1s",
+            "Timeout": "55m",
+            "Epoch": "1",
+            "CPUs": 4,
+            "Procs": 4
+          }
+        },
+        "PairEnvironment": {
+          "Go": "go1.26.0",
+          "OS": "linux",
+          "Arch": "amd64",
+          "CPU": "AMD EPYC 9V74 80-Core Processor",
+          "Image": "ubuntu24",
+          "ImageVersion": "20261129.29.1",
+          "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+          "BenchTime": "1s",
+          "Timeout": "55m",
+          "Epoch": "1",
+          "CPUs": 4,
+          "Procs": 4
+        },
+        "Absolute": 0,
+        "Pairs": 16,
+        "AdjustedP": 0.000030517578125,
+        "P": 0.0000152587890625,
+        "New": 2,
+        "Old": 2
+      },
+      "Reported": {
+        "At": "2026-12-28T07:31:17Z",
+        "Percent": 0,
+        "Series": {
+          "Suite": "integration",
+          "Module": "github.com/MontFerret/ferret/v2",
+          "Package": "github.com/MontFerret/ferret/v2/test/benchmarks",
+          "Name": "BenchmarkStdlibTrimDefault_None",
+          "Family": "BenchmarkStdlibTrimDefault_None"
+        },
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
+        "Metric": "allocs/op",
+        "Reference": "incident baseline",
+        "Note": "",
+        "Base": {
+          "SHA": "49c1ad8cd9e5016d6e353d752283054ede2d4196",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/47059780561",
+          "Environment": {
+            "Go": "go1.26.0",
+            "OS": "linux",
+            "Arch": "amd64",
+            "CPU": "AMD EPYC 9V74 80-Core Processor",
+            "Image": "ubuntu24",
+            "ImageVersion": "20261122.23.1",
+            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+            "BenchTime": "1s",
+            "Timeout": "55m",
+            "Epoch": "1",
+            "CPUs": 4,
+            "Procs": 4
+          }
+        },
+        "Candidate": {
+          "SHA": "0566c89c75888673ded22505dcbf9aacc4c4d98d",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+          "Environment": {
+            "Go": "go1.26.0",
+            "OS": "linux",
+            "Arch": "amd64",
+            "CPU": "AMD EPYC 9V74 80-Core Processor",
+            "Image": "ubuntu24",
+            "ImageVersion": "20261129.29.1",
+            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+            "BenchTime": "1s",
+            "Timeout": "55m",
+            "Epoch": "1",
+            "CPUs": 4,
+            "Procs": 4
+          }
+        },
+        "PairEnvironment": {
+          "Go": "go1.26.0",
+          "OS": "linux",
+          "Arch": "amd64",
+          "CPU": "AMD EPYC 9V74 80-Core Processor",
+          "Image": "ubuntu24",
+          "ImageVersion": "20261129.29.1",
+          "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+          "BenchTime": "1s",
+          "Timeout": "55m",
+          "Epoch": "1",
+          "CPUs": 4,
+          "Procs": 4
+        },
+        "Absolute": 0,
+        "Pairs": 16,
+        "AdjustedP": 0.000030517578125,
+        "P": 0.0000152587890625,
+        "New": 2,
+        "Old": 2
+      }
+    },
+    "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkUdfCalls_TransitiveCapture_Basic ns/op 401c743ae5f5cc6a2550cc900e1888b807b405558cf93464f13615d6cb00c69a": {
+      "Anchor": "48737381658-1",
+      "Latest": {
+        "At": "2026-12-28T07:31:17Z",
+        "Percent": 0.9867876708152973,
+        "Series": {
+          "Suite": "integration",
+          "Module": "github.com/MontFerret/ferret/v2",
+          "Package": "github.com/MontFerret/ferret/v2/test/benchmarks",
+          "Name": "BenchmarkUdfCalls_TransitiveCapture_Basic",
+          "Family": "BenchmarkUdfCalls_TransitiveCapture_Basic"
+        },
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
+        "Metric": "ns/op",
+        "Reference": "incident baseline",
+        "Note": "",
+        "Base": {
+          "SHA": "7ddea06439c4110e5ae54be0cfb09849d267fc7b",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/48737381658",
+          "Environment": {
+            "Go": "go1.26.0",
+            "OS": "linux",
+            "Arch": "amd64",
+            "CPU": "AMD EPYC 9V74 80-Core Processor",
+            "Image": "ubuntu24",
+            "ImageVersion": "20261129.29.1",
+            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+            "BenchTime": "1s",
+            "Timeout": "55m",
+            "Epoch": "1",
+            "CPUs": 4,
+            "Procs": 4
+          }
+        },
+        "Candidate": {
+          "SHA": "0566c89c75888673ded22505dcbf9aacc4c4d98d",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+          "Environment": {
+            "Go": "go1.26.0",
+            "OS": "linux",
+            "Arch": "amd64",
+            "CPU": "AMD EPYC 9V74 80-Core Processor",
+            "Image": "ubuntu24",
+            "ImageVersion": "20261129.29.1",
+            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+            "BenchTime": "1s",
+            "Timeout": "55m",
+            "Epoch": "1",
+            "CPUs": 4,
+            "Procs": 4
+          }
+        },
+        "PairEnvironment": {
+          "Go": "go1.26.0",
+          "OS": "linux",
+          "Arch": "amd64",
+          "CPU": "AMD EPYC 9V74 80-Core Processor",
+          "Image": "ubuntu24",
+          "ImageVersion": "20261129.29.1",
+          "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+          "BenchTime": "1s",
+          "Timeout": "55m",
+          "Epoch": "1",
+          "CPUs": 4,
+          "Procs": 4
+        },
+        "Absolute": 1133,
+        "Pairs": 16,
+        "AdjustedP": 0.0000152587890625,
+        "P": 0.0000152587890625,
+        "New": 115950,
+        "Old": 114817
+      },
+      "Reported": {
+        "At": "2026-12-28T07:31:17Z",
+        "Percent": 0.9867876708152973,
+        "Series": {
+          "Suite": "integration",
+          "Module": "github.com/MontFerret/ferret/v2",
+          "Package": "github.com/MontFerret/ferret/v2/test/benchmarks",
+          "Name": "BenchmarkUdfCalls_TransitiveCapture_Basic",
+          "Family": "BenchmarkUdfCalls_TransitiveCapture_Basic"
+        },
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
+        "Metric": "ns/op",
+        "Reference": "incident baseline",
+        "Note": "",
+        "Base": {
+          "SHA": "7ddea06439c4110e5ae54be0cfb09849d267fc7b",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/48737381658",
+          "Environment": {
+            "Go": "go1.26.0",
+            "OS": "linux",
+            "Arch": "amd64",
+            "CPU": "AMD EPYC 9V74 80-Core Processor",
+            "Image": "ubuntu24",
+            "ImageVersion": "20261129.29.1",
+            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+            "BenchTime": "1s",
+            "Timeout": "55m",
+            "Epoch": "1",
+            "CPUs": 4,
+            "Procs": 4
+          }
+        },
+        "Candidate": {
+          "SHA": "0566c89c75888673ded22505dcbf9aacc4c4d98d",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+          "Environment": {
+            "Go": "go1.26.0",
+            "OS": "linux",
+            "Arch": "amd64",
+            "CPU": "AMD EPYC 9V74 80-Core Processor",
+            "Image": "ubuntu24",
+            "ImageVersion": "20261129.29.1",
+            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+            "BenchTime": "1s",
+            "Timeout": "55m",
+            "Epoch": "1",
+            "CPUs": 4,
+            "Procs": 4
+          }
+        },
+        "PairEnvironment": {
+          "Go": "go1.26.0",
+          "OS": "linux",
+          "Arch": "amd64",
+          "CPU": "AMD EPYC 9V74 80-Core Processor",
+          "Image": "ubuntu24",
+          "ImageVersion": "20261129.29.1",
+          "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+          "BenchTime": "1s",
+          "Timeout": "55m",
+          "Epoch": "1",
+          "CPUs": 4,
+          "Procs": 4
+        },
+        "Absolute": 1133,
+        "Pairs": 16,
+        "AdjustedP": 0.0000152587890625,
+        "P": 0.0000152587890625,
+        "New": 115950,
+        "Old": 114817
+      }
+    },
+    "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkUdfCalls_TransitiveCapture_Full ns/op 93e899d4fa820d42d67fda7a5560a81f0b55019852472d3fa5571d55b015f724": {
+      "Anchor": "48737381658-1",
+      "Latest": {
+        "At": "2026-12-28T07:31:17Z",
+        "Percent": 0.12108889641929288,
+        "Series": {
+          "Suite": "integration",
+          "Module": "github.com/MontFerret/ferret/v2",
+          "Package": "github.com/MontFerret/ferret/v2/test/benchmarks",
+          "Name": "BenchmarkUdfCalls_TransitiveCapture_Full",
+          "Family": "BenchmarkUdfCalls_TransitiveCapture_Full"
+        },
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
+        "Metric": "ns/op",
+        "Reference": "incident baseline",
+        "Note": "",
+        "Base": {
+          "SHA": "7ddea06439c4110e5ae54be0cfb09849d267fc7b",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/48737381658",
+          "Environment": {
+            "Go": "go1.26.0",
+            "OS": "linux",
+            "Arch": "amd64",
+            "CPU": "AMD EPYC 9V74 80-Core Processor",
+            "Image": "ubuntu24",
+            "ImageVersion": "20261129.29.1",
+            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+            "BenchTime": "1s",
+            "Timeout": "55m",
+            "Epoch": "1",
+            "CPUs": 4,
+            "Procs": 4
+          }
+        },
+        "Candidate": {
+          "SHA": "0566c89c75888673ded22505dcbf9aacc4c4d98d",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+          "Environment": {
+            "Go": "go1.26.0",
+            "OS": "linux",
+            "Arch": "amd64",
+            "CPU": "AMD EPYC 9V74 80-Core Processor",
+            "Image": "ubuntu24",
+            "ImageVersion": "20261129.29.1",
+            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+            "BenchTime": "1s",
+            "Timeout": "55m",
+            "Epoch": "1",
+            "CPUs": 4,
+            "Procs": 4
+          }
+        },
+        "PairEnvironment": {
+          "Go": "go1.26.0",
+          "OS": "linux",
+          "Arch": "amd64",
+          "CPU": "AMD EPYC 9V74 80-Core Processor",
+          "Image": "ubuntu24",
+          "ImageVersion": "20261129.29.1",
+          "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
+          "BenchTime": "1s",
+          "Timeout": "55m",
+          "Epoch": "1",
+          "CPUs": 4,
+          "Procs": 4
+        },
+        "Absolute": 134,
+        "Pairs": 16,
+        "AdjustedP": 0.0000152587890625,
+        "P": 0.0000152587890625,
+        "New": 110796.5,
+        "Old": 110662.5
+      },
+      "Reported": {
+        "At": "2026-12-23T07:29:16Z",
+        "Percent": -0.6383112339188632,
+        "Series": {
+          "Suite": "integration",
+          "Module": "github.com/MontFerret/ferret/v2",
+          "Package": "github.com/MontFerret/ferret/v2/test/benchmarks",
+          "Name": "BenchmarkUdfCalls_TransitiveCapture_Full",
+          "Family": "BenchmarkUdfCalls_TransitiveCapture_Full"
+        },
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
+        "Metric": "ns/op",
+        "Reference": "incident baseline",
+        "Note": "",
+        "Base": {
+          "SHA": "7ddea06439c4110e5ae54be0cfb09849d267fc7b",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/48737381658",
+          "Environment": {
+            "Go": "go1.26.0",
+            "OS": "linux",
+            "Arch": "amd64",
+            "CPU": "AMD EPYC 9V74 80-Core Processor",
+            "Image": "ubuntu24",
+            "ImageVersion": "20261129.29.1",
             "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
             "BenchTime": "1s",
             "Timeout": "55m",
@@ -4467,385 +4424,19 @@
           "CPUs": 4,
           "Procs": 4
         },
-        "Absolute": 1,
-        "Pairs": 16,
-        "AdjustedP": 0.000030517578125,
-        "P": 0.0000152587890625,
-        "New": 3,
-        "Old": 2
-      },
-      "Reported": {
-        "At": "2026-12-05T07:29:27Z",
-        "Percent": 50,
-        "Series": {
-          "Suite": "integration",
-          "Module": "github.com/MontFerret/ferret/v2",
-          "Package": "github.com/MontFerret/ferret/v2/test/benchmarks",
-          "Name": "BenchmarkStdlibTrimDefault_None",
-          "Family": "BenchmarkStdlibTrimDefault_None"
-        },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
-        "Metric": "allocs/op",
-        "Reference": "accepted",
-        "Note": "",
-        "Base": {
-          "SHA": "49c1ad8cd9e5016d6e353d752283054ede2d4196",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/47059780561",
-          "Environment": {
-            "Go": "go1.26.0",
-            "OS": "linux",
-            "Arch": "amd64",
-            "CPU": "AMD EPYC 9V74 80-Core Processor",
-            "Image": "ubuntu24",
-            "ImageVersion": "20261122.23.1",
-            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-            "BenchTime": "1s",
-            "Timeout": "55m",
-            "Epoch": "1",
-            "CPUs": 4,
-            "Procs": 4
-          }
-        },
-        "Candidate": {
-          "SHA": "a9fe980bfdcf87c6155211329c820bf12f57fe20",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/47494294344",
-          "Environment": {
-            "Go": "go1.26.0",
-            "OS": "linux",
-            "Arch": "amd64",
-            "CPU": "AMD EPYC 9V74 80-Core Processor",
-            "Image": "ubuntu24",
-            "ImageVersion": "20261129.29.1",
-            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-            "BenchTime": "1s",
-            "Timeout": "55m",
-            "Epoch": "1",
-            "CPUs": 4,
-            "Procs": 4
-          }
-        },
-        "PairEnvironment": {
-          "Go": "go1.26.0",
-          "OS": "linux",
-          "Arch": "amd64",
-          "CPU": "AMD EPYC 9V74 80-Core Processor",
-          "Image": "ubuntu24",
-          "ImageVersion": "20261129.29.1",
-          "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-          "BenchTime": "1s",
-          "Timeout": "55m",
-          "Epoch": "1",
-          "CPUs": 4,
-          "Procs": 4
-        },
-        "Absolute": 1,
-        "Pairs": 16,
-        "AdjustedP": 0.00006103515625,
-        "P": 0.0000152587890625,
-        "New": 3,
-        "Old": 2
-      }
-    },
-    "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkUdfCalls_TransitiveCapture_Basic ns/op 401c743ae5f5cc6a2550cc900e1888b807b405558cf93464f13615d6cb00c69a": {
-      "Anchor": "48737381658-1",
-      "Latest": {
-        "At": "2026-12-15T07:35:05Z",
-        "Percent": 38.92911749042244,
-        "Series": {
-          "Suite": "integration",
-          "Module": "github.com/MontFerret/ferret/v2",
-          "Package": "github.com/MontFerret/ferret/v2/test/benchmarks",
-          "Name": "BenchmarkUdfCalls_TransitiveCapture_Basic",
-          "Family": "BenchmarkUdfCalls_TransitiveCapture_Basic"
-        },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
-        "Metric": "ns/op",
-        "Reference": "previous",
-        "Note": "",
-        "Base": {
-          "SHA": "7ddea06439c4110e5ae54be0cfb09849d267fc7b",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/48737381658",
-          "Environment": {
-            "Go": "go1.26.0",
-            "OS": "linux",
-            "Arch": "amd64",
-            "CPU": "AMD EPYC 9V74 80-Core Processor",
-            "Image": "ubuntu24",
-            "ImageVersion": "20261129.29.1",
-            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-            "BenchTime": "1s",
-            "Timeout": "55m",
-            "Epoch": "1",
-            "CPUs": 4,
-            "Procs": 4
-          }
-        },
-        "Candidate": {
-          "SHA": "6c656a22056df37da4103596ba31510b4801c0f6",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/49489286354",
-          "Environment": {
-            "Go": "go1.26.0",
-            "OS": "linux",
-            "Arch": "amd64",
-            "CPU": "AMD EPYC 9V74 80-Core Processor",
-            "Image": "ubuntu24",
-            "ImageVersion": "20261129.29.1",
-            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-            "BenchTime": "1s",
-            "Timeout": "55m",
-            "Epoch": "1",
-            "CPUs": 4,
-            "Procs": 4
-          }
-        },
-        "PairEnvironment": {
-          "Go": "go1.26.0",
-          "OS": "linux",
-          "Arch": "amd64",
-          "CPU": "AMD EPYC 9V74 80-Core Processor",
-          "Image": "ubuntu24",
-          "ImageVersion": "20261129.29.1",
-          "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-          "BenchTime": "1s",
-          "Timeout": "55m",
-          "Epoch": "1",
-          "CPUs": 4,
-          "Procs": 4
-        },
-        "Absolute": 45320.5,
+        "Absolute": -711.5,
         "Pairs": 16,
         "AdjustedP": 0.0000152587890625,
         "P": 0.0000152587890625,
-        "New": 161738.5,
-        "Old": 116418
-      },
-      "Reported": {
-        "At": "2026-12-15T07:35:05Z",
-        "Percent": 38.92911749042244,
-        "Series": {
-          "Suite": "integration",
-          "Module": "github.com/MontFerret/ferret/v2",
-          "Package": "github.com/MontFerret/ferret/v2/test/benchmarks",
-          "Name": "BenchmarkUdfCalls_TransitiveCapture_Basic",
-          "Family": "BenchmarkUdfCalls_TransitiveCapture_Basic"
-        },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
-        "Metric": "ns/op",
-        "Reference": "previous",
-        "Note": "",
-        "Base": {
-          "SHA": "7ddea06439c4110e5ae54be0cfb09849d267fc7b",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/48737381658",
-          "Environment": {
-            "Go": "go1.26.0",
-            "OS": "linux",
-            "Arch": "amd64",
-            "CPU": "AMD EPYC 9V74 80-Core Processor",
-            "Image": "ubuntu24",
-            "ImageVersion": "20261129.29.1",
-            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-            "BenchTime": "1s",
-            "Timeout": "55m",
-            "Epoch": "1",
-            "CPUs": 4,
-            "Procs": 4
-          }
-        },
-        "Candidate": {
-          "SHA": "6c656a22056df37da4103596ba31510b4801c0f6",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/49489286354",
-          "Environment": {
-            "Go": "go1.26.0",
-            "OS": "linux",
-            "Arch": "amd64",
-            "CPU": "AMD EPYC 9V74 80-Core Processor",
-            "Image": "ubuntu24",
-            "ImageVersion": "20261129.29.1",
-            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-            "BenchTime": "1s",
-            "Timeout": "55m",
-            "Epoch": "1",
-            "CPUs": 4,
-            "Procs": 4
-          }
-        },
-        "PairEnvironment": {
-          "Go": "go1.26.0",
-          "OS": "linux",
-          "Arch": "amd64",
-          "CPU": "AMD EPYC 9V74 80-Core Processor",
-          "Image": "ubuntu24",
-          "ImageVersion": "20261129.29.1",
-          "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-          "BenchTime": "1s",
-          "Timeout": "55m",
-          "Epoch": "1",
-          "CPUs": 4,
-          "Procs": 4
-        },
-        "Absolute": 45320.5,
-        "Pairs": 16,
-        "AdjustedP": 0.0000152587890625,
-        "P": 0.0000152587890625,
-        "New": 161738.5,
-        "Old": 116418
-      }
-    },
-    "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkUdfCalls_TransitiveCapture_Full ns/op 93e899d4fa820d42d67fda7a5560a81f0b55019852472d3fa5571d55b015f724": {
-      "Anchor": "48737381658-1",
-      "Latest": {
-        "At": "2026-12-15T07:35:05Z",
-        "Percent": 32.13630070025967,
-        "Series": {
-          "Suite": "integration",
-          "Module": "github.com/MontFerret/ferret/v2",
-          "Package": "github.com/MontFerret/ferret/v2/test/benchmarks",
-          "Name": "BenchmarkUdfCalls_TransitiveCapture_Full",
-          "Family": "BenchmarkUdfCalls_TransitiveCapture_Full"
-        },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
-        "Metric": "ns/op",
-        "Reference": "previous",
-        "Note": "",
-        "Base": {
-          "SHA": "7ddea06439c4110e5ae54be0cfb09849d267fc7b",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/48737381658",
-          "Environment": {
-            "Go": "go1.26.0",
-            "OS": "linux",
-            "Arch": "amd64",
-            "CPU": "AMD EPYC 9V74 80-Core Processor",
-            "Image": "ubuntu24",
-            "ImageVersion": "20261129.29.1",
-            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-            "BenchTime": "1s",
-            "Timeout": "55m",
-            "Epoch": "1",
-            "CPUs": 4,
-            "Procs": 4
-          }
-        },
-        "Candidate": {
-          "SHA": "6c656a22056df37da4103596ba31510b4801c0f6",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/49489286354",
-          "Environment": {
-            "Go": "go1.26.0",
-            "OS": "linux",
-            "Arch": "amd64",
-            "CPU": "AMD EPYC 9V74 80-Core Processor",
-            "Image": "ubuntu24",
-            "ImageVersion": "20261129.29.1",
-            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-            "BenchTime": "1s",
-            "Timeout": "55m",
-            "Epoch": "1",
-            "CPUs": 4,
-            "Procs": 4
-          }
-        },
-        "PairEnvironment": {
-          "Go": "go1.26.0",
-          "OS": "linux",
-          "Arch": "amd64",
-          "CPU": "AMD EPYC 9V74 80-Core Processor",
-          "Image": "ubuntu24",
-          "ImageVersion": "20261129.29.1",
-          "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-          "BenchTime": "1s",
-          "Timeout": "55m",
-          "Epoch": "1",
-          "CPUs": 4,
-          "Procs": 4
-        },
-        "Absolute": 36323.5,
-        "Pairs": 16,
-        "AdjustedP": 0.0000152587890625,
-        "P": 0.0000152587890625,
-        "New": 149353,
-        "Old": 113029.5
-      },
-      "Reported": {
-        "At": "2026-12-15T07:35:05Z",
-        "Percent": 32.13630070025967,
-        "Series": {
-          "Suite": "integration",
-          "Module": "github.com/MontFerret/ferret/v2",
-          "Package": "github.com/MontFerret/ferret/v2/test/benchmarks",
-          "Name": "BenchmarkUdfCalls_TransitiveCapture_Full",
-          "Family": "BenchmarkUdfCalls_TransitiveCapture_Full"
-        },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
-        "Metric": "ns/op",
-        "Reference": "previous",
-        "Note": "",
-        "Base": {
-          "SHA": "7ddea06439c4110e5ae54be0cfb09849d267fc7b",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/48737381658",
-          "Environment": {
-            "Go": "go1.26.0",
-            "OS": "linux",
-            "Arch": "amd64",
-            "CPU": "AMD EPYC 9V74 80-Core Processor",
-            "Image": "ubuntu24",
-            "ImageVersion": "20261129.29.1",
-            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-            "BenchTime": "1s",
-            "Timeout": "55m",
-            "Epoch": "1",
-            "CPUs": 4,
-            "Procs": 4
-          }
-        },
-        "Candidate": {
-          "SHA": "6c656a22056df37da4103596ba31510b4801c0f6",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/49489286354",
-          "Environment": {
-            "Go": "go1.26.0",
-            "OS": "linux",
-            "Arch": "amd64",
-            "CPU": "AMD EPYC 9V74 80-Core Processor",
-            "Image": "ubuntu24",
-            "ImageVersion": "20261129.29.1",
-            "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-            "BenchTime": "1s",
-            "Timeout": "55m",
-            "Epoch": "1",
-            "CPUs": 4,
-            "Procs": 4
-          }
-        },
-        "PairEnvironment": {
-          "Go": "go1.26.0",
-          "OS": "linux",
-          "Arch": "amd64",
-          "CPU": "AMD EPYC 9V74 80-Core Processor",
-          "Image": "ubuntu24",
-          "ImageVersion": "20261129.29.1",
-          "Settings": "cgo=0; goamd64=v1; goflags=; goexperiment=; benchtime=1s; timeout=55m; benchmem=true; count=1",
-          "BenchTime": "1s",
-          "Timeout": "55m",
-          "Epoch": "1",
-          "CPUs": 4,
-          "Procs": 4
-        },
-        "Absolute": 36323.5,
-        "Pairs": 16,
-        "AdjustedP": 0.0000152587890625,
-        "P": 0.0000152587890625,
-        "New": 149353,
-        "Old": 113029.5
+        "New": 110754.5,
+        "Old": 111466
       }
     },
     "github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkWaitForValuePresent_Full ns/op 194bc6c332a476e6b21b8574556482698b2534eb22ce0800cbad211c1c0a7934": {
       "Anchor": "48737381658-1",
       "Latest": {
-        "At": "2026-12-15T07:35:05Z",
-        "Percent": 25.563909774436127,
+        "At": "2026-12-28T07:31:17Z",
+        "Percent": 0.711997152011392,
         "Series": {
           "Suite": "integration",
           "Module": "github.com/MontFerret/ferret/v2",
@@ -4853,10 +4444,10 @@
           "Name": "BenchmarkWaitForValuePresent_Full",
           "Family": "BenchmarkWaitForValuePresent_Full"
         },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
         "Metric": "ns/op",
-        "Reference": "previous",
+        "Reference": "incident baseline",
         "Note": "",
         "Base": {
           "SHA": "7ddea06439c4110e5ae54be0cfb09849d267fc7b",
@@ -4877,8 +4468,8 @@
           }
         },
         "Candidate": {
-          "SHA": "6c656a22056df37da4103596ba31510b4801c0f6",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/49489286354",
+          "SHA": "0566c89c75888673ded22505dcbf9aacc4c4d98d",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
           "Environment": {
             "Go": "go1.26.0",
             "OS": "linux",
@@ -4908,16 +4499,16 @@
           "CPUs": 4,
           "Procs": 4
         },
-        "Absolute": 35.700000000000045,
+        "Absolute": 1,
         "Pairs": 16,
         "AdjustedP": 0.0000152587890625,
         "P": 0.0000152587890625,
-        "New": 175.35000000000002,
-        "Old": 139.64999999999998
+        "New": 141.45,
+        "Old": 140.45
       },
       "Reported": {
-        "At": "2026-12-15T07:35:05Z",
-        "Percent": 25.563909774436127,
+        "At": "2026-12-23T07:29:16Z",
+        "Percent": 1.971326164874552,
         "Series": {
           "Suite": "integration",
           "Module": "github.com/MontFerret/ferret/v2",
@@ -4925,10 +4516,10 @@
           "Name": "BenchmarkWaitForValuePresent_Full",
           "Family": "BenchmarkWaitForValuePresent_Full"
         },
-        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/51747632387",
-        "Outcome": "confirmed",
+        "ConfirmationURL": "https://github.com/MontFerret/ferret/actions/runs/52248507521",
+        "Outcome": "recovered",
         "Metric": "ns/op",
-        "Reference": "previous",
+        "Reference": "incident baseline",
         "Note": "",
         "Base": {
           "SHA": "7ddea06439c4110e5ae54be0cfb09849d267fc7b",
@@ -4949,8 +4540,8 @@
           }
         },
         "Candidate": {
-          "SHA": "6c656a22056df37da4103596ba31510b4801c0f6",
-          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/49489286354",
+          "SHA": "57927983c2074eeb133f5be4cee1cac598c99af2",
+          "RunURL": "https://github.com/MontFerret/ferret/actions/runs/51276375787",
           "Environment": {
             "Go": "go1.26.0",
             "OS": "linux",
@@ -4980,12 +4571,12 @@
           "CPUs": 4,
           "Procs": 4
         },
-        "Absolute": 35.700000000000045,
+        "Absolute": 2.75,
         "Pairs": 16,
-        "AdjustedP": 0.0000152587890625,
-        "P": 0.0000152587890625,
-        "New": 175.35000000000002,
-        "Old": 139.64999999999998
+        "AdjustedP": 0.0002593994140625,
+        "P": 0.0002593994140625,
+        "New": 142.25,
+        "Old": 139.5
       }
     }
   },
@@ -5013,5 +4604,5 @@
     "ace8f4b9d78dc1d3fe8b5d0c90664bf80ad5b8689251f17e31df34ec25896c48/792bd7ff56f65936ad2db99acab1365417d82d85": "50459999724-1",
     "ace8f4b9d78dc1d3fe8b5d0c90664bf80ad5b8689251f17e31df34ec25896c48/7ddea06439c4110e5ae54be0cfb09849d267fc7b": "48253244605-1"
   },
-  "Cursor": "47494294344-1/github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimDefault_None"
+  "Cursor": "52248507521-1/github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkStdlibTrimDefault_None"
 }
