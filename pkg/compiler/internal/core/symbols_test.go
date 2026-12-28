@@ -235,3 +235,118 @@ func TestSymbolTable_GetVariableOrConstant(t *testing.T) {
 		So(resolved, ShouldEqual, firstGlobal)
 	})
 }
+
+// Each mutation must invalidate facts on its own, even if other changes
+// normally advance the revision during the same statement.
+func TestSymbolTable_RevisionAdvancesOnEveryMutation(t *testing.T) {
+	check := func(t *testing.T, st *core.SymbolTable, before uint64) {
+		t.Helper()
+
+		if after := st.Revision(); after <= before {
+			t.Fatalf("revision = %d after mutation, want more than %d", after, before)
+		}
+	}
+
+	t.Run("EnterScope", func(t *testing.T) {
+		st := newSymbolTable()
+		before := st.Revision()
+		st.EnterScope()
+		check(t, st, before)
+	})
+
+	t.Run("AssignLocalWithOptions", func(t *testing.T) {
+		st := newSymbolTable()
+		before := st.Revision()
+		if !st.AssignLocalWithOptions("value", core.TypeInt, bytecode.NewRegister(1), core.BindingOptions{}) {
+			t.Fatal("expected local binding")
+		}
+
+		check(t, st, before)
+	})
+
+	t.Run("AssignGlobalWithOptions", func(t *testing.T) {
+		st := newSymbolTable()
+		before := st.Revision()
+		if !st.AssignGlobalWithOptions("value", core.TypeInt, bytecode.NewRegister(1), core.BindingOptions{}) {
+			t.Fatal("expected global binding")
+		}
+
+		check(t, st, before)
+	})
+
+	t.Run("SetBindingType", func(t *testing.T) {
+		st := newSymbolTable()
+		if _, ok := st.DeclareLocal("value", core.TypeString); !ok {
+			t.Fatal("expected declaration")
+		}
+
+		binding, ok := st.ResolveBinding("value")
+		if !ok {
+			t.Fatal("expected binding")
+		}
+
+		before := st.Revision()
+		st.SetBindingType(binding, core.TypeInt)
+		check(t, st, before)
+
+		if resolved, ok := st.ResolveBinding("value"); !ok || resolved.Type != core.TypeInt {
+			t.Fatalf("name lookup = %+v, want type %v", resolved, core.TypeInt)
+		}
+	})
+
+	declareRow := func(t *testing.T, st *core.SymbolTable) {
+		t.Helper()
+
+		st.EnterScope()
+
+		if _, ok := st.DeclareLocalWithOptions("row", core.TypeInt, core.BindingOptions{ID: 1}); !ok {
+			t.Fatal("expected row declaration")
+		}
+	}
+
+	for _, tc := range []struct {
+		expire func(*core.SymbolTable)
+		name   string
+	}{
+		{(*core.SymbolTable).ExitScope, "ExitScope"},
+		{(*core.SymbolTable).ReplaceRowScope, "ReplaceRowScope"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			st := newSymbolTable()
+			declareRow(t, st)
+
+			before := st.Revision()
+			tc.expire(st)
+			check(t, st, before)
+
+			if binding, ok := st.ResolveBinding("row"); ok {
+				t.Fatalf("expired row still resolves to %+v", binding)
+			}
+		})
+	}
+
+	for _, tc := range []struct {
+		restore func(*core.ScopeProjection)
+		name    string
+	}{
+		{(*core.ScopeProjection).PrepareArrayRestore, "PrepareArrayRestore"},
+		{func(p *core.ScopeProjection) { p.RestoreFromObject(bytecode.NewRegister(20)) }, "RestoreFromObject"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			registers := core.NewRegisterAllocator()
+			st := core.NewSymbolTable(registers, nil)
+			declareRow(t, st)
+			projection := core.NewScopeProjection(registers, core.NewEmitter(), st, core.NewTypeTracker(), st.ProjectionVariables())
+			st.ExitScope()
+			st.EnterScope()
+
+			before := st.Revision()
+			tc.restore(projection)
+			check(t, st, before)
+
+			if binding, ok := st.ResolveBinding("row"); !ok || binding.ID != 1 {
+				t.Fatalf("name lookup = %+v, want the restored binding 1", binding)
+			}
+		})
+	}
+}

@@ -434,6 +434,15 @@ and parameter loads in skipped arms stay out of VM warmup. Result merging uses
 validated scalar literals, so each binding and member expression is checked at
 its source occurrence.
 
+When deciding whether `+` concatenates strings, lowering caches operator
+types on the current `FunctionContext`. An entry is valid only at the
+symbol-table revision that produced it. Declarations, scope changes, row
+replacement and projection restoration advance that revision. Retype an
+existing binding through `SymbolTable.SetBindingType` so assignments also
+invalidate earlier results. A fork starts with an empty cache and leaves
+the parent's entries intact. Cached facts hold only a type and a revision,
+so they cannot keep copied symbol tables alive.
+
 Semantic recording observes frontend decisions and supplies Analyze's tokens,
 symbols, scopes, references, and expression facts. Analyze returns that partial
 snapshot alongside source errors. Compile alone constructs an executable
