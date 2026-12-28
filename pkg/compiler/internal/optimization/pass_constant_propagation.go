@@ -15,8 +15,6 @@ type (
 	// only if all predecessors agree on the same constant value.
 	ConstantPropagationPass struct{}
 
-	constState map[int]runtime.Value
-
 	constFoldEnv struct {
 		state      constReader
 		program    *bytecode.Program
@@ -67,7 +65,7 @@ func (p *ConstantPropagationPass) Run(ctx *PassContext) (*PassResult, error) {
 			inState := meetPreds(block, out, empty)
 			prevIn := in[block.ID]
 
-			if !equalConstTables(prevIn, inState) {
+			if !prevIn.equal(&inState) {
 				in[block.ID] = inState
 				changed = true
 			}
@@ -85,7 +83,9 @@ func (p *ConstantPropagationPass) Run(ctx *PassContext) (*PassResult, error) {
 				}
 			}
 
-			if !equalConstTables(out[block.ID], state) {
+			prevOut := out[block.ID]
+
+			if !prevOut.equal(&state) {
 				out[block.ID] = state.clone()
 				changed = true
 			}
@@ -131,7 +131,7 @@ func meetPreds(block *BasicBlock, out map[int]constTable, empty constTable) cons
 		}
 
 		other := out[pred.ID]
-		result = meetConstTables(&result, &other)
+		result = result.meet(&other)
 	}
 
 	return result

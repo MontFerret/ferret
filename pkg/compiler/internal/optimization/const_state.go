@@ -39,12 +39,6 @@ type (
 	}
 )
 
-func (s constState) lookup(reg int) (runtime.Value, bool) {
-	val, ok := s[reg]
-
-	return val, ok
-}
-
 // newConstTable returns an empty table for registers 0 through maxReg. The
 // range is rounded up to a whole level of the tree. A register outside it is
 // never known: lookup reports it absent, and set and remove leave the table as
@@ -187,41 +181,43 @@ func (t *constTable) writable(n *constNode, leaf bool) *constNode {
 	return out
 }
 
-func oddValue(val runtime.Value) int {
-	if constEqual(val, val) {
-		return 0
-	}
-
-	return 1
+// equal reports whether both tables hold the same registers with constEqual
+// values.
+func (t *constTable) equal(other *constTable) bool {
+	return t.root.equal(other.root)
 }
 
-// equalConstTables reports whether both tables hold the same registers with
-// constEqual values.
-func equalConstTables(a, b constTable) bool {
-	return equalConstNodes(a.root, b.root)
+// meet returns the entries on which both tables agree. The result shares
+// nodes with them, so neither may write those nodes in place afterwards.
+func (t *constTable) meet(other *constTable) constTable {
+	t.owner, other.owner = nil, nil
+
+	return constTable{root: t.root.meet(other.root), shift: t.shift}
 }
 
-func equalConstNodes(a, b *constNode) bool {
-	if a == nil || b == nil {
-		return a == b
+// equal compares two subtrees at the same depth. Either may be nil, which is
+// how an empty subtree is always held.
+func (n *constNode) equal(other *constNode) bool {
+	if n == nil || other == nil {
+		return n == other
 	}
 
-	if a == b && a.odd == 0 {
+	if n == other && n.odd == 0 {
 		return true
 	}
 
-	if a.count != b.count || a.present != b.present {
+	if n.count != other.count || n.present != other.present {
 		return false
 	}
 
-	for i, val := range a.values {
-		if a.present&(1<<i) != 0 && !constEqual(val, b.values[i]) {
+	for i, val := range n.values {
+		if n.present&(1<<i) != 0 && !constEqual(val, other.values[i]) {
 			return false
 		}
 	}
 
-	for i, kid := range a.kids {
-		if !equalConstNodes(kid, b.kids[i]) {
+	for i, kid := range n.kids {
+		if !kid.equal(other.kids[i]) {
 			return false
 		}
 	}
@@ -229,35 +225,27 @@ func equalConstNodes(a, b *constNode) bool {
 	return true
 }
 
-// meetConstTables returns the entries on which both tables agree. The result
-// shares nodes with them, so neither may write those nodes in place afterwards.
-func meetConstTables(a, b *constTable) constTable {
-	a.owner, b.owner = nil, nil
-
-	return constTable{root: meetConstNodes(a.root, b.root), shift: a.shift}
-}
-
-// meetConstNodes keeps the entries of a that b holds with a constEqual value,
-// returning a itself when that is all of them.
-func meetConstNodes(a, b *constNode) *constNode {
-	if a == nil || b == nil {
+// meet keeps the entries of n that other holds with a constEqual value,
+// returning n itself when that is all of them. Either may be nil.
+func (n *constNode) meet(other *constNode) *constNode {
+	if n == nil || other == nil {
 		return nil
 	}
 
-	if a == b && a.odd == 0 {
-		return a
+	if n == other && n.odd == 0 {
+		return n
 	}
 
-	if a.values != nil {
-		keep := a.present & b.present
+	if n.values != nil {
+		keep := n.present & other.present
 		for i := range constWidth {
-			if keep&(1<<i) != 0 && !constEqual(a.values[i], b.values[i]) {
+			if keep&(1<<i) != 0 && !constEqual(n.values[i], other.values[i]) {
 				keep &^= 1 << i
 			}
 		}
 
-		if keep == a.present {
-			return a
+		if keep == n.present {
+			return n
 		}
 
 		if keep == 0 {
@@ -268,7 +256,7 @@ func meetConstNodes(a, b *constNode) *constNode {
 		out := &constNode{values: make([]runtime.Value, constWidth), present: keep}
 		for i := range constWidth {
 			if keep&(1<<i) != 0 {
-				out.values[i] = a.values[i]
+				out.values[i] = n.values[i]
 				out.count++
 			}
 		}
@@ -280,9 +268,9 @@ func meetConstNodes(a, b *constNode) *constNode {
 
 	same, count := true, 0
 	for i := range constWidth {
-		kid := meetConstNodes(a.kids[i], b.kids[i])
+		kid := n.kids[i].meet(other.kids[i])
 		kids[i] = kid
-		same = same && kid == a.kids[i]
+		same = same && kid == n.kids[i]
 
 		if kid != nil {
 			count += kid.count
@@ -290,7 +278,7 @@ func meetConstNodes(a, b *constNode) *constNode {
 	}
 
 	if same {
-		return a
+		return n
 	}
 
 	if count == 0 {

@@ -8,6 +8,17 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
+// constState is the flat map constant propagation kept per block before
+// constTable. The tests keep it as the model a table is checked against and as
+// a reader for the folding helpers.
+type constState map[int]runtime.Value
+
+func (s constState) lookup(reg int) (runtime.Value, bool) {
+	val, ok := s[reg]
+
+	return val, ok
+}
+
 // TestConstTableAgainstMapModel drives constTable and a plain map through the
 // same random writes, copies, merges and comparisons.
 func TestConstTableAgainstMapModel(t *testing.T) {
@@ -68,7 +79,7 @@ func TestConstTableAgainstMapModel(t *testing.T) {
 
 				tables, models = append(tables, &copied), append(models, model)
 			case 6:
-				met, model := meetConstTables(tables[i], tables[j]), constState{}
+				met, model := tables[i].meet(tables[j]), constState{}
 				for k, v := range models[i] {
 					if other, ok := models[j][k]; ok && constEqual(v, other) {
 						model[k] = v
@@ -77,7 +88,7 @@ func TestConstTableAgainstMapModel(t *testing.T) {
 
 				tables, models = append(tables, &met), append(models, model)
 			default:
-				if got, want := equalConstTables(*tables[i], *tables[j]), equal(models[i], models[j]); got != want {
+				if got, want := tables[i].equal(tables[j]), equal(models[i], models[j]); got != want {
 					t.Fatalf("seed %d: equal = %v, want %v for %v and %v", seed, got, want, models[i], models[j])
 				}
 			}
