@@ -105,3 +105,44 @@ func TestConstTableAgainstMapModel(t *testing.T) {
 		}
 	}
 }
+
+// TestConstTableIgnoresWritesOutsideItsRange writes registers a table was not
+// made for. The walk down the tree masks each digit of a register, so without
+// the range check in set such a write lands on a register inside the range and
+// replaces its constant.
+func TestConstTableIgnoresWritesOutsideItsRange(t *testing.T) {
+	kept, stray := runtime.NewInt(1), runtime.NewInt(2)
+
+	for _, tc := range []struct {
+		name    string
+		maxReg  int
+		held    int
+		outside int
+	}{
+		{name: "first register above one leaf", maxReg: 15, held: 0, outside: 16},
+		{name: "a leaf above, another slot", maxReg: 15, held: 7, outside: 16 + 7},
+		{name: "first register above two levels", maxReg: 255, held: 0, outside: 256},
+		{name: "two levels above, another leaf", maxReg: 255, held: 200, outside: 256 + 200},
+		{name: "above a range rounded up", maxReg: 16, held: 3, outside: 256 + 3},
+		{name: "negative register", maxReg: 15, held: 15, outside: -1},
+		{name: "negative register below two levels", maxReg: 255, held: 255, outside: -1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			table := newConstTable(tc.maxReg)
+			table.set(tc.held, kept)
+			table.set(tc.outside, stray)
+
+			if got, ok := table.lookup(tc.held); !ok || got != kept {
+				t.Fatalf("lookup(%d) = %v, %t after a write to %d; want %v, true", tc.held, got, ok, tc.outside, kept)
+			}
+
+			if got, ok := table.lookup(tc.outside); ok {
+				t.Fatalf("lookup(%d) = %v, true; want it unknown", tc.outside, got)
+			}
+
+			if table.root.count != 1 {
+				t.Fatalf("table holds %d entries, want 1", table.root.count)
+			}
+		})
+	}
+}

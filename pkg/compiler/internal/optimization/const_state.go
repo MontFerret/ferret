@@ -45,7 +45,10 @@ func (s constState) lookup(reg int) (runtime.Value, bool) {
 	return val, ok
 }
 
-// newConstTable returns an empty table for registers 0 through maxReg.
+// newConstTable returns an empty table for registers 0 through maxReg. The
+// range is rounded up to a whole level of the tree. A register outside it is
+// never known: lookup reports it absent, and set and remove leave the table as
+// it is.
 func newConstTable(maxReg int) constTable {
 	shift := 0
 	for maxReg>>shift >= constWidth {
@@ -63,8 +66,15 @@ func (t *constTable) clone() constTable {
 	return *t
 }
 
+// covers reports whether reg is within the table's range. The walk down the
+// tree masks each digit of a register, so a register outside the range would
+// land in the slot of one inside it.
+func (t *constTable) covers(reg int) bool {
+	return reg >= 0 && reg>>t.shift < constWidth
+}
+
 func (t *constTable) lookup(reg int) (runtime.Value, bool) {
-	if reg < 0 || reg>>t.shift >= constWidth {
+	if !t.covers(reg) {
 		return nil, false
 	}
 
@@ -86,6 +96,10 @@ func (t *constTable) lookup(reg int) (runtime.Value, bool) {
 }
 
 func (t *constTable) set(reg int, val runtime.Value) {
+	if !t.covers(reg) {
+		return
+	}
+
 	old, had := t.lookup(reg)
 	added, odd := 1, oddValue(val)
 
