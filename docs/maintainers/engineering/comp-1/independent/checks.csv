@@ -1,0 +1,9 @@
+arm,go,race,packages,named_pass,skips,exit,wall_s,command
+candidate,1.26.9,0,13,9047,21,0,52,go test -count=1 -json ./pkg/compiler/... ./pkg/vm/... ./test/integration/compiler ./test/integration/optimization ./test/integration/vm
+candidate,1.26.9,1,13,9047,21,0,234,go test -count=1 -json -race ./pkg/compiler/... ./pkg/vm/... ./test/integration/compiler ./test/integration/optimization ./test/integration/vm
+base,1.26.9,0,13,9039,21,0,38,go test -count=1 -json ./pkg/compiler/... ./pkg/vm/... ./test/integration/compiler ./test/integration/optimization ./test/integration/vm
+base,1.26.9,1,13,9039,21,0,164,go test -count=1 -json -race ./pkg/compiler/... ./pkg/vm/... ./test/integration/compiler ./test/integration/optimization ./test/integration/vm
+candidate,1.27.5,0,13,9047,21,0,52,go test -count=1 -json ./pkg/compiler/... ./pkg/vm/... ./test/integration/compiler ./test/integration/optimization ./test/integration/vm
+candidate,1.27.5,1,13,9047,21,0,209,go test -count=1 -json -race ./pkg/compiler/... ./pkg/vm/... ./test/integration/compiler ./test/integration/optimization ./test/integration/vm
+base,1.27.5,0,13,9039,21,0,49,go test -count=1 -json ./pkg/compiler/... ./pkg/vm/... ./test/integration/compiler ./test/integration/optimization ./test/integration/vm
+base,1.27.5,1,13,9039,21,0,179,go test -count=1 -json -race ./pkg/compiler/... ./pkg/vm/... ./test/integration/compiler ./test/integration/optimization ./test/integration/vm

@@ -29,6 +29,7 @@ user-facing guides are maintained on the [Ferret documentation website](https://
 - [PERF.1 benchmark incident report](engineering/perf-1/README.md) — December 2026 findings, evidence and replay.
 - [Local verification](engineering/verification.md) — Fast, standard, and full local checks, prerequisites, and reporting.
 - [COMP.1 compiler scaling evaluation](engineering/comp-1/README.md) — December 2026 verdicts on the changes proposed for #1089, evidence and replay.
+- [Independent #1089 replication](engineering/comp-1/independent/README.md) — component costs, semantic controls and follow-ups after #1259.
 - [Review checklist](../../REVIEW.md) — Checks by change, independent review, and evidence.
 
 ## Standard Library
