@@ -114,12 +114,70 @@ B+C comparison includes other edits. Its warm RSS rose in six pairs
 
 ## Alternatives to A and D
 
-**A.** Bypassing the cache below a 32-token span (`mainCut`) saved
+**A.** When a literal `MATCH` selects one arm, the compiler still
+[checks the omitted non-scalar expressions](../../../../../pkg/compiler/internal/expr_match_compiler.go)
+in isolation. Each gets a
+[copy of the visible bindings](../../../../../pkg/compiler/internal/core/symbols.go).
+A stores a pointer to that table in every cached operator fact. With
+`n` names and `n` omitted arms containing `x0 + 1`, this kept `n²` copied
+bindings reachable through lowering. The [counts](fork-lifetime.csv)
+rose from 1,024 at 32 to 262,144 at 512 on A, the whole branch and A
+on main. The unmodified compilers kept none across that boundary.
+This is retention within one compilation.
+
+Bypassing the cache below a 32-token span (`mainCut`) saved
 376 B on the short add and 410 B on the capture query against A, but
 added 56 allocations on the existing concatenation benchmark. It
 shifted warm time on 4,000-term arithmetic by +0.2% in six direct
-pairs. The cutoff trades one small cost for another and introduces a
-token-count dependency.
+pairs. The cutoff still retained 65,536 copied bindings with 256
+omitted arms of 17 additions each.
+
+We [tested two repairs](replay.md#check-cache-lifetime). `mainOne`
+discards the map whenever the table changes. It kept only the last
+omitted table. `mainScope` puts the map on the
+[function context](../../../../../pkg/compiler/internal/context.go),
+clears it on fork and checks the binding revision. The owning function
+fixes the identity of the symbol table. No omitted table survived.
+
+In [eight balanced rounds](cache.csv) on main the scoped variant
+preserved the speedup. Time is per compile. The RSS rows show peak
+memory of the entire process. A warm process at 512 includes one
+untimed compile and two timed ones.
+
+| Query and metric | Main | A | Last table | Per function |
+| --- | ---: | ---: | ---: | ---: |
+| Arithmetic 4,000, cold ms | 1,406.98 | 94.25 | 92.15 | 92.86 |
+| Arithmetic 4,000, warm ms | 1,360.43 | 53.20 | 53.25 | 53.57 |
+| Omitted additions 512, warm ms | 35.10 | 32.58 | 35.05 | 35.32 |
+| Same, allocated MiB per warm compile | 54.06 | 54.14 | 54.22 | 54.23 |
+| Same, cold peak MiB | 41.12 | 71.99 | 41.31 | 41.04 |
+| Same, warm peak MiB | 41.94 | 121.96 | 41.99 | 42.34 |
+| Omitted reads 512, warm peak MiB | 35.91 | 36.06 | 35.97 | 36.25 |
+| Omitted long additions 256, warm peak MiB | 52.55 | 107.48 | 52.30 | 52.36 |
+
+With 512 omitted additions, A ran faster warm. The middle half of the
+peak RSS readings was 117–129 MiB for A and 42–43 MiB for `mainScope`.
+Cumulative allocations alone would hide that difference. The scoped
+variant created a separate map per arm and cost about 176 KiB and
+1,026 allocations per warm compile over main. Its median paired time change was −0.07%
+against main and +9.7% against A. The last-table approach had similar
+costs and kept a copied scope. Prefer the per-function lifetime.
+
+At 256 omitted additions, `mainScope` was 7.3% slower than A against
+both references in [36 confirmation rounds](cache-confirmation.csv).
+It added about 46 KiB and 500 allocations against A. `mainOne` also
+lost 7–8%. Against main the eight-round paired medians were +0.5%
+and +1.1% respectively, with both middle halves spanning zero.
+
+The difference was [sensitive to garbage collection](cache-gc.csv).
+In eight new rounds at 256 and 512, the scoped variant ran 8.0% and
+8.5% slower than A with normal collection. With automatic collection
+disabled the gaps were below 0.1% in magnitude, at the expense of
+about 152 and 218 MiB peak RSS on both arms. Separate traces at
+256 showed 13–15 automatic collections per process for A and 27–28
+for `mainScope`. Replacing each addition with a read gave 22–23 on
+both arms. Every trace also had three forced collections. Use the
+normal setting when deciding whether the memory cost is worthwhile.
 
 **D.** In [eight balanced rounds](retention.csv) on main we compared
 structural sharing against two cheaper edits to the flat-map pass.

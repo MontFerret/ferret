@@ -3,9 +3,12 @@
 [Measurements](measurements.csv) · [Attribution and alternatives](diagnosis.md) ·
 [Behavior checks](validation.md) · [Replay](replay.md)
 
-**Port A next in its own change.** Main already fixes long argument
-lists. It still revisits every prefix of a long addition during lowering.
-At 4,000 terms A took that query from 1,351 to 53 ms on main. Keep
+**Implement a function-local cache for addition types first. Reset it on each fork.**
+Main handles long argument lists efficiently. It still revisits every
+prefix of a long addition during lowering. At 4,000 terms the
+[scoped variant](cache.csv) cut warm compilation from 1,360 to 54 ms.
+It also avoided [retaining every copy of a scope](diagnosis.md#alternatives-to-a-and-d)
+while checking omitted `MATCH` arms. Keep
 [#1089](https://github.com/MontFerret/ferret/issues/1089) open for this
 work. The [stage measurements](diagnosis.md#does-1089-need-parser-work)
 give no reason to change the grammar or replace the parser for either
@@ -13,7 +16,7 @@ reported workload.
 
 | Change | Verdict on the contributed code | Production action |
 | --- | --- | --- |
-| A · Concatenation type cache | **Adopt** | Keep facts local to one compilation. Require both symbol table identity and revision. Carry the mutation and same-node tests. |
+| A · Concatenation type cache | **Revise** | Give each function and fork its own cache. Keep the revision check and the tests for mutation and reuse of a single node. |
 | B · Move interference | **Revise** | Keep #1259’s named helper. The closure raised peak memory on wide branches. Keep full interference for branching paths. |
 | C · Liveness index and register pool | **Revise** | Keep #1259’s guarded pool with B. The original helper can hand out register 9 ahead of 3 after a sparse release. No FQL change surfaced. |
 | D · Persistent constants | **Revise** | Pursue separately. Protect the write bound and keep the map and alias checks. Structural sharing paid off when many constants remained live. |
@@ -32,7 +35,7 @@ Each contrast used identical workload sources on every arm.
 
 The [earlier evaluation](../README.md) supplied reusable workloads and
 snapshot machinery via main. This run adds per-change ordinary costs,
-removal tests, fresh profiles, three alternatives and direct comparisons
+removal tests, fresh profiles, five alternatives and direct comparisons
 across [#1259](https://github.com/MontFerret/ferret/pull/1259).
 [Main](https://github.com/MontFerret/ferret/commit/0566c89c75888673ded22505dcbf9aacc4c4d98d)
 means `0566c89c` throughout. Its parent `8822c9f9` isolates the landed
@@ -94,6 +97,8 @@ The landed implementation replaces B's closure with a helper and
 The combined historical tree lacks both refinements. On main, adding
 A and D together costs another 152 B and four allocations on `RETURN 1`.
 On the 4,000-argument list it saves 0.51 MiB but adds about 5,000 allocations.
+These rows use the original A. The [later comparison](diagnosis.md#alternatives-to-a-and-d)
+measured the two repairs in a fresh set of processes.
 
 ## The cost on ordinary queries
 
@@ -154,11 +159,20 @@ binaries. Smaller time costs remain possible. D alone added 15
 allocations on the short call and was about 1.2% slower against both
 historical references, with both middle halves spanning zero.
 
-All seven repeatable slowdowns concerned the
+All seven repeatable slowdowns in these 102 comparisons concerned the
 [live-out alternative](diagnosis.md#alternatives-to-a-and-d). It lost
 to D on five branch cases and to main by 9–10% at 125 and 250 live
 parameters. On the shortest branch it performed like main. There D
 saved about 3.4 KiB.
+
+In [34 additional comparisons](cache-confirmation.csv), neither cache
+repair showed a repeatable time penalty on the seven warm ordinary
+queries against main. The scoped cache added 16 B and no allocations on
+`RETURN 1`, 327 B with four fewer allocations on the short addition,
+and 400 B and two allocations on capture. It saved 569 allocations and
+17% of the time on concatenation. The two repeatable penalties were
+for [256 omitted additions](diagnosis.md#alternatives-to-a-and-d)
+against the original cache.
 
 ## Evidence and coverage
 
@@ -176,9 +190,9 @@ passed on both revisions with Go 1.26.9 and 1.27.5, normally and under
 the intact candidate and separately on the report fixtures. Hosted
 checks on the report exercise only main plus those fixtures and docs.
 
-For the 2.0 release candidate, prioritize A. A 16,014-byte valid
-addition still costs over a second per compile on the main pin,
-even warm. The argument-list case no longer carries that cost.
+For the 2.0 release candidate, prioritize a scoped version of A.
+A valid 16,014-byte addition still costs over a second to compile
+on the main pin, even warm. The argument-list case no longer carries that cost.
 D addresses a different family of inputs and can be evaluated separately.
 The bounded parser probes establish no general size or depth limit.
 

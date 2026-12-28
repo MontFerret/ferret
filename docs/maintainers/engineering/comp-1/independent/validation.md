@@ -20,13 +20,13 @@ were unavailable. Our counts are independent of the reported 71,410.
   97,308 observed calls. Four executions exercised the expected uncaught
   failure. Diagnostics examples, their edits and generator mutations
   were compile-only. [Separate execution checks](execution.csv) exercised
-  all four modes at 43 shape/size selections on seven arms (1,204 mode
+  all four modes at 43 shape/size selections on nine arms (1,548 mode
   runs), including real
   `ARGS(1,…,4000)`, `SUM` and `F` calls. Each cell counts passing modes.
 * [Between revisions](differential.csv), acceptance, diagnostics and
   byte spans, program structure, results, errors, calls and debug metadata
   matched. The same held for each isolated component, BC and both closure
-  replacements against the base, and for A, D, AD and the three
+  replacements against the base, and for A, D, AD and the five
   alternatives against main.
   Reversing the recorded `ARGS` arguments changed 12 of 328 control
   records. Returning one too many from `F` changed eight. Both
@@ -78,13 +78,34 @@ Counts include repeated visits to operands.
 
 * **A**. The [same-node test](../../../../../pkg/compiler/internal/concat_binding_test.go)
   revisits short and long expressions across functions at equal revisions,
-  assignment, shadowing, row replacement and scope exit. Removing the table
-  identity check misclassified the other function. Dropping the revision
+  assignment in the outer and forked scopes, shadowing, row replacement
+  and scope exit. Removing the table identity check misclassified the
+  other function. Dropping the revision
   check missed the assignment. With both checks, the contributor’s mutating
   subquery and our capture and row cases passed. Four goroutines sharing a
   compiler per mode matched serial snapshots under `-race`. The debugger
   preserved outer and inner bindings, bounded PCs, spans and registers.
   Only the writing closure needed shared cells.
+
+  **Fork isolation**. A and both [cache variants](replay.md#check-cache-lifetime)
+  on main passed the binding, subquery assignment, order, debug and
+  concurrent compiler tests under `-race` with both Go versions. A fork
+  starts at revision zero. Assigning an integer to its copy of a string
+  variable can reach the same revision as the outer declaration.
+  Omitting the cache reset in `mainScope` returned the outer string type
+  on both lengths. Keeping old facts on a table switch in `mainOne` gave
+  the wrong type in the second function. Without the revision check
+  both variants missed the ordinary assignment.
+
+  All 14 omitted-arm selections returned 0 without calls in four modes.
+  All 56 records per build, including program text with labels, matched
+  main across the eight uninstrumented arms and the lifetime probes.
+  [The lifetime counts](fork-lifetime.csv) agreed in every mode. For
+  64 names × 256 omitted additions or 256 names × 64 additions the
+  original cache kept 16,384 bindings in either case. Retaining every
+  copy deliberately on main kept one more table than A, the copy used
+  to lower the scrutinee. Without the addition, no table survived on
+  any arm except the deliberate hold.
 * **B**. All 297,960 move occurrences, including 275,831 tracked moves,
   matched the full graph in both directions. 174,670 interfered. The
   coalescing decisions matched. Linear paths used the restricted graph,

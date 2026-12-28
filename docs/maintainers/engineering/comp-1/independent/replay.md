@@ -12,7 +12,8 @@ already includes the benchmark.
 * Native macOS 26.7.3 (25G342), Apple M2 Max, eight performance and
   four efficiency cores, 96 GiB RAM, AC power. Go 1.26.9 darwin/arm64,
   `CGO_ENABLED=1`, `GOWORK=off`, `GOFLAGS='-p=2 -mod=readonly'` and
-  `GOGC=100`. At most two build jobs. `GOMAXPROCS=2` with `-test.cpu=1`
+  `GOGC=100` except in a separate [GC control](cache-gc.csv).
+  At most two build jobs. `GOMAXPROCS=2` with `-test.cpu=1`
   for timings. Profiling and stage probes set `GOMAXPROCS=1`. The GC
   memory target was 12 GiB during native measurement and 4 GiB for
   ordinary verification.
@@ -32,7 +33,7 @@ the idle reading was zero. A preflight reading then required a fresh
 window. The rule below also retried long comparisons on a zero reading.
 Short processes can finish before counters advance.
 
-Across the full campaign, 19,526 sequential processes contributed data.
+Before the cache lifetime follow-up, 19,526 sequential processes contributed data.
 They include the 7,319 initial runs, 269 native stage and profile runs,
 26 Linux CPU profiles, 768 retention runs, 128 high-water measurements
 and 11,016 small-query checks. We archived and repeated 190 additional
@@ -40,6 +41,14 @@ groups (457 processes). Of those, 182 had a zero idle reading during
 a long process and eight had a positive reading below 70%. None crossed
 a resource stop or changed power source. We checked the start and end
 times of all 19,983 processes for overlap.
+
+The [cache comparison](cache.csv) added 1,120 processes,
+[confirmation](cache-confirmation.csv) added 3,672 and the GC control
+added 192 timings and 96 separate traces. We repeated 49 more groups
+(162 processes), 47 after a zero reading and two after a low nonzero
+reading. No resource stop occurred. The combined audit including
+retries found no overlaps in 25,225 processes. Independent reviewer
+replays are separate.
 
 ## Reconstruct the trees
 
@@ -238,7 +247,7 @@ the bounded probes and the main and removal comparisons. In addition,
 repeat all seven **warm ordinary** controls in `primary`, `cost-*`,
 `merged` and `now-*` regardless of direction. This second selection
 covers the individual changes, the complete branch, the landed work
-and every proposed follow-up on main. The `selection` column records
+and the initial experiments on main. The `selection` column records
 `slowdown`, `ordinary` or `both`. Overlapping rows run just once.
 
 For each selected row keep the platform, binaries, query, level, regime,
@@ -487,10 +496,79 @@ the map and register names. The liveness declaration and guard are
 contiguous with `constIndex`. Leave a blank line after each early
 return or removal guard.
 
+### Check cache lifetime
+
+Use two fresh copies of `mainA`. Drop the `symbols` field of
+`concatTypeFact`, its initializer and the per-entry identity comparison.
+Keep the `revision` and `typ` fields and the revision check.
+
+* In `mainScope` restore `type_facts.go` from `current`. Immediately
+  before `concatTypeFact` in the same type group define `concatTypeCache`
+  as `map[fql.IExpressionAtomContext]concatTypeFact`. Separate the types
+  by a blank line. Add `concat concatTypeCache` before `FunctionID` in
+  `FunctionContext`. Set `function.concat = nil` immediately after
+  `function := *c` in `fork`. Replace `facts.concat` with
+  `ctx.Function.concat` and allocate with `make(concatTypeCache)`.
+* In `mainOne` keep the map on `TypeFacts` and add
+  `active *core.SymbolTable` immediately after `session`. In the first
+  `if facts != nil` block before lookup, if `facts.active != symbols`,
+  assign `facts.active = symbols` then `facts.concat = nil`. Leave a
+  blank line before lookup.
+
+Format and stage as above. Compare with [trees.csv](trees.csv) before
+adding fixtures. Run the same corpus and execution checks. Repeat the A
+tests above and `TestCompilerSnapshotsConcurrent` under `-race` on both
+Go versions. In separate builds remove just the assignment to nil or just
+the revision check. Expect both lengths of the binding test to fail.
+
+For [fork-lifetime.csv](fork-lifetime.csv), generate `names` lines
+`LET x%d = 1\n` with indices starting at zero. Append
+`RETURN MATCH 0 { 0 => 0, ` then `omitted` copies of `%d => x0%s, `
+with indices starting at one. Both fragments end in one space.
+Substitute ` + 1` repeated `additions_per_arm` times for `%s`.
+Finish with `_ => 0 }` without a newline. Check the byte count against
+the table. Add these workload names and sizes to the
+scaling fixture, expecting `0` and no calls. Compare the full snapshots
+for all four modes, with and without the following probe.
+
+In each separate single-threaded build record a `weak.Make` pointer
+to the new symbol table on every `FunctionContext.fork`. Immediately
+after `v.Frontend.UDFs.CompileAll()` run `runtime.GC()` twice. Count
+unique weak pointers, non-nil `Value()` results and the sum of
+`len(st.VisibleVariables())` on those tables, then call
+`runtime.KeepAlive(v.Frontend)`. Clear the probe after each compilation.
+For the `hold` control on main, also hold strong pointers through the
+count. Verify all modes give the same counts before combining them.
+
+For [cache.csv](cache.csv), remove probe instrumentation and use the
+same native Full and [peak memory](#check-peak-memory-on-wide-branches)
+protocols. In each round visit the distinct shape, size and regime
+combinations in file order. Use the eight balanced orders described
+below on `current, mainA, mainScope, mainOne`. The `current_` and `A_`
+prefixes denote paired differences against the corresponding reference.
+Order splits refer to compile time. For [the separate confirmation](cache-confirmation.csv)
+repeat the [triple protocol](#confirm-small-penalties) on all warm
+ordinary contrasts with `current`. Also check directional slowdowns at
+`n ≤ 256` for any of the three caches against `current` and for either
+repair against `mainA`. Visit rows in file order, checking `current`
+before `mainA`. Keep these runs separate from the original confirmation.
+
+For [cache-gc.csv](cache-gc.csv), repeat warm Full on the same four
+arms at `OmittedAdd` 256 and 512 and `OmittedRead` 256, in that order.
+Run each group of four at `GOGC=100` and then `GOGC=off`, reversing
+the settings on even rounds. Preserve the 12 GiB memory target and
+process limits. Use the same eight balanced orders and peak measurements.
+Here the reference is `mainA`. In **separate** runs enable
+`GODEBUG=gctrace=1` and use the four rotations without reversals.
+Count collection lines on stderr over the entire process, separating
+those marked `(forced)`. Record minimum, median and maximum counts across
+the four processes. Discard their timings. This is a bounded sensitivity
+check. All primary results use ordinary collection.
+
 ### Test the cost of discarding constants
 
 [Retention results](retention.csv) are a separate follow-up on main.
-`mainLast` is a third alternative. Start with `current`, using the
+For `mainLast` start with `current`, using the
 `mainLive` placement, threshold and names except `last` in place of
 `live`. Call `forwardLastUse(ctx.CFG)`. Delete a register from `state`
 only if `last != nil` and `last[r] <= block.End`. Append

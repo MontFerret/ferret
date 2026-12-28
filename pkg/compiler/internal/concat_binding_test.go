@@ -59,6 +59,19 @@ func checkConcatBinding(t *testing.T, expression string) {
 	})
 	check("outer restored", core.TypeString)
 
+	// The compiler checks omitted non-scalar MATCH arms in a fork.
+	// Its first assignment can reach the outer declaration's revision.
+	output := newLoweringOutput(core.NewPositionOnlyEmitter())
+	session.withLoweringState(output, outer.fork(output), func() {
+		front.Bindings.CompileAssignmentStatement(body.BodyStatement(0).AssignmentStatement())
+		if handler.HasErrors() {
+			t.Fatal(handler.Unwrap())
+		}
+
+		check("isolated assignment", core.TypeInt)
+	})
+	check("outer after fork", core.TypeString)
+
 	front.Bindings.CompileAssignmentStatement(body.BodyStatement(0).AssignmentStatement())
 	if handler.HasErrors() {
 		t.Fatal(handler.Unwrap())
