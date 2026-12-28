@@ -56,12 +56,13 @@ type (
 	// host function refs, constants, catch table, UDF metadata, the emitter)
 	// lives on ProgramContext instead.
 	FunctionContext struct {
-		Registers  *core.RegisterAllocator
-		Symbols    *core.SymbolTable
-		Types      *core.TypeTracker
-		Loops      *core.LoopTable
-		UDFScope   *core.UDFScope
-		FunctionID bytecode.FunctionID
+		Registers   *core.RegisterAllocator
+		Symbols     *core.SymbolTable
+		Types       *core.TypeTracker
+		Loops       *core.LoopTable
+		UDFScope    *core.UDFScope
+		concatTypes concatTypeCache
+		FunctionID  bytecode.FunctionID
 	}
 
 	// CompilationSession is the thin coordinator passed to all compilers.
@@ -127,6 +128,7 @@ func newCompilationSession(
 
 func (c *FunctionContext) fork(output *loweringOutput) *FunctionContext {
 	function := *c
+	function.concatTypes = nil // The copied symbol table has its own revision history.
 	registers := *function.Registers
 	function.Registers = &registers
 	function.Symbols = function.Symbols.Fork(&registers, output.Constants)

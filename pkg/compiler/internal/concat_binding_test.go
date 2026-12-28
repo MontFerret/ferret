@@ -22,6 +22,62 @@ func TestConcatInferenceFollowsBinding(t *testing.T) {
 	})
 }
 
+func TestConcatTypeCacheReuse(t *testing.T) {
+	src := source.NewAnonymous("x + 1")
+	atom := parser.New(src.Content()).Expression().Predicate().ExpressionAtom()
+	session := NewCompilationSession(src, diagnostics.NewErrorHandler(src, 10), optimization.Full)
+	facts := NewTypeFacts(session)
+	parent := session.Function
+
+	check := func(step string, facts *TypeFacts, want core.ValueType) {
+		t.Helper()
+
+		if got := inferConcatAtomType(session, facts, atom); got != want {
+			t.Fatalf("%s: inferred type %v, want %v", step, got, want)
+		}
+	}
+
+	if _, ok := parent.Symbols.DeclareLocal("x", core.TypeString); !ok {
+		t.Fatal("declare parent x")
+	}
+
+	check("uncached", nil, core.TypeString)
+	if parent.concatTypes != nil {
+		t.Fatal("uncached inference allocated a cache")
+	}
+
+	check("initial inference", facts, core.TypeString)
+	fact, ok := parent.concatTypes[atom]
+	if !ok {
+		t.Fatal("operator type was not cached")
+	}
+
+	// Mark the entry so a hit is distinguishable from recomputation.
+	fact.typ = core.TypeDuration
+	parent.concatTypes[atom] = fact
+	check("bypass existing entry", nil, core.TypeString)
+	check("cache hit", facts, core.TypeDuration)
+
+	output := newLoweringOutput(core.NewPositionOnlyEmitter())
+	fork := parent.fork(output)
+	if fork.concatTypes != nil {
+		t.Fatal("fork inherited the parent's cache")
+	}
+
+	session.withLoweringState(output, fork, func() {
+		check("fork", facts, core.TypeString)
+	})
+	check("parent after fork", facts, core.TypeDuration)
+
+	binding, ok := parent.Symbols.ResolveBinding("x")
+	if !ok {
+		t.Fatal("resolve parent x")
+	}
+
+	parent.Symbols.SetBindingType(binding, core.TypeInt)
+	check("after retyping", facts, core.TypeInt)
+}
+
 func checkConcatBinding(t *testing.T, expression string) {
 	t.Helper()
 
@@ -52,6 +108,10 @@ func checkConcatBinding(t *testing.T, expression string) {
 	inner := NewFunctionContext(session.Program.Constants)
 	if _, ok := inner.Symbols.DeclareLocal("x", core.TypeInt); !ok {
 		t.Fatal("declare inner x")
+	}
+
+	if inner.Symbols.Revision() != outer.Symbols.Revision() {
+		t.Fatal("expected distinct functions at the same binding revision")
 	}
 
 	session.withLoweringState(session.Program.loweringOutput, inner, func() {

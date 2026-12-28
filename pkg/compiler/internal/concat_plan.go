@@ -10,6 +10,15 @@ import (
 )
 
 type (
+	// Each function owns its operator facts so repeated prefixes of a long
+	// addition chain need only one type walk per binding revision.
+	concatTypeCache map[fql.IExpressionAtomContext]concatTypeFact
+
+	concatTypeFact struct {
+		revision uint64
+		typ      core.ValueType
+	}
+
 	concatAtomPart struct {
 		atom    fql.IExpressionAtomContext
 		literal runtime.String
@@ -167,6 +176,31 @@ func inferConcatAtomType(ctx *CompilationSession, facts *TypeFacts, atom fql.IEx
 		return core.TypeList
 	}
 
+	if atom.AdditiveOperator() == nil && atom.MultiplicativeOperator() == nil {
+		return core.TypeUnknown
+	}
+
+	if facts == nil {
+		return inferConcatOperatorType(ctx, nil, atom)
+	}
+
+	function := ctx.Function
+	revision := function.Symbols.Revision()
+	if fact, ok := function.concatTypes[atom]; ok && fact.revision == revision {
+		return fact.typ
+	}
+
+	typ := inferConcatOperatorType(ctx, facts, atom)
+	if function.concatTypes == nil {
+		function.concatTypes = make(concatTypeCache)
+	}
+
+	function.concatTypes[atom] = concatTypeFact{revision: revision, typ: typ}
+
+	return typ
+}
+
+func inferConcatOperatorType(ctx *CompilationSession, facts *TypeFacts, atom fql.IExpressionAtomContext) core.ValueType {
 	if op := atom.AdditiveOperator(); op != nil {
 		left := atom.ExpressionAtom(0)
 		right := atom.ExpressionAtom(1)

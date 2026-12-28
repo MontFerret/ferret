@@ -492,7 +492,7 @@ func (c *BindingCompiler) CompileAssignmentStatement(ctx fql.IAssignmentStatemen
 		publishedType = core.JoinValueTypes(binding.Type, srcType)
 	}
 
-	binding.Type = publishedType
+	c.ctx.Function.Symbols.SetBindingType(binding, publishedType)
 	if c.ctx.Program.Semantics != nil {
 		c.ctx.Program.Semantics.UpdateBindingType(binding.ID, publishedType)
 	}

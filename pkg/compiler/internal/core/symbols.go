@@ -84,6 +84,9 @@ func (t ValueType) IsUntracked() bool {
 }
 
 type (
+	// Variable is a binding of a name. Once it is in a SymbolTable, its Type
+	// changes only through SymbolTable.SetBindingType, which advances the
+	// table's revision.
 	Variable struct {
 		Name          string
 		ID            BindingID
@@ -105,6 +108,10 @@ type (
 		locals  []*Variable
 
 		scope int
+
+		// revision counts the changes that can alter what a name resolves to or
+		// the type of the binding it resolves to.
+		revision uint64
 	}
 )
 
@@ -147,11 +154,24 @@ func (st *SymbolTable) Scope() int {
 	return st.scope
 }
 
+// Revision changes whenever a cached fact about a name may be out of date.
+func (st *SymbolTable) Revision() uint64 {
+	return st.revision
+}
+
+// SetBindingType records the type of a binding resolved from this table.
+func (st *SymbolTable) SetBindingType(binding *Variable, typ ValueType) {
+	binding.Type = typ
+	st.revision++
+}
+
 func (st *SymbolTable) EnterScope() {
+	st.revision++
 	st.scope++
 }
 
 func (st *SymbolTable) ExitScope() {
+	st.revision++
 	st.scope--
 
 	for len(st.locals) > 0 && st.locals[len(st.locals)-1].Depth > st.scope {
@@ -162,6 +182,7 @@ func (st *SymbolTable) ExitScope() {
 // ReplaceRowScope expires row declarations and keeps snapshots of enclosing
 // bindings. An expired row declaration may have shadowed one of the snapshots.
 func (st *SymbolTable) ReplaceRowScope() {
+	st.revision++
 	first := len(st.locals)
 	for first > 0 && st.locals[first-1].Depth == st.scope {
 		first--
@@ -304,6 +325,7 @@ func (st *SymbolTable) restoreProjected(v Variable) *Variable {
 	v.Kind = SymbolLocal
 	v.Depth = st.scope
 	v.Register = st.registers.Allocate()
+	st.revision++
 	st.locals = append(st.locals, &v)
 
 	return &v
@@ -344,6 +366,7 @@ func (st *SymbolTable) AssignLocalWithOptions(name string, typ ValueType, op byt
 		}
 	}
 
+	st.revision++
 	st.locals = append(st.locals, &Variable{
 		ID:       opts.ID,
 		Name:     name,
@@ -382,6 +405,7 @@ func (st *SymbolTable) AssignGlobalWithOptions(name string, typ ValueType, op by
 		return false
 	}
 
+	st.revision++
 	st.globals[name] = &Variable{
 		ID:       opts.ID,
 		Name:     name,
