@@ -1419,13 +1419,13 @@ func (p *FqlParser) scanAssignmentTarget(offset int) (int, bool) {
 				return offset, false
 			}
 
-			offset += 3
+			offset = p.skipPropertyName(offset + 2)
 		case FqlParserDot:
 			if !p.isPropertyNameStart(p.GetTokenStream().LA(offset + 1)) {
 				return offset, false
 			}
 
-			offset += 2
+			offset = p.skipPropertyName(offset + 1)
 		case FqlParserOpenBracket:
 			next, ok := p.skipComputedProperty(offset)
 			if !ok {
@@ -1446,6 +1446,14 @@ func (p *FqlParser) isBindingIdentifierStart(token int) bool {
 func (p *FqlParser) isPropertyNameStart(token int) bool {
 	return token == FqlParserIdentifier || token == FqlParserStringLiteral || token == FqlParserParam ||
 		p.isSafeReservedWordToken(token) || p.isUnsafeReservedWordToken(token)
+}
+
+func (p *FqlParser) skipPropertyName(offset int) int {
+	if p.GetTokenStream().LA(offset) == FqlParserParam && p.isBindingIdentifierStart(p.GetTokenStream().LA(offset+1)) {
+		return offset + 2
+	}
+
+	return offset + 1
 }
 
 func (p *FqlParser) skipComputedProperty(offset int) (int, bool) {
