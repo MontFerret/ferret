@@ -2,11 +2,9 @@ package optimization
 
 import "github.com/MontFerret/ferret/v2/pkg/runtime"
 
-// The dataflow keeps one register-to-constant table per block edge. Most entries
-// are the same from block to block, so copying a flat map at every block costs
-// blocks times constants. constTable is a radix tree whose copies share their
-// nodes: copying is constant time, a write copies one path, and merging or
-// comparing two tables skips every subtree they share.
+// Each block has an incoming and an outgoing register-to-constant table.
+// Cloning a radix tree takes constant time. A write copies at most one path,
+// and joins and comparisons skip shared subtrees of reflexive values.
 
 const (
 	constBits  = 4
@@ -32,6 +30,9 @@ type (
 		odd     int             // entries below it that do not equal themselves (NaN)
 	}
 
+	// Copy a writable table only through clone. A plain Go assignment would
+	// copy permission to edit the same nodes. All tables in a pass use the
+	// same depth so that corresponding slots denote the same registers.
 	constTable struct {
 		root  *constNode
 		owner *constOwner
@@ -39,10 +40,8 @@ type (
 	}
 )
 
-// newConstTable returns an empty table for registers 0 through maxReg. The
-// range is rounded up to a whole level of the tree. A register outside it is
-// never known: lookup reports it absent, and set and remove leave the table as
-// it is.
+// newConstTable rounds the largest defined register up to a whole radix
+// level. For example, maxReg 16 requires two digits and covers 0 through 255.
 func newConstTable(maxReg int) constTable {
 	shift := 0
 	for maxReg>>shift >= constWidth {

@@ -7,6 +7,16 @@ type useDefCollector struct {
 	defs []int
 }
 
+// definitions reuses both buffers while constant propagation sizes and updates
+// the table. The returned registers are valid only until the next instruction.
+func (c *useDefCollector) definitions(inst bytecode.Instruction) []int {
+	c.uses = c.uses[:0]
+	c.defs = c.defs[:0]
+	c.uses, c.defs = collectUseDef(inst, *c)
+
+	return c.defs
+}
+
 func (c *useDefCollector) addUse(op bytecode.Operand) {
 	if op != bytecode.NoopOperand && op.IsRegister() {
 		c.uses = append(c.uses, op.Register())

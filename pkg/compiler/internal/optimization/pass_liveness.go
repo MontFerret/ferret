@@ -117,7 +117,10 @@ func computeLiveness(cfg *ControlFlowGraph) map[int]*LivenessInfo {
 // instructionUseDef returns registers used and defined by an instruction.
 // Only registers (non-constants) are included.
 func instructionUseDef(inst bytecode.Instruction) (uses []int, defs []int) {
-	collector := useDefCollector{}
+	return collectUseDef(inst, useDefCollector{})
+}
+
+func collectUseDef(inst bytecode.Instruction, collector useDefCollector) (uses, defs []int) {
 	opcode := inst.Opcode
 	dst, src1, src2 := inst.Operands[0], inst.Operands[1], inst.Operands[2]
 

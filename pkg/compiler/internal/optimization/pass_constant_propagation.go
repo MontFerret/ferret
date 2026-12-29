@@ -45,14 +45,23 @@ func (p *ConstantPropagationPass) Run(ctx *PassContext) (*PassResult, error) {
 		return &PassResult{Modified: false}, nil
 	}
 
-	constIndex := buildConstIndex(ctx.Program.Constants)
-	empty := newConstTable(maxDefinedRegister(ctx.CFG))
+	var scratch useDefCollector
+	empty := newConstTable(maxDefinedRegister(ctx.CFG, &scratch))
+
+	// Only the working table can own writable nodes. Both maps contain
+	// snapshots that can safely be read and copied by value.
 	in := make(map[int]constTable)
 	out := make(map[int]constTable)
+	state := empty
+	env := constFoldEnv{
+		state:      &state,
+		program:    ctx.Program,
+		constIndex: buildConstIndex(ctx.Program.Constants),
+		bg:         context.Background(),
+	}
 
 	modified := false
 	changed := true
-	bg := context.Background()
 
 	for changed {
 		changed = false
@@ -70,12 +79,16 @@ func (p *ConstantPropagationPass) Run(ctx *PassContext) (*PassResult, error) {
 				changed = true
 			}
 
-			state := inState.clone()
+			state = inState.clone()
 
 			for i := 0; i < len(block.Instructions); i++ {
 				inst := block.Instructions[i]
 
-				if applyConstFolding(&inst, &state, ctx.Program, constIndex, bg) {
+				defs := scratch.definitions(inst)
+				result := foldInstructionByOpcode(&inst, env)
+				applyConstUpdates(&state, defs, result.newConsts)
+
+				if result.modified {
 					block.Instructions[i] = inst
 					ctx.Program.Bytecode[block.Start+i] = inst
 					modified = true
@@ -98,12 +111,12 @@ func (p *ConstantPropagationPass) Run(ctx *PassContext) (*PassResult, error) {
 	}, nil
 }
 
-func maxDefinedRegister(cfg *ControlFlowGraph) int {
+func maxDefinedRegister(cfg *ControlFlowGraph, scratch *useDefCollector) int {
 	maxReg := 0
 
 	for _, block := range cfg.Blocks {
 		for _, inst := range block.Instructions {
-			for _, reg := range defsOnly(inst) {
+			for _, reg := range scratch.definitions(inst) {
 				maxReg = max(maxReg, reg)
 			}
 		}
@@ -116,39 +129,25 @@ func maxDefinedRegister(cfg *ControlFlowGraph) int {
 func meetPreds(block *BasicBlock, out map[int]constTable, empty constTable) constTable {
 	result := empty
 
-	for _, pred := range block.Predecessors {
-		if pred != nil {
-			// out holds released tables, so sharing their nodes is safe.
-			result.root = out[pred.ID].root
-
-			break
-		}
-	}
-
-	for _, pred := range block.Predecessors {
-		if result.root == nil {
-			break
+	for i, pred := range block.Predecessors {
+		if pred == nil {
+			return empty
 		}
 
 		other := out[pred.ID]
+		if i == 0 {
+			// Compare the first predecessor with itself too. Even a single
+			// incoming edge must drop non-reflexive constants.
+			result.root = other.root
+		}
+
 		result = result.meet(&other)
+		if result.root == nil {
+			break
+		}
 	}
 
 	return result
-}
-
-func applyConstFolding(inst *bytecode.Instruction, state *constTable, program *bytecode.Program, constIndex map[string]int, bg context.Context) bool {
-	defs := defsOnly(*inst)
-	env := constFoldEnv{
-		state:      state,
-		program:    program,
-		constIndex: constIndex,
-		bg:         bg,
-	}
-	result := foldInstructionByOpcode(inst, env)
-	applyConstUpdates(state, defs, result.newConsts)
-
-	return result.modified
 }
 
 func applyConstUpdates(state *constTable, defs []int, newConsts map[int]runtime.Value) {
@@ -159,10 +158,4 @@ func applyConstUpdates(state *constTable, defs []int, newConsts map[int]runtime.
 			state.remove(reg)
 		}
 	}
-}
-
-func defsOnly(inst bytecode.Instruction) []int {
-	_, defs := instructionUseDef(inst)
-
-	return defs
 }
