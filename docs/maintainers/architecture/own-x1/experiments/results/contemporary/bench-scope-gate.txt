@@ -1,0 +1,7 @@
+# Load gate for the scope benchmarks
+# A block is one run of one test binary. A block is discarded and repeated when the
+# one-minute load average rose above 7.0 while it ran, whatever it measured.
+blocks kept: 10
+blocks discarded and repeated: 1
+time spent waiting for the load to fall: 2m0s
+highest load average during a kept block: 6.9

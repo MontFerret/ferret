@@ -1,0 +1,7 @@
+# Load gate for the workloads benchmarks
+# A block is one run of one test binary. A block is discarded and repeated when the
+# one-minute load average rose above 7.0 while it ran, whatever it measured.
+blocks kept: 40
+blocks discarded and repeated: 5
+time spent waiting for the load to fall: 40s
+highest load average during a kept block: 7.0

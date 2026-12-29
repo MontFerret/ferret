@@ -1,0 +1,2 @@
+# Race detector on I3 contemporary main 6c656a22
+cleanup matrix               pass, data races reported: 0

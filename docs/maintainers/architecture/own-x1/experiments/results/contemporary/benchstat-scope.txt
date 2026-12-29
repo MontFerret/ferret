@@ -1,0 +1,38 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x1/experiments/scope
+cpu: Apple M2 Max
+                    │ bench-scope-p2.txt │
+                    │       sec/op       │
+Scope/Empty-12              8.598n ±  5%
+Scope/OwnRelease-12         35.13n ±  2%
+Scope/FixedPeak8-12         266.0n ±  1%
+Scope/Own-12                38.80n ±  5%
+Scope/Release-12            15.97n ±  6%
+Scope/Close1-12             11.89n ± 10%
+Scope/Close32-12            186.5n ±  5%
+geomean                     37.81n
+
+                    │ bench-scope-p2.txt │
+                    │        B/op        │
+Scope/Empty-12              16.00 ± 0%
+Scope/OwnRelease-12         0.000 ± 0%
+Scope/FixedPeak8-12         0.000 ± 0%
+Scope/Own-12                96.00 ± 0%
+Scope/Release-12            0.000 ± 0%
+Scope/Close1-12             0.000 ± 0%
+Scope/Close32-12            0.000 ± 0%
+geomean                                ¹
+¹ summaries must be >0 to compute geomean
+
+                    │ bench-scope-p2.txt │
+                    │     allocs/op      │
+Scope/Empty-12              1.000 ± 0%
+Scope/OwnRelease-12         0.000 ± 0%
+Scope/FixedPeak8-12         0.000 ± 0%
+Scope/Own-12                1.000 ± 0%
+Scope/Release-12            0.000 ± 0%
+Scope/Close1-12             0.000 ± 0%
+Scope/Close32-12            0.000 ± 0%
+geomean                                ¹
+¹ summaries must be >0 to compute geomean

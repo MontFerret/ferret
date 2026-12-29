@@ -1,0 +1,60 @@
+# CPU profile of BenchmarkFree/vm/host-calls-scalar on P2 run scope, acquisition-site registration
+# samples inside the benchmarked call: 0.94s
+# of those, inside register-write helpers and lifetime code: 0.08s (8.5%)
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x1/experiments/workloads
+cpu: Apple M2 Max
+BenchmarkFree/vm/host-calls-scalar-12         	    5640	    622468 ns/op	  821889 B/op	   19511 allocs/op
+File: p2-workloads.test
+Type: cpu
+Duration: 3.73s, Total samples = 6.33s (169.80%)
+Showing nodes accounting for 5.93s, 93.68% of 6.33s total
+Dropped 97 nodes (cum <= 0.03s)
+Showing top 45 nodes out of 84
+      flat  flat%   sum%        cum   cum%
+     1.94s 30.65% 30.65%      1.94s 30.65%  runtime.kevent
+     1.39s 21.96% 52.61%      1.40s 22.12%  runtime.pthread_cond_wait
+     0.39s  6.16% 58.77%      0.43s  6.79%  runtime.tryDeferToSpanScan
+     0.37s  5.85% 64.61%      0.37s  5.85%  runtime.usleep
+     0.36s  5.69% 70.30%      0.36s  5.69%  runtime.pthread_kill
+     0.32s  5.06% 75.36%      0.94s 14.85%  github.com/MontFerret/ferret/v2/pkg/vm.(*VM).runCore
+     0.29s  4.58% 79.94%      0.29s  4.58%  runtime.pthread_cond_signal
+     0.19s  3.00% 82.94%      0.19s  3.00%  runtime.madvise
+     0.10s  1.58% 84.52%      0.15s  2.37%  runtime.mallocgcTinySC2
+     0.08s  1.26% 85.78%      0.24s  3.79%  runtime.wbBufFlush1
+     0.06s  0.95% 86.73%      0.30s  4.74%  runtime.scanObjectsSmall
+     0.05s  0.79% 87.52%      0.05s  0.79%  runtime.extractHeapBitsSmall
+     0.05s  0.79% 88.31%      0.07s  1.11%  runtime.typePointers.next
+     0.04s  0.63% 88.94%      0.04s  0.63%  runtime.(*gcWork).tryGetObjFast (inline)
+     0.04s  0.63% 89.57%      0.20s  3.16%  runtime.scanObject
+     0.03s  0.47% 90.05%      0.08s  1.26%  github.com/MontFerret/ferret/v2/pkg/vm.(*execState).writeBorrowedRegister (partial-inline)
+     0.03s  0.47% 90.52%      0.04s  0.63%  github.com/MontFerret/ferret/v2/pkg/vm.callCachedHostFunction
+     0.03s  0.47% 91.00%      0.23s  3.63%  github.com/MontFerret/ferret/v2/pkg/vm/internal/data.(*DataSet).Append
+     0.03s  0.47% 91.47%      0.20s  3.16%  runtime.convT64
+     0.03s  0.47% 91.94%      1.23s 19.43%  runtime.gcDrain
+     0.03s  0.47% 92.42%      0.06s  0.95%  runtime.stealWork
+     0.02s  0.32% 92.73%      0.25s  3.95%  github.com/MontFerret/ferret/v2/pkg/vm/internal/data.(*iteratorState).Next
+     0.01s  0.16% 92.89%      0.20s  3.16%  github.com/MontFerret/ferret/v2/pkg/runtime.(*Array).Append
+     0.01s  0.16% 93.05%      0.21s  3.32%  github.com/MontFerret/ferret/v2/pkg/runtime.(*RangeIterator).Next
+     0.01s  0.16% 93.21%      0.23s  3.63%  runtime.(*mheap).allocSpan
+     0.01s  0.16% 93.36%      0.20s  3.16%  runtime.mallocgc
+     0.01s  0.16% 93.52%      0.33s  5.21%  runtime.scanSpan
+     0.01s  0.16% 93.68%      1.74s 27.49%  runtime.schedule
+         0     0% 93.68%      0.08s  1.26%  gcWriteBarrier
+         0     0% 93.68%      0.94s 14.85%  github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x1/experiments/workloads.(*Runner).Run (inline)
+         0     0% 93.68%      0.94s 14.85%  github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x1/experiments/workloads.VM.func1
+         0     0% 93.68%      0.94s 14.85%  github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x1/experiments/workloads.bench.func1
+         0     0% 93.68%      0.94s 14.85%  github.com/MontFerret/ferret/v2/pkg/vm.(*VM).Run
+         0     0% 93.68%      0.94s 14.85%  github.com/MontFerret/ferret/v2/pkg/vm.(*VM).runRecovered
+         0     0% 93.68%      0.06s  0.95%  github.com/MontFerret/ferret/v2/pkg/vm.(*execState).setCallResult
+         0     0% 93.68%      0.06s  0.95%  github.com/MontFerret/ferret/v2/pkg/vm.(*execState).writeProducedRegister (inline)
+         0     0% 93.68%      0.47s  7.42%  runtime.(*gcControllerState).enlistWorker
+         0     0% 93.68%      0.22s  3.48%  runtime.(*mheap).alloc.func1
+         0     0% 93.68%      0.11s  1.74%  runtime.(*wbBuf).get1 (inline)
+         0     0% 93.68%      0.14s  2.21%  runtime.bulkBarrierPreWriteSrcOnly
+         0     0% 93.68%      1.66s 26.22%  runtime.findRunnable
+         0     0% 93.68%      0.09s  1.42%  runtime.forEachP.func1
+         0     0% 93.68%      0.09s  1.42%  runtime.forEachPInternal
+         0     0% 93.68%      0.71s 11.22%  runtime.gcBgMarkWorker
+         0     0% 93.68%      1.23s 19.43%  runtime.gcBgMarkWorker.func2

@@ -1,0 +1,245 @@
+diff --git a/pkg/debugger/session.go b/pkg/debugger/session.go
+index a665832..ed17b46 100644
+--- a/pkg/debugger/session.go
++++ b/pkg/debugger/session.go
+@@ -361,6 +361,9 @@ func (s *Session) convertEvent(ctx context.Context, event *vm.DebugExecutionEven
+ 	}
+ 
+ 	if event.Reason == vm.DebugStopCompleted {
++		// OWN.X1 reconstruction candidate: the session owns the result from
++		// here on, so it is closed even if converting the event fails.
++		defer event.Result.Close()
+ 		s.lifecycle.finishTerminal("completed")
+ 	} else if event.Reason == vm.DebugStopTerminated {
+ 		s.lifecycle.finishTerminal("terminated")
+diff --git a/pkg/runtime/float.go b/pkg/runtime/float.go
+index 89a20d2..769ead9 100644
+--- a/pkg/runtime/float.go
++++ b/pkg/runtime/float.go
+@@ -68,7 +68,7 @@ func MustParseFloat(input any) Float {
+ 	return res
+ }
+ 
+-func ToFloat(ctx context.Context, input Value) (Float, error) {
++func ToFloat(ctx context.Context, input Value) (_ Float, retErr error) {
+ 	switch val := input.(type) {
+ 	case Float:
+ 		return val, nil
+@@ -103,6 +103,8 @@ func ToFloat(ctx context.Context, input Value) (Float, error) {
+ 			return ZeroFloat, err
+ 		}
+ 
++		defer releaseOpenedIterator(val, iterator, &retErr)
++
+ 		res := ZeroFloat
+ 
+ 		for {
+diff --git a/pkg/runtime/int.go b/pkg/runtime/int.go
+index c988233..b929f6e 100644
+--- a/pkg/runtime/int.go
++++ b/pkg/runtime/int.go
+@@ -59,7 +59,7 @@ func ParseInt(input any) (Int, error) {
+ 	}
+ }
+ 
+-func ToInt(ctx context.Context, input Value) (Int, error) {
++func ToInt(ctx context.Context, input Value) (_ Int, retErr error) {
+ 	switch val := input.(type) {
+ 	case Int:
+ 		return val, nil
+@@ -94,6 +94,8 @@ func ToInt(ctx context.Context, input Value) (Int, error) {
+ 			return ZeroInt, err
+ 		}
+ 
++		defer releaseOpenedIterator(val, iterator, &retErr)
++
+ 		res := ZeroInt
+ 
+ 		for {
+diff --git a/pkg/runtime/iterator.go b/pkg/runtime/iterator.go
+index a24409e..a948de5 100644
+--- a/pkg/runtime/iterator.go
++++ b/pkg/runtime/iterator.go
+@@ -4,6 +4,7 @@ import (
+ 	"context"
+ 	"errors"
+ 	"io"
++	"reflect"
+ )
+ 
+ type (
+@@ -21,23 +22,58 @@ type (
+ 	}
+ )
+ 
+-func ForEach(ctx context.Context, input Iterable, predicate Predicate) error {
++func ForEach(ctx context.Context, input Iterable, predicate Predicate) (retErr error) {
+ 	iter, err := input.Iterate(ctx)
+ 
+ 	if err != nil {
+ 		return err
+ 	}
+ 
+-	err = ForEachIter(ctx, iter, predicate)
+-	closable, ok := iter.(io.Closer)
++	defer releaseIterator(iter, &retErr)
+ 
+-	if ok {
+-		if closeErr := closable.Close(); closeErr != nil {
+-			return errors.Join(err, closeErr)
+-		}
++	return ForEachIter(ctx, iter, predicate)
++}
++
++// releaseIterator ends a traversal's use of its iterator: a closable iterator
++// is closed once. Deferred, it runs on every exit, including a panic, and
++// folds a release failure into the traversal's error.
++//
++// OWN.X1 reconstruction candidate: the baseline's ForEach released the
++// iterator only when its callback returned.
++func releaseIterator(iter Iterator, retErr *error) {
++	closer, ok := iter.(io.Closer)
++	if !ok {
++		return
++	}
++
++	if closeErr := closeOne(closer); closeErr != nil {
++		*retErr = errors.Join(*retErr, closeErr)
++	}
++}
++
++// releaseOpenedIterator is releaseIterator for the conversions, which the
++// baseline never made release anything. An iterator that is the source itself
++// was not opened by the conversion and stays with whoever holds the source;
++// the encoders apply the same rule.
++//
++// OWN.X1 reconstruction candidate.
++func releaseOpenedIterator(source any, iter Iterator, retErr *error) {
++	if sameObject(source, iter) {
++		return
++	}
++
++	releaseIterator(iter, retErr)
++}
++
++// sameObject reports whether a and b are the same pointer. Identity is
++// limited to pointers, which compare without panicking, as in
++// Scope.ReleaseCloser.
++func sameObject(a, b any) bool {
++	if a == nil || b == nil || reflect.TypeOf(a).Kind() != reflect.Pointer {
++		return false
+ 	}
+ 
+-	return err
++	return a == b
+ }
+ 
+ func ForEachIter(ctx context.Context, iter Iterator, predicate Predicate) error {
+diff --git a/pkg/runtime/scope.go b/pkg/runtime/scope.go
+index dbfc29f..fff4fa5 100644
+--- a/pkg/runtime/scope.go
++++ b/pkg/runtime/scope.go
+@@ -121,6 +121,41 @@ func (s *Scope) Own(closer io.Closer) (Lease, error) {
+ 	return lease, nil
+ }
+ 
++// OwnOnce registers closer unless an identical closer is already registered.
++// It is for callers that may be handed the same closer twice, such as a
++// result that adopts values: a second registration would close it twice.
++// Identity is limited to pointers, as in ReleaseCloser.
++//
++// OWN.X1 reconstruction candidate: the baseline's result deduplicated what it
++// adopted, and the prototype did not.
++func (s *Scope) OwnOnce(closer io.Closer) error {
++	if closer == nil {
++		return nil
++	}
++
++	list := s.start()
++
++	list.mu.Lock()
++	defer list.mu.Unlock()
++
++	if s.closed.Load() {
++		return ErrScopeClosed
++	}
++
++	if reflect.TypeOf(closer).Kind() == reflect.Pointer {
++		for i := range list.entries {
++			if list.entries[i].closer == closer {
++				return nil
++			}
++		}
++	}
++
++	list.seq++
++	list.entries = append(list.entries, scopeEntry{closer: closer, seq: list.seq})
++
++	return nil
++}
++
+ // start returns the registration list, publishing it first if this is the
+ // first registration. Publishing comes before the caller reads closed; see
+ // the Scope type.
+diff --git a/pkg/runtime/value_helpers.go b/pkg/runtime/value_helpers.go
+index d468131..1e1d9bc 100644
+--- a/pkg/runtime/value_helpers.go
++++ b/pkg/runtime/value_helpers.go
+@@ -280,7 +280,7 @@ func IsNumber(input Value) Boolean {
+ // For List types, it returns a copy of the List.
+ // For Iterable types, it iterates through the elements and appends them to a new List.
+ // For unsupported types, it returns an empty List.
+-func ToList(ctx context.Context, input Value) (List, error) {
++func ToList(ctx context.Context, input Value) (_ List, retErr error) {
+ 	switch value := input.(type) {
+ 	case Boolean,
+ 		Int,
+@@ -299,6 +299,8 @@ func ToList(ctx context.Context, input Value) (List, error) {
+ 			return nil, err
+ 		}
+ 
++		defer releaseOpenedIterator(value, iterator, &retErr)
++
+ 		arr := NewArray(10)
+ 
+ 		for {
+@@ -325,7 +327,7 @@ func ToList(ctx context.Context, input Value) (List, error) {
+ // It supports Map, Array, and Iterable types, converting them into a Map format.
+ // For unsupported types, it returns an empty Map.
+ // The function uses the string representation of keys for Arrays and Iterables, with array indices as keys for Arrays.
+-func ToMap(ctx context.Context, input Value) (Map, error) {
++func ToMap(ctx context.Context, input Value) (_ Map, retErr error) {
+ 	switch value := input.(type) {
+ 	case Map:
+ 		return value, nil
+@@ -344,6 +346,8 @@ func ToMap(ctx context.Context, input Value) (Map, error) {
+ 			return nil, err
+ 		}
+ 
++		defer releaseOpenedIterator(value, iterator, &retErr)
++
+ 		obj := NewObject()
+ 
+ 		for {
+diff --git a/pkg/vm/result.go b/pkg/vm/result.go
+index e8d65e8..6a2a0c7 100644
+--- a/pkg/vm/result.go
++++ b/pkg/vm/result.go
+@@ -110,7 +110,7 @@ func (r *Result) AdoptValue(val runtime.Value) {
+ 		r.scope = &runtime.Scope{}
+ 	}
+ 
+-	_, _ = r.scope.Own(closer)
++	_ = r.scope.OwnOnce(closer)
+ }
+ 
+ func (r *Result) AdoptCloser(closer io.Closer) {
+@@ -122,7 +122,7 @@ func (r *Result) AdoptCloser(closer io.Closer) {
+ 		r.scope = &runtime.Scope{}
+ 	}
+ 
+-	_, _ = r.scope.Own(closer)
++	_ = r.scope.OwnOnce(closer)
+ }
+ 
+ // Context returns ctx extended with the result's cleanup scope. Whatever

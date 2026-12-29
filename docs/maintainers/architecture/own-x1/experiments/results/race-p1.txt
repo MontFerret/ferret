@@ -1,0 +1,2 @@
+# Race detector on P1 run scope, type-inferred registration
+cleanup matrix               pass, data races reported: 0

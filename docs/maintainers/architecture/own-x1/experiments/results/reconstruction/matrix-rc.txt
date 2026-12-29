@@ -1,0 +1,154 @@
+# OWN.X1 cleanup matrix
+# implementation: RC reconstruction candidate, P2 with model-independent fixes
+# explicit acquisition-site registration: true
+# columns: id | path | verdict | open at run-return/settled/end | peak open | close order | notes | title
+R1  | engine | ok                                           | 0/0/0 | 1 | a |  | two variables
+R1  | vm     | ok                                           | 1/0/0 | 1 | a |  | two variables
+R2  | engine | ok                                           | 0/0/0 | 1 | a |  | alias returned by a host function
+R2  | vm     | ok                                           | 1/0/0 | 1 | a |  | alias returned by a host function
+R3  | engine | ok                                           | 0/0/0 | 1 | a |  | same resource in two containers
+R3  | vm     | ok                                           | 1/0/0 | 1 | a |  | same resource in two containers
+R4  | engine | ok                                           | 0/0/0 | 1 | a |  | captured by a nested function
+R4  | vm     | ok                                           | 1/0/0 | 1 | a |  | captured by a nested function
+R5  | engine | ok                                           | 0/0/0 | 1 | a |  | through a UDF parameter and return
+R5  | vm     | ok                                           | 1/0/0 | 1 | a |  | through a UDF parameter and return
+N1  | engine | ok                                           | 0/0/0 | 1 | a |  | array literal, not returned
+N1  | vm     | ok                                           | 1/0/0 | 1 | a |  | array literal, not returned
+N2  | engine | ok                                           | 0/0/0 | 1 | a |  | object literal, not returned
+N2  | vm     | ok                                           | 1/0/0 | 1 | a |  | object literal, not returned
+N3  | engine | ok                                           | 0/0/0 | 1 | a |  | deeply nested, not returned
+N3  | vm     | ok                                           | 1/0/0 | 1 | a |  | deeply nested, not returned
+N4  | engine | ok                                           | 0/0/0 | 3 | r3,r2,r1 |  | loop projection kept in a variable
+N4  | vm     | ok                                           | 3/0/0 | 3 | r3,r2,r1 |  | loop projection kept in a variable
+N5  | engine | ok                                           | 0/0/0 | 3 | r3,r2,r1 |  | through SORT
+N5  | vm     | ok                                           | 3/0/0 | 3 | r3,r2,r1 |  | through SORT
+N6  | engine | ok                                           | 0/0/0 | 3 | r3,r2,r1 |  | through COLLECT INTO
+N6  | vm     | ok                                           | 3/0/0 | 3 | r3,r2,r1 |  | through COLLECT INTO
+F1  | engine | ok                                           | 0/0/0 | 1 | a |  | direct return value
+F1  | vm     | ok                                           | 1/0/0 | 1 | a |  | direct return value
+F2  | engine | ok                                           | 0/0/0 | 3 | m2,m1,m0 |  | host array of resources
+F2  | vm     | ok                                           | 3/0/0 | 3 | m2,m1,m0 |  | host array of resources
+F3  | engine | ok                                           | 0/0/0 | 1 | o |  | host object holding a resource
+F3  | vm     | ok                                           | 1/0/0 | 1 | o |  | host object holding a resource
+F4  | engine | ok                                           | 0/0/0 | 1 | w |  | opaque host wrapper
+F4  | vm     | ok                                           | 1/0/0 | 1 | w |  | opaque host wrapper
+F5  | engine | ok                                           | 0/0/0 | 1 | a |  | closer without a resource id
+F5  | vm     | ok                                           | 1/0/0 | 1 | a |  | closer without a resource id
+F6  | engine | ok                                           | 0/0/0 | 1 | a |  | native returns a value and an error
+F6  | vm     | ok                                           | 1/0/0 | 1 | a |  | native returns a value and an error
+X1  | engine | ok                                           | 0/0/0 | 2 | b,a |  | opened in a UDF frame, not returned
+X1  | vm     | ok                                           | 2/0/0 | 2 | b,a |  | opened in a UDF frame, not returned
+X2  | engine | ok                                           | 0/0/0 | 1 | a |  | returned from a UDF
+X2  | vm     | ok                                           | 1/0/0 | 1 | a |  | returned from a UDF
+X3  | engine | ok                                           | 0/0/0 | 1 | a |  | argument of a tail-recursive UDF
+X3  | vm     | ok                                           | 1/0/0 | 1 | a |  | argument of a tail-recursive UDF
+X4  | engine | ok                                           | 0/0/0 | 1 | a |  | used by a nested run
+X4  | vm     | ok                                           | 1/0/0 | 1 | a |  | used by a nested run
+X5  | engine | ok                                           | 0/0/0 | 1 | a |  | forwarded inside a nested run
+X5  | vm     | ok                                           | 1/0/0 | 1 | a |  | forwarded inside a nested run
+X6  | engine | ok                                           | 0/0/0 | 0 |  |  | host-owned parameter, used
+X6  | vm     | ok                                           | 0/0/0 | 0 |  |  | host-owned parameter, used
+X7  | engine | ok                                           | 0/0/0 | 0 |  |  | host-owned parameter, forwarded by a host function
+X7  | vm     | ok                                           | 0/0/0 | 0 |  |  | host-owned parameter, forwarded by a host function
+X8  | engine | ok                                           | 0/0/0 | 0 |  |  | host-owned parameter, element of a stdlib result
+X8  | vm     | ok                                           | 0/0/0 | 0 |  |  | host-owned parameter, element of a stdlib result
+X9  | engine | ok                                           | 0/0/0 | 0 |  |  | host-owned parameter in the result
+X9  | vm     | ok                                           | 0/0/0 | 0 |  |  | host-owned parameter in the result
+X10 | engine | ok                                           | 1/1/1 | 1 |  | kept handle usable after the run | moved out of the run to a host owner
+X10 | vm     | ok                                           | 1/1/1 | 1 |  | kept handle usable after the run | moved out of the run to a host owner
+G1  | engine | ok                                           | 0/0/0 | 1 | a | retained handle reports closed | handle cached by a module
+G1  | vm     | ok                                           | 1/0/0 | 1 | a | retained handle reports closed | handle cached by a module
+G2  | engine | ok                                           | 0/0/0 | 1 | a | late use rejected by the resource | goroutine uses the handle after the run
+G2  | vm     | ok                                           | 1/0/0 | 1 | a | late use rejected by the resource | goroutine uses the handle after the run
+G3  | engine | ok                                           | 0/0/0 | 1 | late |  | goroutine acquires after the run
+G3  | vm     | ok                                           | 0/0/0 | 1 | late |  | goroutine acquires after the run
+E1  | engine | ok                                           | 0/0/0 | 1 | a |  | resource is the result
+E1  | vm     | ok                                           | 1/0/0 | 1 | a |  | resource is the result
+E2  | engine | ok                                           | 0/0/0 | 1 | a |  | result array holds the resource
+E2  | vm     | ok                                           | 1/0/0 | 1 | a |  | result array holds the resource
+E3  | engine | ok                                           | 0/0/0 | 1 | a |  | result object literal holds the resource
+E3  | vm     | ok                                           | 1/0/0 | 1 | a |  | result object literal holds the resource
+E4  | engine | ok                                           | 0/0/0 | 3 | r3,r2,r1 |  | loop result of objects holding resources
+E4  | vm     | ok                                           | 3/0/0 | 3 | r3,r2,r1 | out=[DataSet] | loop result of objects holding resources
+E5  | engine | ok                                           | 0/0/0 | 2 | c,p |  | result value derived from a resource
+E5  | vm     | ok                                           | 2/0/0 | 2 | c,p |  | result value derived from a resource
+E6  | engine | ok                                           | 0/0/0 | 4 | c2,p2,c1,p1 | out=["<res:c1>","<res:c2>"] | loop result of derived values
+E6  | vm     | ok                                           | 4/0/0 | 4 | c2,p2,c1,p1 | out=[DataSet] | loop result of derived values
+E7  | engine | ok                                           | 0/0/0 | 1 | z |  | value acquires while it is materialized
+E7  | vm     | ok                                           | 0/0/0 | 1 | z |  | value acquires while it is materialized
+E8  | engine | ok                                           | 0/0/0 | 2 | e2,e1 |  | lazy list yields new resources while it is encoded
+E9  | engine | ok                                           | 0/0/0 | 1 | cur#1 |  | result is a cursor that the encoder reads
+E10 | engine | ok                                           | 0/0/0 | 2 | e2,e1 |  | lazy list yields resources, then encoding fails
+H1  | engine | ok                                           | 0/0/0 | 1 | a |  | stored in an opaque host container
+H1  | vm     | ok                                           | 1/0/0 | 1 | a |  | stored in an opaque host container
+H2  | engine | ok                                           | 0/0/0 | 1 | a |  | opaque host container is the result
+H2  | vm     | ok                                           | 1/0/0 | 1 | a |  | opaque host container is the result
+H3  | engine | ok                                           | 0/0/0 | 1 | a |  | read back from a host container
+H3  | vm     | ok                                           | 1/0/0 | 1 | a |  | read back from a host container
+H4  | engine | ok                                           | 0/0/0 | 0 |  |  | host-owned value read back from a host container
+H4  | vm     | ok                                           | 0/0/0 | 0 |  |  | host-owned value read back from a host container
+I1  | engine | ok                                           | 0/0/0 | 1 | cur#1 |  | cursor iterated to the end
+I1  | vm     | ok                                           | 0/0/0 | 1 | cur#1 |  | cursor iterated to the end
+I2  | engine | ok                                           | 0/0/0 | 1 | cur#1 |  | cursor cut short by LIMIT
+I2  | vm     | ok                                           | 0/0/0 | 1 | cur#1 |  | cursor cut short by LIMIT
+I3  | engine | ok                                           | 0/0/0 | 1 | cur#1 |  | cursor fails mid-iteration
+I3  | vm     | ok                                           | 0/0/0 | 1 | cur#1 |  | cursor fails mid-iteration
+I4  | engine | ok                                           | 0/0/0 | 1 | cur#1 |  | cursor failure recovered by the query
+I4  | vm     | ok                                           | 0/0/0 | 1 | cur#1 |  | cursor failure recovered by the query
+I5  | engine | ok                                           | 0/0/0 | 2 | i#1,i#1~2,o#1 |  | nested cursors
+I5  | vm     | ok                                           | 0/0/0 | 2 | i#1,i#1~2,o#1 |  | nested cursors
+I6  | engine | ok                                           | 0/0/0 | 1 | cur#1 |  | loop body fails while a cursor is open
+I6  | vm     | ok                                           | 0/0/0 | 1 | cur#1 |  | loop body fails while a cursor is open
+I7  | engine | ok                                           | 0/0/0 | 1 | e/sub |  | event received
+I7  | vm     | ok                                           | 0/0/0 | 1 | e/sub |  | event received
+I8  | engine | ok                                           | 0/0/0 | 1 | e/sub |  | event wait times out
+I8  | vm     | ok                                           | 0/0/0 | 1 | e/sub |  | event wait times out
+I9  | engine | ok                                           | 0/0/0 | 1 | e/sub |  | event wait cancelled
+I9  | vm     | ok                                           | 0/0/0 | 1 | e/sub |  | event wait cancelled
+I10 | engine | ok                                           | 0/0/0 | 1 | r1,r2,r3,r4,r5 |  | resource released inside the loop body
+I10 | vm     | ok                                           | 0/0/0 | 1 | r1,r2,r3,r4,r5 |  | resource released inside the loop body
+I11 | engine | ok                                           | 0/0/0 | 5 | r5,r4,r3,r2,r1 |  | resource per iteration, never released
+I11 | vm     | ok                                           | 5/0/0 | 5 | r5,r4,r3,r2,r1 |  | resource per iteration, never released
+P1  | engine | ok                                           | 0/0/0 | 1 | a |  | error after acquisition
+P1  | vm     | ok                                           | 0/0/0 | 1 | a |  | error after acquisition
+P2  | engine | ok                                           | 0/0/0 | 1 | a |  | host function panics after acquisition
+P2  | vm     | ok                                           | 0/0/0 | 1 | a |  | host function panics after acquisition
+P3  | engine | ok                                           | 0/0/0 | 1 | a |  | cancelled while blocked
+P3  | vm     | ok                                           | 0/0/0 | 1 | a |  | cancelled while blocked
+P4  | engine | ok                                           | 0/0/0 | 2 | b,a |  | error unwinds two UDF frames
+P4  | vm     | ok                                           | 0/0/0 | 2 | b,a |  | error unwinds two UDF frames
+P5  | engine | ok                                           | 0/0/0 | 1 | a | out=[null,1] | error in a UDF suppressed by the query
+P5  | vm     | ok                                           | 1/0/0 | 1 | a | out=[null,1] | error in a UDF suppressed by the query
+P6  | engine | ok                                           | 0/0/0 | 4 | a~4,a~3,a~2,a | out=[[],4] | acquisition retried three times
+P6  | vm     | ok                                           | 4/0/0 | 4 | a~4,a~3,a~2,a | out=[[],4] | acquisition retried three times
+P7  | engine | ok                                           | 0/0/0 | 1 | cur#1,cur#1~2,cur#1~3 | out=[[],0] | failing cursor retried twice
+P7  | vm     | ok                                           | 0/0/0 | 1 | cur#1,cur#1~2,cur#1~3 | out=[[],0] | failing cursor retried twice
+P8  | engine | ok                                           | 0/0/0 | 1 | a |  | encoding fails after a successful run
+P9  | engine | ok                                           | 0/0/0 | 1 | a |  | after-run hook fails
+P10 | engine | ok                                           | 0/0/0 | 1 | a |  | before-run hook replaces the context
+P11 | engine | ok                                           | 0/0/0 | 1 | a | panic reached the caller | encoding panics after a successful run
+C1  | engine | DOUBLE-CLOSE(a)                              | 0/0/0 | 1 | a |  | closed by the query through its own Close
+C1  | vm     | DOUBLE-CLOSE(a)                              | 0/0/0 | 1 | a |  | closed by the query through its own Close
+C2  | engine | ok                                           | 0/0/0 | 1 | a |  | released by the query through the registration
+C2  | vm     | ok                                           | 0/0/0 | 1 | a |  | released by the query through the registration
+C3  | engine | ok                                           | 0/0/0 | 1 | a,a~2 | out=["a",1] then ["a",1] | session reused for a second run
+C4  | engine | ok                                           | 0/0/0 | 15 | b,a,b~2,a~2,b~4,b~3,+394 |  | eight sessions of one plan in parallel
+C5  | engine | ok                                           | 0/0/0 | 1 | r | late use rejected by the resource | used by the query after it released it
+C5  | vm     | ok                                           | 0/0/0 | 1 | r | late use rejected by the resource | used by the query after it released it
+L1  | engine | ok                                           | 0/0/0 | 2 | b,a | close error reported with the run outcome | Close fails after a successful run
+L1  | vm     | ok                                           | 2/0/0 | 2 | b,a | close error reported by closing the result; out=1 | Close fails after a successful run
+L2  | engine | ok                                           | 0/0/0 | 2 | b,a | close error reported with the run outcome | Close fails after a failed run
+L2  | vm     | ok                                           | 0/0/0 | 2 | b,a | close error reported with the run outcome | Close fails after a failed run
+L3  | engine | ok                                           | 0/0/0 | 3 | c,p,a | close panic reported with the run outcome | Close panics
+L3  | vm     | ok                                           | 3/0/0 | 3 | c,p,a | close panic reported by closing the result; out=1 | Close panics
+V1  | engine | ok                                           | 0/0/0 | 0 |  |  | provider-owned handle, used
+V1  | vm     | ok                                           | 0/0/0 | 0 |  |  | provider-owned handle, used
+V2  | engine | ok                                           | 0/0/0 | 0 |  |  | provider-owned handle in the result
+V2  | vm     | ok                                           | 0/0/0 | 0 |  |  | provider-owned handle in the result
+V3  | engine | ok                                           | 0/0/0 | 1 | lease |  | lease derived from a provider
+V3  | vm     | ok                                           | 1/0/0 | 1 | lease |  | lease derived from a provider
+O1  | engine | ok                                           | 0/0/0 | 2 | c,p |  | derived resource and its parent
+O1  | vm     | ok                                           | 2/0/0 | 2 | c,p |  | derived resource and its parent
+O2  | engine | ok                                           | 0/0/0 | 3 | c,b,a |  | three independent resources
+O2  | vm     | ok                                           | 3/0/0 | 3 | c,b,a |  | three independent resources
+# clean: 147 of 149

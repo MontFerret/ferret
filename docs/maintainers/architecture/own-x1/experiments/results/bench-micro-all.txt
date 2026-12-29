@@ -1,0 +1,420 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x1/experiments/micro
+cpu: Apple M2 Max
+BenchmarkRegisterCloseAll/stack/n=1-12         	34484413	         6.984 ns/op	         6.983 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/stack/n=16-12        	 4323868	        59.07 ns/op	         3.692 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/stack/n=256-12       	  262093	       913.4 ns/op	         3.568 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/stack/n=4096-12      	   16052	     15001 ns/op	         3.662 ns/resource	      14 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/locked-stack/n=1-12  	10866550	        21.91 ns/op	        21.91 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/locked-stack/n=16-12 	 1307840	       184.0 ns/op	        11.50 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/locked-stack/n=256-12         	   81572	      3029 ns/op	        11.83 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/locked-stack/n=4096-12        	    4992	     47998 ns/op	        11.72 ns/resource	      48 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/identity-map/n=1-12           	 4273744	        56.10 ns/op	        56.10 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/identity-map/n=16-12          	  599076	       407.2 ns/op	        25.45 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/identity-map/n=256-12         	   41127	      5876 ns/op	        22.95 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/identity-map/n=4096-12        	    2342	    100330 ns/op	        24.49 ns/resource	     186 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/handle-table/n=1-12           	31694322	         7.652 ns/op	         7.652 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/handle-table/n=16-12          	 4727902	        50.35 ns/op	         3.147 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/handle-table/n=256-12         	  272452	       881.8 ns/op	         3.445 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/handle-table/n=4096-12        	   16305	     14651 ns/op	         3.577 ns/resource	      21 B/op	       0 allocs/op
+BenchmarkAcquireRelease/stack/live=0-12                 	44394090	         5.467 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/stack/live=256-12               	42174628	         5.774 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/locked-stack/live=0-12          	10438923	        23.08 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/locked-stack/live=256-12        	10408666	        23.05 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/identity-map/live=0-12          	 6023226	        40.08 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/identity-map/live=256-12        	 5899305	        45.52 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRegisterMove/plain/resources=0%-12             	294249716	         0.8183 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRegisterMove/counted/resources=0%-12           	197511085	         1.235 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRegisterMove/plain/resources=10%-12            	292200084	         0.8103 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRegisterMove/counted/resources=10%-12          	179242700	         1.345 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUse/pointer-and-flag-12                        	260276869	         0.9144 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUse/handle-table-12                            	261069504	         0.9173 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextLookup/with-value/depth=0-12            	63529878	         3.695 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextLookup/with-value/depth=5-12            	25678060	         9.180 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextLookup/with-value/depth=10-12           	17594446	        13.78 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextLookup/driver-context-12                	390777386	         0.6094 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEndIdle/unsynchronized-12                      	120025680	         2.005 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEndIdle/two-atomic-flags-12                    	100000000	         2.002 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEndIdle/compare-and-swap-12                    	51986973	         4.525 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEndIdle/mutex-12                               	25982461	         9.195 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAddCleanup/allocate-only-12                    	24426548	         9.703 ns/op	      64 B/op	       1 allocs/op
+BenchmarkAddCleanup/allocate-and-add-cleanup-12         	 1232858	       217.4 ns/op	      88 B/op	       3 allocs/op
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x1/experiments/micro
+cpu: Apple M2 Max
+BenchmarkRegisterCloseAll/stack/n=1-12         	33777050	         7.021 ns/op	         7.021 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/stack/n=16-12        	 4412913	        54.11 ns/op	         3.382 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/stack/n=256-12       	  260296	       915.7 ns/op	         3.577 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/stack/n=4096-12      	   15872	     15100 ns/op	         3.686 ns/resource	      15 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/locked-stack/n=1-12  	11155504	        21.62 ns/op	        21.62 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/locked-stack/n=16-12 	 1266865	       184.6 ns/op	        11.53 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/locked-stack/n=256-12         	   79825	      3003 ns/op	        11.73 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/locked-stack/n=4096-12        	    5152	     48086 ns/op	        11.74 ns/resource	      46 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/identity-map/n=1-12           	 4211541	        57.02 ns/op	        57.02 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/identity-map/n=16-12          	  593936	       401.8 ns/op	        25.11 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/identity-map/n=256-12         	   41474	      5806 ns/op	        22.68 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/identity-map/n=4096-12        	    2400	     98994 ns/op	        24.17 ns/resource	     181 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/handle-table/n=1-12           	31724872	         7.584 ns/op	         7.584 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/handle-table/n=16-12          	 4880788	        50.13 ns/op	         3.133 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/handle-table/n=256-12         	  280653	       875.7 ns/op	         3.421 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/handle-table/n=4096-12        	   16483	     14822 ns/op	         3.619 ns/resource	      21 B/op	       0 allocs/op
+BenchmarkAcquireRelease/stack/live=0-12                 	42826551	         5.544 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/stack/live=256-12               	41768491	         6.693 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/locked-stack/live=0-12          	 9992886	        22.97 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/locked-stack/live=256-12        	10514613	        23.09 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/identity-map/live=0-12          	 5967588	        40.00 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/identity-map/live=256-12        	 5928456	        42.11 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRegisterMove/plain/resources=0%-12             	290155126	         0.8136 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRegisterMove/counted/resources=0%-12           	198215372	         1.218 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRegisterMove/plain/resources=10%-12            	295640834	         0.8067 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRegisterMove/counted/resources=10%-12          	178080292	         1.366 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUse/pointer-and-flag-12                        	262270954	         0.9131 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUse/handle-table-12                            	267274965	         0.9095 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextLookup/with-value/depth=0-12            	59923851	         3.733 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextLookup/with-value/depth=5-12            	25814084	        11.96 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextLookup/with-value/depth=10-12           	17303896	        13.92 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextLookup/driver-context-12                	390974725	         0.6061 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEndIdle/unsynchronized-12                      	100000000	         2.056 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEndIdle/two-atomic-flags-12                    	100000000	         2.010 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEndIdle/compare-and-swap-12                    	50771268	         4.592 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEndIdle/mutex-12                               	25879032	         9.159 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAddCleanup/allocate-only-12                    	23022870	         9.016 ns/op	      64 B/op	       1 allocs/op
+BenchmarkAddCleanup/allocate-and-add-cleanup-12         	 1364812	       192.6 ns/op	      88 B/op	       3 allocs/op
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x1/experiments/micro
+cpu: Apple M2 Max
+BenchmarkRegisterCloseAll/stack/n=1-12         	32915980	         6.990 ns/op	         6.990 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/stack/n=16-12        	 4472284	        54.35 ns/op	         3.397 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/stack/n=256-12       	  263023	       917.0 ns/op	         3.582 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/stack/n=4096-12      	   16047	     14930 ns/op	         3.645 ns/resource	      14 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/locked-stack/n=1-12  	11109310	        22.16 ns/op	        22.16 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/locked-stack/n=16-12 	 1291467	       184.8 ns/op	        11.55 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/locked-stack/n=256-12         	   79750	      3009 ns/op	        11.75 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/locked-stack/n=4096-12        	    4984	     48158 ns/op	        11.76 ns/resource	      48 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/identity-map/n=1-12           	 4200534	        57.02 ns/op	        57.02 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/identity-map/n=16-12          	  595921	       401.1 ns/op	        25.07 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/identity-map/n=256-12         	   41116	      5811 ns/op	        22.70 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/identity-map/n=4096-12        	    2367	    100232 ns/op	        24.47 ns/resource	     184 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/handle-table/n=1-12           	31360930	         7.596 ns/op	         7.596 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/handle-table/n=16-12          	 4759382	        50.22 ns/op	         3.139 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/handle-table/n=256-12         	  276975	       881.3 ns/op	         3.443 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/handle-table/n=4096-12        	   16158	     14699 ns/op	         3.589 ns/resource	      21 B/op	       0 allocs/op
+BenchmarkAcquireRelease/stack/live=0-12                 	43776646	         5.534 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/stack/live=256-12               	42517066	         5.658 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/locked-stack/live=0-12          	10383934	        22.98 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/locked-stack/live=256-12        	10424866	        23.12 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/identity-map/live=0-12          	 5972884	        40.31 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/identity-map/live=256-12        	 5688663	        40.13 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRegisterMove/plain/resources=0%-12             	304242759	         0.8077 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRegisterMove/counted/resources=0%-12           	195002320	         1.227 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRegisterMove/plain/resources=10%-12            	299593989	         0.8098 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRegisterMove/counted/resources=10%-12          	174390193	         1.382 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUse/pointer-and-flag-12                        	262249940	         0.9098 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUse/handle-table-12                            	262673181	         0.9179 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextLookup/with-value/depth=0-12            	64336694	         3.638 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextLookup/with-value/depth=5-12            	25454964	         9.131 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextLookup/with-value/depth=10-12           	17435947	        13.72 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextLookup/driver-context-12                	394865380	         0.6142 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEndIdle/unsynchronized-12                      	120395347	         2.001 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEndIdle/two-atomic-flags-12                    	120031808	         2.012 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEndIdle/compare-and-swap-12                    	53143880	         4.585 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEndIdle/mutex-12                               	27368750	         9.200 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAddCleanup/allocate-only-12                    	20992478	         9.535 ns/op	      64 B/op	       1 allocs/op
+BenchmarkAddCleanup/allocate-and-add-cleanup-12         	 1338814	       186.6 ns/op	      88 B/op	       3 allocs/op
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x1/experiments/micro
+cpu: Apple M2 Max
+BenchmarkRegisterCloseAll/stack/n=1-12         	34032097	         6.881 ns/op	         6.881 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/stack/n=16-12        	 4476978	        54.58 ns/op	         3.411 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/stack/n=256-12       	  269824	       911.0 ns/op	         3.558 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/stack/n=4096-12      	   15908	     15065 ns/op	         3.678 ns/resource	      15 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/locked-stack/n=1-12  	10902895	        22.03 ns/op	        22.03 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/locked-stack/n=16-12 	 1304280	       185.0 ns/op	        11.56 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/locked-stack/n=256-12         	   79764	      3011 ns/op	        11.76 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/locked-stack/n=4096-12        	    5158	     47965 ns/op	        11.71 ns/resource	      46 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/identity-map/n=1-12           	 4144734	        63.43 ns/op	        63.43 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/identity-map/n=16-12          	  598609	       407.0 ns/op	        25.44 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/identity-map/n=256-12         	   41029	      5874 ns/op	        22.94 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/identity-map/n=4096-12        	    2334	     99602 ns/op	        24.32 ns/resource	     187 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/handle-table/n=1-12           	31701129	         7.596 ns/op	         7.596 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/handle-table/n=16-12          	 4678563	        50.54 ns/op	         3.159 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/handle-table/n=256-12         	  276771	       887.0 ns/op	         3.465 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/handle-table/n=4096-12        	   16048	     14808 ns/op	         3.615 ns/resource	      22 B/op	       0 allocs/op
+BenchmarkAcquireRelease/stack/live=0-12                 	43908796	         5.580 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/stack/live=256-12               	41562939	         5.682 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/locked-stack/live=0-12          	10698782	        22.89 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/locked-stack/live=256-12        	10751905	        22.62 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/identity-map/live=0-12          	 5941144	        40.13 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/identity-map/live=256-12        	 5960054	        40.50 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRegisterMove/plain/resources=0%-12             	293591750	         0.8114 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRegisterMove/counted/resources=0%-12           	197587782	         1.218 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRegisterMove/plain/resources=10%-12            	297290475	         0.8165 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRegisterMove/counted/resources=10%-12          	176035191	         1.349 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUse/pointer-and-flag-12                        	260857279	         0.9146 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUse/handle-table-12                            	262128565	         0.9182 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextLookup/with-value/depth=0-12            	63578971	         3.657 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextLookup/with-value/depth=5-12            	26507620	         9.165 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextLookup/with-value/depth=10-12           	17226579	        13.70 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextLookup/driver-context-12                	392841015	         0.6084 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEndIdle/unsynchronized-12                      	100000000	         2.023 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEndIdle/two-atomic-flags-12                    	100000000	         2.002 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEndIdle/compare-and-swap-12                    	52116312	         4.578 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEndIdle/mutex-12                               	26400824	         9.098 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAddCleanup/allocate-only-12                    	24397681	         9.130 ns/op	      64 B/op	       1 allocs/op
+BenchmarkAddCleanup/allocate-and-add-cleanup-12         	 1307524	       210.2 ns/op	      88 B/op	       3 allocs/op
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x1/experiments/micro
+cpu: Apple M2 Max
+BenchmarkRegisterCloseAll/stack/n=1-12         	32713702	         7.045 ns/op	         7.045 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/stack/n=16-12        	 4420716	        53.36 ns/op	         3.335 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/stack/n=256-12       	  271579	       906.3 ns/op	         3.540 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/stack/n=4096-12      	   16105	     15005 ns/op	         3.663 ns/resource	      14 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/locked-stack/n=1-12  	10915581	        22.08 ns/op	        22.08 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/locked-stack/n=16-12 	 1305409	       183.6 ns/op	        11.48 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/locked-stack/n=256-12         	   80570	      2989 ns/op	        11.67 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/locked-stack/n=4096-12        	    4858	     47977 ns/op	        11.71 ns/resource	      49 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/identity-map/n=1-12           	 4190470	        57.23 ns/op	        57.23 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/identity-map/n=16-12          	  588072	       403.1 ns/op	        25.19 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/identity-map/n=256-12         	   40552	      5812 ns/op	        22.70 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/identity-map/n=4096-12        	    2401	     98897 ns/op	        24.14 ns/resource	     181 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/handle-table/n=1-12           	32159364	         7.590 ns/op	         7.590 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/handle-table/n=16-12          	 4708462	        50.64 ns/op	         3.165 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/handle-table/n=256-12         	  268297	       886.7 ns/op	         3.464 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/handle-table/n=4096-12        	   16250	     14732 ns/op	         3.597 ns/resource	      21 B/op	       0 allocs/op
+BenchmarkAcquireRelease/stack/live=0-12                 	44368098	         5.525 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/stack/live=256-12               	41176975	         5.652 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/locked-stack/live=0-12          	10742240	        22.78 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/locked-stack/live=256-12        	10488230	        22.73 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/identity-map/live=0-12          	 5995178	        40.17 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/identity-map/live=256-12        	 5979208	        40.29 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRegisterMove/plain/resources=0%-12             	298053183	         0.8093 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRegisterMove/counted/resources=0%-12           	196990626	         1.225 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRegisterMove/plain/resources=10%-12            	298867262	         0.8025 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRegisterMove/counted/resources=10%-12          	178088828	         1.344 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUse/pointer-and-flag-12                        	264226365	         0.9080 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUse/handle-table-12                            	262554408	         0.9128 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextLookup/with-value/depth=0-12            	65365404	         3.666 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextLookup/with-value/depth=5-12            	25671768	         9.163 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextLookup/with-value/depth=10-12           	17858248	        13.71 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextLookup/driver-context-12                	392021281	         0.6139 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEndIdle/unsynchronized-12                      	100000000	         2.024 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEndIdle/two-atomic-flags-12                    	100000000	         2.005 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEndIdle/compare-and-swap-12                    	49739210	         4.565 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEndIdle/mutex-12                               	26391511	         9.129 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAddCleanup/allocate-only-12                    	26616759	         9.038 ns/op	      64 B/op	       1 allocs/op
+BenchmarkAddCleanup/allocate-and-add-cleanup-12         	 1386766	       179.8 ns/op	      88 B/op	       3 allocs/op
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x1/experiments/micro
+cpu: Apple M2 Max
+BenchmarkRegisterCloseAll/stack/n=1-12         	34229684	         6.978 ns/op	         6.978 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/stack/n=16-12        	 4440726	        54.32 ns/op	         3.395 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/stack/n=256-12       	  263445	       909.3 ns/op	         3.552 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/stack/n=4096-12      	   16005	     18724 ns/op	         4.571 ns/resource	      14 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/locked-stack/n=1-12  	10051899	        22.24 ns/op	        22.24 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/locked-stack/n=16-12 	 1307914	       184.6 ns/op	        11.54 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/locked-stack/n=256-12         	   79008	      2993 ns/op	        11.69 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/locked-stack/n=4096-12        	    4926	     48231 ns/op	        11.78 ns/resource	      48 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/identity-map/n=1-12           	 4223145	        57.31 ns/op	        57.31 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/identity-map/n=16-12          	  606410	       406.0 ns/op	        25.38 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/identity-map/n=256-12         	   41264	      5802 ns/op	        22.66 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/identity-map/n=4096-12        	    2320	    100543 ns/op	        24.55 ns/resource	     188 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/handle-table/n=1-12           	30837924	         7.651 ns/op	         7.651 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/handle-table/n=16-12          	 4762975	        50.44 ns/op	         3.152 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/handle-table/n=256-12         	  277885	       881.5 ns/op	         3.443 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/handle-table/n=4096-12        	   15996	     14845 ns/op	         3.624 ns/resource	      22 B/op	       0 allocs/op
+BenchmarkAcquireRelease/stack/live=0-12                 	43075087	         5.534 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/stack/live=256-12               	41986484	         5.752 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/locked-stack/live=0-12          	10181948	        23.17 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/locked-stack/live=256-12        	10214938	        23.31 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/identity-map/live=0-12          	 5899546	        40.39 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/identity-map/live=256-12        	 5669139	        40.78 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRegisterMove/plain/resources=0%-12             	281434965	         0.8450 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRegisterMove/counted/resources=0%-12           	194103694	         1.234 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRegisterMove/plain/resources=10%-12            	291364381	         0.8108 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRegisterMove/counted/resources=10%-12          	180672553	         1.333 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUse/pointer-and-flag-12                        	261273781	         0.9257 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUse/handle-table-12                            	263388576	         0.9126 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextLookup/with-value/depth=0-12            	67265365	         3.686 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextLookup/with-value/depth=5-12            	26643352	         9.186 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextLookup/with-value/depth=10-12           	17518833	        13.73 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextLookup/driver-context-12                	390693625	         0.6098 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEndIdle/unsynchronized-12                      	120184934	         2.016 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEndIdle/two-atomic-flags-12                    	120858193	         1.972 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEndIdle/compare-and-swap-12                    	53976043	         4.611 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEndIdle/mutex-12                               	25496767	         9.284 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAddCleanup/allocate-only-12                    	23014407	         9.297 ns/op	      64 B/op	       1 allocs/op
+BenchmarkAddCleanup/allocate-and-add-cleanup-12         	 1321983	       200.4 ns/op	      88 B/op	       3 allocs/op
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x1/experiments/micro
+cpu: Apple M2 Max
+BenchmarkRegisterCloseAll/stack/n=1-12         	33637192	         7.003 ns/op	         7.003 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/stack/n=16-12        	 4410818	        54.22 ns/op	         3.389 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/stack/n=256-12       	  261891	       912.6 ns/op	         3.565 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/stack/n=4096-12      	   15907	     15156 ns/op	         3.700 ns/resource	      15 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/locked-stack/n=1-12  	10916802	        22.06 ns/op	        22.06 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/locked-stack/n=16-12 	 1307396	       186.0 ns/op	        11.63 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/locked-stack/n=256-12         	   80815	      3010 ns/op	        11.76 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/locked-stack/n=4096-12        	    4839	     48011 ns/op	        11.72 ns/resource	      49 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/identity-map/n=1-12           	 4172772	        57.67 ns/op	        57.67 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/identity-map/n=16-12          	  565731	       400.3 ns/op	        25.02 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/identity-map/n=256-12         	   40928	      5801 ns/op	        22.66 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/identity-map/n=4096-12        	    2402	    100142 ns/op	        24.45 ns/resource	     181 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/handle-table/n=1-12           	31550406	         7.573 ns/op	         7.573 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/handle-table/n=16-12          	 4550746	        50.80 ns/op	         3.175 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/handle-table/n=256-12         	  281072	       865.4 ns/op	         3.380 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/handle-table/n=4096-12        	   15876	     14905 ns/op	         3.639 ns/resource	      22 B/op	       0 allocs/op
+BenchmarkAcquireRelease/stack/live=0-12                 	42012511	         5.539 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/stack/live=256-12               	42684376	         5.736 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/locked-stack/live=0-12          	10580804	        22.94 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/locked-stack/live=256-12        	10494784	        22.86 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/identity-map/live=0-12          	 5934625	        40.57 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/identity-map/live=256-12        	 5843710	        40.47 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRegisterMove/plain/resources=0%-12             	291158781	         0.8220 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRegisterMove/counted/resources=0%-12           	195364104	         1.217 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRegisterMove/plain/resources=10%-12            	293243934	         0.8177 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRegisterMove/counted/resources=10%-12          	181555761	         1.324 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUse/pointer-and-flag-12                        	259408628	         0.9270 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUse/handle-table-12                            	258032838	         0.8988 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextLookup/with-value/depth=0-12            	66446709	         3.674 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextLookup/with-value/depth=5-12            	25703842	         9.184 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextLookup/with-value/depth=10-12           	17433571	        13.91 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextLookup/driver-context-12                	386786925	         0.6120 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEndIdle/unsynchronized-12                      	121363108	         2.019 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEndIdle/two-atomic-flags-12                    	100000000	         2.037 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEndIdle/compare-and-swap-12                    	49876171	         4.585 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEndIdle/mutex-12                               	27425176	         9.207 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAddCleanup/allocate-only-12                    	24839577	         9.084 ns/op	      64 B/op	       1 allocs/op
+BenchmarkAddCleanup/allocate-and-add-cleanup-12         	 1364421	       198.4 ns/op	      88 B/op	       3 allocs/op
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x1/experiments/micro
+cpu: Apple M2 Max
+BenchmarkRegisterCloseAll/stack/n=1-12         	34583173	         7.020 ns/op	         7.020 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/stack/n=16-12        	 4416456	        54.39 ns/op	         3.400 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/stack/n=256-12       	  258643	       920.3 ns/op	         3.595 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/stack/n=4096-12      	   15796	     15048 ns/op	         3.674 ns/resource	      15 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/locked-stack/n=1-12  	10833358	        22.02 ns/op	        22.02 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/locked-stack/n=16-12 	 1294641	       186.3 ns/op	        11.65 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/locked-stack/n=256-12         	   82588	      3017 ns/op	        11.78 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/locked-stack/n=4096-12        	    5340	     48160 ns/op	        11.76 ns/resource	      44 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/identity-map/n=1-12           	 4166593	        57.08 ns/op	        57.08 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/identity-map/n=16-12          	  607556	       407.0 ns/op	        25.44 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/identity-map/n=256-12         	   42385	      5765 ns/op	        22.52 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/identity-map/n=4096-12        	    2456	     98460 ns/op	        24.04 ns/resource	     177 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/handle-table/n=1-12           	32157032	         7.560 ns/op	         7.560 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/handle-table/n=16-12          	 4767820	        50.53 ns/op	         3.158 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/handle-table/n=256-12         	  271794	       893.6 ns/op	         3.491 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/handle-table/n=4096-12        	   16333	     14716 ns/op	         3.593 ns/resource	      21 B/op	       0 allocs/op
+BenchmarkAcquireRelease/stack/live=0-12                 	43648600	         5.580 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/stack/live=256-12               	40750488	         5.711 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/locked-stack/live=0-12          	10451083	        22.88 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/locked-stack/live=256-12        	10447236	        22.85 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/identity-map/live=0-12          	 5951556	        39.91 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/identity-map/live=256-12        	 5961288	        39.90 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRegisterMove/plain/resources=0%-12             	295501600	         0.8147 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRegisterMove/counted/resources=0%-12           	195399031	         1.230 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRegisterMove/plain/resources=10%-12            	294258284	         0.8141 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRegisterMove/counted/resources=10%-12          	174453259	         1.376 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUse/pointer-and-flag-12                        	261933073	         0.9183 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUse/handle-table-12                            	261570642	         0.9263 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextLookup/with-value/depth=0-12            	66782607	         3.712 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextLookup/with-value/depth=5-12            	26165287	         9.152 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextLookup/with-value/depth=10-12           	18144931	        13.66 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextLookup/driver-context-12                	387008348	         0.6195 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEndIdle/unsynchronized-12                      	100000000	         2.032 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEndIdle/two-atomic-flags-12                    	100000000	         2.014 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEndIdle/compare-and-swap-12                    	52375546	         4.604 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEndIdle/mutex-12                               	25899745	         9.001 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAddCleanup/allocate-only-12                    	27068812	         9.494 ns/op	      64 B/op	       1 allocs/op
+BenchmarkAddCleanup/allocate-and-add-cleanup-12         	 1291852	       192.0 ns/op	      88 B/op	       3 allocs/op
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x1/experiments/micro
+cpu: Apple M2 Max
+BenchmarkRegisterCloseAll/stack/n=1-12         	34189860	         7.034 ns/op	         7.034 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/stack/n=16-12        	 4419133	        54.42 ns/op	         3.401 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/stack/n=256-12       	  254434	       926.9 ns/op	         3.621 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/stack/n=4096-12      	   15784	     15047 ns/op	         3.674 ns/resource	      15 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/locked-stack/n=1-12  	10922101	        21.89 ns/op	        21.89 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/locked-stack/n=16-12 	 1304872	       184.1 ns/op	        11.51 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/locked-stack/n=256-12         	   80932	      3015 ns/op	        11.78 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/locked-stack/n=4096-12        	    5065	     47808 ns/op	        11.67 ns/resource	      47 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/identity-map/n=1-12           	 4160863	        57.35 ns/op	        57.35 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/identity-map/n=16-12          	  611990	       406.4 ns/op	        25.40 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/identity-map/n=256-12         	   41239	      5735 ns/op	        22.40 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/identity-map/n=4096-12        	    2460	     98610 ns/op	        24.07 ns/resource	     177 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/handle-table/n=1-12           	30116542	         9.812 ns/op	         9.812 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/handle-table/n=16-12          	 4736050	        50.55 ns/op	         3.159 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/handle-table/n=256-12         	  267322	       882.6 ns/op	         3.448 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/handle-table/n=4096-12        	   16186	     14937 ns/op	         3.647 ns/resource	      21 B/op	       0 allocs/op
+BenchmarkAcquireRelease/stack/live=0-12                 	42575528	         5.532 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/stack/live=256-12               	42068979	         5.721 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/locked-stack/live=0-12          	10197776	        22.85 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/locked-stack/live=256-12        	10379350	        22.86 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/identity-map/live=0-12          	 6027752	        40.35 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/identity-map/live=256-12        	 5911377	        41.01 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRegisterMove/plain/resources=0%-12             	286560888	         0.8188 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRegisterMove/counted/resources=0%-12           	197163312	         1.226 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRegisterMove/plain/resources=10%-12            	298605574	         0.8101 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRegisterMove/counted/resources=10%-12          	180426312	         1.349 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUse/pointer-and-flag-12                        	261836152	         0.9121 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUse/handle-table-12                            	258950773	         0.9163 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextLookup/with-value/depth=0-12            	67373148	         3.644 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextLookup/with-value/depth=5-12            	26692245	         9.222 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextLookup/with-value/depth=10-12           	17808612	        13.93 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextLookup/driver-context-12                	391845268	         0.6108 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEndIdle/unsynchronized-12                      	100000000	         2.003 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEndIdle/two-atomic-flags-12                    	100000000	         2.040 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEndIdle/compare-and-swap-12                    	51605500	         4.603 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEndIdle/mutex-12                               	26650501	         9.084 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAddCleanup/allocate-only-12                    	24968673	         9.471 ns/op	      64 B/op	       1 allocs/op
+BenchmarkAddCleanup/allocate-and-add-cleanup-12         	 1332796	       191.7 ns/op	      88 B/op	       3 allocs/op
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x1/experiments/micro
+cpu: Apple M2 Max
+BenchmarkRegisterCloseAll/stack/n=1-12         	34106450	         6.997 ns/op	         6.997 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/stack/n=16-12        	 4328014	        54.36 ns/op	         3.398 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/stack/n=256-12       	  260224	       928.9 ns/op	         3.629 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/stack/n=4096-12      	   15789	     15053 ns/op	         3.675 ns/resource	      15 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/locked-stack/n=1-12  	10897882	        22.14 ns/op	        22.14 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/locked-stack/n=16-12 	 1309990	       185.0 ns/op	        11.56 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/locked-stack/n=256-12         	   77629	      3061 ns/op	        11.96 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/locked-stack/n=4096-12        	    5456	     48723 ns/op	        11.90 ns/resource	      43 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/identity-map/n=1-12           	 4164837	        56.14 ns/op	        56.14 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/identity-map/n=16-12          	  615370	       411.9 ns/op	        25.74 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/identity-map/n=256-12         	   40790	      5898 ns/op	        23.04 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/identity-map/n=4096-12        	    2371	    100743 ns/op	        24.60 ns/resource	     184 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/handle-table/n=1-12           	31753381	         7.964 ns/op	         7.964 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/handle-table/n=16-12          	 4765087	        50.62 ns/op	         3.164 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/handle-table/n=256-12         	  275314	       889.3 ns/op	         3.474 ns/resource	       0 B/op	       0 allocs/op
+BenchmarkRegisterCloseAll/handle-table/n=4096-12        	   16050	     14493 ns/op	         3.538 ns/resource	      22 B/op	       0 allocs/op
+BenchmarkAcquireRelease/stack/live=0-12                 	44523117	         5.537 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/stack/live=256-12               	40193148	         5.720 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/locked-stack/live=0-12          	10372714	        23.21 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/locked-stack/live=256-12        	10365006	        23.29 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/identity-map/live=0-12          	 5949195	        40.31 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquireRelease/identity-map/live=256-12        	 5869764	        40.87 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRegisterMove/plain/resources=0%-12             	297186325	         0.8222 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRegisterMove/counted/resources=0%-12           	195705752	         1.233 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRegisterMove/plain/resources=10%-12            	298454872	         0.8199 ns/op	       0 B/op	       0 allocs/op
+BenchmarkRegisterMove/counted/resources=10%-12          	176692210	         1.366 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUse/pointer-and-flag-12                        	260637141	         0.8989 ns/op	       0 B/op	       0 allocs/op
+BenchmarkUse/handle-table-12                            	258716871	         0.9263 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextLookup/with-value/depth=0-12            	63777492	         3.681 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextLookup/with-value/depth=5-12            	26622909	         9.188 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextLookup/with-value/depth=10-12           	17579358	        13.74 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextLookup/driver-context-12                	391193790	         0.6089 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEndIdle/unsynchronized-12                      	120346874	         2.006 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEndIdle/two-atomic-flags-12                    	100000000	         2.017 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEndIdle/compare-and-swap-12                    	53283506	         4.548 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEndIdle/mutex-12                               	26398042	         9.106 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAddCleanup/allocate-only-12                    	26670986	         8.899 ns/op	      64 B/op	       1 allocs/op
+BenchmarkAddCleanup/allocate-and-add-cleanup-12         	 1398939	       194.4 ns/op	      88 B/op	       3 allocs/op

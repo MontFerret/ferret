@@ -1,0 +1,34 @@
+diff --git a/pkg/vm/vm.go b/pkg/vm/vm.go
+--- a/pkg/vm/vm.go
++++ b/pkg/vm/vm.go
+@@ -221,17 +221,13 @@
+ 
+ 		run.Context = ctx
+ 		state.run = run
+-	} else if state.run == nil {
+-		// A debug execution starts its run outside this function. It gets
+-		// its context and scope here, on its first step.
+-		state.run = &runContext{Context: ctx}
+-	} else {
+-		// A resumed debug execution continues under the context of the
+-		// command that resumed it.
++	} else if state.run != nil {
+ 		state.run.Context = ctx
+ 	}
+ 
+-	ctx = state.run
++	if state.run != nil {
++		ctx = state.run
++	}
+ 
+ 	instructions := vm.plan.instructions
+ 	constants := vm.program.Constants
+@@ -245,7 +241,7 @@
+ 	paramSlots := state.scratch.Params
+ 	// The VM owns query cancellation at explicit execution safepoints. Code
+ 	// between safepoints is atomic unless an invoked operation honors ctx.
+-	cancellation := newExecutionCancellation(state.run.Context)
++	cancellation := newExecutionCancellation(ctx)
+ 
+ 	for state.pc < len(instructions) {
+ 		pc := state.pc

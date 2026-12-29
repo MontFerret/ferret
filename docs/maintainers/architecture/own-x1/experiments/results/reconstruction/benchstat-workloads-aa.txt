@@ -1,0 +1,235 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x1/experiments/workloads
+cpu: Apple M2 Max
+                                                  │ bench-workloads-i0.txt │    bench-workloads-i0-again.txt    │
+                                                  │         sec/op         │   sec/op     vs base               │
+Free/engine/scalar-loop-12                                    903.2µ ±  4%   893.3µ ± 4%       ~ (p=0.529 n=10)
+Free/engine/filter-loop-12                                    634.0µ ±  5%   635.7µ ± 4%       ~ (p=0.971 n=10)
+Free/engine/object-build-12                                   1.323m ±  6%   1.322m ± 6%       ~ (p=0.631 n=10)
+Free/engine/nested-output-12                                  679.2µ ±  8%   679.8µ ± 8%       ~ (p=0.796 n=10)
+Free/engine/sort-collect-12                                   871.4µ ±  6%   875.1µ ± 4%       ~ (p=0.684 n=10)
+Free/engine/udf-calls-12                                      1.152m ±  3%   1.154m ± 4%       ~ (p=0.739 n=10)
+Free/engine/udf-recursion-12                                  2.040m ±  2%   2.049m ± 2%       ~ (p=0.529 n=10)
+Free/engine/host-calls-scalar-12                              655.1µ ±  3%   655.3µ ± 3%       ~ (p=0.971 n=10)
+Free/engine/host-calls-value-12                               742.8µ ±  3%   745.2µ ± 4%       ~ (p=1.000 n=10)
+Free/engine/stdlib-strings-12                                 289.2µ ±  5%   289.7µ ± 5%       ~ (p=0.529 n=10)
+Free/vm/scalar-loop-12                                        865.4µ ±  3%   867.3µ ± 4%       ~ (p=0.481 n=10)
+Free/vm/filter-loop-12                                        624.6µ ±  3%   625.4µ ± 3%       ~ (p=0.579 n=10)
+Free/vm/object-build-12                                       444.2µ ±  9%   446.8µ ± 5%       ~ (p=0.631 n=10)
+Free/vm/nested-output-12                                      188.3µ ± 11%   188.7µ ± 6%       ~ (p=0.853 n=10)
+Free/vm/sort-collect-12                                       515.6µ ±  8%   514.2µ ± 5%       ~ (p=0.424 n=10)
+Free/vm/udf-calls-12                                          1.159m ±  2%   1.158m ± 2%       ~ (p=0.912 n=10)
+Free/vm/udf-recursion-12                                      2.058m ±  1%   2.049m ± 4%       ~ (p=0.579 n=10)
+Free/vm/host-calls-scalar-12                                  647.8µ ±  3%   647.4µ ± 4%       ~ (p=0.912 n=10)
+Free/vm/host-calls-value-12                                   739.2µ ±  4%   736.6µ ± 5%       ~ (p=0.481 n=10)
+Free/vm/stdlib-strings-12                                     232.6µ ±  6%   232.5µ ± 4%       ~ (p=0.684 n=10)
+Tiny/engine/tiny-constant-12                                  1.310µ ±  7%   1.319µ ± 6%       ~ (p=0.895 n=10)
+Tiny/engine/tiny-arithmetic-12                                341.1µ ±  3%   339.0µ ± 3%       ~ (p=0.853 n=10)
+Tiny/engine/tiny-object-12                                    338.6µ ±  3%   336.9µ ± 6%       ~ (p=0.481 n=10)
+Tiny/engine/tiny-udf-12                                       339.8µ ±  3%   339.7µ ± 4%       ~ (p=1.000 n=10)
+Tiny/engine/tiny-host-call-12                                 339.6µ ±  3%   336.6µ ± 4%       ~ (p=0.436 n=10)
+Tiny/engine/tiny-loop-12                                      339.4µ ±  3%   338.8µ ± 3%       ~ (p=0.853 n=10)
+Tiny/vm/tiny-constant-12                                      84.48n ±  1%   85.22n ± 5%       ~ (p=0.325 n=10)
+Tiny/vm/tiny-arithmetic-12                                    129.5n ±  3%   129.5n ± 3%       ~ (p=0.868 n=10)
+Tiny/vm/tiny-object-12                                        237.3n ±  5%   236.6n ± 8%       ~ (p=0.617 n=10)
+Tiny/vm/tiny-udf-12                                           173.1n ±  2%   172.1n ± 2%       ~ (p=0.159 n=10)
+Tiny/vm/tiny-host-call-12                                     129.0n ±  4%   129.4n ± 3%       ~ (p=0.810 n=10)
+Tiny/vm/tiny-loop-12                                          462.7n ±  8%   466.8n ± 7%       ~ (p=0.631 n=10)
+Resources/engine/res-loop/n=1-12                              339.7µ ±  3%   339.9µ ± 5%       ~ (p=0.971 n=10)
+Resources/engine/res-loop/n=10-12                             340.9µ ±  5%   341.8µ ± 3%       ~ (p=1.000 n=10)
+Resources/engine/res-loop/n=100-12                            368.9µ ±  5%   373.2µ ± 5%       ~ (p=1.000 n=10)
+Resources/engine/res-loop/n=1000-12                           651.9µ ±  5%   651.1µ ± 5%       ~ (p=0.853 n=10)
+Resources/engine/res-result/n=10-12                           341.1µ ±  6%   341.5µ ± 4%       ~ (p=0.796 n=10)
+Resources/engine/res-result/n=1000-12                         659.5µ ±  4%   662.2µ ± 5%       ~ (p=0.393 n=10)
+Resources/engine/res-released/n=10-12                         343.1µ ±  5%   344.5µ ± 4%       ~ (p=0.796 n=10)
+Resources/engine/res-released/n=1000-12                       711.5µ ±  4%   719.6µ ± 3%       ~ (p=0.579 n=10)
+Resources/engine/cursor/n=10-12                               345.6µ ±  7%   346.6µ ± 3%       ~ (p=0.971 n=10)
+Resources/engine/cursor/n=1000-12                             889.2µ ±  6%   887.6µ ± 6%       ~ (p=0.853 n=10)
+Resources/engine/one-resource-plus-scalar-loop-12             876.8µ ±  2%   875.9µ ± 2%       ~ (p=0.529 n=10)
+Resources/vm/res-loop/n=1-12                                  728.0n ± 10%   730.8n ± 8%       ~ (p=0.494 n=10)
+Resources/vm/res-loop/n=10-12                                 2.736µ ±  5%   2.756µ ± 2%       ~ (p=0.165 n=10)
+Resources/vm/res-loop/n=100-12                                23.65µ ±  5%   23.79µ ± 3%       ~ (p=0.225 n=10)
+Resources/vm/res-loop/n=1000-12                               262.5µ ±  3%   262.8µ ± 3%       ~ (p=0.481 n=10)
+Resources/vm/res-result/n=10-12                               1.707µ ±  3%   1.712µ ± 2%       ~ (p=0.492 n=10)
+Resources/vm/res-result/n=1000-12                             149.6µ ±  3%   150.1µ ± 2%       ~ (p=0.853 n=10)
+Resources/vm/res-released/n=10-12                             3.328µ ±  3%   3.338µ ± 4%       ~ (p=0.592 n=10)
+Resources/vm/res-released/n=1000-12                           326.1µ ±  3%   326.2µ ± 3%       ~ (p=0.912 n=10)
+Resources/vm/cursor/n=10-12                                   5.588µ ±  5%   5.581µ ± 6%       ~ (p=0.781 n=10)
+Resources/vm/cursor/n=1000-12                                 538.3µ ±  6%   535.8µ ± 4%       ~ (p=0.218 n=10)
+Resources/vm/one-resource-plus-scalar-loop-12                 870.5µ ±  3%   872.5µ ± 3%       ~ (p=0.579 n=10)
+geomean                                                       112.4µ         112.5µ       +0.11%
+
+                                                  │ bench-workloads-i0.txt │      bench-workloads-i0-again.txt      │
+                                                  │          B/op          │     B/op       vs base                 │
+Free/engine/scalar-loop-12                                    959.2Ki ± 0%    959.2Ki ± 0%       ~ (p=0.697 n=10)
+Free/engine/filter-loop-12                                    308.6Ki ± 0%    308.6Ki ± 0%       ~ (p=0.617 n=10)
+Free/engine/object-build-12                                   1.644Mi ± 0%    1.644Mi ± 0%       ~ (p=0.838 n=10)
+Free/engine/nested-output-12                                 1019.2Ki ± 0%   1019.2Ki ± 0%       ~ (p=0.446 n=10)
+Free/engine/sort-collect-12                                   410.2Ki ± 0%    410.2Ki ± 0%       ~ (p=0.108 n=10)
+Free/engine/udf-calls-12                                      880.8Ki ± 0%    880.8Ki ± 0%       ~ (p=0.645 n=10)
+Free/engine/udf-recursion-12                                  2.141Ki ± 0%    2.141Ki ± 0%       ~ (p=1.000 n=10)
+Free/engine/host-calls-scalar-12                              804.6Ki ± 0%    804.6Ki ± 0%       ~ (p=0.926 n=10)
+Free/engine/host-calls-value-12                               882.8Ki ± 0%    882.8Ki ± 0%       ~ (p=0.206 n=10)
+Free/engine/stdlib-strings-12                                 196.2Ki ± 0%    196.2Ki ± 0%       ~ (p=0.806 n=10)
+Free/vm/scalar-loop-12                                        956.9Ki ± 0%    956.9Ki ± 0%       ~ (p=0.510 n=10)
+Free/vm/filter-loop-12                                        306.6Ki ± 0%    306.6Ki ± 0%       ~ (p=0.303 n=10)
+Free/vm/object-build-12                                       502.2Ki ± 0%    502.2Ki ± 0%       ~ (p=0.737 n=10)
+Free/vm/nested-output-12                                      235.1Ki ± 0%    235.1Ki ± 0%       ~ (p=1.000 n=10)
+Free/vm/sort-collect-12                                       233.2Ki ± 0%    233.2Ki ± 0%       ~ (p=0.312 n=10)
+Free/vm/udf-calls-12                                          878.7Ki ± 0%    878.7Ki ± 0%       ~ (p=0.970 n=10)
+Free/vm/udf-recursion-12                                        328.0 ± 0%      328.0 ± 0%       ~ (p=1.000 n=10) ¹
+Free/vm/host-calls-scalar-12                                  802.6Ki ± 0%    802.6Ki ± 0%       ~ (p=1.000 n=10)
+Free/vm/host-calls-value-12                                   880.7Ki ± 0%    880.7Ki ± 0%       ~ (p=0.112 n=10)
+Free/vm/stdlib-strings-12                                     162.4Ki ± 0%    162.4Ki ± 0%       ~ (p=1.000 n=10)
+Tiny/engine/tiny-constant-12                                  1.883Ki ± 0%    1.883Ki ± 0%       ~ (p=1.000 n=10) ¹
+Tiny/engine/tiny-arithmetic-12                                172.8Ki ± 0%    172.8Ki ± 0%       ~ (p=0.342 n=10)
+Tiny/engine/tiny-object-12                                    173.5Ki ± 0%    173.5Ki ± 0%       ~ (p=0.169 n=10)
+Tiny/engine/tiny-udf-12                                       172.8Ki ± 0%    172.8Ki ± 0%       ~ (p=0.540 n=10)
+Tiny/engine/tiny-host-call-12                                 172.9Ki ± 0%    172.9Ki ± 0%       ~ (p=0.323 n=10)
+Tiny/engine/tiny-loop-12                                      173.2Ki ± 0%    173.2Ki ± 0%  -0.01% (p=0.045 n=10)
+Tiny/vm/tiny-constant-12                                        64.00 ± 0%      64.00 ± 0%       ~ (p=1.000 n=10) ¹
+Tiny/vm/tiny-arithmetic-12                                      64.00 ± 0%      64.00 ± 0%       ~ (p=1.000 n=10) ¹
+Tiny/vm/tiny-object-12                                          248.0 ± 0%      248.0 ± 0%       ~ (p=1.000 n=10) ¹
+Tiny/vm/tiny-udf-12                                             64.00 ± 0%      64.00 ± 0%       ~ (p=1.000 n=10) ¹
+Tiny/vm/tiny-host-call-12                                       88.00 ± 0%      88.00 ± 0%       ~ (p=1.000 n=10) ¹
+Tiny/vm/tiny-loop-12                                            464.0 ± 0%      464.0 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/engine/res-loop/n=1-12                              173.7Ki ± 0%    173.7Ki ± 0%       ~ (p=0.951 n=10)
+Resources/engine/res-loop/n=10-12                             175.0Ki ± 0%    175.0Ki ± 0%       ~ (p=0.897 n=10)
+Resources/engine/res-loop/n=100-12                            193.5Ki ± 0%    193.5Ki ± 0%       ~ (p=0.425 n=10)
+Resources/engine/res-loop/n=1000-12                           437.2Ki ± 0%    437.2Ki ± 0%       ~ (p=0.782 n=10)
+Resources/engine/res-result/n=10-12                           175.0Ki ± 0%    175.0Ki ± 0%       ~ (p=0.615 n=10)
+Resources/engine/res-result/n=1000-12                         444.3Ki ± 0%    444.3Ki ± 0%       ~ (p=0.306 n=10)
+Resources/engine/res-released/n=10-12                         175.1Ki ± 0%    175.1Ki ± 0%       ~ (p=0.424 n=10)
+Resources/engine/res-released/n=1000-12                       437.3Ki ± 0%    437.3Ki ± 0%       ~ (p=0.448 n=10)
+Resources/engine/cursor/n=10-12                               177.4Ki ± 0%    177.4Ki ± 0%       ~ (p=0.159 n=10)
+Resources/engine/cursor/n=1000-12                             625.2Ki ± 0%    625.2Ki ± 0%       ~ (p=0.752 n=10)
+Resources/engine/one-resource-plus-scalar-loop-12             959.6Ki ± 0%    959.6Ki ± 0%       ~ (p=0.498 n=10)
+Resources/vm/res-loop/n=1-12                                    864.0 ± 0%      864.0 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/vm/res-loop/n=10-12                                 2.125Ki ± 0%    2.125Ki ± 0%       ~ (p=1.000 n=10) ¹
+Resources/vm/res-loop/n=100-12                                20.20Ki ± 0%    20.20Ki ± 0%       ~ (p=1.000 n=10) ¹
+Resources/vm/res-loop/n=1000-12                               260.4Ki ± 0%    260.4Ki ± 0%       ~ (p=1.000 n=10)
+Resources/vm/res-result/n=10-12                                 728.0 ± 0%      728.0 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/vm/res-result/n=1000-12                             69.42Ki ± 0%    69.42Ki ± 0%       ~ (p=1.000 n=10) ¹
+Resources/vm/res-released/n=10-12                             2.125Ki ± 0%    2.125Ki ± 0%       ~ (p=1.000 n=10) ¹
+Resources/vm/res-released/n=1000-12                           260.4Ki ± 0%    260.4Ki ± 0%       ~ (p=1.000 n=10)
+Resources/vm/cursor/n=10-12                                   4.539Ki ± 0%    4.539Ki ± 0%       ~ (p=1.000 n=10) ¹
+Resources/vm/cursor/n=1000-12                                 452.2Ki ± 0%    452.2Ki ± 0%       ~ (p=0.650 n=10)
+Resources/vm/one-resource-plus-scalar-loop-12                 957.3Ki ± 0%    957.3Ki ± 0%       ~ (p=0.725 n=10)
+geomean                                                       62.29Ki         62.29Ki       -0.00%
+¹ all samples are equal
+
+                                                  │ bench-workloads-i0.txt │     bench-workloads-i0-again.txt     │
+                                                  │       allocs/op        │  allocs/op   vs base                 │
+Free/engine/scalar-loop-12                                     39.29k ± 0%   39.29k ± 0%       ~ (p=1.000 n=10) ¹
+Free/engine/filter-loop-12                                     19.54k ± 0%   19.54k ± 0%       ~ (p=1.000 n=10) ¹
+Free/engine/object-build-12                                    35.94k ± 0%   35.94k ± 0%       ~ (p=1.000 n=10)
+Free/engine/nested-output-12                                   16.27k ± 0%   16.27k ± 0%       ~ (p=1.000 n=10)
+Free/engine/sort-collect-12                                    8.300k ± 0%   8.296k ± 0%       ~ (p=0.124 n=10)
+Free/engine/udf-calls-12                                       29.29k ± 0%   29.29k ± 0%       ~ (p=1.000 n=10) ¹
+Free/engine/udf-recursion-12                                    66.00 ± 0%    66.00 ± 0%       ~ (p=1.000 n=10) ¹
+Free/engine/host-calls-scalar-12                               19.54k ± 0%   19.54k ± 0%       ~ (p=1.000 n=10) ¹
+Free/engine/host-calls-value-12                                29.54k ± 0%   29.54k ± 0%       ~ (p=1.000 n=10) ¹
+Free/engine/stdlib-strings-12                                  9.444k ± 0%   9.444k ± 0%       ~ (p=1.000 n=10) ¹
+Free/vm/scalar-loop-12                                         39.26k ± 0%   39.26k ± 0%       ~ (p=1.000 n=10) ¹
+Free/vm/filter-loop-12                                         19.51k ± 0%   19.51k ± 0%       ~ (p=1.000 n=10) ¹
+Free/vm/object-build-12                                        16.90k ± 0%   16.90k ± 0%       ~ (p=1.000 n=10) ¹
+Free/vm/nested-output-12                                       5.997k ± 0%   5.997k ± 0%       ~ (p=1.000 n=10) ¹
+Free/vm/sort-collect-12                                        7.844k ± 0%   7.844k ± 0%       ~ (p=1.000 n=10) ¹
+Free/vm/udf-calls-12                                           29.26k ± 0%   29.26k ± 0%       ~ (p=1.000 n=10) ¹
+Free/vm/udf-recursion-12                                        34.00 ± 0%    34.00 ± 0%       ~ (p=1.000 n=10) ¹
+Free/vm/host-calls-scalar-12                                   19.51k ± 0%   19.51k ± 0%       ~ (p=1.000 n=10) ¹
+Free/vm/host-calls-value-12                                    29.51k ± 0%   29.51k ± 0%       ~ (p=1.000 n=10) ¹
+Free/vm/stdlib-strings-12                                      9.404k ± 0%   9.404k ± 0%       ~ (p=1.000 n=10) ¹
+Tiny/engine/tiny-constant-12                                    33.00 ± 0%    33.00 ± 0%       ~ (p=1.000 n=10) ¹
+Tiny/engine/tiny-arithmetic-12                                  388.0 ± 1%    389.0 ± 1%       ~ (p=0.171 n=10)
+Tiny/engine/tiny-object-12                                      404.0 ± 0%    405.0 ± 1%       ~ (p=0.159 n=10)
+Tiny/engine/tiny-udf-12                                         390.0 ± 1%    389.0 ± 1%       ~ (p=0.488 n=10)
+Tiny/engine/tiny-host-call-12                                   392.5 ± 1%    392.0 ± 1%       ~ (p=0.966 n=10)
+Tiny/engine/tiny-loop-12                                        397.0 ± 1%    394.5 ± 0%  -0.63% (p=0.008 n=10)
+Tiny/vm/tiny-constant-12                                        1.000 ± 0%    1.000 ± 0%       ~ (p=1.000 n=10) ¹
+Tiny/vm/tiny-arithmetic-12                                      1.000 ± 0%    1.000 ± 0%       ~ (p=1.000 n=10) ¹
+Tiny/vm/tiny-object-12                                          6.000 ± 0%    6.000 ± 0%       ~ (p=1.000 n=10) ¹
+Tiny/vm/tiny-udf-12                                             1.000 ± 0%    1.000 ± 0%       ~ (p=1.000 n=10) ¹
+Tiny/vm/tiny-host-call-12                                       2.000 ± 0%    2.000 ± 0%       ~ (p=1.000 n=10) ¹
+Tiny/vm/tiny-loop-12                                            7.000 ± 0%    7.000 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/engine/res-loop/n=1-12                                404.0 ± 1%    405.0 ± 0%       ~ (p=0.658 n=10)
+Resources/engine/res-loop/n=10-12                               420.5 ± 0%    421.0 ± 0%       ~ (p=0.916 n=10)
+Resources/engine/res-loop/n=100-12                              525.5 ± 0%    524.5 ± 0%       ~ (p=0.318 n=10)
+Resources/engine/res-loop/n=1000-12                            2.932k ± 0%   2.933k ± 0%       ~ (p=0.175 n=10)
+Resources/engine/res-result/n=10-12                             429.0 ± 1%    427.5 ± 1%       ~ (p=0.392 n=10)
+Resources/engine/res-result/n=1000-12                          3.932k ± 0%   3.932k ± 0%       ~ (p=0.563 n=10)
+Resources/engine/res-released/n=10-12                           422.5 ± 0%    422.0 ± 0%       ~ (p=0.661 n=10)
+Resources/engine/res-released/n=1000-12                        2.936k ± 0%   2.936k ± 0%       ~ (p=0.982 n=10)
+Resources/engine/cursor/n=10-12                                 458.0 ± 0%    459.0 ± 0%       ~ (p=0.681 n=10)
+Resources/engine/cursor/n=1000-12                              7.896k ± 0%   7.895k ± 0%       ~ (p=0.677 n=10)
+Resources/engine/one-resource-plus-scalar-loop-12              39.30k ± 0%   39.30k ± 0%       ~ (p=1.000 n=10) ¹
+Resources/vm/res-loop/n=1-12                                    12.00 ± 0%    12.00 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/vm/res-loop/n=10-12                                   28.00 ± 0%    28.00 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/vm/res-loop/n=100-12                                  130.0 ± 0%    130.0 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/vm/res-loop/n=1000-12                                2.536k ± 0%   2.536k ± 0%       ~ (p=1.000 n=10) ¹
+Resources/vm/res-result/n=10-12                                 18.00 ± 0%    18.00 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/vm/res-result/n=1000-12                              2.503k ± 0%   2.503k ± 0%       ~ (p=1.000 n=10) ¹
+Resources/vm/res-released/n=10-12                               28.00 ± 0%    28.00 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/vm/res-released/n=1000-12                            2.536k ± 0%   2.536k ± 0%       ~ (p=1.000 n=10) ¹
+Resources/vm/cursor/n=10-12                                     68.00 ± 0%    68.00 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/vm/cursor/n=1000-12                                  7.504k ± 0%   7.504k ± 0%       ~ (p=1.000 n=10) ¹
+Resources/vm/one-resource-plus-scalar-loop-12                  39.26k ± 0%   39.26k ± 0%       ~ (p=1.000 n=10) ¹
+geomean                                                         890.3         890.2       -0.01%
+¹ all samples are equal
+
+                                                  │ bench-workloads-i0.txt │      bench-workloads-i0-again.txt       │
+                                                  │     extra-close/op     │ extra-close/op  vs base                 │
+Resources/engine/res-loop/n=1-12                              0.000 ± 0%         0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/engine/res-loop/n=10-12                             0.000 ± 0%         0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/engine/res-loop/n=100-12                            0.000 ± 0%         0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/engine/res-loop/n=1000-12                           0.000 ± 0%         0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/engine/res-result/n=10-12                           0.000 ± 0%         0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/engine/res-result/n=1000-12                         0.000 ± 0%         0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/engine/res-released/n=10-12                         10.00 ± 0%         10.00 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/engine/res-released/n=1000-12                      1.000k ± 0%        1.000k ± 0%       ~ (p=1.000 n=10) ¹
+Resources/engine/cursor/n=10-12                               0.000 ± 0%         0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/engine/cursor/n=1000-12                             0.000 ± 0%         0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/engine/one-resource-plus-scalar-loop-12             0.000 ± 0%         0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/vm/res-loop/n=1-12                                  0.000 ± 0%         0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/vm/res-loop/n=10-12                                 0.000 ± 0%         0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/vm/res-loop/n=100-12                                0.000 ± 0%         0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/vm/res-loop/n=1000-12                               0.000 ± 0%         0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/vm/res-result/n=10-12                               0.000 ± 0%         0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/vm/res-result/n=1000-12                             0.000 ± 0%         0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/vm/res-released/n=10-12                             10.00 ± 0%         10.00 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/vm/res-released/n=1000-12                          1.000k ± 0%        1.000k ± 0%       ~ (p=1.000 n=10) ¹
+Resources/vm/cursor/n=10-12                                   0.000 ± 0%         0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/vm/cursor/n=1000-12                                 0.000 ± 0%         0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/vm/one-resource-plus-scalar-loop-12                 0.000 ± 0%         0.000 ± 0%       ~ (p=1.000 n=10) ¹
+geomean                                                                  ²                   +0.00%                ²
+¹ all samples are equal
+² summaries must be >0 to compute geomean
+
+                                                  │ bench-workloads-i0.txt │     bench-workloads-i0-again.txt     │
+                                                  │       leaked/op        │  leaked/op   vs base                 │
+Resources/engine/res-loop/n=1-12                              0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/engine/res-loop/n=10-12                             0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/engine/res-loop/n=100-12                            0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/engine/res-loop/n=1000-12                           0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/engine/res-result/n=10-12                           0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/engine/res-result/n=1000-12                         0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/engine/res-released/n=10-12                         0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/engine/res-released/n=1000-12                       0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/engine/cursor/n=10-12                               0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/engine/cursor/n=1000-12                             0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/engine/one-resource-plus-scalar-loop-12             0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/vm/res-loop/n=1-12                                  0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/vm/res-loop/n=10-12                                 0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/vm/res-loop/n=100-12                                0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/vm/res-loop/n=1000-12                               0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/vm/res-result/n=10-12                               10.00 ± 0%      10.00 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/vm/res-result/n=1000-12                            1.000k ± 0%     1.000k ± 0%       ~ (p=1.000 n=10) ¹
+Resources/vm/res-released/n=10-12                             0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/vm/res-released/n=1000-12                           0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/vm/cursor/n=10-12                                   0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/vm/cursor/n=1000-12                                 0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=10) ¹
+Resources/vm/one-resource-plus-scalar-loop-12                 0.000 ± 0%      0.000 ± 0%       ~ (p=1.000 n=10) ¹
+geomean                                                                  ²                +0.00%                ²
+¹ all samples are equal
+² summaries must be >0 to compute geomean

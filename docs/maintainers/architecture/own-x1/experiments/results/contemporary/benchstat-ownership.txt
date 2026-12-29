@@ -1,0 +1,89 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/invocation
+cpu: Apple M2 Max
+                                      │ bench-ownership-i3.txt │
+                                      │         sec/op         │
+CallContext/GoContext-12                          36.47n ±  6%
+CallContext/InvokeRevoke-12                       35.05n ± 10%
+CallContext/AdoptSettle-12                        100.5n ±  3%
+CallContext/RejectInvalid-12                      35.31n ±  3%
+CallContext/ConcurrentReserveAdopt-12             807.1n ±  4%
+geomean                                           81.80n
+
+                                      │ bench-ownership-i3.txt │
+                                      │          B/op          │
+CallContext/GoContext-12                          0.000 ± 0%
+CallContext/InvokeRevoke-12                       72.00 ± 0%
+CallContext/AdoptSettle-12                        104.0 ± 0%
+CallContext/RejectInvalid-12                      0.000 ± 0%
+CallContext/ConcurrentReserveAdopt-12             200.0 ± 0%
+geomean                                                      ¹
+¹ summaries must be >0 to compute geomean
+
+                                      │ bench-ownership-i3.txt │
+                                      │       allocs/op        │
+CallContext/GoContext-12                          0.000 ± 0%
+CallContext/InvokeRevoke-12                       2.000 ± 0%
+CallContext/AdoptSettle-12                        3.000 ± 0%
+CallContext/RejectInvalid-12                      0.000 ± 0%
+CallContext/ConcurrentReserveAdopt-12             5.000 ± 0%
+geomean                                                      ¹
+¹ summaries must be >0 to compute geomean
+
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/ownership
+                                    │ bench-ownership-i3.txt │
+                                    │         sec/op         │
+Ownership/EmptyLedger-12                        2.056n ± 12%
+Ownership/EmptyAccount-12                       19.71n ±  3%
+Ownership/Creation-12                           17.17n ± 13%
+Ownership/Duplicate-12                          41.37n ±  3%
+Ownership/Rejected-12                           42.39n ±  3%
+Ownership/ReserveCancel-12                      48.51n ±  5%
+Ownership/Adopt-12                              58.31n ± 10%
+Ownership/ReservedCommit-12                     74.16n ±  7%
+Ownership/CommitAcquisition-12                  57.72n ±  4%
+Ownership/Settle-12                             42.28n ±  5%
+Ownership/Handoff-12                            22.94n ± 20%
+Ownership/Drain32-12                            1.081µ ±  5%
+Ownership/ContendedReserveCancel-12             113.7n ±  3%
+Ownership/FixedPeak8-12                         809.7n ±  4%
+geomean                                         53.13n
+
+                                    │ bench-ownership-i3.txt │
+                                    │          B/op          │
+Ownership/EmptyLedger-12                        0.000 ± 0%
+Ownership/EmptyAccount-12                       24.00 ± 0%
+Ownership/Creation-12                           56.00 ± 0%
+Ownership/Duplicate-12                          0.000 ± 0%
+Ownership/Rejected-12                           0.000 ± 0%
+Ownership/ReserveCancel-12                      96.00 ± 0%
+Ownership/Adopt-12                              112.0 ± 0%
+Ownership/ReservedCommit-12                     112.0 ± 0%
+Ownership/CommitAcquisition-12                  112.0 ± 0%
+Ownership/Settle-12                             0.000 ± 0%
+Ownership/Handoff-12                            48.00 ± 0%
+Ownership/Drain32-12                            0.000 ± 0%
+Ownership/ContendedReserveCancel-12             6.000 ± 0%
+Ownership/FixedPeak8-12                         832.0 ± 0%
+geomean                                                    ¹
+¹ summaries must be >0 to compute geomean
+
+                                    │ bench-ownership-i3.txt │
+                                    │       allocs/op        │
+Ownership/EmptyLedger-12                        0.000 ± 0%
+Ownership/EmptyAccount-12                       1.000 ± 0%
+Ownership/Creation-12                           2.000 ± 0%
+Ownership/Duplicate-12                          0.000 ± 0%
+Ownership/Rejected-12                           0.000 ± 0%
+Ownership/ReserveCancel-12                      2.000 ± 0%
+Ownership/Adopt-12                              2.000 ± 0%
+Ownership/ReservedCommit-12                     2.000 ± 0%
+Ownership/CommitAcquisition-12                  2.000 ± 0%
+Ownership/Settle-12                             0.000 ± 0%
+Ownership/Handoff-12                            1.000 ± 0%
+Ownership/Drain32-12                            0.000 ± 0%
+Ownership/ContendedReserveCancel-12             0.000 ± 0%
+Ownership/FixedPeak8-12                         24.00 ± 0%
+geomean                                                    ¹
+¹ summaries must be >0 to compute geomean

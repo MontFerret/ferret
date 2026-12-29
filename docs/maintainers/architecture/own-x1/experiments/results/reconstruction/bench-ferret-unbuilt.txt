@@ -1,0 +1,4 @@
+# Packages whose tests do not compile on a build; they have no samples for it
+# build	package	first compile error
+p2m	pkg/vm	pkg/vm/debug_close_test.go:14:17: instance.state.deferred undefined (type execState has no field or method deferred)
+p2m	pkg/engine/internal/session	pkg/engine/internal/session/output_bench_test.go:50:21: undefined: outputValueAdopter

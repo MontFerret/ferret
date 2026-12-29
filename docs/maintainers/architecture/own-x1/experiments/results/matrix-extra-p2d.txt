@@ -1,0 +1,10 @@
+close-order | parent-and-child  | engine | distinct orders in 200 runs: 1 | most common: c,p (200) | parent released first: 0
+close-order | parent-and-child  | vm     | distinct orders in 200 runs: 1 | most common: c,p (200) | parent released first: 0
+close-order | three-independent | engine | distinct orders in 200 runs: 1 | most common: c,b,a (200)
+close-order | three-independent | vm     | distinct orders in 200 runs: 1 | most common: c,b,a (200)
+close-order | five-in-a-loop    | engine | distinct orders in 200 runs: 1 | most common: r5,r4,r3,r2,r1 (200)
+close-order | five-in-a-loop    | vm     | distinct orders in 200 runs: 1 | most common: r5,r4,r3,r2,r1 (200)
+cleanup-latency | 200 resources, native call observes cancellation | last release after the deadline: median 2.11ms, max 2.22ms | left open: 0
+cleanup-latency | 1 resource, native call ignores cancellation for 150ms | last release after the deadline: median 121.48ms, max 126.55ms | left open: 0
+cleanup-latency | 1 resource, cancelled inside a scalar loop | last release after the deadline: median 2.03ms, max 10.06ms | left open: 0
+identity release of a struct closer with a non-comparable field: panicked=false scope-left-locked=false

@@ -1,0 +1,4 @@
+# Latency of runtime.AddCleanup for 1000 unreachable objects
+idle process, 200ms after the resources became unreachable: 0 of 1000 released
+forced collection: GC took 1.301292ms, all 1000 released 88.041µs after it returned (released=1000)
+allocating process: all 1000 released after 832µs, 5 MiB of unrelated allocation and 1 collections (released=1000)

@@ -1,0 +1,580 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x1/experiments/workloads
+cpu: Apple M2 Max
+BenchmarkFree/engine/scalar-loop-12         	     286	    845573 ns/op	  982087 B/op	   39285 allocs/op
+BenchmarkFree/engine/filter-loop-12         	     394	    602898 ns/op	  315880 B/op	   19535 allocs/op
+BenchmarkFree/engine/object-build-12        	     184	   1326911 ns/op	 1723807 B/op	   35932 allocs/op
+BenchmarkFree/engine/nested-output-12       	     327	    701296 ns/op	 1043610 B/op	   16273 allocs/op
+BenchmarkFree/engine/sort-collect-12        	     260	    905129 ns/op	  419413 B/op	    8288 allocs/op
+BenchmarkFree/engine/udf-calls-12           	     210	   1122780 ns/op	  901817 B/op	   29285 allocs/op
+BenchmarkFree/engine/udf-recursion-12       	     100	   2031051 ns/op	    2104 B/op	      63 allocs/op
+BenchmarkFree/engine/host-calls-scalar-12   	     410	    574929 ns/op	  823882 B/op	   19540 allocs/op
+BenchmarkFree/engine/host-calls-value-12    	     376	    647887 ns/op	  903887 B/op	   29540 allocs/op
+BenchmarkFree/engine/stdlib-strings-12      	     894	    266118 ns/op	  200783 B/op	    9441 allocs/op
+BenchmarkFree/vm/scalar-loop-12             	     290	    802985 ns/op	  979827 B/op	   39256 allocs/op
+BenchmarkFree/vm/filter-loop-12             	     405	    588538 ns/op	  313952 B/op	   19506 allocs/op
+BenchmarkFree/vm/object-build-12            	     568	    426279 ns/op	  514248 B/op	   16897 allocs/op
+BenchmarkFree/vm/nested-output-12           	    1359	    185608 ns/op	  240784 B/op	    5997 allocs/op
+BenchmarkFree/vm/sort-collect-12            	     453	    505615 ns/op	  238312 B/op	    7839 allocs/op
+BenchmarkFree/vm/udf-calls-12               	     217	   1115702 ns/op	  899827 B/op	   29256 allocs/op
+BenchmarkFree/vm/udf-recursion-12           	     100	   2054327 ns/op	     328 B/op	      34 allocs/op
+BenchmarkFree/vm/host-calls-scalar-12       	     408	    591556 ns/op	  821882 B/op	   19511 allocs/op
+BenchmarkFree/vm/host-calls-value-12        	     355	    666389 ns/op	  901882 B/op	   29511 allocs/op
+BenchmarkFree/vm/stdlib-strings-12          	    1095	    216198 ns/op	  166304 B/op	    9404 allocs/op
+BenchmarkTiny/engine/tiny-constant-12       	  175530	      1337 ns/op	    1840 B/op	      30 allocs/op
+BenchmarkTiny/engine/tiny-arithmetic-12     	     675	    355062 ns/op	  176881 B/op	     387 allocs/op
+BenchmarkTiny/engine/tiny-object-12         	     652	    362734 ns/op	  177602 B/op	     398 allocs/op
+BenchmarkTiny/engine/tiny-udf-12            	     662	    363654 ns/op	  176875 B/op	     386 allocs/op
+BenchmarkTiny/engine/tiny-host-call-12      	     657	    354854 ns/op	  176967 B/op	     389 allocs/op
+BenchmarkTiny/engine/tiny-loop-12           	     672	    353836 ns/op	  177281 B/op	     392 allocs/op
+BenchmarkTiny/vm/tiny-constant-12           	 2644104	        90.17 ns/op	      64 B/op	       1 allocs/op
+BenchmarkTiny/vm/tiny-arithmetic-12         	 1701928	       139.9 ns/op	      64 B/op	       1 allocs/op
+BenchmarkTiny/vm/tiny-object-12             	  888710	       248.3 ns/op	     248 B/op	       6 allocs/op
+BenchmarkTiny/vm/tiny-udf-12                	 1328726	       177.6 ns/op	      64 B/op	       1 allocs/op
+BenchmarkTiny/vm/tiny-host-call-12          	 1788216	       137.6 ns/op	      88 B/op	       2 allocs/op
+BenchmarkTiny/vm/tiny-loop-12               	  517598	       479.2 ns/op	     464 B/op	       7 allocs/op
+BenchmarkResources/engine/res-loop/n=1-12   	     640	    367424 ns/op	         0 extra-close/op	         0 leaked/op	  177577 B/op	     399 allocs/op
+BenchmarkResources/engine/res-loop/n=10-12  	     656	    356350 ns/op	         0 extra-close/op	         0 leaked/op	  178676 B/op	     410 allocs/op
+BenchmarkResources/engine/res-loop/n=100-12 	     646	    369741 ns/op	         0 extra-close/op	         0 leaked/op	  194151 B/op	     510 allocs/op
+BenchmarkResources/engine/res-loop/n=1000-12         	     476	    501963 ns/op	         0 extra-close/op	         0 leaked/op	  335461 B/op	    2908 allocs/op
+BenchmarkResources/engine/res-result/n=10-12         	     661	    363994 ns/op	         0 extra-close/op	         0 leaked/op	  178653 B/op	     420 allocs/op
+BenchmarkResources/engine/res-result/n=1000-12       	     476	    509695 ns/op	         0 extra-close/op	         0 leaked/op	  342681 B/op	    3907 allocs/op
+BenchmarkResources/engine/res-released/n=10-12       	     640	    355709 ns/op	         0 extra-close/op	         0 leaked/op	  178066 B/op	     408 allocs/op
+BenchmarkResources/engine/res-released/n=1000-12     	     474	    502863 ns/op	         0 extra-close/op	         0 leaked/op	  276204 B/op	    2900 allocs/op
+BenchmarkResources/engine/cursor/n=10-12             	     660	    360810 ns/op	         0 extra-close/op	         0 leaked/op	  181626 B/op	     456 allocs/op
+BenchmarkResources/engine/cursor/n=1000-12           	     294	    809327 ns/op	         0 extra-close/op	         0 leaked/op	  640194 B/op	    7894 allocs/op
+BenchmarkResources/engine/one-resource-plus-scalar-loop-12         	     284	    845501 ns/op	         0 extra-close/op	         0 leaked/op	  982042 B/op	   39290 allocs/op
+BenchmarkResources/vm/res-loop/n=1-12                              	  417594	       508.1 ns/op	         0 extra-close/op	         0 leaked/op	     632 B/op	      10 allocs/op
+BenchmarkResources/vm/res-loop/n=10-12                             	  146332	      1597 ns/op	         0 extra-close/op	         0 leaked/op	    1736 B/op	      22 allocs/op
+BenchmarkResources/vm/res-loop/n=100-12                            	   19657	     12135 ns/op	         0 extra-close/op	         0 leaked/op	   16808 B/op	     118 allocs/op
+BenchmarkResources/vm/res-loop/n=1000-12                           	    1982	    117683 ns/op	         0 extra-close/op	         0 leaked/op	  154480 B/op	    2513 allocs/op
+BenchmarkResources/vm/res-result/n=10-12                           	  145734	      1504 ns/op	         0 extra-close/op	         0 leaked/op	    1736 B/op	      22 allocs/op
+BenchmarkResources/vm/res-result/n=1000-12                         	    2001	    106659 ns/op	         0 extra-close/op	         0 leaked/op	  154480 B/op	    2513 allocs/op
+BenchmarkResources/vm/res-released/n=10-12                         	  148696	      1497 ns/op	         0 extra-close/op	         0 leaked/op	    1064 B/op	      19 allocs/op
+BenchmarkResources/vm/res-released/n=1000-12                       	    1927	    123265 ns/op	         0 extra-close/op	         0 leaked/op	   95184 B/op	    2504 allocs/op
+BenchmarkResources/vm/cursor/n=10-12                               	   55096	      4584 ns/op	         0 extra-close/op	         0 leaked/op	    4744 B/op	      69 allocs/op
+BenchmarkResources/vm/cursor/n=1000-12                             	     562	    435651 ns/op	         0 extra-close/op	         0 leaked/op	  463193 B/op	    7505 allocs/op
+BenchmarkResources/vm/one-resource-plus-scalar-loop-12             	     272	    827608 ns/op	         0 extra-close/op	         0 leaked/op	  980050 B/op	   39261 allocs/op
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x1/experiments/workloads
+cpu: Apple M2 Max
+BenchmarkFree/engine/scalar-loop-12         	     288	    822484 ns/op	  982088 B/op	   39285 allocs/op
+BenchmarkFree/engine/filter-loop-12         	     409	    580146 ns/op	  315878 B/op	   19535 allocs/op
+BenchmarkFree/engine/object-build-12        	     190	   1243474 ns/op	 1723809 B/op	   35932 allocs/op
+BenchmarkFree/engine/nested-output-12       	     363	    658887 ns/op	 1043601 B/op	   16272 allocs/op
+BenchmarkFree/engine/sort-collect-12        	     284	    838189 ns/op	  419421 B/op	    8287 allocs/op
+BenchmarkFree/engine/udf-calls-12           	     218	   1079010 ns/op	  901817 B/op	   29285 allocs/op
+BenchmarkFree/engine/udf-recursion-12       	     121	   1965008 ns/op	    2104 B/op	      63 allocs/op
+BenchmarkFree/engine/host-calls-scalar-12   	     421	    563866 ns/op	  823868 B/op	   19540 allocs/op
+BenchmarkFree/engine/host-calls-value-12    	     380	    631856 ns/op	  903889 B/op	   29540 allocs/op
+BenchmarkFree/engine/stdlib-strings-12      	     904	    254714 ns/op	  200779 B/op	    9441 allocs/op
+BenchmarkFree/vm/scalar-loop-12             	     301	    789096 ns/op	  979826 B/op	   39256 allocs/op
+BenchmarkFree/vm/filter-loop-12             	     414	    572624 ns/op	  313953 B/op	   19506 allocs/op
+BenchmarkFree/vm/object-build-12            	     624	    391863 ns/op	  514248 B/op	   16897 allocs/op
+BenchmarkFree/vm/nested-output-12           	    1447	    160551 ns/op	  240784 B/op	    5997 allocs/op
+BenchmarkFree/vm/sort-collect-12            	     483	    490401 ns/op	  238312 B/op	    7839 allocs/op
+BenchmarkFree/vm/udf-calls-12               	     216	   1078215 ns/op	  899826 B/op	   29256 allocs/op
+BenchmarkFree/vm/udf-recursion-12           	     121	   1970610 ns/op	     328 B/op	      34 allocs/op
+BenchmarkFree/vm/host-calls-scalar-12       	     434	    554385 ns/op	  821881 B/op	   19511 allocs/op
+BenchmarkFree/vm/host-calls-value-12        	     378	    625795 ns/op	  901884 B/op	   29511 allocs/op
+BenchmarkFree/vm/stdlib-strings-12          	    1130	    204604 ns/op	  166304 B/op	    9404 allocs/op
+BenchmarkTiny/engine/tiny-constant-12       	  188800	      1258 ns/op	    1840 B/op	      30 allocs/op
+BenchmarkTiny/engine/tiny-arithmetic-12     	     705	    340367 ns/op	  176887 B/op	     388 allocs/op
+BenchmarkTiny/engine/tiny-object-12         	     694	    342858 ns/op	  177644 B/op	     405 allocs/op
+BenchmarkTiny/engine/tiny-udf-12            	     699	    340040 ns/op	  176866 B/op	     385 allocs/op
+BenchmarkTiny/engine/tiny-host-call-12      	     704	    340889 ns/op	  176965 B/op	     390 allocs/op
+BenchmarkTiny/engine/tiny-loop-12           	     696	    340336 ns/op	  177274 B/op	     392 allocs/op
+BenchmarkTiny/vm/tiny-constant-12           	 2811742	        84.75 ns/op	      64 B/op	       1 allocs/op
+BenchmarkTiny/vm/tiny-arithmetic-12         	 1898784	       125.0 ns/op	      64 B/op	       1 allocs/op
+BenchmarkTiny/vm/tiny-object-12             	 1000000	       213.6 ns/op	     248 B/op	       6 allocs/op
+BenchmarkTiny/vm/tiny-udf-12                	 1399530	       169.9 ns/op	      64 B/op	       1 allocs/op
+BenchmarkTiny/vm/tiny-host-call-12          	 1899378	       125.1 ns/op	      88 B/op	       2 allocs/op
+BenchmarkTiny/vm/tiny-loop-12               	  585127	       417.2 ns/op	     464 B/op	       7 allocs/op
+BenchmarkResources/engine/res-loop/n=1-12   	     688	    341229 ns/op	         0 extra-close/op	         0 leaked/op	  177570 B/op	     397 allocs/op
+BenchmarkResources/engine/res-loop/n=10-12  	     691	    342485 ns/op	         0 extra-close/op	         0 leaked/op	  178700 B/op	     415 allocs/op
+BenchmarkResources/engine/res-loop/n=100-12 	     664	    352344 ns/op	         0 extra-close/op	         0 leaked/op	  194145 B/op	     510 allocs/op
+BenchmarkResources/engine/res-loop/n=1000-12         	     501	    478963 ns/op	         0 extra-close/op	         0 leaked/op	  335472 B/op	    2911 allocs/op
+BenchmarkResources/engine/res-result/n=10-12         	     684	    342042 ns/op	         0 extra-close/op	         0 leaked/op	  178643 B/op	     418 allocs/op
+BenchmarkResources/engine/res-result/n=1000-12       	     513	    467444 ns/op	         0 extra-close/op	         0 leaked/op	  342676 B/op	    3906 allocs/op
+BenchmarkResources/engine/res-released/n=10-12       	     676	    343495 ns/op	         0 extra-close/op	         0 leaked/op	  178095 B/op	     412 allocs/op
+BenchmarkResources/engine/res-released/n=1000-12     	     478	    483854 ns/op	         0 extra-close/op	         0 leaked/op	  276199 B/op	    2899 allocs/op
+BenchmarkResources/engine/cursor/n=10-12             	     670	    346839 ns/op	         0 extra-close/op	         0 leaked/op	  181621 B/op	     455 allocs/op
+BenchmarkResources/engine/cursor/n=1000-12           	     325	    739015 ns/op	         0 extra-close/op	         0 leaked/op	  640200 B/op	    7895 allocs/op
+BenchmarkResources/engine/one-resource-plus-scalar-loop-12         	     297	    805812 ns/op	         0 extra-close/op	         0 leaked/op	  982046 B/op	   39290 allocs/op
+BenchmarkResources/vm/res-loop/n=1-12                              	  460438	       463.8 ns/op	         0 extra-close/op	         0 leaked/op	     632 B/op	      10 allocs/op
+BenchmarkResources/vm/res-loop/n=10-12                             	  158612	      1486 ns/op	         0 extra-close/op	         0 leaked/op	    1736 B/op	      22 allocs/op
+BenchmarkResources/vm/res-loop/n=100-12                            	   20749	     11548 ns/op	         0 extra-close/op	         0 leaked/op	   16808 B/op	     118 allocs/op
+BenchmarkResources/vm/res-loop/n=1000-12                           	    2044	    110775 ns/op	         0 extra-close/op	         0 leaked/op	  154480 B/op	    2513 allocs/op
+BenchmarkResources/vm/res-result/n=10-12                           	  167772	      1347 ns/op	         0 extra-close/op	         0 leaked/op	    1736 B/op	      22 allocs/op
+BenchmarkResources/vm/res-result/n=1000-12                         	    2342	     97190 ns/op	         0 extra-close/op	         0 leaked/op	  154480 B/op	    2513 allocs/op
+BenchmarkResources/vm/res-released/n=10-12                         	  167858	      1432 ns/op	         0 extra-close/op	         0 leaked/op	    1064 B/op	      19 allocs/op
+BenchmarkResources/vm/res-released/n=1000-12                       	    1968	    118401 ns/op	         0 extra-close/op	         0 leaked/op	   95184 B/op	    2504 allocs/op
+BenchmarkResources/vm/cursor/n=10-12                               	   58546	      4053 ns/op	         0 extra-close/op	         0 leaked/op	    4744 B/op	      69 allocs/op
+BenchmarkResources/vm/cursor/n=1000-12                             	     626	    380108 ns/op	         0 extra-close/op	         0 leaked/op	  463192 B/op	    7505 allocs/op
+BenchmarkResources/vm/one-resource-plus-scalar-loop-12             	     298	    789954 ns/op	         0 extra-close/op	         0 leaked/op	  980050 B/op	   39261 allocs/op
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x1/experiments/workloads
+cpu: Apple M2 Max
+BenchmarkFree/engine/scalar-loop-12         	     279	    850622 ns/op	  982068 B/op	   39285 allocs/op
+BenchmarkFree/engine/filter-loop-12         	     384	    601030 ns/op	  315888 B/op	   19535 allocs/op
+BenchmarkFree/engine/object-build-12        	     181	   1338002 ns/op	 1723761 B/op	   35932 allocs/op
+BenchmarkFree/engine/nested-output-12       	     346	    699329 ns/op	 1043618 B/op	   16273 allocs/op
+BenchmarkFree/engine/sort-collect-12        	     271	    875499 ns/op	  419452 B/op	    8291 allocs/op
+BenchmarkFree/engine/udf-calls-12           	     214	   1083610 ns/op	  901812 B/op	   29285 allocs/op
+BenchmarkFree/engine/udf-recursion-12       	     100	   2059905 ns/op	    2105 B/op	      63 allocs/op
+BenchmarkFree/engine/host-calls-scalar-12   	     410	    570352 ns/op	  823864 B/op	   19540 allocs/op
+BenchmarkFree/engine/host-calls-value-12    	     372	    637063 ns/op	  903880 B/op	   29540 allocs/op
+BenchmarkFree/engine/stdlib-strings-12      	     904	    265086 ns/op	  200779 B/op	    9441 allocs/op
+BenchmarkFree/vm/scalar-loop-12             	     290	    805736 ns/op	  979827 B/op	   39256 allocs/op
+BenchmarkFree/vm/filter-loop-12             	     410	    584536 ns/op	  313952 B/op	   19506 allocs/op
+BenchmarkFree/vm/object-build-12            	     571	    418371 ns/op	  514248 B/op	   16897 allocs/op
+BenchmarkFree/vm/nested-output-12           	    1346	    173560 ns/op	  240784 B/op	    5997 allocs/op
+BenchmarkFree/vm/sort-collect-12            	     462	    506124 ns/op	  238312 B/op	    7839 allocs/op
+BenchmarkFree/vm/udf-calls-12               	     217	   1118945 ns/op	  899825 B/op	   29256 allocs/op
+BenchmarkFree/vm/udf-recursion-12           	     100	   2042298 ns/op	     328 B/op	      34 allocs/op
+BenchmarkFree/vm/host-calls-scalar-12       	     422	    589886 ns/op	  821882 B/op	   19511 allocs/op
+BenchmarkFree/vm/host-calls-value-12        	     349	    644154 ns/op	  901882 B/op	   29511 allocs/op
+BenchmarkFree/vm/stdlib-strings-12          	    1071	    213841 ns/op	  166304 B/op	    9404 allocs/op
+BenchmarkTiny/engine/tiny-constant-12       	  173245	      1339 ns/op	    1840 B/op	      30 allocs/op
+BenchmarkTiny/engine/tiny-arithmetic-12     	     674	    353475 ns/op	  176866 B/op	     385 allocs/op
+BenchmarkTiny/engine/tiny-object-12         	     667	    353584 ns/op	  177610 B/op	     398 allocs/op
+BenchmarkTiny/engine/tiny-udf-12            	     690	    352424 ns/op	  176882 B/op	     386 allocs/op
+BenchmarkTiny/engine/tiny-host-call-12      	     688	    349927 ns/op	  176955 B/op	     387 allocs/op
+BenchmarkTiny/engine/tiny-loop-12           	     685	    351640 ns/op	  177281 B/op	     393 allocs/op
+BenchmarkTiny/vm/tiny-constant-12           	 2701698	        88.07 ns/op	      64 B/op	       1 allocs/op
+BenchmarkTiny/vm/tiny-arithmetic-12         	 1804536	       130.6 ns/op	      64 B/op	       1 allocs/op
+BenchmarkTiny/vm/tiny-object-12             	 1000000	       230.4 ns/op	     248 B/op	       6 allocs/op
+BenchmarkTiny/vm/tiny-udf-12                	 1349540	       178.4 ns/op	      64 B/op	       1 allocs/op
+BenchmarkTiny/vm/tiny-host-call-12          	 1794261	       129.8 ns/op	      88 B/op	       2 allocs/op
+BenchmarkTiny/vm/tiny-loop-12               	  539602	       449.6 ns/op	     464 B/op	       7 allocs/op
+BenchmarkResources/engine/res-loop/n=1-12   	     675	    352538 ns/op	         0 extra-close/op	         0 leaked/op	  177578 B/op	     399 allocs/op
+BenchmarkResources/engine/res-loop/n=10-12  	     668	    351320 ns/op	         0 extra-close/op	         0 leaked/op	  178690 B/op	     411 allocs/op
+BenchmarkResources/engine/res-loop/n=100-12 	     660	    367176 ns/op	         0 extra-close/op	         0 leaked/op	  194138 B/op	     509 allocs/op
+BenchmarkResources/engine/res-loop/n=1000-12         	     481	    487059 ns/op	         0 extra-close/op	         0 leaked/op	  335445 B/op	    2906 allocs/op
+BenchmarkResources/engine/res-result/n=10-12         	     667	    354563 ns/op	         0 extra-close/op	         0 leaked/op	  178635 B/op	     418 allocs/op
+BenchmarkResources/engine/res-result/n=1000-12       	     478	    485475 ns/op	         0 extra-close/op	         0 leaked/op	  342672 B/op	    3906 allocs/op
+BenchmarkResources/engine/res-released/n=10-12       	     660	    351360 ns/op	         0 extra-close/op	         0 leaked/op	  178101 B/op	     414 allocs/op
+BenchmarkResources/engine/res-released/n=1000-12     	     475	    496037 ns/op	         0 extra-close/op	         0 leaked/op	  276196 B/op	    2899 allocs/op
+BenchmarkResources/engine/cursor/n=10-12             	     675	    358427 ns/op	         0 extra-close/op	         0 leaked/op	  181623 B/op	     456 allocs/op
+BenchmarkResources/engine/cursor/n=1000-12           	     301	    781791 ns/op	         0 extra-close/op	         0 leaked/op	  640170 B/op	    7889 allocs/op
+BenchmarkResources/engine/one-resource-plus-scalar-loop-12         	     290	    812758 ns/op	         0 extra-close/op	         0 leaked/op	  982039 B/op	   39290 allocs/op
+BenchmarkResources/vm/res-loop/n=1-12                              	  427147	       487.9 ns/op	         0 extra-close/op	         0 leaked/op	     632 B/op	      10 allocs/op
+BenchmarkResources/vm/res-loop/n=10-12                             	  149750	      1580 ns/op	         0 extra-close/op	         0 leaked/op	    1736 B/op	      22 allocs/op
+BenchmarkResources/vm/res-loop/n=100-12                            	   19798	     11836 ns/op	         0 extra-close/op	         0 leaked/op	   16808 B/op	     118 allocs/op
+BenchmarkResources/vm/res-loop/n=1000-12                           	    1951	    114999 ns/op	         0 extra-close/op	         0 leaked/op	  154480 B/op	    2513 allocs/op
+BenchmarkResources/vm/res-result/n=10-12                           	  153652	      1417 ns/op	         0 extra-close/op	         0 leaked/op	    1736 B/op	      22 allocs/op
+BenchmarkResources/vm/res-result/n=1000-12                         	    2340	    105542 ns/op	         0 extra-close/op	         0 leaked/op	  154480 B/op	    2513 allocs/op
+BenchmarkResources/vm/res-released/n=10-12                         	  160989	      1502 ns/op	         0 extra-close/op	         0 leaked/op	    1064 B/op	      19 allocs/op
+BenchmarkResources/vm/res-released/n=1000-12                       	    1930	    119560 ns/op	         0 extra-close/op	         0 leaked/op	   95184 B/op	    2504 allocs/op
+BenchmarkResources/vm/cursor/n=10-12                               	   56089	      4399 ns/op	         0 extra-close/op	         0 leaked/op	    4744 B/op	      69 allocs/op
+BenchmarkResources/vm/cursor/n=1000-12                             	     555	    415107 ns/op	         0 extra-close/op	         0 leaked/op	  463192 B/op	    7505 allocs/op
+BenchmarkResources/vm/one-resource-plus-scalar-loop-12             	     291	    833948 ns/op	         0 extra-close/op	         0 leaked/op	  980050 B/op	   39261 allocs/op
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x1/experiments/workloads
+cpu: Apple M2 Max
+BenchmarkFree/engine/scalar-loop-12         	     284	    863531 ns/op	  982104 B/op	   39285 allocs/op
+BenchmarkFree/engine/filter-loop-12         	     390	    595145 ns/op	  315879 B/op	   19535 allocs/op
+BenchmarkFree/engine/object-build-12        	     186	   1312526 ns/op	 1723825 B/op	   35932 allocs/op
+BenchmarkFree/engine/nested-output-12       	     339	    700969 ns/op	 1043603 B/op	   16272 allocs/op
+BenchmarkFree/engine/sort-collect-12        	     270	    872641 ns/op	  419485 B/op	    8296 allocs/op
+BenchmarkFree/engine/udf-calls-12           	     216	   1104330 ns/op	  901817 B/op	   29285 allocs/op
+BenchmarkFree/engine/udf-recursion-12       	     100	   2014484 ns/op	    2104 B/op	      63 allocs/op
+BenchmarkFree/engine/host-calls-scalar-12   	     422	    576768 ns/op	  823873 B/op	   19540 allocs/op
+BenchmarkFree/engine/host-calls-value-12    	     366	    644384 ns/op	  903889 B/op	   29540 allocs/op
+BenchmarkFree/engine/stdlib-strings-12      	     878	    262819 ns/op	  200781 B/op	    9441 allocs/op
+BenchmarkFree/vm/scalar-loop-12             	     295	    814946 ns/op	  979826 B/op	   39256 allocs/op
+BenchmarkFree/vm/filter-loop-12             	     399	    586522 ns/op	  313952 B/op	   19506 allocs/op
+BenchmarkFree/vm/object-build-12            	     576	    417055 ns/op	  514248 B/op	   16897 allocs/op
+BenchmarkFree/vm/nested-output-12           	    1382	    169267 ns/op	  240784 B/op	    5997 allocs/op
+BenchmarkFree/vm/sort-collect-12            	     472	    488437 ns/op	  238312 B/op	    7839 allocs/op
+BenchmarkFree/vm/udf-calls-12               	     222	   1090257 ns/op	  899828 B/op	   29256 allocs/op
+BenchmarkFree/vm/udf-recursion-12           	     120	   1989856 ns/op	     328 B/op	      34 allocs/op
+BenchmarkFree/vm/host-calls-scalar-12       	     439	    552792 ns/op	  821893 B/op	   19511 allocs/op
+BenchmarkFree/vm/host-calls-value-12        	     382	    624236 ns/op	  901883 B/op	   29511 allocs/op
+BenchmarkFree/vm/stdlib-strings-12          	    1117	    205301 ns/op	  166304 B/op	    9404 allocs/op
+BenchmarkTiny/engine/tiny-constant-12       	  183866	      1274 ns/op	    1840 B/op	      30 allocs/op
+BenchmarkTiny/engine/tiny-arithmetic-12     	     692	    340354 ns/op	  176893 B/op	     388 allocs/op
+BenchmarkTiny/engine/tiny-object-12         	     698	    342991 ns/op	  177614 B/op	     399 allocs/op
+BenchmarkTiny/engine/tiny-udf-12            	     687	    338246 ns/op	  176875 B/op	     386 allocs/op
+BenchmarkTiny/engine/tiny-host-call-12      	     697	    339298 ns/op	  176956 B/op	     389 allocs/op
+BenchmarkTiny/engine/tiny-loop-12           	     702	    341186 ns/op	  177280 B/op	     392 allocs/op
+BenchmarkTiny/vm/tiny-constant-12           	 2790408	        84.29 ns/op	      64 B/op	       1 allocs/op
+BenchmarkTiny/vm/tiny-arithmetic-12         	 1902999	       126.3 ns/op	      64 B/op	       1 allocs/op
+BenchmarkTiny/vm/tiny-object-12             	 1000000	       217.8 ns/op	     248 B/op	       6 allocs/op
+BenchmarkTiny/vm/tiny-udf-12                	 1392559	       171.4 ns/op	      64 B/op	       1 allocs/op
+BenchmarkTiny/vm/tiny-host-call-12          	 1926228	       124.6 ns/op	      88 B/op	       2 allocs/op
+BenchmarkTiny/vm/tiny-loop-12               	  591132	       417.0 ns/op	     464 B/op	       7 allocs/op
+BenchmarkResources/engine/res-loop/n=1-12   	     676	    339354 ns/op	         0 extra-close/op	         0 leaked/op	  177579 B/op	     401 allocs/op
+BenchmarkResources/engine/res-loop/n=10-12  	     692	    342442 ns/op	         0 extra-close/op	         0 leaked/op	  178683 B/op	     411 allocs/op
+BenchmarkResources/engine/res-loop/n=100-12 	     678	    356327 ns/op	         0 extra-close/op	         0 leaked/op	  194155 B/op	     511 allocs/op
+BenchmarkResources/engine/res-loop/n=1000-12         	     501	    482257 ns/op	         0 extra-close/op	         0 leaked/op	  335455 B/op	    2908 allocs/op
+BenchmarkResources/engine/res-result/n=10-12         	     680	    343549 ns/op	         0 extra-close/op	         0 leaked/op	  178654 B/op	     422 allocs/op
+BenchmarkResources/engine/res-result/n=1000-12       	     519	    460645 ns/op	         0 extra-close/op	         0 leaked/op	  342689 B/op	    3910 allocs/op
+BenchmarkResources/engine/res-released/n=10-12       	     669	    344407 ns/op	         0 extra-close/op	         0 leaked/op	  178090 B/op	     413 allocs/op
+BenchmarkResources/engine/res-released/n=1000-12     	     495	    487261 ns/op	         0 extra-close/op	         0 leaked/op	  276206 B/op	    2900 allocs/op
+BenchmarkResources/engine/cursor/n=10-12             	     690	    345253 ns/op	         0 extra-close/op	         0 leaked/op	  181628 B/op	     458 allocs/op
+BenchmarkResources/engine/cursor/n=1000-12           	     333	    723442 ns/op	         0 extra-close/op	         0 leaked/op	  640169 B/op	    7889 allocs/op
+BenchmarkResources/engine/one-resource-plus-scalar-loop-12         	     297	    798276 ns/op	         0 extra-close/op	         0 leaked/op	  982044 B/op	   39290 allocs/op
+BenchmarkResources/vm/res-loop/n=1-12                              	  455883	       460.2 ns/op	         0 extra-close/op	         0 leaked/op	     632 B/op	      10 allocs/op
+BenchmarkResources/vm/res-loop/n=10-12                             	  155246	      1472 ns/op	         0 extra-close/op	         0 leaked/op	    1736 B/op	      22 allocs/op
+BenchmarkResources/vm/res-loop/n=100-12                            	   21016	     11518 ns/op	         0 extra-close/op	         0 leaked/op	   16808 B/op	     118 allocs/op
+BenchmarkResources/vm/res-loop/n=1000-12                           	    2095	    110150 ns/op	         0 extra-close/op	         0 leaked/op	  154480 B/op	    2513 allocs/op
+BenchmarkResources/vm/res-result/n=10-12                           	  172059	      1345 ns/op	         0 extra-close/op	         0 leaked/op	    1736 B/op	      22 allocs/op
+BenchmarkResources/vm/res-result/n=1000-12                         	    2337	     98466 ns/op	         0 extra-close/op	         0 leaked/op	  154480 B/op	    2513 allocs/op
+BenchmarkResources/vm/res-released/n=10-12                         	  157083	      1456 ns/op	         0 extra-close/op	         0 leaked/op	    1064 B/op	      19 allocs/op
+BenchmarkResources/vm/res-released/n=1000-12                       	    1914	    119113 ns/op	         0 extra-close/op	         0 leaked/op	   95184 B/op	    2504 allocs/op
+BenchmarkResources/vm/cursor/n=10-12                               	   57919	      4060 ns/op	         0 extra-close/op	         0 leaked/op	    4744 B/op	      69 allocs/op
+BenchmarkResources/vm/cursor/n=1000-12                             	     609	    381033 ns/op	         0 extra-close/op	         0 leaked/op	  463192 B/op	    7505 allocs/op
+BenchmarkResources/vm/one-resource-plus-scalar-loop-12             	     301	    792478 ns/op	         0 extra-close/op	         0 leaked/op	  980049 B/op	   39261 allocs/op
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x1/experiments/workloads
+cpu: Apple M2 Max
+BenchmarkFree/engine/scalar-loop-12         	     291	    824150 ns/op	  982089 B/op	   39285 allocs/op
+BenchmarkFree/engine/filter-loop-12         	     409	    583417 ns/op	  315872 B/op	   19535 allocs/op
+BenchmarkFree/engine/object-build-12        	     190	   1248266 ns/op	 1723784 B/op	   35932 allocs/op
+BenchmarkFree/engine/nested-output-12       	     360	    653458 ns/op	 1043599 B/op	   16272 allocs/op
+BenchmarkFree/engine/sort-collect-12        	     285	    832419 ns/op	  419433 B/op	    8292 allocs/op
+BenchmarkFree/engine/udf-calls-12           	     217	   1091558 ns/op	  901809 B/op	   29285 allocs/op
+BenchmarkFree/engine/udf-recursion-12       	     120	   1982993 ns/op	    2104 B/op	      63 allocs/op
+BenchmarkFree/engine/host-calls-scalar-12   	     422	    558006 ns/op	  823866 B/op	   19540 allocs/op
+BenchmarkFree/engine/host-calls-value-12    	     379	    625433 ns/op	  903884 B/op	   29540 allocs/op
+BenchmarkFree/engine/stdlib-strings-12      	     918	    252256 ns/op	  200780 B/op	    9441 allocs/op
+BenchmarkFree/vm/scalar-loop-12             	     302	    787072 ns/op	  979826 B/op	   39256 allocs/op
+BenchmarkFree/vm/filter-loop-12             	     412	    570544 ns/op	  313953 B/op	   19506 allocs/op
+BenchmarkFree/vm/object-build-12            	     603	    392813 ns/op	  514248 B/op	   16897 allocs/op
+BenchmarkFree/vm/nested-output-12           	    1441	    160510 ns/op	  240784 B/op	    5997 allocs/op
+BenchmarkFree/vm/sort-collect-12            	     495	    479270 ns/op	  238313 B/op	    7839 allocs/op
+BenchmarkFree/vm/udf-calls-12               	     219	   1087791 ns/op	  899825 B/op	   29256 allocs/op
+BenchmarkFree/vm/udf-recursion-12           	     120	   1984189 ns/op	     328 B/op	      34 allocs/op
+BenchmarkFree/vm/host-calls-scalar-12       	     434	    557296 ns/op	  821882 B/op	   19511 allocs/op
+BenchmarkFree/vm/host-calls-value-12        	     381	    627393 ns/op	  901882 B/op	   29511 allocs/op
+BenchmarkFree/vm/stdlib-strings-12          	    1129	    206532 ns/op	  166304 B/op	    9404 allocs/op
+BenchmarkTiny/engine/tiny-constant-12       	  184976	      1234 ns/op	    1840 B/op	      30 allocs/op
+BenchmarkTiny/engine/tiny-arithmetic-12     	     699	    340199 ns/op	  176872 B/op	     387 allocs/op
+BenchmarkTiny/engine/tiny-object-12         	     704	    340610 ns/op	  177613 B/op	     401 allocs/op
+BenchmarkTiny/engine/tiny-udf-12            	     709	    338106 ns/op	  176872 B/op	     385 allocs/op
+BenchmarkTiny/engine/tiny-host-call-12      	     712	    337981 ns/op	  176947 B/op	     387 allocs/op
+BenchmarkTiny/engine/tiny-loop-12           	     697	    338687 ns/op	  177288 B/op	     395 allocs/op
+BenchmarkTiny/vm/tiny-constant-12           	 2757332	        84.88 ns/op	      64 B/op	       1 allocs/op
+BenchmarkTiny/vm/tiny-arithmetic-12         	 1879033	       126.6 ns/op	      64 B/op	       1 allocs/op
+BenchmarkTiny/vm/tiny-object-12             	 1000000	       218.3 ns/op	     248 B/op	       6 allocs/op
+BenchmarkTiny/vm/tiny-udf-12                	 1378659	       172.6 ns/op	      64 B/op	       1 allocs/op
+BenchmarkTiny/vm/tiny-host-call-12          	 1914175	       126.2 ns/op	      88 B/op	       2 allocs/op
+BenchmarkTiny/vm/tiny-loop-12               	  601956	       414.4 ns/op	     464 B/op	       7 allocs/op
+BenchmarkResources/engine/res-loop/n=1-12   	     690	    340034 ns/op	         0 extra-close/op	         0 leaked/op	  177581 B/op	     399 allocs/op
+BenchmarkResources/engine/res-loop/n=10-12  	     691	    338444 ns/op	         0 extra-close/op	         0 leaked/op	  178684 B/op	     412 allocs/op
+BenchmarkResources/engine/res-loop/n=100-12 	     662	    351957 ns/op	         0 extra-close/op	         0 leaked/op	  194155 B/op	     512 allocs/op
+BenchmarkResources/engine/res-loop/n=1000-12         	     511	    471637 ns/op	         0 extra-close/op	         0 leaked/op	  335437 B/op	    2908 allocs/op
+BenchmarkResources/engine/res-result/n=10-12         	     704	    340322 ns/op	         0 extra-close/op	         0 leaked/op	  178645 B/op	     421 allocs/op
+BenchmarkResources/engine/res-result/n=1000-12       	     516	    461692 ns/op	         0 extra-close/op	         0 leaked/op	  342668 B/op	    3906 allocs/op
+BenchmarkResources/engine/res-released/n=10-12       	     685	    339589 ns/op	         0 extra-close/op	         0 leaked/op	  178064 B/op	     409 allocs/op
+BenchmarkResources/engine/res-released/n=1000-12     	     508	    478889 ns/op	         0 extra-close/op	         0 leaked/op	  276199 B/op	    2901 allocs/op
+BenchmarkResources/engine/cursor/n=10-12             	     696	    343763 ns/op	         0 extra-close/op	         0 leaked/op	  181613 B/op	     456 allocs/op
+BenchmarkResources/engine/cursor/n=1000-12           	     330	    732617 ns/op	         0 extra-close/op	         0 leaked/op	  640202 B/op	    7893 allocs/op
+BenchmarkResources/engine/one-resource-plus-scalar-loop-12         	     301	    801275 ns/op	         0 extra-close/op	         0 leaked/op	  982043 B/op	   39290 allocs/op
+BenchmarkResources/vm/res-loop/n=1-12                              	  494487	       462.3 ns/op	         0 extra-close/op	         0 leaked/op	     632 B/op	      10 allocs/op
+BenchmarkResources/vm/res-loop/n=10-12                             	  155782	      1475 ns/op	         0 extra-close/op	         0 leaked/op	    1736 B/op	      22 allocs/op
+BenchmarkResources/vm/res-loop/n=100-12                            	   20890	     11509 ns/op	         0 extra-close/op	         0 leaked/op	   16808 B/op	     118 allocs/op
+BenchmarkResources/vm/res-loop/n=1000-12                           	    2077	    109046 ns/op	         0 extra-close/op	         0 leaked/op	  154480 B/op	    2513 allocs/op
+BenchmarkResources/vm/res-result/n=10-12                           	  174400	      1345 ns/op	         0 extra-close/op	         0 leaked/op	    1736 B/op	      22 allocs/op
+BenchmarkResources/vm/res-result/n=1000-12                         	    2424	     96816 ns/op	         0 extra-close/op	         0 leaked/op	  154480 B/op	    2513 allocs/op
+BenchmarkResources/vm/res-released/n=10-12                         	  170125	      1413 ns/op	         0 extra-close/op	         0 leaked/op	    1064 B/op	      19 allocs/op
+BenchmarkResources/vm/res-released/n=1000-12                       	    1940	    118823 ns/op	         0 extra-close/op	         0 leaked/op	   95184 B/op	    2504 allocs/op
+BenchmarkResources/vm/cursor/n=10-12                               	   58638	      4065 ns/op	         0 extra-close/op	         0 leaked/op	    4744 B/op	      69 allocs/op
+BenchmarkResources/vm/cursor/n=1000-12                             	     633	    380951 ns/op	         0 extra-close/op	         0 leaked/op	  463192 B/op	    7505 allocs/op
+BenchmarkResources/vm/one-resource-plus-scalar-loop-12             	     298	    796933 ns/op	         0 extra-close/op	         0 leaked/op	  980049 B/op	   39261 allocs/op
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x1/experiments/workloads
+cpu: Apple M2 Max
+BenchmarkFree/engine/scalar-loop-12         	     291	    817932 ns/op	  982076 B/op	   39285 allocs/op
+BenchmarkFree/engine/filter-loop-12         	     403	    581825 ns/op	  315877 B/op	   19535 allocs/op
+BenchmarkFree/engine/object-build-12        	     190	   1247725 ns/op	 1723793 B/op	   35932 allocs/op
+BenchmarkFree/engine/nested-output-12       	     370	    652692 ns/op	 1043622 B/op	   16272 allocs/op
+BenchmarkFree/engine/sort-collect-12        	     284	    841955 ns/op	  419423 B/op	    8289 allocs/op
+BenchmarkFree/engine/udf-calls-12           	     218	   1077531 ns/op	  901810 B/op	   29285 allocs/op
+BenchmarkFree/engine/udf-recursion-12       	     121	   1962604 ns/op	    2104 B/op	      63 allocs/op
+BenchmarkFree/engine/host-calls-scalar-12   	     420	    554181 ns/op	  823863 B/op	   19540 allocs/op
+BenchmarkFree/engine/host-calls-value-12    	     378	    625282 ns/op	  903883 B/op	   29540 allocs/op
+BenchmarkFree/engine/stdlib-strings-12      	     922	    251945 ns/op	  200777 B/op	    9441 allocs/op
+BenchmarkFree/vm/scalar-loop-12             	     298	    789579 ns/op	  979826 B/op	   39256 allocs/op
+BenchmarkFree/vm/filter-loop-12             	     421	    571638 ns/op	  313952 B/op	   19506 allocs/op
+BenchmarkFree/vm/object-build-12            	     619	    391576 ns/op	  514248 B/op	   16897 allocs/op
+BenchmarkFree/vm/nested-output-12           	    1460	    159373 ns/op	  240784 B/op	    5997 allocs/op
+BenchmarkFree/vm/sort-collect-12            	     483	    477875 ns/op	  238313 B/op	    7839 allocs/op
+BenchmarkFree/vm/udf-calls-12               	     222	   1082378 ns/op	  899825 B/op	   29256 allocs/op
+BenchmarkFree/vm/udf-recursion-12           	     120	   1974522 ns/op	     328 B/op	      34 allocs/op
+BenchmarkFree/vm/host-calls-scalar-12       	     436	    554020 ns/op	  821881 B/op	   19511 allocs/op
+BenchmarkFree/vm/host-calls-value-12        	     384	    620337 ns/op	  901883 B/op	   29511 allocs/op
+BenchmarkFree/vm/stdlib-strings-12          	    1153	    204474 ns/op	  166304 B/op	    9404 allocs/op
+BenchmarkTiny/engine/tiny-constant-12       	  191328	      1251 ns/op	    1840 B/op	      30 allocs/op
+BenchmarkTiny/engine/tiny-arithmetic-12     	     708	    336679 ns/op	  176875 B/op	     385 allocs/op
+BenchmarkTiny/engine/tiny-object-12         	     720	    334710 ns/op	  177609 B/op	     401 allocs/op
+BenchmarkTiny/engine/tiny-udf-12            	     714	    333683 ns/op	  176885 B/op	     388 allocs/op
+BenchmarkTiny/engine/tiny-host-call-12      	     711	    335848 ns/op	  176979 B/op	     392 allocs/op
+BenchmarkTiny/engine/tiny-loop-12           	     716	    336803 ns/op	  177287 B/op	     395 allocs/op
+BenchmarkTiny/vm/tiny-constant-12           	 2848695	        84.12 ns/op	      64 B/op	       1 allocs/op
+BenchmarkTiny/vm/tiny-arithmetic-12         	 1904077	       125.2 ns/op	      64 B/op	       1 allocs/op
+BenchmarkTiny/vm/tiny-object-12             	 1000000	       216.3 ns/op	     248 B/op	       6 allocs/op
+BenchmarkTiny/vm/tiny-udf-12                	 1403366	       169.6 ns/op	      64 B/op	       1 allocs/op
+BenchmarkTiny/vm/tiny-host-call-12          	 1948656	       123.6 ns/op	      88 B/op	       2 allocs/op
+BenchmarkTiny/vm/tiny-loop-12               	  618436	       417.7 ns/op	     464 B/op	       7 allocs/op
+BenchmarkResources/engine/res-loop/n=1-12   	     693	    339855 ns/op	         0 extra-close/op	         0 leaked/op	  177579 B/op	     399 allocs/op
+BenchmarkResources/engine/res-loop/n=10-12  	     709	    338463 ns/op	         0 extra-close/op	         0 leaked/op	  178679 B/op	     410 allocs/op
+BenchmarkResources/engine/res-loop/n=100-12 	     690	    348656 ns/op	         0 extra-close/op	         0 leaked/op	  194137 B/op	     509 allocs/op
+BenchmarkResources/engine/res-loop/n=1000-12         	     508	    469395 ns/op	         0 extra-close/op	         0 leaked/op	  335442 B/op	    2909 allocs/op
+BenchmarkResources/engine/res-result/n=10-12         	     715	    335682 ns/op	         0 extra-close/op	         0 leaked/op	  178643 B/op	     419 allocs/op
+BenchmarkResources/engine/res-result/n=1000-12       	     528	    458715 ns/op	         0 extra-close/op	         0 leaked/op	  342670 B/op	    3908 allocs/op
+BenchmarkResources/engine/res-released/n=10-12       	     685	    337155 ns/op	         0 extra-close/op	         0 leaked/op	  178063 B/op	     408 allocs/op
+BenchmarkResources/engine/res-released/n=1000-12     	     490	    477078 ns/op	         0 extra-close/op	         0 leaked/op	  276190 B/op	    2899 allocs/op
+BenchmarkResources/engine/cursor/n=10-12             	     710	    340438 ns/op	         0 extra-close/op	         0 leaked/op	  181614 B/op	     456 allocs/op
+BenchmarkResources/engine/cursor/n=1000-12           	     328	    721980 ns/op	         0 extra-close/op	         0 leaked/op	  640191 B/op	    7892 allocs/op
+BenchmarkResources/engine/one-resource-plus-scalar-loop-12         	     300	    803149 ns/op	         0 extra-close/op	         0 leaked/op	  982042 B/op	   39290 allocs/op
+BenchmarkResources/vm/res-loop/n=1-12                              	  480584	       468.1 ns/op	         0 extra-close/op	         0 leaked/op	     632 B/op	      10 allocs/op
+BenchmarkResources/vm/res-loop/n=10-12                             	  156381	      1475 ns/op	         0 extra-close/op	         0 leaked/op	    1736 B/op	      22 allocs/op
+BenchmarkResources/vm/res-loop/n=100-12                            	   20961	     11463 ns/op	         0 extra-close/op	         0 leaked/op	   16808 B/op	     118 allocs/op
+BenchmarkResources/vm/res-loop/n=1000-12                           	    2106	    109152 ns/op	         0 extra-close/op	         0 leaked/op	  154480 B/op	    2513 allocs/op
+BenchmarkResources/vm/res-result/n=10-12                           	  171061	      1340 ns/op	         0 extra-close/op	         0 leaked/op	    1736 B/op	      22 allocs/op
+BenchmarkResources/vm/res-result/n=1000-12                         	    2527	     97211 ns/op	         0 extra-close/op	         0 leaked/op	  154480 B/op	    2513 allocs/op
+BenchmarkResources/vm/res-released/n=10-12                         	  166407	      1410 ns/op	         0 extra-close/op	         0 leaked/op	    1064 B/op	      19 allocs/op
+BenchmarkResources/vm/res-released/n=1000-12                       	    2019	    117506 ns/op	         0 extra-close/op	         0 leaked/op	   95184 B/op	    2504 allocs/op
+BenchmarkResources/vm/cursor/n=10-12                               	   58044	      4031 ns/op	         0 extra-close/op	         0 leaked/op	    4744 B/op	      69 allocs/op
+BenchmarkResources/vm/cursor/n=1000-12                             	     634	    374820 ns/op	         0 extra-close/op	         0 leaked/op	  463192 B/op	    7505 allocs/op
+BenchmarkResources/vm/one-resource-plus-scalar-loop-12             	     297	    795033 ns/op	         0 extra-close/op	         0 leaked/op	  980050 B/op	   39261 allocs/op
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x1/experiments/workloads
+cpu: Apple M2 Max
+BenchmarkFree/engine/scalar-loop-12         	     289	    823770 ns/op	  982106 B/op	   39285 allocs/op
+BenchmarkFree/engine/filter-loop-12         	     412	    579615 ns/op	  315876 B/op	   19535 allocs/op
+BenchmarkFree/engine/object-build-12        	     193	   1233580 ns/op	 1723772 B/op	   35932 allocs/op
+BenchmarkFree/engine/nested-output-12       	     369	    644430 ns/op	 1043597 B/op	   16272 allocs/op
+BenchmarkFree/engine/sort-collect-12        	     284	    838976 ns/op	  419457 B/op	    8295 allocs/op
+BenchmarkFree/engine/udf-calls-12           	     217	   1075831 ns/op	  901809 B/op	   29285 allocs/op
+BenchmarkFree/engine/udf-recursion-12       	     120	   1982528 ns/op	    2105 B/op	      63 allocs/op
+BenchmarkFree/engine/host-calls-scalar-12   	     418	    558361 ns/op	  823864 B/op	   19540 allocs/op
+BenchmarkFree/engine/host-calls-value-12    	     381	    633028 ns/op	  903885 B/op	   29540 allocs/op
+BenchmarkFree/engine/stdlib-strings-12      	     920	    249911 ns/op	  200776 B/op	    9441 allocs/op
+BenchmarkFree/vm/scalar-loop-12             	     297	    796800 ns/op	  979826 B/op	   39256 allocs/op
+BenchmarkFree/vm/filter-loop-12             	     412	    570809 ns/op	  313953 B/op	   19506 allocs/op
+BenchmarkFree/vm/object-build-12            	     608	    393275 ns/op	  514248 B/op	   16897 allocs/op
+BenchmarkFree/vm/nested-output-12           	    1480	    163875 ns/op	  240784 B/op	    5997 allocs/op
+BenchmarkFree/vm/sort-collect-12            	     487	    481769 ns/op	  238313 B/op	    7839 allocs/op
+BenchmarkFree/vm/udf-calls-12               	     220	   1071946 ns/op	  899826 B/op	   29256 allocs/op
+BenchmarkFree/vm/udf-recursion-12           	     120	   1982861 ns/op	     328 B/op	      34 allocs/op
+BenchmarkFree/vm/host-calls-scalar-12       	     435	    549583 ns/op	  821881 B/op	   19511 allocs/op
+BenchmarkFree/vm/host-calls-value-12        	     387	    612559 ns/op	  901883 B/op	   29511 allocs/op
+BenchmarkFree/vm/stdlib-strings-12          	    1171	    202957 ns/op	  166304 B/op	    9404 allocs/op
+BenchmarkTiny/engine/tiny-constant-12       	  198116	      1236 ns/op	    1840 B/op	      30 allocs/op
+BenchmarkTiny/engine/tiny-arithmetic-12     	     704	    337419 ns/op	  176907 B/op	     390 allocs/op
+BenchmarkTiny/engine/tiny-object-12         	     726	    334322 ns/op	  177607 B/op	     400 allocs/op
+BenchmarkTiny/engine/tiny-udf-12            	     715	    346695 ns/op	  176885 B/op	     386 allocs/op
+BenchmarkTiny/engine/tiny-host-call-12      	     692	    358614 ns/op	  176967 B/op	     390 allocs/op
+BenchmarkTiny/engine/tiny-loop-12           	     679	    340513 ns/op	  177278 B/op	     392 allocs/op
+BenchmarkTiny/vm/tiny-constant-12           	 2825802	        83.97 ns/op	      64 B/op	       1 allocs/op
+BenchmarkTiny/vm/tiny-arithmetic-12         	 1909669	       124.3 ns/op	      64 B/op	       1 allocs/op
+BenchmarkTiny/vm/tiny-object-12             	 1000000	       215.5 ns/op	     248 B/op	       6 allocs/op
+BenchmarkTiny/vm/tiny-udf-12                	 1394523	       170.1 ns/op	      64 B/op	       1 allocs/op
+BenchmarkTiny/vm/tiny-host-call-12          	 1950222	       124.1 ns/op	      88 B/op	       2 allocs/op
+BenchmarkTiny/vm/tiny-loop-12               	  594328	       418.0 ns/op	     464 B/op	       7 allocs/op
+BenchmarkResources/engine/res-loop/n=1-12   	     690	    335948 ns/op	         0 extra-close/op	         0 leaked/op	  177576 B/op	     399 allocs/op
+BenchmarkResources/engine/res-loop/n=10-12  	     681	    343009 ns/op	         0 extra-close/op	         0 leaked/op	  178697 B/op	     414 allocs/op
+BenchmarkResources/engine/res-loop/n=100-12 	     684	    343909 ns/op	         0 extra-close/op	         0 leaked/op	  194146 B/op	     510 allocs/op
+BenchmarkResources/engine/res-loop/n=1000-12         	     518	    468662 ns/op	         0 extra-close/op	         0 leaked/op	  335451 B/op	    2908 allocs/op
+BenchmarkResources/engine/res-result/n=10-12         	     714	    335791 ns/op	         0 extra-close/op	         0 leaked/op	  178645 B/op	     420 allocs/op
+BenchmarkResources/engine/res-result/n=1000-12       	     525	    452105 ns/op	         0 extra-close/op	         0 leaked/op	  342660 B/op	    3905 allocs/op
+BenchmarkResources/engine/res-released/n=10-12       	     686	    336507 ns/op	         0 extra-close/op	         0 leaked/op	  178067 B/op	     408 allocs/op
+BenchmarkResources/engine/res-released/n=1000-12     	     499	    476791 ns/op	         0 extra-close/op	         0 leaked/op	  276211 B/op	    2901 allocs/op
+BenchmarkResources/engine/cursor/n=10-12             	     696	    337207 ns/op	         0 extra-close/op	         0 leaked/op	  181611 B/op	     455 allocs/op
+BenchmarkResources/engine/cursor/n=1000-12           	     331	    725861 ns/op	         0 extra-close/op	         0 leaked/op	  640202 B/op	    7893 allocs/op
+BenchmarkResources/engine/one-resource-plus-scalar-loop-12         	     297	    805869 ns/op	         0 extra-close/op	         0 leaked/op	  982047 B/op	   39290 allocs/op
+BenchmarkResources/vm/res-loop/n=1-12                              	  457861	       456.7 ns/op	         0 extra-close/op	         0 leaked/op	     632 B/op	      10 allocs/op
+BenchmarkResources/vm/res-loop/n=10-12                             	  156744	      1473 ns/op	         0 extra-close/op	         0 leaked/op	    1736 B/op	      22 allocs/op
+BenchmarkResources/vm/res-loop/n=100-12                            	   21021	     11475 ns/op	         0 extra-close/op	         0 leaked/op	   16808 B/op	     118 allocs/op
+BenchmarkResources/vm/res-loop/n=1000-12                           	    2131	    109987 ns/op	         0 extra-close/op	         0 leaked/op	  154480 B/op	    2513 allocs/op
+BenchmarkResources/vm/res-result/n=10-12                           	  171290	      1353 ns/op	         0 extra-close/op	         0 leaked/op	    1736 B/op	      22 allocs/op
+BenchmarkResources/vm/res-result/n=1000-12                         	    2358	     97540 ns/op	         0 extra-close/op	         0 leaked/op	  154480 B/op	    2513 allocs/op
+BenchmarkResources/vm/res-released/n=10-12                         	  161360	      1423 ns/op	         0 extra-close/op	         0 leaked/op	    1064 B/op	      19 allocs/op
+BenchmarkResources/vm/res-released/n=1000-12                       	    1910	    117923 ns/op	         0 extra-close/op	         0 leaked/op	   95184 B/op	    2504 allocs/op
+BenchmarkResources/vm/cursor/n=10-12                               	   59586	      4055 ns/op	         0 extra-close/op	         0 leaked/op	    4744 B/op	      69 allocs/op
+BenchmarkResources/vm/cursor/n=1000-12                             	     622	    379533 ns/op	         0 extra-close/op	         0 leaked/op	  463192 B/op	    7505 allocs/op
+BenchmarkResources/vm/one-resource-plus-scalar-loop-12             	     298	    796400 ns/op	         0 extra-close/op	         0 leaked/op	  980049 B/op	   39261 allocs/op
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x1/experiments/workloads
+cpu: Apple M2 Max
+BenchmarkFree/engine/scalar-loop-12         	     290	    806858 ns/op	  982081 B/op	   39285 allocs/op
+BenchmarkFree/engine/filter-loop-12         	     412	    577622 ns/op	  315871 B/op	   19535 allocs/op
+BenchmarkFree/engine/object-build-12        	     193	   1238739 ns/op	 1723783 B/op	   35932 allocs/op
+BenchmarkFree/engine/nested-output-12       	     368	    651225 ns/op	 1043601 B/op	   16272 allocs/op
+BenchmarkFree/engine/sort-collect-12        	     284	    832868 ns/op	  419440 B/op	    8293 allocs/op
+BenchmarkFree/engine/udf-calls-12           	     214	   1103892 ns/op	  901811 B/op	   29285 allocs/op
+BenchmarkFree/engine/udf-recursion-12       	     121	   1972542 ns/op	    2104 B/op	      63 allocs/op
+BenchmarkFree/engine/host-calls-scalar-12   	     429	    558661 ns/op	  823867 B/op	   19540 allocs/op
+BenchmarkFree/engine/host-calls-value-12    	     384	    630935 ns/op	  903885 B/op	   29540 allocs/op
+BenchmarkFree/engine/stdlib-strings-12      	     928	    250627 ns/op	  200778 B/op	    9441 allocs/op
+BenchmarkFree/vm/scalar-loop-12             	     306	    790051 ns/op	  979825 B/op	   39256 allocs/op
+BenchmarkFree/vm/filter-loop-12             	     410	    570840 ns/op	  313952 B/op	   19506 allocs/op
+BenchmarkFree/vm/object-build-12            	     609	    390702 ns/op	  514248 B/op	   16897 allocs/op
+BenchmarkFree/vm/nested-output-12           	    1478	    159166 ns/op	  240784 B/op	    5997 allocs/op
+BenchmarkFree/vm/sort-collect-12            	     481	    480309 ns/op	  238312 B/op	    7839 allocs/op
+BenchmarkFree/vm/udf-calls-12               	     216	   1104918 ns/op	  899825 B/op	   29256 allocs/op
+BenchmarkFree/vm/udf-recursion-12           	     121	   1972404 ns/op	     328 B/op	      34 allocs/op
+BenchmarkFree/vm/host-calls-scalar-12       	     439	    551327 ns/op	  821881 B/op	   19511 allocs/op
+BenchmarkFree/vm/host-calls-value-12        	     379	    623907 ns/op	  901882 B/op	   29511 allocs/op
+BenchmarkFree/vm/stdlib-strings-12          	    1147	    205490 ns/op	  166304 B/op	    9404 allocs/op
+BenchmarkTiny/engine/tiny-constant-12       	  193238	      1244 ns/op	    1840 B/op	      30 allocs/op
+BenchmarkTiny/engine/tiny-arithmetic-12     	     714	    331775 ns/op	  176883 B/op	     388 allocs/op
+BenchmarkTiny/engine/tiny-object-12         	     712	    332274 ns/op	  177611 B/op	     400 allocs/op
+BenchmarkTiny/engine/tiny-udf-12            	     706	    329893 ns/op	  176862 B/op	     384 allocs/op
+BenchmarkTiny/engine/tiny-host-call-12      	     733	    333070 ns/op	  176964 B/op	     389 allocs/op
+BenchmarkTiny/engine/tiny-loop-12           	     721	    335304 ns/op	  177281 B/op	     393 allocs/op
+BenchmarkTiny/vm/tiny-constant-12           	 2808025	        84.49 ns/op	      64 B/op	       1 allocs/op
+BenchmarkTiny/vm/tiny-arithmetic-12         	 1887138	       126.5 ns/op	      64 B/op	       1 allocs/op
+BenchmarkTiny/vm/tiny-object-12             	 1000000	       217.2 ns/op	     248 B/op	       6 allocs/op
+BenchmarkTiny/vm/tiny-udf-12                	 1388746	       172.8 ns/op	      64 B/op	       1 allocs/op
+BenchmarkTiny/vm/tiny-host-call-12          	 1896192	       126.5 ns/op	      88 B/op	       2 allocs/op
+BenchmarkTiny/vm/tiny-loop-12               	  586587	       419.8 ns/op	     464 B/op	       7 allocs/op
+BenchmarkResources/engine/res-loop/n=1-12   	     710	    329924 ns/op	         0 extra-close/op	         0 leaked/op	  177589 B/op	     401 allocs/op
+BenchmarkResources/engine/res-loop/n=10-12  	     702	    334341 ns/op	         0 extra-close/op	         0 leaked/op	  178698 B/op	     414 allocs/op
+BenchmarkResources/engine/res-loop/n=100-12 	     691	    345074 ns/op	         0 extra-close/op	         0 leaked/op	  194154 B/op	     513 allocs/op
+BenchmarkResources/engine/res-loop/n=1000-12         	     512	    467367 ns/op	         0 extra-close/op	         0 leaked/op	  335432 B/op	    2905 allocs/op
+BenchmarkResources/engine/res-result/n=10-12         	     711	    333444 ns/op	         0 extra-close/op	         0 leaked/op	  178642 B/op	     419 allocs/op
+BenchmarkResources/engine/res-result/n=1000-12       	     516	    456718 ns/op	         0 extra-close/op	         0 leaked/op	  342658 B/op	    3905 allocs/op
+BenchmarkResources/engine/res-released/n=10-12       	     692	    334836 ns/op	         0 extra-close/op	         0 leaked/op	  178067 B/op	     409 allocs/op
+BenchmarkResources/engine/res-released/n=1000-12     	     489	    481789 ns/op	         0 extra-close/op	         0 leaked/op	  276204 B/op	    2901 allocs/op
+BenchmarkResources/engine/cursor/n=10-12             	     696	    334957 ns/op	         0 extra-close/op	         0 leaked/op	  181625 B/op	     456 allocs/op
+BenchmarkResources/engine/cursor/n=1000-12           	     332	    729836 ns/op	         0 extra-close/op	         0 leaked/op	  640171 B/op	    7887 allocs/op
+BenchmarkResources/engine/one-resource-plus-scalar-loop-12         	     298	    818333 ns/op	         0 extra-close/op	         0 leaked/op	  982045 B/op	   39290 allocs/op
+BenchmarkResources/vm/res-loop/n=1-12                              	  454237	       484.1 ns/op	         0 extra-close/op	         0 leaked/op	     632 B/op	      10 allocs/op
+BenchmarkResources/vm/res-loop/n=10-12                             	  155630	      1463 ns/op	         0 extra-close/op	         0 leaked/op	    1736 B/op	      22 allocs/op
+BenchmarkResources/vm/res-loop/n=100-12                            	   20887	     11464 ns/op	         0 extra-close/op	         0 leaked/op	   16808 B/op	     118 allocs/op
+BenchmarkResources/vm/res-loop/n=1000-12                           	    2120	    109553 ns/op	         0 extra-close/op	         0 leaked/op	  154480 B/op	    2513 allocs/op
+BenchmarkResources/vm/res-result/n=10-12                           	  172395	      1346 ns/op	         0 extra-close/op	         0 leaked/op	    1736 B/op	      22 allocs/op
+BenchmarkResources/vm/res-result/n=1000-12                         	    2428	     98116 ns/op	         0 extra-close/op	         0 leaked/op	  154480 B/op	    2513 allocs/op
+BenchmarkResources/vm/res-released/n=10-12                         	  165738	      1418 ns/op	         0 extra-close/op	         0 leaked/op	    1064 B/op	      19 allocs/op
+BenchmarkResources/vm/res-released/n=1000-12                       	    2031	    118383 ns/op	         0 extra-close/op	         0 leaked/op	   95184 B/op	    2504 allocs/op
+BenchmarkResources/vm/cursor/n=10-12                               	   56835	      4074 ns/op	         0 extra-close/op	         0 leaked/op	    4744 B/op	      69 allocs/op
+BenchmarkResources/vm/cursor/n=1000-12                             	     615	    389757 ns/op	         0 extra-close/op	         0 leaked/op	  463192 B/op	    7505 allocs/op
+BenchmarkResources/vm/one-resource-plus-scalar-loop-12             	     297	    794384 ns/op	         0 extra-close/op	         0 leaked/op	  980049 B/op	   39261 allocs/op
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x1/experiments/workloads
+cpu: Apple M2 Max
+BenchmarkFree/engine/scalar-loop-12         	     290	    816252 ns/op	  982084 B/op	   39285 allocs/op
+BenchmarkFree/engine/filter-loop-12         	     399	    583839 ns/op	  315870 B/op	   19535 allocs/op
+BenchmarkFree/engine/object-build-12        	     189	   1241338 ns/op	 1723780 B/op	   35932 allocs/op
+BenchmarkFree/engine/nested-output-12       	     366	    651973 ns/op	 1043603 B/op	   16272 allocs/op
+BenchmarkFree/engine/sort-collect-12        	     284	    836362 ns/op	  419416 B/op	    8287 allocs/op
+BenchmarkFree/engine/udf-calls-12           	     218	   1082978 ns/op	  901810 B/op	   29285 allocs/op
+BenchmarkFree/engine/udf-recursion-12       	     121	   1961788 ns/op	    2104 B/op	      63 allocs/op
+BenchmarkFree/engine/host-calls-scalar-12   	     426	    555898 ns/op	  823864 B/op	   19540 allocs/op
+BenchmarkFree/engine/host-calls-value-12    	     386	    635636 ns/op	  903884 B/op	   29540 allocs/op
+BenchmarkFree/engine/stdlib-strings-12      	     914	    252074 ns/op	  200779 B/op	    9441 allocs/op
+BenchmarkFree/vm/scalar-loop-12             	     303	    788329 ns/op	  979826 B/op	   39256 allocs/op
+BenchmarkFree/vm/filter-loop-12             	     412	    568281 ns/op	  313952 B/op	   19506 allocs/op
+BenchmarkFree/vm/object-build-12            	     615	    391573 ns/op	  514248 B/op	   16897 allocs/op
+BenchmarkFree/vm/nested-output-12           	    1431	    160281 ns/op	  240784 B/op	    5997 allocs/op
+BenchmarkFree/vm/sort-collect-12            	     481	    481266 ns/op	  238312 B/op	    7839 allocs/op
+BenchmarkFree/vm/udf-calls-12               	     219	   1081041 ns/op	  899826 B/op	   29256 allocs/op
+BenchmarkFree/vm/udf-recursion-12           	     121	   1965282 ns/op	     328 B/op	      34 allocs/op
+BenchmarkFree/vm/host-calls-scalar-12       	     433	    545404 ns/op	  821882 B/op	   19511 allocs/op
+BenchmarkFree/vm/host-calls-value-12        	     380	    622896 ns/op	  901882 B/op	   29511 allocs/op
+BenchmarkFree/vm/stdlib-strings-12          	    1138	    205982 ns/op	  166304 B/op	    9404 allocs/op
+BenchmarkTiny/engine/tiny-constant-12       	  190603	      1229 ns/op	    1840 B/op	      30 allocs/op
+BenchmarkTiny/engine/tiny-arithmetic-12     	     720	    331296 ns/op	  176896 B/op	     388 allocs/op
+BenchmarkTiny/engine/tiny-object-12         	     723	    332624 ns/op	  177610 B/op	     398 allocs/op
+BenchmarkTiny/engine/tiny-udf-12            	     736	    329713 ns/op	  176885 B/op	     387 allocs/op
+BenchmarkTiny/engine/tiny-host-call-12      	     726	    328586 ns/op	  176959 B/op	     388 allocs/op
+BenchmarkTiny/engine/tiny-loop-12           	     726	    330908 ns/op	  177286 B/op	     394 allocs/op
+BenchmarkTiny/vm/tiny-constant-12           	 2833695	        84.79 ns/op	      64 B/op	       1 allocs/op
+BenchmarkTiny/vm/tiny-arithmetic-12         	 1914985	       124.7 ns/op	      64 B/op	       1 allocs/op
+BenchmarkTiny/vm/tiny-object-12             	 1000000	       213.1 ns/op	     248 B/op	       6 allocs/op
+BenchmarkTiny/vm/tiny-udf-12                	 1386439	       170.8 ns/op	      64 B/op	       1 allocs/op
+BenchmarkTiny/vm/tiny-host-call-12          	 1938247	       124.8 ns/op	      88 B/op	       2 allocs/op
+BenchmarkTiny/vm/tiny-loop-12               	  594837	       414.1 ns/op	     464 B/op	       7 allocs/op
+BenchmarkResources/engine/res-loop/n=1-12   	     692	    335103 ns/op	         0 extra-close/op	         0 leaked/op	  177558 B/op	     395 allocs/op
+BenchmarkResources/engine/res-loop/n=10-12  	     720	    337868 ns/op	         0 extra-close/op	         0 leaked/op	  178687 B/op	     411 allocs/op
+BenchmarkResources/engine/res-loop/n=100-12 	     686	    347626 ns/op	         0 extra-close/op	         0 leaked/op	  194152 B/op	     510 allocs/op
+BenchmarkResources/engine/res-loop/n=1000-12         	     492	    469385 ns/op	         0 extra-close/op	         0 leaked/op	  335430 B/op	    2906 allocs/op
+BenchmarkResources/engine/res-result/n=10-12         	     703	    332947 ns/op	         0 extra-close/op	         0 leaked/op	  178644 B/op	     419 allocs/op
+BenchmarkResources/engine/res-result/n=1000-12       	     529	    457438 ns/op	         0 extra-close/op	         0 leaked/op	  342684 B/op	    3908 allocs/op
+BenchmarkResources/engine/res-released/n=10-12       	     697	    336115 ns/op	         0 extra-close/op	         0 leaked/op	  178091 B/op	     413 allocs/op
+BenchmarkResources/engine/res-released/n=1000-12     	     488	    478303 ns/op	         0 extra-close/op	         0 leaked/op	  276202 B/op	    2900 allocs/op
+BenchmarkResources/engine/cursor/n=10-12             	     704	    338471 ns/op	         0 extra-close/op	         0 leaked/op	  181623 B/op	     457 allocs/op
+BenchmarkResources/engine/cursor/n=1000-12           	     328	    728439 ns/op	         0 extra-close/op	         0 leaked/op	  640236 B/op	    7899 allocs/op
+BenchmarkResources/engine/one-resource-plus-scalar-loop-12         	     298	    793466 ns/op	         0 extra-close/op	         0 leaked/op	  982043 B/op	   39290 allocs/op
+BenchmarkResources/vm/res-loop/n=1-12                              	  465958	       460.4 ns/op	         0 extra-close/op	         0 leaked/op	     632 B/op	      10 allocs/op
+BenchmarkResources/vm/res-loop/n=10-12                             	  159108	      1468 ns/op	         0 extra-close/op	         0 leaked/op	    1736 B/op	      22 allocs/op
+BenchmarkResources/vm/res-loop/n=100-12                            	   20912	     11206 ns/op	         0 extra-close/op	         0 leaked/op	   16808 B/op	     118 allocs/op
+BenchmarkResources/vm/res-loop/n=1000-12                           	    2107	    109563 ns/op	         0 extra-close/op	         0 leaked/op	  154480 B/op	    2513 allocs/op
+BenchmarkResources/vm/res-result/n=10-12                           	  173857	      1342 ns/op	         0 extra-close/op	         0 leaked/op	    1736 B/op	      22 allocs/op
+BenchmarkResources/vm/res-result/n=1000-12                         	    2392	     96707 ns/op	         0 extra-close/op	         0 leaked/op	  154480 B/op	    2513 allocs/op
+BenchmarkResources/vm/res-released/n=10-12                         	  162727	      1420 ns/op	         0 extra-close/op	         0 leaked/op	    1064 B/op	      19 allocs/op
+BenchmarkResources/vm/res-released/n=1000-12                       	    1988	    117873 ns/op	         0 extra-close/op	         0 leaked/op	   95184 B/op	    2504 allocs/op
+BenchmarkResources/vm/cursor/n=10-12                               	   59522	      4045 ns/op	         0 extra-close/op	         0 leaked/op	    4744 B/op	      69 allocs/op
+BenchmarkResources/vm/cursor/n=1000-12                             	     618	    378811 ns/op	         0 extra-close/op	         0 leaked/op	  463192 B/op	    7505 allocs/op
+BenchmarkResources/vm/one-resource-plus-scalar-loop-12             	     301	    795403 ns/op	         0 extra-close/op	         0 leaked/op	  980050 B/op	   39261 allocs/op
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x1/experiments/workloads
+cpu: Apple M2 Max
+BenchmarkFree/engine/scalar-loop-12         	     291	    822949 ns/op	  982100 B/op	   39285 allocs/op
+BenchmarkFree/engine/filter-loop-12         	     411	    580145 ns/op	  315876 B/op	   19535 allocs/op
+BenchmarkFree/engine/object-build-12        	     190	   1251334 ns/op	 1723810 B/op	   35932 allocs/op
+BenchmarkFree/engine/nested-output-12       	     366	    648371 ns/op	 1043608 B/op	   16272 allocs/op
+BenchmarkFree/engine/sort-collect-12        	     284	    836130 ns/op	  419429 B/op	    8290 allocs/op
+BenchmarkFree/engine/udf-calls-12           	     216	   1097527 ns/op	  901810 B/op	   29285 allocs/op
+BenchmarkFree/engine/udf-recursion-12       	     120	   1983014 ns/op	    2106 B/op	      63 allocs/op
+BenchmarkFree/engine/host-calls-scalar-12   	     416	    562607 ns/op	  823868 B/op	   19540 allocs/op
+BenchmarkFree/engine/host-calls-value-12    	     380	    629992 ns/op	  903882 B/op	   29540 allocs/op
+BenchmarkFree/engine/stdlib-strings-12      	     918	    252818 ns/op	  200779 B/op	    9441 allocs/op
+BenchmarkFree/vm/scalar-loop-12             	     297	    786181 ns/op	  979827 B/op	   39256 allocs/op
+BenchmarkFree/vm/filter-loop-12             	     412	    573092 ns/op	  313953 B/op	   19506 allocs/op
+BenchmarkFree/vm/object-build-12            	     612	    392458 ns/op	  514249 B/op	   16897 allocs/op
+BenchmarkFree/vm/nested-output-12           	    1444	    159861 ns/op	  240784 B/op	    5997 allocs/op
+BenchmarkFree/vm/sort-collect-12            	     489	    481173 ns/op	  238312 B/op	    7839 allocs/op
+BenchmarkFree/vm/udf-calls-12               	     217	   1093292 ns/op	  899827 B/op	   29256 allocs/op
+BenchmarkFree/vm/udf-recursion-12           	     120	   1984086 ns/op	     328 B/op	      34 allocs/op
+BenchmarkFree/vm/host-calls-scalar-12       	     429	    552927 ns/op	  821881 B/op	   19511 allocs/op
+BenchmarkFree/vm/host-calls-value-12        	     387	    620131 ns/op	  901882 B/op	   29511 allocs/op
+BenchmarkFree/vm/stdlib-strings-12          	    1137	    206789 ns/op	  166304 B/op	    9404 allocs/op
+BenchmarkTiny/engine/tiny-constant-12       	  190988	      1249 ns/op	    1840 B/op	      30 allocs/op
+BenchmarkTiny/engine/tiny-arithmetic-12     	     702	    335543 ns/op	  176886 B/op	     387 allocs/op
+BenchmarkTiny/engine/tiny-object-12         	     704	    336621 ns/op	  177593 B/op	     398 allocs/op
+BenchmarkTiny/engine/tiny-udf-12            	     717	    336222 ns/op	  176872 B/op	     386 allocs/op
+BenchmarkTiny/engine/tiny-host-call-12      	     718	    333971 ns/op	  176956 B/op	     388 allocs/op
+BenchmarkTiny/engine/tiny-loop-12           	     710	    335972 ns/op	  177267 B/op	     390 allocs/op
+BenchmarkTiny/vm/tiny-constant-12           	 2829031	        82.82 ns/op	      64 B/op	       1 allocs/op
+BenchmarkTiny/vm/tiny-arithmetic-12         	 1908081	       125.0 ns/op	      64 B/op	       1 allocs/op
+BenchmarkTiny/vm/tiny-object-12             	 1000000	       217.9 ns/op	     248 B/op	       6 allocs/op
+BenchmarkTiny/vm/tiny-udf-12                	 1397880	       169.9 ns/op	      64 B/op	       1 allocs/op
+BenchmarkTiny/vm/tiny-host-call-12          	 1921610	       123.9 ns/op	      88 B/op	       2 allocs/op
+BenchmarkTiny/vm/tiny-loop-12               	  605492	       413.7 ns/op	     464 B/op	       7 allocs/op
+BenchmarkResources/engine/res-loop/n=1-12   	     681	    340006 ns/op	         0 extra-close/op	         0 leaked/op	  177587 B/op	     401 allocs/op
+BenchmarkResources/engine/res-loop/n=10-12  	     698	    338084 ns/op	         0 extra-close/op	         0 leaked/op	  178680 B/op	     411 allocs/op
+BenchmarkResources/engine/res-loop/n=100-12 	     684	    351292 ns/op	         0 extra-close/op	         0 leaked/op	  194141 B/op	     510 allocs/op
+BenchmarkResources/engine/res-loop/n=1000-12         	     510	    470304 ns/op	         0 extra-close/op	         0 leaked/op	  335434 B/op	    2907 allocs/op
+BenchmarkResources/engine/res-result/n=10-12         	     699	    336999 ns/op	         0 extra-close/op	         0 leaked/op	  178649 B/op	     420 allocs/op
+BenchmarkResources/engine/res-result/n=1000-12       	     524	    464532 ns/op	         0 extra-close/op	         0 leaked/op	  342670 B/op	    3907 allocs/op
+BenchmarkResources/engine/res-released/n=10-12       	     702	    334937 ns/op	         0 extra-close/op	         0 leaked/op	  178082 B/op	     412 allocs/op
+BenchmarkResources/engine/res-released/n=1000-12     	     504	    478889 ns/op	         0 extra-close/op	         0 leaked/op	  276206 B/op	    2901 allocs/op
+BenchmarkResources/engine/cursor/n=10-12             	     691	    341212 ns/op	         0 extra-close/op	         0 leaked/op	  181622 B/op	     456 allocs/op
+BenchmarkResources/engine/cursor/n=1000-12           	     325	    736211 ns/op	         0 extra-close/op	         0 leaked/op	  640210 B/op	    7894 allocs/op
+BenchmarkResources/engine/one-resource-plus-scalar-loop-12         	     295	    802854 ns/op	         0 extra-close/op	         0 leaked/op	  982048 B/op	   39290 allocs/op
+BenchmarkResources/vm/res-loop/n=1-12                              	  456067	       468.7 ns/op	         0 extra-close/op	         0 leaked/op	     632 B/op	      10 allocs/op
+BenchmarkResources/vm/res-loop/n=10-12                             	  158524	      1471 ns/op	         0 extra-close/op	         0 leaked/op	    1736 B/op	      22 allocs/op
+BenchmarkResources/vm/res-loop/n=100-12                            	   21512	     11421 ns/op	         0 extra-close/op	         0 leaked/op	   16808 B/op	     118 allocs/op
+BenchmarkResources/vm/res-loop/n=1000-12                           	    2068	    109805 ns/op	         0 extra-close/op	         0 leaked/op	  154480 B/op	    2513 allocs/op
+BenchmarkResources/vm/res-result/n=10-12                           	  169924	      1343 ns/op	         0 extra-close/op	         0 leaked/op	    1736 B/op	      22 allocs/op
+BenchmarkResources/vm/res-result/n=1000-12                         	    2401	     96463 ns/op	         0 extra-close/op	         0 leaked/op	  154480 B/op	    2513 allocs/op
+BenchmarkResources/vm/res-released/n=10-12                         	  165159	      1436 ns/op	         0 extra-close/op	         0 leaked/op	    1064 B/op	      19 allocs/op
+BenchmarkResources/vm/res-released/n=1000-12                       	    2014	    117373 ns/op	         0 extra-close/op	         0 leaked/op	   95184 B/op	    2504 allocs/op
+BenchmarkResources/vm/cursor/n=10-12                               	   58293	      4060 ns/op	         0 extra-close/op	         0 leaked/op	    4744 B/op	      69 allocs/op
+BenchmarkResources/vm/cursor/n=1000-12                             	     628	    382014 ns/op	         0 extra-close/op	         0 leaked/op	  463192 B/op	    7505 allocs/op
+BenchmarkResources/vm/one-resource-plus-scalar-loop-12             	     301	    798815 ns/op	         0 extra-close/op	         0 leaked/op	  980051 B/op	   39261 allocs/op

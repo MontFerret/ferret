@@ -1,0 +1,60 @@
+# CPU profile of BenchmarkFree/vm/host-calls-scalar on P1 run scope, type-inferred registration
+# samples inside the benchmarked call: 1.94s
+# of those, inside register-write helpers and lifetime code: 0.16s (8.2%)
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x1/experiments/workloads
+cpu: Apple M2 Max
+BenchmarkFree/vm/host-calls-scalar-12         	    1503	   2329017 ns/op	  821915 B/op	   19511 allocs/op
+File: p1-workloads.test
+Type: cpu
+Duration: 4.07s, Total samples = 3.49s (85.80%)
+Showing nodes accounting for 3.31s, 94.84% of 3.49s total
+Dropped 54 nodes (cum <= 0.02s)
+Showing top 45 nodes out of 132
+      flat  flat%   sum%        cum   cum%
+     0.81s 23.21% 23.21%      1.94s 55.59%  github.com/MontFerret/ferret/v2/pkg/vm.(*VM).runCore
+     0.42s 12.03% 35.24%      0.42s 12.03%  runtime.madvise
+     0.20s  5.73% 40.97%      0.32s  9.17%  runtime.mallocgcTinySC2
+     0.19s  5.44% 46.42%      0.25s  7.16%  runtime.tryDeferToSpanScan
+     0.17s  4.87% 51.29%      0.17s  4.87%  runtime.kevent
+     0.16s  4.58% 55.87%      0.27s  7.74%  runtime.scanObjectsSmall
+     0.12s  3.44% 59.31%      0.19s  5.44%  github.com/MontFerret/ferret/v2/pkg/vm.callCachedHostFunction
+     0.11s  3.15% 62.46%      0.11s  3.15%  runtime.usleep
+     0.10s  2.87% 65.33%      0.10s  2.87%  runtime.pthread_cond_wait
+     0.10s  2.87% 68.19%      0.10s  2.87%  runtime.pthread_kill
+     0.08s  2.29% 70.49%      0.26s  7.45%  github.com/MontFerret/ferret/v2/pkg/vm/internal/data.(*DataSet).Append
+     0.08s  2.29% 72.78%      0.18s  5.16%  runtime.scanObject
+     0.06s  1.72% 74.50%      0.08s  2.29%  runtime.typePointers.next
+     0.05s  1.43% 75.93%      0.05s  1.43%  github.com/MontFerret/ferret/v2/pkg/bytecode.FunctionID.InRange (inline)
+     0.04s  1.15% 77.08%      0.13s  3.72%  github.com/MontFerret/ferret/v2/pkg/vm.(*execState).writeProducedRegister
+     0.04s  1.15% 78.22%      0.04s  1.15%  github.com/MontFerret/ferret/v2/pkg/vm.executionCancellation.Check
+     0.04s  1.15% 79.37%      0.38s 10.89%  runtime.convT64
+     0.03s  0.86% 80.23%      0.14s  4.01%  gcWriteBarrier
+     0.03s  0.86% 81.09%      0.03s  0.86%  github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x1/experiments/workloads.(*Stats).Register.func1
+     0.03s  0.86% 81.95%      0.41s 11.75%  github.com/MontFerret/ferret/v2/pkg/runtime.(*RangeIterator).Next
+     0.03s  0.86% 82.81%      0.03s  0.86%  runtime.alignUp (inline)
+     0.03s  0.86% 83.67%      0.03s  0.86%  runtime.pthread_cond_signal
+     0.03s  0.86% 84.53%      0.03s  0.86%  runtime.pthread_cond_timedwait_relative_np
+     0.02s  0.57% 85.10%      0.02s  0.57%  github.com/MontFerret/ferret/v2/pkg/vm/internal/mem.CanTrackValue (inline)
+     0.02s  0.57% 85.67%      0.02s  0.57%  internal/runtime/atomic.(*Uint8).Load (inline)
+     0.02s  0.57% 86.25%      0.02s  0.57%  runtime.(*sweepLocked).sweep
+     0.02s  0.57% 86.82%      0.02s  0.57%  runtime.alignDown (inline)
+     0.02s  0.57% 87.39%      0.02s  0.57%  runtime.arenaIndex (inline)
+     0.02s  0.57% 87.97%      0.02s  0.57%  runtime.asyncPreempt
+     0.02s  0.57% 88.54%      0.02s  0.57%  runtime.getMCache (inline)
+     0.02s  0.57% 89.11%      0.02s  0.57%  runtime.greyobject
+     0.02s  0.57% 89.68%      0.04s  1.15%  runtime.heapArenaOf (inline)
+     0.02s  0.57% 90.26%      0.43s 12.32%  runtime.mallocgc
+     0.02s  0.57% 90.83%      0.07s  2.01%  runtime.mallocgcTinySlowPath
+     0.02s  0.57% 91.40%      0.02s  0.57%  runtime.memclrNoHeapPointers
+     0.02s  0.57% 91.98%      0.02s  0.57%  runtime.typePointers.nextFast (inline)
+     0.02s  0.57% 92.55%      0.15s  4.30%  runtime.wbBufFlush1
+     0.01s  0.29% 92.84%      0.05s  1.43%  runtime.(*wbBuf).get1 (inline)
+     0.01s  0.29% 93.12%      0.11s  3.15%  runtime.lock2
+     0.01s  0.29% 93.41%      0.06s  1.72%  runtime.mallocgcLarge
+     0.01s  0.29% 93.70%      0.02s  0.57%  runtime.mallocgcSmallScanNoHeader
+     0.01s  0.29% 93.98%      0.29s  8.31%  runtime.scanSpan
+     0.01s  0.29% 94.27%      0.02s  0.57%  runtime.scanblock
+     0.01s  0.29% 94.56%      0.04s  1.15%  runtime.stealWork
+     0.01s  0.29% 94.84%      0.02s  0.57%  runtime.tracebackPCs

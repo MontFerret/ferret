@@ -1,0 +1,7 @@
+# Load gate for the ferret benchmarks
+# A block is one run of one test binary. A block is discarded and repeated when the
+# one-minute load average rose above 7.0 while it ran, whatever it measured.
+blocks kept: 160
+blocks discarded and repeated: 16
+time spent waiting for the load to fall: 5m21s
+highest load average during a kept block: 7.0

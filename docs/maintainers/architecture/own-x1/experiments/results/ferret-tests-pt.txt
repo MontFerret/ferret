@@ -1,0 +1,10 @@
+# Ferret test suite on PT transition build, host functions rely on inference
+# packages ok: 81, failing: 3, failing top-level tests: 4
+# columns: test | first message
+FAIL	github.com/MontFerret/ferret/v2/pkg/engine	4.456s
+FAIL	github.com/MontFerret/ferret/v2/pkg/vm	1.882s
+FAIL	github.com/MontFerret/ferret/v2/test/integration/vm	18.600s
+TestLifecycle_ArrayPushDoesNotDeferTransferredResourceToResult | vm_lifecycle_test.go:272: expected result cleanup not to close transferred array value, got 1 closes
+TestLifecycle_ObjectSetConstDoesNotDeferTransferredResourceToResult | vm_lifecycle_test.go:349: expected result cleanup not to close transferred object value, got 1 closes
+TestSessionMsgpackEarlyAdoptionPreservesHookAndCleanupOrder | output_iterator_cancellation_test.go:375: hook and cleanup order: got [pre root pre array pre first post first pre second post second post array close iterator post root close second close first], wan…
+TestStdlibCompletesBeforeVMCancellationBoundary | stdlib_cancellation_test.go:48: stdlib did not complete: 0, iterator context changed, visits 0, closes 0
