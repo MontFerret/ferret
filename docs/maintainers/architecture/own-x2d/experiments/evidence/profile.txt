@@ -1,0 +1,39 @@
+CPU profiles of ordinary dispatch workloads. For each build: total samples, then every
+sampled function of the ownership package (flat and cumulative), if any.
+
+## b0 VM/native-fixed1-128
+Duration: 3.73s, Total samples = 4.08s (109.45%)
+Showing nodes accounting for 3.65s, 89.46% of 4.08s total
+
+## b0 VM/getter-128
+Duration: 3.93s, Total samples = 4.58s (116.48%)
+Showing nodes accounting for 4.12s, 89.96% of 4.58s total
+
+## b0 VM/capability-index-128
+Duration: 3.73s, Total samples = 4.16s (111.55%)
+Showing nodes accounting for 3.86s, 92.79% of 4.16s total
+
+## b0 VM/const
+Duration: 4.03s, Total samples = 4.39s (108.91%)
+Showing nodes accounting for 4.07s, 92.71% of 4.39s total
+
+## b4 VM/native-fixed1-128
+Duration: 3.73s, Total samples = 4.21s (113.01%)
+Showing nodes accounting for 3.92s, 93.11% of 4.21s total
+
+## b4 VM/getter-128
+Duration: 3.72s, Total samples = 4.39s (117.89%)
+Showing nodes accounting for 4.05s, 92.26% of 4.39s total
+
+## b4 VM/capability-index-128
+Duration: 3.73s, Total samples = 4.34s (116.46%)
+Showing nodes accounting for 4s, 92.17% of 4.34s total
+
+## b4 VM/const
+Duration: 3.92s, Total samples = 4.68s (119.27%)
+Showing nodes accounting for 4.34s, 92.74% of 4.68s total
+         0     0% 92.74%      0.03s  0.64%  github.com/MontFerret/ferret/v2/pkg/own.(*Result).Close
+         0     0% 92.74%      0.16s  3.42%  github.com/MontFerret/ferret/v2/pkg/own.(*authority).seal
+         0     0% 92.74%      0.15s  3.21%  github.com/MontFerret/ferret/v2/pkg/own.Begin
+         0     0% 92.74%      0.17s  3.63%  github.com/MontFerret/ferret/v2/pkg/own.Execution.HandoffInto
+

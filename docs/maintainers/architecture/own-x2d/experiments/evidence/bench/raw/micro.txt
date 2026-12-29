@@ -1,0 +1,720 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2d/experiments/own
+cpu: Apple M2 Max
+BenchmarkExecution/begin       	 9292220	        17.05 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin-2     	16062823	        10.97 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal           	 7035326	        26.10 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal-2         	 8912324	        20.21 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal+result+close           	 4656892	        39.79 ns/op	      72 B/op	       2 allocs/op
+BenchmarkExecution/begin+seal+result+close-2         	 6673927	        26.88 ns/op	      72 B/op	       2 allocs/op
+BenchmarkExecution/begin+seal+embedded-result+close           	 6725263	        27.83 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal+embedded-result+close-2         	 8612371	        20.66 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+abort                                	 7703569	        24.26 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+abort-2                              	 9554076	        18.69 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/carrier-only                              	16980265	        11.06 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/carrier-only-2                            	20694312	         7.575 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S2-embedded                               	 5716213	        31.52 ns/op	      96 B/op	       1 allocs/op
+BenchmarkEmptyScope/S2-embedded-2                             	 7361636	        24.80 ns/op	      96 B/op	       1 allocs/op
+BenchmarkEmptyScope/S1-separate                               	 8488380	        21.77 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S1-separate-2                             	11487588	        14.45 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S0-reference-footprint                    	 5647892	        32.11 ns/op	     112 B/op	       1 allocs/op
+BenchmarkEmptyScope/S0-reference-footprint-2                  	 7131724	        25.42 ns/op	     112 B/op	       1 allocs/op
+BenchmarkEmptyScope/callback-RunScope                         	 7181352	        29.68 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/callback-RunScope-2                       	 8576754	        21.18 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/unmanaged-context                         	53937302	         3.329 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEmptyScope/unmanaged-context-2                       	55005920	         3.260 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquisition/execution-first                          	 1000000	       172.9 ns/op	     240 B/op	       3 allocs/op
+BenchmarkAcquisition/execution-first-2                        	 1227651	       147.3 ns/op	     240 B/op	       3 allocs/op
+BenchmarkAcquisition/execution-128                            	   18110	      9906 ns/op	    8368 B/op	     130 allocs/op
+BenchmarkAcquisition/execution-128-2                          	   23486	      7611 ns/op	    8368 B/op	     130 allocs/op
+BenchmarkAcquisition/scope-first                              	 1000000	       188.9 ns/op	     224 B/op	       3 allocs/op
+BenchmarkAcquisition/scope-first-2                            	 1000000	       151.6 ns/op	     224 B/op	       3 allocs/op
+BenchmarkAcquisition/early-release                            	 2178408	        85.11 ns/op	      64 B/op	       1 allocs/op
+BenchmarkAcquisition/early-release-2                          	 2544926	        70.74 ns/op	      64 B/op	       1 allocs/op
+BenchmarkContextForwarding/parent                             	203871961	         0.8825 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/parent-2                           	203929418	         0.8827 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/authority                          	94389092	         1.912 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/authority-2                        	93620004	         1.912 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/scope-in-authority                 	61269628	         2.939 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/scope-in-authority-2               	61117098	         2.942 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/promoted-reference                 	16307978	        10.83 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/promoted-reference-2               	16382314	         9.732 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/stdlib-WithValue                   	16650607	         9.897 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/stdlib-WithValue-2                 	16620178	         9.764 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2d/experiments/own
+cpu: Apple M2 Max
+BenchmarkExecution/begin       	10532191	        16.94 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin-2     	14429822	        11.04 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal           	 7172695	        26.23 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal-2         	 8417294	        20.06 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal+result+close           	 4677976	        39.48 ns/op	      72 B/op	       2 allocs/op
+BenchmarkExecution/begin+seal+result+close-2         	 6171639	        26.99 ns/op	      72 B/op	       2 allocs/op
+BenchmarkExecution/begin+seal+embedded-result+close           	 6875816	        27.25 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal+embedded-result+close-2         	 8605046	        20.80 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+abort                                	 7830030	        23.92 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+abort-2                              	 9567301	        18.54 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/carrier-only                              	16374117	        11.38 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/carrier-only-2                            	24002934	         7.426 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S2-embedded                               	 5701562	        31.91 ns/op	      96 B/op	       1 allocs/op
+BenchmarkEmptyScope/S2-embedded-2                             	 7412109	        24.37 ns/op	      96 B/op	       1 allocs/op
+BenchmarkEmptyScope/S1-separate                               	 8572720	        22.25 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S1-separate-2                             	12590457	        14.10 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S0-reference-footprint                    	 5671456	        32.26 ns/op	     112 B/op	       1 allocs/op
+BenchmarkEmptyScope/S0-reference-footprint-2                  	 7148187	        25.61 ns/op	     112 B/op	       1 allocs/op
+BenchmarkEmptyScope/callback-RunScope                         	 7030551	        25.82 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/callback-RunScope-2                       	 8961354	        19.99 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/unmanaged-context                         	55708874	         3.234 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEmptyScope/unmanaged-context-2                       	55149170	         3.238 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquisition/execution-first                          	 1000000	       164.9 ns/op	     240 B/op	       3 allocs/op
+BenchmarkAcquisition/execution-first-2                        	 1276704	       140.5 ns/op	     240 B/op	       3 allocs/op
+BenchmarkAcquisition/execution-128                            	   19208	      9668 ns/op	    8368 B/op	     130 allocs/op
+BenchmarkAcquisition/execution-128-2                          	   23485	      7641 ns/op	    8368 B/op	     130 allocs/op
+BenchmarkAcquisition/scope-first                              	 1000000	       185.9 ns/op	     224 B/op	       3 allocs/op
+BenchmarkAcquisition/scope-first-2                            	 1000000	       151.9 ns/op	     224 B/op	       3 allocs/op
+BenchmarkAcquisition/early-release                            	 2219750	        84.31 ns/op	      64 B/op	       1 allocs/op
+BenchmarkAcquisition/early-release-2                          	 2533088	        70.94 ns/op	      64 B/op	       1 allocs/op
+BenchmarkContextForwarding/parent                             	204020430	         0.8825 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/parent-2                           	204126664	         0.8825 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/authority                          	94230574	         1.909 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/authority-2                        	94005037	         1.910 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/scope-in-authority                 	60353732	         2.945 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/scope-in-authority-2               	61048860	         2.950 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/promoted-reference                 	16378898	         9.664 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/promoted-reference-2               	16387472	        10.16 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/stdlib-WithValue                   	16679535	        10.31 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/stdlib-WithValue-2                 	16427479	        10.03 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2d/experiments/own
+cpu: Apple M2 Max
+BenchmarkExecution/begin       	10637328	        16.73 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin-2     	16161012	        11.10 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal           	 6915562	        26.75 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal-2         	 8839742	        20.26 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal+result+close           	 4701702	        39.42 ns/op	      72 B/op	       2 allocs/op
+BenchmarkExecution/begin+seal+result+close-2         	 6537559	        26.96 ns/op	      72 B/op	       2 allocs/op
+BenchmarkExecution/begin+seal+embedded-result+close           	 6731624	        27.84 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal+embedded-result+close-2         	 8512734	        20.89 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+abort                                	 7784091	        23.77 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+abort-2                              	 9676898	        18.56 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/carrier-only                              	16298257	        11.43 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/carrier-only-2                            	22771118	         7.384 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S2-embedded                               	 5768190	        31.36 ns/op	      96 B/op	       1 allocs/op
+BenchmarkEmptyScope/S2-embedded-2                             	 7279590	        24.78 ns/op	      96 B/op	       1 allocs/op
+BenchmarkEmptyScope/S1-separate                               	 8340154	        22.19 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S1-separate-2                             	12509881	        14.64 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S0-reference-footprint                    	 5673788	        31.98 ns/op	     112 B/op	       1 allocs/op
+BenchmarkEmptyScope/S0-reference-footprint-2                  	 6915938	        25.39 ns/op	     112 B/op	       1 allocs/op
+BenchmarkEmptyScope/callback-RunScope                         	 7056297	        25.78 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/callback-RunScope-2                       	 8770398	        19.99 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/unmanaged-context                         	55707426	         3.236 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEmptyScope/unmanaged-context-2                       	55502742	         3.241 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquisition/execution-first                          	 1000000	       164.3 ns/op	     240 B/op	       3 allocs/op
+BenchmarkAcquisition/execution-first-2                        	 1285375	       140.2 ns/op	     240 B/op	       3 allocs/op
+BenchmarkAcquisition/execution-128                            	   18967	      9661 ns/op	    8368 B/op	     130 allocs/op
+BenchmarkAcquisition/execution-128-2                          	   23402	      7672 ns/op	    8368 B/op	     130 allocs/op
+BenchmarkAcquisition/scope-first                              	 1000000	       186.4 ns/op	     224 B/op	       3 allocs/op
+BenchmarkAcquisition/scope-first-2                            	 1000000	       152.8 ns/op	     224 B/op	       3 allocs/op
+BenchmarkAcquisition/early-release                            	 2175502	        87.11 ns/op	      64 B/op	       1 allocs/op
+BenchmarkAcquisition/early-release-2                          	 2531500	        70.73 ns/op	      64 B/op	       1 allocs/op
+BenchmarkContextForwarding/parent                             	203995572	         0.8839 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/parent-2                           	203986808	         0.8821 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/authority                          	94095063	         1.916 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/authority-2                        	93980446	         1.914 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/scope-in-authority                 	61269649	         2.940 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/scope-in-authority-2               	61218409	         2.942 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/promoted-reference                 	16412126	         9.921 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/promoted-reference-2               	16366053	        10.08 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/stdlib-WithValue                   	16689524	         9.906 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/stdlib-WithValue-2                 	16644319	        10.58 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2d/experiments/own
+cpu: Apple M2 Max
+BenchmarkExecution/begin       	 9636468	        18.72 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin-2     	15444402	        12.17 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal           	 6752647	        28.79 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal-2         	 8340057	        21.57 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal+result+close           	 4262738	        43.87 ns/op	      72 B/op	       2 allocs/op
+BenchmarkExecution/begin+seal+result+close-2         	 6359374	        28.82 ns/op	      72 B/op	       2 allocs/op
+BenchmarkExecution/begin+seal+embedded-result+close           	 6261559	        30.16 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal+embedded-result+close-2         	 7765928	        22.30 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+abort                                	 6924907	        26.32 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+abort-2                              	 8836234	        19.92 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/carrier-only                              	14316628	        11.96 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/carrier-only-2                            	21687399	         8.394 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S2-embedded                               	 5245448	        33.59 ns/op	      96 B/op	       1 allocs/op
+BenchmarkEmptyScope/S2-embedded-2                             	 6909457	        26.11 ns/op	      96 B/op	       1 allocs/op
+BenchmarkEmptyScope/S1-separate                               	 7205763	        23.07 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S1-separate-2                             	11634826	        14.97 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S0-reference-footprint                    	 5248545	        34.51 ns/op	     112 B/op	       1 allocs/op
+BenchmarkEmptyScope/S0-reference-footprint-2                  	 5980711	        27.36 ns/op	     112 B/op	       1 allocs/op
+BenchmarkEmptyScope/callback-RunScope                         	 6383091	        28.13 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/callback-RunScope-2                       	 8245218	        21.20 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/unmanaged-context                         	54155697	         3.351 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEmptyScope/unmanaged-context-2                       	54692544	         3.353 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquisition/execution-first                          	 1000000	       173.8 ns/op	     240 B/op	       3 allocs/op
+BenchmarkAcquisition/execution-first-2                        	 1000000	       152.6 ns/op	     240 B/op	       3 allocs/op
+BenchmarkAcquisition/execution-128                            	   17288	     10595 ns/op	    8368 B/op	     130 allocs/op
+BenchmarkAcquisition/execution-128-2                          	   21967	      8229 ns/op	    8368 B/op	     130 allocs/op
+BenchmarkAcquisition/scope-first                              	 1000000	       209.2 ns/op	     224 B/op	       3 allocs/op
+BenchmarkAcquisition/scope-first-2                            	 1000000	       169.2 ns/op	     224 B/op	       3 allocs/op
+BenchmarkAcquisition/early-release                            	 2022556	        93.53 ns/op	      64 B/op	       1 allocs/op
+BenchmarkAcquisition/early-release-2                          	 2407562	        74.77 ns/op	      64 B/op	       1 allocs/op
+BenchmarkContextForwarding/parent                             	198768280	         0.9089 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/parent-2                           	197716828	         0.9099 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/authority                          	91983391	         1.994 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/authority-2                        	91279833	         1.981 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/scope-in-authority                 	59396961	         3.036 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/scope-in-authority-2               	58605673	         3.055 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/promoted-reference                 	16180442	        11.32 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/promoted-reference-2               	15910546	        11.26 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/stdlib-WithValue                   	16826623	        11.19 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/stdlib-WithValue-2                 	15975918	        11.17 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2d/experiments/own
+cpu: Apple M2 Max
+BenchmarkExecution/begin       	 9974140	        18.17 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin-2     	16020470	        11.23 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal           	 6812782	        27.34 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal-2         	 8581882	        20.60 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal+result+close           	 4495855	        41.97 ns/op	      72 B/op	       2 allocs/op
+BenchmarkExecution/begin+seal+result+close-2         	 6260841	        27.60 ns/op	      72 B/op	       2 allocs/op
+BenchmarkExecution/begin+seal+embedded-result+close           	 6507022	        28.60 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal+embedded-result+close-2         	 8217692	        21.19 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+abort                                	 7509908	        25.45 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+abort-2                              	 9362058	        19.17 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/carrier-only                              	15330836	        12.08 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/carrier-only-2                            	22425247	         7.938 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S2-embedded                               	 5284351	        33.74 ns/op	      96 B/op	       1 allocs/op
+BenchmarkEmptyScope/S2-embedded-2                             	 6892336	        25.81 ns/op	      96 B/op	       1 allocs/op
+BenchmarkEmptyScope/S1-separate                               	 7334626	        23.20 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S1-separate-2                             	12240006	        15.01 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S0-reference-footprint                    	 5498308	        33.81 ns/op	     112 B/op	       1 allocs/op
+BenchmarkEmptyScope/S0-reference-footprint-2                  	 6804853	        26.23 ns/op	     112 B/op	       1 allocs/op
+BenchmarkEmptyScope/callback-RunScope                         	 6813352	        27.38 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/callback-RunScope-2                       	 8837934	        20.50 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/unmanaged-context                         	54901749	         3.322 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEmptyScope/unmanaged-context-2                       	54692544	         3.320 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquisition/execution-first                          	 1000000	       172.4 ns/op	     240 B/op	       3 allocs/op
+BenchmarkAcquisition/execution-first-2                        	 1210177	       147.2 ns/op	     240 B/op	       3 allocs/op
+BenchmarkAcquisition/execution-128                            	   18114	     10244 ns/op	    8368 B/op	     130 allocs/op
+BenchmarkAcquisition/execution-128-2                          	   22636	      7899 ns/op	    8368 B/op	     130 allocs/op
+BenchmarkAcquisition/scope-first                              	 1000000	       198.7 ns/op	     224 B/op	       3 allocs/op
+BenchmarkAcquisition/scope-first-2                            	 1000000	       160.5 ns/op	     224 B/op	       3 allocs/op
+BenchmarkAcquisition/early-release                            	 2062275	        88.47 ns/op	      64 B/op	       1 allocs/op
+BenchmarkAcquisition/early-release-2                          	 2451086	        73.52 ns/op	      64 B/op	       1 allocs/op
+BenchmarkContextForwarding/parent                             	199377129	         0.9060 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/parent-2                           	198947052	         0.9090 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/authority                          	90792526	         1.968 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/authority-2                        	87917455	         1.961 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/scope-in-authority                 	59291798	         3.018 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/scope-in-authority-2               	58596133	         3.013 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/promoted-reference                 	15315836	        11.21 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/promoted-reference-2               	16109122	        11.01 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/stdlib-WithValue                   	16158834	        11.00 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/stdlib-WithValue-2                 	15802756	        10.84 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2d/experiments/own
+cpu: Apple M2 Max
+BenchmarkExecution/begin       	10508416	        17.00 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin-2     	16179411	        11.02 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal           	 7093665	        26.08 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal-2         	 8816775	        20.08 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal+result+close           	 4621461	        39.60 ns/op	      72 B/op	       2 allocs/op
+BenchmarkExecution/begin+seal+result+close-2         	 6513478	        26.90 ns/op	      72 B/op	       2 allocs/op
+BenchmarkExecution/begin+seal+embedded-result+close           	 6657316	        28.10 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal+embedded-result+close-2         	 8417425	        20.66 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+abort                                	 7809985	        23.96 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+abort-2                              	 9623158	        18.38 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/carrier-only                              	16180077	        11.49 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/carrier-only-2                            	23424536	         7.920 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S2-embedded                               	 5669908	        32.10 ns/op	      96 B/op	       1 allocs/op
+BenchmarkEmptyScope/S2-embedded-2                             	 7265913	        24.74 ns/op	      96 B/op	       1 allocs/op
+BenchmarkEmptyScope/S1-separate                               	 8338447	        22.51 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S1-separate-2                             	12645037	        14.17 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S0-reference-footprint                    	 5620659	        32.51 ns/op	     112 B/op	       1 allocs/op
+BenchmarkEmptyScope/S0-reference-footprint-2                  	 7205102	        25.52 ns/op	     112 B/op	       1 allocs/op
+BenchmarkEmptyScope/callback-RunScope                         	 7036815	        25.83 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/callback-RunScope-2                       	 9068676	        19.95 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/unmanaged-context                         	55764240	         3.234 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEmptyScope/unmanaged-context-2                       	55585578	         3.237 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquisition/execution-first                          	 1000000	       165.8 ns/op	     240 B/op	       3 allocs/op
+BenchmarkAcquisition/execution-first-2                        	 1278157	       140.6 ns/op	     240 B/op	       3 allocs/op
+BenchmarkAcquisition/execution-128                            	   19014	      9708 ns/op	    8368 B/op	     130 allocs/op
+BenchmarkAcquisition/execution-128-2                          	   23540	      7630 ns/op	    8368 B/op	     130 allocs/op
+BenchmarkAcquisition/scope-first                              	 1000000	       188.5 ns/op	     224 B/op	       3 allocs/op
+BenchmarkAcquisition/scope-first-2                            	 1000000	       152.5 ns/op	     224 B/op	       3 allocs/op
+BenchmarkAcquisition/early-release                            	 2158279	        85.29 ns/op	      64 B/op	       1 allocs/op
+BenchmarkAcquisition/early-release-2                          	 2520194	        70.96 ns/op	      64 B/op	       1 allocs/op
+BenchmarkContextForwarding/parent                             	203483811	         0.8830 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/parent-2                           	204043460	         0.8824 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/authority                          	94372563	         1.912 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/authority-2                        	93845702	         1.912 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/scope-in-authority                 	61130070	         2.953 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/scope-in-authority-2               	60924879	         2.952 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/promoted-reference                 	16330540	         9.865 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/promoted-reference-2               	16656128	        10.04 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/stdlib-WithValue                   	16415680	         9.881 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/stdlib-WithValue-2                 	16721696	         9.769 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2d/experiments/own
+cpu: Apple M2 Max
+BenchmarkExecution/begin       	 9925010	        18.19 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin-2     	14852965	        11.87 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal           	 6660765	        28.18 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal-2         	 8422250	        21.13 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal+result+close           	 4362164	        42.78 ns/op	      72 B/op	       2 allocs/op
+BenchmarkExecution/begin+seal+result+close-2         	 6354996	        28.30 ns/op	      72 B/op	       2 allocs/op
+BenchmarkExecution/begin+seal+embedded-result+close           	 6289509	        29.25 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal+embedded-result+close-2         	 8181832	        21.63 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+abort                                	 7068860	        25.65 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+abort-2                              	 9346764	        19.21 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/carrier-only                              	14635534	        12.29 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/carrier-only-2                            	22635222	         8.100 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S2-embedded                               	 5352072	        33.84 ns/op	      96 B/op	       1 allocs/op
+BenchmarkEmptyScope/S2-embedded-2                             	 7101478	        25.33 ns/op	      96 B/op	       1 allocs/op
+BenchmarkEmptyScope/S1-separate                               	 7786911	        23.99 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S1-separate-2                             	11848633	        14.98 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S0-reference-footprint                    	 5240066	        34.68 ns/op	     112 B/op	       1 allocs/op
+BenchmarkEmptyScope/S0-reference-footprint-2                  	 6851943	        26.36 ns/op	     112 B/op	       1 allocs/op
+BenchmarkEmptyScope/callback-RunScope                         	 6638626	        27.77 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/callback-RunScope-2                       	 8526073	        20.67 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/unmanaged-context                         	53288601	         3.373 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEmptyScope/unmanaged-context-2                       	53408500	         3.373 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquisition/execution-first                          	 1000000	       174.1 ns/op	     240 B/op	       3 allocs/op
+BenchmarkAcquisition/execution-first-2                        	 1211691	       147.2 ns/op	     240 B/op	       3 allocs/op
+BenchmarkAcquisition/execution-128                            	   17811	     10269 ns/op	    8368 B/op	     130 allocs/op
+BenchmarkAcquisition/execution-128-2                          	   22286	      8295 ns/op	    8368 B/op	     130 allocs/op
+BenchmarkAcquisition/scope-first                              	 1000000	       200.1 ns/op	     224 B/op	       3 allocs/op
+BenchmarkAcquisition/scope-first-2                            	 1000000	       162.0 ns/op	     224 B/op	       3 allocs/op
+BenchmarkAcquisition/early-release                            	 2052333	        89.30 ns/op	      64 B/op	       1 allocs/op
+BenchmarkAcquisition/early-release-2                          	 2421696	        73.78 ns/op	      64 B/op	       1 allocs/op
+BenchmarkContextForwarding/parent                             	195382636	         0.9219 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/parent-2                           	195662186	         0.9200 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/authority                          	90242526	         1.992 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/authority-2                        	90387944	         1.993 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/scope-in-authority                 	58530246	         3.073 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/scope-in-authority-2               	58513579	         3.068 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/promoted-reference                 	15721780	        10.93 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/promoted-reference-2               	15711661	        11.49 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/stdlib-WithValue                   	15643558	        11.17 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/stdlib-WithValue-2                 	16314999	        11.36 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2d/experiments/own
+cpu: Apple M2 Max
+BenchmarkExecution/begin       	 9567216	        18.83 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin-2     	15257739	        11.89 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal           	 6577514	        28.15 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal-2         	 8411787	        21.41 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal+result+close           	 4446163	        42.55 ns/op	      72 B/op	       2 allocs/op
+BenchmarkExecution/begin+seal+result+close-2         	 6299598	        28.51 ns/op	      72 B/op	       2 allocs/op
+BenchmarkExecution/begin+seal+embedded-result+close           	 5993415	        29.62 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal+embedded-result+close-2         	 8284940	        21.86 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+abort                                	 7162693	        26.24 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+abort-2                              	 8841333	        20.46 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/carrier-only                              	10062025	        29.88 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/carrier-only-2                            	 6285482	        30.23 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S2-embedded                               	 2105313	        83.27 ns/op	      96 B/op	       1 allocs/op
+BenchmarkEmptyScope/S2-embedded-2                             	 1998464	        83.24 ns/op	      96 B/op	       1 allocs/op
+BenchmarkEmptyScope/S1-separate                               	 3706242	        43.56 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S1-separate-2                             	 4947562	        44.03 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S0-reference-footprint                    	 2375504	        78.73 ns/op	     112 B/op	       1 allocs/op
+BenchmarkEmptyScope/S0-reference-footprint-2                  	 2125770	        74.60 ns/op	     112 B/op	       1 allocs/op
+BenchmarkEmptyScope/callback-RunScope                         	 3539595	        53.03 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/callback-RunScope-2                       	 7254559	        21.36 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/unmanaged-context                         	53404538	         3.369 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEmptyScope/unmanaged-context-2                       	53405853	         3.412 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquisition/execution-first                          	 1000000	       175.6 ns/op	     240 B/op	       3 allocs/op
+BenchmarkAcquisition/execution-first-2                        	 1000000	       154.6 ns/op	     240 B/op	       3 allocs/op
+BenchmarkAcquisition/execution-128                            	   17167	     10440 ns/op	    8368 B/op	     130 allocs/op
+BenchmarkAcquisition/execution-128-2                          	   22160	      8197 ns/op	    8368 B/op	     130 allocs/op
+BenchmarkAcquisition/scope-first                              	 1000000	       199.5 ns/op	     224 B/op	       3 allocs/op
+BenchmarkAcquisition/scope-first-2                            	 1000000	       175.3 ns/op	     224 B/op	       3 allocs/op
+BenchmarkAcquisition/early-release                            	 1982389	        92.37 ns/op	      64 B/op	       1 allocs/op
+BenchmarkAcquisition/early-release-2                          	 2371303	        75.04 ns/op	      64 B/op	       1 allocs/op
+BenchmarkContextForwarding/parent                             	195321506	         0.9203 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/parent-2                           	195962624	         0.9287 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/authority                          	87924626	         2.016 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/authority-2                        	85900075	         2.028 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/scope-in-authority                 	57649200	         3.117 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/scope-in-authority-2               	58596915	         3.071 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/promoted-reference                 	16024748	        10.84 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/promoted-reference-2               	15767343	        11.14 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/stdlib-WithValue                   	15717091	        11.00 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/stdlib-WithValue-2                 	16036944	        11.10 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2d/experiments/own
+cpu: Apple M2 Max
+BenchmarkExecution/begin       	10457161	        17.56 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin-2     	15713089	        11.47 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal           	 6664362	        27.86 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal-2         	 8369205	        21.08 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal+result+close           	 4340494	        43.05 ns/op	      72 B/op	       2 allocs/op
+BenchmarkExecution/begin+seal+result+close-2         	 6356211	        28.22 ns/op	      72 B/op	       2 allocs/op
+BenchmarkExecution/begin+seal+embedded-result+close           	 6406501	        28.68 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal+embedded-result+close-2         	 8057551	        21.77 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+abort                                	 7158278	        25.50 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+abort-2                              	 8881687	        19.45 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/carrier-only                              	15476936	        11.96 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/carrier-only-2                            	23492943	         7.843 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S2-embedded                               	 5405661	        33.54 ns/op	      96 B/op	       1 allocs/op
+BenchmarkEmptyScope/S2-embedded-2                             	 6864016	        25.47 ns/op	      96 B/op	       1 allocs/op
+BenchmarkEmptyScope/S1-separate                               	 7974730	        23.55 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S1-separate-2                             	11653312	        15.10 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S0-reference-footprint                    	 5203026	        34.62 ns/op	     112 B/op	       1 allocs/op
+BenchmarkEmptyScope/S0-reference-footprint-2                  	 6892758	        25.49 ns/op	     112 B/op	       1 allocs/op
+BenchmarkEmptyScope/callback-RunScope                         	 6759525	        27.31 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/callback-RunScope-2                       	 8617783	        20.89 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/unmanaged-context                         	53332021	         3.390 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEmptyScope/unmanaged-context-2                       	53324785	         3.374 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquisition/execution-first                          	 1000000	       173.4 ns/op	     240 B/op	       3 allocs/op
+BenchmarkAcquisition/execution-first-2                        	 1240459	       146.6 ns/op	     240 B/op	       3 allocs/op
+BenchmarkAcquisition/execution-128                            	   17863	     10190 ns/op	    8368 B/op	     130 allocs/op
+BenchmarkAcquisition/execution-128-2                          	   22260	      8007 ns/op	    8368 B/op	     130 allocs/op
+BenchmarkAcquisition/scope-first                              	 1000000	       198.6 ns/op	     224 B/op	       3 allocs/op
+BenchmarkAcquisition/scope-first-2                            	 1000000	       160.7 ns/op	     224 B/op	       3 allocs/op
+BenchmarkAcquisition/early-release                            	 2060960	        90.26 ns/op	      64 B/op	       1 allocs/op
+BenchmarkAcquisition/early-release-2                          	 2425810	        74.24 ns/op	      64 B/op	       1 allocs/op
+BenchmarkContextForwarding/parent                             	197471811	         0.9207 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/parent-2                           	194935203	         0.9200 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/authority                          	90180360	         1.993 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/authority-2                        	90159672	         2.001 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/scope-in-authority                 	60131948	         3.068 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/scope-in-authority-2               	58628751	         3.082 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/promoted-reference                 	15844197	        11.45 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/promoted-reference-2               	15752624	        11.32 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/stdlib-WithValue                   	14917230	        11.51 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/stdlib-WithValue-2                 	17035507	        11.23 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2d/experiments/own
+cpu: Apple M2 Max
+BenchmarkExecution/begin       	 9897903	        18.91 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin-2     	14215622	        12.38 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal           	 6450147	        29.07 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal-2         	 8035594	        21.23 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal+result+close           	 4293550	        43.68 ns/op	      72 B/op	       2 allocs/op
+BenchmarkExecution/begin+seal+result+close-2         	 6176599	        29.91 ns/op	      72 B/op	       2 allocs/op
+BenchmarkExecution/begin+seal+embedded-result+close           	 6314163	        29.29 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal+embedded-result+close-2         	 7999333	        22.11 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+abort                                	 7097954	        25.96 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+abort-2                              	 9086223	        19.55 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/carrier-only                              	14860220	        12.37 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/carrier-only-2                            	22879778	         8.277 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S2-embedded                               	 5295739	        33.68 ns/op	      96 B/op	       1 allocs/op
+BenchmarkEmptyScope/S2-embedded-2                             	 6763410	        26.64 ns/op	      96 B/op	       1 allocs/op
+BenchmarkEmptyScope/S1-separate                               	 6768666	        23.54 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S1-separate-2                             	10450003	        15.94 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S0-reference-footprint                    	 5159464	        35.06 ns/op	     112 B/op	       1 allocs/op
+BenchmarkEmptyScope/S0-reference-footprint-2                  	 5989526	        28.00 ns/op	     112 B/op	       1 allocs/op
+BenchmarkEmptyScope/callback-RunScope                         	 6628551	        27.01 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/callback-RunScope-2                       	 8462324	        21.15 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/unmanaged-context                         	53403873	         3.378 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEmptyScope/unmanaged-context-2                       	53131951	         3.385 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquisition/execution-first                          	 1000000	       176.7 ns/op	     240 B/op	       3 allocs/op
+BenchmarkAcquisition/execution-first-2                        	 1000000	       154.2 ns/op	     240 B/op	       3 allocs/op
+BenchmarkAcquisition/execution-128                            	   17716	     10447 ns/op	    8368 B/op	     130 allocs/op
+BenchmarkAcquisition/execution-128-2                          	   22028	      8028 ns/op	    8368 B/op	     130 allocs/op
+BenchmarkAcquisition/scope-first                              	 1000000	       200.7 ns/op	     224 B/op	       3 allocs/op
+BenchmarkAcquisition/scope-first-2                            	 1000000	       161.9 ns/op	     224 B/op	       3 allocs/op
+BenchmarkAcquisition/early-release                            	 2030500	        89.56 ns/op	      64 B/op	       1 allocs/op
+BenchmarkAcquisition/early-release-2                          	 2395863	        74.03 ns/op	      64 B/op	       1 allocs/op
+BenchmarkContextForwarding/parent                             	196222624	         0.9179 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/parent-2                           	195923254	         0.9201 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/authority                          	89182508	         2.005 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/authority-2                        	90369021	         2.004 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/scope-in-authority                 	58213184	         3.076 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/scope-in-authority-2               	58185729	         3.088 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/promoted-reference                 	15762452	        11.65 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/promoted-reference-2               	13751304	        11.12 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/stdlib-WithValue                   	15750901	        10.73 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/stdlib-WithValue-2                 	16278849	        11.46 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2d/experiments/own
+cpu: Apple M2 Max
+BenchmarkExecution/begin       	10150995	        16.79 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin-2     	16147298	        11.07 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal           	 6909368	        27.06 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal-2         	 8811165	        20.15 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal+result+close           	 4540671	        40.23 ns/op	      72 B/op	       2 allocs/op
+BenchmarkExecution/begin+seal+result+close-2         	 6365109	        27.37 ns/op	      72 B/op	       2 allocs/op
+BenchmarkExecution/begin+seal+embedded-result+close           	 6644130	        28.28 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal+embedded-result+close-2         	 7525686	        20.81 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+abort                                	 7679398	        24.40 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+abort-2                              	 9353280	        18.69 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/carrier-only                              	16253371	        11.59 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/carrier-only-2                            	23990004	         7.480 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S2-embedded                               	 5604435	        32.16 ns/op	      96 B/op	       1 allocs/op
+BenchmarkEmptyScope/S2-embedded-2                             	 7037331	        24.65 ns/op	      96 B/op	       1 allocs/op
+BenchmarkEmptyScope/S1-separate                               	 8346099	        22.74 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S1-separate-2                             	11952057	        14.65 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S0-reference-footprint                    	 5582548	        32.28 ns/op	     112 B/op	       1 allocs/op
+BenchmarkEmptyScope/S0-reference-footprint-2                  	 6815308	        25.03 ns/op	     112 B/op	       1 allocs/op
+BenchmarkEmptyScope/callback-RunScope                         	 7080225	        26.50 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/callback-RunScope-2                       	 8988314	        20.68 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/unmanaged-context                         	54575090	         3.316 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEmptyScope/unmanaged-context-2                       	53719316	         3.309 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquisition/execution-first                          	 1000000	       167.6 ns/op	     240 B/op	       3 allocs/op
+BenchmarkAcquisition/execution-first-2                        	 1260422	       143.4 ns/op	     240 B/op	       3 allocs/op
+BenchmarkAcquisition/execution-128                            	   18243	      9988 ns/op	    8368 B/op	     130 allocs/op
+BenchmarkAcquisition/execution-128-2                          	   23337	      7822 ns/op	    8368 B/op	     130 allocs/op
+BenchmarkAcquisition/scope-first                              	 1000000	       190.4 ns/op	     224 B/op	       3 allocs/op
+BenchmarkAcquisition/scope-first-2                            	 1000000	       154.6 ns/op	     224 B/op	       3 allocs/op
+BenchmarkAcquisition/early-release                            	 2184609	        86.00 ns/op	      64 B/op	       1 allocs/op
+BenchmarkAcquisition/early-release-2                          	 2470879	        72.22 ns/op	      64 B/op	       1 allocs/op
+BenchmarkContextForwarding/parent                             	201985442	         0.9049 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/parent-2                           	199224776	         0.8873 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/authority                          	94123798	         1.915 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/authority-2                        	93735744	         1.946 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/scope-in-authority                 	58719598	         3.010 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/scope-in-authority-2               	58926225	         3.011 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/promoted-reference                 	17875615	        10.45 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/promoted-reference-2               	18169124	        10.39 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/stdlib-WithValue                   	17580556	        10.54 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/stdlib-WithValue-2                 	17487753	        10.28 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2d/experiments/own
+cpu: Apple M2 Max
+BenchmarkExecution/begin       	10589947	        16.66 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin-2     	15926091	        11.23 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal           	 6416149	        27.07 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal-2         	 8842836	        20.16 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal+result+close           	 4715220	        39.54 ns/op	      72 B/op	       2 allocs/op
+BenchmarkExecution/begin+seal+result+close-2         	 6654404	        27.07 ns/op	      72 B/op	       2 allocs/op
+BenchmarkExecution/begin+seal+embedded-result+close           	 6860017	        27.36 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal+embedded-result+close-2         	 8497530	        20.97 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+abort                                	 7709590	        24.10 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+abort-2                              	 9746808	        18.50 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/carrier-only                              	16641946	        11.35 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/carrier-only-2                            	24246097	         7.834 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S2-embedded                               	 5768128	        31.79 ns/op	      96 B/op	       1 allocs/op
+BenchmarkEmptyScope/S2-embedded-2                             	 7328840	        25.39 ns/op	      96 B/op	       1 allocs/op
+BenchmarkEmptyScope/S1-separate                               	 8446275	        21.87 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S1-separate-2                             	12360302	        14.39 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S0-reference-footprint                    	 5726487	        31.65 ns/op	     112 B/op	       1 allocs/op
+BenchmarkEmptyScope/S0-reference-footprint-2                  	 7282302	        25.47 ns/op	     112 B/op	       1 allocs/op
+BenchmarkEmptyScope/callback-RunScope                         	 7177521	        26.54 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/callback-RunScope-2                       	 8915286	        19.86 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/unmanaged-context                         	55580566	         3.236 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEmptyScope/unmanaged-context-2                       	55526283	         3.238 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquisition/execution-first                          	 1000000	       164.4 ns/op	     240 B/op	       3 allocs/op
+BenchmarkAcquisition/execution-first-2                        	 1274637	       140.3 ns/op	     240 B/op	       3 allocs/op
+BenchmarkAcquisition/execution-128                            	   18822	      9855 ns/op	    8368 B/op	     130 allocs/op
+BenchmarkAcquisition/execution-128-2                          	   23426	      7664 ns/op	    8368 B/op	     130 allocs/op
+BenchmarkAcquisition/scope-first                              	 1000000	       187.3 ns/op	     224 B/op	       3 allocs/op
+BenchmarkAcquisition/scope-first-2                            	 1000000	       152.1 ns/op	     224 B/op	       3 allocs/op
+BenchmarkAcquisition/early-release                            	 2201430	        84.24 ns/op	      64 B/op	       1 allocs/op
+BenchmarkAcquisition/early-release-2                          	 2531364	        70.77 ns/op	      64 B/op	       1 allocs/op
+BenchmarkContextForwarding/parent                             	204215634	         0.8814 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/parent-2                           	203981413	         0.8822 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/authority                          	93240092	         1.911 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/authority-2                        	93915084	         1.912 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/scope-in-authority                 	61171620	         2.952 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/scope-in-authority-2               	61067832	         2.955 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/promoted-reference                 	16416368	         9.697 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/promoted-reference-2               	16664802	        10.08 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/stdlib-WithValue                   	16448558	        10.10 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/stdlib-WithValue-2                 	16688620	        10.12 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2d/experiments/own
+cpu: Apple M2 Max
+BenchmarkExecution/begin       	10459465	        16.73 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin-2     	15847860	        11.04 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal           	 6996052	        26.65 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal-2         	 8917788	        20.14 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal+result+close           	 4633089	        40.27 ns/op	      72 B/op	       2 allocs/op
+BenchmarkExecution/begin+seal+result+close-2         	 6722312	        26.79 ns/op	      72 B/op	       2 allocs/op
+BenchmarkExecution/begin+seal+embedded-result+close           	 6713484	        27.82 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal+embedded-result+close-2         	 8577520	        20.82 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+abort                                	 7590225	        24.28 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+abort-2                              	 9635737	        18.55 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/carrier-only                              	16420112	        11.77 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/carrier-only-2                            	23676811	         7.324 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S2-embedded                               	 5713936	        31.76 ns/op	      96 B/op	       1 allocs/op
+BenchmarkEmptyScope/S2-embedded-2                             	 7237101	        24.72 ns/op	      96 B/op	       1 allocs/op
+BenchmarkEmptyScope/S1-separate                               	 8958826	        21.48 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S1-separate-2                             	11019817	        14.30 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S0-reference-footprint                    	 5758371	        31.60 ns/op	     112 B/op	       1 allocs/op
+BenchmarkEmptyScope/S0-reference-footprint-2                  	 7102062	        25.53 ns/op	     112 B/op	       1 allocs/op
+BenchmarkEmptyScope/callback-RunScope                         	 7087810	        26.28 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/callback-RunScope-2                       	 8656515	        20.10 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/unmanaged-context                         	55707426	         3.234 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEmptyScope/unmanaged-context-2                       	55581286	         3.241 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquisition/execution-first                          	 1000000	       165.5 ns/op	     240 B/op	       3 allocs/op
+BenchmarkAcquisition/execution-first-2                        	 1285911	       139.5 ns/op	     240 B/op	       3 allocs/op
+BenchmarkAcquisition/execution-128                            	   19658	      9560 ns/op	    8368 B/op	     130 allocs/op
+BenchmarkAcquisition/execution-128-2                          	   23491	      7595 ns/op	    8368 B/op	     130 allocs/op
+BenchmarkAcquisition/scope-first                              	 1000000	       188.7 ns/op	     224 B/op	       3 allocs/op
+BenchmarkAcquisition/scope-first-2                            	 1191098	       151.7 ns/op	     224 B/op	       3 allocs/op
+BenchmarkAcquisition/early-release                            	 2195803	        84.09 ns/op	      64 B/op	       1 allocs/op
+BenchmarkAcquisition/early-release-2                          	 2540574	        70.47 ns/op	      64 B/op	       1 allocs/op
+BenchmarkContextForwarding/parent                             	204356289	         0.8825 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/parent-2                           	203970433	         0.8822 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/authority                          	94216173	         1.911 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/authority-2                        	94125865	         1.913 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/scope-in-authority                 	61195868	         2.947 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/scope-in-authority-2               	60872505	         2.950 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/promoted-reference                 	16402717	         9.874 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/promoted-reference-2               	16624719	         9.879 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/stdlib-WithValue                   	16346298	         9.428 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/stdlib-WithValue-2                 	16749444	         9.714 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2d/experiments/own
+cpu: Apple M2 Max
+BenchmarkExecution/begin       	10551046	        16.44 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin-2     	16239074	        10.98 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal           	 6986955	        27.10 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal-2         	 8480481	        20.96 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal+result+close           	 4452066	        42.34 ns/op	      72 B/op	       2 allocs/op
+BenchmarkExecution/begin+seal+result+close-2         	 6226604	        29.25 ns/op	      72 B/op	       2 allocs/op
+BenchmarkExecution/begin+seal+embedded-result+close           	 6366609	        29.09 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal+embedded-result+close-2         	 7732290	        22.19 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+abort                                	 7078612	        26.96 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+abort-2                              	 8948100	        20.18 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/carrier-only                              	15320614	        12.24 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/carrier-only-2                            	23446911	         7.770 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S2-embedded                               	 5356630	        34.48 ns/op	      96 B/op	       1 allocs/op
+BenchmarkEmptyScope/S2-embedded-2                             	 7031250	        25.09 ns/op	      96 B/op	       1 allocs/op
+BenchmarkEmptyScope/S1-separate                               	 7983382	        24.00 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S1-separate-2                             	11190201	        15.81 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S0-reference-footprint                    	 5065641	        35.16 ns/op	     112 B/op	       1 allocs/op
+BenchmarkEmptyScope/S0-reference-footprint-2                  	 5847532	        29.06 ns/op	     112 B/op	       1 allocs/op
+BenchmarkEmptyScope/callback-RunScope                         	 6616471	        27.75 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/callback-RunScope-2                       	 7946084	        22.24 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/unmanaged-context                         	53408500	         3.366 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEmptyScope/unmanaged-context-2                       	52991174	         3.374 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquisition/execution-first                          	 1000000	       176.7 ns/op	     240 B/op	       3 allocs/op
+BenchmarkAcquisition/execution-first-2                        	 1000000	       153.5 ns/op	     240 B/op	       3 allocs/op
+BenchmarkAcquisition/execution-128                            	   17715	     10229 ns/op	    8368 B/op	     130 allocs/op
+BenchmarkAcquisition/execution-128-2                          	   22659	      7681 ns/op	    8368 B/op	     130 allocs/op
+BenchmarkAcquisition/scope-first                              	 1000000	       196.5 ns/op	     224 B/op	       3 allocs/op
+BenchmarkAcquisition/scope-first-2                            	 1000000	       175.7 ns/op	     224 B/op	       3 allocs/op
+BenchmarkAcquisition/early-release                            	 1899157	        96.23 ns/op	      64 B/op	       1 allocs/op
+BenchmarkAcquisition/early-release-2                          	 2215974	        76.82 ns/op	      64 B/op	       1 allocs/op
+BenchmarkContextForwarding/parent                             	196804836	         0.8975 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/parent-2                           	199657068	         0.9020 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/authority                          	92652168	         1.942 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/authority-2                        	90423861	         1.956 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/scope-in-authority                 	60256087	         3.005 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/scope-in-authority-2               	59738642	         3.005 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/promoted-reference                 	16146452	        11.02 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/promoted-reference-2               	16120305	        10.61 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/stdlib-WithValue                   	16283269	         9.628 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/stdlib-WithValue-2                 	16790718	         9.883 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2d/experiments/own
+cpu: Apple M2 Max
+BenchmarkExecution/begin       	10488109	        16.98 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin-2     	15744703	        11.05 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal           	 6952088	        26.53 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal-2         	 8903508	        19.91 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal+result+close           	 4690924	        39.92 ns/op	      72 B/op	       2 allocs/op
+BenchmarkExecution/begin+seal+result+close-2         	 6577374	        26.69 ns/op	      72 B/op	       2 allocs/op
+BenchmarkExecution/begin+seal+embedded-result+close           	 6810688	        27.65 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal+embedded-result+close-2         	 8650033	        20.52 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+abort                                	 7824711	        23.79 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+abort-2                              	 9727166	        18.38 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/carrier-only                              	16381072	        11.17 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/carrier-only-2                            	21964167	         7.580 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S2-embedded                               	 5791326	        31.18 ns/op	      96 B/op	       1 allocs/op
+BenchmarkEmptyScope/S2-embedded-2                             	 6760318	        25.02 ns/op	      96 B/op	       1 allocs/op
+BenchmarkEmptyScope/S1-separate                               	 8362870	        22.30 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S1-separate-2                             	12689870	        14.18 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S0-reference-footprint                    	 5605329	        32.61 ns/op	     112 B/op	       1 allocs/op
+BenchmarkEmptyScope/S0-reference-footprint-2                  	 7285690	        24.76 ns/op	     112 B/op	       1 allocs/op
+BenchmarkEmptyScope/callback-RunScope                         	 7208361	        25.99 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/callback-RunScope-2                       	 9033441	        20.19 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/unmanaged-context                         	55561282	         3.241 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEmptyScope/unmanaged-context-2                       	58590564	         3.243 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquisition/execution-first                          	 1000000	       165.7 ns/op	     240 B/op	       3 allocs/op
+BenchmarkAcquisition/execution-first-2                        	 1289437	       138.9 ns/op	     240 B/op	       3 allocs/op
+BenchmarkAcquisition/execution-128                            	   18848	      9811 ns/op	    8368 B/op	     130 allocs/op
+BenchmarkAcquisition/execution-128-2                          	   23551	      7645 ns/op	    8368 B/op	     130 allocs/op
+BenchmarkAcquisition/scope-first                              	 1000000	       188.5 ns/op	     224 B/op	       3 allocs/op
+BenchmarkAcquisition/scope-first-2                            	 1000000	       151.0 ns/op	     224 B/op	       3 allocs/op
+BenchmarkAcquisition/early-release                            	 2183944	        84.80 ns/op	      64 B/op	       1 allocs/op
+BenchmarkAcquisition/early-release-2                          	 2567035	        70.60 ns/op	      64 B/op	       1 allocs/op
+BenchmarkContextForwarding/parent                             	203993166	         0.8826 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/parent-2                           	203843871	         0.8819 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/authority                          	94195663	         1.911 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/authority-2                        	93847758	         1.913 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/scope-in-authority                 	61103239	         2.949 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/scope-in-authority-2               	60902554	         2.951 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/promoted-reference                 	16441108	         9.733 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/promoted-reference-2               	17108097	         9.638 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/stdlib-WithValue                   	17157698	         9.713 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/stdlib-WithValue-2                 	16635474	        10.24 ns/op	       0 B/op	       0 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2d/experiments/own
+cpu: Apple M2 Max
+BenchmarkExecution/begin       	10367542	        17.06 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin-2     	15548797	        11.20 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal           	 6916404	        27.69 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal-2         	 8555607	        20.64 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal+result+close           	 4496392	        41.02 ns/op	      72 B/op	       2 allocs/op
+BenchmarkExecution/begin+seal+result+close-2         	 6255782	        27.58 ns/op	      72 B/op	       2 allocs/op
+BenchmarkExecution/begin+seal+embedded-result+close           	 6807694	        28.49 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+seal+embedded-result+close-2         	 7904544	        22.11 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+abort                                	 7051287	        25.74 ns/op	      48 B/op	       1 allocs/op
+BenchmarkExecution/begin+abort-2                              	 9062588	        19.62 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/carrier-only                              	13989229	        12.58 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/carrier-only-2                            	21593089	         8.765 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S2-embedded                               	 5148274	        33.41 ns/op	      96 B/op	       1 allocs/op
+BenchmarkEmptyScope/S2-embedded-2                             	 6901586	        24.82 ns/op	      96 B/op	       1 allocs/op
+BenchmarkEmptyScope/S1-separate                               	 8387925	        22.19 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S1-separate-2                             	11816257	        14.53 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/S0-reference-footprint                    	 5561612	        32.83 ns/op	     112 B/op	       1 allocs/op
+BenchmarkEmptyScope/S0-reference-footprint-2                  	 7026914	        25.79 ns/op	     112 B/op	       1 allocs/op
+BenchmarkEmptyScope/callback-RunScope                         	 7075401	        26.26 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/callback-RunScope-2                       	 8876322	        20.53 ns/op	      48 B/op	       1 allocs/op
+BenchmarkEmptyScope/unmanaged-context                         	55289618	         3.299 ns/op	       0 B/op	       0 allocs/op
+BenchmarkEmptyScope/unmanaged-context-2                       	51566090	         3.320 ns/op	       0 B/op	       0 allocs/op
+BenchmarkAcquisition/execution-first                          	 1000000	       169.4 ns/op	     240 B/op	       3 allocs/op
+BenchmarkAcquisition/execution-first-2                        	 1240042	       144.3 ns/op	     240 B/op	       3 allocs/op
+BenchmarkAcquisition/execution-128                            	   18465	      9979 ns/op	    8368 B/op	     130 allocs/op
+BenchmarkAcquisition/execution-128-2                          	   22759	      7845 ns/op	    8368 B/op	     130 allocs/op
+BenchmarkAcquisition/scope-first                              	 1000000	       194.5 ns/op	     224 B/op	       3 allocs/op
+BenchmarkAcquisition/scope-first-2                            	 1000000	       155.3 ns/op	     224 B/op	       3 allocs/op
+BenchmarkAcquisition/early-release                            	 2132522	        88.28 ns/op	      64 B/op	       1 allocs/op
+BenchmarkAcquisition/early-release-2                          	 2487470	        72.47 ns/op	      64 B/op	       1 allocs/op
+BenchmarkContextForwarding/parent                             	200611959	         0.9074 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/parent-2                           	202666851	         0.8855 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/authority                          	93496390	         1.946 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/authority-2                        	94019325	         1.958 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/scope-in-authority                 	59339844	         2.992 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/scope-in-authority-2               	62783396	         3.024 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/promoted-reference                 	16477041	        10.32 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/promoted-reference-2               	15980704	        10.63 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/stdlib-WithValue                   	16261263	        10.23 ns/op	       0 B/op	       0 allocs/op
+BenchmarkContextForwarding/stdlib-WithValue-2                 	16577955	        10.48 ns/op	       0 B/op	       0 allocs/op
+PASS

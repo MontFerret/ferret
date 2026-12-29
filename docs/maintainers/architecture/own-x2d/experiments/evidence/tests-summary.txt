@@ -1,0 +1,27 @@
+own-tests.txt: top-level tests passed=44 failed=0
+qual-b1.txt: top-level tests passed=13 failed=8
+    FAIL TestCX01RetainedContextWithinExecution
+    FAIL TestTraversalPrivateLifetime
+    FAIL TestCaughtTraversalFailureSettlesExitedGuards
+    FAIL TestSingleReleaseAuthority
+    FAIL TestExternalDestination
+    FAIL TestCleanupFailureDuringCaughtUnwindFailsTheRun
+    FAIL TestConcurrentUnrelatedAcquisitionDuringIterate
+    FAIL TestUnmanagedAndStandalone
+qual-b2.txt: top-level tests passed=18 failed=3
+    FAIL TestCaughtTraversalFailureSettlesExitedGuards
+    FAIL TestSingleReleaseAuthority
+    FAIL TestCleanupFailureDuringCaughtUnwindFailsTheRun
+qual-b4-off.txt: top-level tests passed=13 failed=8
+    FAIL TestCX01RetainedContextWithinExecution
+    FAIL TestTraversalPrivateLifetime
+    FAIL TestCaughtTraversalFailureSettlesExitedGuards
+    FAIL TestSingleReleaseAuthority
+    FAIL TestExternalDestination
+    FAIL TestCleanupFailureDuringCaughtUnwindFailsTheRun
+    FAIL TestConcurrentUnrelatedAcquisitionDuringIterate
+    FAIL TestUnmanagedAndStandalone
+qual-b4-s0.txt: top-level tests passed=21 failed=0
+qual-b4-s1.txt: top-level tests passed=21 failed=0
+qual-b4-s2.txt: top-level tests passed=21 failed=0
+qual-b4.txt: top-level tests passed=21 failed=0

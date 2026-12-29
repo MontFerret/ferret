@@ -1,0 +1,429 @@
+ok  	github.com/MontFerret/ferret/v2	0.791s
+ok  	github.com/MontFerret/ferret/v2/compat	0.597s
+ok  	github.com/MontFerret/ferret/v2/compat/compiler	0.814s
+?   	github.com/MontFerret/ferret/v2/compat/runtime	[no test files]
+ok  	github.com/MontFerret/ferret/v2/compat/runtime/core	0.893s
+ok  	github.com/MontFerret/ferret/v2/compat/runtime/values	1.035s
+ok  	github.com/MontFerret/ferret/v2/compat/runtime/values/types	1.179s
+ok  	github.com/MontFerret/ferret/v2/pkg/asm	1.348s
+ok  	github.com/MontFerret/ferret/v2/pkg/bytecode	1.736s
+ok  	github.com/MontFerret/ferret/v2/pkg/bytecode/artifact	1.537s
+?   	github.com/MontFerret/ferret/v2/pkg/bytecode/format	[no test files]
+ok  	github.com/MontFerret/ferret/v2/pkg/bytecode/format/json	1.836s
+ok  	github.com/MontFerret/ferret/v2/pkg/bytecode/format/msgpack	1.956s
+ok  	github.com/MontFerret/ferret/v2/pkg/bytecode/internal/persist	2.102s
+ok  	github.com/MontFerret/ferret/v2/pkg/compiler	2.481s
+ok  	github.com/MontFerret/ferret/v2/pkg/compiler/internal	2.059s
+ok  	github.com/MontFerret/ferret/v2/pkg/compiler/internal/core	2.151s
+ok  	github.com/MontFerret/ferret/v2/pkg/compiler/internal/optimization	2.217s
+ok  	github.com/MontFerret/ferret/v2/pkg/debugger	2.637s
+ok  	github.com/MontFerret/ferret/v2/pkg/diagnostics	2.313s
+ok  	github.com/MontFerret/ferret/v2/pkg/encoding	2.291s
+ok  	github.com/MontFerret/ferret/v2/pkg/encoding/internal/codecutil	2.216s
+ok  	github.com/MontFerret/ferret/v2/pkg/encoding/json	2.236s
+ok  	github.com/MontFerret/ferret/v2/pkg/encoding/msgpack	2.226s
+--- FAIL: TestDebugTerminationRetainsResourceCleanupFailures (0.04s)
+    --- FAIL: TestDebugTerminationRetainsResourceCleanupFailures/cancel (0.03s)
+        debug_session_cleanup_test.go:120: termination lost causes: &{Error:context canceled Output:<nil> Reason:terminated HitBreakpointIDs:[] Location:{Location:{Position:{Line:5 Column:1} SourceName:anonymous} Span:{Start:103 End:124}} Depth:0}
+    --- FAIL: TestDebugTerminationRetainsResourceCleanupFailures/deadline (0.00s)
+        debug_session_cleanup_test.go:120: termination lost causes: &{Error:context deadline exceeded Output:<nil> Reason:terminated HitBreakpointIDs:[] Location:{Location:{Position:{Line:5 Column:1} SourceName:anonymous} Span:{Start:103 End:124}} Depth:0}
+    --- FAIL: TestDebugTerminationRetainsResourceCleanupFailures/close (0.00s)
+        debug_session_cleanup_test.go:120: termination lost causes: &{Error:context canceled Output:<nil> Reason:terminated HitBreakpointIDs:[] Location:{Location:{Position:{Line:5 Column:1} SourceName:anonymous} Span:{Start:103 End:124}} Depth:0}
+    --- FAIL: TestDebugTerminationRetainsResourceCleanupFailures/close_runtime_error (0.00s)
+        debug_session_cleanup_test.go:120: termination lost causes: &{Error:context canceled
+            host failure Output:<nil> Reason:terminated HitBreakpointIDs:[] Location:{Location:{Position:{Line:5 Column:1} SourceName:anonymous} Span:{Start:103 End:124}} Depth:0}
+    --- FAIL: TestDebugTerminationRetainsResourceCleanupFailures/runtime_error (0.00s)
+        debug_session_cleanup_test.go:120: termination lost causes: &{Error:host failure Output:<nil> Reason:terminated HitBreakpointIDs:[] Location:{Location:{Position:{Line:0 Column:0} SourceName:} Span:{Start:0 End:0}} Depth:0}
+--- FAIL: TestSessionRunClosesResultWhenRequestedCodecIsMissing (0.00s)
+    output_test.go:83: expected missing-codec path to close encountered result resources once, got 0 closes
+--- FAIL: TestSessionAfterRunFailurePreservesOutputAndResourceOwnership (0.00s)
+    --- FAIL: TestSessionAfterRunFailurePreservesOutputAndResourceOwnership/missing_codec (0.00s)
+        session_output_hooks_test.go:62: Run retained its materialized VM result
+--- FAIL: TestRunPanicClosesMaterializedResultAndTemporaryResources (0.00s)
+    --- FAIL: TestRunPanicClosesMaterializedResultAndTemporaryResources/after_hook (0.00s)
+        session_output_hooks_test.go:149: panic cleanup: result=0 session=1 plan=1
+FAIL
+FAIL	github.com/MontFerret/ferret/v2/pkg/engine	2.718s
+ok  	github.com/MontFerret/ferret/v2/pkg/engine/internal/bootstrap	2.291s
+ok  	github.com/MontFerret/ferret/v2/pkg/engine/internal/host	2.019s
+ok  	github.com/MontFerret/ferret/v2/pkg/engine/internal/resource	2.032s
+ok  	github.com/MontFerret/ferret/v2/pkg/engine/internal/session	2.286s
+ok  	github.com/MontFerret/ferret/v2/pkg/formatter	3.771s
+ok  	github.com/MontFerret/ferret/v2/pkg/formatter/internal	3.316s
+ok  	github.com/MontFerret/ferret/v2/pkg/fs	2.198s
+?   	github.com/MontFerret/ferret/v2/pkg/internal/debugmap	[no test files]
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/debugpoint	2.368s
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/encodingownership	2.392s
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/operator	2.259s
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/sourceoffset	2.269s
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/valueset	2.035s
+ok  	github.com/MontFerret/ferret/v2/pkg/logging	1.993s
+?   	github.com/MontFerret/ferret/v2/pkg/module	[no test files]
+ok  	github.com/MontFerret/ferret/v2/pkg/net	2.092s
+ok  	github.com/MontFerret/ferret/v2/pkg/net/http	2.268s
+ok  	github.com/MontFerret/ferret/v2/pkg/parser	4.554s
+ok  	github.com/MontFerret/ferret/v2/pkg/parser/diagnostics	2.853s
+?   	github.com/MontFerret/ferret/v2/pkg/parser/fql	[no test files]
+?   	github.com/MontFerret/ferret/v2/pkg/parser/internal/lexinput	[no test files]
+?   	github.com/MontFerret/ferret/v2/pkg/parser/tools	[no test files]
+ok  	github.com/MontFerret/ferret/v2/pkg/rnd	1.708s
+ok  	github.com/MontFerret/ferret/v2/pkg/runtime	2.029s
+ok  	github.com/MontFerret/ferret/v2/pkg/sdk	1.632s
+ok  	github.com/MontFerret/ferret/v2/pkg/sdk/sdktest	1.685s
+ok  	github.com/MontFerret/ferret/v2/pkg/source	1.848s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib	2.086s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/arrays	2.269s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/collections	2.320s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/crypto	2.433s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/datetime	2.235s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/encoding	1.932s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/io	1.602s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/io/fs	1.754s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/io/net	1.687s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/io/net/http	1.614s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/math	1.526s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/objects	1.605s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/path	1.699s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/random	1.785s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/strings	1.897s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/testing	1.784s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/types	1.784s
+ok  	github.com/MontFerret/ferret/v2/pkg/stdlib/utils	1.780s
+--- FAIL: TestTailCallEliminationPreservesResourceAliases (0.01s)
+    --- FAIL: TestTailCallEliminationPreservesResourceAliases/none (0.00s)
+        tail_call_test.go:235: resources must close exactly once
+    --- FAIL: TestTailCallEliminationPreservesResourceAliases/basic (0.00s)
+        tail_call_test.go:235: resources must close exactly once
+    --- FAIL: TestTailCallEliminationPreservesResourceAliases/full (0.00s)
+        tail_call_test.go:235: resources must close exactly once
+--- FAIL: TestLifecycle_LoadParamOverwritesOwnedRegisterWithoutOwningParam (0.00s)
+    vm_lifecycle_test.go:156: expected overwritten owned value to close once, got 0 closes
+--- FAIL: TestLifecycle_ReturnedOwnedResourceClosedByResultClose (0.00s)
+    vm_lifecycle_test.go:234: expected Result.Close() to close returned resource once, got 0 closes
+--- FAIL: TestLifecycle_RuntimeErrorAfterOwnedResourceCreation (0.00s)
+    vm_lifecycle_test.go:395: expected run-end cleanup to close resource once, got 0 closes
+--- FAIL: TestLifecycle_NoLeakedOwnershipAfterError (0.00s)
+    vm_lifecycle_test.go:444: expected clean second run to close resource once, got 0 closes
+--- FAIL: TestRunResultKeepsReturnedDirectCloserAliveUntilClose (0.00s)
+    vm_test.go:465: expected result close to release returned direct closer once, got 0 closes
+--- FAIL: TestRun_BenchmarkResultModeReusesHandleAfterClose (0.00s)
+    vm_test.go:522: expected first closer to close once, got 0
+--- FAIL: TestFailedRunClosesDiscardedDeferredClosers (0.00s)
+    vm_test.go:641: expected failed run teardown to close discarded closer once, got 0 closes
+FAIL
+FAIL	github.com/MontFerret/ferret/v2/pkg/vm	2.436s
+ok  	github.com/MontFerret/ferret/v2/pkg/vm/internal/data	2.069s
+ok  	github.com/MontFerret/ferret/v2/pkg/vm/internal/diagnostics	2.020s
+ok  	github.com/MontFerret/ferret/v2/pkg/vm/internal/frame	2.016s
+ok  	github.com/MontFerret/ferret/v2/pkg/vm/internal/mem	2.012s
+ok  	github.com/MontFerret/ferret/v2/pkg/vm/test	2.046s
+ok  	github.com/MontFerret/ferret/v2/scripts	9.296s
+ok  	github.com/MontFerret/ferret/v2/scripts/verify-test	9.483s
+?   	github.com/MontFerret/ferret/v2/test	[no test files]
+ok  	github.com/MontFerret/ferret/v2/test/benchmarks	1.839s [no tests to run]
+ok  	github.com/MontFerret/ferret/v2/test/integration/compiler	17.332s
+ok  	github.com/MontFerret/ferret/v2/test/integration/formatter	4.338s
+ok  	github.com/MontFerret/ferret/v2/test/integration/optimization	2.805s
+--- FAIL: TestDiscardedAndReturnlessForCloseReturnedResources (0.01s)
+    --- FAIL: TestDiscardedAndReturnlessForCloseReturnedResources/none/FOR_value_IN_1..3_{_RETURN_RESOURCE(value)_} (0.00s)
+        vm_body_completion_test.go:568: resource close count = 0, want 3
+    --- FAIL: TestDiscardedAndReturnlessForCloseReturnedResources/none/(FOR_value_IN_1..3_{_RETURN_RESOURCE(value)_}) (0.00s)
+        vm_body_completion_test.go:568: resource close count = 0, want 3
+    --- FAIL: TestDiscardedAndReturnlessForCloseReturnedResources/none/FOR_value_IN_1..3_{_RESOURCE(value)_} (0.00s)
+        vm_body_completion_test.go:568: resource close count = 0, want 3
+    --- FAIL: TestDiscardedAndReturnlessForCloseReturnedResources/none/(FOR_value_IN_1..3_{_RESOURCE(value)_}) (0.00s)
+        vm_body_completion_test.go:568: resource close count = 0, want 3
+    --- FAIL: TestDiscardedAndReturnlessForCloseReturnedResources/full/FOR_value_IN_1..3_{_RETURN_RESOURCE(value)_} (0.00s)
+        vm_body_completion_test.go:568: resource close count = 0, want 3
+    --- FAIL: TestDiscardedAndReturnlessForCloseReturnedResources/full/(FOR_value_IN_1..3_{_RETURN_RESOURCE(value)_}) (0.00s)
+        vm_body_completion_test.go:568: resource close count = 0, want 3
+    --- FAIL: TestDiscardedAndReturnlessForCloseReturnedResources/full/FOR_value_IN_1..3_{_RESOURCE(value)_} (0.00s)
+        vm_body_completion_test.go:568: resource close count = 0, want 3
+    --- FAIL: TestDiscardedAndReturnlessForCloseReturnedResources/full/(FOR_value_IN_1..3_{_RESOURCE(value)_}) (0.00s)
+        vm_body_completion_test.go:568: resource close count = 0, want 3
+--- FAIL: TestCollectScopeSortHiddenResources (0.01s)
+    --- FAIL: TestCollectScopeSortHiddenResources/register/none (0.01s)
+        vm_collect_scope_test.go:167: resource 1 closed 0 times, want once
+    --- FAIL: TestCollectScopeSortHiddenResources/register/basic (0.00s)
+        vm_collect_scope_test.go:167: resource 1 closed 0 times, want once
+    --- FAIL: TestCollectScopeSortHiddenResources/register/full (0.00s)
+        vm_collect_scope_test.go:167: resource 1 closed 0 times, want once
+    --- FAIL: TestCollectScopeSortHiddenResources/cell/none (0.00s)
+        vm_collect_scope_test.go:167: resource 1 closed 0 times, want once
+    --- FAIL: TestCollectScopeSortHiddenResources/cell/basic (0.00s)
+        vm_collect_scope_test.go:167: resource 1 closed 0 times, want once
+    --- FAIL: TestCollectScopeSortHiddenResources/cell/full (0.00s)
+        vm_collect_scope_test.go:167: resource 1 closed 0 times, want once
+--- FAIL: TestStreamGroupCallbackPanicsFollowPanicPolicy (0.02s)
+    --- FAIL: TestStreamGroupCallbackPanicsFollowPanicPolicy/read/recover (0.00s)
+        vm_panic_policy_integration_test.go:162: expected established stream close once, got 0
+    --- FAIL: TestStreamGroupCallbackPanicsFollowPanicPolicy/read/propagate (0.00s)
+        vm_panic_policy_integration_test.go:162: expected established stream close once, got 0
+--- FAIL: TestWaitforEventSynchronizationCancellationClosesSubscriptions (0.00s)
+    --- FAIL: TestWaitforEventSynchronizationCancellationClosesSubscriptions/ANY (0.00s)
+        vm_waitfor_event_test.go:610: expected 1 closes, got 0
+    --- FAIL: TestWaitforEventSynchronizationCancellationClosesSubscriptions/ALL (0.00s)
+        vm_waitfor_event_test.go:610: expected 1 closes, got 0
+FAIL
+FAIL	github.com/MontFerret/ferret/v2/test/integration/vm	13.808s
+ok  	github.com/MontFerret/ferret/v2/test/security	2.351s
+ok  	github.com/MontFerret/ferret/v2/test/spec	2.475s
+ok  	github.com/MontFerret/ferret/v2/test/spec/assert	2.439s
+ok  	github.com/MontFerret/ferret/v2/test/spec/compile	2.642s
+?   	github.com/MontFerret/ferret/v2/test/spec/compile/inspect	[no test files]
+--- FAIL: TestExecutionAssertionControls (2.54s)
+    --- FAIL: TestExecutionAssertionControls/native_open_result (0.04s)
+        controls_test.go:366: child GOMAXPROCS=12
+        controls_test.go:375: child failed: exit status 1
+            === RUN   TestExecutionAssertionControls
+            child GOMAXPROCS=12
+            === RUN   TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7
+                runner.go:118: native assertion observed open result
+            === RUN   TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7
+                runner.go:118: native assertion observed open result
+            === NAME  TestExecutionAssertionControls
+                controls_test.go:348: resource 0: closes = 0, marshals = 0, want 1 and 0
+            --- FAIL: TestExecutionAssertionControls (0.03s)
+                --- PASS: TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7 (0.03s)
+                --- PASS: TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7 (0.00s)
+            FAIL
+    --- FAIL: TestExecutionAssertionControls/native_success_cleanup (0.04s)
+        controls_test.go:366: child GOMAXPROCS=12
+        controls_test.go:375: child failed: exit status 1
+            === RUN   TestExecutionAssertionControls
+            child GOMAXPROCS=12
+            === RUN   TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7
+            === RUN   TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7
+            === NAME  TestExecutionAssertionControls
+                controls_test.go:348: resource 0: closes = 0, marshals = 0, want 1 and 0
+            --- FAIL: TestExecutionAssertionControls (0.03s)
+                --- PASS: TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7 (0.03s)
+                --- PASS: TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7 (0.00s)
+            FAIL
+    --- FAIL: TestExecutionAssertionControls/native_unsupported_cleanup (0.04s)
+        controls_test.go:366: child GOMAXPROCS=12
+        controls_test.go:398: missing output "result close: close refused" for VM/none/RETURN_RESOURCE()
+            === RUN   TestExecutionAssertionControls
+            child GOMAXPROCS=12
+            === RUN   TestExecutionAssertionControls/VM/none/RETURN_RESOURCE()
+                runner.go:118: native observation: $: unsupported native value *exec.controlResource
+            === RUN   TestExecutionAssertionControls/VM/full/RETURN_RESOURCE()
+                runner.go:118: native observation: $: unsupported native value *exec.controlResource
+            === NAME  TestExecutionAssertionControls
+                controls_test.go:348: resource 0: closes = 0, marshals = 0, want 1 and 0
+            --- FAIL: TestExecutionAssertionControls (0.03s)
+                --- FAIL: TestExecutionAssertionControls/VM/none/RETURN_RESOURCE() (0.03s)
+                --- FAIL: TestExecutionAssertionControls/VM/full/RETURN_RESOURCE() (0.00s)
+            FAIL
+    --- FAIL: TestExecutionAssertionControls/native_mismatch_cleanup (0.03s)
+        controls_test.go:366: child GOMAXPROCS=12
+        controls_test.go:398: missing output "result close: close refused" for VM/none/LET_h_=_RESOURCE()_RETURN_7
+            === RUN   TestExecutionAssertionControls
+            child GOMAXPROCS=12
+            === RUN   TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7
+                runner.go:118: native result: $: expected Float(7, bits 0x401c000000000000), got Int(7)
+            === RUN   TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7
+                runner.go:118: native result: $: expected Float(7, bits 0x401c000000000000), got Int(7)
+            === NAME  TestExecutionAssertionControls
+                controls_test.go:348: resource 0: closes = 0, marshals = 0, want 1 and 0
+            --- FAIL: TestExecutionAssertionControls (0.02s)
+                --- FAIL: TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7 (0.02s)
+                --- FAIL: TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7 (0.00s)
+            FAIL
+    --- FAIL: TestExecutionAssertionControls/native_panic_cleanup (0.04s)
+        controls_test.go:366: child GOMAXPROCS=12
+        controls_test.go:398: missing output "result close: close refused" for VM/none/LET_h_=_RESOURCE()_RETURN_7
+            === RUN   TestExecutionAssertionControls
+            child GOMAXPROCS=12
+            === RUN   TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7
+                runner.go:78: 
+                    Suite: VM/none/LET h = RESOURCE() RETURN 7
+                    Expression: LET h = RESOURCE() RETURN 7
+                    Bytecode:.isa 1
+                    .asm 1
+                    
+                    .meta
+                      compiler 2.0.0
+                      opt none
+                    
+                    .prog 3 2 0  ; regs consts params
+                    
+                    .consts
+                      0
+                      7
+                    
+                    .func
+                      0 RESOURCE 0 ; id name args
+                    
+                    .entry
+                      0: LOADC R1 C0  ; 0
+                      1: HCALL R1 ; host RESOURCE
+                      2: LOADC R2 C1  ; 7
+                      3: RET R2
+                    
+                runner.go:79: panic: native assertion panic
+            === RUN   TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7
+                runner.go:78: 
+                    Suite: VM/full/LET h = RESOURCE() RETURN 7
+                    Expression: LET h = RESOURCE() RETURN 7
+                    Bytecode:.isa 1
+                    .asm 1
+                    
+                    .meta
+                      compiler 2.0.0
+                      opt full
+                    
+                    .prog 2 2 0  ; regs consts params
+                    
+                    .consts
+                      0
+                      7
+                    
+                    .func
+                      0 RESOURCE 0 ; id name args
+                    
+                    .entry
+                      0: LOADC R1 C0  ; 0
+                      1: HCALL R1 ; host RESOURCE
+                      2: LOADC R1 C1  ; 7
+                      3: RET R1
+                    
+                runner.go:79: panic: native assertion panic
+            === NAME  TestExecutionAssertionControls
+                controls_test.go:348: resource 0: closes = 0, marshals = 0, want 1 and 0
+            --- FAIL: TestExecutionAssertionControls (0.03s)
+                --- FAIL: TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7 (0.03s)
+                --- FAIL: TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7 (0.00s)
+            FAIL
+    --- FAIL: TestExecutionAssertionControls/native_sequence_open_result (0.03s)
+        controls_test.go:366: child GOMAXPROCS=12
+        controls_test.go:375: child failed: exit status 1
+            === RUN   TestExecutionAssertionControls
+            child GOMAXPROCS=12
+            === RUN   TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7
+            === RUN   TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7/inspect
+                sequence_runner.go:107: native assertion observed open result
+            === RUN   TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7
+            === RUN   TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7/inspect
+                sequence_runner.go:107: native assertion observed open result
+            === NAME  TestExecutionAssertionControls
+                controls_test.go:348: resource 0: closes = 0, marshals = 0, want 1 and 0
+            --- FAIL: TestExecutionAssertionControls (0.03s)
+                --- PASS: TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7 (0.02s)
+                    --- PASS: TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7/inspect (0.00s)
+                --- PASS: TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7 (0.00s)
+                    --- PASS: TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7/inspect (0.00s)
+            FAIL
+    --- FAIL: TestExecutionAssertionControls/native_sequence_mismatch_cleanup (0.03s)
+        controls_test.go:366: child GOMAXPROCS=12
+        controls_test.go:398: missing output "result close: close refused" for VM/none/LET_h_=_RESOURCE()_RETURN_7/mismatch
+            === RUN   TestExecutionAssertionControls
+            child GOMAXPROCS=12
+            === RUN   TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7
+            === RUN   TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7/mismatch
+                sequence_runner.go:107: native result: $: expected Float(7, bits 0x401c000000000000), got Int(7)
+            === RUN   TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7/check_previous_close
+                controls_test.go:187: expected the preceding result closed and the current result open
+            === RUN   TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7
+            === RUN   TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7/mismatch
+                sequence_runner.go:107: native result: $: expected Float(7, bits 0x401c000000000000), got Int(7)
+            === RUN   TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7/check_previous_close
+                controls_test.go:187: expected the preceding result closed and the current result open
+            === NAME  TestExecutionAssertionControls
+                controls_test.go:348: resource 0: closes = 0, marshals = 0, want 1 and 0
+            --- FAIL: TestExecutionAssertionControls (0.02s)
+                --- FAIL: TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7 (0.02s)
+                    --- FAIL: TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7/mismatch (0.00s)
+                    --- FAIL: TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7/check_previous_close (0.00s)
+                --- FAIL: TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7 (0.00s)
+                    --- FAIL: TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7/mismatch (0.00s)
+                    --- FAIL: TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7/check_previous_close (0.00s)
+            FAIL
+    --- FAIL: TestExecutionAssertionControls/native_sequence_panic_cleanup (0.04s)
+        controls_test.go:366: child GOMAXPROCS=12
+        controls_test.go:398: missing output "result close: close refused" for VM/none/LET_h_=_RESOURCE()_RETURN_7/assertion_panic
+            === RUN   TestExecutionAssertionControls
+            child GOMAXPROCS=12
+            === RUN   TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7
+            === RUN   TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7/assertion_panic
+                sequence_runner.go:144: 
+                    Suite: VM/none/LET h = RESOURCE() RETURN 7
+                    Expression: LET h = RESOURCE() RETURN 7
+                    Bytecode:.isa 1
+                    .asm 1
+                    
+                    .meta
+                      compiler 2.0.0
+                      opt none
+                    
+                    .prog 3 2 0  ; regs consts params
+                    
+                    .consts
+                      0
+                      7
+                    
+                    .func
+                      0 RESOURCE 0 ; id name args
+                    
+                    .entry
+                      0: LOADC R1 C0  ; 0
+                      1: HCALL R1 ; host RESOURCE
+                      2: LOADC R2 C1  ; 7
+                      3: RET R2
+                    
+                sequence_runner.go:145: panic: native assertion panic
+            === RUN   TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7
+            === RUN   TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7/assertion_panic
+                sequence_runner.go:144: 
+                    Suite: VM/full/LET h = RESOURCE() RETURN 7
+                    Expression: LET h = RESOURCE() RETURN 7
+                    Bytecode:.isa 1
+                    .asm 1
+                    
+                    .meta
+                      compiler 2.0.0
+                      opt full
+                    
+                    .prog 2 2 0  ; regs consts params
+                    
+                    .consts
+                      0
+                      7
+                    
+                    .func
+                      0 RESOURCE 0 ; id name args
+                    
+                    .entry
+                      0: LOADC R1 C0  ; 0
+                      1: HCALL R1 ; host RESOURCE
+                      2: LOADC R1 C1  ; 7
+                      3: RET R1
+                    
+                sequence_runner.go:145: panic: native assertion panic
+            === NAME  TestExecutionAssertionControls
+                controls_test.go:348: resource 0: closes = 0, marshals = 0, want 1 and 0
+            --- FAIL: TestExecutionAssertionControls (0.03s)
+                --- FAIL: TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7 (0.03s)
+                    --- FAIL: TestExecutionAssertionControls/VM/none/LET_h_=_RESOURCE()_RETURN_7/assertion_panic (0.00s)
+                --- FAIL: TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7 (0.00s)
+                    --- FAIL: TestExecutionAssertionControls/VM/full/LET_h_=_RESOURCE()_RETURN_7/assertion_panic (0.00s)
+            FAIL
+FAIL
+FAIL	github.com/MontFerret/ferret/v2/test/spec/exec	6.428s
+ok  	github.com/MontFerret/ferret/v2/test/spec/format	2.758s
+?   	github.com/MontFerret/ferret/v2/test/spec/mock	[no test files]
+ok  	github.com/MontFerret/ferret/v2/test/spec/native	1.722s
+?   	github.com/MontFerret/ferret/v2/test/spec/objects	[no test files]
+?   	github.com/MontFerret/ferret/v2/test/spec/optimize	[no test files]
+--- FAIL: TestMissingOutputCodecFailsAtEncodingAndPreservesCleanup (0.00s)
+    --- FAIL: TestMissingOutputCodecFailsAtEncodingAndPreservesCleanup/run (0.00s)
+        output_contract_test.go:169: callbacks=1 query calls=1 result closes=0, want 1 each
+    --- FAIL: TestMissingOutputCodecFailsAtEncodingAndPreservesCleanup/session (0.00s)
+        output_contract_test.go:169: callbacks=1 query calls=1 result closes=0, want 1 each
+    --- FAIL: TestMissingOutputCodecFailsAtEncodingAndPreservesCleanup/debug_session (0.00s)
+        output_contract_test.go:169: callbacks=1 query calls=1 result closes=0, want 1 each
+FAIL
+FAIL	github.com/MontFerret/ferret/v2/uapi	1.925s
+FAIL
+
+exit: exit status 1

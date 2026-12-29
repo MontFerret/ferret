@@ -1,0 +1,247 @@
+diff --git a/pkg/sdk/own.go b/pkg/sdk/own.go
+new file mode 100644
+index 0000000..7e6c36f
+--- /dev/null
++++ b/pkg/sdk/own.go
+@@ -0,0 +1,71 @@
++package sdk
++
++import (
++	"context"
++	"io"
++
++	"github.com/MontFerret/ferret/v2/pkg/own"
++)
++
++// OWN.X2d research surface. Everything in this file is additive: no existing
++// declaration in this package or in pkg/runtime changes.
++
++type (
++	// Grant is one accepted release duty.
++	Grant = own.Grant
++
++	// ScopeHandle ends an operation scope opened with OpenScope.
++	ScopeHandle = own.Scope
++)
++
++var (
++	// ErrUnmanaged reports a context that carries no execution, scope or
++	// standalone authority. The factory was not called.
++	ErrUnmanaged = own.ErrUnmanaged
++
++	// ErrExpired reports an authority that has ended.
++	ErrExpired = own.ErrExpired
++
++	// ErrResourceLimit reports an account at its limit. The factory was not
++	// called.
++	ErrResourceLimit = own.ErrLimit
++)
++
++// Acquire admits, opens and commits one resource against the authority that
++// ctx carries. open returns the view and the action that releases it.
++func Acquire[T any](ctx context.Context, open func(context.Context) (T, func() error, error)) (T, error) {
++	return own.Acquire(ctx, open)
++}
++
++// AcquireGrant is Acquire that also returns the duty, for early release or
++// publication out of an operation scope.
++func AcquireGrant[T any](ctx context.Context, open func(context.Context) (T, func() error, error)) (T, Grant, error) {
++	return own.AcquireGrant(ctx, open)
++}
++
++// AcquireCloser is Acquire for a factory whose product is a fresh closer.
++func AcquireCloser[T io.Closer](ctx context.Context, open func(context.Context) (T, error)) (T, error) {
++	return own.AcquireCloser(ctx, open)
++}
++
++// Transfer offers the release duty of an already open resource. On refusal
++// custody stays with the caller.
++func Transfer(ctx context.Context, release func() error) (Grant, error) {
++	return own.Transfer(ctx, release)
++}
++
++// Scope runs fn with an operation-local lifetime.
++func Scope(ctx context.Context, fn func(context.Context) error) error {
++	return own.RunScope(ctx, fn)
++}
++
++// OpenScope is Scope for operations that cannot use a callback. End releases
++// what the operation acquired privately; Commit keeps it for the caller.
++func OpenScope(ctx context.Context) (context.Context, *ScopeHandle) {
++	return own.OpenScope(ctx)
++}
++
++// Standalone creates an explicit caller-owned authority for direct Go use.
++func Standalone(ctx context.Context) (context.Context, func() error) {
++	return own.Standalone(ctx)
++}
+diff --git a/pkg/vm/own_x2d.go b/pkg/vm/own_x2d.go
+new file mode 100644
+index 0000000..7c5aaec
+--- /dev/null
++++ b/pkg/vm/own_x2d.go
+@@ -0,0 +1,56 @@
++package vm
++
++import (
++	"context"
++	"errors"
++
++	"github.com/MontFerret/ferret/v2/pkg/own"
++	"github.com/MontFerret/ferret/v2/pkg/runtime"
++)
++
++// handoff seals the execution and moves its surviving publications, policy and
++// charges to the raw result. An execution that acquired nothing pays one
++// compare-and-swap and allocates nothing.
++func handoff(result *Result, exec own.Execution) (*Result, error) {
++	if err := exec.HandoffInto(&result.own); err != nil {
++		return nil, joinCleanup(err, result.Close())
++	}
++
++	return result, nil
++}
++
++// ConversionContext returns the result's one conversion authority. A
++// conversion that acquires does so against the account and the limit the
++// result inherited from its execution, never against the VM, which may
++// already be running something else. The returned function ends the
++// conversion.
++func (r *Result) ConversionContext(parent context.Context) (context.Context, func() error, error) {
++	if r == nil || r.closed {
++		return nil, nil, runtime.Error(runtime.ErrInvalidOperation, "result is closed")
++	}
++
++	return r.own.Conversion(parent)
++}
++
++// OwnStats exposes the result's account counters to the research harness.
++func (r *Result) OwnStats() own.Stats {
++	if r == nil {
++		return own.Stats{}
++	}
++
++	return r.own.Stats()
++}
++
++// joinCleanup adds a cleanup failure to err without changing err's identity
++// when cleanup succeeded.
++func joinCleanup(err, cleanup error) error {
++	if cleanup == nil {
++		return err
++	}
++
++	if err == nil {
++		return cleanup
++	}
++
++	return errors.Join(err, cleanup)
++}
+diff --git a/pkg/vm/result.go b/pkg/vm/result.go
+index 9b3b1c6..969683b 100644
+--- a/pkg/vm/result.go
++++ b/pkg/vm/result.go
+@@ -3,6 +3,7 @@ package vm
+ import (
+ 	"io"
+ 
++	"github.com/MontFerret/ferret/v2/pkg/own"
+ 	"github.com/MontFerret/ferret/v2/pkg/runtime"
+ 	"github.com/MontFerret/ferret/v2/pkg/vm/internal/mem"
+ )
+@@ -13,6 +14,7 @@ type (
+ 	// it. Use Root for low-level inspection while the result is open, or
+ 	// Materialize for a final ownership-aware conversion.
+ 	Result struct {
++		own          own.Result
+ 		root         runtime.Value
+ 		set          mem.CloserSet
+ 		closed       bool
+@@ -135,12 +137,22 @@ func (r *Result) Close() error {
+ 		return nil
+ 	}
+ 
++	// OWN.X2d: a close during a conversion is refused whole, before the
++	// result is marked closed, so that it can be repeated once the conversion
++	// has ended.
++	if r.own.Busy() {
++		return own.ErrBusy
++	}
++
+ 	r.closed = true
+ 	r.root = runtime.None
+ 
+-	if r.set.Len() == 0 {
+-		return nil
++	var err error
++
++	if r.set.Len() != 0 {
++		err = r.set.CloseAll()
+ 	}
+ 
+-	return r.set.CloseAll()
++	// OWN.X2d: the duties inherited from the execution end with the result.
++	return joinCleanup(err, r.own.Close())
+ }
+diff --git a/pkg/vm/vm.go b/pkg/vm/vm.go
+index ba5e807..b86393e 100644
+--- a/pkg/vm/vm.go
++++ b/pkg/vm/vm.go
+@@ -9,6 +9,7 @@ import (
+ 
+ 	"github.com/MontFerret/ferret/v2/pkg/bytecode"
+ 	"github.com/MontFerret/ferret/v2/pkg/internal/operator"
++	"github.com/MontFerret/ferret/v2/pkg/own"
+ 	"github.com/MontFerret/ferret/v2/pkg/rnd"
+ 	"github.com/MontFerret/ferret/v2/pkg/runtime"
+ 	"github.com/MontFerret/ferret/v2/pkg/vm/internal/data"
+@@ -84,11 +85,16 @@ func (vm *VM) Run(ctx context.Context, env *Environment) (*Result, error) {
+ 		return nil, runtime.Error(runtime.ErrInvalidOperation, "benchmark result must be closed before next run")
+ 	}
+ 
++	// OWN.X2d: the one execution context of this run. Natives and capability
++	// methods receive it exactly where they received the caller's context.
++	ctx, exec := own.Begin(ctx)
++
+ 	switch vm.config.panicPolicy {
+ 	case PanicPropagate:
+ 		defer func() {
+ 			if r := recover(); r != nil {
+ 				vm.state.endRun()
++				_ = exec.Abort()
+ 				panic(r)
+ 			}
+ 		}()
+@@ -96,26 +102,26 @@ func (vm *VM) Run(ctx context.Context, env *Environment) (*Result, error) {
+ 		root, err := vm.runUnchecked(ctx, env)
+ 		if err != nil {
+ 			vm.state.endRun()
+-			return nil, err
++			return nil, joinCleanup(err, exec.Abort())
+ 		}
+ 
+ 		if bench != nil {
+-			return vm.state.finishRunInto(root, bench), nil
++			return handoff(vm.state.finishRunInto(root, bench), exec)
+ 		}
+ 
+-		return vm.state.finishRun(root), nil
++		return handoff(vm.state.finishRun(root), exec)
+ 	default:
+ 		root, err := vm.runRecovered(ctx, env)
+ 		if err != nil {
+ 			vm.state.endRun()
+-			return nil, err
++			return nil, joinCleanup(err, exec.Abort())
+ 		}
+ 
+ 		if bench != nil {
+-			return vm.state.finishRunInto(root, bench), nil
++			return handoff(vm.state.finishRunInto(root, bench), exec)
+ 		}
+ 
+-		return vm.state.finishRun(root), nil
++		return handoff(vm.state.finishRun(root), exec)
+ 	}
+ }
+ 
