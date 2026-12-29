@@ -1,0 +1,47 @@
+# diagnostic profile, not a timing result: G VM/constant, 3s, CPU profile of the timed executable
+# BenchmarkVM/constant-2         	30267626	       119.6 ns/op	      96 B/op	       2 allocs/op
+Active filters:
+   focus=x2fbench.BenchmarkVM
+Showing nodes accounting for 0.86s, 21.39% of 4.02s total
+Showing top 40 nodes out of 76
+      flat  flat%   sum%        cum   cum%
+     0.02s   0.5%   0.5%      1.13s 28.11%  pkg/x2fbench.BenchmarkVM.func1
+         0     0%   0.5%      1.13s 28.11%  testing.(*B).run1.func1
+         0     0%   0.5%      1.13s 28.11%  testing.(*B).runN
+     0.02s   0.5%     1%      1.01s 25.12%  pkg/vm.(*VM).Run
+     0.02s   0.5%  1.49%      0.57s 14.18%  pkg/vm.(*VM).runRecovered
+     0.09s  2.24%  3.73%      0.50s 12.44%  pkg/vm.(*VM).runCore
+     0.02s   0.5%  4.23%      0.34s  8.46%  pkg/vm.(*execState).startRun
+         0     0%  4.23%      0.23s  5.72%  time.Now
+         0     0%  4.23%      0.23s  5.72%  time.now
+         0     0%  4.23%      0.23s  5.72%  time.runtimeNow
+         0     0%  4.23%      0.22s  5.47%  runtime.systemstack
+         0     0%  4.23%      0.21s  5.22%  runtime.wbBufFlush
+         0     0%  4.23%      0.21s  5.22%  runtime.wbBufFlush.func1
+     0.05s  1.24%  5.47%      0.21s  5.22%  runtime.wbBufFlush1
+         0     0%  5.47%      0.20s  4.98%  gcWriteBarrier
+         0     0%  5.47%      0.20s  4.98%  pkg/vm.(*execState).finishRun
+     0.10s  2.49%  7.96%      0.15s  3.73%  runtime.mallocgcSmallScanNoHeaderSC5
+     0.14s  3.48% 11.44%      0.14s  3.48%  runtime.walltime
+     0.10s  2.49% 13.93%      0.13s  3.23%  runtime.tryDeferToSpanScan
+     0.02s   0.5% 14.43%      0.11s  2.74%  pkg/internal/lifetime.Begin (inline)
+     0.02s   0.5% 14.93%      0.10s  2.49%  pkg/vm.(*Result).Close
+         0     0% 14.93%      0.10s  2.49%  pkg/vm.(*execState).finishRunInto
+         0     0% 14.93%      0.10s  2.49%  pkg/vm.newResult (inline)
+     0.01s  0.25% 15.17%      0.09s  2.24%  runtime.nanotime (inline)
+         0     0% 15.17%      0.08s  1.99%  pkg/vm.(*execState).resetRunStorage
+     0.07s  1.74% 16.92%      0.08s  1.99%  runtime.nanotime1
+     0.01s  0.25% 17.16%      0.06s  1.49%  pkg/internal/lifetime.(*Root).Detach
+         0     0% 17.16%      0.06s  1.49%  pkg/vm.(*Result).reset (inline)
+         0     0% 17.16%      0.05s  1.24%  pkg/internal/lifetime.(*Root).empty (inline)
+     0.02s   0.5% 17.66%      0.05s  1.24%  pkg/vm.(*VM).runRecovered.func1
+         0     0% 17.66%      0.05s  1.24%  pkg/vm/internal/mem.RegisterFile.Reset (inline)
+         0     0% 17.66%      0.05s  1.24%  pkg/vm/internal/mem.fillWithNone (inline)
+     0.05s  1.24% 18.91%      0.05s  1.24%  internal/sync.(*Mutex).Unlock (inline)
+         0     0% 18.91%      0.05s  1.24%  sync.(*Mutex).Unlock (inline)
+     0.04s     1% 19.90%      0.04s     1%  sync/atomic.(*Uint32).CompareAndSwap (inline)
+     0.04s     1% 20.90%      0.04s     1%  sync/atomic.(*Uint32).Load (inline)
+         0     0% 20.90%      0.03s  0.75%  pkg/internal/lifetime.(*Root).Stop (inline)
+         0     0% 20.90%      0.03s  0.75%  runtime.(*mcache).nextFree
+         0     0% 20.90%      0.03s  0.75%  runtime.(*mcache).refill
+     0.02s   0.5% 21.39%      0.03s  0.75%  runtime.findObject

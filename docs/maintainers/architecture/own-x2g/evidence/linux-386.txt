@@ -1,0 +1,8 @@
+== X GOOS=linux GOARCH=386 CGO_ENABLED=0
+go build ./pkg/... exit=0
+go vet (six packages) exit=0
+go test -c (seven packages) exit=0 binaries=7
+== G GOOS=linux GOARCH=386 CGO_ENABLED=0
+go build ./pkg/... exit=0
+go vet (six packages) exit=0
+go test -c (seven packages) exit=0 binaries=7

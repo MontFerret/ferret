@@ -1,0 +1,29 @@
+reference	top pass/fail/skip/incomplete 46/0/0/0	leaf 166/0/0/0
+candidate	top pass/fail/skip/incomplete 57/0/0/0	leaf 186/0/0/0
+build failures	0	0
+added	pass	pkg/internal/lifetime TestDisposalDetachesOnce
+added	pass	pkg/internal/lifetime TestFirstAcquisitionRacesTerminal
+added	pass	pkg/internal/lifetime TestFirstTransferOrders
+added	pass	pkg/internal/lifetime TestFirstTransferOrders/seal/detach
+added	pass	pkg/internal/lifetime TestFirstTransferOrders/seal/end
+added	pass	pkg/internal/lifetime TestFirstTransferOrders/seal/stop-detach
+added	pass	pkg/internal/lifetime TestFirstTransferOrders/transfer/detach
+added	pass	pkg/internal/lifetime TestFirstTransferOrders/transfer/end
+added	pass	pkg/internal/lifetime TestFirstTransferOrders/transfer/stop-detach
+added	pass	pkg/internal/lifetime TestFirstTransferRacesTerminal
+added	pass	pkg/internal/lifetime TestRefusedAdmissionEngages
+added	pass	pkg/internal/lifetime TestResumedAccountIsEngaged
+added	pass	pkg/internal/lifetime TestRootAdmissionWins
+added	pass	pkg/internal/lifetime TestRootAdmissionWins/detach
+added	pass	pkg/internal/lifetime TestRootAdmissionWins/end
+added	pass	pkg/internal/lifetime TestRootAdmissionWins/stop-detach
+added	pass	pkg/internal/lifetime TestRootSealWins
+added	pass	pkg/internal/lifetime TestRootSealWins/detach
+added	pass	pkg/internal/lifetime TestRootSealWins/end
+added	pass	pkg/internal/lifetime TestRootSealWins/stop-detach
+added	pass	pkg/internal/lifetime TestScopeLayout
+added	pass	pkg/internal/lifetime TestStopSealsIdleRoot
+added	pass	pkg/xqualification TestEmptyRunAuthorityExpires
+identical cases	184
+added passing cases	23
+differences	0

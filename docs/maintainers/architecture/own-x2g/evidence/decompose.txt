@@ -1,0 +1,55 @@
+load before { 2.99 4.00 4.07 }
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/internal/lifetime
+cpu: Apple M2 Max
+BenchmarkDecomposeHeapScope-2      	18246517	        19.47 ns/op	      48 B/op	       1 allocs/op
+BenchmarkDecomposeHeapScope-2      	19128712	        19.45 ns/op	      48 B/op	       1 allocs/op
+BenchmarkDecomposeHeapScope-2      	18458461	        19.69 ns/op	      48 B/op	       1 allocs/op
+BenchmarkDecomposeHeapScope-2      	18320533	        19.64 ns/op	      48 B/op	       1 allocs/op
+BenchmarkDecomposeHeapScope-2      	18666752	        19.51 ns/op	      48 B/op	       1 allocs/op
+BenchmarkDecomposeHeapScope-2      	18038858	        19.60 ns/op	      48 B/op	       1 allocs/op
+BenchmarkDecomposeHeapScope-2      	18329550	        19.67 ns/op	      48 B/op	       1 allocs/op
+BenchmarkDecomposeHeapScope-2      	18149391	        19.64 ns/op	      48 B/op	       1 allocs/op
+BenchmarkDecomposeStackScope-2     	30869270	        11.80 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDecomposeStackScope-2     	30772407	        11.75 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDecomposeStackScope-2     	30596850	        11.75 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDecomposeStackScope-2     	31103862	        11.77 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDecomposeStackScope-2     	30803456	        11.78 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDecomposeStackScope-2     	31205980	        11.75 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDecomposeStackScope-2     	30553248	        11.76 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDecomposeStackScope-2     	30963080	        11.80 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDecomposeLookup-2         	135180825	         2.661 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDecomposeLookup-2         	136132944	         2.648 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDecomposeLookup-2         	135536299	         2.658 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDecomposeLookup-2         	136024262	         2.637 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDecomposeLookup-2         	136485451	         2.638 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDecomposeLookup-2         	135240558	         2.657 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDecomposeLookup-2         	136101829	         2.647 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDecomposeLookup-2         	135704006	         2.654 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDecomposeAbsentScope-2    	100000000	         3.480 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDecomposeAbsentScope-2    	100000000	         3.466 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDecomposeAbsentScope-2    	100000000	         3.476 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDecomposeAbsentScope-2    	100000000	         3.479 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDecomposeAbsentScope-2    	100000000	         3.487 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDecomposeAbsentScope-2    	100000000	         3.485 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDecomposeAbsentScope-2    	100000000	         3.449 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDecomposeAbsentScope-2    	100000000	         3.469 ns/op	       0 B/op	       0 allocs/op
+BenchmarkDecomposeAllocation48-2   	35197066	         9.826 ns/op	      48 B/op	       1 allocs/op
+BenchmarkDecomposeAllocation48-2   	38237197	         9.690 ns/op	      48 B/op	       1 allocs/op
+BenchmarkDecomposeAllocation48-2   	36902101	         9.848 ns/op	      48 B/op	       1 allocs/op
+BenchmarkDecomposeAllocation48-2   	35780841	         9.788 ns/op	      48 B/op	       1 allocs/op
+BenchmarkDecomposeAllocation48-2   	37364262	         9.821 ns/op	      48 B/op	       1 allocs/op
+BenchmarkDecomposeAllocation48-2   	38641119	         9.879 ns/op	      48 B/op	       1 allocs/op
+BenchmarkDecomposeAllocation48-2   	34787931	        10.09 ns/op	      48 B/op	       1 allocs/op
+BenchmarkDecomposeAllocation48-2   	35262571	         9.480 ns/op	      48 B/op	       1 allocs/op
+BenchmarkDecomposeAllocation64-2   	38911203	         9.437 ns/op	      64 B/op	       1 allocs/op
+BenchmarkDecomposeAllocation64-2   	35264298	        11.27 ns/op	      64 B/op	       1 allocs/op
+BenchmarkDecomposeAllocation64-2   	35662063	         9.949 ns/op	      64 B/op	       1 allocs/op
+BenchmarkDecomposeAllocation64-2   	39466833	         9.788 ns/op	      64 B/op	       1 allocs/op
+BenchmarkDecomposeAllocation64-2   	36271125	         9.548 ns/op	      64 B/op	       1 allocs/op
+BenchmarkDecomposeAllocation64-2   	39533287	         9.843 ns/op	      64 B/op	       1 allocs/op
+BenchmarkDecomposeAllocation64-2   	36489568	        10.05 ns/op	      64 B/op	       1 allocs/op
+BenchmarkDecomposeAllocation64-2   	38595549	         9.425 ns/op	      64 B/op	       1 allocs/op
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/lifetime	17.494s

@@ -1,0 +1,10 @@
+os macOS 26.7.3 Darwin 25.6.0 arm64
+cpu Apple M2 Max
+cores performance 8 efficiency 4
+memory 96 GiB
+go version go1.27.4 darwin/arm64
+go distribution /opt/homebrew/Cellar/go/1.27.4/libexec
+cc Apple clang version 21.0.0 (clang-2100.4.1.1)
+env GOWORK=off GOTOOLCHAIN=local GOMAXPROCS=2 GOGC=100 CGO_ENABLED=1
+affinity none available on this OS; the scheduler may place the two Ps on any core
+power 'AC Power'

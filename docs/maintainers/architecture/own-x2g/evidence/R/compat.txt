@@ -1,0 +1,20 @@
+=== RUN   TestJSONCodecRejectsNonFiniteFloats
+=== RUN   TestJSONCodecRejectsNonFiniteFloats/NaN
+=== RUN   TestJSONCodecRejectsNonFiniteFloats/positive_infinity
+=== RUN   TestJSONCodecRejectsNonFiniteFloats/negative_infinity
+=== RUN   TestJSONCodecRejectsNonFiniteFloats/nested_NaN
+--- PASS: TestJSONCodecRejectsNonFiniteFloats (0.00s)
+    --- PASS: TestJSONCodecRejectsNonFiniteFloats/NaN (0.00s)
+    --- PASS: TestJSONCodecRejectsNonFiniteFloats/positive_infinity (0.00s)
+    --- PASS: TestJSONCodecRejectsNonFiniteFloats/negative_infinity (0.00s)
+    --- PASS: TestJSONCodecRejectsNonFiniteFloats/nested_NaN (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/encoding/json	0.196s
+=== RUN   TestResultMaterializeIsOneShot
+--- PASS: TestResultMaterializeIsOneShot (0.00s)
+=== RUN   TestResultMaterializeNilResultReturnsNilError
+--- PASS: TestResultMaterializeNilResultReturnsNilError (0.00s)
+=== RUN   TestResultMaterializeClosedResultReturnsClosedError
+--- PASS: TestResultMaterializeClosedResultReturnsClosedError (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/vm	0.295s

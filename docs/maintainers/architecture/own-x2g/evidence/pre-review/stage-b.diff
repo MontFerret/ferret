@@ -1,0 +1,719 @@
+diff --color -ruN -x x2fbench R/pkg/internal/lifetime/acquire.go G/pkg/internal/lifetime/acquire.go
+--- R/pkg/internal/lifetime/acquire.go	2026-12-14 14:24:52
++++ G/pkg/internal/lifetime/acquire.go	2026-12-14 14:24:53
+@@ -59,9 +59,10 @@
+ 	}
+ }
+ 
++// read is the zero handle unless a lazy cursor supplies its actual request.
+ type request struct {
+-	owner, read, r *Boundary
+-	signals        []signal
++	owner, read handle
++	signals     []signal
+ }
+ 
+ func (q *request) watch(ctx context.Context) {
+@@ -69,25 +70,25 @@
+ 		q.signals = append(q.signals, signal{ctx, done})
+ 	}
+ }
+-func (q *request) chain(ctx context.Context, s *Boundary) {
++func (q *request) chain(ctx context.Context, h handle) {
+ 	q.watch(ctx)
+-	for ; s != nil; s = s.up {
++	for s := h.s; s != nil; s = s.up {
+ 		q.watch(s.parent)
+ 	}
++	q.watch(h.r.parent)
+ }
+ func prepare(saved, read context.Context) (request, error) {
+-	s := Lookup(saved)
+-	if s == nil {
++	q := request{owner: lookup(saved)}
++	if q.owner.r == nil {
+ 		return request{}, ErrMissing
+ 	}
+-	q := request{owner: s, r: s.root()}
+-	q.chain(saved, s)
++	q.chain(saved, q.owner)
+ 	if read != nil {
+-		q.read = Lookup(read)
+-		if q.read == nil {
++		q.read = lookup(read)
++		if q.read.r == nil {
+ 			return request{}, ErrMissing
+ 		}
+-		if q.read.root() != q.r {
++		if q.read.r != q.owner.r {
+ 			return request{}, ErrClaim
+ 		}
+ 		q.chain(read, q.read)
+@@ -111,11 +112,12 @@
+ 	if e := q.check(); e != nil {
+ 		return nil, e
+ 	}
+-	if !q.r.engage() {
++	r := q.owner.r
++	if !r.engage() {
+ 		return nil, ErrExpired
+ 	}
+-	b := q.r.ledger()
+-	if b.used >= q.r.limit {
++	b := r.ledger()
++	if b.used >= r.limit {
+ 		return nil, ErrLimit
+ 	}
+ 	if !q.owner.activate() || !q.read.activate() {
+@@ -135,8 +137,8 @@
+ 		return err
+ 	}
+ 	defer resolve(&err)
+-	q.r.mu.Lock()
+-	defer q.r.mu.Unlock()
++	q.owner.r.mu.Lock()
++	defer q.owner.r.mu.Unlock()
+ 	if g.d == nil || g.d.owner.Load() != nil {
+ 		return ErrClaim
+ 	}
+@@ -157,13 +159,13 @@
+ 		return err
+ 	}
+ 	defer resolve(&err)
+-	q.r.mu.Lock()
+-	defer q.r.mu.Unlock()
++	q.owner.r.mu.Lock()
++	defer q.owner.r.mu.Unlock()
+ 	if e := q.check(); e != nil {
+ 		return e
+ 	}
+-	d, s := g.d, q.owner
+-	if s.up == nil || s.n == nil || d == nil || d.owner.Load() != s.n.b || d.local != s {
++	d, s := g.d, q.owner.s
++	if s == nil || s.n == nil || d == nil || d.owner.Load() != s.n.b || d.local != s {
+ 		return ErrClaim
+ 	}
+ 	b := s.n.b
+@@ -184,13 +186,13 @@
+ 		d.release = nil
+ 		return invoke(fn)
+ 	}
+-	s := Lookup(ctx)
+-	if s == nil {
++	h := lookup(ctx)
++	if h.r == nil {
+ 		return ErrMissing
+ 	}
+-	r := s.root()
++	r := h.r
+ 	r.mu.Lock()
+-	if !s.live() {
++	if !h.live() {
+ 		r.mu.Unlock()
+ 		return ErrExpired
+ 	}
+@@ -199,21 +201,30 @@
+ 		return ErrClaim
+ 	}
+ 	b := r.n.b
+-	if d.local != s && (d.local != nil || s != r || r.result) {
++	// A scope settles its own private record. Only a root that is not a
++	// result settles a publication.
++	n := r.n
++	if h.s != nil {
++		if d.local != h.s {
++			r.mu.Unlock()
++			return ErrClaim
++		}
++		n = h.s.n
++	} else if d.local != nil || r.result {
+ 		r.mu.Unlock()
+ 		return ErrClaim
+ 	}
+-	if b.busy != 0 || s.n.first != nil {
++	if b.busy != 0 || n.first != nil {
+ 		r.mu.Unlock()
+ 		return ErrBusy
+ 	}
+ 	fn := d.claim(b)
+ 	b.busy++
+-	s.add(1)
++	h.add(1)
+ 	r.mu.Unlock()
+ 	e := invoke(fn)
+ 	r.mu.Lock()
+-	s.add(-1)
++	h.add(-1)
+ 	b.busy--
+ 	b.used--
+ 	b.wake()
+@@ -237,7 +248,7 @@
+ 	if s == nil || s.state.Load() == idle {
+ 		return nil
+ 	}
+-	r := s.root()
++	r := s.r
+ 	r.mu.Lock()
+ 	// A terminal may already have drained this destination and unlinked
+ 	// its node. Absence of a stage would then be a false success.
+@@ -269,8 +280,8 @@
+ 	if err != nil {
+ 		return
+ 	}
+-	s, r := q.owner, q.r
+-	if mode > Destination || mode != Published && s.up == nil || mode == Destination && s.limit != -1 {
++	s, r := q.owner.s, q.owner.r
++	if mode > Destination || mode != Published && s == nil || mode == Destination && !s.build {
+ 		return value, g, ErrClaim
+ 	}
+ 	defer resolve(&err)
+@@ -280,7 +291,7 @@
+ 		r.mu.Unlock()
+ 		return
+ 	}
+-	s.add(1)
++	q.owner.add(1)
+ 	q.read.add(1)
+ 	b.busy++
+ 	r.mu.Unlock()
+@@ -303,7 +314,7 @@
+ 			value = zero
+ 		}
+ 		b.busy--
+-		s.add(-1)
++		q.owner.add(-1)
+ 		q.read.add(-1)
+ 		b.wake()
+ 		r.mu.Unlock()
+diff --color -ruN -x x2fbench R/pkg/internal/lifetime/boundary.go G/pkg/internal/lifetime/boundary.go
+--- R/pkg/internal/lifetime/boundary.go	2026-12-14 14:24:52
++++ G/pkg/internal/lifetime/boundary.go	2026-12-14 14:24:53
+@@ -16,17 +16,33 @@
+ 
+ type (
+ 	key struct{}
+-	// The context chain is immutable. Only the root mutex is used. No
++	// Root owns one execution or conversion policy. Only the root has a
++	// mutex and a limit. The context chain below it is immutable. No
+ 	// registration or waitable state exists merely because a caller saved ctx.
+-	Boundary struct {
++	Root struct {
+ 		parent context.Context
+-		up     *Boundary
+ 		n      *node
+-		limit  int // on a child -1 marks a destination boundary
++		limit  int
+ 		mu     sync.Mutex
+ 		state  atomic.Uint32
+-		result bool // immutable on the root, including before the first reservation
++		result bool // immutable, including before the first reservation
+ 	}
++	// Boundary is one private consumer scope below a root. It carries only
++	// what a scope needs, so an unused one costs a single small allocation.
++	Boundary struct {
++		parent context.Context
++		up     *Boundary // enclosing scope, nil directly below the root
++		r      *Root
++		n      *node
++		state  atomic.Uint32
++		build  bool // destination boundary
++	}
++	// handle is the authority found in a context: a root, or a scope and
++	// its root. The zero handle is no authority.
++	handle struct {
++		r *Root
++		s *Boundary
++	}
+ 	// Linked until the last callback returns. A first reservation activates
+ 	// the entire path, even ancestors with no private duties of their own.
+ 	node struct {
+@@ -41,8 +57,6 @@
+ 		used, peak, busy int
+ 		wait             *sync.Cond
+ 	}
+-	// Root names the boundary returned by Begin. Stage A keeps one shape.
+-	Root   = Boundary
+ 	Policy struct {
+ 		Limit int
+ 		book  *account
+@@ -64,8 +78,8 @@
+ 	Destination
+ )
+ 
+-// A child is idle until its first reservation links it. A root is idle only
+-// while it has never admitted anything: no account, linked child, pending
++// A scope is idle until its first reservation links it. A root is idle only
++// while it has never admitted anything: no account, linked scope, pending
+ // reference or record can exist. charge moves a root to active before the
+ // account is created, and a resumed account starts there. sealed is a root
+ // stopped while still idle. It sorts with stopped for live.
+@@ -87,23 +101,32 @@
+ 	spent      = new(account)
+ )
+ 
+-func Begin(ctx context.Context, p Policy) *Boundary {
+-	s := &Boundary{parent: ctx, limit: p.Limit}
++func Begin(ctx context.Context, p Policy) *Root {
++	r := &Root{parent: ctx, limit: p.Limit}
+ 	if p.book != nil {
+-		s.n = &p.book.root
+-		s.state.Store(active)
++		r.n = &p.book.root
++		r.state.Store(active)
+ 	}
+-	return s
++	return r
+ }
+ 
+ // BeginResult lends the result budget to one conversion or transfer.
+ // Custody belongs to the result even if there is no account to resume.
+-func BeginResult(ctx context.Context, p Policy) *Boundary {
++func BeginResult(ctx context.Context, p Policy) *Root {
+ 	r := Begin(ctx, p)
+ 	r.result = true
+ 	return r
+ }
+ 
++func (r *Root) Deadline() (time.Time, bool) { return r.parent.Deadline() }
++func (r *Root) Done() <-chan struct{}       { return r.parent.Done() }
++func (r *Root) Err() error                  { return r.parent.Err() }
++func (r *Root) Value(k any) any {
++	if _, ok := k.(key); ok {
++		return r
++	}
++	return r.parent.Value(k)
++}
+ func (s *Boundary) Deadline() (time.Time, bool) { return s.parent.Deadline() }
+ func (s *Boundary) Done() <-chan struct{}       { return s.parent.Done() }
+ func (s *Boundary) Err() error                  { return s.parent.Err() }
+@@ -113,56 +136,76 @@
+ 	}
+ 	return s.parent.Value(k)
+ }
+-func Lookup(ctx context.Context) *Boundary {
+-	if ctx == nil {
+-		return nil
++func lookup(ctx context.Context) handle {
++	if ctx != nil {
++		switch v := ctx.Value(key{}).(type) {
++		case *Boundary:
++			return handle{v.r, v}
++		case *Root:
++			return handle{v, nil}
++		}
+ 	}
+-	s, _ := ctx.Value(key{}).(*Boundary)
+-	return s
++	return handle{}
+ }
+ func Open(ctx context.Context, build bool) (context.Context, *Boundary) {
+-	if p := Lookup(ctx); p != nil {
+-		s := new(Boundary)
+-		s.Init(ctx, p, build)
++	if p := lookup(ctx); p.r != nil {
++		s := &Boundary{parent: ctx, up: p.s, r: p.r, build: build}
+ 		return s, s
+ 	}
+ 	return ctx, nil
+ }
+-func (s *Boundary) Init(ctx context.Context, p *Boundary, build bool) {
+-	s.parent, s.up = ctx, p
+-	if build {
+-		s.limit = -1
++
++// Enter makes caller-embedded storage a scope of ctx. A structurally
++// enclosing scope, when given, is the parent instead of the one in ctx.
++// It reports false, leaving s unentered, when ctx carries no authority.
++func (s *Boundary) Enter(ctx context.Context, enclosing *Boundary, build bool) bool {
++	p := lookup(ctx)
++	if p.r == nil {
++		return false
+ 	}
+-}
+-func (s *Boundary) root() *Boundary {
+-	for s.up != nil {
+-		s = s.up
++	if enclosing != nil {
++		p = handle{enclosing.r, enclosing}
+ 	}
+-	return s
++	s.parent, s.up, s.r, s.build = ctx, p.s, p.r, build
++	return true
+ }
++
++// Entered reports whether Enter or Open made s a scope.
++func (s *Boundary) Entered() bool { return s.r != nil }
++
++func (r *Root) live() bool { return r.state.Load() < stopped }
+ func (s *Boundary) live() bool {
+-	for ; s != nil; s = s.up {
++	return handle{s.r, s}.live()
++}
++func (h handle) live() bool {
++	for s := h.s; s != nil; s = s.up {
+ 		if s.state.Load() >= stopped {
+ 			return false
+ 		}
+ 	}
+-	return true
++	return h.r == nil || h.r.live()
+ }
+ 
+-// activate runs under root.mu. A concurrent empty End may win the CAS on
+-// any level. An activated ancestor remains endable even on refusal.
+-func (s *Boundary) activate() bool {
+-	if s == nil {
+-		return true
++// activate runs under the root lock, after the account exists. A concurrent
++// empty End may win the CAS on any level. An activated ancestor remains
++// endable even on refusal.
++func (h handle) activate() bool {
++	if h.s != nil {
++		return h.s.activate()
+ 	}
+-	if s.up == nil {
+-		return s.live()
+-	}
+-	if !s.up.activate() {
++	return h.r == nil || h.r.live()
++}
++func (s *Boundary) activate() bool {
++	p := s.r.n
++	if s.up != nil {
++		if !s.up.activate() {
++			return false
++		}
++		p = s.up.n
++	} else if !s.r.live() {
+ 		return false
+ 	}
+ 	if s.state.CompareAndSwap(idle, active) {
+-		p := s.up.n
+ 		s.n = &node{b: p.b, next: p.first}
+ 		if p.first != nil {
+ 			p.first.n.prev = s
+@@ -174,11 +217,11 @@
+ 
+ // engage runs under the root lock, before the account can exist. It loses
+ // to a Stop or Detach that sealed the root while it had admitted nothing.
+-func (r *Boundary) engage() bool {
++func (r *Root) engage() bool {
+ 	st := r.state.Load()
+ 	return st == active || st == idle && r.state.CompareAndSwap(idle, active)
+ }
+-func (r *Boundary) ledger() *account {
++func (r *Root) ledger() *account {
+ 	if r.n == nil {
+ 		b := new(account)
+ 		b.root.b = b
+@@ -186,17 +229,21 @@
+ 	}
+ 	return r.n.b
+ }
+-func (s *Boundary) add(delta int) {
+-	for ; s != nil; s = s.up {
++func (h handle) add(delta int) {
++	if h.r == nil {
++		return
++	}
++	for s := h.s; s != nil; s = s.up {
+ 		s.n.pending += delta
+ 	}
++	h.r.n.pending += delta
+ }
+ func (b *account) wake() {
+ 	if b.wait != nil {
+ 		b.wait.Broadcast()
+ 	}
+ }
+-func (b *account) join(r *Boundary) {
++func (b *account) join(r *Root) {
+ 	if b.wait == nil {
+ 		b.wait = sync.NewCond(&r.mu)
+ 	}
+@@ -205,27 +252,50 @@
+ 
+ // Stop is the VM terminal's admission barrier, before guard unwind. A root
+ // that never admitted is sealed on its state word alone.
+-func (s *Boundary) Stop() {
+-	if s.state.CompareAndSwap(idle, sealed) {
++func (r *Root) Stop() {
++	if r.state.CompareAndSwap(idle, sealed) {
+ 		return
+ 	}
+-	s.stop()
++	r.stop()
+ }
+-func (s *Boundary) stop() {
+-	s.mu.Lock()
+-	if s.state.Load() < stopped {
+-		s.state.Store(stopped)
++func (r *Root) stop() {
++	r.mu.Lock()
++	if r.state.Load() < stopped {
++		r.state.Store(stopped)
+ 	}
+-	s.mu.Unlock()
++	r.mu.Unlock()
+ }
+ 
++// settle is entered and left with the root lock held. It waits for pending
++// work, finishes dependent scopes, then pops local records newest first.
++func (n *node) settle(r *Root) (err error) {
++	b := n.b
++	for n.pending != 0 {
++		b.join(r)
++	}
++	for n.first != nil {
++		err = Join(err, n.first.drain())
++	}
++	for n.tail != nil {
++		fn := n.tail.claim(b)
++		b.busy++
++		r.mu.Unlock()
++		e := invoke(fn)
++		r.mu.Lock()
++		err = Join(err, e)
++		b.used--
++		b.busy--
++	}
++	return err
++}
++
+ // drain is entered and left with the root lock held. A competing end
+ // remains linked until all its physical work has finished.
+-func (s *Boundary) drain(r *Boundary) (err error) {
++func (s *Boundary) drain() (err error) {
+ 	if s.state.Load() == ended {
+ 		return nil
+ 	}
+-	n := s.n
++	r, n := s.r, s.n
+ 	if s.state.Load() == closing {
+ 		for s.state.Load() != ended {
+ 			n.b.join(r)
+@@ -234,56 +304,64 @@
+ 	}
+ 	s.state.Store(closing)
+ 	if n != nil {
+-		b := n.b
+-		for n.pending != 0 {
+-			b.join(r)
++		err = n.settle(r)
++		p := r.n
++		if s.up != nil {
++			p = s.up.n
+ 		}
+-		for n.first != nil {
+-			err = Join(err, n.first.drain(r))
++		if n.prev == nil {
++			p.first = n.next
++		} else {
++			n.prev.n.next = n.next
+ 		}
+-		for n.tail != nil {
+-			fn := n.tail.claim(b)
+-			b.busy++
+-			r.mu.Unlock()
+-			e := invoke(fn)
+-			r.mu.Lock()
+-			err = Join(err, e)
+-			b.used--
+-			b.busy--
++		if n.next != nil {
++			n.next.n.prev = n.prev
+ 		}
+-		if s.up != nil {
+-			if n.prev == nil {
+-				s.up.n.first = n.next
+-			} else {
+-				n.prev.n.next = n.next
+-			}
+-			if n.next != nil {
+-				n.next.n.prev = n.prev
+-			}
+-			s.n = nil
+-		}
+-		b.wake()
++		s.n = nil
++		n.b.wake()
+ 	}
+ 	s.state.Store(ended)
+ 	return err
+ }
++func (r *Root) drain() (err error) {
++	if r.state.Load() == ended {
++		return nil
++	}
++	n := r.n
++	if r.state.Load() == closing {
++		for r.state.Load() != ended {
++			n.b.join(r)
++		}
++		return nil
++	}
++	r.state.Store(closing)
++	if n != nil {
++		err = n.settle(r)
++		n.b.wake()
++	}
++	r.state.Store(ended)
++	return err
++}
+ 
+ func (s *Boundary) End() error {
+ 	if s == nil {
+ 		return nil
+ 	}
+-	if s.up == nil {
+-		p, err := s.Detach()
+-		return Join(err, p.Close())
+-	}
+ 	if s.state.CompareAndSwap(idle, ended) {
+ 		return nil
+ 	}
+-	r := s.root()
++	r := s.r
+ 	r.mu.Lock()
+ 	defer r.mu.Unlock()
+-	return s.drain(r)
++	return s.drain()
+ }
++func (r *Root) End() error {
++	if r == nil {
++		return nil
++	}
++	p, err := r.Detach()
++	return Join(err, p.Close())
++}
+ func (s *Boundary) Finish(err *error) {
+ 	if p := recover(); p != nil {
+ 		if e := s.End(); e != nil {
+@@ -296,7 +374,7 @@
+ 
+ // empty ends a root that never admitted. Nothing can be linked or pending,
+ // so there is no account to hand off and no work to join.
+-func (r *Boundary) empty() bool {
++func (r *Root) empty() bool {
+ 	for st := r.state.Load(); st == idle || st == sealed; st = r.state.Load() {
+ 		if r.state.CompareAndSwap(st, ended) {
+ 			return true
+@@ -304,13 +382,13 @@
+ 	}
+ 	return false
+ }
+-func (r *Boundary) Detach() (Policy, error) {
++func (r *Root) Detach() (Policy, error) {
+ 	if r.empty() {
+ 		return Policy{Limit: r.limit}, nil
+ 	}
+ 	return r.detach()
+ }
+-func (r *Boundary) detach() (Policy, error) {
++func (r *Root) detach() (Policy, error) {
+ 	r.mu.Lock()
+ 	defer r.mu.Unlock()
+ 	// A competing Stop may have sealed the idle root after the first attempt.
+@@ -319,9 +397,9 @@
+ 		return Policy{Limit: r.limit}, nil
+ 	}
+ 	if r.state.Load() >= closing {
+-		return Policy{}, r.drain(r)
++		return Policy{}, r.drain()
+ 	}
+-	err := r.drain(r)
++	err := r.drain()
+ 	p := Policy{Limit: r.limit}
+ 	if r.n != nil {
+ 		p.book = r.n.b
+@@ -346,8 +424,7 @@
+ 	}
+ 	return p.book.used
+ }
+-func (s *Boundary) Stats() (used, peak, busy int) {
+-	r := s.root()
++func (r *Root) Stats() (used, peak, busy int) {
+ 	r.mu.Lock()
+ 	defer r.mu.Unlock()
+ 	if r.n != nil {
+diff --color -ruN -x x2fbench R/pkg/internal/lifetime/layout_test.go G/pkg/internal/lifetime/layout_test.go
+--- R/pkg/internal/lifetime/layout_test.go	1969-12-31 19:00:00
++++ G/pkg/internal/lifetime/layout_test.go	2026-12-14 14:24:53
+@@ -0,0 +1,22 @@
++package lifetime
++
++import (
++	"reflect"
++	"strconv"
++	"testing"
++)
++
++// Both shapes must stay within the 48-byte allocation class on 64-bit
++// targets, with the limit still a full int.
++func TestScopeLayout(t *testing.T) {
++	root, scope := reflect.TypeFor[Root](), reflect.TypeFor[Boundary]()
++	limit, _ := root.FieldByName("limit")
++	t.Logf("Root %d Boundary %d node %d account %d record %d", root.Size(), scope.Size(),
++		reflect.TypeFor[node]().Size(), reflect.TypeFor[account]().Size(), reflect.TypeFor[record]().Size())
++	if strconv.IntSize == 64 && (root.Size() > 48 || scope.Size() > 48) {
++		t.Fatal("a boundary left the 48-byte class")
++	}
++	if limit.Type.Kind() != reflect.Int {
++		t.Fatal("the limit no longer covers the legal int range")
++	}
++}
+diff --color -ruN -x x2fbench R/pkg/vm/guard.go G/pkg/vm/guard.go
+--- R/pkg/vm/guard.go	2026-12-14 14:24:50
++++ G/pkg/vm/guard.go	2026-12-14 14:24:53
+@@ -16,18 +16,24 @@
+ 	}
+ 	traversal struct {
+ 		data.Iterator
+-		scope    *lifetime.Boundary
+ 		embedded lifetime.Boundary
+ 	}
+ )
+ 
+ func (it *traversal) Next(ctx context.Context) error { return it.Iterator.Next(ctx) }
+ 
++// scope is the embedded boundary once entered. The scopes-disabled control
++// keeps the storage and never enters it.
++func (it *traversal) scope() *lifetime.Boundary {
++	if it.embedded.Entered() {
++		return &it.embedded
++	}
++	return nil
++}
++
+ func (it *traversal) end() error {
+-	h := it.scope
+ 	it.Iterator = data.Iterator{}
+-	it.scope = nil
+-	return h.End()
++	return it.scope().End()
+ }
+ 
+ // Only structured compiler output with a unique matching close is evaluated.
+@@ -72,17 +78,14 @@
+ 	}
+ 	it := new(traversal)
+ 	if lifetime.Automatic {
+-		if p := lifetime.Lookup(ctx); p != nil {
+-			if n := len(s.guards); n > 0 {
+-				p = s.guards[n-1].it.scope
+-			}
+-			it.embedded.Init(ctx, p, false)
+-			it.scope = &it.embedded
++		var enclosing *lifetime.Boundary
++		if n := len(s.guards); n > 0 {
++			enclosing = s.guards[n-1].it.scope()
+ 		}
+-		if it.scope == nil {
++		if !it.embedded.Enter(ctx, enclosing, false) {
+ 			return runtime.Error(runtime.ErrInvalidOperation, "unmanaged traversal")
+ 		}
+-		ctx = it.scope
++		ctx = &it.embedded
+ 	}
+ 	s.guards = append(s.guards, guard{s.frames.Len(), pc, end, dst, it})
+ 	iter, err := src.Iterate(ctx)

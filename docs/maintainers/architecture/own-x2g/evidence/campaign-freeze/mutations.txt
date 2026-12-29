@@ -1,0 +1,88 @@
+# Mutations of the final G in a scratch copy, focused suite. Each block lists what failed.
+## admission does not engage the root
+--- FAIL: TestSiblingUnlink (0.00s)
+--- FAIL: TestRootTerminalsShareOneDrain (0.00s)
+panic: deadlock: all goroutines in bubble are blocked [recovered, repanicked]
+FAIL	github.com/MontFerret/ferret/v2/pkg/internal/lifetime	0.207s
+--- FAIL: TestReviewNestedTerminalOrder (0.00s)
+--- FAIL: TestReviewEngineOutput (0.00s)
+FAIL
+FAIL	github.com/MontFerret/ferret/v2/pkg/review	0.326s
+--- FAIL: TestFinalRequest (0.00s)
+--- FAIL: TestInitError (0.00s)
+--- FAIL: TestIndependentRootProgress (0.00s)
+--- FAIL: TestResultProtectedDuringConversion (0.01s)
+--- FAIL: TestFirstConversionPublication (0.00s)
+--- FAIL: TestEmbeddingRefusal (0.00s)
+--- FAIL: TestEmbeddingPanic (0.00s)
+--- FAIL: TestCX04CX05Getter (0.01s)
+--- FAIL: TestPhysicalPeak (0.00s)
+--- FAIL: TestCX03NestedCancellation (0.00s)
+--- FAIL: TestCX04AdmissionAndClaims (0.00s)
+--- FAIL: TestCX10PendingSettlement (0.00s)
+panic: deadlock: main bubble goroutine has exited but blocked goroutines remain [recovered, repanicked]
+FAIL	github.com/MontFerret/ferret/v2/pkg/xqualification	0.365s
+FAIL
+## a resumed account starts idle
+--- FAIL: TestResumedAccountIsEngaged (0.00s)
+FAIL
+FAIL	github.com/MontFerret/ferret/v2/pkg/internal/lifetime	0.206s
+--- FAIL: TestReviewEngineOutput (0.00s)
+FAIL
+FAIL	github.com/MontFerret/ferret/v2/pkg/review	0.320s
+--- FAIL: TestResultProtectedDuringConversion (0.01s)
+--- FAIL: TestEmbeddingRefusal (0.00s)
+--- FAIL: TestEmbeddingPanic (0.00s)
+FAIL
+FAIL	github.com/MontFerret/ferret/v2/pkg/xqualification	0.669s
+FAIL
+## a lost engagement is ignored
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/lifetime	0.218s
+ok  	github.com/MontFerret/ferret/v2/pkg/review	0.325s
+ok  	github.com/MontFerret/ferret/v2/pkg/xqualification	0.695s
+## Stop seals an engaged root without the lock
+--- FAIL: TestScopeFirstAdmission (0.00s)
+panic: deadlock: main bubble goroutine has exited but blocked goroutines remain [recovered, repanicked]
+FAIL	github.com/MontFerret/ferret/v2/pkg/internal/lifetime	0.185s
+--- FAIL: TestReviewEngineOutput (0.00s)
+FAIL
+FAIL	github.com/MontFerret/ferret/v2/pkg/review	0.312s
+--- FAIL: TestResultProtectedDuringConversion (0.01s)
+--- FAIL: TestEmbeddingPanic (0.00s)
+--- FAIL: TestCX04CX05Getter (0.01s)
+--- FAIL: TestTailCustody (0.01s)
+--- FAIL: TestCX01CX02SameRunAndReuse (0.00s)
+--- FAIL: TestCX08Leases (0.00s)
+--- FAIL: TestPublicEngine (0.00s)
+--- FAIL: TestEmptyRunAuthorityExpires (0.01s)
+FAIL
+FAIL	github.com/MontFerret/ferret/v2/pkg/xqualification	0.665s
+FAIL
+## a scope claims any private record
+--- FAIL: TestScopeEarlyRelease (0.00s)
+panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+FAIL	github.com/MontFerret/ferret/v2/pkg/internal/lifetime	0.195s
+ok  	github.com/MontFerret/ferret/v2/pkg/review	0.332s
+ok  	github.com/MontFerret/ferret/v2/pkg/xqualification	0.661s
+FAIL
+## middle sibling unlink drops the tail
+--- FAIL: TestSiblingUnlink (0.00s)
+panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+FAIL	github.com/MontFerret/ferret/v2/pkg/internal/lifetime	0.204s
+ok  	github.com/MontFerret/ferret/v2/pkg/review	0.325s
+ok  	github.com/MontFerret/ferret/v2/pkg/xqualification	0.680s
+FAIL
+## Enter ignores the enclosing scope
+--- FAIL: TestEnterNestsUnderEnclosing (0.00s)
+FAIL
+FAIL	github.com/MontFerret/ferret/v2/pkg/internal/lifetime	0.224s
+ok  	github.com/MontFerret/ferret/v2/pkg/review	0.316s
+ok  	github.com/MontFerret/ferret/v2/pkg/xqualification	0.653s
+FAIL
+## unentered storage is not guarded in End
+--- FAIL: TestUnenteredScope (0.00s)
+panic: runtime error: invalid memory address or nil pointer dereference [recovered, repanicked]
+FAIL	github.com/MontFerret/ferret/v2/pkg/internal/lifetime	0.185s
+ok  	github.com/MontFerret/ferret/v2/pkg/review	0.327s
+ok  	github.com/MontFerret/ferret/v2/pkg/xqualification	0.656s
+FAIL

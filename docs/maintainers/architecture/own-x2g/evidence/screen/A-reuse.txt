@@ -1,0 +1,413 @@
+host darwin arm64 go1.27.4 logical CPUs 12
+GOMAXPROCS=2
+GOGC=100
+GOWORK=off
+GOTOOLCHAIN=local
+GOFLAGS=
+CGO_ENABLED=1
+focus Engine/reuse
+arms R X dup=R
+duration 100ms rounds 16
+binary R 65cc8dbe67acd1e673a8a7a1da4acaaab87931fb61c901e7ab762d80126bfb0a
+binary X 6a59f1d42306f48f1127f3146753f67db7a30fc37ffcdd4751fc1e940f963385
+binary dup=R 65cc8dbe67acd1e673a8a7a1da4acaaab87931fb61c901e7ab762d80126bfb0a
+load { 2.60 2.27 2.21 }
+round 1 arm 1 R 2026-12-14T19:20:59.659868Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  107173	      1062 ns/op	    1440 B/op	      23 allocs/op
+PASS
+round 1 arm 2 X 2026-12-14T19:20:59.791936Z
+exec $w/X $w/x2g-X.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  109339	      1065 ns/op	    1440 B/op	      23 allocs/op
+PASS
+round 1 arm 3 dup=R 2026-12-14T19:20:59.927464Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  111879	      1082 ns/op	    1440 B/op	      23 allocs/op
+PASS
+load { 2.60 2.27 2.21 }
+round 2 arm 1 dup=R 2026-12-14T19:21:00.069715Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  110406	      1060 ns/op	    1440 B/op	      23 allocs/op
+PASS
+round 2 arm 2 X 2026-12-14T19:21:00.205434Z
+exec $w/X $w/x2g-X.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  113628	      1067 ns/op	    1440 B/op	      23 allocs/op
+PASS
+round 2 arm 3 R 2026-12-14T19:21:00.345066Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  113456	      1057 ns/op	    1440 B/op	      23 allocs/op
+PASS
+load { 2.60 2.27 2.21 }
+round 3 arm 1 X 2026-12-14T19:21:00.485967Z
+exec $w/X $w/x2g-X.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  111828	      1062 ns/op	    1440 B/op	      23 allocs/op
+PASS
+round 3 arm 2 dup=R 2026-12-14T19:21:00.623285Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  110548	      1054 ns/op	    1440 B/op	      23 allocs/op
+PASS
+round 3 arm 3 R 2026-12-14T19:21:00.758512Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  108613	      1062 ns/op	    1440 B/op	      23 allocs/op
+PASS
+load { 2.60 2.27 2.21 }
+round 4 arm 1 R 2026-12-14T19:21:00.894939Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  110131	      1061 ns/op	    1440 B/op	      23 allocs/op
+PASS
+round 4 arm 2 dup=R 2026-12-14T19:21:01.030241Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  113059	      1057 ns/op	    1440 B/op	      23 allocs/op
+PASS
+round 4 arm 3 X 2026-12-14T19:21:01.168148Z
+exec $w/X $w/x2g-X.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  109918	      1069 ns/op	    1440 B/op	      23 allocs/op
+PASS
+load { 2.60 2.27 2.21 }
+round 5 arm 1 dup=R 2026-12-14T19:21:01.306639Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  111164	      1060 ns/op	    1440 B/op	      23 allocs/op
+PASS
+round 5 arm 2 R 2026-12-14T19:21:01.442718Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  112934	      1044 ns/op	    1440 B/op	      23 allocs/op
+PASS
+round 5 arm 3 X 2026-12-14T19:21:01.579235Z
+exec $w/X $w/x2g-X.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  112561	      1059 ns/op	    1440 B/op	      23 allocs/op
+PASS
+load { 2.60 2.27 2.21 }
+round 6 arm 1 X 2026-12-14T19:21:01.719229Z
+exec $w/X $w/x2g-X.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  110048	      1067 ns/op	    1440 B/op	      23 allocs/op
+PASS
+round 6 arm 2 R 2026-12-14T19:21:01.85457Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  113436	      1052 ns/op	    1440 B/op	      23 allocs/op
+PASS
+round 6 arm 3 dup=R 2026-12-14T19:21:01.992127Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  102325	      1076 ns/op	    1440 B/op	      23 allocs/op
+PASS
+load { 2.60 2.27 2.21 }
+round 7 arm 1 R 2026-12-14T19:21:02.12314Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  112833	      1056 ns/op	    1440 B/op	      23 allocs/op
+PASS
+round 7 arm 2 X 2026-12-14T19:21:02.260148Z
+exec $w/X $w/x2g-X.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  112010	      1058 ns/op	    1440 B/op	      23 allocs/op
+PASS
+round 7 arm 3 dup=R 2026-12-14T19:21:02.397352Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  110130	      1056 ns/op	    1440 B/op	      23 allocs/op
+PASS
+load { 2.60 2.27 2.21 }
+round 8 arm 1 dup=R 2026-12-14T19:21:02.534124Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  113121	      1050 ns/op	    1440 B/op	      23 allocs/op
+PASS
+round 8 arm 2 X 2026-12-14T19:21:02.670713Z
+exec $w/X $w/x2g-X.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  109449	      1069 ns/op	    1440 B/op	      23 allocs/op
+PASS
+round 8 arm 3 R 2026-12-14T19:21:02.806799Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  111156	      1053 ns/op	    1440 B/op	      23 allocs/op
+PASS
+load { 2.60 2.27 2.21 }
+round 9 arm 1 X 2026-12-14T19:21:02.944405Z
+exec $w/X $w/x2g-X.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  107882	      1068 ns/op	    1440 B/op	      23 allocs/op
+PASS
+round 9 arm 2 dup=R 2026-12-14T19:21:03.077527Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  112317	      1049 ns/op	    1440 B/op	      23 allocs/op
+PASS
+round 9 arm 3 R 2026-12-14T19:21:03.213359Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  110408	      1051 ns/op	    1440 B/op	      23 allocs/op
+PASS
+load { 2.60 2.27 2.21 }
+round 10 arm 1 R 2026-12-14T19:21:03.349752Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  111086	      1052 ns/op	    1440 B/op	      23 allocs/op
+PASS
+round 10 arm 2 dup=R 2026-12-14T19:21:03.484643Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  109736	      1052 ns/op	    1440 B/op	      23 allocs/op
+PASS
+round 10 arm 3 X 2026-12-14T19:21:03.619122Z
+exec $w/X $w/x2g-X.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  109032	      1079 ns/op	    1440 B/op	      23 allocs/op
+PASS
+load { 2.60 2.27 2.21 }
+round 11 arm 1 dup=R 2026-12-14T19:21:03.757478Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  109672	      1065 ns/op	    1440 B/op	      23 allocs/op
+PASS
+round 11 arm 2 R 2026-12-14T19:21:03.892637Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  112660	      1055 ns/op	    1440 B/op	      23 allocs/op
+PASS
+round 11 arm 3 X 2026-12-14T19:21:04.02977Z
+exec $w/X $w/x2g-X.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  110257	      1064 ns/op	    1440 B/op	      23 allocs/op
+PASS
+load { 2.60 2.27 2.21 }
+round 12 arm 1 X 2026-12-14T19:21:04.167997Z
+exec $w/X $w/x2g-X.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  109779	      1071 ns/op	    1440 B/op	      23 allocs/op
+PASS
+round 12 arm 2 R 2026-12-14T19:21:04.303633Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  113715	      1052 ns/op	    1440 B/op	      23 allocs/op
+PASS
+round 12 arm 3 dup=R 2026-12-14T19:21:04.441677Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  110749	      1050 ns/op	    1440 B/op	      23 allocs/op
+PASS
+load { 2.63 2.29 2.21 }
+round 13 arm 1 R 2026-12-14T19:21:04.578089Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  110818	      1057 ns/op	    1440 B/op	      23 allocs/op
+PASS
+round 13 arm 2 X 2026-12-14T19:21:04.713605Z
+exec $w/X $w/x2g-X.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  107613	      1079 ns/op	    1440 B/op	      23 allocs/op
+PASS
+round 13 arm 3 dup=R 2026-12-14T19:21:04.848347Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  112086	      1051 ns/op	    1440 B/op	      23 allocs/op
+PASS
+load { 2.63 2.29 2.21 }
+round 14 arm 1 dup=R 2026-12-14T19:21:04.986881Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  110083	      1057 ns/op	    1440 B/op	      23 allocs/op
+PASS
+round 14 arm 2 X 2026-12-14T19:21:05.121065Z
+exec $w/X $w/x2g-X.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  111795	      1069 ns/op	    1440 B/op	      23 allocs/op
+PASS
+round 14 arm 3 R 2026-12-14T19:21:05.259192Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  111126	      1053 ns/op	    1440 B/op	      23 allocs/op
+PASS
+load { 2.63 2.29 2.21 }
+round 15 arm 1 X 2026-12-14T19:21:05.397179Z
+exec $w/X $w/x2g-X.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  111937	      1066 ns/op	    1440 B/op	      23 allocs/op
+PASS
+round 15 arm 2 dup=R 2026-12-14T19:21:05.534331Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  112012	      1049 ns/op	    1440 B/op	      23 allocs/op
+PASS
+round 15 arm 3 R 2026-12-14T19:21:05.670084Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  111847	      1056 ns/op	    1440 B/op	      23 allocs/op
+PASS
+load { 2.63 2.29 2.21 }
+round 16 arm 1 R 2026-12-14T19:21:05.809273Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  113239	      1046 ns/op	    1440 B/op	      23 allocs/op
+PASS
+round 16 arm 2 dup=R 2026-12-14T19:21:05.946119Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  112287	      1052 ns/op	    1440 B/op	      23 allocs/op
+PASS
+round 16 arm 3 X 2026-12-14T19:21:06.082532Z
+exec $w/X $w/x2g-X.test -test.run=^$ -test.bench=^BenchmarkEngine$/^reuse$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkEngine/reuse-2         	  109232	      1071 ns/op	    1440 B/op	      23 allocs/op
+PASS

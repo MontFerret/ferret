@@ -1,0 +1,39 @@
+# diagnostic profile, not a timing result: X Count/borrow8, 3s, CPU profile of the timed executable
+# BenchmarkCount/borrow8-2         	55539555	        60.04 ns/op	      64 B/op	       1 allocs/op
+Active filters:
+   focus=collections.Count
+Showing nodes accounting for 0.83s, 25.08% of 3.31s total
+      flat  flat%   sum%        cum   cum%
+     0.10s  3.02%  3.02%      0.83s 25.08%  pkg/stdlib/collections.Count
+         0     0%  3.02%      0.83s 25.08%  pkg/x2fbench.BenchmarkCount.func1
+         0     0%  3.02%      0.83s 25.08%  testing.(*B).run1.func1
+         0     0%  3.02%      0.83s 25.08%  testing.(*B).runN
+     0.03s  0.91%  3.93%      0.73s 22.05%  pkg/runtime.ForEach
+     0.07s  2.11%  6.04%      0.47s 14.20%  pkg/runtime.ForEachIter
+     0.20s  6.04% 12.08%      0.29s  8.76%  pkg/x2fbench.(*rows).Next
+     0.01s   0.3% 12.39%      0.15s  4.53%  pkg/internal/lifetime.Open
+     0.09s  2.72% 15.11%      0.13s  3.93%  runtime.mallocgcSmallScanNoHeaderSC6
+     0.09s  2.72% 17.82%      0.11s  3.32%  pkg/stdlib/collections.Count.func1
+     0.09s  2.72% 20.54%      0.09s  2.72%  runtime.convT64
+     0.01s   0.3% 20.85%      0.07s  2.11%  pkg/internal/lifetime.(*Boundary).Finish
+         0     0% 20.85%      0.04s  1.21%  runtime.systemstack
+         0     0% 20.85%      0.03s  0.91%  pkg/internal/lifetime.(*Boundary).End
+     0.03s  0.91% 21.75%      0.03s  0.91%  sync/atomic.(*Uint32).CompareAndSwap (inline)
+         0     0% 21.75%      0.02s   0.6%  gcWriteBarrier
+     0.02s   0.6% 22.36%      0.02s   0.6%  pkg/stdlib/collections.incrementCount (inline)
+         0     0% 22.36%      0.02s   0.6%  runtime.(*mcache).nextFree
+         0     0% 22.36%      0.02s   0.6%  runtime.(*mcache).refill
+         0     0% 22.36%      0.02s   0.6%  runtime.(*mcentral).cacheSpan
+         0     0% 22.36%      0.02s   0.6%  runtime.(*mcentral).grow
+         0     0% 22.36%      0.02s   0.6%  runtime.(*mheap).alloc
+         0     0% 22.36%      0.02s   0.6%  runtime.(*mheap).alloc.func1
+     0.01s   0.3% 22.66%      0.02s   0.6%  runtime.(*mheap).allocSpan
+     0.02s   0.6% 23.26%      0.02s   0.6%  runtime.add (inline)
+     0.02s   0.6% 23.87%      0.02s   0.6%  runtime.tryDeferToSpanScan
+         0     0% 23.87%      0.02s   0.6%  runtime.wbBufFlush
+         0     0% 23.87%      0.02s   0.6%  runtime.wbBufFlush.func1
+         0     0% 23.87%      0.02s   0.6%  runtime.wbBufFlush1
+     0.01s   0.3% 24.17%      0.01s   0.3%  pkg/internal/lifetime.(*Boundary).Init (inline)
+     0.01s   0.3% 24.47%      0.01s   0.3%  pkg/x2fbench.(*host).Iterate
+     0.01s   0.3% 24.77%      0.01s   0.3%  runtime.(*mheap).initSpan
+     0.01s   0.3% 25.08%      0.01s   0.3%  runtime.gorecover

@@ -1,0 +1,24 @@
+# diagnostic profile, not a timing result: NG Count/borrow8, 3s, CPU profile of the timed executable
+# BenchmarkCount/borrow8-2         	78812412	        45.55 ns/op	       0 B/op	       0 allocs/op
+Active filters:
+   focus=collections.Count
+Showing nodes accounting for 3.13s, 94.56% of 3.31s total
+Dropped 1 node (cum <= 0.02s)
+      flat  flat%   sum%        cum   cum%
+     0.16s  4.83%  4.83%      3.14s 94.86%  pkg/stdlib/collections.Count
+         0     0%  4.83%      3.14s 94.86%  pkg/x2fbench.BenchmarkCount.func1
+         0     0%  4.83%      3.14s 94.86%  testing.(*B).run1.func1
+         0     0%  4.83%      3.14s 94.86%  testing.(*B).runN
+     0.22s  6.65% 11.48%      2.93s 88.52%  pkg/runtime.ForEach
+     0.56s 16.92% 28.40%      2.52s 76.13%  pkg/runtime.ForEachIter
+     0.50s 15.11% 43.50%      1.17s 35.35%  pkg/x2fbench.(*rows).Next
+     0.72s 21.75% 65.26%      0.72s 21.75%  runtime.convT64
+     0.51s 15.41% 80.66%      0.62s 18.73%  pkg/stdlib/collections.Count.func1
+     0.06s  1.81% 82.48%      0.17s  5.14%  pkg/internal/lifetime.(*Boundary).Finish
+     0.09s  2.72% 85.20%      0.16s  4.83%  pkg/runtime.iteratorEOF
+     0.11s  3.32% 88.52%      0.11s  3.32%  pkg/stdlib/collections.incrementCount (inline)
+     0.07s  2.11% 90.63%      0.07s  2.11%  pkg/internal/lifetime.(*Boundary).End
+     0.04s  1.21% 91.84%      0.07s  2.11%  runtime.ifaceeq
+     0.04s  1.21% 93.05%      0.04s  1.21%  runtime.gorecover
+     0.03s  0.91% 93.96%      0.03s  0.91%  internal/abi.(*Type).IsDirectIface (inline)
+     0.02s   0.6% 94.56%      0.02s   0.6%  pkg/x2fbench.(*host).Iterate

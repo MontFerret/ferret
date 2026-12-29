@@ -1,0 +1,30 @@
+policy ea55dfae6dd7a99662b1492e4506011eafb567c2
+go version go1.27.4 darwin/arm64
+f11ea711f4b4dc8577ade281f2463e93f25502312f3a636262c8b1bcfc73e5fc  alpha  equals X2f record
+eda0b635a228672c5f1997d8574804ed713928e5e62807f6c7b86defde91d740  B0  equals X2f record
+d1f266947d662db5afc972ee8a2371cf50299e47ffa2b4e9330b32c99f87de7a  B4  equals X2f record
+82c1d26364beb6a81f1755c43d85ed68e72585dbed5c6169ca096b9cacd32642  F  equals X2f record
+e9ddc5a8a215555e8eea4923268e89f3a99e9b89b2c5301527d208be2a58f5ee  X  equals X2f record
+1917ecfd2bd0016312f3fefe2bb9b35f1c7b19fc92de0da1956ab6499270ea5f  N  equals X2f record
+2508449d74ad446ca79e3b445abe182e7b1b07b04f532838f31c11baa87e953e  M  equals X2f record
+eb33c356fc738cbf55207be3547135ed10c49eca98c635b74131bedda409a421  R  new in X2g
+6afcc40b754764b70f0dfa0a507a5c8ab9ce4b524e04e49676fd1a1bde8070fb  G  new in X2g
+213fda20d0eb98444f75fcd1d68a3ff6758a90e046920a8363e8eaf2be5ad376  NG  new in X2g
+64cbcf363b377efa41975a65d622071a35e0c4b6108fb53658e94cacfc8e8e0f  MG  new in X2g
+ce30a7a98a5f85229706686da1958e84af111c10592fd19eabf1f27fe7f95ead  ./bench/analyze.go
+0da864496bfc6aecaf82227edb32936f5ce74914ee0982d654e6ab79828ae16d  ./bench/analyze_test.go
+eb60493828f88507f7e505a6de20181fcc2ec82bdc2e84c74b5094dc6d6952ef  ./bench/main.go
+2834aee202260fcaf9aff9cf4facac4c03fd1f7bdfa5cf1fc2a3072e3fe3132d  ./cmd/freeze/main.go
+da493b7fe389cc0b03fc66a25cec28131a1a051849cdc33ecf39e7417a60f6c2  ./cmd/probe/main.go
+2d20728dd889a6b3d9661c80a5d15bd94b4ad21044e58ff53ff4b6a2098d25d0  ./cmd/regress/main.go
+57a1756c2d21d61986a2a3fd57417a54607dea7237e3c8a2265bcc7d3c5d4762  ./cmd/regress/main_test.go
+fc499f0a4828f64dffa76f7a4085ad2a6dd7129e421b114f5ea34c85976040a3  ./go.mod
+c9363929938990de9600f2a538b78a9297d9df7fb38ab23f3dd7931025013413  ./integrate.go
+66a13da1c801a21f0dba2cca148e6fff43d4dfc039d3f7bdb3ef8ec0bfeba879  ./main.go
+f19093a8397cf8058a6073b72afbc43e65537b56c7deff185757548190087575  ./testdata/stage-a/pkg/internal/lifetime/acquire.go
+4131fd1aab05f1061d1de1f5027fefc4ad2aa46043ae0e59603c2ffc851a5f55  ./testdata/stage-a/pkg/internal/lifetime/boundary.go
+4f0fc7d530d773618f9e8d33e5f2635e64a9b8af23bcc811a95bd76eb6dba115  ./testdata/stage-a/pkg/internal/lifetime/seal_test.go
+0e980bcde5743b1ad3803c14067202c462a1f684fb471d29c970ad04a7bd3322  ./testdata/stage-a/pkg/xqualification/x2g_test.go
+b717fee3bb9cb2907390727f74bc8cf77c2d576cf3ac4b322ae592820f237ee0  ./testdata/stage-b/pkg/internal/lifetime/acquire.go
+454632b87cbaf285b9d816463b9b0f0b87c8022656ba6229ba6835775e58b0ed  ./testdata/stage-b/pkg/internal/lifetime/boundary.go
+3da2336c3e78ba9b00b0f3abe60d5212a3ba79689faca70c776e078e2f21198d  ./testdata/stage-b/pkg/internal/lifetime/layout_test.go

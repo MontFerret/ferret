@@ -1,0 +1,45 @@
+# diagnostic profile, not a timing result: G Count/borrow8, 3s, CPU profile of the timed executable
+# BenchmarkCount/borrow8-2         	58452825	        60.92 ns/op	      48 B/op	       1 allocs/op
+Active filters:
+   focus=collections.Count
+Showing nodes accounting for 0.61s, 17.63% of 3.46s total
+      flat  flat%   sum%        cum   cum%
+     0.04s  1.16%  1.16%      0.61s 17.63%  pkg/stdlib/collections.Count
+         0     0%  1.16%      0.61s 17.63%  pkg/x2fbench.BenchmarkCount.func1
+         0     0%  1.16%      0.61s 17.63%  testing.(*B).run1.func1
+         0     0%  1.16%      0.61s 17.63%  testing.(*B).runN
+     0.02s  0.58%  1.73%      0.57s 16.47%  pkg/runtime.ForEach
+     0.09s  2.60%  4.34%      0.32s  9.25%  pkg/runtime.ForEachIter
+         0     0%  4.34%      0.18s  5.20%  pkg/internal/lifetime.Open
+     0.10s  2.89%  7.23%      0.14s  4.05%  runtime.mallocgcSmallScanNoHeaderSC5
+     0.09s  2.60%  9.83%      0.12s  3.47%  pkg/x2fbench.(*rows).Next
+     0.09s  2.60% 12.43%      0.11s  3.18%  pkg/stdlib/collections.Count.func1
+         0     0% 12.43%      0.05s  1.45%  runtime.systemstack
+         0     0% 12.43%      0.04s  1.16%  gcWriteBarrier
+     0.04s  1.16% 13.58%      0.04s  1.16%  runtime.tryDeferToSpanScan
+         0     0% 13.58%      0.04s  1.16%  runtime.wbBufFlush
+         0     0% 13.58%      0.04s  1.16%  runtime.wbBufFlush.func1
+         0     0% 13.58%      0.04s  1.16%  runtime.wbBufFlush1
+     0.01s  0.29% 13.87%      0.03s  0.87%  pkg/internal/lifetime.(*Boundary).Finish
+     0.03s  0.87% 14.74%      0.03s  0.87%  runtime.convT64
+         0     0% 14.74%      0.02s  0.58%  pkg/internal/lifetime.(*Boundary).End
+     0.02s  0.58% 15.32%      0.02s  0.58%  pkg/stdlib/collections.incrementCount (inline)
+     0.02s  0.58% 15.90%      0.02s  0.58%  pkg/x2fbench.(*host).Iterate
+         0     0% 15.90%      0.02s  0.58%  runtime.(*mcache).nextFree
+         0     0% 15.90%      0.02s  0.58%  runtime.(*mcache).refill
+     0.02s  0.58% 16.47%      0.02s  0.58%  sync/atomic.(*Uint32).CompareAndSwap (inline)
+         0     0% 16.47%      0.01s  0.29%  runtime.(*mcentral).cacheSpan
+         0     0% 16.47%      0.01s  0.29%  runtime.(*mcentral).uncacheSpan
+         0     0% 16.47%      0.01s  0.29%  runtime.(*spanSet).push
+     0.01s  0.29% 16.76%      0.01s  0.29%  runtime.add (inline)
+     0.01s  0.29% 17.05%      0.01s  0.29%  runtime.deductSweepCredit
+         0     0% 17.05%      0.01s  0.29%  runtime.gcAssistAlloc
+         0     0% 17.05%      0.01s  0.29%  runtime.gcAssistAlloc.func2
+         0     0% 17.05%      0.01s  0.29%  runtime.gcAssistAlloc1
+         0     0% 17.05%      0.01s  0.29%  runtime.gcDrainN
+         0     0% 17.05%      0.01s  0.29%  runtime.mallocgcSmallScanSlowPath
+         0     0% 17.05%      0.01s  0.29%  runtime.markroot
+         0     0% 17.05%      0.01s  0.29%  runtime.markrootBlock
+     0.01s  0.29% 17.34%      0.01s  0.29%  runtime.releasem (inline)
+     0.01s  0.29% 17.63%      0.01s  0.29%  runtime.scanblock
+         0     0% 17.63%      0.01s  0.29%  runtime.spanSetSpinePointer.lookup (inline)

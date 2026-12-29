@@ -1,0 +1,800 @@
+host darwin arm64 go1.27.4 logical CPUs 12
+GOMAXPROCS=2
+GOGC=100
+GOWORK=off
+GOTOOLCHAIN=local
+GOFLAGS=
+CGO_ENABLED=1
+focus VM/nested17
+arms G R X NX NG dup=G
+duration 100ms rounds 16
+binary G 14aed542fa995e3801288475172bb90a0378f2a79a031234c42fc782d687f8f1
+binary R 68c370cd662e48170bc6d002bc577c5c3e91e839f5fb6f4493ac9947801a7d3d
+binary X 2f6bee5d476db2dcd80d0109a5bcb6540a8104b2443e35b3c51e8e4fe9247944
+binary NX 5b3aaaf840ba32242337631214eb188ac40de15bbba2a1e4336af8d977af4559
+binary NG 13cb3298b9c5d03e465312423dba832a9ad2e8891396c6becefc51761585de49
+binary dup=G 14aed542fa995e3801288475172bb90a0378f2a79a031234c42fc782d687f8f1
+load { 2.85 2.52 2.31 }
+round 1 arm 1 G 2026-12-14T19:26:59.637083Z
+exec $w/G $w/x2g-G.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17707	      6834 ns/op	    6128 B/op	      43 allocs/op
+PASS
+round 1 arm 2 R 2026-12-14T19:26:59.791684Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17631	      6817 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 1 arm 3 X 2026-12-14T19:26:59.94614Z
+exec $w/X $w/x2g-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   16987	      7032 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 1 arm 4 NX 2026-12-14T19:27:00.099686Z
+exec $w/N $w/x2g-NX.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17527	      6833 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 1 arm 5 NG 2026-12-14T19:27:00.253851Z
+exec $w/NG $w/x2g-NG.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17641	      6776 ns/op	    6128 B/op	      43 allocs/op
+PASS
+round 1 arm 6 dup=G 2026-12-14T19:27:00.40774Z
+exec $w/G $w/x2g-G.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17406	      6856 ns/op	    6128 B/op	      43 allocs/op
+PASS
+load { 2.78 2.51 2.31 }
+round 2 arm 1 dup=G 2026-12-14T19:27:00.564879Z
+exec $w/G $w/x2g-G.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17389	      6881 ns/op	    6128 B/op	      43 allocs/op
+PASS
+round 2 arm 2 NG 2026-12-14T19:27:00.719502Z
+exec $w/NG $w/x2g-NG.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17437	      6842 ns/op	    6128 B/op	      43 allocs/op
+PASS
+round 2 arm 3 NX 2026-12-14T19:27:00.873013Z
+exec $w/N $w/x2g-NX.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17517	      6868 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 2 arm 4 X 2026-12-14T19:27:01.028758Z
+exec $w/X $w/x2g-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   16473	      7192 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 2 arm 5 R 2026-12-14T19:27:01.182583Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17335	      6966 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 2 arm 6 G 2026-12-14T19:27:01.338322Z
+exec $w/G $w/x2g-G.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17442	      6882 ns/op	    6128 B/op	      43 allocs/op
+PASS
+load { 2.78 2.51 2.31 }
+round 3 arm 1 R 2026-12-14T19:27:01.495936Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17154	      6969 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 3 arm 2 X 2026-12-14T19:27:01.649559Z
+exec $w/X $w/x2g-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17106	      6989 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 3 arm 3 NX 2026-12-14T19:27:01.803796Z
+exec $w/N $w/x2g-NX.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17280	      6874 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 3 arm 4 NG 2026-12-14T19:27:01.957927Z
+exec $w/NG $w/x2g-NG.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17239	      6882 ns/op	    6128 B/op	      43 allocs/op
+PASS
+round 3 arm 5 dup=G 2026-12-14T19:27:02.111502Z
+exec $w/G $w/x2g-G.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17445	      6854 ns/op	    6128 B/op	      43 allocs/op
+PASS
+round 3 arm 6 G 2026-12-14T19:27:02.266029Z
+exec $w/G $w/x2g-G.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17473	      6890 ns/op	    6128 B/op	      43 allocs/op
+PASS
+load { 2.78 2.51 2.31 }
+round 4 arm 1 G 2026-12-14T19:27:02.424372Z
+exec $w/G $w/x2g-G.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   16587	      7190 ns/op	    6128 B/op	      43 allocs/op
+PASS
+round 4 arm 2 dup=G 2026-12-14T19:27:02.579576Z
+exec $w/G $w/x2g-G.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17247	      6942 ns/op	    6128 B/op	      43 allocs/op
+PASS
+round 4 arm 3 NG 2026-12-14T19:27:02.734794Z
+exec $w/NG $w/x2g-NG.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17520	      6810 ns/op	    6128 B/op	      43 allocs/op
+PASS
+round 4 arm 4 NX 2026-12-14T19:27:02.889463Z
+exec $w/N $w/x2g-NX.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17510	      6867 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 4 arm 5 X 2026-12-14T19:27:03.045014Z
+exec $w/X $w/x2g-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17133	      7000 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 4 arm 6 R 2026-12-14T19:27:03.200076Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17456	      6886 ns/op	    6400 B/op	      43 allocs/op
+PASS
+load { 2.78 2.51 2.31 }
+round 5 arm 1 X 2026-12-14T19:27:03.357861Z
+exec $w/X $w/x2g-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17193	      6968 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 5 arm 2 NX 2026-12-14T19:27:03.512157Z
+exec $w/N $w/x2g-NX.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17502	      6894 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 5 arm 3 NG 2026-12-14T19:27:03.667485Z
+exec $w/NG $w/x2g-NG.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17678	      6785 ns/op	    6128 B/op	      43 allocs/op
+PASS
+round 5 arm 4 dup=G 2026-12-14T19:27:03.822027Z
+exec $w/G $w/x2g-G.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17397	      6898 ns/op	    6128 B/op	      43 allocs/op
+PASS
+round 5 arm 5 G 2026-12-14T19:27:03.976689Z
+exec $w/G $w/x2g-G.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17462	      6873 ns/op	    6128 B/op	      43 allocs/op
+PASS
+round 5 arm 6 R 2026-12-14T19:27:04.13167Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17008	      7000 ns/op	    6400 B/op	      43 allocs/op
+PASS
+load { 2.78 2.51 2.31 }
+round 6 arm 1 R 2026-12-14T19:27:04.288673Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17464	      6882 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 6 arm 2 G 2026-12-14T19:27:04.443325Z
+exec $w/G $w/x2g-G.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17367	      6921 ns/op	    6128 B/op	      43 allocs/op
+PASS
+round 6 arm 3 dup=G 2026-12-14T19:27:04.598253Z
+exec $w/G $w/x2g-G.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17509	      6869 ns/op	    6128 B/op	      43 allocs/op
+PASS
+round 6 arm 4 NG 2026-12-14T19:27:04.754217Z
+exec $w/NG $w/x2g-NG.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17536	      6771 ns/op	    6128 B/op	      43 allocs/op
+PASS
+round 6 arm 5 NX 2026-12-14T19:27:04.908718Z
+exec $w/N $w/x2g-NX.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17498	      6849 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 6 arm 6 X 2026-12-14T19:27:05.062835Z
+exec $w/X $w/x2g-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17532	      6848 ns/op	    6400 B/op	      43 allocs/op
+PASS
+load { 2.72 2.50 2.31 }
+round 7 arm 1 NX 2026-12-14T19:27:05.219179Z
+exec $w/N $w/x2g-NX.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17940	      6683 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 7 arm 2 NG 2026-12-14T19:27:05.371854Z
+exec $w/NG $w/x2g-NG.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   18112	      6606 ns/op	    6128 B/op	      43 allocs/op
+PASS
+round 7 arm 3 dup=G 2026-12-14T19:27:05.525026Z
+exec $w/G $w/x2g-G.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   12098	      9605 ns/op	    6128 B/op	      43 allocs/op
+PASS
+round 7 arm 4 G 2026-12-14T19:27:05.674197Z
+exec $w/G $w/x2g-G.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17902	      6705 ns/op	    6128 B/op	      43 allocs/op
+PASS
+round 7 arm 5 R 2026-12-14T19:27:05.82875Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17673	      6786 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 7 arm 6 X 2026-12-14T19:27:05.983999Z
+exec $w/X $w/x2g-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17644	      6769 ns/op	    6400 B/op	      43 allocs/op
+PASS
+load { 2.72 2.50 2.31 }
+round 8 arm 1 X 2026-12-14T19:27:06.139272Z
+exec $w/X $w/x2g-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17568	      6784 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 8 arm 2 R 2026-12-14T19:27:06.291057Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17778	      6762 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 8 arm 3 G 2026-12-14T19:27:06.444324Z
+exec $w/G $w/x2g-G.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17719	      6750 ns/op	    6128 B/op	      43 allocs/op
+PASS
+round 8 arm 4 dup=G 2026-12-14T19:27:06.59734Z
+exec $w/G $w/x2g-G.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17796	      6721 ns/op	    6128 B/op	      43 allocs/op
+PASS
+round 8 arm 5 NG 2026-12-14T19:27:06.750077Z
+exec $w/NG $w/x2g-NG.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   18013	      6657 ns/op	    6128 B/op	      43 allocs/op
+PASS
+round 8 arm 6 NX 2026-12-14T19:27:06.903069Z
+exec $w/N $w/x2g-NX.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17781	      6747 ns/op	    6400 B/op	      43 allocs/op
+PASS
+load { 2.72 2.50 2.31 }
+round 9 arm 1 NG 2026-12-14T19:27:07.058628Z
+exec $w/NG $w/x2g-NG.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17932	      6676 ns/op	    6128 B/op	      43 allocs/op
+PASS
+round 9 arm 2 dup=G 2026-12-14T19:27:07.211741Z
+exec $w/G $w/x2g-G.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17838	      6701 ns/op	    6128 B/op	      43 allocs/op
+PASS
+round 9 arm 3 G 2026-12-14T19:27:07.363921Z
+exec $w/G $w/x2g-G.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17647	      6767 ns/op	    6128 B/op	      43 allocs/op
+PASS
+round 9 arm 4 R 2026-12-14T19:27:07.516329Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17686	      6728 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 9 arm 5 X 2026-12-14T19:27:07.668764Z
+exec $w/X $w/x2g-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17790	      6789 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 9 arm 6 NX 2026-12-14T19:27:07.822693Z
+exec $w/N $w/x2g-NX.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17764	      6722 ns/op	    6400 B/op	      43 allocs/op
+PASS
+load { 2.72 2.50 2.31 }
+round 10 arm 1 NX 2026-12-14T19:27:07.979694Z
+exec $w/N $w/x2g-NX.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17743	      6722 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 10 arm 2 X 2026-12-14T19:27:08.131864Z
+exec $w/X $w/x2g-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17511	      6787 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 10 arm 3 R 2026-12-14T19:27:08.283703Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17713	      6781 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 10 arm 4 G 2026-12-14T19:27:08.437418Z
+exec $w/G $w/x2g-G.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17905	      6705 ns/op	    6128 B/op	      43 allocs/op
+PASS
+round 10 arm 5 dup=G 2026-12-14T19:27:08.590804Z
+exec $w/G $w/x2g-G.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17538	      6790 ns/op	    6128 B/op	      43 allocs/op
+PASS
+round 10 arm 6 NG 2026-12-14T19:27:08.742338Z
+exec $w/NG $w/x2g-NG.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17953	      6650 ns/op	    6128 B/op	      43 allocs/op
+PASS
+load { 2.72 2.50 2.31 }
+round 11 arm 1 dup=G 2026-12-14T19:27:08.897315Z
+exec $w/G $w/x2g-G.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17833	      6817 ns/op	    6128 B/op	      43 allocs/op
+PASS
+round 11 arm 2 G 2026-12-14T19:27:09.051965Z
+exec $w/G $w/x2g-G.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17893	      6719 ns/op	    6128 B/op	      43 allocs/op
+PASS
+round 11 arm 3 R 2026-12-14T19:27:09.205371Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17788	      6767 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 11 arm 4 X 2026-12-14T19:27:09.358829Z
+exec $w/X $w/x2g-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17632	      6762 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 11 arm 5 NX 2026-12-14T19:27:09.511061Z
+exec $w/N $w/x2g-NX.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17830	      6697 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 11 arm 6 NG 2026-12-14T19:27:09.664026Z
+exec $w/NG $w/x2g-NG.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17331	      7023 ns/op	    6128 B/op	      43 allocs/op
+PASS
+load { 2.72 2.50 2.31 }
+round 12 arm 1 NG 2026-12-14T19:27:09.822092Z
+exec $w/NG $w/x2g-NG.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17904	      6730 ns/op	    6128 B/op	      43 allocs/op
+PASS
+round 12 arm 2 NX 2026-12-14T19:27:09.977686Z
+exec $w/N $w/x2g-NX.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17480	      6870 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 12 arm 3 X 2026-12-14T19:27:10.133183Z
+exec $w/X $w/x2g-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17226	      6961 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 12 arm 4 R 2026-12-14T19:27:10.288472Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17247	      6972 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 12 arm 5 G 2026-12-14T19:27:10.443575Z
+exec $w/G $w/x2g-G.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17389	      6876 ns/op	    6128 B/op	      43 allocs/op
+PASS
+round 12 arm 6 dup=G 2026-12-14T19:27:10.598686Z
+exec $w/G $w/x2g-G.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17380	      6873 ns/op	    6128 B/op	      43 allocs/op
+PASS
+load { 2.58 2.48 2.30 }
+round 13 arm 1 G 2026-12-14T19:27:10.755129Z
+exec $w/G $w/x2g-G.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17348	      6915 ns/op	    6128 B/op	      43 allocs/op
+PASS
+round 13 arm 2 R 2026-12-14T19:27:10.909598Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17227	      6943 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 13 arm 3 X 2026-12-14T19:27:11.065191Z
+exec $w/X $w/x2g-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   16944	      7028 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 13 arm 4 NX 2026-12-14T19:27:11.221765Z
+exec $w/N $w/x2g-NX.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17403	      6880 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 13 arm 5 NG 2026-12-14T19:27:11.375932Z
+exec $w/NG $w/x2g-NG.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17712	      6775 ns/op	    6128 B/op	      43 allocs/op
+PASS
+round 13 arm 6 dup=G 2026-12-14T19:27:11.530931Z
+exec $w/G $w/x2g-G.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17463	      6830 ns/op	    6128 B/op	      43 allocs/op
+PASS
+load { 2.58 2.48 2.30 }
+round 14 arm 1 dup=G 2026-12-14T19:27:11.688216Z
+exec $w/G $w/x2g-G.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17455	      6881 ns/op	    6128 B/op	      43 allocs/op
+PASS
+round 14 arm 2 NG 2026-12-14T19:27:11.841874Z
+exec $w/NG $w/x2g-NG.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17527	      6802 ns/op	    6128 B/op	      43 allocs/op
+PASS
+round 14 arm 3 NX 2026-12-14T19:27:11.996593Z
+exec $w/N $w/x2g-NX.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17374	      6862 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 14 arm 4 X 2026-12-14T19:27:12.152209Z
+exec $w/X $w/x2g-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17336	      6930 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 14 arm 5 R 2026-12-14T19:27:12.306864Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17518	      6928 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 14 arm 6 G 2026-12-14T19:27:12.463013Z
+exec $w/G $w/x2g-G.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17474	      6873 ns/op	    6128 B/op	      43 allocs/op
+PASS
+load { 2.58 2.48 2.30 }
+round 15 arm 1 R 2026-12-14T19:27:12.621382Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17289	      6925 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 15 arm 2 X 2026-12-14T19:27:12.775857Z
+exec $w/X $w/x2g-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17145	      6915 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 15 arm 3 NX 2026-12-14T19:27:12.929527Z
+exec $w/N $w/x2g-NX.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17421	      6899 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 15 arm 4 NG 2026-12-14T19:27:13.084659Z
+exec $w/NG $w/x2g-NG.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17647	      6795 ns/op	    6128 B/op	      43 allocs/op
+PASS
+round 15 arm 5 dup=G 2026-12-14T19:27:13.239907Z
+exec $w/G $w/x2g-G.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17761	      6761 ns/op	    6128 B/op	      43 allocs/op
+PASS
+round 15 arm 6 G 2026-12-14T19:27:13.394438Z
+exec $w/G $w/x2g-G.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17540	      6820 ns/op	    6128 B/op	      43 allocs/op
+PASS
+load { 2.58 2.48 2.30 }
+round 16 arm 1 G 2026-12-14T19:27:13.551506Z
+exec $w/G $w/x2g-G.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17412	      6878 ns/op	    6128 B/op	      43 allocs/op
+PASS
+round 16 arm 2 dup=G 2026-12-14T19:27:13.705171Z
+exec $w/G $w/x2g-G.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17638	      6783 ns/op	    6128 B/op	      43 allocs/op
+PASS
+round 16 arm 3 NG 2026-12-14T19:27:13.859504Z
+exec $w/NG $w/x2g-NG.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17859	      6685 ns/op	    6128 B/op	      43 allocs/op
+PASS
+round 16 arm 4 NX 2026-12-14T19:27:14.012865Z
+exec $w/N $w/x2g-NX.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17320	      6878 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 16 arm 5 X 2026-12-14T19:27:14.166124Z
+exec $w/X $w/x2g-X.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17258	      6921 ns/op	    6400 B/op	      43 allocs/op
+PASS
+round 16 arm 6 R 2026-12-14T19:27:14.32072Z
+exec $w/R $w/x2g-R.test -test.run=^$ -test.bench=^BenchmarkVM$/^nested17$ -test.benchmem -test.benchtime=100ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/nested17-2         	   17434	      6924 ns/op	    6400 B/op	      43 allocs/op
+PASS
