@@ -1,0 +1,2 @@
+After main campaign, before follow-up: Count/borrow8. The full result (-1.62%) conflicts with a larger apparent scope saving driven by N-G/N-X (+7.73%, 16/16 slower). Repeat once at 500 ms, same 16 rounds, all relevant arms and identical G duplicate.
+Mon Dec 14 18:52:53 UTC 2026

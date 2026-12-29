@@ -1,0 +1,1 @@
+open /Users/timofeivoronov/Library/Caches/go-build/af/af4c49bacbc855835fd6b631d5ccd4ce1b595ebb0796f4b0e5f7949b6deca990-d: operation not permitted

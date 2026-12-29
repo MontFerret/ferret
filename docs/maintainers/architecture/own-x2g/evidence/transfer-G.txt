@@ -1,0 +1,16 @@
+=== RUN   TestTransferDuringDetach
+    competition_test.go:55: accepted 22 refused 1978
+--- PASS: TestTransferDuringDetach (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/lifetime	0.208s
+=== RUN   TestTransferDuringDetach
+    competition_test.go:55: accepted 1006 refused 994
+--- PASS: TestTransferDuringDetach (0.03s)
+=== RUN   TestTransferDuringDetach
+    competition_test.go:55: accepted 1023 refused 977
+--- PASS: TestTransferDuringDetach (0.03s)
+=== RUN   TestTransferDuringDetach
+    competition_test.go:55: accepted 984 refused 1016
+--- PASS: TestTransferDuringDetach (0.03s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/lifetime	1.306s

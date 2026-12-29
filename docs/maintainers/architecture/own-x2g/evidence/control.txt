@@ -1,0 +1,97 @@
+N-X
+8d1bd1f7d2cbed779d3e4b9970adfb4c85979a8bce0b947062fa53d44abcb48e  pkg/stdlib/collections/count.go
+f2718bf0ac162b306fd15fd75a5cf3a88d975b15793f5935185f6d27ef1c22b6  pkg/runtime/iterator.go
+a54544670d954e8bb461ecf5a02c1bca34410543a48043d70f8ef466ebe79f81  pkg/x2fbench/common_test.go
+19ede5e48709c7f18cef9806f5233cee2feba23ac9148a8c193f2a12e068f116  pkg/x2fbench/ordinary_test.go
+e2855fbcf0c4c356c4b4a7acd1550222571127cc848e2dd01388921d61de44f3  pkg/x2fbench/x2f_test.go
+d35bcee3b0e7728ec727839c2b364175046873ed39e3e8463c1673980f7e2601  /private/tmp/ownx2g.xcXAJh/N-X.ops
+TEXT github.com/MontFerret/ferret/v2/pkg/runtime.ForEach(SB) /private/tmp/ownx2g.xcXAJh/exports/N-X/pkg/runtime/iterator.go
+  iterator.go:36	0x1003c7e3c		d63f0080		CALL (R4)
+  iterator.go:38	0x1003c7e54		d63f0000		CALL (R0)
+  iterator.go:40	0x1003c7e7c		94000019		CALL github.com/MontFerret/ferret/v2/pkg/runtime.ForEachIter(SB)
+  iterator.go:40	0x1003c7e90		d63f00a0		CALL (R5)
+  iterator.go:40	0x1003c7ea4		97f1f7c7		CALL runtime.deferreturn(SB)
+  iterator.go:26	0x1003c7ecc		97f2fbb1		CALL runtime.morestack_noctxt.abi0(SB)
+TEXT github.com/MontFerret/ferret/v2/pkg/runtime.ForEachIter(SB) /private/tmp/ownx2g.xcXAJh/exports/N-X/pkg/runtime/iterator.go
+  iterator.go:44	0x1003c7f30		d63f0080		CALL (R4)
+  iterator.go:53	0x1003c7f58		d63f00c0		CALL (R6)
+  iterator.go:46	0x1003c7f9c		94000015		CALL github.com/MontFerret/ferret/v2/pkg/runtime.iteratorEOF(SB)
+  iterator.go:42	0x1003c7fdc		97f2fb6d		CALL runtime.morestack_noctxt.abi0(SB)
+TEXT github.com/MontFerret/ferret/v2/pkg/stdlib/collections.Count(SB) /private/tmp/ownx2g.xcXAJh/exports/N-X/pkg/stdlib/collections/count.go
+  count.go:45			0x100601504		97f706ab		CALL github.com/MontFerret/ferret/v2/pkg/runtime.TypeErrorOf(SB)
+  invalid_argument_error.go:27	0x100601524		97e8681b		CALL runtime.mallocgcSmallScanNoHeaderSC3(SB)
+  invalid_argument_error.go:28	0x100601544		97ea1d9f		CALL runtime.gcWriteBarrier1(SB)
+  count.go:25			0x1006015c0		97e85784		CALL runtime.interfaceSwitch(SB)
+  count.go:38			0x100601608		97f719f2		CALL github.com/MontFerret/ferret/v2/pkg/runtime.ForEach(SB)
+  count.go:52			0x100601638		97e9f5da		CALL runtime.convT64(SB)
+  count.go:27			0x10060166c		d63f0080		CALL (R4)
+  count.go:29			0x100601694		97f706ff		CALL github.com/MontFerret/ferret/v2/pkg/runtime.Error(SB)
+  count.go:36			0x1006016cc		97e9f5b5		CALL runtime.convT64(SB)
+  count.go:19			0x1006016fc		97ea15a5		CALL runtime.morestack_noctxt.abi0(SB)
+TEXT github.com/MontFerret/ferret/v2/pkg/stdlib/collections.Count.func1(SB) /private/tmp/ownx2g.xcXAJh/exports/N-X/pkg/stdlib/collections/count.go
+  count.go:62		0x1006025e8		97f7032a		CALL github.com/MontFerret/ferret/v2/pkg/runtime.Error(SB)
+  count.go:38		0x100602620		97ea11bc		CALL runtime.morestack.abi0(SB)
+TEXT github.com/MontFerret/ferret/v2/pkg/x2fbench.(*host).Iterate(SB) /private/tmp/ownx2g.xcXAJh/exports/N-X/pkg/x2fbench/common_test.go
+  common_test.go:42	0x100632fd4		97e7a607		CALL runtime.mallocgcTinySC2(SB)
+  common_test.go:34	0x100633010		97e94f60		CALL runtime.morestack_noctxt.abi0(SB)
+TEXT github.com/MontFerret/ferret/v2/pkg/x2fbench.(*rows).Next(SB) /private/tmp/ownx2g.xcXAJh/exports/N-X/pkg/x2fbench/common_test.go
+  common_test.go:63	0x1006330a0		97e92f40		CALL runtime.convT64(SB)
+  common_test.go:63	0x1006330b0		97e92f3c		CALL runtime.convT64(SB)
+  common_test.go:52	0x1006330e8		97e94f2a		CALL runtime.morestack_noctxt.abi0(SB)
+TEXT github.com/MontFerret/ferret/v2/pkg/x2fbench.BenchmarkCount.func1(SB) /private/tmp/ownx2g.xcXAJh/exports/N-X/pkg/x2fbench/ordinary_test.go
+  boundary.go:82	0x1006346ec		97e79e6d		CALL runtime.mallocgcSmallScanNoHeaderSC6(SB)
+  benchmark.go:519	0x100634778		97eb3562		CALL testing.(*B).loopSlowPath(SB)
+  ordinary_test.go:63	0x1006347a0		97ff333c		CALL github.com/MontFerret/ferret/v2/pkg/stdlib/collections.Count(SB)
+  ordinary_test.go:72	0x1006347c4		d63f0000		CALL (R0)
+  common_test.go:197	0x1006347d8		97e9330a		CALL runtime.gopanic(SB)
+  common_test.go:197	0x1006347e0		97e84578		CALL runtime.deferreturn(SB)
+  ordinary_test.go:55	0x1006347f8		97e94946		CALL runtime.morestack.abi0(SB)
+N-G
+8d1bd1f7d2cbed779d3e4b9970adfb4c85979a8bce0b947062fa53d44abcb48e  pkg/stdlib/collections/count.go
+f2718bf0ac162b306fd15fd75a5cf3a88d975b15793f5935185f6d27ef1c22b6  pkg/runtime/iterator.go
+a54544670d954e8bb461ecf5a02c1bca34410543a48043d70f8ef466ebe79f81  pkg/x2fbench/common_test.go
+19ede5e48709c7f18cef9806f5233cee2feba23ac9148a8c193f2a12e068f116  pkg/x2fbench/ordinary_test.go
+e2855fbcf0c4c356c4b4a7acd1550222571127cc848e2dd01388921d61de44f3  pkg/x2fbench/x2f_test.go
+92502eea6e5b99df3a6651408e4b52808c3713001cc4a8ff07ad8566cf0af8f9  /private/tmp/ownx2g.xcXAJh/N-G.ops
+TEXT github.com/MontFerret/ferret/v2/pkg/runtime.ForEach(SB) /private/tmp/ownx2g.xcXAJh/exports/N-G/pkg/runtime/iterator.go
+  iterator.go:36	0x1003c801c		d63f0080		CALL (R4)
+  iterator.go:38	0x1003c8034		d63f0000		CALL (R0)
+  iterator.go:40	0x1003c805c		94000019		CALL github.com/MontFerret/ferret/v2/pkg/runtime.ForEachIter(SB)
+  iterator.go:40	0x1003c8070		d63f00a0		CALL (R5)
+  iterator.go:40	0x1003c8084		97f1f74f		CALL runtime.deferreturn(SB)
+  iterator.go:26	0x1003c80ac		97f2fb39		CALL runtime.morestack_noctxt.abi0(SB)
+TEXT github.com/MontFerret/ferret/v2/pkg/runtime.ForEachIter(SB) /private/tmp/ownx2g.xcXAJh/exports/N-G/pkg/runtime/iterator.go
+  iterator.go:44	0x1003c8110		d63f0080		CALL (R4)
+  iterator.go:53	0x1003c8138		d63f00c0		CALL (R6)
+  iterator.go:46	0x1003c817c		94000015		CALL github.com/MontFerret/ferret/v2/pkg/runtime.iteratorEOF(SB)
+  iterator.go:42	0x1003c81bc		97f2faf5		CALL runtime.morestack_noctxt.abi0(SB)
+TEXT github.com/MontFerret/ferret/v2/pkg/stdlib/collections.Count(SB) /private/tmp/ownx2g.xcXAJh/exports/N-G/pkg/stdlib/collections/count.go
+  count.go:45			0x1006014b4		97f70737		CALL github.com/MontFerret/ferret/v2/pkg/runtime.TypeErrorOf(SB)
+  invalid_argument_error.go:27	0x1006014d4		97e8682f		CALL runtime.mallocgcSmallScanNoHeaderSC3(SB)
+  invalid_argument_error.go:28	0x1006014f4		97ea1db3		CALL runtime.gcWriteBarrier1(SB)
+  count.go:25			0x100601570		97e85798		CALL runtime.interfaceSwitch(SB)
+  count.go:38			0x1006015b8		97f71a7e		CALL github.com/MontFerret/ferret/v2/pkg/runtime.ForEach(SB)
+  count.go:52			0x1006015e8		97e9f5ee		CALL runtime.convT64(SB)
+  count.go:27			0x10060161c		d63f0080		CALL (R4)
+  count.go:29			0x100601644		97f7078b		CALL github.com/MontFerret/ferret/v2/pkg/runtime.Error(SB)
+  count.go:36			0x10060167c		97e9f5c9		CALL runtime.convT64(SB)
+  count.go:19			0x1006016ac		97ea15b9		CALL runtime.morestack_noctxt.abi0(SB)
+TEXT github.com/MontFerret/ferret/v2/pkg/stdlib/collections.Count.func1(SB) /private/tmp/ownx2g.xcXAJh/exports/N-G/pkg/stdlib/collections/count.go
+  count.go:62		0x100602598		97f703b6		CALL github.com/MontFerret/ferret/v2/pkg/runtime.Error(SB)
+  count.go:38		0x1006025d0		97ea11d0		CALL runtime.morestack.abi0(SB)
+TEXT github.com/MontFerret/ferret/v2/pkg/x2fbench.(*host).Iterate(SB) /private/tmp/ownx2g.xcXAJh/exports/N-G/pkg/x2fbench/common_test.go
+  common_test.go:42	0x100632f84		97e7a61b		CALL runtime.mallocgcTinySC2(SB)
+  common_test.go:34	0x100632fc0		97e94f74		CALL runtime.morestack_noctxt.abi0(SB)
+TEXT github.com/MontFerret/ferret/v2/pkg/x2fbench.(*rows).Next(SB) /private/tmp/ownx2g.xcXAJh/exports/N-G/pkg/x2fbench/common_test.go
+  common_test.go:63	0x100633050		97e92f54		CALL runtime.convT64(SB)
+  common_test.go:63	0x100633060		97e92f50		CALL runtime.convT64(SB)
+  common_test.go:52	0x100633098		97e94f3e		CALL runtime.morestack_noctxt.abi0(SB)
+TEXT github.com/MontFerret/ferret/v2/pkg/x2fbench.BenchmarkCount.func1(SB) /private/tmp/ownx2g.xcXAJh/exports/N-G/pkg/x2fbench/ordinary_test.go
+  boundary.go:93	0x10063469c		97e79e81		CALL runtime.mallocgcSmallScanNoHeaderSC6(SB)
+  boundary.go:97	0x1006346cc		97e9513d		CALL runtime.gcWriteBarrier1(SB)
+  benchmark.go:519	0x100634744		97eb356f		CALL testing.(*B).loopSlowPath(SB)
+  ordinary_test.go:63	0x10063476c		97ff3335		CALL github.com/MontFerret/ferret/v2/pkg/stdlib/collections.Count(SB)
+  ordinary_test.go:72	0x100634790		d63f0000		CALL (R0)
+  common_test.go:197	0x1006347a4		97e93317		CALL runtime.gopanic(SB)
+  common_test.go:197	0x1006347ac		97e84585		CALL runtime.deferreturn(SB)
+  ordinary_test.go:55	0x1006347c4		97e94953		CALL runtime.morestack.abi0(SB)

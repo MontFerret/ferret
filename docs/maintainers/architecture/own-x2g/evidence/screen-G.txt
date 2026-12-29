@@ -1,0 +1,26 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	  492051	       145.3 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/constant-2   	  627177	       142.9 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/constant-2   	  623623	       142.3 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/nested17-2   	    9660	      7123 ns/op	    6144 B/op	      43 allocs/op
+BenchmarkVM/nested17-2   	   10000	      7203 ns/op	    6144 B/op	      43 allocs/op
+BenchmarkVM/nested17-2   	   10000	      7173 ns/op	    6144 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   62691	      1132 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/reuse-2  	   64018	      1134 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/reuse-2  	   63301	      1132 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkCount/scan8-2   	  981092	        76.77 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/scan8-2   	 1000000	        75.73 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/scan8-2   	 1000000	        76.99 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/borrow8-2 	 1000000	        66.50 ns/op	      48 B/op	       1 allocs/op
+BenchmarkCount/borrow8-2 	 1000000	        66.96 ns/op	      48 B/op	       1 allocs/op
+BenchmarkCount/borrow8-2 	 1000000	        66.90 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2 	 1000000	        76.85 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/host2-2 	 1000000	        77.10 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/host2-2 	 1000000	        77.48 ns/op	     112 B/op	       4 allocs/op
+BenchmarkDestination/success-2         	  138025	       552.8 ns/op	     490 B/op	      13 allocs/op
+BenchmarkDestination/success-2         	  138486	       545.4 ns/op	     490 B/op	      13 allocs/op
+BenchmarkDestination/success-2         	  139332	       547.0 ns/op	     490 B/op	      13 allocs/op
+PASS

@@ -1,0 +1,20 @@
+X
+pkg/x2fbench/x2f_test.go:9:6: can inline standalone with cost 59 as: func() (context.Context, func() error) { return context.Context(.autotmp_2), .autotmp_3 }
+pkg/runtime/casting_types.go:40:37: devirtualizing .autotmp_4.Elem to *reflect.rtype
+pkg/runtime/casting_types.go:42:15: devirtualizing runtime.t.Kind to *reflect.rtype
+pkg/x2fbench/ordinary_test.go:56:26: sdk.root.End does not escape
+pkg/x2fbench/ordinary_test.go:87:26: sdk.root.End does not escape
+pkg/x2fbench/private_test.go:150:26: sdk.root.End does not escape
+pkg/x2fbench/private_test.go:177:27: sdk.root.End does not escape
+pkg/x2fbench/x2f_test.go:9:74: sdk.root.End escapes to heap in standalone:
+pkg/x2fbench/x2f_test.go:9:74: sdk.root.End escapes to heap
+G
+pkg/x2fbench/x2f_test.go:9:6: can inline standalone with cost 55 as: func() (context.Context, func() error) { return context.Context(.autotmp_2), .autotmp_3 }
+pkg/runtime/casting_types.go:40:37: devirtualizing .autotmp_4.Elem to *reflect.rtype
+pkg/runtime/casting_types.go:42:15: devirtualizing runtime.t.Kind to *reflect.rtype
+pkg/x2fbench/ordinary_test.go:56:26: sdk.root.End does not escape
+pkg/x2fbench/ordinary_test.go:87:26: sdk.root.End does not escape
+pkg/x2fbench/private_test.go:150:26: sdk.root.End does not escape
+pkg/x2fbench/private_test.go:177:27: sdk.root.End does not escape
+pkg/x2fbench/x2f_test.go:9:74: sdk.root.End escapes to heap in standalone:
+pkg/x2fbench/x2f_test.go:9:74: sdk.root.End escapes to heap

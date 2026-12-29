@@ -1,0 +1,106 @@
+untimed audit: ignore all benchmark clocks and allocation metrics
+=== RUN   TestLayout
+    layout_test.go:3: vm.traversal 104
+    layout_test.go:3: data.Iterator 48
+    layout_test.go:3: vm.Result 48
+    layout_test.go:3: vm.guard 40
+    layout_test.go:3: lifetime.Boundary 56
+--- PASS: TestLayout (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/vm	0.476s
+=== RUN   TestLayout
+    layout_test.go:3: lifetime.execution 72
+    layout_test.go:3: lifetime.rootFields 16
+    layout_test.go:3: lifetime.record 48
+    layout_test.go:3: lifetime.node 48
+    layout_test.go:3: lifetime.account 88
+--- PASS: TestLayout (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/lifetime	0.207s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM
+BenchmarkVM/constant
+    common_test.go:194: BenchmarkVM/constant physical {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0} ownership {Begin:1 Lookup:0 Init:0 EmptyEndCAS:0 StopCAS:1 DetachCAS:1 Lock:0 ResultLock:2 Account:0 Node:0 Claim:0}
+    common_test.go:194: BenchmarkVM/constant physical {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0} ownership {Begin:1 Lookup:0 Init:0 EmptyEndCAS:0 StopCAS:1 DetachCAS:1 Lock:0 ResultLock:2 Account:0 Node:0 Claim:0}
+BenchmarkVM/constant-2   	       2	     44166 ns/op	    2668 B/op	      18 allocs/op
+BenchmarkVM/fixed1
+    common_test.go:194: BenchmarkVM/fixed1 physical {Natives:1 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0} ownership {Begin:1 Lookup:0 Init:0 EmptyEndCAS:0 StopCAS:1 DetachCAS:1 Lock:0 ResultLock:2 Account:0 Node:0 Claim:0}
+    common_test.go:194: BenchmarkVM/fixed1 physical {Natives:1 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0} ownership {Begin:1 Lookup:0 Init:0 EmptyEndCAS:0 StopCAS:1 DetachCAS:1 Lock:0 ResultLock:2 Account:0 Node:0 Claim:0}
+BenchmarkVM/fixed1-2     	       2	     22458 ns/op	    2716 B/op	      19 allocs/op
+BenchmarkVM/fixed128
+    common_test.go:194: BenchmarkVM/fixed128 physical {Natives:128 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0} ownership {Begin:1 Lookup:0 Init:0 EmptyEndCAS:0 StopCAS:1 DetachCAS:1 Lock:0 ResultLock:2 Account:0 Node:0 Claim:0}
+    common_test.go:194: BenchmarkVM/fixed128 physical {Natives:128 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0} ownership {Begin:1 Lookup:0 Init:0 EmptyEndCAS:0 StopCAS:1 DetachCAS:1 Lock:0 ResultLock:2 Account:0 Node:0 Claim:0}
+BenchmarkVM/fixed128-2   	       2	     44084 ns/op	    7116 B/op	      29 allocs/op
+BenchmarkVM/get1
+    common_test.go:194: BenchmarkVM/get1 physical {Natives:0 Gets:1 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0} ownership {Begin:1 Lookup:0 Init:0 EmptyEndCAS:0 StopCAS:1 DetachCAS:1 Lock:0 ResultLock:2 Account:0 Node:0 Claim:0}
+    common_test.go:194: BenchmarkVM/get1 physical {Natives:0 Gets:1 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0} ownership {Begin:1 Lookup:0 Init:0 EmptyEndCAS:0 StopCAS:1 DetachCAS:1 Lock:0 ResultLock:2 Account:0 Node:0 Claim:0}
+BenchmarkVM/get1-2       	       2	     27896 ns/op	    2816 B/op	      19 allocs/op
+BenchmarkVM/get128
+    common_test.go:194: BenchmarkVM/get128 physical {Natives:0 Gets:128 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0} ownership {Begin:1 Lookup:0 Init:0 EmptyEndCAS:0 StopCAS:1 DetachCAS:1 Lock:0 ResultLock:2 Account:0 Node:0 Claim:0}
+    common_test.go:194: BenchmarkVM/get128 physical {Natives:0 Gets:128 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0} ownership {Begin:1 Lookup:0 Init:0 EmptyEndCAS:0 StopCAS:1 DetachCAS:1 Lock:0 ResultLock:2 Account:0 Node:0 Claim:0}
+BenchmarkVM/get128-2     	       2	     48730 ns/op	    9328 B/op	     157 allocs/op
+BenchmarkVM/native8
+    common_test.go:194: BenchmarkVM/native8 physical {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0} ownership {Begin:1 Lookup:0 Init:0 EmptyEndCAS:0 StopCAS:1 DetachCAS:1 Lock:0 ResultLock:2 Account:0 Node:0 Claim:0}
+    common_test.go:194: BenchmarkVM/native8 physical {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0} ownership {Begin:1 Lookup:0 Init:0 EmptyEndCAS:0 StopCAS:1 DetachCAS:1 Lock:0 ResultLock:2 Account:0 Node:0 Claim:0}
+BenchmarkVM/native8-2    	       2	     26292 ns/op	    3288 B/op	      25 allocs/op
+BenchmarkVM/nested17
+    common_test.go:194: BenchmarkVM/nested17 physical {Natives:0 Gets:0 Iterations:16 Nexts:144 Reads:128 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0} ownership {Begin:1 Lookup:16 Init:16 EmptyEndCAS:16 StopCAS:1 DetachCAS:1 Lock:0 ResultLock:2 Account:0 Node:0 Claim:0}
+    common_test.go:194: BenchmarkVM/nested17 physical {Natives:0 Gets:0 Iterations:16 Nexts:144 Reads:128 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0} ownership {Begin:1 Lookup:16 Init:16 EmptyEndCAS:16 StopCAS:1 DetachCAS:1 Lock:0 ResultLock:2 Account:0 Node:0 Claim:0}
+BenchmarkVM/nested17-2   	       2	     43083 ns/op	    9020 B/op	      59 allocs/op
+BenchmarkCount
+BenchmarkCount/scan8
+    common_test.go:194: BenchmarkCount/scan8 physical {Natives:0 Gets:0 Iterations:1 Nexts:9 Reads:8 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0} ownership {Begin:0 Lookup:1 Init:1 EmptyEndCAS:1 StopCAS:0 DetachCAS:0 Lock:0 ResultLock:0 Account:0 Node:0 Claim:0}
+    common_test.go:194: BenchmarkCount/scan8 physical {Natives:0 Gets:0 Iterations:1 Nexts:9 Reads:8 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0} ownership {Begin:0 Lookup:1 Init:1 EmptyEndCAS:1 StopCAS:0 DetachCAS:0 Lock:0 ResultLock:0 Account:0 Node:0 Claim:0}
+BenchmarkCount/scan8-2   	       2	     34354 ns/op	    2372 B/op	      16 allocs/op
+BenchmarkCount/measured8
+    common_test.go:194: BenchmarkCount/measured8 physical {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:1 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0} ownership {Begin:0 Lookup:0 Init:0 EmptyEndCAS:0 StopCAS:0 DetachCAS:0 Lock:0 ResultLock:0 Account:0 Node:0 Claim:0}
+    common_test.go:194: BenchmarkCount/measured8 physical {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:1 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0} ownership {Begin:0 Lookup:0 Init:0 EmptyEndCAS:0 StopCAS:0 DetachCAS:0 Lock:0 ResultLock:0 Account:0 Node:0 Claim:0}
+BenchmarkCount/measured8-2         	       2	     16062 ns/op	    2824 B/op	      17 allocs/op
+BenchmarkCount/borrow8
+    common_test.go:194: BenchmarkCount/borrow8 physical {Natives:0 Gets:0 Iterations:1 Nexts:9 Reads:8 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0} ownership {Begin:0 Lookup:1 Init:1 EmptyEndCAS:1 StopCAS:0 DetachCAS:0 Lock:0 ResultLock:0 Account:0 Node:0 Claim:0}
+    common_test.go:194: BenchmarkCount/borrow8 physical {Natives:0 Gets:0 Iterations:1 Nexts:9 Reads:8 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0} ownership {Begin:0 Lookup:1 Init:1 EmptyEndCAS:1 StopCAS:0 DetachCAS:0 Lock:0 ResultLock:0 Account:0 Node:0 Claim:0}
+BenchmarkCount/borrow8-2           	       2	     18812 ns/op	    2364 B/op	      15 allocs/op
+BenchmarkReverse
+BenchmarkReverse/host2
+    common_test.go:194: BenchmarkReverse/host2 physical {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:2 Lengths:0 News:1 Mutations:2 Starts:0 Opens:0 Peak:0 Live:0 Releases:0} ownership {Begin:0 Lookup:1 Init:1 EmptyEndCAS:1 StopCAS:0 DetachCAS:0 Lock:0 ResultLock:0 Account:0 Node:0 Claim:0}
+    common_test.go:194: BenchmarkReverse/host2 physical {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:2 Lengths:0 News:1 Mutations:2 Starts:0 Opens:0 Peak:0 Live:0 Releases:0} ownership {Begin:0 Lookup:1 Init:1 EmptyEndCAS:1 StopCAS:0 DetachCAS:0 Lock:0 ResultLock:0 Account:0 Node:0 Claim:0}
+BenchmarkReverse/host2-2           	       2	     29125 ns/op	    2428 B/op	      18 allocs/op
+BenchmarkReverse/native2
+    common_test.go:194: BenchmarkReverse/native2 physical {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0} ownership {Begin:0 Lookup:0 Init:0 EmptyEndCAS:0 StopCAS:0 DetachCAS:0 Lock:0 ResultLock:0 Account:0 Node:0 Claim:0}
+    common_test.go:194: BenchmarkReverse/native2 physical {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0} ownership {Begin:0 Lookup:0 Init:0 EmptyEndCAS:0 StopCAS:0 DetachCAS:0 Lock:0 ResultLock:0 Account:0 Node:0 Claim:0}
+BenchmarkReverse/native2-2         	       2	     20104 ns/op	    2420 B/op	      16 allocs/op
+BenchmarkCursor
+BenchmarkCursor/eagerFirst
+    common_test.go:194: BenchmarkCursor/eagerFirst physical {Natives:0 Gets:0 Iterations:1 Nexts:1 Reads:1 Lengths:0 News:0 Mutations:0 Starts:1 Opens:1 Peak:1 Live:0 Releases:1} ownership {Begin:0 Lookup:2 Init:1 EmptyEndCAS:1 StopCAS:0 DetachCAS:0 Lock:5 ResultLock:0 Account:1 Node:1 Claim:1}
+    common_test.go:194: BenchmarkCursor/eagerFirst physical {Natives:0 Gets:0 Iterations:1 Nexts:1 Reads:1 Lengths:0 News:0 Mutations:0 Starts:1 Opens:1 Peak:1 Live:0 Releases:1} ownership {Begin:0 Lookup:2 Init:1 EmptyEndCAS:1 StopCAS:0 DetachCAS:0 Lock:5 ResultLock:0 Account:0 Node:1 Claim:1}
+BenchmarkCursor/eagerFirst-2       	       2	     29396 ns/op	    3212 B/op	      24 allocs/op
+BenchmarkCursor/never
+    common_test.go:194: BenchmarkCursor/never physical {Natives:0 Gets:0 Iterations:1 Nexts:1 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0} ownership {Begin:0 Lookup:1 Init:1 EmptyEndCAS:1 StopCAS:0 DetachCAS:0 Lock:0 ResultLock:0 Account:0 Node:0 Claim:0}
+    common_test.go:194: BenchmarkCursor/never physical {Natives:0 Gets:0 Iterations:1 Nexts:1 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0} ownership {Begin:0 Lookup:1 Init:1 EmptyEndCAS:1 StopCAS:0 DetachCAS:0 Lock:0 ResultLock:0 Account:0 Node:0 Claim:0}
+BenchmarkCursor/never-2            	       2	     13667 ns/op	    2396 B/op	      16 allocs/op
+BenchmarkCursor/lazyFirst
+    common_test.go:194: BenchmarkCursor/lazyFirst physical {Natives:0 Gets:0 Iterations:1 Nexts:1 Reads:1 Lengths:0 News:0 Mutations:0 Starts:1 Opens:1 Peak:1 Live:0 Releases:1} ownership {Begin:0 Lookup:3 Init:1 EmptyEndCAS:1 StopCAS:0 DetachCAS:0 Lock:5 ResultLock:0 Account:1 Node:1 Claim:1}
+    common_test.go:194: BenchmarkCursor/lazyFirst physical {Natives:0 Gets:0 Iterations:1 Nexts:1 Reads:1 Lengths:0 News:0 Mutations:0 Starts:1 Opens:1 Peak:1 Live:0 Releases:1} ownership {Begin:0 Lookup:3 Init:1 EmptyEndCAS:1 StopCAS:0 DetachCAS:0 Lock:5 ResultLock:0 Account:0 Node:1 Claim:1}
+BenchmarkCursor/lazyFirst-2        	       2	     23334 ns/op	    3212 B/op	      24 allocs/op
+BenchmarkCursor/lazy8
+    common_test.go:194: BenchmarkCursor/lazy8 physical {Natives:0 Gets:0 Iterations:1 Nexts:9 Reads:8 Lengths:0 News:0 Mutations:0 Starts:1 Opens:1 Peak:1 Live:0 Releases:1} ownership {Begin:0 Lookup:3 Init:1 EmptyEndCAS:1 StopCAS:0 DetachCAS:0 Lock:5 ResultLock:0 Account:1 Node:1 Claim:1}
+    common_test.go:194: BenchmarkCursor/lazy8 physical {Natives:0 Gets:0 Iterations:1 Nexts:9 Reads:8 Lengths:0 News:0 Mutations:0 Starts:1 Opens:1 Peak:1 Live:0 Releases:1} ownership {Begin:0 Lookup:3 Init:1 EmptyEndCAS:1 StopCAS:0 DetachCAS:0 Lock:5 ResultLock:0 Account:0 Node:1 Claim:1}
+BenchmarkCursor/lazy8-2            	       2	     14021 ns/op	    3024 B/op	      24 allocs/op
+BenchmarkCursor/lazy128
+    common_test.go:194: BenchmarkCursor/lazy128 physical {Natives:0 Gets:0 Iterations:1 Nexts:129 Reads:128 Lengths:0 News:0 Mutations:0 Starts:1 Opens:1 Peak:1 Live:0 Releases:1} ownership {Begin:0 Lookup:3 Init:1 EmptyEndCAS:1 StopCAS:0 DetachCAS:0 Lock:5 ResultLock:0 Account:1 Node:1 Claim:1}
+    common_test.go:194: BenchmarkCursor/lazy128 physical {Natives:0 Gets:0 Iterations:1 Nexts:129 Reads:128 Lengths:0 News:0 Mutations:0 Starts:1 Opens:1 Peak:1 Live:0 Releases:1} ownership {Begin:0 Lookup:3 Init:1 EmptyEndCAS:1 StopCAS:0 DetachCAS:0 Lock:5 ResultLock:0 Account:0 Node:1 Claim:1}
+BenchmarkCursor/lazy128-2          	       2	     17666 ns/op	    2628 B/op	      21 allocs/op
+BenchmarkDestination
+BenchmarkDestination/success
+    common_test.go:194: BenchmarkDestination/success physical {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:2 Lengths:0 News:1 Mutations:2 Starts:2 Opens:2 Peak:2 Live:0 Releases:2} ownership {Begin:1 Lookup:4 Init:1 EmptyEndCAS:1 StopCAS:0 DetachCAS:0 Lock:11 ResultLock:0 Account:1 Node:1 Claim:2}
+    common_test.go:194: BenchmarkDestination/success physical {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:2 Lengths:0 News:1 Mutations:2 Starts:2 Opens:2 Peak:2 Live:0 Releases:2} ownership {Begin:1 Lookup:4 Init:1 EmptyEndCAS:1 StopCAS:0 DetachCAS:0 Lock:11 ResultLock:0 Account:1 Node:1 Claim:2}
+BenchmarkDestination/success-2     	       2	     30938 ns/op	    3492 B/op	      31 allocs/op
+BenchmarkDestination/failure
+    common_test.go:194: BenchmarkDestination/failure physical {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:2 Lengths:0 News:1 Mutations:2 Starts:2 Opens:2 Peak:2 Live:0 Releases:2} ownership {Begin:1 Lookup:3 Init:1 EmptyEndCAS:1 StopCAS:0 DetachCAS:0 Lock:10 ResultLock:0 Account:1 Node:1 Claim:2}
+    common_test.go:194: BenchmarkDestination/failure physical {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:2 Lengths:0 News:1 Mutations:2 Starts:2 Opens:2 Peak:2 Live:0 Releases:2} ownership {Begin:1 Lookup:3 Init:1 EmptyEndCAS:1 StopCAS:0 DetachCAS:0 Lock:10 ResultLock:0 Account:1 Node:1 Claim:2}
+BenchmarkDestination/failure-2     	       2	     19021 ns/op	    3492 B/op	      31 allocs/op
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/x2fbench	0.386s

@@ -1,0 +1,3 @@
+reference map[leaf fail:293 leaf pass:6886 leaf skip:16 package:8 top fail:87 top pass:870 top skip:1]
+candidate map[leaf fail:293 leaf pass:6886 leaf skip:16 package:8 top fail:87 top pass:870 top skip:1]
+compared 7751 package and case identities, 0 differences

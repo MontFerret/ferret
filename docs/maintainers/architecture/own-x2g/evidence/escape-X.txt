@@ -1,0 +1,413 @@
+pkg/internal/lifetime/boundary.go:81:6: can inline Begin with cost 25 as: func(context.Context, Policy) *Boundary { s := &Boundary{...}; if p.book != nil { s.n = &p.book.root }; return s }
+pkg/internal/lifetime/boundary.go:91:6: can inline BeginResult with cost 39 as: func(context.Context, Policy) *Boundary { r := Begin(ctx, p); r.result = true; return r }
+pkg/internal/lifetime/boundary.go:113:6: cannot inline Open: function too complex: cost 117 exceeds budget 80
+pkg/internal/lifetime/boundary.go:78:18: new(account) escapes to heap in init:
+pkg/internal/lifetime/boundary.go:78:18: new(account) escapes to heap
+pkg/internal/lifetime/boundary.go:156:9: &node{...} escapes to heap in (*Boundary).activate:
+pkg/internal/lifetime/boundary.go:156:9: &node{...} escapes to heap
+pkg/internal/lifetime/boundary.go:325:20: &errors.errorString{...} escapes to heap in invoke.func1:
+pkg/internal/lifetime/boundary.go:322:13: fn does not escape
+pkg/internal/lifetime/boundary.go:323:8: func literal does not escape
+pkg/internal/lifetime/boundary.go:325:20: ... argument does not escape
+pkg/internal/lifetime/boundary.go:325:20: &errors.errorString{...} escapes to heap
+pkg/internal/lifetime/boundary.go:82:7: &Boundary{...} escapes to heap in Begin:
+pkg/internal/lifetime/boundary.go:82:7: &Boundary{...} escapes to heap
+pkg/internal/lifetime/boundary.go:92:12: &Boundary{...} escapes to heap in BeginResult:
+pkg/internal/lifetime/boundary.go:92:12: &Boundary{...} escapes to heap
+pkg/internal/lifetime/boundary.go:110:23: key{} escapes to heap in Lookup:
+pkg/internal/lifetime/boundary.go:110:23: key{} escapes to heap
+pkg/internal/lifetime/boundary.go:114:16: key{} escapes to heap in Open:
+pkg/internal/lifetime/boundary.go:115:11: new(Boundary) escapes to heap in Open:
+pkg/internal/lifetime/boundary.go:114:16: key{} escapes to heap
+pkg/internal/lifetime/boundary.go:115:11: new(Boundary) escapes to heap
+pkg/internal/lifetime/boundary.go:121:7: s does not escape
+pkg/internal/lifetime/boundary.go:133:7: s does not escape
+pkg/internal/lifetime/boundary.go:166:11: new(account) escapes to heap in (*Boundary).ledger:
+pkg/internal/lifetime/boundary.go:166:11: new(account) escapes to heap
+pkg/internal/lifetime/boundary.go:172:7: s does not escape
+pkg/internal/lifetime/boundary.go:184:24: &sync.Cond{...} escapes to heap in (*account).join:
+pkg/internal/lifetime/boundary.go:184:24: &sync.Cond{...} escapes to heap
+pkg/internal/lifetime/boundary.go:218:14: append(errors.e.errs, errors.err) escapes to heap in (*Boundary).drain:
+pkg/internal/lifetime/boundary.go:226:14: append(errors.e.errs, errors.err) escapes to heap in (*Boundary).drain:
+pkg/internal/lifetime/boundary.go:207:12: &sync.Cond{...} escapes to heap in (*Boundary).drain:
+pkg/internal/lifetime/boundary.go:215:10: &sync.Cond{...} escapes to heap in (*Boundary).drain:
+pkg/internal/lifetime/boundary.go:218:14: make([]error, 0, errors.n) escapes to heap in (*Boundary).drain:
+pkg/internal/lifetime/boundary.go:226:14: make([]error, 0, errors.n) escapes to heap in (*Boundary).drain:
+pkg/internal/lifetime/boundary.go:218:14: &errors.joinError{...} escapes to heap in (*Boundary).drain:
+pkg/internal/lifetime/boundary.go:226:14: &errors.joinError{...} escapes to heap in (*Boundary).drain:
+pkg/internal/lifetime/boundary.go:207:12: &sync.Cond{...} escapes to heap
+pkg/internal/lifetime/boundary.go:215:10: &sync.Cond{...} escapes to heap
+pkg/internal/lifetime/boundary.go:218:14: ... argument does not escape
+pkg/internal/lifetime/boundary.go:218:14: &errors.joinError{...} escapes to heap
+pkg/internal/lifetime/boundary.go:218:14: make([]error, 0, errors.n) escapes to heap
+pkg/internal/lifetime/boundary.go:218:14: append escapes to heap
+pkg/internal/lifetime/boundary.go:226:14: ... argument does not escape
+pkg/internal/lifetime/boundary.go:226:14: &errors.joinError{...} escapes to heap
+pkg/internal/lifetime/boundary.go:226:14: make([]error, 0, errors.n) escapes to heap
+pkg/internal/lifetime/boundary.go:226:14: append escapes to heap
+pkg/internal/lifetime/boundary.go:291:14: append(errors.e.errs, errors.err) escapes to heap in Policy.Close:
+pkg/internal/lifetime/boundary.go:291:14: make([]error, 0, errors.n) escapes to heap in Policy.Close:
+pkg/internal/lifetime/boundary.go:291:14: &errors.joinError{...} escapes to heap in Policy.Close:
+pkg/internal/lifetime/boundary.go:291:14: ... argument does not escape
+pkg/internal/lifetime/boundary.go:291:14: &errors.joinError{...} escapes to heap
+pkg/internal/lifetime/boundary.go:291:14: make([]error, 0, errors.n) escapes to heap
+pkg/internal/lifetime/boundary.go:291:14: append escapes to heap
+pkg/internal/lifetime/boundary.go:253:14: append(errors.e.errs, errors.err) escapes to heap in (*Boundary).End:
+pkg/internal/lifetime/boundary.go:253:14: make([]error, 0, errors.n) escapes to heap in (*Boundary).End:
+pkg/internal/lifetime/boundary.go:253:14: &errors.joinError{...} escapes to heap in (*Boundary).End:
+pkg/internal/lifetime/boundary.go:253:14: ... argument does not escape
+pkg/internal/lifetime/boundary.go:253:14: &errors.joinError{...} escapes to heap
+pkg/internal/lifetime/boundary.go:253:14: make([]error, 0, errors.n) escapes to heap
+pkg/internal/lifetime/boundary.go:253:14: append escapes to heap
+pkg/internal/lifetime/boundary.go:270:13: append(errors.e.errs, errors.err) escapes to heap in (*Boundary).Finish:
+pkg/internal/lifetime/boundary.go:270:13: make([]error, 0, errors.n) escapes to heap in (*Boundary).Finish:
+pkg/internal/lifetime/boundary.go:270:13: &errors.joinError{...} escapes to heap in (*Boundary).Finish:
+pkg/internal/lifetime/boundary.go:266:14: ... argument does not escape
+pkg/internal/lifetime/boundary.go:266:14: func literal does not escape
+pkg/internal/lifetime/boundary.go:270:13: ... argument does not escape
+pkg/internal/lifetime/boundary.go:270:13: &errors.joinError{...} escapes to heap
+pkg/internal/lifetime/boundary.go:270:13: make([]error, 0, errors.n) escapes to heap
+pkg/internal/lifetime/boundary.go:270:13: append escapes to heap
+pkg/internal/lifetime/boundary.go:297:7: p does not escape
+pkg/internal/lifetime/boundary.go:320:20: append(errors.e.errs, errors.err) escapes to heap in Join:
+pkg/internal/lifetime/boundary.go:320:20: make([]error, 0, errors.n) escapes to heap in Join:
+pkg/internal/lifetime/boundary.go:320:20: &errors.joinError{...} escapes to heap in Join:
+pkg/internal/lifetime/boundary.go:320:20: ... argument does not escape
+pkg/internal/lifetime/boundary.go:320:20: &errors.joinError{...} escapes to heap
+pkg/internal/lifetime/boundary.go:320:20: make([]error, 0, errors.n) escapes to heap
+pkg/internal/lifetime/boundary.go:320:20: append escapes to heap
+pkg/runtime/iterator.go:42:6: cannot inline ForEachIter: function too complex: cost 179 exceeds budget 80
+pkg/runtime/iterator.go:26:6: cannot inline ForEach: unhandled op DEFER
+pkg/runtime/iterator.go:42:54: predicate does not escape
+pkg/runtime/iterator.go:26:51: predicate does not escape
+pkg/stdlib/collections/reverse.go:19:6: cannot inline Reverse: function too complex: cost 210 exceeds budget 80
+pkg/stdlib/collections/reverse.go:30:27: ~r0 escapes to heap in Reverse:
+pkg/stdlib/collections/reverse.go:30:35: string(runes) escapes to heap in Reverse:
+pkg/stdlib/collections/reverse.go:22:25: ([]rune)(string(col)) does not escape
+pkg/stdlib/collections/reverse.go:30:27: ~r0 escapes to heap
+pkg/stdlib/collections/reverse.go:30:35: string(runes) escapes to heap
+pkg/stdlib/collections/reverse.go:34:43: ... argument does not escape
+pkg/sdk/acquisition.go:39:69: &lifetime.record{...} escapes to heap in NewGrant:
+pkg/sdk/acquisition.go:39:69: &lifetime.record{...} escapes to heap
+pkg/sdk/acquisition.go:45:33: fn does not escape
+pkg/sdk/acquisition.go:56:24: &lifetime.Boundary{...} escapes to heap in Standalone:
+pkg/sdk/acquisition.go:57:19: root.End escapes to heap in Standalone:
+pkg/sdk/acquisition.go:56:24: &lifetime.Boundary{...} escapes to heap
+pkg/sdk/acquisition.go:57:19: root.End escapes to heap
+pkg/vm/guard.go:60:6: cannot inline (*execState).iterate: function too complex: cost 723 exceeds budget 80
+pkg/vm/guard.go:123:28: append(errors.e.errs, errors.err) escapes to heap in (*execState).unwind:
+pkg/vm/guard.go:123:28: make([]error, 0, errors.n) escapes to heap in (*execState).unwind:
+pkg/vm/guard.go:123:28: &errors.joinError{...} escapes to heap in (*execState).unwind:
+pkg/vm/guard.go:123:28: ... argument does not escape
+pkg/vm/guard.go:123:28: &errors.joinError{...} escapes to heap
+pkg/vm/guard.go:123:28: make([]error, 0, errors.n) escapes to heap
+pkg/vm/guard.go:123:28: append escapes to heap
+pkg/vm/vm.go:1516:27: &mem.CachedRegexp{...} escapes to heap in (*VM).regexpCached:
+pkg/vm/vm.go:1532:26: &mem.CachedRegexp{...} escapes to heap in (*VM).regexpCached:
+pkg/vm/vm.go:1516:27: &mem.CachedRegexp{...} escapes to heap
+pkg/vm/vm.go:1532:26: &mem.CachedRegexp{...} escapes to heap
+pkg/vm/vm.go:1536:34: ... argument does not escape
+pkg/vm/vm.go:1796:38: key escapes to heap in (*VM).matchLoadPropertyConst:
+pkg/vm/vm.go:1813:36: key escapes to heap in (*VM).matchLoadPropertyConst:
+pkg/vm/vm.go:1826:28: key escapes to heap in (*VM).matchLoadPropertyConst:
+pkg/vm/vm.go:1779:38: key escapes to heap in (*VM).matchLoadPropertyConst:
+pkg/vm/vm.go:1774:7: vm does not escape
+pkg/vm/vm.go:1774:67: inst does not escape
+pkg/vm/vm.go:1779:38: key escapes to heap
+pkg/vm/vm.go:1796:38: key escapes to heap
+pkg/vm/vm.go:1813:36: key escapes to heap
+pkg/vm/vm.go:1826:28: key escapes to heap
+pkg/vm/vm.go:1695:7: vm does not escape
+pkg/vm/vm.go:1711:28: ... argument does not escape
+pkg/vm/vm.go:1735:7: vm does not escape
+pkg/vm/vm.go:1721:7: vm does not escape
+pkg/vm/vm.go:1596:37: &mem.LoadKeyConstCache{...} escapes to heap in (*VM).loadKeyCached:
+pkg/vm/vm.go:1614:36: &mem.LoadKeyConstCache{...} escapes to heap in (*VM).loadKeyCached:
+pkg/vm/vm.go:1648:31: &mem.LoadKeyCache{} escapes to heap in (*VM).loadKeyCached:
+pkg/vm/vm.go:1663:30: &mem.LoadKeyCache{} escapes to heap in (*VM).loadKeyCached:
+pkg/vm/vm.go:1540:58: inst does not escape
+pkg/vm/vm.go:1596:37: &mem.LoadKeyConstCache{...} escapes to heap
+pkg/vm/vm.go:1614:36: &mem.LoadKeyConstCache{...} escapes to heap
+pkg/vm/vm.go:1648:31: &mem.LoadKeyCache{} escapes to heap
+pkg/vm/vm.go:1663:30: &mem.LoadKeyCache{} escapes to heap
+pkg/vm/vm.go:1857:50: getter escapes to heap in (*VM).loadPropertyAndSet:
+pkg/vm/vm.go:1861:66: runtime.ToString(prop) escapes to heap in (*VM).loadPropertyAndSet:
+pkg/vm/vm.go:1857:50: getter escapes to heap
+pkg/vm/vm.go:1861:66: runtime.ToString(prop) escapes to heap
+pkg/vm/vm.go:1761:85: inst does not escape
+pkg/vm/vm.go:1881:51: getter escapes to heap in (*VM).loadPropertyConstAndSet:
+pkg/vm/vm.go:1885:67: runtime.ToString(prop) escapes to heap in (*VM).loadPropertyConstAndSet:
+pkg/vm/vm.go:1867:90: inst does not escape
+pkg/vm/vm.go:1881:51: getter escapes to heap
+pkg/vm/vm.go:1885:67: runtime.ToString(prop) escapes to heap
+pkg/vm/vm.go:1672:7: vm does not escape
+pkg/vm/guard.go:75:26: lifetime.key{} escapes to heap in (*execState).iterate:
+pkg/vm/guard.go:87:19: append(s.guards, guard{...}) escapes to heap in (*execState).iterate:
+pkg/vm/guard.go:90:28: append(errors.e.errs, errors.err) escapes to heap in (*execState).iterate:
+pkg/vm/guard.go:73:11: new(traversal) escapes to heap in (*execState).iterate:
+pkg/vm/guard.go:69:49: &data.Iterator{...} escapes to heap in (*execState).iterate:
+pkg/vm/guard.go:90:28: make([]error, 0, errors.n) escapes to heap in (*execState).iterate:
+pkg/vm/guard.go:90:28: &errors.joinError{...} escapes to heap in (*execState).iterate:
+pkg/vm/guard.go:69:49: &data.Iterator{...} escapes to heap
+pkg/vm/guard.go:73:11: new(traversal) escapes to heap
+pkg/vm/guard.go:75:26: lifetime.key{} escapes to heap
+pkg/vm/guard.go:87:19: append escapes to heap
+pkg/vm/guard.go:90:28: ... argument does not escape
+pkg/vm/guard.go:90:28: &errors.joinError{...} escapes to heap
+pkg/vm/guard.go:90:28: make([]error, 0, errors.n) escapes to heap
+pkg/vm/guard.go:90:28: append escapes to heap
+pkg/vm/guard.go:93:33: &data.Iterator{...} does not escape
+pkg/vm/vm.go:408:37: key escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:450:37: key escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:610:30: runtime.Boolean(src1 == bytecode.Operand(1)) escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:612:22: runtime.Int(0) escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:778:17: append(runtime.t.data, runtime.value) escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:846:22: key escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:853:33: key escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:876:33: key escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1055:47: runtime.Boolean(false) escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1068:47: runtime.Boolean(true) escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1079:45: runtime.Boolean(false) escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1092:39: iterState escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1107:39: iterState escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1302:25: coerceBool(reg[src1]) escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1305:48: runtime.Int(res) escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1311:37: res escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1314:37: res escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1317:37: res escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1320:37: res escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1323:37: res escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1326:37: res escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1329:37: res escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1334:16: res escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1338:62: runtime.Boolean(false) escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1343:23: (*runtime.Regexp).Match(r, reg[src1]) escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1347:62: runtime.Boolean(false) escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1352:23: runtime.Boolean(false) escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1360:64: runtime.Boolean(false) escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1364:34: ~r0 escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1369:22: runtime.Boolean(true) escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1378:37: res escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1387:37: res escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1396:37: res escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1403:64: runtime.Int(0) escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1407:16: length escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1419:66: runtime.Int(0) escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1421:54: ~r0 escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1475:53: ~r0 escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1477:50: (*execState).elapsed(state) escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:264:120: action escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:264:128: pc escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:523:82: callSlot escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:523:92: pc escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:534:87: call.ID escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:534:92: pc escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:551:81: callID escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:551:89: pc escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:573:81: callID escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:573:89: pc escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:642:31: &runtime.Array{...} escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:644:39: &data.FastObject{...} escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:660:31: &runtime.Range{...} escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:666:99: pc escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:684:35: &data.AggregateKey{...} escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:768:83: pc escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:785:71: pc escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:798:173: pc escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:798:61: &diagnostics.InvariantError{...} escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:810:85: pc escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:828:93: pc escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:892:72: pc escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1136:56: &data.StreamValue{...} escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1219:80: planIdx escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1229:65: &data.AggregateCollector{...} escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1231:72: &data.GroupedAggregateCollector{...} escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1373:112: op escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1382:112: op escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1391:113: op escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1479:105: op escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1479:109: pc escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:521:50: &diagnostics.InvariantError{...} escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:532:50: &diagnostics.InvariantError{...} escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:549:50: &diagnostics.InvariantError{...} escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:571:50: &diagnostics.InvariantError{...} escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:664:50: &diagnostics.InvariantError{...} escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:675:50: &diagnostics.InvariantError{...} escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:766:50: &diagnostics.InvariantError{...} escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:783:50: &diagnostics.InvariantError{...} escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:808:50: &diagnostics.InvariantError{...} escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:826:50: &diagnostics.InvariantError{...} escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:890:50: &diagnostics.InvariantError{...} escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1217:51: &diagnostics.InvariantError{...} escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1239:50: &diagnostics.InvariantError{...} escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1231:72: make([]*data.groupedAggregateEntry, 0, 8) escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1229:65: make([]data.aggregateState, len(data.plan.Keys)) escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:1136:56: &runtime.Box[github.com/MontFerret/ferret/v2/pkg/runtime.Stream]{...} escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:642:31: make([]runtime.Value, 0, runtime.cap) escapes to heap in (*VM).runCore:
+pkg/vm/vm.go:264:53: ... argument does not escape
+pkg/vm/vm.go:264:120: action escapes to heap
+pkg/vm/vm.go:264:128: pc escapes to heap
+pkg/vm/vm.go:408:37: key escapes to heap
+pkg/vm/vm.go:450:37: key escapes to heap
+pkg/vm/vm.go:506:35: ... argument does not escape
+pkg/vm/vm.go:523:20: ... argument does not escape
+pkg/vm/vm.go:523:82: callSlot escapes to heap
+pkg/vm/vm.go:523:92: pc escapes to heap
+pkg/vm/vm.go:521:50: &diagnostics.InvariantError{...} escapes to heap
+pkg/vm/vm.go:534:20: ... argument does not escape
+pkg/vm/vm.go:534:87: call.ID escapes to heap
+pkg/vm/vm.go:534:92: pc escapes to heap
+pkg/vm/vm.go:532:50: &diagnostics.InvariantError{...} escapes to heap
+pkg/vm/vm.go:551:20: ... argument does not escape
+pkg/vm/vm.go:551:81: callID escapes to heap
+pkg/vm/vm.go:551:89: pc escapes to heap
+pkg/vm/vm.go:549:50: &diagnostics.InvariantError{...} escapes to heap
+pkg/vm/vm.go:573:20: ... argument does not escape
+pkg/vm/vm.go:573:81: callID escapes to heap
+pkg/vm/vm.go:573:89: pc escapes to heap
+pkg/vm/vm.go:571:50: &diagnostics.InvariantError{...} escapes to heap
+pkg/vm/vm.go:610:30: runtime.Boolean(src1 == bytecode.Operand(1)) escapes to heap
+pkg/vm/vm.go:612:22: runtime.Int(0) escapes to heap
+pkg/vm/vm.go:642:31: &runtime.Array{...} escapes to heap
+pkg/vm/vm.go:642:31: make([]runtime.Value, 0, runtime.cap) escapes to heap
+pkg/vm/vm.go:644:39: &data.FastObject{...} escapes to heap
+pkg/vm/vm.go:660:31: &runtime.Range{...} escapes to heap
+pkg/vm/vm.go:666:20: ... argument does not escape
+pkg/vm/vm.go:666:99: pc escapes to heap
+pkg/vm/vm.go:664:50: &diagnostics.InvariantError{...} escapes to heap
+pkg/vm/vm.go:675:50: &diagnostics.InvariantError{...} escapes to heap
+pkg/vm/vm.go:684:35: &data.AggregateKey{...} escapes to heap
+pkg/vm/vm.go:768:20: ... argument does not escape
+pkg/vm/vm.go:768:83: pc escapes to heap
+pkg/vm/vm.go:766:50: &diagnostics.InvariantError{...} escapes to heap
+pkg/vm/vm.go:778:17: append escapes to heap
+pkg/vm/vm.go:785:20: ... argument does not escape
+pkg/vm/vm.go:785:71: pc escapes to heap
+pkg/vm/vm.go:783:50: &diagnostics.InvariantError{...} escapes to heap
+pkg/vm/vm.go:798:113: ... argument does not escape
+pkg/vm/vm.go:798:173: pc escapes to heap
+pkg/vm/vm.go:798:61: &diagnostics.InvariantError{...} escapes to heap
+pkg/vm/vm.go:810:20: ... argument does not escape
+pkg/vm/vm.go:810:85: pc escapes to heap
+pkg/vm/vm.go:808:50: &diagnostics.InvariantError{...} escapes to heap
+pkg/vm/vm.go:828:20: ... argument does not escape
+pkg/vm/vm.go:828:93: pc escapes to heap
+pkg/vm/vm.go:826:50: &diagnostics.InvariantError{...} escapes to heap
+pkg/vm/vm.go:846:22: key escapes to heap
+pkg/vm/vm.go:853:33: key escapes to heap
+pkg/vm/vm.go:861:34: ... argument does not escape
+pkg/vm/vm.go:876:33: key escapes to heap
+pkg/vm/vm.go:885:34: ... argument does not escape
+pkg/vm/vm.go:892:20: ... argument does not escape
+pkg/vm/vm.go:892:72: pc escapes to heap
+pkg/vm/vm.go:890:50: &diagnostics.InvariantError{...} escapes to heap
+pkg/vm/vm.go:1024:34: ... argument does not escape
+pkg/vm/vm.go:1055:47: runtime.Boolean(false) escapes to heap
+pkg/vm/vm.go:1068:47: runtime.Boolean(true) escapes to heap
+pkg/vm/vm.go:1079:45: runtime.Boolean(false) escapes to heap
+pkg/vm/vm.go:1092:39: iterState escapes to heap
+pkg/vm/vm.go:1107:39: iterState escapes to heap
+pkg/vm/vm.go:1136:56: &data.StreamValue{...} escapes to heap
+pkg/vm/vm.go:1136:56: &runtime.Box[github.com/MontFerret/ferret/v2/pkg/runtime.Stream]{...} escapes to heap
+pkg/vm/vm.go:1219:21: ... argument does not escape
+pkg/vm/vm.go:1219:80: planIdx escapes to heap
+pkg/vm/vm.go:1217:51: &diagnostics.InvariantError{...} escapes to heap
+pkg/vm/vm.go:1229:65: &data.AggregateCollector{...} escapes to heap
+pkg/vm/vm.go:1229:65: make([]data.aggregateState, len(data.plan.Keys)) escapes to heap
+pkg/vm/vm.go:1231:72: &data.GroupedAggregateCollector{...} escapes to heap
+pkg/vm/vm.go:1231:72: make([]*data.groupedAggregateEntry, 0, 8) escapes to heap
+pkg/vm/vm.go:1239:50: &diagnostics.InvariantError{...} escapes to heap
+pkg/vm/vm.go:1302:25: coerceBool(reg[src1]) escapes to heap
+pkg/vm/vm.go:1305:48: runtime.Int(res) escapes to heap
+pkg/vm/vm.go:1311:37: res escapes to heap
+pkg/vm/vm.go:1314:37: res escapes to heap
+pkg/vm/vm.go:1317:37: res escapes to heap
+pkg/vm/vm.go:1320:37: res escapes to heap
+pkg/vm/vm.go:1323:37: res escapes to heap
+pkg/vm/vm.go:1326:37: res escapes to heap
+pkg/vm/vm.go:1329:37: res escapes to heap
+pkg/vm/vm.go:1334:16: res escapes to heap
+pkg/vm/vm.go:1338:62: runtime.Boolean(false) escapes to heap
+pkg/vm/vm.go:1343:23: (*runtime.Regexp).Match(r, reg[src1]) escapes to heap
+pkg/vm/vm.go:1347:62: runtime.Boolean(false) escapes to heap
+pkg/vm/vm.go:1352:23: runtime.Boolean(false) escapes to heap
+pkg/vm/vm.go:1360:64: runtime.Boolean(false) escapes to heap
+pkg/vm/vm.go:1364:34: ~r0 escapes to heap
+pkg/vm/vm.go:1369:22: runtime.Boolean(true) escapes to heap
+pkg/vm/vm.go:1373:46: ... argument does not escape
+pkg/vm/vm.go:1373:112: op escapes to heap
+pkg/vm/vm.go:1378:37: res escapes to heap
+pkg/vm/vm.go:1382:46: ... argument does not escape
+pkg/vm/vm.go:1382:112: op escapes to heap
+pkg/vm/vm.go:1387:37: res escapes to heap
+pkg/vm/vm.go:1391:46: ... argument does not escape
+pkg/vm/vm.go:1391:113: op escapes to heap
+pkg/vm/vm.go:1396:37: res escapes to heap
+pkg/vm/vm.go:1403:64: runtime.Int(0) escapes to heap
+pkg/vm/vm.go:1407:16: length escapes to heap
+pkg/vm/vm.go:1412:34: ... argument does not escape
+pkg/vm/vm.go:1419:66: runtime.Int(0) escapes to heap
+pkg/vm/vm.go:1421:54: ~r0 escapes to heap
+pkg/vm/vm.go:1475:53: ~r0 escapes to heap
+pkg/vm/vm.go:1477:50: (*execState).elapsed(state) escapes to heap
+pkg/vm/vm.go:1479:51: ... argument does not escape
+pkg/vm/vm.go:1479:105: op escapes to heap
+pkg/vm/vm.go:1479:109: pc escapes to heap
+pkg/vm/vm.go:147:27: append(errors.e.errs, errors.err) escapes to heap in (*VM).Close:
+pkg/vm/vm.go:147:27: &errors.joinError{...} escapes to heap in (*VM).Close:
+pkg/vm/vm.go:147:27: make([]error, 0, errors.n) escapes to heap in (*VM).Close:
+pkg/vm/vm.go:147:27: ... argument does not escape
+pkg/vm/vm.go:147:27: &errors.joinError{...} escapes to heap
+pkg/vm/vm.go:147:27: make([]error, 0, errors.n) escapes to heap
+pkg/vm/vm.go:147:27: append escapes to heap
+pkg/vm/guard.go:51:16: make(map[int]int) escapes to heap in traversalEnds:
+pkg/vm/guard.go:35:20: code does not escape
+pkg/vm/guard.go:41:18: append does not escape
+pkg/vm/guard.go:51:16: make(map[int]int) escapes to heap
+pkg/vm/vm.go:65:34: &Result{...} escapes to heap in NewWith:
+pkg/vm/vm.go:56:8: &VM{...} escapes to heap in NewWith:
+pkg/vm/vm.go:41:41: opts does not escape
+pkg/vm/vm.go:56:8: &VM{...} escapes to heap
+pkg/vm/vm.go:65:34: &Result{...} escapes to heap
+pkg/vm/vm.go:190:7: invariantErr escapes to heap in (*VM).runUnchecked:
+pkg/vm/vm.go:159:8: func literal does not escape
+pkg/vm/vm.go:100:34: append(errors.e.errs, errors.err) escapes to heap in (*VM).Run.func1:
+pkg/vm/vm.go:117:47: append(errors.e.errs, errors.err) escapes to heap in (*VM).Run:
+pkg/vm/vm.go:117:28: append(errors.e.errs, errors.err) escapes to heap in (*VM).Run:
+pkg/vm/vm.go:120:26: append(errors.e.errs, errors.err) escapes to heap in (*VM).Run:
+pkg/vm/vm.go:122:28: append(errors.e.errs, errors.err) escapes to heap in (*VM).Run:
+pkg/vm/vm.go:90:23: &lifetime.Boundary{...} escapes to heap in (*VM).Run:
+pkg/vm/vm.go:100:34: make([]error, 0, errors.n) escapes to heap in (*VM).Run.func1:
+pkg/vm/vm.go:117:47: make([]error, 0, errors.n) escapes to heap in (*VM).Run:
+pkg/vm/vm.go:117:28: make([]error, 0, errors.n) escapes to heap in (*VM).Run:
+pkg/vm/vm.go:120:26: make([]error, 0, errors.n) escapes to heap in (*VM).Run:
+pkg/vm/vm.go:122:28: make([]error, 0, errors.n) escapes to heap in (*VM).Run:
+pkg/vm/vm.go:100:34: &errors.joinError{...} escapes to heap in (*VM).Run.func1:
+pkg/vm/vm.go:117:47: &errors.joinError{...} escapes to heap in (*VM).Run:
+pkg/vm/vm.go:120:26: &errors.joinError{...} escapes to heap in (*VM).Run:
+pkg/vm/vm.go:117:28: &errors.joinError{...} escapes to heap in (*VM).Run:
+pkg/vm/vm.go:122:28: &errors.joinError{...} escapes to heap in (*VM).Run:
+pkg/vm/vm.go:90:23: &lifetime.Boundary{...} escapes to heap
+pkg/vm/vm.go:93:8: func literal does not escape
+pkg/vm/vm.go:100:34: ... argument does not escape
+pkg/vm/vm.go:100:34: &errors.joinError{...} escapes to heap
+pkg/vm/vm.go:100:34: make([]error, 0, errors.n) escapes to heap
+pkg/vm/vm.go:100:34: append escapes to heap
+pkg/vm/vm.go:101:15: ... argument does not escape
+pkg/vm/vm.go:101:15: func literal does not escape
+pkg/vm/vm.go:117:47: ... argument does not escape
+pkg/vm/vm.go:117:47: &errors.joinError{...} escapes to heap
+pkg/vm/vm.go:117:47: make([]error, 0, errors.n) escapes to heap
+pkg/vm/vm.go:117:47: append escapes to heap
+pkg/vm/vm.go:117:28: ... argument does not escape
+pkg/vm/vm.go:117:28: &errors.joinError{...} escapes to heap
+pkg/vm/vm.go:117:28: make([]error, 0, errors.n) escapes to heap
+pkg/vm/vm.go:117:28: append escapes to heap
+pkg/vm/vm.go:120:26: ... argument does not escape
+pkg/vm/vm.go:120:26: &errors.joinError{...} escapes to heap
+pkg/vm/vm.go:120:26: make([]error, 0, errors.n) escapes to heap
+pkg/vm/vm.go:120:26: append escapes to heap
+pkg/vm/vm.go:122:28: ... argument does not escape
+pkg/vm/vm.go:122:28: &errors.joinError{...} escapes to heap
+pkg/vm/vm.go:122:28: make([]error, 0, errors.n) escapes to heap
+pkg/vm/vm.go:122:28: append escapes to heap
