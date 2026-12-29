@@ -1,0 +1,1966 @@
+host linux amd64 go1.27.5 logical CPUs 2
+GOMAXPROCS=2
+GOGC=100
+GOWORK=off
+GOTOOLCHAIN=local
+GOFLAGS=
+CGO_ENABLED=1
+OWNX2D_SCOPE=s3
+duration 60ms rounds 16
+binary X 26fde3256e511da7500874f9b069aaab39a63ae710602d0367406dfa6df7ad48
+binary F 56a2b1b28ebdc0de52d68f14fe0454a6a9b1cffaccfb17e84b6ce4f1d9da3a5e
+binary N 094d5b60462599aaae941d1793b7901c4493a667c55c7029fcbd05135d831849
+binary B0 7535e324e5d02a6be97e9fbfcadc247478cd17ce9275d6a54ab90e462fba4545
+binary dup 26fde3256e511da7500874f9b069aaab39a63ae710602d0367406dfa6df7ad48
+load 3.35 3.66 2.37 1/192 25406
+round 1 arm 1 X 2026-12-14T02:29:12.646509265Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  180596	       351.6 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  269529	       404.4 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    6633	     20328 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  244008	       422.7 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    3968	     17819 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   53974	      2265 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    4012	     15930 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   24620	      2715 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	   17865	      5489 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	  347478	       196.6 ns/op	      72 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	 9037600	        14.12 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  376286	       190.9 ns/op	      64 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  620840	       209.9 ns/op	     128 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	  984337	       110.0 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  227984	       532.6 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 1000000	       120.6 ns/op	      96 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  172470	       540.9 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  133036	       613.3 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   40378	      1757 ns/op	     209 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   60800	      2875 ns/op	     506 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	   55940	      1200 ns/op	     506 B/op	      13 allocs/op
+PASS
+round 1 arm 2 F 2026-12-14T02:29:15.012751952Z
+exec /tmp/gen3/F /tmp/gen3/x2f-F.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  245756	       303.8 ns/op	     128 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  306332	       396.1 ns/op	     152 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    7537	     14815 ns/op	    4520 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  181374	       402.5 ns/op	     144 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    4046	     17158 ns/op	    6544 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   45787	      1479 ns/op	     528 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    4306	     15143 ns/op	    6160 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   23558	      3048 ns/op	    1528 B/op	      26 allocs/op
+BenchmarkEngine/fresh-2  	   17277	      7678 ns/op	    1992 B/op	      34 allocs/op
+BenchmarkCount/scan8-2   	  404438	       197.9 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	10055512	         7.410 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  466444	       158.7 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  626878	       206.5 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	  973407	       107.3 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  215722	       534.8 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	  980614	       119.0 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	   86058	       713.1 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  146719	       646.3 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   52693	      1571 ns/op	     225 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   65804	      1237 ns/op	     570 B/op	      14 allocs/op
+BenchmarkDestination/failure-2     	   62557	      1354 ns/op	     570 B/op	      14 allocs/op
+PASS
+round 1 arm 3 N 2026-12-14T02:29:17.16209726Z
+exec /tmp/gen3/N /tmp/gen3/x2f-N.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2         	  253093	       319.9 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	  205884	       405.4 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	    5883	     15023 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	  170730	       424.0 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	    3714	     19471 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	   53313	      1356 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	    4806	     15571 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	   25063	      2904 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	   18554	      3654 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	  729063	       190.3 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	 7618208	         8.092 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	  747169	        90.26 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	  544239	       340.5 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	  487354	       127.2 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 1 arm 4 B0 2026-12-14T02:29:18.576501348Z
+exec /tmp/gen3/B0 /tmp/gen3/x2f-B0.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2         	  533218	       206.7 ns/op	      64 B/op	       1 allocs/op
+BenchmarkVM/fixed1-2           	  373575	       285.7 ns/op	      88 B/op	       2 allocs/op
+BenchmarkVM/fixed128-2         	    3920	     18204 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get1-2             	  234217	       316.8 ns/op	      80 B/op	       2 allocs/op
+BenchmarkVM/get128-2           	    3277	     21880 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/native8-2          	   52987	      1371 ns/op	     464 B/op	       7 allocs/op
+BenchmarkVM/nested17-2         	    4689	     15382 ns/op	    5328 B/op	      42 allocs/op
+BenchmarkEngine/reuse-2        	   24855	      2705 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkEngine/fresh-2        	   20068	      3580 ns/op	    1928 B/op	      33 allocs/op
+PASS
+round 1 arm 5 dup 2026-12-14T02:29:19.481682609Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  359313	       322.4 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  161646	       407.0 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    7195	     14915 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  142809	       444.1 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    4060	     17806 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   49395	      1424 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    2190	     47761 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   22911	      2692 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	   18457	      3670 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	  618990	       175.7 ns/op	      72 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	 8402400	         8.753 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  625508	       164.4 ns/op	      64 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  309673	       227.4 ns/op	     128 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 1000000	       110.9 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  220369	       525.7 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 1000000	       135.2 ns/op	      96 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  218000	       555.8 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  143206	       588.6 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   45800	      1575 ns/op	     209 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   58336	      1252 ns/op	     506 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	   64572	      1166 ns/op	     506 B/op	      13 allocs/op
+PASS
+load 3.16 3.62 2.36 2/196 25454
+round 2 arm 1 dup 2026-12-14T02:29:21.593711049Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  242732	       350.3 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  139332	       437.4 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    7142	     14913 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  164498	       421.4 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    3147	     21897 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   48739	      1392 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    2328	     49062 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   24864	      2741 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	   18134	      3754 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	  407682	       177.4 ns/op	      72 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	 9034270	         8.041 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  505782	       175.7 ns/op	      64 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  662728	       196.1 ns/op	     128 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	  633356	       110.2 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  209563	       518.7 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 1000000	       121.4 ns/op	      96 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  174236	       540.8 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  196675	       586.6 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   46867	      1580 ns/op	     209 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   66728	      1215 ns/op	     506 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	   67375	      1855 ns/op	     506 B/op	      13 allocs/op
+PASS
+round 2 arm 2 B0 2026-12-14T02:29:23.737893289Z
+exec /tmp/gen3/B0 /tmp/gen3/x2f-B0.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2         	  580538	       193.9 ns/op	      64 B/op	       1 allocs/op
+BenchmarkVM/fixed1-2           	  332805	       284.1 ns/op	      88 B/op	       2 allocs/op
+BenchmarkVM/fixed128-2         	    5312	     17350 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get1-2             	  215437	       324.1 ns/op	      80 B/op	       2 allocs/op
+BenchmarkVM/get128-2           	    3255	     21677 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/native8-2          	   51456	      1586 ns/op	     464 B/op	       7 allocs/op
+BenchmarkVM/nested17-2         	    1720	     45329 ns/op	    5328 B/op	      42 allocs/op
+BenchmarkEngine/reuse-2        	   25824	      2671 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkEngine/fresh-2        	   19693	      3499 ns/op	    1928 B/op	      33 allocs/op
+PASS
+round 2 arm 3 N 2026-12-14T02:29:24.662409756Z
+exec /tmp/gen3/N /tmp/gen3/x2f-N.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2         	  214400	       337.3 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	  293858	       414.7 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	    5943	     14597 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	  159723	       440.2 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	    3474	     18021 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	   53029	      1263 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	    4659	     14565 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	   25820	      2575 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	   18104	      3670 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	  694574	       103.7 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	 9394251	         8.034 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	  766753	        94.47 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	  793216	       129.8 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	  919743	       108.9 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 2 arm 4 F 2026-12-14T02:29:25.965653304Z
+exec /tmp/gen3/F /tmp/gen3/x2f-F.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  427549	       291.0 ns/op	     128 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  201892	       377.5 ns/op	     152 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    4753	     14939 ns/op	    4520 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  185517	       385.7 ns/op	     144 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    3488	     21502 ns/op	    6544 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   46090	      1472 ns/op	     528 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    4316	     14504 ns/op	    6160 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   13176	      4777 ns/op	    1528 B/op	      26 allocs/op
+BenchmarkEngine/fresh-2  	   17823	      3845 ns/op	    1992 B/op	      34 allocs/op
+BenchmarkCount/scan8-2   	  441445	       167.4 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	 9125264	         7.318 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  507582	       144.9 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  691216	       191.1 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	  980346	       107.3 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  164779	       538.0 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 1000000	       119.7 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  190365	       549.7 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  139570	       595.0 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   50313	      1538 ns/op	     225 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   71492	      1233 ns/op	     570 B/op	      14 allocs/op
+BenchmarkDestination/failure-2     	   68486	      1157 ns/op	     570 B/op	      14 allocs/op
+PASS
+round 2 arm 5 X 2026-12-14T02:29:27.980043534Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  146326	       520.0 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  185577	       388.9 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    4779	     14698 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  167194	       435.1 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    3990	     18042 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   48217	      1310 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    3150	     21286 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   25116	      2802 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	   18370	      3726 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	  614703	       170.7 ns/op	      72 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	 8437670	         8.012 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  552148	       158.6 ns/op	      64 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  327505	       207.9 ns/op	     128 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 1000000	       111.0 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  185065	       520.1 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 1000000	       116.1 ns/op	      96 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  217302	       524.2 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  155727	       588.7 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   48150	      1624 ns/op	     209 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   60684	      1192 ns/op	     506 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	   71317	      1148 ns/op	     506 B/op	      13 allocs/op
+PASS
+load 2.83 3.53 2.35 2/193 25484
+round 3 arm 1 F 2026-12-14T02:29:29.966937133Z
+exec /tmp/gen3/F /tmp/gen3/x2f-F.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  386298	       288.8 ns/op	     128 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  194592	       361.8 ns/op	     152 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    5163	     14195 ns/op	    4520 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  184808	       387.9 ns/op	     144 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    4142	     17467 ns/op	    6544 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   57915	      1237 ns/op	     528 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    6710	     18376 ns/op	    6160 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   23800	      2747 ns/op	    1528 B/op	      26 allocs/op
+BenchmarkEngine/fresh-2  	   19435	      3606 ns/op	    1992 B/op	      34 allocs/op
+BenchmarkCount/scan8-2   	  621651	       157.6 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	 9431649	         7.084 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  622172	       144.2 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  726757	       198.4 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	  550734	       117.9 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  154792	       542.7 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 1000000	       119.8 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  209826	       548.0 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  173974	       647.2 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   52254	      1565 ns/op	     225 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   60592	      1241 ns/op	     570 B/op	      14 allocs/op
+BenchmarkDestination/failure-2     	   61569	      1207 ns/op	     570 B/op	      14 allocs/op
+PASS
+round 3 arm 2 N 2026-12-14T02:29:32.053000656Z
+exec /tmp/gen3/N /tmp/gen3/x2f-N.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2         	  205746	       344.8 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	  166480	       394.3 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	    4687	     14839 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	  260664	       418.6 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	    4077	     17582 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	   53310	      1332 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	    6958	     23230 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	   24860	      2755 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	   19743	      3737 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	  756458	       103.9 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	 8813400	         8.058 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	  799653	        90.42 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	  862752	       122.8 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	 1000000	       108.7 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 3 arm 3 B0 2026-12-14T02:29:33.448870421Z
+exec /tmp/gen3/B0 /tmp/gen3/x2f-B0.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2         	  541084	       183.9 ns/op	      64 B/op	       1 allocs/op
+BenchmarkVM/fixed1-2           	  409926	       287.5 ns/op	      88 B/op	       2 allocs/op
+BenchmarkVM/fixed128-2         	    5715	     24926 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get1-2             	  317490	       315.1 ns/op	      80 B/op	       2 allocs/op
+BenchmarkVM/get128-2           	    3235	     22130 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/native8-2          	   49506	      1294 ns/op	     464 B/op	       7 allocs/op
+BenchmarkVM/nested17-2         	    5167	     15777 ns/op	    5328 B/op	      42 allocs/op
+BenchmarkEngine/reuse-2        	   26282	      2548 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkEngine/fresh-2        	   19150	      3599 ns/op	    1928 B/op	      33 allocs/op
+PASS
+round 3 arm 4 dup 2026-12-14T02:29:34.444259637Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  217040	       328.1 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  172989	       402.9 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    6409	     16894 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  260744	       415.0 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    4041	     17879 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   50931	      1298 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    4094	     15429 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   26798	      2683 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	   19936	      3552 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	  434698	       169.8 ns/op	      72 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	 8858966	         7.984 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  431986	       164.8 ns/op	      64 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  681283	       200.3 ns/op	     128 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 1000000	       108.6 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  238462	       508.7 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 1000000	       122.5 ns/op	      96 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  178513	       554.2 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  169185	       599.1 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   52525	      1546 ns/op	     209 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   59908	      1198 ns/op	     506 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	   64810	      1255 ns/op	     506 B/op	      13 allocs/op
+PASS
+round 3 arm 5 X 2026-12-14T02:29:36.529508576Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  195061	       341.5 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  174403	       399.0 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    4081	     20308 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  170756	       422.6 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    3879	     17994 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   55512	      1284 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    4456	     15629 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   24966	      2767 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	   18012	      3684 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	  355998	       236.0 ns/op	      72 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	 9465850	         8.358 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  617980	       159.2 ns/op	      64 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  566660	       204.4 ns/op	     128 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	  609876	       117.9 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  234117	       507.6 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 1000000	       123.7 ns/op	      96 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  229592	       542.7 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  191943	       636.3 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   48195	      1543 ns/op	     209 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   62361	      1245 ns/op	     506 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	   59648	      1165 ns/op	     506 B/op	      13 allocs/op
+PASS
+load 2.62 3.47 2.34 1/193 25512
+round 4 arm 1 X 2026-12-14T02:29:38.566507941Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  341768	       328.5 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  219319	       402.1 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    4014	     15768 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  228090	       450.9 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    3364	     18286 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   54903	      1297 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    4435	     15134 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   24807	      2782 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	   18468	      3695 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	  236713	       281.2 ns/op	      72 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	 8539746	         7.830 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  490857	       163.6 ns/op	      64 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  629354	       208.6 ns/op	     128 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	  878527	       105.7 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  228721	       532.1 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 1000000	       124.8 ns/op	      96 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  185600	       544.5 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  185476	       607.8 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   50385	      1549 ns/op	     209 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   50950	      1374 ns/op	     506 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	   58629	      1134 ns/op	     506 B/op	      13 allocs/op
+PASS
+round 4 arm 2 dup 2026-12-14T02:29:40.637374036Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  214209	       336.3 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  280308	       396.1 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    3646	     18648 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  251100	       431.1 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    3708	     18967 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   53175	      1342 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    4680	     15437 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   27675	      2641 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	   19326	      3647 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	  554293	       176.1 ns/op	      72 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	 8427505	         8.371 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  583846	       172.4 ns/op	      64 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  685321	       198.9 ns/op	     128 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 1000000	       112.7 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  208502	       533.6 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 1000000	       122.0 ns/op	      96 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  170370	       549.1 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  191656	       593.1 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   45736	      1610 ns/op	     209 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   71095	      1200 ns/op	     506 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	   65678	      1167 ns/op	     506 B/op	      13 allocs/op
+PASS
+round 4 arm 3 B0 2026-12-14T02:29:42.783376245Z
+exec /tmp/gen3/B0 /tmp/gen3/x2f-B0.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2         	  577977	       346.8 ns/op	      64 B/op	       1 allocs/op
+BenchmarkVM/fixed1-2           	  245720	       291.1 ns/op	      88 B/op	       2 allocs/op
+BenchmarkVM/fixed128-2         	    5749	     17732 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get1-2             	  285446	       313.8 ns/op	      80 B/op	       2 allocs/op
+BenchmarkVM/get128-2           	    4022	     20500 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/native8-2          	   44430	      1517 ns/op	     464 B/op	       7 allocs/op
+BenchmarkVM/nested17-2         	    4215	     16476 ns/op	    5328 B/op	      42 allocs/op
+BenchmarkEngine/reuse-2        	   22254	      2852 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkEngine/fresh-2        	   16350	      4125 ns/op	    1928 B/op	      33 allocs/op
+PASS
+round 4 arm 4 N 2026-12-14T02:29:43.778713192Z
+exec /tmp/gen3/N /tmp/gen3/x2f-N.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2         	  200763	       306.9 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	  226944	       402.3 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	    4606	     14641 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	  275757	       410.2 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	    3850	     18226 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	   53902	      1289 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	    6267	     15486 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	   26592	      2689 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	   20139	      3686 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	  769605	       106.6 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	 9898551	         7.974 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	  850678	        92.16 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	  843219	       142.1 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	  637292	       113.2 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 4 arm 5 F 2026-12-14T02:29:45.145115033Z
+exec /tmp/gen3/F /tmp/gen3/x2f-F.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  244610	       294.7 ns/op	     128 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  225582	       365.6 ns/op	     152 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    4980	     14146 ns/op	    4520 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  181656	       395.1 ns/op	     144 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    4164	     18069 ns/op	    6544 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   51666	      1304 ns/op	     528 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    5372	     14972 ns/op	    6160 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   25999	      3040 ns/op	    1528 B/op	      26 allocs/op
+BenchmarkEngine/fresh-2  	   18949	      3598 ns/op	    1992 B/op	      34 allocs/op
+BenchmarkCount/scan8-2   	  465910	       168.4 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	10990192	         8.100 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  554517	       146.1 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  656100	       182.9 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 1000000	       106.9 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  210880	       539.5 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 1000000	       157.8 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  143728	       557.8 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  189882	       607.3 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   52678	      1637 ns/op	     225 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   48571	      1339 ns/op	     570 B/op	      14 allocs/op
+BenchmarkDestination/failure-2     	   58333	      1222 ns/op	     570 B/op	      14 allocs/op
+PASS
+load 2.65 3.46 2.34 2/193 25541
+round 5 arm 1 N 2026-12-14T02:29:47.250735472Z
+exec /tmp/gen3/N /tmp/gen3/x2f-N.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2         	  157560	       904.8 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	  282374	       404.5 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	    4656	     15553 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	  157045	       459.7 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	    3913	     19195 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	   55108	      1321 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	    4522	     16095 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	   18909	      3309 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	   17684	      3830 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	  750655	       101.9 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	 7572225	         8.091 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	  847255	        89.31 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	  876466	       123.8 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	  598845	       103.0 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 5 arm 2 B0 2026-12-14T02:29:48.595685765Z
+exec /tmp/gen3/B0 /tmp/gen3/x2f-B0.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2         	  493938	       209.8 ns/op	      64 B/op	       1 allocs/op
+BenchmarkVM/fixed1-2           	  374539	       290.1 ns/op	      88 B/op	       2 allocs/op
+BenchmarkVM/fixed128-2         	    5245	     17063 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get1-2             	  206716	       370.9 ns/op	      80 B/op	       2 allocs/op
+BenchmarkVM/get128-2           	    2931	     23952 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/native8-2          	   51933	      1364 ns/op	     464 B/op	       7 allocs/op
+BenchmarkVM/nested17-2         	    4202	     16321 ns/op	    5328 B/op	      42 allocs/op
+BenchmarkEngine/reuse-2        	   25996	      2613 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkEngine/fresh-2        	   19582	      3437 ns/op	    1928 B/op	      33 allocs/op
+PASS
+round 5 arm 3 dup 2026-12-14T02:29:49.531432805Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  222580	       321.9 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  274069	       394.8 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    7722	     14542 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  178347	       413.3 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    3618	     18677 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   35448	      1719 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    4592	     15090 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   24110	      2796 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	   19182	      3685 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	  585788	       173.3 ns/op	      72 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	 7585959	         8.276 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  605428	       161.7 ns/op	      64 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  648962	       206.9 ns/op	     128 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	  659600	       110.9 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  232350	       532.3 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	  559509	       127.5 ns/op	      96 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  211760	       598.4 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  150475	       610.4 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   45499	      1586 ns/op	     209 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   67102	      1188 ns/op	     506 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	   67470	      1289 ns/op	     506 B/op	      13 allocs/op
+PASS
+round 5 arm 4 X 2026-12-14T02:29:51.595444458Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  223674	       322.9 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  302310	       421.4 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    6589	     15881 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  159978	       437.0 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    3212	     20386 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   55098	      1304 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    4437	     15861 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   26325	      2614 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	   18852	      3789 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	  341779	       180.7 ns/op	      72 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	 8513353	         7.757 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  546271	       165.8 ns/op	      64 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  642424	       250.0 ns/op	     128 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 1000000	       110.5 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  236917	       609.1 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 1000000	       137.4 ns/op	      96 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  223296	       802.8 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  145555	       604.7 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   46177	      1585 ns/op	     209 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   65554	      1222 ns/op	     506 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	   69556	      1190 ns/op	     506 B/op	      13 allocs/op
+PASS
+round 5 arm 5 F 2026-12-14T02:29:53.807011707Z
+exec /tmp/gen3/F /tmp/gen3/x2f-F.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  236833	       290.7 ns/op	     128 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  181592	       360.5 ns/op	     152 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    7118	     14178 ns/op	    4520 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  177798	       408.6 ns/op	     144 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    4035	     17690 ns/op	    6544 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   54926	      1312 ns/op	     528 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    5454	     15439 ns/op	    6160 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   23343	      2725 ns/op	    1528 B/op	      26 allocs/op
+BenchmarkEngine/fresh-2  	   19334	      3623 ns/op	    1992 B/op	      34 allocs/op
+BenchmarkCount/scan8-2   	  539276	       165.1 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	 9716970	         7.259 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  488330	       143.4 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  658764	       187.6 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	  958615	       109.3 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  173803	       605.4 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 1000000	       112.7 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  204961	       541.2 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  167331	       582.3 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   52599	      1551 ns/op	     225 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   72262	      1214 ns/op	     570 B/op	      14 allocs/op
+BenchmarkDestination/failure-2     	   63590	      1187 ns/op	     570 B/op	      14 allocs/op
+PASS
+load 2.32 3.36 2.32 2/193 25571
+round 6 arm 1 F 2026-12-14T02:29:55.875705962Z
+exec /tmp/gen3/F /tmp/gen3/x2f-F.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  398077	       289.8 ns/op	     128 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  272289	       372.6 ns/op	     152 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    7526	     14256 ns/op	    4520 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  228445	       388.7 ns/op	     144 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    3910	     17911 ns/op	    6544 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   53991	      1312 ns/op	     528 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    4004	     15024 ns/op	    6160 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   23043	      2924 ns/op	    1528 B/op	      26 allocs/op
+BenchmarkEngine/fresh-2  	   18780	      3660 ns/op	    1992 B/op	      34 allocs/op
+BenchmarkCount/scan8-2   	  413754	       165.3 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	10163331	         7.091 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  557631	       145.3 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  665739	       190.1 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 1000000	       105.4 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  141739	       607.6 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 1000000	       118.6 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  223615	       546.3 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  183860	       599.0 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   48151	      1519 ns/op	     225 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   61887	      1191 ns/op	     570 B/op	      14 allocs/op
+BenchmarkDestination/failure-2     	   66316	      1192 ns/op	     570 B/op	      14 allocs/op
+PASS
+round 6 arm 2 X 2026-12-14T02:29:57.988218317Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  202899	       351.8 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  163470	       394.6 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    6331	     14770 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  172874	       413.0 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    3405	     18618 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   59703	      1242 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    4659	     14542 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   26482	      2750 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	   18530	      3836 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	  625368	       173.3 ns/op	      72 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	 9101490	         8.020 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  542437	       161.1 ns/op	      64 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  347371	       197.4 ns/op	     128 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	  963201	       105.5 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  203656	       604.5 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 1000000	       120.1 ns/op	      96 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  224390	       542.2 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  191265	       600.5 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   50276	      1566 ns/op	     209 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   56665	      1204 ns/op	     506 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	   68598	      1225 ns/op	     506 B/op	      13 allocs/op
+PASS
+round 6 arm 3 dup 2026-12-14T02:30:00.010592222Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  186631	       346.2 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  275312	       390.6 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    7436	     14554 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  183764	       426.7 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    3702	     17847 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   52303	      1282 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    4062	     15900 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   24219	      2759 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	   18903	      3615 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	  604201	       169.3 ns/op	      72 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	 7766697	        11.28 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  590736	       171.6 ns/op	      64 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  659830	       193.3 ns/op	     128 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 1000000	       189.7 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  140552	      1479 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 1000000	       138.5 ns/op	      96 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  188588	       567.3 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  155385	       660.7 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   36712	      1874 ns/op	     209 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   60217	      1335 ns/op	     506 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	   64453	      1652 ns/op	     506 B/op	      13 allocs/op
+PASS
+round 6 arm 4 B0 2026-12-14T02:30:02.355097598Z
+exec /tmp/gen3/B0 /tmp/gen3/x2f-B0.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2         	  373092	       196.3 ns/op	      64 B/op	       1 allocs/op
+BenchmarkVM/fixed1-2           	  381520	       284.4 ns/op	      88 B/op	       2 allocs/op
+BenchmarkVM/fixed128-2         	    5371	     17583 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get1-2             	  169485	       373.1 ns/op	      80 B/op	       2 allocs/op
+BenchmarkVM/get128-2           	    3284	     26132 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/native8-2          	   29149	      2235 ns/op	     464 B/op	       7 allocs/op
+BenchmarkVM/nested17-2         	    3493	     17849 ns/op	    5328 B/op	      42 allocs/op
+BenchmarkEngine/reuse-2        	   27477	      2679 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkEngine/fresh-2        	   19705	      3389 ns/op	    1928 B/op	      33 allocs/op
+PASS
+round 6 arm 5 N 2026-12-14T02:30:03.306594192Z
+exec /tmp/gen3/N /tmp/gen3/x2f-N.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2         	  219241	       320.9 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	  238868	       402.9 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	    7681	     14887 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	  170562	       424.6 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	    3712	     19234 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	   51627	      1365 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	    7467	     17680 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	   22514	      2903 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	   17976	      3728 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	  694302	       103.0 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	 8941666	         8.037 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	  695646	        89.67 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	  900882	       198.4 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	 1000000	       131.0 ns/op	      56 B/op	       2 allocs/op
+PASS
+load 2.12 3.28 2.31 1/193 25599
+round 7 arm 1 B0 2026-12-14T02:30:04.802230346Z
+exec /tmp/gen3/B0 /tmp/gen3/x2f-B0.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2         	  419066	       227.4 ns/op	      64 B/op	       1 allocs/op
+BenchmarkVM/fixed1-2           	  374937	       271.7 ns/op	      88 B/op	       2 allocs/op
+BenchmarkVM/fixed128-2         	    4928	     17425 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get1-2             	  184544	       366.8 ns/op	      80 B/op	       2 allocs/op
+BenchmarkVM/get128-2           	    3392	     21123 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/native8-2          	   59481	      1266 ns/op	     464 B/op	       7 allocs/op
+BenchmarkVM/nested17-2         	    4364	     15694 ns/op	    5328 B/op	      42 allocs/op
+BenchmarkEngine/reuse-2        	   27412	      2609 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkEngine/fresh-2        	   18597	      3621 ns/op	    1928 B/op	      33 allocs/op
+PASS
+round 7 arm 2 dup 2026-12-14T02:30:05.693128545Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  218680	       324.8 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  242275	       427.2 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    4807	     15016 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  253366	       452.5 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    3633	     18794 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   51642	      1385 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    3862	     18657 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   25989	      2804 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	   20001	      3571 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	  566161	       177.7 ns/op	      72 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	 9060336	         8.272 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  564546	       180.0 ns/op	      64 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  677022	       193.0 ns/op	     128 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 1000000	       109.7 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  162139	       516.7 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 1000000	       122.0 ns/op	      96 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  196158	       550.2 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  150643	       653.4 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   50346	      1592 ns/op	     209 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   55683	      1233 ns/op	     506 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	   55068	      1181 ns/op	     506 B/op	      13 allocs/op
+PASS
+round 7 arm 3 X 2026-12-14T02:30:07.794476876Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  310612	       336.5 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  261056	       399.3 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    7729	     14814 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  165163	       431.0 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    3877	     18099 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   56521	      1359 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    2685	     25069 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   26115	      2889 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	   16120	      4261 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	  294594	       212.9 ns/op	      72 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	 9147931	         8.710 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  523531	       168.8 ns/op	      64 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  694957	       201.9 ns/op	     128 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	  648148	       110.6 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  225708	       512.1 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 1000000	       117.2 ns/op	      96 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  220304	       534.0 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  188191	       610.9 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   50704	      1664 ns/op	     209 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   59659	      1250 ns/op	     506 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	   65956	      1148 ns/op	     506 B/op	      13 allocs/op
+PASS
+round 7 arm 4 F 2026-12-14T02:30:09.932717612Z
+exec /tmp/gen3/F /tmp/gen3/x2f-F.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  207717	       309.7 ns/op	     128 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  180571	       395.3 ns/op	     152 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    7710	     14204 ns/op	    4520 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  294010	       418.8 ns/op	     144 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    4018	     17989 ns/op	    6544 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   51711	      1280 ns/op	     528 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    4147	     19297 ns/op	    6160 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   22635	      3194 ns/op	    1528 B/op	      26 allocs/op
+BenchmarkEngine/fresh-2  	   18276	      3833 ns/op	    1992 B/op	      34 allocs/op
+BenchmarkCount/scan8-2   	  570676	       206.7 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	 9597141	        14.12 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  581714	       170.3 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  313766	       766.1 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	  636980	       279.6 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  157525	       681.1 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 1000000	       152.7 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  165686	      1620 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	   68978	      1024 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   45218	      3853 ns/op	     225 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   56523	      1473 ns/op	     570 B/op	      14 allocs/op
+BenchmarkDestination/failure-2     	   68979	      1200 ns/op	     570 B/op	      14 allocs/op
+PASS
+round 7 arm 5 N 2026-12-14T02:30:12.648232764Z
+exec /tmp/gen3/N /tmp/gen3/x2f-N.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2         	  322959	       361.7 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	  208760	       683.6 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	    6834	     18014 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	  230730	       447.4 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	    3687	     18190 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	   43512	      1705 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	    6406	     15081 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	   25212	      2900 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	   17772	      4013 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	  773691	       107.2 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	 7502594	        12.41 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	  655066	       104.9 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	  883830	       136.9 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	 1000000	       132.9 ns/op	      56 B/op	       2 allocs/op
+PASS
+load 2.02 3.22 2.30 3/193 25629
+round 8 arm 1 N 2026-12-14T02:30:14.279323601Z
+exec /tmp/gen3/N /tmp/gen3/x2f-N.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2         	  231885	       356.2 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	  123769	       554.4 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	    7254	     15969 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	  120854	       556.2 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	    3836	     19135 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	   52483	      1477 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	    5530	     16739 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	   10000	      8379 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	   16047	      4418 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	  611034	       104.0 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	10251934	         7.564 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	  680758	        96.49 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	  694675	       143.4 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	  813615	       105.1 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 8 arm 2 F 2026-12-14T02:30:15.89529239Z
+exec /tmp/gen3/F /tmp/gen3/x2f-F.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  295976	       308.2 ns/op	     128 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  354634	       376.0 ns/op	     152 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    6786	     14916 ns/op	    4520 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  176346	       396.0 ns/op	     144 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    4086	     16765 ns/op	    6544 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   59949	      1247 ns/op	     528 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    5538	     20266 ns/op	    6160 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   10000	     14878 ns/op	    1528 B/op	      26 allocs/op
+BenchmarkEngine/fresh-2  	   15417	      4512 ns/op	    1992 B/op	      34 allocs/op
+BenchmarkCount/scan8-2   	  616642	       202.0 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	 9534150	         7.664 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  588698	       262.4 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  382657	       193.9 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 1000000	       107.7 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  122984	       555.9 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 1000000	       139.7 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  198079	      1022 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  118022	       615.4 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   50292	      1534 ns/op	     225 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   65079	      2686 ns/op	     570 B/op	      14 allocs/op
+BenchmarkDestination/failure-2     	   65983	      1116 ns/op	     570 B/op	      14 allocs/op
+PASS
+round 8 arm 3 X 2026-12-14T02:30:18.439393495Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  226053	       318.9 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  294027	       429.2 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    4677	     14773 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  149251	       474.6 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    3174	     58961 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   49904	      1678 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    3948	     44261 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   24912	      3215 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	   14366	      4699 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	  437611	       200.5 ns/op	      72 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	 8837936	         8.228 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  530799	       170.9 ns/op	      64 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  621214	       199.6 ns/op	     128 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 1000000	       106.2 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  159600	       911.6 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 1000000	       115.8 ns/op	      96 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  187700	       642.2 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  171193	       576.4 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   48682	      1660 ns/op	     209 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   62277	      1216 ns/op	     506 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	   70501	      2459 ns/op	     506 B/op	      13 allocs/op
+PASS
+round 8 arm 4 dup 2026-12-14T02:30:20.99769392Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  305924	       329.8 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  202689	       920.1 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    4659	     15213 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  192753	       455.1 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    3994	     17728 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   51832	      1420 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    4393	     18908 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   19326	      3517 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	   17658	      4052 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	  557931	       176.3 ns/op	      72 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	 9427244	         7.973 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  648573	       277.2 ns/op	      64 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  451744	       201.8 ns/op	     128 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	  753163	       120.1 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  236486	       553.4 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 1000000	       223.1 ns/op	      96 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  180777	       665.8 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  164605	       648.8 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   48964	      1575 ns/op	     209 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   46892	      4171 ns/op	     506 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	   62492	      1581 ns/op	     506 B/op	      13 allocs/op
+PASS
+round 8 arm 5 B0 2026-12-14T02:30:23.6263334Z
+exec /tmp/gen3/B0 /tmp/gen3/x2f-B0.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2         	  485677	       210.5 ns/op	      64 B/op	       1 allocs/op
+BenchmarkVM/fixed1-2           	  380396	       318.4 ns/op	      88 B/op	       2 allocs/op
+BenchmarkVM/fixed128-2         	    5427	     18503 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get1-2             	  314478	       533.0 ns/op	      80 B/op	       2 allocs/op
+BenchmarkVM/get128-2           	    2400	     62689 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/native8-2          	   47676	      1418 ns/op	     464 B/op	       7 allocs/op
+BenchmarkVM/nested17-2         	    5221	     16093 ns/op	    5328 B/op	      42 allocs/op
+BenchmarkEngine/reuse-2        	   20272	      3259 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkEngine/fresh-2        	   20038	      3996 ns/op	    1928 B/op	      33 allocs/op
+PASS
+load 1.86 3.15 2.28 2/193 25671
+round 9 arm 1 dup 2026-12-14T02:30:24.770504282Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  186609	       370.6 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  273607	       416.8 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    4634	     15239 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  140236	       447.1 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    3594	     23328 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   50486	      1423 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    4060	     16419 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   23590	      2772 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	   17433	      4646 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	  340575	       183.4 ns/op	      72 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	 8115633	         8.634 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  375949	       190.1 ns/op	      64 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  663264	       218.0 ns/op	     128 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	  999672	       111.2 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  178820	       520.3 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 1000000	       134.6 ns/op	      96 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  219609	       553.8 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  191604	       583.4 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   45972	      1937 ns/op	     209 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   57373	      1311 ns/op	     506 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	    7496	     12700 ns/op	     506 B/op	      13 allocs/op
+PASS
+round 9 arm 2 X 2026-12-14T02:30:26.953592075Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  298867	       326.2 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  238195	       437.0 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    6991	     14999 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  159937	       446.7 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    3834	     20209 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   53396	      1344 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    3344	     22345 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   22102	      2948 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	   18216	      4297 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	  584032	       179.8 ns/op	      72 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	 8450174	         9.987 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  414493	       212.3 ns/op	      64 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  620378	       302.1 ns/op	     128 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 1000000	       142.7 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  193555	       518.6 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 1000000	       125.2 ns/op	      96 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  169168	       531.0 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  190010	       615.0 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   38406	      1928 ns/op	     209 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   49020	      1293 ns/op	     506 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	   60078	      1152 ns/op	     506 B/op	      13 allocs/op
+PASS
+round 9 arm 3 F 2026-12-14T02:30:29.238904158Z
+exec /tmp/gen3/F /tmp/gen3/x2f-F.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  255420	       287.2 ns/op	     128 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  321282	       414.6 ns/op	     152 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    7479	     13765 ns/op	    4520 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  179728	       437.9 ns/op	     144 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    3952	     17986 ns/op	    6544 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   49070	      1243 ns/op	     528 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    7008	     15845 ns/op	    6160 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   23810	      2711 ns/op	    1528 B/op	      26 allocs/op
+BenchmarkEngine/fresh-2  	   18691	      3827 ns/op	    1992 B/op	      34 allocs/op
+BenchmarkCount/scan8-2   	  590600	       161.4 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	 9234276	         6.917 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  716202	       147.1 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  670454	       183.5 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 1000000	       109.4 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  215960	       576.4 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 1000000	       118.7 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  155319	       556.8 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  186606	       582.1 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   48022	      1505 ns/op	     225 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   69036	      1213 ns/op	     570 B/op	      14 allocs/op
+BenchmarkDestination/failure-2     	   71262	      2028 ns/op	     570 B/op	      14 allocs/op
+PASS
+round 9 arm 4 N 2026-12-14T02:30:31.470285427Z
+exec /tmp/gen3/N /tmp/gen3/x2f-N.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2         	  218164	       322.2 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	  190159	       397.8 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	    6541	     16637 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	  211082	       408.1 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	    3470	     19210 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	   52340	      1395 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	    3270	     21108 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	   25663	      2836 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	   19800	      3535 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	  714800	       100.8 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	 9226694	         8.683 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	  712771	        97.67 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	  964102	       123.5 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	 1000000	       109.5 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 9 arm 5 B0 2026-12-14T02:30:32.830991111Z
+exec /tmp/gen3/B0 /tmp/gen3/x2f-B0.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2         	  376100	       184.4 ns/op	      64 B/op	       1 allocs/op
+BenchmarkVM/fixed1-2           	  413384	       282.3 ns/op	      88 B/op	       2 allocs/op
+BenchmarkVM/fixed128-2         	    4204	     17148 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get1-2             	  226694	       318.6 ns/op	      80 B/op	       2 allocs/op
+BenchmarkVM/get128-2           	    3130	     21967 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/native8-2          	   56019	      1305 ns/op	     464 B/op	       7 allocs/op
+BenchmarkVM/nested17-2         	    6465	     16765 ns/op	    5328 B/op	      42 allocs/op
+BenchmarkEngine/reuse-2        	   28765	      2584 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkEngine/fresh-2        	   19578	      3652 ns/op	    1928 B/op	      33 allocs/op
+PASS
+load 1.73 3.08 2.27 1/193 25700
+round 10 arm 1 B0 2026-12-14T02:30:33.724102548Z
+exec /tmp/gen3/B0 /tmp/gen3/x2f-B0.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2         	  362968	       194.0 ns/op	      64 B/op	       1 allocs/op
+BenchmarkVM/fixed1-2           	  370665	       307.5 ns/op	      88 B/op	       2 allocs/op
+BenchmarkVM/fixed128-2         	    4040	     17890 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get1-2             	  226102	       330.0 ns/op	      80 B/op	       2 allocs/op
+BenchmarkVM/get128-2           	    3424	     21349 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/native8-2          	   50520	      1283 ns/op	     464 B/op	       7 allocs/op
+BenchmarkVM/nested17-2         	    4389	     16330 ns/op	    5328 B/op	      42 allocs/op
+BenchmarkEngine/reuse-2        	   26794	      2642 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkEngine/fresh-2        	   15256	      4494 ns/op	    1928 B/op	      33 allocs/op
+PASS
+round 10 arm 2 N 2026-12-14T02:30:34.579986551Z
+exec /tmp/gen3/N /tmp/gen3/x2f-N.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2         	  272628	       319.7 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	  161402	       405.8 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	    5499	     15963 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	  174381	       496.3 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	    3153	     19240 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	   57338	      1312 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	    4563	     15491 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	   27675	      2805 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	   19462	      3588 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	  686161	       104.8 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	 8146922	         8.555 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	  877069	        91.06 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	  790567	       128.8 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	 1000000	       108.4 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 10 arm 3 F 2026-12-14T02:30:35.905486652Z
+exec /tmp/gen3/F /tmp/gen3/x2f-F.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  447312	       307.8 ns/op	     128 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  166218	       404.6 ns/op	     152 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    7886	     13599 ns/op	    4520 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  178947	       400.8 ns/op	     144 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    4093	     16990 ns/op	    6544 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   47718	      1519 ns/op	     528 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    7189	     14689 ns/op	    6160 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   24153	      2878 ns/op	    1528 B/op	      26 allocs/op
+BenchmarkEngine/fresh-2  	   17872	      3850 ns/op	    1992 B/op	      34 allocs/op
+BenchmarkCount/scan8-2   	  580497	       182.0 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	10354593	         7.249 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  511754	       156.9 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  469609	       273.7 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	  781147	       146.6 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  217681	       538.5 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 1000000	       115.2 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  162244	       547.2 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  205222	       633.5 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   50607	      1859 ns/op	     225 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   55293	      1294 ns/op	     570 B/op	      14 allocs/op
+BenchmarkDestination/failure-2     	   65258	      1170 ns/op	     570 B/op	      14 allocs/op
+PASS
+round 10 arm 4 X 2026-12-14T02:30:38.117369305Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  193287	       339.6 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  163498	       425.7 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    7863	     14763 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  171648	       424.1 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    6618	     18691 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   47829	      1442 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    4200	     15731 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   22916	      2792 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	   17751	      4463 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	  566954	       184.1 ns/op	      72 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	 8734611	         7.941 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  398152	       192.2 ns/op	      64 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  554323	       218.3 ns/op	     128 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 1000000	       154.2 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  214707	       532.5 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 1000000	       122.9 ns/op	      96 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	   87990	       828.6 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  115879	       866.8 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   32702	      1877 ns/op	     209 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   66542	      1210 ns/op	     506 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	   59493	      1163 ns/op	     506 B/op	      13 allocs/op
+PASS
+round 10 arm 5 dup 2026-12-14T02:30:40.246848021Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  225464	       313.9 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  282553	       685.5 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    3475	     21138 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  101606	       711.7 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    2552	     28012 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   26473	      2305 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    2371	     25578 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   17512	      4012 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	   10000	      6897 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	  203800	       327.5 ns/op	      72 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	 5308513	        12.12 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  587491	       264.6 ns/op	      64 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  221923	       379.6 ns/op	     128 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	  389768	       191.6 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  205840	       854.3 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	  657211	       172.1 ns/op	      96 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	   94546	      1001 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  167397	       906.5 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   28432	      2463 ns/op	     209 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   40369	      1949 ns/op	     506 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	   64122	      1727 ns/op	     506 B/op	      13 allocs/op
+PASS
+load 1.67 3.04 2.26 1/193 25730
+round 11 arm 1 X 2026-12-14T02:30:42.575154162Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  201048	       498.2 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  138081	       571.5 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    3145	     20187 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  111978	       639.3 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    2570	     23741 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   24964	      2513 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    3598	     20125 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   12910	      5763 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	   18528	      3930 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	  612832	       178.7 ns/op	      72 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	 8933914	         7.766 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  653198	       166.6 ns/op	      64 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  567718	       203.5 ns/op	     128 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	  641982	       111.1 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  131538	       515.8 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	  567710	       132.6 ns/op	      96 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  155462	       664.3 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  183243	       591.9 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   50294	      1531 ns/op	     209 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   64260	      1190 ns/op	     506 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	   67538	      1200 ns/op	     506 B/op	      13 allocs/op
+PASS
+round 11 arm 2 F 2026-12-14T02:30:44.591426878Z
+exec /tmp/gen3/F /tmp/gen3/x2f-F.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  251502	       284.2 ns/op	     128 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  298916	       519.1 ns/op	     152 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    6745	     19525 ns/op	    4520 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  105262	       655.7 ns/op	     144 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    2953	     27135 ns/op	    6544 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   45043	      1605 ns/op	     528 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    3246	     19756 ns/op	    6160 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   21747	      2983 ns/op	    1528 B/op	      26 allocs/op
+BenchmarkEngine/fresh-2  	   14318	      4731 ns/op	    1992 B/op	      34 allocs/op
+BenchmarkCount/scan8-2   	  643698	       238.2 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	 8620549	        10.87 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  257145	       235.1 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  412483	       291.9 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	  938138	       166.0 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  152226	       836.3 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	  927339	       181.9 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  141954	       824.6 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  139810	       718.3 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   53121	      2958 ns/op	     225 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   56556	      1305 ns/op	     570 B/op	      14 allocs/op
+BenchmarkDestination/failure-2     	   67218	      1249 ns/op	     570 B/op	      14 allocs/op
+PASS
+round 11 arm 3 N 2026-12-14T02:30:47.082486438Z
+exec /tmp/gen3/N /tmp/gen3/x2f-N.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2         	  273038	       358.5 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	  165523	       402.8 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	    4692	     14786 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	  159058	       416.0 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	    3733	     18807 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	   51172	      1573 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	    4135	     16020 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	   23761	      2869 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	   19264	      3560 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	  582660	       117.0 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	 9161994	         8.575 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	  743484	        97.12 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	  808418	       128.8 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	  790080	       103.3 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 11 arm 4 B0 2026-12-14T02:30:48.352545153Z
+exec /tmp/gen3/B0 /tmp/gen3/x2f-B0.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2         	  573712	       198.7 ns/op	      64 B/op	       1 allocs/op
+BenchmarkVM/fixed1-2           	  351117	       281.2 ns/op	      88 B/op	       2 allocs/op
+BenchmarkVM/fixed128-2         	    5829	     16640 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get1-2             	  201540	       341.8 ns/op	      80 B/op	       2 allocs/op
+BenchmarkVM/get128-2           	    3126	     20854 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/native8-2          	   54922	      1261 ns/op	     464 B/op	       7 allocs/op
+BenchmarkVM/nested17-2         	    4008	     15863 ns/op	    5328 B/op	      42 allocs/op
+BenchmarkEngine/reuse-2        	   16269	      4244 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkEngine/fresh-2        	   18712	      3740 ns/op	    1928 B/op	      33 allocs/op
+PASS
+round 11 arm 5 dup 2026-12-14T02:30:49.252637973Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  219711	       325.1 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  171980	       409.5 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    7729	     14609 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  155671	       453.6 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    3945	     18408 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   38786	      1874 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    3408	     20568 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   19710	      3961 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	   10000	      6477 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	  528201	       251.1 ns/op	      72 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	 4704488	        12.84 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  229630	       294.4 ns/op	      64 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  626750	       344.0 ns/op	     128 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	  418430	       184.2 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  236757	       789.0 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 1000000	       118.3 ns/op	      96 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  207820	       945.8 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  148736	       636.4 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   49845	      1806 ns/op	     209 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   42843	      1403 ns/op	     506 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	   68793	      1270 ns/op	     506 B/op	      13 allocs/op
+PASS
+load 1.72 3.01 2.26 1/193 25758
+round 12 arm 1 dup 2026-12-14T02:30:51.582808144Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  183825	       373.3 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  223546	       997.6 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    2637	     26950 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  139441	       500.5 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    3178	     19655 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   55936	      1497 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    4514	     15370 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   24262	      2729 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	   18600	      3761 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	  595789	       192.8 ns/op	      72 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	 9105050	         8.599 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  644245	       168.7 ns/op	      64 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  715392	       209.2 ns/op	     128 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	  666538	       110.5 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  242743	       545.2 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 1000000	       117.5 ns/op	      96 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  231864	       536.7 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  158472	       598.8 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   48843	      1626 ns/op	     209 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   63361	      1198 ns/op	     506 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	   65320	      1188 ns/op	     506 B/op	      13 allocs/op
+PASS
+round 12 arm 2 B0 2026-12-14T02:30:53.884126684Z
+exec /tmp/gen3/B0 /tmp/gen3/x2f-B0.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2         	  467967	       194.3 ns/op	      64 B/op	       1 allocs/op
+BenchmarkVM/fixed1-2           	  389364	       283.8 ns/op	      88 B/op	       2 allocs/op
+BenchmarkVM/fixed128-2         	    5775	     16857 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get1-2             	  270952	       325.2 ns/op	      80 B/op	       2 allocs/op
+BenchmarkVM/get128-2           	    3339	     21280 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/native8-2          	   51703	      1293 ns/op	     464 B/op	       7 allocs/op
+BenchmarkVM/nested17-2         	    5784	     15342 ns/op	    5328 B/op	      42 allocs/op
+BenchmarkEngine/reuse-2        	   26169	      2597 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkEngine/fresh-2        	   18796	      3693 ns/op	    1928 B/op	      33 allocs/op
+PASS
+round 12 arm 3 N 2026-12-14T02:30:54.812792318Z
+exec /tmp/gen3/N /tmp/gen3/x2f-N.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2         	  343699	       322.1 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	  289963	       404.5 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	    5739	     15927 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	  172296	       425.5 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	    3709	     19499 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	   48259	      1389 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	    4350	     16220 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	   26307	      2603 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	   18435	      3750 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	  715791	       113.0 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	 9465253	         7.975 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	  735746	        94.62 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	  726682	       142.4 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	 1000000	       112.5 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 12 arm 4 F 2026-12-14T02:30:56.207638818Z
+exec /tmp/gen3/F /tmp/gen3/x2f-F.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  303205	       292.4 ns/op	     128 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  320937	       374.0 ns/op	     152 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    4934	     14336 ns/op	    4520 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  179827	       401.0 ns/op	     144 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    3979	     17782 ns/op	    6544 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   54334	      1329 ns/op	     528 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    4574	     15376 ns/op	    6160 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   23602	      2795 ns/op	    1528 B/op	      26 allocs/op
+BenchmarkEngine/fresh-2  	   17154	      3969 ns/op	    1992 B/op	      34 allocs/op
+BenchmarkCount/scan8-2   	  618784	       171.2 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	10347072	         7.030 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  651981	       145.2 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  686083	       183.4 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 1000000	       106.3 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  216249	       525.7 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 1000000	       115.3 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  199987	       592.6 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  130945	       747.0 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   51541	      1585 ns/op	     225 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   61474	      1253 ns/op	     570 B/op	      14 allocs/op
+BenchmarkDestination/failure-2     	   62551	      1139 ns/op	     570 B/op	      14 allocs/op
+PASS
+round 12 arm 5 X 2026-12-14T02:30:58.330026268Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  348020	       318.4 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  154801	       411.8 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    6848	     14567 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  159057	       424.0 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    3956	     18044 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   54820	      1312 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    4474	     15376 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   25494	      3040 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	   17500	      4236 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	  537212	       170.2 ns/op	      72 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	 8159451	         8.216 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  642210	       155.0 ns/op	      64 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  690723	       195.6 ns/op	     128 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	  865916	       108.2 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  229836	       760.0 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 1000000	       119.9 ns/op	      96 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  175966	       635.0 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  157082	       621.7 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   47900	      1566 ns/op	     209 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   53126	      1318 ns/op	     506 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	   70789	      1156 ns/op	     506 B/op	      13 allocs/op
+PASS
+load 1.61 2.94 2.24 1/193 25786
+round 13 arm 1 F 2026-12-14T02:31:00.490173942Z
+exec /tmp/gen3/F /tmp/gen3/x2f-F.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  343022	       433.4 ns/op	     128 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  188418	       376.7 ns/op	     152 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    7750	     14938 ns/op	    4520 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  165945	       434.1 ns/op	     144 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    3784	     18758 ns/op	    6544 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   55158	      1324 ns/op	     528 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    4870	     15114 ns/op	    6160 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   23470	      2882 ns/op	    1528 B/op	      26 allocs/op
+BenchmarkEngine/fresh-2  	   17776	      3886 ns/op	    1992 B/op	      34 allocs/op
+BenchmarkCount/scan8-2   	  575428	       165.8 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	 9451123	         7.231 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  491587	       156.5 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  356204	       236.6 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	  985174	       112.1 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  216607	       536.6 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 1000000	       141.3 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  198312	       574.5 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  139558	       595.8 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   50572	      1526 ns/op	     225 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   65511	      1410 ns/op	     570 B/op	      14 allocs/op
+BenchmarkDestination/failure-2     	   52387	      1374 ns/op	     570 B/op	      14 allocs/op
+PASS
+round 13 arm 2 N 2026-12-14T02:31:02.628704072Z
+exec /tmp/gen3/N /tmp/gen3/x2f-N.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2         	  216440	       321.1 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	  159152	       395.1 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	    7302	     24408 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	  224521	       487.9 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	    3987	     18967 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	   53395	      1294 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	    4113	     16538 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	   25344	      2758 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	   18652	      3786 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	  769342	       101.0 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	 8506057	         8.291 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	  774232	        93.04 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	  790246	       128.5 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	 1000000	       106.8 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 13 arm 3 B0 2026-12-14T02:31:04.05438368Z
+exec /tmp/gen3/B0 /tmp/gen3/x2f-B0.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2         	  346573	       203.7 ns/op	      64 B/op	       1 allocs/op
+BenchmarkVM/fixed1-2           	  222589	       300.6 ns/op	      88 B/op	       2 allocs/op
+BenchmarkVM/fixed128-2         	    5288	     17825 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get1-2             	  193264	       324.5 ns/op	      80 B/op	       2 allocs/op
+BenchmarkVM/get128-2           	    2893	     22996 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/native8-2          	   53254	      1335 ns/op	     464 B/op	       7 allocs/op
+BenchmarkVM/nested17-2         	    3520	     18906 ns/op	    5328 B/op	      42 allocs/op
+BenchmarkEngine/reuse-2        	   24204	      2732 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkEngine/fresh-2        	   10000	     14516 ns/op	    1928 B/op	      33 allocs/op
+PASS
+round 13 arm 4 dup 2026-12-14T02:31:04.94933002Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  222579	       351.9 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  161230	       441.7 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    6951	     16029 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  204061	       433.1 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    3800	     18874 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   46450	      1333 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    3914	     15964 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   26032	      2752 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	   18480	      3674 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	  513940	       176.2 ns/op	      72 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	 8621660	         8.287 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  426190	       169.8 ns/op	      64 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  655954	       203.2 ns/op	     128 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	  595706	       118.2 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  246193	       514.6 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 1000000	       122.8 ns/op	      96 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  219418	       535.5 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  118081	       916.7 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   47053	      1572 ns/op	     209 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   69416	      1236 ns/op	     506 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	   63211	      1170 ns/op	     506 B/op	      13 allocs/op
+PASS
+round 13 arm 5 X 2026-12-14T02:31:07.031987827Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  192394	       342.5 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  271317	       396.5 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    6112	     14852 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  139716	       474.6 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    3931	     17678 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   55585	      1383 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    4231	     16446 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   26491	      2607 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	   17788	      3727 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	  559084	       179.7 ns/op	      72 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	 8665996	         8.196 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  596078	       165.1 ns/op	      64 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  699837	       196.8 ns/op	     128 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 1000000	       106.7 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  228136	       515.6 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 1000000	       138.1 ns/op	      96 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  186307	       569.9 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  196221	      1201 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   50547	      1575 ns/op	     209 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   41857	      1716 ns/op	     506 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	   61178	      1185 ns/op	     506 B/op	      13 allocs/op
+PASS
+load 1.52 2.88 2.23 1/192 25833
+round 14 arm 1 X 2026-12-14T02:31:09.285810012Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  212966	       334.8 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  297422	       417.3 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    7629	     16186 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  154111	       439.9 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    3824	     18835 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   48332	      1415 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    4250	     17090 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   21376	      2978 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	   18066	      4003 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	  501439	       173.2 ns/op	      72 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	 9059655	         7.665 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  529790	       170.9 ns/op	      64 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  683113	       204.2 ns/op	     128 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 1000000	       110.8 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  235308	       494.7 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 1000000	       245.4 ns/op	      96 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  232197	       567.9 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  158653	       607.4 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   50943	      1519 ns/op	     209 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   58946	      1226 ns/op	     506 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	   65529	      1111 ns/op	     506 B/op	      13 allocs/op
+PASS
+round 14 arm 2 dup 2026-12-14T02:31:11.550443753Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  226592	       313.1 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  287522	       411.4 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    4904	     14282 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  161522	       446.4 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    3900	     18200 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   54108	      1352 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    4093	     15823 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   25345	      2752 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	   18766	      3614 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	  542032	       176.9 ns/op	      72 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	 9090799	         7.769 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  522064	       168.5 ns/op	      64 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  698701	       204.8 ns/op	     128 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	  986334	       110.3 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  188538	       549.6 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 1000000	       128.4 ns/op	      96 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  211072	       554.2 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  182086	       580.1 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   46884	      1615 ns/op	     209 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   59608	      1357 ns/op	     506 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	   27955	      2366 ns/op	     506 B/op	      13 allocs/op
+PASS
+round 14 arm 3 B0 2026-12-14T02:31:13.63752976Z
+exec /tmp/gen3/B0 /tmp/gen3/x2f-B0.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2         	  347251	       204.3 ns/op	      64 B/op	       1 allocs/op
+BenchmarkVM/fixed1-2           	  235902	       284.5 ns/op	      88 B/op	       2 allocs/op
+BenchmarkVM/fixed128-2         	    5684	     17242 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get1-2             	  214096	       328.1 ns/op	      80 B/op	       2 allocs/op
+BenchmarkVM/get128-2           	    2788	     24342 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/native8-2          	   54303	      1344 ns/op	     464 B/op	       7 allocs/op
+BenchmarkVM/nested17-2         	    4653	     15379 ns/op	    5328 B/op	      42 allocs/op
+BenchmarkEngine/reuse-2        	   25518	      2627 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkEngine/fresh-2        	   14134	      4686 ns/op	    1928 B/op	      33 allocs/op
+PASS
+round 14 arm 4 N 2026-12-14T02:31:14.490805948Z
+exec /tmp/gen3/N /tmp/gen3/x2f-N.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2         	  229110	       311.7 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	  145938	       416.0 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	    4796	     14679 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	  252458	       419.8 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	    3588	     19602 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	   49818	      1334 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	    3938	     18810 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	   23283	      2839 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	   19975	      3621 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	  723652	        99.76 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	 8568854	         8.270 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	  727760	        92.55 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	  956809	       193.5 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	  996099	       103.6 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 14 arm 5 F 2026-12-14T02:31:15.860907501Z
+exec /tmp/gen3/F /tmp/gen3/x2f-F.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  229467	       312.6 ns/op	     128 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  357310	       374.5 ns/op	     152 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    7300	     14584 ns/op	    4520 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  168512	       409.5 ns/op	     144 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    4041	     17605 ns/op	    6544 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   53746	      1267 ns/op	     528 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    6523	     15327 ns/op	    6160 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   23862	      2788 ns/op	    1528 B/op	      26 allocs/op
+BenchmarkEngine/fresh-2  	   13693	      4853 ns/op	    1992 B/op	      34 allocs/op
+BenchmarkCount/scan8-2   	  644522	       169.2 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	10856839	         7.384 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  398301	       161.5 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  324231	       232.4 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 1000000	       117.0 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  174268	       567.3 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 1000000	       118.4 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  166866	       567.1 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  185552	       596.6 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   50677	      2080 ns/op	     225 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   61296	      1233 ns/op	     570 B/op	      14 allocs/op
+BenchmarkDestination/failure-2     	   61441	      1238 ns/op	     570 B/op	      14 allocs/op
+PASS
+load 1.52 2.83 2.22 2/193 25863
+round 15 arm 1 N 2026-12-14T02:31:17.971807364Z
+exec /tmp/gen3/N /tmp/gen3/x2f-N.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2         	  219000	       326.7 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	  166398	       420.3 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	    6379	     14217 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	  164857	       431.2 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	    3896	     18610 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	   50541	      1303 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	    4254	     15917 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	   25773	      2737 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	   18753	      3684 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	  786254	       101.1 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	 7219051	         8.322 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	  819416	        94.32 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	  927354	       127.9 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	  898154	       106.9 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 15 arm 2 B0 2026-12-14T02:31:19.248717087Z
+exec /tmp/gen3/B0 /tmp/gen3/x2f-B0.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2         	  364131	       196.6 ns/op	      64 B/op	       1 allocs/op
+BenchmarkVM/fixed1-2           	  374752	       290.8 ns/op	      88 B/op	       2 allocs/op
+BenchmarkVM/fixed128-2         	    4198	     17252 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get1-2             	  280249	       314.7 ns/op	      80 B/op	       2 allocs/op
+BenchmarkVM/get128-2           	    3408	     21247 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/native8-2          	   45412	      2300 ns/op	     464 B/op	       7 allocs/op
+BenchmarkVM/nested17-2         	    3819	     17574 ns/op	    5328 B/op	      42 allocs/op
+BenchmarkEngine/reuse-2        	   21578	      3037 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkEngine/fresh-2        	   19758	      3701 ns/op	    1928 B/op	      33 allocs/op
+PASS
+round 15 arm 3 dup 2026-12-14T02:31:20.151617026Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  247059	       337.9 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  150505	       403.9 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    6085	     14759 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  167096	       434.0 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    3580	     18145 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   52224	      1327 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    4285	     15517 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   22521	      2797 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	   18873	      3774 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	  396573	       180.2 ns/op	      72 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	 9271111	         7.543 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  436926	       166.6 ns/op	      64 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  532796	       204.1 ns/op	     128 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	  960936	       105.1 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  232884	       506.2 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 1000000	       119.7 ns/op	      96 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  190477	       556.1 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  194901	       648.9 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   51909	      1634 ns/op	     209 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   63937	      1199 ns/op	     506 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	   69426	      1151 ns/op	     506 B/op	      13 allocs/op
+PASS
+round 15 arm 4 X 2026-12-14T02:31:22.169766774Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  197036	       326.9 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  293358	       374.7 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    5245	     14958 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  176360	       407.4 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    3564	     18268 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   44946	      1438 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    4699	     15210 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   26662	      2538 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	   18656	      4778 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	  499152	       203.7 ns/op	      72 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	 8697392	         7.897 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  450805	       166.4 ns/op	      64 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  430801	       199.0 ns/op	     128 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 1000000	       109.5 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  175524	       514.8 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 1000000	       140.3 ns/op	      96 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  176949	       556.9 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  185439	       604.9 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   44698	      1770 ns/op	     209 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   57117	      1225 ns/op	     506 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	   57316	      1257 ns/op	     506 B/op	      13 allocs/op
+PASS
+round 15 arm 5 F 2026-12-14T02:31:24.19362353Z
+exec /tmp/gen3/F /tmp/gen3/x2f-F.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  246330	       479.1 ns/op	     128 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  165327	       404.4 ns/op	     152 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    5568	     13600 ns/op	    4520 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  177267	       407.2 ns/op	     144 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    3933	     17886 ns/op	    6544 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   60859	      1237 ns/op	     528 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    6694	     15568 ns/op	    6160 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   23686	      3363 ns/op	    1528 B/op	      26 allocs/op
+BenchmarkEngine/fresh-2  	   18201	      3779 ns/op	    1992 B/op	      34 allocs/op
+BenchmarkCount/scan8-2   	  548229	       172.2 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	 8064146	         7.924 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  674904	       143.2 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  691755	       188.2 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	  983863	       105.8 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  186540	       572.0 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 1000000	       117.7 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  202224	       591.2 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  180736	       592.3 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   49668	      1553 ns/op	     225 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   46359	      1637 ns/op	     570 B/op	      14 allocs/op
+BenchmarkDestination/failure-2     	   58344	      1133 ns/op	     570 B/op	      14 allocs/op
+PASS
+load 1.47 2.80 2.21 1/193 25892
+round 16 arm 1 F 2026-12-14T02:31:26.387971992Z
+exec /tmp/gen3/F /tmp/gen3/x2f-F.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  448137	       292.0 ns/op	     128 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  353478	       415.3 ns/op	     152 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    7551	     14131 ns/op	    4520 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  183638	       421.3 ns/op	     144 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    3832	     18615 ns/op	    6544 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   53643	      1323 ns/op	     528 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    3652	     16884 ns/op	    6160 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   26912	      2663 ns/op	    1528 B/op	      26 allocs/op
+BenchmarkEngine/fresh-2  	   18396	      3875 ns/op	    1992 B/op	      34 allocs/op
+BenchmarkCount/scan8-2   	  521853	       164.3 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	 9502912	         7.075 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  610246	       153.0 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  685538	       192.6 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	  685701	       107.2 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  130665	       558.7 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 1000000	       123.9 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  148957	       609.0 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  139051	       638.8 ns/op	     225 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   48855	      1525 ns/op	     225 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   69130	      1545 ns/op	     570 B/op	      14 allocs/op
+BenchmarkDestination/failure-2     	   55280	      1281 ns/op	     570 B/op	      14 allocs/op
+PASS
+round 16 arm 2 X 2026-12-14T02:31:28.545930675Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  225842	       314.6 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  292657	       404.2 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    5365	     14587 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  202548	       443.2 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    4036	     17900 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   48968	      1408 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    5637	     16240 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   27638	      2668 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	   17167	      3874 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	  612097	       177.2 ns/op	      72 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	 7951507	         8.057 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  563998	       154.2 ns/op	      64 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  726037	       206.0 ns/op	     128 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 1000000	       108.0 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  150668	       545.8 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 1000000	       123.4 ns/op	      96 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  173760	       557.2 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  197570	       957.7 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   48506	      1887 ns/op	     209 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   60958	      1188 ns/op	     506 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	   49920	      1368 ns/op	     506 B/op	      13 allocs/op
+PASS
+round 16 arm 3 dup 2026-12-14T02:31:30.754682214Z
+exec /tmp/gen3/X /tmp/gen3/x2f-X.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2   	  231796	       327.7 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	  251774	       408.6 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	    4878	     14489 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	  169477	       443.4 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	    3552	     18775 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	   50545	      1295 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	    4672	     15189 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	   24609	      3447 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2  	   13222	      4936 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2   	  577484	       174.2 ns/op	      72 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	 9473126	         8.722 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	  557349	       158.8 ns/op	      64 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	  490054	       203.3 ns/op	     128 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	 1000000	       113.9 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	  234393	       559.9 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	 1000000	       117.9 ns/op	      96 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	  221655	       543.7 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	  183145	       602.5 ns/op	     209 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	   48864	      1564 ns/op	     209 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	   59346	      1590 ns/op	     506 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	   52560	      1204 ns/op	     506 B/op	      13 allocs/op
+PASS
+round 16 arm 4 B0 2026-12-14T02:31:32.856638152Z
+exec /tmp/gen3/B0 /tmp/gen3/x2f-B0.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2         	  359224	       195.9 ns/op	      64 B/op	       1 allocs/op
+BenchmarkVM/fixed1-2           	  331825	       280.1 ns/op	      88 B/op	       2 allocs/op
+BenchmarkVM/fixed128-2         	    4572	     16717 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkVM/get1-2             	  222462	       319.9 ns/op	      80 B/op	       2 allocs/op
+BenchmarkVM/get128-2           	    3441	     20336 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkVM/native8-2          	   48728	      1317 ns/op	     464 B/op	       7 allocs/op
+BenchmarkVM/nested17-2         	    3961	     16664 ns/op	    5328 B/op	      42 allocs/op
+BenchmarkEngine/reuse-2        	   27920	      2642 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkEngine/fresh-2        	   17962	      3688 ns/op	    1928 B/op	      33 allocs/op
+PASS
+round 16 arm 5 N 2026-12-14T02:31:33.691586425Z
+exec /tmp/gen3/N /tmp/gen3/x2f-N.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=60ms -test.cpu=2 -test.count=1 -test.timeout=120s
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/constant-2         	  218641	       328.6 ns/op	     112 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2           	  181996	       402.9 ns/op	     136 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2         	    7527	     14402 ns/op	    4504 B/op	      12 allocs/op
+BenchmarkVM/get1-2             	  167239	       422.6 ns/op	     128 B/op	       3 allocs/op
+BenchmarkVM/get128-2           	    3985	     18546 ns/op	    6528 B/op	     139 allocs/op
+BenchmarkVM/native8-2          	   52612	      1319 ns/op	     512 B/op	       8 allocs/op
+BenchmarkVM/nested17-2         	    4470	     15429 ns/op	    6400 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2        	   26437	      2694 ns/op	    1440 B/op	      23 allocs/op
+BenchmarkEngine/fresh-2        	   16819	      4020 ns/op	    1904 B/op	      31 allocs/op
+BenchmarkCount/scan8-2         	  772675	       100.1 ns/op	       8 B/op	       1 allocs/op
+BenchmarkCount/measured8-2     	 9263892	         7.892 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2       	  830074	        93.37 ns/op	       0 B/op	       0 allocs/op
+BenchmarkReverse/host2-2       	  655803	       129.6 ns/op	      64 B/op	       3 allocs/op
+BenchmarkReverse/native2-2     	  972888	       110.1 ns/op	      56 B/op	       2 allocs/op
+PASS

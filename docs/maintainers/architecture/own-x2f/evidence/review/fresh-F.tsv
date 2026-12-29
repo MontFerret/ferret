@@ -1,0 +1,8 @@
+arm	workload	n	ns_p25	ns_median	ns_p75	B_median	allocs_median
+X	Engine/fresh	16	3675.500	3730.500	3772.500	1904.0	31.0
+F	Engine/fresh	16	3733.500	3812.500	3883.000	1992.0	34.0
+dup	Engine/fresh	16	3690.000	3773.000	3822.000	1904.0	31.0
+
+comparison	workload	n	pct_p25	pct_median	pct_p75	delta_ns	delta_B	delta_allocs	slower
+X/F	Engine/fresh	16	-4.04	-2.04	-0.67	-78.500	-88.0	-3.0	3
+X/dup	Engine/fresh	16	-3.31	-0.90	1.02	-34.000	0.0	0.0	6

@@ -1,0 +1,12 @@
+# OWN.X2f — Evaluate corrected consumer scopes
+
+**Support the scoped experiment with policy and cost decisions pending.** The tested consumer boundaries preserve transparent borrowing. Empty host scopes are expensive enough that this evidence does not justify a production default.
+
+1. **Lifecycle.** X passed the twelve F-S3 review probes, all six unchanged borrowing and opaque-wrapper cases, the additional final-cancellation case and its control. After [two review fixes](review.md), 46 focused top-level tests passed. The race selection passed three times. This conclusion covers the [declared routes](architecture.md) only. The broader regression selection still fails 87 top-level tests (293 leaves). [The inventory](qualification.md) separates migrations, changed rules and unqualified paths. A separate migrated subset passed 19 top-level tests with one skipped leaf.
+2. **Migration.** Producers explicitly register physical acquisitions. Lazy cursors save their Iterate context and also use the actual Next request. Embedders replace two raw adoption methods and the materializer closer field with checked transfer or conversion-time acquisition. No changes to ordinary borrowers, binders, capability methods or FQL. [Compiled comparison and author examples](authors.md).
+3. **Cost.** Against the same candidate with automatic scopes disabled on acquisition-free fixtures, eight-row host COUNT adds 78.75 ns and host REVERSE adds 69.70 ns, each with 64 bytes and one allocation. Against frozen F-S3 the full change adds 32 ns to constant execution, 7.10 ns to COUNT and 6.65 ns to host REVERSE. CPU deltas for individual repairs are unisolated. Constant execution is 67.21% slower than legacy B0 while 128-call native and getter runs are 13–15% faster. [Paired results, follow-ups and limits](performance.md).
+4. **Maintainer decisions.** Review the fixed and recurring costs, conservative busy refusal, result custody, cancellation veto, budget and cleanup-error rules. Broader provider, codec and hook migration, debugger, streams, arbitrary bytecode and downstream behavior remain open. No cost waiver, contract approval, production integration, merge or next experiment is implied.
+
+[Replay](replay.md) · [Independent review](review.md) · [Frozen sources](evidence/sources.txt) · [Raw timings](evidence/samples.txt) · [Case inventory](evidence/regressions.tsv)
+
+Everything here is research material in a nested module. Runtime changes exist only in generated, disposable exports. The rejected X2e protocol and campaign were left alone.

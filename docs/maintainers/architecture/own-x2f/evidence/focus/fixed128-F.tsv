@@ -1,0 +1,8 @@
+arm	workload	n	ns_p25	ns_median	ns_p75	B_median	allocs_median
+X	VM/fixed128	16	14500.500	14918.500	16659.500	4504.0	12.0
+F	VM/fixed128	16	14195.000	14393.000	14694.000	4520.0	12.0
+dup	VM/fixed128	16	14531.000	15021.000	15671.500	4504.0	12.0
+
+comparison	workload	n	pct_p25	pct_median	pct_p75	delta_ns	delta_B	delta_allocs	slower
+X/F	VM/fixed128	16	0.95	3.63	10.34	517.000	-16.0	0.0	14
+X/dup	VM/fixed128	16	-5.95	-1.76	6.94	-259.500	0.0	0.0	6

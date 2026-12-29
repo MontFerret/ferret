@@ -1,0 +1,10 @@
+6c656a22056df37da4103596ba31510b4801c0f6 Reject non-finite floats in JSON encoding (#1187)
+7ddea06439c4110e5ae54be0cfb09849d267fc7b Implement operation-local resource management (Task 2.7h) (#1180)
+2d3b4a4302c18eacb30f679855718a02885408dc Fix ownership isolation for typed materializers
+a9fe980bfdcf87c6155211329c820bf12f57fe20 Guard detached debugger results and stage explicit materializer ownership (#1165)
+3b60c009bf6b1f52fca6d246decb2ec396939362 Implement SDK-managed resource acquisition (#1164)
+93541bfb6afaab6c3b7ea610cdb787029ef4a416 Introduce ownership-aware runtime function calls (#1148)
+b4c281cd8b7185ce132f90834ebbd1d593088ffb Fix mixed resource identity and drain ordering
+8edf39d619101668aa6834b7fca544105c9614eb Implement canonical acquisition handles and isolated ownership ledger (#1147)
+dead18b06ddfe8da6e3587850882f975d01af9d4 Specify Beta resource ownership and extension contracts (#1146)
+bfdc98015dc8ee29e5aaebf5d4d58fa693d6df8b Audit resource ownership and propose the Ferret 2.0 Beta contract (#1145)

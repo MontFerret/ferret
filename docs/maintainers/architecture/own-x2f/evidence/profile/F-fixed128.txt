@@ -1,0 +1,69 @@
+56a2b1b28ebdc0de52d68f14fe0454a6a9b1cffaccfb17e84b6ce4f1d9da3a5e  /tmp/gen3/x2f-F.test
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: INTEL(R) XEON(R) PLATINUM 8573C
+BenchmarkVM/fixed128-2         	  177841	     13517 ns/op	    4520 B/op	      12 allocs/op
+PASS
+File: x2f-F.test
+Build ID: 126040386d5d719ea2b9e336e8b21ed5ad9ce9cf
+Type: cpu
+Time: 2026-12-14 02:32:45 UTC
+Duration: 2.57s, Total samples = 3.38s (131.57%)
+Showing nodes accounting for 2.73s, 80.77% of 3.38s total
+Dropped 110 nodes (cum <= 0.02s)
+Showing top 30 nodes out of 131
+      flat  flat%   sum%        cum   cum%
+     1.03s 30.47% 30.47%      2.26s 66.86%  github.com/MontFerret/ferret/v2/pkg/vm.(*VM).runCore
+     0.26s  7.69% 38.17%      0.43s 12.72%  runtime.tryDeferToSpanScan
+     0.10s  2.96% 41.12%      0.33s  9.76%  github.com/MontFerret/ferret/v2/pkg/vm.callCachedHostFunction
+     0.10s  2.96% 44.08%      0.23s  6.80%  runtime.scanObjectsSmall
+     0.08s  2.37% 46.45%      0.08s  2.37%  runtime.arenaIndex (inline)
+     0.08s  2.37% 48.82%      0.08s  2.37%  runtime.convT64
+     0.07s  2.07% 50.89%      0.07s  2.07%  internal/runtime/gc/scan.scanSpanPackedAVX512
+     0.07s  2.07% 52.96%      0.11s  3.25%  runtime.findObject
+     0.07s  2.07% 55.03%      0.29s  8.58%  runtime.wbBufFlush1
+     0.06s  1.78% 56.80%      0.35s 10.36%  github.com/MontFerret/ferret/v2/pkg/runtime.(*Array).Append
+     0.06s  1.78% 58.58%      0.23s  6.80%  github.com/MontFerret/ferret/v2/pkg/sdk.Bind1[go.shape.int64,go.shape.int64].func1
+     0.06s  1.78% 60.36%      0.14s  4.14%  runtime.heapArenaOf (inline)
+     0.06s  1.78% 62.13%      0.08s  2.37%  runtime.typePointers.next
+     0.05s  1.48% 63.61%      0.15s  4.44%  github.com/MontFerret/ferret/v2/pkg/sdk.normalizeBoundResult[go.shape.int64]
+     0.05s  1.48% 65.09%      0.09s  2.66%  github.com/MontFerret/ferret/v2/pkg/vm.(*execState).writeBorrowedRegister (inline)
+     0.05s  1.48% 66.57%      0.05s  1.48%  runtime.futex
+     0.05s  1.48% 68.05%      0.05s  1.48%  runtime.memclrNoHeapPointers
+     0.04s  1.18% 69.23%      0.08s  2.37%  github.com/MontFerret/ferret/v2/pkg/runtime.(*RangeIterator).Next
+     0.04s  1.18% 70.41%      0.13s  3.85%  github.com/MontFerret/ferret/v2/pkg/vm.(*execState).setCallResult
+     0.04s  1.18% 71.60%      0.15s  4.44%  github.com/MontFerret/ferret/v2/pkg/vm/internal/data.(*iteratorState).Next
+     0.04s  1.18% 72.78%      0.30s  8.88%  runtime.scanObject
+     0.04s  1.18% 73.96%      0.04s  1.18%  runtime.spanOf (inline)
+     0.03s  0.89% 74.85%      0.03s  0.89%  runtime.(*mspan).base (inline)
+     0.03s  0.89% 75.74%      0.03s  0.89%  runtime.(*mspan).moveInlineMarks
+     0.03s  0.89% 76.63%      0.09s  2.66%  runtime.(*sweepLocked).sweep
+     0.03s  0.89% 77.51%      0.03s  0.89%  runtime.extractHeapBitsSmall
+     0.03s  0.89% 78.40%      0.44s 13.02%  runtime.scanSpan
+     0.03s  0.89% 79.29%      0.03s  0.89%  runtime.spanClass.sizeclass (inline)
+     0.03s  0.89% 80.18%      0.04s  1.18%  runtime.spanSetScans
+     0.02s  0.59% 80.77%      0.27s  7.99%  gcWriteBarrier
+File: x2f-F.test
+Build ID: 126040386d5d719ea2b9e336e8b21ed5ad9ce9cf
+Type: alloc_objects
+Time: 2026-12-14 02:32:48 UTC
+Showing nodes accounting for 2728910, 97.70% of 2793145 total
+Dropped 80 nodes (cum <= 13965)
+Showing top 15 nodes out of 63
+      flat  flat%   sum%        cum   cum%
+    529854 18.97% 18.97%     529854 18.97%  github.com/MontFerret/ferret/v2/pkg/runtime.(*Array).Append
+    405559 14.52% 33.49%     405559 14.52%  github.com/MontFerret/ferret/v2/pkg/runtime.NewArray (inline)
+    218463  7.82% 41.31%     218463  7.82%  github.com/MontFerret/ferret/v2/pkg/own.Begin
+    218463  7.82% 49.13%     218463  7.82%  github.com/MontFerret/ferret/v2/pkg/vm/internal/data.NewIterator
+    212998  7.63% 56.76%     212998  7.63%  github.com/MontFerret/ferret/v2/pkg/runtime.NewRangeIterator
+    196610  7.04% 63.80%     196610  7.04%  github.com/MontFerret/ferret/v2/pkg/runtime.NewRange
+    196608  7.04% 70.84%     209716  7.51%  github.com/antlr4-go/antlr/v4.convertToArray
+    170406  6.10% 76.94%     170406  6.10%  github.com/MontFerret/ferret/v2/pkg/vm.newResult
+    152920  5.47% 82.41%     558479 19.99%  github.com/MontFerret/ferret/v2/pkg/vm/internal/data.NewDataSet
+    131074  4.69% 87.10%     131074  4.69%  github.com/MontFerret/ferret/v2/pkg/vm.ensureHostFunctionsBound
+    125610  4.50% 91.60%     125610  4.50%  github.com/antlr4-go/antlr/v4.NewATNConfig
+     52432  1.88% 93.48%      52432  1.88%  github.com/antlr4-go/antlr/v4.NewBaseSingletonPredictionContext
+     43690  1.56% 95.04%     117994  4.22%  github.com/antlr4-go/antlr/v4.mergeArrays
+     39324  1.41% 96.45%      39324  1.41%  github.com/antlr4-go/antlr/v4.NewArrayPredictionContext
+     34899  1.25% 97.70%      34899  1.25%  github.com/antlr4-go/antlr/v4.(*JMap[go.shape.*uint8,go.shape.*uint8,go.shape.*uint8]).Put

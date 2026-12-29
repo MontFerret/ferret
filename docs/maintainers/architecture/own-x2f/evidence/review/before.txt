@@ -1,0 +1,19 @@
+=== RUN   TestFirstConversionPublication
+=== RUN   TestFirstConversionPublication/transfer=false
+    corrected_test.go:427: got <nil> want invalid resource claim
+=== RUN   TestFirstConversionPublication/transfer=true
+    corrected_test.go:427: got <nil> want invalid resource claim
+--- FAIL: TestFirstConversionPublication (0.07s)
+    --- FAIL: TestFirstConversionPublication/transfer=false (0.07s)
+    --- FAIL: TestFirstConversionPublication/transfer=true (0.00s)
+FAIL
+FAIL	github.com/MontFerret/ferret/v2/pkg/xqualification	0.094s
+FAIL
+exit 1
+=== RUN   TestTerminalBeforeCompletion
+    corrected_test.go:445: got <nil> want expired resource authority
+--- FAIL: TestTerminalBeforeCompletion (0.00s)
+FAIL
+FAIL	github.com/MontFerret/ferret/v2/pkg/xqualification	0.006s
+FAIL
+exit 1

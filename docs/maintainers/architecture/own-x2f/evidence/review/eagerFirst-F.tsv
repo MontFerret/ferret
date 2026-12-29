@@ -1,0 +1,8 @@
+arm	workload	n	ns_p25	ns_median	ns_p75	B_median	allocs_median
+X	Cursor/eagerFirst	16	423.500	440.600	515.100	209.0	6.0
+F	Cursor/eagerFirst	16	455.900	486.550	509.050	225.0	6.0
+dup	Cursor/eagerFirst	16	418.700	433.300	477.250	209.0	6.0
+
+comparison	workload	n	pct_p25	pct_median	pct_p75	delta_ns	delta_B	delta_allocs	slower
+X/F	Cursor/eagerFirst	16	-11.76	-4.55	0.87	-20.650	-16.0	0.0	4
+X/dup	Cursor/eagerFirst	16	-6.48	2.83	17.48	12.100	0.0	0.0	9
