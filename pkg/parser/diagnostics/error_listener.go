@@ -66,7 +66,9 @@ func (d *ErrorListener) ReportAmbiguity(recognizer antlr.Parser, dfa *antlr.DFA,
 				return
 			}
 
-			if rule == "expression" && !exact && d.isCoalesceAmbiguity(recognizer, startIndex, stopIndex) {
+			// Precedence climbing reports non-exact SLL conflicts for valid
+			// operator combinations. Exact ambiguities remain errors.
+			if rule == "expression" && !exact {
 				return
 			}
 		}
@@ -134,40 +136,6 @@ func (d *ErrorListener) SyntaxError(recognizer antlr.Recognizer, offendingSymbol
 	}
 
 	d.reportSyntaxError(msg, event, e)
-}
-
-// isCoalesceAmbiguity identifies the non-exact SLL conflict produced by the
-// right-associative expression alternative. Exact ambiguities remain errors.
-func (d *ErrorListener) isCoalesceAmbiguity(recognizer antlr.Parser, startIndex, stopIndex int) bool {
-	stream := recognizer.GetTokenStream()
-	if stream == nil || stream.Size() == 0 {
-		return false
-	}
-
-	start := startIndex
-	if ctx := recognizer.GetParserRuleContext(); ctx != nil && ctx.GetStart() != nil {
-		start = min(start, ctx.GetStart().GetTokenIndex())
-	}
-
-	start = max(0, start)
-	stop := min(stopIndex, stream.Size()-1)
-
-	for i := start; i <= stop; i++ {
-		if stream.Get(i).GetTokenType() == fql.FqlLexerCoalesce {
-			return true
-		}
-	}
-
-	for i := start - 1; i >= 0; i-- {
-		token := stream.Get(i)
-		if token.GetChannel() != antlr.TokenDefaultChannel {
-			continue
-		}
-
-		return token.GetTokenType() == fql.FqlLexerCoalesce
-	}
-
-	return false
 }
 
 func (d *ErrorListener) addSyntaxError(err *diagnostics.Diagnostic, repair syntaxRepair) {
