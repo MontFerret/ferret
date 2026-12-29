@@ -1,6 +1,7 @@
 package optimization
 
 import (
+	"fmt"
 	"math"
 	"math/rand"
 	"testing"
@@ -109,7 +110,7 @@ func TestConstTableAgainstMapModel(t *testing.T) {
 				got, ok := table.lookup(reg)
 				want, wantOK := models[i][reg]
 
-				if ok != wantOK || (ok && constEqual(want, want) && got != want) {
+				if ok != wantOK || (ok && !sameStoredConst(got, want)) {
 					t.Fatalf("seed %d: lookup(%d) = %v, %v; want %v, %v", seed, reg, got, ok, want, wantOK)
 				}
 			}
@@ -122,7 +123,7 @@ func TestConstTableAgainstMapModel(t *testing.T) {
 // the range check in set such a write lands on a register inside the range and
 // replaces its constant.
 func TestConstTableIgnoresWritesOutsideItsRange(t *testing.T) {
-	kept, stray := runtime.NewInt(1), runtime.NewInt(2)
+	kept, stray := runtime.NewInt(7), runtime.NewInt(42)
 
 	for _, tc := range []struct {
 		name    string
@@ -156,4 +157,157 @@ func TestConstTableIgnoresWritesOutsideItsRange(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestConstTableRadixBoundaries(t *testing.T) {
+	for _, boundary := range []int{16, 256, 4096, 65536} {
+		t.Run(fmt.Sprint(boundary), func(t *testing.T) {
+			small := newConstTable(boundary - 1)
+			large := newConstTable(boundary)
+
+			for _, reg := range []int{0, 7, boundary - 1} {
+				small.set(reg, runtime.Int(7))
+				large.set(reg, runtime.Int(7))
+			}
+
+			before := small.clone()
+			for _, reg := range []int{boundary, boundary + 7, -1, math.MinInt} {
+				small.set(reg, runtime.Int(42))
+				small.remove(reg)
+				checkConstFact(t, &small, reg, nil)
+			}
+
+			for _, reg := range []int{0, 7, boundary - 1} {
+				checkConstFact(t, &small, reg, runtime.Int(7))
+			}
+
+			if small.root != before.root || small.owner != nil {
+				t.Fatal("out-of-range edit changed the table")
+			}
+
+			// A single extra digit covers the whole next level.
+			for _, reg := range []int{boundary, boundary + 7, boundary*16 - 1} {
+				large.set(reg, runtime.Int(42))
+			}
+
+			for _, reg := range []int{0, 7, boundary - 1} {
+				checkConstFact(t, &large, reg, runtime.Int(7))
+			}
+
+			for _, reg := range []int{boundary, boundary + 7, boundary*16 - 1} {
+				checkConstFact(t, &large, reg, runtime.Int(42))
+			}
+		})
+	}
+
+	sparse := newConstTable(math.MaxInt)
+	sparse.set(0, runtime.None)
+	sparse.set(math.MaxInt, runtime.True)
+	sparse.set(-1, runtime.False)
+	sparse.remove(-1)
+	checkConstFact(t, &sparse, -1, nil)
+	checkConstFact(t, &sparse, 0, runtime.None)
+	checkConstFact(t, &sparse, math.MaxInt, runtime.True)
+}
+
+func TestConstTableCloneIsolation(t *testing.T) {
+	a := newConstTable(255)
+	a.set(1, runtime.NewString("old"))
+	a.set(2, runtime.None)
+	a.set(17, runtime.Int(3))
+	b := a.clone()
+	if a.root != b.root {
+		t.Fatal("clone did not share the root")
+	}
+
+	a.remove(1)
+	checkConstFact(t, &b, 1, runtime.NewString("old"))
+
+	if a.root.kids[0] == b.root.kids[0] || a.root.kids[1] != b.root.kids[1] {
+		t.Fatal("editing a clone must copy just the changed path")
+	}
+
+	if a.root.kids[0].values[1] != nil {
+		t.Fatal("removed value still held in leaf")
+	}
+
+	b.set(2, runtime.False)
+	b.remove(17)
+	checkConstFact(t, &a, 2, runtime.None)
+	checkConstFact(t, &a, 17, runtime.Int(3))
+	checkConstFact(t, &b, 17, nil)
+	a.remove(2)
+	a.remove(17)
+
+	empty := newConstTable(255)
+	if a.root != nil || !a.equal(&empty) {
+		t.Fatal("deleting the last entry must empty the tree")
+	}
+}
+
+func TestConstTableMeetIsolation(t *testing.T) {
+	a, b := newConstTable(255), newConstTable(255)
+	for _, table := range []*constTable{&a, &b} {
+		table.set(1, runtime.Int(7))
+		table.set(17, runtime.None)
+	}
+
+	joined := a.meet(&b)
+	if joined.root != a.root || a.owner != nil || b.owner != nil {
+		t.Fatal("meet must share the unchanged first input and release both owners")
+	}
+
+	a.set(1, runtime.Int(8))
+	b.remove(17)
+	checkConstFact(t, &joined, 1, runtime.Int(7))
+	checkConstFact(t, &joined, 17, runtime.None)
+	joined.remove(1)
+	joined.set(17, runtime.True)
+	checkConstFact(t, &a, 1, runtime.Int(8))
+	checkConstFact(t, &a, 17, runtime.None)
+	checkConstFact(t, &b, 1, runtime.Int(7))
+	checkConstFact(t, &b, 17, nil)
+}
+
+func TestConstTableSharedNaN(t *testing.T) {
+	a := newConstTable(256)
+	nan := runtime.Float(math.Float64frombits(0x7ff8000000000101))
+	a.set(256, nan)
+	a.set(257, runtime.Duration(5))
+	b := a.clone()
+	if a.equal(&b) {
+		t.Fatal("a shared NaN compared equal")
+	}
+
+	joined := a.meet(&b)
+	checkConstFact(t, &joined, 256, nil)
+	checkConstFact(t, &joined, 257, runtime.Duration(5))
+	checkConstFact(t, &a, 256, nan)
+	a.set(256, runtime.Float(0))
+	b.remove(256)
+
+	if !a.equal(&a) || !b.equal(&joined) || a.root.odd != 0 || b.root.odd != 0 {
+		t.Fatal("replacing or removing the last NaN must restore reflexivity")
+	}
+}
+
+// An absent entry is distinct from a known runtime.None.
+func checkConstFact(t *testing.T, table *constTable, reg int, want runtime.Value) {
+	t.Helper()
+
+	got, ok := table.lookup(reg)
+	if ok != (want != nil) || !sameStoredConst(got, want) {
+		t.Fatalf("r%d = %T(%v), present=%t, want %T(%v)", reg, got, got, ok, want, want)
+	}
+}
+
+// Join equality cannot check NaN payloads or the sign of a stored zero.
+func sameStoredConst(got, want runtime.Value) bool {
+	if f, ok := want.(runtime.Float); ok {
+		g, isFloat := got.(runtime.Float)
+
+		return isFloat && math.Float64bits(float64(g)) == math.Float64bits(float64(f))
+	}
+
+	return got == want
 }
