@@ -1,0 +1,6 @@
+medians of 16 fresh-process samples (150ms each), GOMAXPROCS=2 GOGC=100
+ns/op | B/op | allocs/op per cohort; delta is the cohort's ns/op against base
+
+benchmark                                            base                       base-dup                           patched-b2                         patched-b1                         patched-b1e
+Engine/native-128                                    10671.5 | 11009 | 58      10681.5 | 11009 | 58 (+0.1%)      10738.5 | 11057 | 59 (+0.6%)      10928.5 | 11201 | 60 (+2.4%)      10734.0 | 11169 | 60 (+0.6%)
+Engine/return-constant                               1340.5 | 1928 | 33        1339.5 | 1928 | 33 (-0.1%)        1380.0 | 1976 | 34 (+2.9%)        1377.0 | 1976 | 34 (+2.7%)        1379.5 | 1976 | 34 (+2.9%)

@@ -1,0 +1,14 @@
+## ./pkg/runtime: 0 lines removed, 0 lines added
+## ./pkg/sdk: 0 lines removed, 30 lines added
++ var (
++ 	ErrUnmanaged = own.ErrUnmanaged
++ 	ErrExpired = own.ErrExpired
++ 	ErrResourceLimit = own.ErrLimit
++ func Acquire[T io.Closer](ctx context.Context, open func(context.Context) (T, error)) (T, error)
++ func Scope(ctx context.Context, fn func(context.Context) error) error
++ func Standalone(ctx context.Context) (context.Context, func() error)
++ type Grant = own.Grant
++ func AcquireGrant[T io.Closer](ctx context.Context, open func(context.Context) (T, error)) (T, Grant, error)
++ func Adopt(ctx context.Context, resource io.Closer) (Grant, error)
++ type ScopeHandle = own.ScopeHandle
++ func OpenScope(ctx context.Context) (context.Context, ScopeHandle)

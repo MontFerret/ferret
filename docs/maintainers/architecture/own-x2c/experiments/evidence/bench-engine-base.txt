@@ -1,0 +1,112 @@
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/bench
+cpu: Apple M2 Max
+BenchmarkEngine/return-constant-2         	  135651	      1308 ns/op	    1928 B/op	      33 allocs/op
+BenchmarkEngine/native-128-2              	   16822	     10525 ns/op	   11008 B/op	      58 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/bench
+cpu: Apple M2 Max
+BenchmarkEngine/return-constant-2         	  126505	      1327 ns/op	    1928 B/op	      33 allocs/op
+BenchmarkEngine/native-128-2              	   16768	     10673 ns/op	   11009 B/op	      58 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/bench
+cpu: Apple M2 Max
+BenchmarkEngine/return-constant-2         	  134233	      1338 ns/op	    1928 B/op	      33 allocs/op
+BenchmarkEngine/native-128-2              	   16797	     10691 ns/op	   11009 B/op	      58 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/bench
+cpu: Apple M2 Max
+BenchmarkEngine/return-constant-2         	  133321	      1325 ns/op	    1928 B/op	      33 allocs/op
+BenchmarkEngine/native-128-2              	   16718	     10663 ns/op	   11009 B/op	      58 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/bench
+cpu: Apple M2 Max
+BenchmarkEngine/return-constant-2         	  133386	      1335 ns/op	    1928 B/op	      33 allocs/op
+BenchmarkEngine/native-128-2              	   16760	     10637 ns/op	   11009 B/op	      58 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/bench
+cpu: Apple M2 Max
+BenchmarkEngine/return-constant-2         	  129442	      1334 ns/op	    1928 B/op	      33 allocs/op
+BenchmarkEngine/native-128-2              	   16858	     10590 ns/op	   11009 B/op	      58 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/bench
+cpu: Apple M2 Max
+BenchmarkEngine/return-constant-2         	  133974	      1352 ns/op	    1928 B/op	      33 allocs/op
+BenchmarkEngine/native-128-2              	   16814	     10628 ns/op	   11009 B/op	      58 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/bench
+cpu: Apple M2 Max
+BenchmarkEngine/return-constant-2         	  130267	      1345 ns/op	    1928 B/op	      33 allocs/op
+BenchmarkEngine/native-128-2              	   16744	     10671 ns/op	   11009 B/op	      58 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/bench
+cpu: Apple M2 Max
+BenchmarkEngine/return-constant-2         	  132720	      1344 ns/op	    1928 B/op	      33 allocs/op
+BenchmarkEngine/native-128-2              	   16815	     10659 ns/op	   11009 B/op	      58 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/bench
+cpu: Apple M2 Max
+BenchmarkEngine/return-constant-2         	  135164	      1340 ns/op	    1928 B/op	      33 allocs/op
+BenchmarkEngine/native-128-2              	   16800	     10675 ns/op	   11009 B/op	      58 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/bench
+cpu: Apple M2 Max
+BenchmarkEngine/return-constant-2         	  131070	      1352 ns/op	    1928 B/op	      33 allocs/op
+BenchmarkEngine/native-128-2              	   16948	     10619 ns/op	   11009 B/op	      58 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/bench
+cpu: Apple M2 Max
+BenchmarkEngine/return-constant-2         	  133030	      1341 ns/op	    1928 B/op	      33 allocs/op
+BenchmarkEngine/native-128-2              	   16896	     10893 ns/op	   11009 B/op	      58 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/bench
+cpu: Apple M2 Max
+BenchmarkEngine/return-constant-2         	  126706	      1347 ns/op	    1928 B/op	      33 allocs/op
+BenchmarkEngine/native-128-2              	   16846	     10672 ns/op	   11009 B/op	      58 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/bench
+cpu: Apple M2 Max
+BenchmarkEngine/return-constant-2         	  131776	      1347 ns/op	    1928 B/op	      33 allocs/op
+BenchmarkEngine/native-128-2              	   16771	     10744 ns/op	   11009 B/op	      58 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/bench
+cpu: Apple M2 Max
+BenchmarkEngine/return-constant-2         	  134373	      1335 ns/op	    1928 B/op	      33 allocs/op
+BenchmarkEngine/native-128-2              	   16881	     10693 ns/op	   11009 B/op	      58 allocs/op
+PASS
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/bench
+cpu: Apple M2 Max
+BenchmarkEngine/return-constant-2         	  132060	      1351 ns/op	    1928 B/op	      33 allocs/op
+BenchmarkEngine/native-128-2              	   16935	     10677 ns/op	   11008 B/op	      58 allocs/op
+PASS

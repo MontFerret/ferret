@@ -1,0 +1,23 @@
+## unmodified baseline
+$ go test -count=1 -race ./...
+ok  	github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/bench
+?   	github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/cmd/ownx2c	[no test files]
+?   	github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/cmd/retain	[no test files]
+?   	github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/extmod	[no test files]
+?   	github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/fixture	[no test files]
+?   	github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/harness	[no test files]
+ok  	github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/own
+?   	github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/sdkx	[no test files]
+ok  	github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/tier1
+
+## patched baseline, traversal b2
+$ go test -count=1 -race -tags ownx2c_patched -modfile $WORK/patched.mod ./tier2/...
+ok  	github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/tier2
+
+## patched baseline, traversal b1
+$ go test -count=1 -race -tags ownx2c_patched -modfile $WORK/patched.mod ./tier2/...
+ok  	github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/tier2
+
+## patched baseline, traversal b1e
+$ go test -count=1 -race -tags ownx2c_patched -modfile $WORK/patched.mod ./tier2/...
+ok  	github.com/MontFerret/ferret/v2/docs/maintainers/architecture/own-x2c/experiments/tier2

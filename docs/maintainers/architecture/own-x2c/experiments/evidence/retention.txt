@@ -1,0 +1,55 @@
+mode=execution-contexts n=32768 retained_bytes=1583632 per_item=48.3
+mode=execution-contexts n=32768 retained_bytes=1572976 per_item=48.0
+mode=execution-contexts n=32768 retained_bytes=1578184 per_item=48.2
+mode=execution-contexts n=32768 retained_bytes=1583632 per_item=48.3
+mode=execution-contexts n=32768 retained_bytes=1583632 per_item=48.3
+mode=scope-contexts-b1 n=32768 retained_bytes=3691312 per_item=112.6
+mode=scope-contexts-b1 n=32768 retained_bytes=3685976 per_item=112.5
+mode=scope-contexts-b1 n=32768 retained_bytes=3696744 per_item=112.8
+mode=scope-contexts-b1 n=32768 retained_bytes=3685976 per_item=112.5
+mode=scope-contexts-b1 n=32768 retained_bytes=3691312 per_item=112.6
+mode=capture-handles-b2 n=32768 retained_bytes=2113304 per_item=64.5
+mode=capture-handles-b2 n=32768 retained_bytes=2113080 per_item=64.5
+mode=capture-handles-b2 n=32768 retained_bytes=2113080 per_item=64.5
+mode=capture-handles-b2 n=32768 retained_bytes=2107856 per_item=64.3
+mode=capture-handles-b2 n=32768 retained_bytes=2113080 per_item=64.5
+mode=settled-grants n=32768 retained_bytes=2097104 per_item=64.0
+mode=settled-grants n=32768 retained_bytes=2102440 per_item=64.2
+mode=settled-grants n=32768 retained_bytes=2102440 per_item=64.2
+mode=settled-grants n=32768 retained_bytes=2107760 per_item=64.3
+mode=settled-grants n=32768 retained_bytes=2097104 per_item=64.0
+mode=invocation-views-c1 n=32768 retained_bytes=1572864 per_item=48.0
+mode=invocation-views-c1 n=32768 retained_bytes=1578200 per_item=48.2
+mode=invocation-views-c1 n=32768 retained_bytes=1572864 per_item=48.0
+mode=invocation-views-c1 n=32768 retained_bytes=1583520 per_item=48.3
+mode=invocation-views-c1 n=32768 retained_bytes=1578200 per_item=48.2
+mode=invocation-views-c2-one-per-chunk n=32768 retained_bytes=104900240 per_item=3201.3
+mode=invocation-views-c2-one-per-chunk n=32768 retained_bytes=104900240 per_item=3201.3
+mode=invocation-views-c2-one-per-chunk n=32768 retained_bytes=104895032 per_item=3201.1
+mode=invocation-views-c2-one-per-chunk n=32768 retained_bytes=104889584 per_item=3201.0
+mode=invocation-views-c2-one-per-chunk n=32768 retained_bytes=104894920 per_item=3201.1
+mode=parent-8mib-context n=1 retained_bytes=8394064 per_item=8394064.0
+mode=parent-8mib-context n=1 retained_bytes=8394048 per_item=8394048.0
+mode=parent-8mib-context n=1 retained_bytes=8394048 per_item=8394048.0
+mode=parent-8mib-context n=1 retained_bytes=8394160 per_item=8394160.0
+mode=parent-8mib-context n=1 retained_bytes=8388728 per_item=8388728.0
+mode=parent-8mib-grant n=1 retained_bytes=10816 per_item=10816.0
+mode=parent-8mib-grant n=1 retained_bytes=5512 per_item=5512.0
+mode=parent-8mib-grant n=1 retained_bytes=5384 per_item=5384.0
+mode=parent-8mib-grant n=1 retained_bytes=10720 per_item=10720.0
+mode=parent-8mib-grant n=1 retained_bytes=5416 per_item=5416.0
+mode=parent-8mib-scope-handle-b1 n=1 retained_bytes=8394272 per_item=8394272.0
+mode=parent-8mib-scope-handle-b1 n=1 retained_bytes=8399496 per_item=8399496.0
+mode=parent-8mib-scope-handle-b1 n=1 retained_bytes=8394160 per_item=8394160.0
+mode=parent-8mib-scope-handle-b1 n=1 retained_bytes=8394288 per_item=8394288.0
+mode=parent-8mib-scope-handle-b1 n=1 retained_bytes=8394160 per_item=8394160.0
+mode=parent-8mib-capture-handle-b2 n=1 retained_bytes=5416 per_item=5416.0
+mode=parent-8mib-capture-handle-b2 n=1 retained_bytes=11056 per_item=11056.0
+mode=parent-8mib-capture-handle-b2 n=1 retained_bytes=64 per_item=64.0
+mode=parent-8mib-capture-handle-b2 n=1 retained_bytes=5512 per_item=5512.0
+mode=parent-8mib-capture-handle-b2 n=1 retained_bytes=10736 per_item=10736.0
+mode=live-ledger short_lived=1000000 retained_bytes=5848 live_records=1 accepted=1000001
+mode=live-ledger short_lived=1000000 retained_bytes=288 live_records=1 accepted=1000001
+mode=live-ledger short_lived=1000000 retained_bytes=64 live_records=1 accepted=1000001
+mode=live-ledger short_lived=1000000 retained_bytes=11056 live_records=1 accepted=1000001
+mode=live-ledger short_lived=1000000 retained_bytes=10784 live_records=1 accepted=1000001
