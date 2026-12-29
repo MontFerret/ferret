@@ -1,0 +1,23 @@
+=== RUN   TestX2eSettlementRight
+=== RUN   TestX2eSettlementRight/borrow-before-return/lazy=false
+    alias_test.go:92: borrow ended outer lifetime, events [open:cursor release:cursor]
+=== RUN   TestX2eSettlementRight/borrow-during-use/lazy=false
+    alias_test.go:92: invalid resource claim
+=== RUN   TestX2eSettlementRight/opaque-forward/lazy=false
+    alias_test.go:106: outer exit must close exactly once before disposal, rows [outer1 outer2] events [open:cursor]
+=== RUN   TestX2eSettlementRight/borrow-before-return/lazy=true
+    alias_test.go:92: borrow ended outer lifetime, events [open:cursor release:cursor]
+=== RUN   TestX2eSettlementRight/borrow-during-use/lazy=true
+    alias_test.go:92: invalid resource claim
+=== RUN   TestX2eSettlementRight/opaque-forward/lazy=true
+    alias_test.go:106: outer exit must close exactly once before disposal, rows [outer1 outer2] events [open:cursor]
+--- FAIL: TestX2eSettlementRight (0.00s)
+    --- FAIL: TestX2eSettlementRight/borrow-before-return/lazy=false (0.00s)
+    --- FAIL: TestX2eSettlementRight/borrow-during-use/lazy=false (0.00s)
+    --- FAIL: TestX2eSettlementRight/opaque-forward/lazy=false (0.00s)
+    --- FAIL: TestX2eSettlementRight/borrow-before-return/lazy=true (0.00s)
+    --- FAIL: TestX2eSettlementRight/borrow-during-use/lazy=true (0.00s)
+    --- FAIL: TestX2eSettlementRight/opaque-forward/lazy=true (0.00s)
+FAIL
+FAIL	github.com/MontFerret/ferret/v2/pkg/x2e/unchanged	0.444s
+FAIL

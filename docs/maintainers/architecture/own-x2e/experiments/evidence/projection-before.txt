@@ -1,0 +1,33 @@
+=== RUN   TestReadAncestors
+=== RUN   TestReadAncestors/nested
+=== RUN   TestReadAncestors/canceled
+    projection_test.go:48: admission <nil> 1 [open:lazy]
+=== RUN   TestReadAncestors/expired
+    projection_test.go:48: admission <nil> 1 [open:lazy]
+=== RUN   TestReadAncestors/foreign
+    projection_test.go:48: admission <nil> 1 [open:lazy]
+=== RUN   TestReadAncestors/during
+    projection_test.go:48: admission <nil> 1 [open:lazy]
+=== RUN   TestReadAncestors/nestedProjection
+    projection_test.go:48: admission <nil> 1 [open:lazy]
+=== RUN   TestReadAncestors/derived
+    projection_test.go:48: admission <nil> 1 [open:lazy]
+--- FAIL: TestReadAncestors (0.00s)
+    --- PASS: TestReadAncestors/nested (0.00s)
+    --- FAIL: TestReadAncestors/canceled (0.00s)
+    --- FAIL: TestReadAncestors/expired (0.00s)
+    --- FAIL: TestReadAncestors/foreign (0.00s)
+    --- FAIL: TestReadAncestors/during (0.00s)
+    --- FAIL: TestReadAncestors/nestedProjection (0.00s)
+    --- FAIL: TestReadAncestors/derived (0.00s)
+=== RUN   TestForwardCancellation
+=== RUN   TestForwardCancellation/before
+    projection_test.go:71: <nil> true [open:cursor]
+=== RUN   TestForwardCancellation/commit
+    projection_test.go:71: <nil> true [open:cursor]
+--- FAIL: TestForwardCancellation (0.00s)
+    --- FAIL: TestForwardCancellation/before (0.00s)
+    --- FAIL: TestForwardCancellation/commit (0.00s)
+FAIL
+FAIL	github.com/MontFerret/ferret/v2/pkg/x2e/qual	0.540s
+FAIL

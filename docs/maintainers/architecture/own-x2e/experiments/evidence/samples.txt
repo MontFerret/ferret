@@ -1,0 +1,2240 @@
+round 1 arm 1 B0 2026-12-13T21:31:02Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	 1000000	       100.2 ns/op	      64 B/op	       1 allocs/op
+BenchmarkRun/fixed1-2           	 1000000	       136.5 ns/op	      88 B/op	       2 allocs/op
+BenchmarkRun/fixed128-2         	   14736	      8194 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkRun/get1-2             	  705225	       150.9 ns/op	      80 B/op	       2 allocs/op
+BenchmarkRun/get128-2           	   10000	     10269 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkRun/native-2           	  182955	       597.0 ns/op	     464 B/op	       7 allocs/op
+BenchmarkRun/nested-2           	   16770	      7032 ns/op	    5328 B/op	      42 allocs/op
+BenchmarkOp/scan-2              	 2456335	        49.03 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	25996297	         4.559 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2713383	        43.82 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1774938	        70.25 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 2611426	        45.52 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 1 arm 2 B1s 2026-12-13T21:31:03Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  700201	       168.4 ns/op	     144 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  594230	       208.0 ns/op	     168 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   17341	      7020 ns/op	    4536 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  535016	       229.2 ns/op	     160 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   12537	      9399 ns/op	    6560 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  193132	       595.7 ns/op	     544 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   18903	      6424 ns/op	    5408 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2349811	        51.92 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26202303	         4.630 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2745308	        43.61 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1741074	        68.53 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1840459	        65.14 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 1 arm 3 B4 2026-12-13T21:31:05Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  862713	       172.9 ns/op	     144 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  735913	       209.1 ns/op	     168 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   15777	      7543 ns/op	    4616 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  484358	       225.9 ns/op	     160 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   13069	      9138 ns/op	    6640 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  171111	       680.4 ns/op	     624 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   15900	      7588 ns/op	    6768 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 1000000	       104.6 ns/op	      88 B/op	       2 allocs/op
+BenchmarkOp/measured-2          	25743249	         4.643 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 1257878	        95.87 ns/op	      80 B/op	       1 allocs/op
+BenchmarkOp/hostList-2          	 1000000	       159.3 ns/op	     160 B/op	       5 allocs/op
+BenchmarkOp/nativeList-2        	 1000000	       138.9 ns/op	     136 B/op	       3 allocs/op
+BenchmarkPrivate/eager-2        	  460674	       304.1 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/unopened-2     	 1362010	        90.53 ns/op	     128 B/op	       2 allocs/op
+BenchmarkPrivate/lazy-2         	  459198	       299.5 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/reads8-2       	  386596	       329.7 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/reads128-2     	  139054	       877.1 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/forward-2      	  383928	       342.3 ns/op	     224 B/op	       6 allocs/op
+BenchmarkPrivate/stage-2        	  184570	       638.5 ns/op	     448 B/op	      13 allocs/op
+BenchmarkPrivate/rollback-2     	  199562	       596.3 ns/op	     448 B/op	      13 allocs/op
+PASS
+round 1 arm 4 F-S3 2026-12-13T21:31:07Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	 1000000	       138.9 ns/op	     128 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  618582	       170.0 ns/op	     152 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   16483	      7272 ns/op	    4520 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  721478	       172.4 ns/op	     144 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   13543	      8782 ns/op	    6544 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  193966	       583.2 ns/op	     528 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   17270	      7182 ns/op	    6160 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 1515802	        78.86 ns/op	      56 B/op	       2 allocs/op
+BenchmarkOp/measured-2          	26665184	         4.516 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 1674499	        70.66 ns/op	      48 B/op	       1 allocs/op
+BenchmarkOp/hostList-2          	 1000000	       102.9 ns/op	     128 B/op	       5 allocs/op
+BenchmarkOp/nativeList-2        	 2313787	        49.79 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  531266	       263.8 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/unopened-2     	 2157697	        54.53 ns/op	      96 B/op	       2 allocs/op
+BenchmarkPrivate/lazy-2         	  528429	       264.9 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/reads8-2       	  448185	       290.6 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/reads128-2     	  145618	       843.6 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/forward-2      	  400354	       305.0 ns/op	     272 B/op	       7 allocs/op
+BenchmarkPrivate/stage-2        	  224780	       563.9 ns/op	     592 B/op	      15 allocs/op
+BenchmarkPrivate/rollback-2     	  238078	       788.0 ns/op	     592 B/op	      15 allocs/op
+PASS
+round 1 arm 5 X2e 2026-12-13T21:31:10Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  390811	       318.6 ns/op	     176 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  508195	       232.6 ns/op	     200 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   15867	      7502 ns/op	    4568 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  416281	       252.9 ns/op	     192 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   12708	      9459 ns/op	    6592 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  173827	       668.1 ns/op	     576 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   17626	      6769 ns/op	    5440 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2231739	        53.90 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	25155038	         4.559 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2543800	        46.43 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1440304	        84.58 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1595649	        74.71 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  223808	       528.3 ns/op	     360 B/op	      11 allocs/op
+BenchmarkPrivate/unopened-2     	  408898	       320.1 ns/op	     264 B/op	       8 allocs/op
+BenchmarkPrivate/lazy-2         	  197331	       630.8 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads8-2       	  191179	       649.9 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads128-2     	  102026	      1239 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/forward-2      	  146520	       863.4 ns/op	     520 B/op	      18 allocs/op
+BenchmarkPrivate/stage-2        	  125312	       916.7 ns/op	     664 B/op	      19 allocs/op
+BenchmarkPrivate/rollback-2     	  149061	       817.0 ns/op	     664 B/op	      19 allocs/op
+PASS
+round 1 arm 6 dup 2026-12-13T21:31:12Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  595028	       183.8 ns/op	     176 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  722094	       220.9 ns/op	     200 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   16813	      7257 ns/op	    4568 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  486937	       244.8 ns/op	     192 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   13021	      9172 ns/op	    6592 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  183454	       633.7 ns/op	     576 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   18135	      6875 ns/op	    5440 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2227856	        53.51 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26249113	         4.559 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2607903	        46.54 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1324426	        95.90 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1388662	        83.15 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  171208	       655.1 ns/op	     360 B/op	      11 allocs/op
+BenchmarkPrivate/unopened-2     	  412346	       340.4 ns/op	     264 B/op	       8 allocs/op
+BenchmarkPrivate/lazy-2         	  181720	       674.9 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads8-2       	  176008	       719.1 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads128-2     	   94492	      1262 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/forward-2      	  146967	       859.1 ns/op	     520 B/op	      18 allocs/op
+BenchmarkPrivate/stage-2        	  128558	       901.6 ns/op	     664 B/op	      19 allocs/op
+BenchmarkPrivate/rollback-2     	  144093	       816.2 ns/op	     664 B/op	      19 allocs/op
+PASS
+round 2 arm 1 dup 2026-12-13T21:31:15Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  574826	       183.3 ns/op	     176 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  543200	       231.3 ns/op	     200 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   16711	      7087 ns/op	    4568 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  438422	       241.9 ns/op	     192 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   12768	      9432 ns/op	    6592 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  177608	       696.9 ns/op	     576 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   17041	      6896 ns/op	    5440 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2226542	        53.21 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26185384	         4.648 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2587437	        46.22 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1613041	        74.71 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1681221	        71.81 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  221754	       516.9 ns/op	     360 B/op	      11 allocs/op
+BenchmarkPrivate/unopened-2     	  420271	       316.2 ns/op	     264 B/op	       8 allocs/op
+BenchmarkPrivate/lazy-2         	  194529	       636.4 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads8-2       	  185304	       660.3 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads128-2     	   96496	      1254 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/forward-2      	  138316	       851.2 ns/op	     520 B/op	      18 allocs/op
+BenchmarkPrivate/stage-2        	  126837	       897.0 ns/op	     664 B/op	      19 allocs/op
+BenchmarkPrivate/rollback-2     	  147972	       809.2 ns/op	     664 B/op	      19 allocs/op
+PASS
+round 2 arm 2 X2e 2026-12-13T21:31:17Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  579045	       183.0 ns/op	     176 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  518824	       240.9 ns/op	     200 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   15732	      7417 ns/op	    4568 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  486165	       225.8 ns/op	     192 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   12991	      9121 ns/op	    6592 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  195438	       629.9 ns/op	     576 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   18958	      6252 ns/op	    5440 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2349355	        51.51 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26608275	         4.509 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2650693	        44.97 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1703704	        70.32 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1635868	        73.64 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  224748	       497.7 ns/op	     360 B/op	      11 allocs/op
+BenchmarkPrivate/unopened-2     	  407274	       294.9 ns/op	     264 B/op	       8 allocs/op
+BenchmarkPrivate/lazy-2         	  192246	       587.9 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads8-2       	  201480	       617.5 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads128-2     	  101601	      1215 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/forward-2      	  153147	       836.2 ns/op	     520 B/op	      18 allocs/op
+BenchmarkPrivate/stage-2        	  138088	       859.8 ns/op	     664 B/op	      19 allocs/op
+BenchmarkPrivate/rollback-2     	  150763	       816.1 ns/op	     664 B/op	      19 allocs/op
+PASS
+round 2 arm 3 F-S3 2026-12-13T21:31:20Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  892330	       128.8 ns/op	     128 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  848106	       164.7 ns/op	     152 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   17311	      6921 ns/op	    4520 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  745779	       161.6 ns/op	     144 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   15058	      7965 ns/op	    6544 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  203692	       551.1 ns/op	     528 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   18397	      6542 ns/op	    6160 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 1641549	        73.32 ns/op	      56 B/op	       2 allocs/op
+BenchmarkOp/measured-2          	26668390	         4.464 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 1888921	        64.22 ns/op	      48 B/op	       1 allocs/op
+BenchmarkOp/hostList-2          	 1266471	        94.61 ns/op	     128 B/op	       5 allocs/op
+BenchmarkOp/nativeList-2        	 2668383	        44.32 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  547298	       236.7 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/unopened-2     	 2482692	        49.24 ns/op	      96 B/op	       2 allocs/op
+BenchmarkPrivate/lazy-2         	  531207	       244.8 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/reads8-2       	  499531	       268.8 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/reads128-2     	  145086	       808.5 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/forward-2      	  490161	       276.8 ns/op	     272 B/op	       7 allocs/op
+BenchmarkPrivate/stage-2        	  251152	       652.7 ns/op	     592 B/op	      15 allocs/op
+BenchmarkPrivate/rollback-2     	  114332	      1061 ns/op	     592 B/op	      15 allocs/op
+PASS
+round 2 arm 4 B4 2026-12-13T21:31:22Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  596928	       186.6 ns/op	     144 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  688665	       211.3 ns/op	     168 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   15474	      7737 ns/op	    4616 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  439244	       232.3 ns/op	     160 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   13780	      8856 ns/op	    6640 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  170374	       699.1 ns/op	     624 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   15522	      7657 ns/op	    6768 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 1000000	       109.9 ns/op	      88 B/op	       2 allocs/op
+BenchmarkOp/measured-2          	24026230	         4.742 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 1234290	        96.73 ns/op	      80 B/op	       1 allocs/op
+BenchmarkOp/hostList-2          	 1000000	       143.6 ns/op	     160 B/op	       5 allocs/op
+BenchmarkOp/nativeList-2        	 1000000	       131.8 ns/op	     136 B/op	       3 allocs/op
+BenchmarkPrivate/eager-2        	  448933	       311.8 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/unopened-2     	 1390485	        85.71 ns/op	     128 B/op	       2 allocs/op
+BenchmarkPrivate/lazy-2         	  423478	       292.3 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/reads8-2       	  431175	       319.7 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/reads128-2     	  143786	       873.9 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/forward-2      	  417548	       331.8 ns/op	     224 B/op	       6 allocs/op
+BenchmarkPrivate/stage-2        	  196651	       630.4 ns/op	     448 B/op	      13 allocs/op
+BenchmarkPrivate/rollback-2     	  214843	       570.0 ns/op	     448 B/op	      13 allocs/op
+PASS
+round 2 arm 5 B1s 2026-12-13T21:31:25Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  651186	       165.4 ns/op	     144 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  646987	       218.7 ns/op	     168 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   15930	      7588 ns/op	    4536 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  455306	       221.9 ns/op	     160 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   13204	      9133 ns/op	    6560 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  165370	       673.6 ns/op	     544 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   17930	      6759 ns/op	    5408 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2328883	        51.38 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26537422	         4.566 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2660787	        44.74 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1528978	        78.75 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1681902	        70.51 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 2 arm 6 B0 2026-12-13T21:31:26Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	 1216099	        98.90 ns/op	      64 B/op	       1 allocs/op
+BenchmarkRun/fixed1-2           	  970545	       144.7 ns/op	      88 B/op	       2 allocs/op
+BenchmarkRun/fixed128-2         	   14410	      8274 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkRun/get1-2             	  888806	       153.2 ns/op	      80 B/op	       2 allocs/op
+BenchmarkRun/get128-2           	   10000	     10349 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkRun/native-2           	  177817	       608.6 ns/op	     464 B/op	       7 allocs/op
+BenchmarkRun/nested-2           	   15570	      7660 ns/op	    5328 B/op	      42 allocs/op
+BenchmarkOp/scan-2              	 2288502	        52.00 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26563117	         4.610 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2740598	        43.64 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1692387	        71.04 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 2879916	        41.10 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 3 arm 1 B1s 2026-12-13T21:31:28Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  897111	       165.8 ns/op	     144 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  756978	       199.9 ns/op	     168 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   17061	      7059 ns/op	    4536 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  674568	       222.4 ns/op	     160 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   13670	      8750 ns/op	    6560 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  195619	       604.1 ns/op	     544 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   18811	      6393 ns/op	    5408 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2346472	        50.86 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26424680	         4.558 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2741498	        43.67 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1679535	        70.88 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1783705	        66.79 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 3 arm 2 B4 2026-12-13T21:31:30Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  634024	       163.4 ns/op	     144 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  578138	       196.1 ns/op	     168 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   16100	      7445 ns/op	    4616 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  616069	       231.9 ns/op	     160 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   12864	      9370 ns/op	    6640 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  171176	       739.9 ns/op	     624 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   15502	      7746 ns/op	    6768 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 1000000	       106.2 ns/op	      88 B/op	       2 allocs/op
+BenchmarkOp/measured-2          	25856496	         4.600 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 1254756	        96.21 ns/op	      80 B/op	       1 allocs/op
+BenchmarkOp/hostList-2          	  941175	       157.4 ns/op	     160 B/op	       5 allocs/op
+BenchmarkOp/nativeList-2        	 1000000	       136.7 ns/op	     136 B/op	       3 allocs/op
+BenchmarkPrivate/eager-2        	  468505	       297.6 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/unopened-2     	 1486299	        80.21 ns/op	     128 B/op	       2 allocs/op
+BenchmarkPrivate/lazy-2         	  489711	       284.9 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/reads8-2       	  427527	       320.7 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/reads128-2     	  135206	       881.5 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/forward-2      	  398102	       353.7 ns/op	     224 B/op	       6 allocs/op
+BenchmarkPrivate/stage-2        	  182181	       664.0 ns/op	     448 B/op	      13 allocs/op
+BenchmarkPrivate/rollback-2     	  205830	       594.1 ns/op	     448 B/op	      13 allocs/op
+PASS
+round 3 arm 3 F-S3 2026-12-13T21:31:32Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  784612	       136.3 ns/op	     128 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  658285	       165.8 ns/op	     152 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   17282	      6931 ns/op	    4520 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  693970	       172.1 ns/op	     144 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   14364	      8350 ns/op	    6544 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  218378	       538.8 ns/op	     528 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   18003	      6711 ns/op	    6160 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 1658116	        72.65 ns/op	      56 B/op	       2 allocs/op
+BenchmarkOp/measured-2          	26890508	         4.481 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 1826204	        65.04 ns/op	      48 B/op	       1 allocs/op
+BenchmarkOp/hostList-2          	 1259332	        96.00 ns/op	     128 B/op	       5 allocs/op
+BenchmarkOp/nativeList-2        	 2530375	        49.12 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  512080	       258.2 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/unopened-2     	 2231733	        53.55 ns/op	      96 B/op	       2 allocs/op
+BenchmarkPrivate/lazy-2         	  556467	       254.5 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/reads8-2       	  503583	       281.1 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/reads128-2     	  144116	       840.9 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/forward-2      	  459688	       276.0 ns/op	     272 B/op	       7 allocs/op
+BenchmarkPrivate/stage-2        	  258841	       520.0 ns/op	     592 B/op	      15 allocs/op
+BenchmarkPrivate/rollback-2     	  268754	       482.5 ns/op	     592 B/op	      15 allocs/op
+PASS
+round 3 arm 4 X2e 2026-12-13T21:31:35Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  683613	       183.8 ns/op	     176 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  529986	       219.8 ns/op	     200 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   16897	      7083 ns/op	    4568 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  464179	       229.4 ns/op	     192 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   13881	      8648 ns/op	    6592 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  194211	       637.6 ns/op	     576 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   18117	      6731 ns/op	    5440 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2226517	        53.88 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	25688823	         4.809 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2521261	        46.58 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1510708	        80.71 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1585924	        75.28 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  204928	       537.8 ns/op	     360 B/op	      11 allocs/op
+BenchmarkPrivate/unopened-2     	  378757	       303.3 ns/op	     264 B/op	       8 allocs/op
+BenchmarkPrivate/lazy-2         	  206320	       598.5 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads8-2       	  191144	       618.5 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads128-2     	  101497	      1189 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/forward-2      	  144766	       854.4 ns/op	     520 B/op	      18 allocs/op
+BenchmarkPrivate/stage-2        	  130780	       921.0 ns/op	     664 B/op	      19 allocs/op
+BenchmarkPrivate/rollback-2     	  132832	       829.6 ns/op	     664 B/op	      19 allocs/op
+PASS
+round 3 arm 5 dup 2026-12-13T21:31:37Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  598963	       177.2 ns/op	     176 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  554101	       209.0 ns/op	     200 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   16846	      7112 ns/op	    4568 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  532972	       224.5 ns/op	     192 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   14208	      8489 ns/op	    6592 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  175666	       634.3 ns/op	     576 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   17751	      6774 ns/op	    5440 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2286283	        52.53 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26169206	         4.495 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2641358	        45.19 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1655619	        72.65 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1733790	        70.18 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  225310	       520.5 ns/op	     360 B/op	      11 allocs/op
+BenchmarkPrivate/unopened-2     	  407452	       320.9 ns/op	     264 B/op	       8 allocs/op
+BenchmarkPrivate/lazy-2         	  189596	       650.5 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads8-2       	  189124	       618.2 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads128-2     	  101377	      1194 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/forward-2      	  153854	       809.9 ns/op	     520 B/op	      18 allocs/op
+BenchmarkPrivate/stage-2        	  135627	       860.3 ns/op	     664 B/op	      19 allocs/op
+BenchmarkPrivate/rollback-2     	  150846	       778.0 ns/op	     664 B/op	      19 allocs/op
+PASS
+round 3 arm 6 B0 2026-12-13T21:31:40Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	 1281141	        93.59 ns/op	      64 B/op	       1 allocs/op
+BenchmarkRun/fixed1-2           	 1000000	       137.2 ns/op	      88 B/op	       2 allocs/op
+BenchmarkRun/fixed128-2         	   14636	      8262 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkRun/get1-2             	  779684	       152.5 ns/op	      80 B/op	       2 allocs/op
+BenchmarkRun/get128-2           	   11335	     10568 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkRun/native-2           	  176988	       590.4 ns/op	     464 B/op	       7 allocs/op
+BenchmarkRun/nested-2           	   16354	      7319 ns/op	    5328 B/op	      42 allocs/op
+BenchmarkOp/scan-2              	 2374360	        49.96 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	25032813	         4.615 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2727920	        43.96 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1545530	        76.75 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 2562348	        46.04 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 4 arm 1 B0 2026-12-13T21:31:41Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	 1267384	        95.66 ns/op	      64 B/op	       1 allocs/op
+BenchmarkRun/fixed1-2           	  996402	       142.1 ns/op	      88 B/op	       2 allocs/op
+BenchmarkRun/fixed128-2         	   14768	      8113 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkRun/get1-2             	  894882	       149.4 ns/op	      80 B/op	       2 allocs/op
+BenchmarkRun/get128-2           	    9621	     10395 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkRun/native-2           	  200931	       556.2 ns/op	     464 B/op	       7 allocs/op
+BenchmarkRun/nested-2           	   16653	      7264 ns/op	    5328 B/op	      42 allocs/op
+BenchmarkOp/scan-2              	 2396314	        50.05 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	25962786	         4.512 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2756426	        43.68 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1711588	        70.06 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 2987071	        39.67 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 4 arm 2 dup 2026-12-13T21:31:43Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  632341	       179.2 ns/op	     176 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  674094	       220.0 ns/op	     200 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   16130	      7303 ns/op	    4568 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  545196	       232.9 ns/op	     192 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   12928	      9222 ns/op	    6592 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  198108	       628.7 ns/op	     576 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   18548	      6418 ns/op	    5440 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2317971	        51.76 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26378455	         4.497 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2635599	        45.94 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1543094	        79.03 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1598234	        75.15 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  214696	       523.8 ns/op	     360 B/op	      11 allocs/op
+BenchmarkPrivate/unopened-2     	  432588	       308.2 ns/op	     264 B/op	       8 allocs/op
+BenchmarkPrivate/lazy-2         	  188200	       624.4 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads8-2       	  172154	       647.8 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads128-2     	  100474	      1226 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/forward-2      	  150948	       829.6 ns/op	     520 B/op	      18 allocs/op
+BenchmarkPrivate/stage-2        	  137606	       888.1 ns/op	     664 B/op	      19 allocs/op
+BenchmarkPrivate/rollback-2     	  144300	       814.9 ns/op	     664 B/op	      19 allocs/op
+PASS
+round 4 arm 3 X2e 2026-12-13T21:31:45Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  554112	       183.3 ns/op	     176 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  534481	       211.6 ns/op	     200 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   16956	      7097 ns/op	    4568 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  449010	       233.9 ns/op	     192 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   13992	      8598 ns/op	    6592 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  186319	       610.0 ns/op	     576 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   18022	      6586 ns/op	    5440 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2304790	        51.93 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26636578	         4.532 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2604032	        46.03 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1646797	        71.94 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1781782	        67.51 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  234610	       504.4 ns/op	     360 B/op	      11 allocs/op
+BenchmarkPrivate/unopened-2     	  432081	       307.1 ns/op	     264 B/op	       8 allocs/op
+BenchmarkPrivate/lazy-2         	  207918	       613.1 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads8-2       	  196023	       625.4 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads128-2     	  101190	      1209 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/forward-2      	  149496	       833.6 ns/op	     520 B/op	      18 allocs/op
+BenchmarkPrivate/stage-2        	  136993	       870.1 ns/op	     664 B/op	      19 allocs/op
+BenchmarkPrivate/rollback-2     	  155342	       780.3 ns/op	     664 B/op	      19 allocs/op
+PASS
+round 4 arm 4 F-S3 2026-12-13T21:31:48Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	 1000000	       130.8 ns/op	     128 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  958083	       170.9 ns/op	     152 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   17311	      6946 ns/op	    4520 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  671062	       167.4 ns/op	     144 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   14641	      8239 ns/op	    6544 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  217378	       579.6 ns/op	     528 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   16413	      7225 ns/op	    6160 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 1572038	        76.29 ns/op	      56 B/op	       2 allocs/op
+BenchmarkOp/measured-2          	26563851	         4.597 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 1736383	        68.81 ns/op	      48 B/op	       1 allocs/op
+BenchmarkOp/hostList-2          	 1000000	       102.4 ns/op	     128 B/op	       5 allocs/op
+BenchmarkOp/nativeList-2        	 2599317	        45.55 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  544268	       243.5 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/unopened-2     	 2411520	        49.30 ns/op	      96 B/op	       2 allocs/op
+BenchmarkPrivate/lazy-2         	  563236	       248.6 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/reads8-2       	  500572	       274.7 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/reads128-2     	  147342	       811.0 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/forward-2      	  455313	       287.8 ns/op	     272 B/op	       7 allocs/op
+BenchmarkPrivate/stage-2        	  248618	       516.7 ns/op	     592 B/op	      15 allocs/op
+BenchmarkPrivate/rollback-2     	  269085	       494.4 ns/op	     592 B/op	      15 allocs/op
+PASS
+round 4 arm 5 B4 2026-12-13T21:31:50Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  655930	       167.8 ns/op	     144 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  749355	       202.1 ns/op	     168 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   16834	      7144 ns/op	    4616 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  688220	       213.4 ns/op	     160 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   13849	      8693 ns/op	    6640 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  175554	       662.1 ns/op	     624 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   16117	      7426 ns/op	    6768 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 1000000	       104.8 ns/op	      88 B/op	       2 allocs/op
+BenchmarkOp/measured-2          	25682182	         4.580 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 1211742	        98.80 ns/op	      80 B/op	       1 allocs/op
+BenchmarkOp/hostList-2          	  943272	       152.6 ns/op	     160 B/op	       5 allocs/op
+BenchmarkOp/nativeList-2        	 1000000	       134.3 ns/op	     136 B/op	       3 allocs/op
+BenchmarkPrivate/eager-2        	  446192	       309.8 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/unopened-2     	 1317460	        90.61 ns/op	     128 B/op	       2 allocs/op
+BenchmarkPrivate/lazy-2         	  454681	       308.9 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/reads8-2       	  423367	       336.2 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/reads128-2     	  132892	       912.1 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/forward-2      	  398792	       333.8 ns/op	     224 B/op	       6 allocs/op
+BenchmarkPrivate/stage-2        	  199894	       600.8 ns/op	     448 B/op	      13 allocs/op
+BenchmarkPrivate/rollback-2     	  227440	       548.4 ns/op	     448 B/op	      13 allocs/op
+PASS
+round 4 arm 6 B1s 2026-12-13T21:31:53Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  676914	       161.5 ns/op	     144 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  652040	       197.3 ns/op	     168 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   17492	      6851 ns/op	    4536 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  695803	       211.0 ns/op	     160 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   14044	      8500 ns/op	    6560 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  203666	       580.9 ns/op	     544 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   19080	      6351 ns/op	    5408 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2361360	        51.15 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26545002	         4.568 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2698640	        44.40 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1628950	        73.18 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1660555	        71.81 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 5 arm 1 B4 2026-12-13T21:31:54Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  635887	       165.4 ns/op	     144 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  699589	       205.6 ns/op	     168 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   16393	      7280 ns/op	    4616 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  532297	       212.2 ns/op	     160 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   13491	      8822 ns/op	    6640 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  162916	       679.8 ns/op	     624 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   16107	      7557 ns/op	    6768 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 1000000	       104.9 ns/op	      88 B/op	       2 allocs/op
+BenchmarkOp/measured-2          	26916644	         4.508 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 1298293	        91.95 ns/op	      80 B/op	       1 allocs/op
+BenchmarkOp/hostList-2          	 1000000	       144.9 ns/op	     160 B/op	       5 allocs/op
+BenchmarkOp/nativeList-2        	 1000000	       132.7 ns/op	     136 B/op	       3 allocs/op
+BenchmarkPrivate/eager-2        	  455140	       298.1 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/unopened-2     	 1367232	        87.18 ns/op	     128 B/op	       2 allocs/op
+BenchmarkPrivate/lazy-2         	  476473	       294.7 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/reads8-2       	  428061	       328.0 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/reads128-2     	  137284	       878.2 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/forward-2      	  398097	       334.9 ns/op	     224 B/op	       6 allocs/op
+BenchmarkPrivate/stage-2        	  190581	       621.1 ns/op	     448 B/op	      13 allocs/op
+BenchmarkPrivate/rollback-2     	  190683	       583.3 ns/op	     448 B/op	      13 allocs/op
+PASS
+round 5 arm 2 F-S3 2026-12-13T21:31:57Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  779052	       135.6 ns/op	     128 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  890593	       168.9 ns/op	     152 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   16736	      7154 ns/op	    4520 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  675991	       177.6 ns/op	     144 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   14251	      8421 ns/op	    6544 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  204078	       568.7 ns/op	     528 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   16840	      7075 ns/op	    6160 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 1582278	        75.44 ns/op	      56 B/op	       2 allocs/op
+BenchmarkOp/measured-2          	26283602	         4.604 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 1813413	        66.57 ns/op	      48 B/op	       1 allocs/op
+BenchmarkOp/hostList-2          	 1209846	        98.93 ns/op	     128 B/op	       5 allocs/op
+BenchmarkOp/nativeList-2        	 2613966	        45.80 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  557912	       246.3 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/unopened-2     	 2384214	        49.18 ns/op	      96 B/op	       2 allocs/op
+BenchmarkPrivate/lazy-2         	  575872	       242.8 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/reads8-2       	  530210	       271.7 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/reads128-2     	  153126	       821.4 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/forward-2      	  427724	       283.7 ns/op	     272 B/op	       7 allocs/op
+BenchmarkPrivate/stage-2        	  231812	       519.1 ns/op	     592 B/op	      15 allocs/op
+BenchmarkPrivate/rollback-2     	  268285	       493.1 ns/op	     592 B/op	      15 allocs/op
+PASS
+round 5 arm 3 X2e 2026-12-13T21:32:00Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  624403	       180.2 ns/op	     176 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  516100	       223.2 ns/op	     200 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   15902	      7436 ns/op	    4568 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  475670	       233.0 ns/op	     192 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   13765	      8721 ns/op	    6592 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  193942	       615.5 ns/op	     576 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   17862	      6656 ns/op	    5440 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2288216	        52.74 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26388368	         4.489 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2632995	        45.54 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1604638	        75.15 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1688646	        71.32 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  226027	       492.9 ns/op	     360 B/op	      11 allocs/op
+BenchmarkPrivate/unopened-2     	  418604	       300.4 ns/op	     264 B/op	       8 allocs/op
+BenchmarkPrivate/lazy-2         	  200100	       603.9 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads8-2       	  184424	       662.3 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads128-2     	   99511	      1205 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/forward-2      	  153199	       817.8 ns/op	     520 B/op	      18 allocs/op
+BenchmarkPrivate/stage-2        	  139168	       854.8 ns/op	     664 B/op	      19 allocs/op
+BenchmarkPrivate/rollback-2     	  153177	       793.4 ns/op	     664 B/op	      19 allocs/op
+PASS
+round 5 arm 4 dup 2026-12-13T21:32:02Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  589498	       188.4 ns/op	     176 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  465522	       221.6 ns/op	     200 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   15825	      7426 ns/op	    4568 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  625393	       236.2 ns/op	     192 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   13621	      8927 ns/op	    6592 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  165421	       658.0 ns/op	     576 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   18780	      6308 ns/op	    5440 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2296950	        52.48 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26083412	         4.527 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2618866	        45.47 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1645213	        72.64 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1682648	        71.14 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  216729	       518.2 ns/op	     360 B/op	      11 allocs/op
+BenchmarkPrivate/unopened-2     	  430408	       309.4 ns/op	     264 B/op	       8 allocs/op
+BenchmarkPrivate/lazy-2         	  185592	       644.7 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads8-2       	  165481	       668.6 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads128-2     	   96806	      1264 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/forward-2      	  139191	       839.9 ns/op	     520 B/op	      18 allocs/op
+BenchmarkPrivate/stage-2        	  127866	       891.8 ns/op	     664 B/op	      19 allocs/op
+BenchmarkPrivate/rollback-2     	  147211	       799.8 ns/op	     664 B/op	      19 allocs/op
+PASS
+round 5 arm 5 B0 2026-12-13T21:32:05Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	 1220553	        98.74 ns/op	      64 B/op	       1 allocs/op
+BenchmarkRun/fixed1-2           	 1000000	       147.2 ns/op	      88 B/op	       2 allocs/op
+BenchmarkRun/fixed128-2         	   14344	      8342 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkRun/get1-2             	  798757	       152.8 ns/op	      80 B/op	       2 allocs/op
+BenchmarkRun/get128-2           	   10000	     10744 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkRun/native-2           	  204537	       605.5 ns/op	     464 B/op	       7 allocs/op
+BenchmarkRun/nested-2           	   16401	      7305 ns/op	    5328 B/op	      42 allocs/op
+BenchmarkOp/scan-2              	 2330347	        52.84 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26261797	         4.594 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2683269	        44.48 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1610066	        74.20 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 2842652	        44.23 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 5 arm 6 B1s 2026-12-13T21:32:06Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  689539	       160.9 ns/op	     144 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  749160	       203.8 ns/op	     168 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   16408	      7284 ns/op	    4536 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  449128	       225.9 ns/op	     160 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   12998	      9095 ns/op	    6560 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  186262	       648.5 ns/op	     544 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   17006	      6990 ns/op	    5408 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2221729	        52.49 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26286487	         4.623 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2689374	        44.26 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1641775	        75.16 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1618839	        73.29 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 6 arm 1 B1s 2026-12-13T21:32:08Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  914314	       172.4 ns/op	     144 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  620916	       408.5 ns/op	     168 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   14863	      7725 ns/op	    4536 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  451905	       226.4 ns/op	     160 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   13315	      8969 ns/op	    6560 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  201644	       603.7 ns/op	     544 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   18615	      6476 ns/op	    5408 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2343469	        51.08 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26070900	         4.554 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2728359	        43.97 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1628474	        75.47 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1492130	        82.23 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 6 arm 2 B0 2026-12-13T21:32:09Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	 1000000	       134.9 ns/op	      64 B/op	       1 allocs/op
+BenchmarkRun/fixed1-2           	  950306	       160.5 ns/op	      88 B/op	       2 allocs/op
+BenchmarkRun/fixed128-2         	   13401	      8936 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkRun/get1-2             	  762945	       156.7 ns/op	      80 B/op	       2 allocs/op
+BenchmarkRun/get128-2           	    9310	     10991 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkRun/native-2           	  171140	       626.6 ns/op	     464 B/op	       7 allocs/op
+BenchmarkRun/nested-2           	   15712	      7507 ns/op	    5328 B/op	      42 allocs/op
+BenchmarkOp/scan-2              	 2329936	        51.74 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	25821494	         4.516 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2746612	        43.98 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1524633	        79.16 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 2721666	        43.94 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 6 arm 3 dup 2026-12-13T21:32:11Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  632466	       183.5 ns/op	     176 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  563467	       229.1 ns/op	     200 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   16393	      7376 ns/op	    4568 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  499990	       250.2 ns/op	     192 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   12666	      9675 ns/op	    6592 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  179882	       667.6 ns/op	     576 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   17586	      6771 ns/op	    5440 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2251758	        53.31 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26746406	         4.602 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2615278	        46.12 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1557620	        76.24 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1660473	        71.81 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  227980	       519.4 ns/op	     360 B/op	      11 allocs/op
+BenchmarkPrivate/unopened-2     	  381224	       323.2 ns/op	     264 B/op	       8 allocs/op
+BenchmarkPrivate/lazy-2         	  190081	       626.9 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads8-2       	  180022	       676.8 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads128-2     	  101032	      1262 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/forward-2      	  139712	       891.6 ns/op	     520 B/op	      18 allocs/op
+BenchmarkPrivate/stage-2        	  126774	       934.5 ns/op	     664 B/op	      19 allocs/op
+BenchmarkPrivate/rollback-2     	  144500	       839.2 ns/op	     664 B/op	      19 allocs/op
+PASS
+round 6 arm 4 X2e 2026-12-13T21:32:13Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  592701	       191.1 ns/op	     176 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  554293	       229.2 ns/op	     200 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   16280	      7347 ns/op	    4568 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  479113	       242.6 ns/op	     192 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   12886	      9270 ns/op	    6592 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  177176	       670.1 ns/op	     576 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   17895	      6771 ns/op	    5440 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2238440	        53.81 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26664686	         4.592 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2589256	        47.04 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1538389	        77.11 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1681009	        71.41 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  224901	       512.7 ns/op	     360 B/op	      11 allocs/op
+BenchmarkPrivate/unopened-2     	  409473	       314.9 ns/op	     264 B/op	       8 allocs/op
+BenchmarkPrivate/lazy-2         	  178174	       643.2 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads8-2       	  178754	       674.5 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads128-2     	   97435	      1227 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/forward-2      	  144232	       885.3 ns/op	     520 B/op	      18 allocs/op
+BenchmarkPrivate/stage-2        	  122752	       897.6 ns/op	     664 B/op	      19 allocs/op
+BenchmarkPrivate/rollback-2     	  146390	       843.1 ns/op	     664 B/op	      19 allocs/op
+PASS
+round 6 arm 5 F-S3 2026-12-13T21:32:16Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  787358	       141.6 ns/op	     128 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  602421	       176.4 ns/op	     152 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   16456	      7199 ns/op	    4520 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  569732	       179.3 ns/op	     144 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   14007	      8621 ns/op	    6544 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  189338	       595.6 ns/op	     528 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   16623	      7151 ns/op	    6160 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 1536468	        77.05 ns/op	      56 B/op	       2 allocs/op
+BenchmarkOp/measured-2          	25799976	         4.586 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 1754254	        68.39 ns/op	      48 B/op	       1 allocs/op
+BenchmarkOp/hostList-2          	 1204700	        99.65 ns/op	     128 B/op	       5 allocs/op
+BenchmarkOp/nativeList-2        	 2561458	        46.61 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  559407	       248.7 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/unopened-2     	 2331106	        52.05 ns/op	      96 B/op	       2 allocs/op
+BenchmarkPrivate/lazy-2         	  571234	       247.9 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/reads8-2       	  465145	       283.0 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/reads128-2     	  147006	       844.6 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/forward-2      	  383881	       292.0 ns/op	     272 B/op	       7 allocs/op
+BenchmarkPrivate/stage-2        	  226726	       564.8 ns/op	     592 B/op	      15 allocs/op
+BenchmarkPrivate/rollback-2     	  224736	       530.1 ns/op	     592 B/op	      15 allocs/op
+PASS
+round 6 arm 6 B4 2026-12-13T21:32:18Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  643761	       167.3 ns/op	     144 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  761662	       207.6 ns/op	     168 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   15873	      7586 ns/op	    4616 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  474378	       229.4 ns/op	     160 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   12530	      9496 ns/op	    6640 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  167835	       737.9 ns/op	     624 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   14865	      8127 ns/op	    6768 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 1000000	       110.8 ns/op	      88 B/op	       2 allocs/op
+BenchmarkOp/measured-2          	25567044	         4.566 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 1223266	        97.57 ns/op	      80 B/op	       1 allocs/op
+BenchmarkOp/hostList-2          	 1000000	       151.3 ns/op	     160 B/op	       5 allocs/op
+BenchmarkOp/nativeList-2        	 1000000	       138.6 ns/op	     136 B/op	       3 allocs/op
+BenchmarkPrivate/eager-2        	  447066	       314.2 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/unopened-2     	 1328869	        90.54 ns/op	     128 B/op	       2 allocs/op
+BenchmarkPrivate/lazy-2         	  456765	       309.1 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/reads8-2       	  418646	       337.2 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/reads128-2     	  143791	       884.5 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/forward-2      	  409561	       351.1 ns/op	     224 B/op	       6 allocs/op
+BenchmarkPrivate/stage-2        	  175953	       653.5 ns/op	     448 B/op	      13 allocs/op
+BenchmarkPrivate/rollback-2     	  212386	       587.9 ns/op	     448 B/op	      13 allocs/op
+PASS
+round 7 arm 1 F-S3 2026-12-13T21:32:21Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  758173	       138.9 ns/op	     128 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  856708	       176.4 ns/op	     152 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   16299	      7349 ns/op	    4520 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  645806	       184.5 ns/op	     144 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   13711	      8774 ns/op	    6544 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  178599	       614.9 ns/op	     528 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   16129	      7340 ns/op	    6160 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 1526349	        77.55 ns/op	      56 B/op	       2 allocs/op
+BenchmarkOp/measured-2          	26226165	         4.561 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 1807153	        66.56 ns/op	      48 B/op	       1 allocs/op
+BenchmarkOp/hostList-2          	 1000000	       100.9 ns/op	     128 B/op	       5 allocs/op
+BenchmarkOp/nativeList-2        	 2614934	        47.73 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  465793	       266.5 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/unopened-2     	 2043415	        58.14 ns/op	      96 B/op	       2 allocs/op
+BenchmarkPrivate/lazy-2         	  477627	       267.1 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/reads8-2       	  440218	       285.6 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/reads128-2     	  148682	       830.3 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/forward-2      	  412524	       309.7 ns/op	     272 B/op	       7 allocs/op
+BenchmarkPrivate/stage-2        	  225848	       574.7 ns/op	     592 B/op	      15 allocs/op
+BenchmarkPrivate/rollback-2     	  239552	       536.3 ns/op	     592 B/op	      15 allocs/op
+PASS
+round 7 arm 2 X2e 2026-12-13T21:32:24Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  546364	       197.9 ns/op	     176 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  689109	       241.3 ns/op	     200 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   15853	      7424 ns/op	    4568 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  437437	       251.7 ns/op	     192 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   10000	     22179 ns/op	    6592 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  138211	       847.6 ns/op	     576 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   17704	      6693 ns/op	    5440 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2248119	        53.74 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26404330	         4.588 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2559242	        45.92 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1492647	        78.67 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1624748	        73.34 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  236119	       517.3 ns/op	     360 B/op	      11 allocs/op
+BenchmarkPrivate/unopened-2     	  424077	       321.4 ns/op	     264 B/op	       8 allocs/op
+BenchmarkPrivate/lazy-2         	  191474	       632.8 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads8-2       	  176462	       687.5 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads128-2     	   96980	      1260 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/forward-2      	  139330	       881.4 ns/op	     520 B/op	      18 allocs/op
+BenchmarkPrivate/stage-2        	  124137	       913.4 ns/op	     664 B/op	      19 allocs/op
+BenchmarkPrivate/rollback-2     	  141951	       817.5 ns/op	     664 B/op	      19 allocs/op
+PASS
+round 7 arm 3 dup 2026-12-13T21:32:26Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  537553	       188.5 ns/op	     176 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  524026	       223.5 ns/op	     200 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   16228	      7525 ns/op	    4568 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  424821	       244.0 ns/op	     192 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   12916	      9407 ns/op	    6592 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  179749	       656.2 ns/op	     576 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   17769	      6750 ns/op	    5440 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2206831	        53.76 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26323726	         4.596 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2636263	        46.13 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1535650	        78.22 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1569709	        75.57 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  223360	       536.1 ns/op	     360 B/op	      11 allocs/op
+BenchmarkPrivate/unopened-2     	  396415	       327.7 ns/op	     264 B/op	       8 allocs/op
+BenchmarkPrivate/lazy-2         	  184318	       656.3 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads8-2       	  173821	       680.2 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads128-2     	   91222	      1253 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/forward-2      	  143988	       892.8 ns/op	     520 B/op	      18 allocs/op
+BenchmarkPrivate/stage-2        	  130656	       920.3 ns/op	     664 B/op	      19 allocs/op
+BenchmarkPrivate/rollback-2     	  146132	       831.1 ns/op	     664 B/op	      19 allocs/op
+PASS
+round 7 arm 4 B0 2026-12-13T21:32:29Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	 1000000	       101.7 ns/op	      64 B/op	       1 allocs/op
+BenchmarkRun/fixed1-2           	  954273	       148.7 ns/op	      88 B/op	       2 allocs/op
+BenchmarkRun/fixed128-2         	   14203	      8566 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkRun/get1-2             	  822010	       156.7 ns/op	      80 B/op	       2 allocs/op
+BenchmarkRun/get128-2           	   11010	     10923 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkRun/native-2           	  180002	       614.1 ns/op	     464 B/op	       7 allocs/op
+BenchmarkRun/nested-2           	   16171	      7402 ns/op	    5328 B/op	      42 allocs/op
+BenchmarkOp/scan-2              	 2325400	        51.28 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26551362	         4.558 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2748394	        43.70 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1571889	        76.42 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 2712032	        44.56 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 7 arm 5 B1s 2026-12-13T21:32:30Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  674235	       169.4 ns/op	     144 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  636406	       214.1 ns/op	     168 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   16017	      7484 ns/op	    4536 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  498752	       224.7 ns/op	     160 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   13029	      9291 ns/op	    6560 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  181233	       652.6 ns/op	     544 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   18036	      6619 ns/op	    5408 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2351246	        50.97 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26275212	         4.577 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2753221	        43.74 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1632616	        75.16 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1661612	        71.42 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 7 arm 6 B4 2026-12-13T21:32:32Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  863852	       165.8 ns/op	     144 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  719280	       207.0 ns/op	     168 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   15553	      7718 ns/op	    4616 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  544700	       239.3 ns/op	     160 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   12979	      9375 ns/op	    6640 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  165807	       726.2 ns/op	     624 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   15225	      7874 ns/op	    6768 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 1000000	       108.2 ns/op	      88 B/op	       2 allocs/op
+BenchmarkOp/measured-2          	26012266	         4.567 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 1000000	       100.7 ns/op	      80 B/op	       1 allocs/op
+BenchmarkOp/hostList-2          	  861063	       150.0 ns/op	     160 B/op	       5 allocs/op
+BenchmarkOp/nativeList-2        	  842449	       137.0 ns/op	     136 B/op	       3 allocs/op
+BenchmarkPrivate/eager-2        	  470487	       306.0 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/unopened-2     	 1391516	        84.88 ns/op	     128 B/op	       2 allocs/op
+BenchmarkPrivate/lazy-2         	  482661	       302.2 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/reads8-2       	  419414	       339.6 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/reads128-2     	  140356	       893.5 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/forward-2      	  416581	       344.7 ns/op	     224 B/op	       6 allocs/op
+BenchmarkPrivate/stage-2        	  178236	       650.1 ns/op	     448 B/op	      13 allocs/op
+BenchmarkPrivate/rollback-2     	  201576	       621.0 ns/op	     448 B/op	      13 allocs/op
+PASS
+round 8 arm 1 B4 2026-12-13T21:32:34Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  688854	       173.4 ns/op	     144 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  664513	       208.7 ns/op	     168 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   16226	      7431 ns/op	    4616 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  476631	       223.9 ns/op	     160 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   12724	      9455 ns/op	    6640 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  165369	       728.1 ns/op	     624 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   15543	      7693 ns/op	    6768 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 1000000	       105.0 ns/op	      88 B/op	       2 allocs/op
+BenchmarkOp/measured-2          	25342299	         4.582 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 1233816	        96.99 ns/op	      80 B/op	       1 allocs/op
+BenchmarkOp/hostList-2          	 1000000	       165.8 ns/op	     160 B/op	       5 allocs/op
+BenchmarkOp/nativeList-2        	  667677	       169.4 ns/op	     136 B/op	       3 allocs/op
+BenchmarkPrivate/eager-2        	  434592	       335.0 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/unopened-2     	 1387795	        86.54 ns/op	     128 B/op	       2 allocs/op
+BenchmarkPrivate/lazy-2         	  457861	       291.4 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/reads8-2       	  423292	       327.1 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/reads128-2     	  143713	       867.7 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/forward-2      	  415782	       345.8 ns/op	     224 B/op	       6 allocs/op
+BenchmarkPrivate/stage-2        	  195417	       627.4 ns/op	     448 B/op	      13 allocs/op
+BenchmarkPrivate/rollback-2     	  218401	       574.7 ns/op	     448 B/op	      13 allocs/op
+PASS
+round 8 arm 2 B1s 2026-12-13T21:32:37Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  719640	       166.6 ns/op	     144 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  629769	       197.7 ns/op	     168 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   16965	      7101 ns/op	    4536 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  452644	       235.6 ns/op	     160 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   13408	      8913 ns/op	    6560 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  193982	       606.3 ns/op	     544 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   18722	      8860 ns/op	    5408 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 1000000	       108.1 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	20717074	         5.530 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2786379	        43.39 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1528345	        79.00 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1638253	        73.12 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 8 arm 3 B0 2026-12-13T21:32:39Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	 1000000	       101.8 ns/op	      64 B/op	       1 allocs/op
+BenchmarkRun/fixed1-2           	  923401	       148.2 ns/op	      88 B/op	       2 allocs/op
+BenchmarkRun/fixed128-2         	   14349	      8378 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkRun/get1-2             	  689588	       156.6 ns/op	      80 B/op	       2 allocs/op
+BenchmarkRun/get128-2           	   11017	     11039 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkRun/native-2           	  183241	       575.0 ns/op	     464 B/op	       7 allocs/op
+BenchmarkRun/nested-2           	   17169	      7015 ns/op	    5328 B/op	      42 allocs/op
+BenchmarkOp/scan-2              	 2404389	        50.30 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26550140	         4.529 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2758078	        43.51 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1729410	        69.21 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 3010851	        40.44 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 8 arm 4 dup 2026-12-13T21:32:40Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  642927	       177.9 ns/op	     176 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  619621	       209.1 ns/op	     200 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   16545	      7193 ns/op	    4568 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  537086	       223.1 ns/op	     192 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   14323	      8445 ns/op	    6592 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  198842	       603.3 ns/op	     576 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   18625	      6418 ns/op	    5440 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2296176	        52.29 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	25737955	         4.515 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2678822	        44.57 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1661168	        75.05 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1745893	        68.55 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  228668	       492.6 ns/op	     360 B/op	      11 allocs/op
+BenchmarkPrivate/unopened-2     	  436449	       297.2 ns/op	     264 B/op	       8 allocs/op
+BenchmarkPrivate/lazy-2         	  184082	       591.8 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads8-2       	  194154	       643.1 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads128-2     	  103465	      1229 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/forward-2      	  131576	       862.9 ns/op	     520 B/op	      18 allocs/op
+BenchmarkPrivate/stage-2        	  130988	       854.6 ns/op	     664 B/op	      19 allocs/op
+BenchmarkPrivate/rollback-2     	  142803	       801.6 ns/op	     664 B/op	      19 allocs/op
+PASS
+round 8 arm 5 X2e 2026-12-13T21:32:42Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  599661	       181.7 ns/op	     176 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  526392	       222.6 ns/op	     200 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   16017	      7613 ns/op	    4568 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  510014	       231.5 ns/op	     192 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   13872	      8639 ns/op	    6592 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  192636	       640.2 ns/op	     576 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   18952	      6251 ns/op	    5440 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2350272	        51.14 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	27109454	         4.441 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2707972	        44.31 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1721994	        69.43 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1775430	        69.45 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  226665	       516.2 ns/op	     360 B/op	      11 allocs/op
+BenchmarkPrivate/unopened-2     	  424928	       315.0 ns/op	     264 B/op	       8 allocs/op
+BenchmarkPrivate/lazy-2         	  196959	       583.5 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads8-2       	  199531	       603.8 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads128-2     	  103656	      1169 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/forward-2      	  159600	       784.6 ns/op	     520 B/op	      18 allocs/op
+BenchmarkPrivate/stage-2        	  144194	       819.6 ns/op	     664 B/op	      19 allocs/op
+BenchmarkPrivate/rollback-2     	  160376	       742.6 ns/op	     664 B/op	      19 allocs/op
+PASS
+round 8 arm 6 F-S3 2026-12-13T21:32:45Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  805548	       128.0 ns/op	     128 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  903585	       170.9 ns/op	     152 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   16964	      6985 ns/op	    4520 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  892470	       162.7 ns/op	     144 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   15446	      7778 ns/op	    6544 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  228248	       523.2 ns/op	     528 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   17212	      6777 ns/op	    6160 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 1577427	        75.62 ns/op	      56 B/op	       2 allocs/op
+BenchmarkOp/measured-2          	26761072	         4.484 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 1879104	        64.06 ns/op	      48 B/op	       1 allocs/op
+BenchmarkOp/hostList-2          	 1315753	        93.03 ns/op	     128 B/op	       5 allocs/op
+BenchmarkOp/nativeList-2        	 2800773	        43.08 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  517027	       267.0 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/unopened-2     	 2195526	        55.94 ns/op	      96 B/op	       2 allocs/op
+BenchmarkPrivate/lazy-2         	  443964	       262.7 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/reads8-2       	  472882	       276.2 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/reads128-2     	  121810	       838.3 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/forward-2      	  425299	       282.7 ns/op	     272 B/op	       7 allocs/op
+BenchmarkPrivate/stage-2        	  245781	       490.2 ns/op	     592 B/op	      15 allocs/op
+BenchmarkPrivate/rollback-2     	  253598	       466.2 ns/op	     592 B/op	      15 allocs/op
+PASS
+round 9 arm 1 X2e 2026-12-13T21:32:48Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  652203	       171.8 ns/op	     176 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  548832	       207.7 ns/op	     200 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   17468	      6870 ns/op	    4568 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  488048	       246.2 ns/op	     192 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   12972	      9229 ns/op	    6592 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  172933	       640.4 ns/op	     576 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   18548	      6376 ns/op	    5440 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2291982	        51.84 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	25192882	         4.491 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2683732	        44.69 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1725702	        69.27 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1576262	        76.14 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  218756	       539.7 ns/op	     360 B/op	      11 allocs/op
+BenchmarkPrivate/unopened-2     	  402504	       321.5 ns/op	     264 B/op	       8 allocs/op
+BenchmarkPrivate/lazy-2         	  196596	       600.7 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads8-2       	  199854	       605.7 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads128-2     	  104643	      1169 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/forward-2      	  156322	       796.7 ns/op	     520 B/op	      18 allocs/op
+BenchmarkPrivate/stage-2        	  141854	       837.7 ns/op	     664 B/op	      19 allocs/op
+BenchmarkPrivate/rollback-2     	  157492	       751.8 ns/op	     664 B/op	      19 allocs/op
+PASS
+round 9 arm 2 dup 2026-12-13T21:32:50Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  637858	       178.6 ns/op	     176 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  514917	       233.3 ns/op	     200 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   16024	      7541 ns/op	    4568 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  456252	       231.6 ns/op	     192 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   14103	      8489 ns/op	    6592 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  195823	       596.2 ns/op	     576 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   19244	      6230 ns/op	    5440 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2343429	        51.32 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26542065	         4.444 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2673000	        44.46 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1666504	        70.66 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1836564	        65.16 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  247353	       483.9 ns/op	     360 B/op	      11 allocs/op
+BenchmarkPrivate/unopened-2     	  401062	       318.6 ns/op	     264 B/op	       8 allocs/op
+BenchmarkPrivate/lazy-2         	  173054	       660.9 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads8-2       	  173553	       632.3 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads128-2     	  102760	      1160 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/forward-2      	  159771	       786.4 ns/op	     520 B/op	      18 allocs/op
+BenchmarkPrivate/stage-2        	  142578	       820.8 ns/op	     664 B/op	      19 allocs/op
+BenchmarkPrivate/rollback-2     	  159465	       745.5 ns/op	     664 B/op	      19 allocs/op
+PASS
+round 9 arm 3 B0 2026-12-13T21:32:52Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	 1253710	        96.55 ns/op	      64 B/op	       1 allocs/op
+BenchmarkRun/fixed1-2           	  987349	       145.7 ns/op	      88 B/op	       2 allocs/op
+BenchmarkRun/fixed128-2         	   14306	      8271 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkRun/get1-2             	  835224	       143.9 ns/op	      80 B/op	       2 allocs/op
+BenchmarkRun/get128-2           	   12174	      9853 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkRun/native-2           	  209394	       549.2 ns/op	     464 B/op	       7 allocs/op
+BenchmarkRun/nested-2           	   17392	      6989 ns/op	    5328 B/op	      42 allocs/op
+BenchmarkOp/scan-2              	 2322631	        50.48 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26935778	         4.466 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2792756	        43.66 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1500183	        78.23 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 2668297	        43.85 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 9 arm 4 B1s 2026-12-13T21:32:54Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  679838	       158.8 ns/op	     144 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  715189	       194.4 ns/op	     168 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   16647	      7152 ns/op	    4536 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  483140	       210.3 ns/op	     160 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   14442	      8327 ns/op	    6560 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  210223	       575.4 ns/op	     544 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   19556	      6267 ns/op	    5408 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2310889	        51.70 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	25973091	         4.509 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2769049	        43.08 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1762796	        67.82 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1870794	        64.25 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 9 arm 5 B4 2026-12-13T21:32:55Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  691990	       161.5 ns/op	     144 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  597670	       200.0 ns/op	     168 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   16915	      7062 ns/op	    4616 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  587649	       203.3 ns/op	     160 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   14204	      8463 ns/op	    6640 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  182092	       640.2 ns/op	     624 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   16610	      7233 ns/op	    6768 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 1000000	       100.2 ns/op	      88 B/op	       2 allocs/op
+BenchmarkOp/measured-2          	26876956	         4.439 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 1316769	        90.81 ns/op	      80 B/op	       1 allocs/op
+BenchmarkOp/hostList-2          	 1000000	       142.7 ns/op	     160 B/op	       5 allocs/op
+BenchmarkOp/nativeList-2        	 1000000	       125.7 ns/op	     136 B/op	       3 allocs/op
+BenchmarkPrivate/eager-2        	  487977	       281.1 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/unopened-2     	 1514984	        80.56 ns/op	     128 B/op	       2 allocs/op
+BenchmarkPrivate/lazy-2         	  443930	       304.4 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/reads8-2       	  414656	       337.7 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/reads128-2     	  141668	       884.5 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/forward-2      	  432146	       332.7 ns/op	     224 B/op	       6 allocs/op
+BenchmarkPrivate/stage-2        	  202609	       610.3 ns/op	     448 B/op	      13 allocs/op
+BenchmarkPrivate/rollback-2     	  189714	       609.2 ns/op	     448 B/op	      13 allocs/op
+PASS
+round 9 arm 6 F-S3 2026-12-13T21:32:58Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  781737	       139.4 ns/op	     128 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  653713	       162.1 ns/op	     152 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   17808	      6771 ns/op	    4520 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  943519	       160.6 ns/op	     144 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   15063	      7945 ns/op	    6544 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  216675	       524.9 ns/op	     528 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   18166	      6707 ns/op	    6160 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 1491945	        80.26 ns/op	      56 B/op	       2 allocs/op
+BenchmarkOp/measured-2          	25992777	         4.631 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 1797429	        65.85 ns/op	      48 B/op	       1 allocs/op
+BenchmarkOp/hostList-2          	 1310860	        91.47 ns/op	     128 B/op	       5 allocs/op
+BenchmarkOp/nativeList-2        	 2769040	        42.78 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  592153	       231.7 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/unopened-2     	 2585215	        46.06 ns/op	      96 B/op	       2 allocs/op
+BenchmarkPrivate/lazy-2         	  597770	       262.1 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/reads8-2       	  498631	       293.1 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/reads128-2     	  148995	       811.9 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/forward-2      	  465145	       287.7 ns/op	     272 B/op	       7 allocs/op
+BenchmarkPrivate/stage-2        	  251336	       495.5 ns/op	     592 B/op	      15 allocs/op
+BenchmarkPrivate/rollback-2     	  275697	       482.4 ns/op	     592 B/op	      15 allocs/op
+PASS
+round 10 arm 1 F-S3 2026-12-13T21:33:01Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  937072	       134.8 ns/op	     128 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  939456	       163.3 ns/op	     152 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   17402	      6902 ns/op	    4520 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  663517	       161.9 ns/op	     144 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   14886	      8111 ns/op	    6544 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  220446	       553.3 ns/op	     528 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   17680	      6778 ns/op	    6160 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 1624590	        74.93 ns/op	      56 B/op	       2 allocs/op
+BenchmarkOp/measured-2          	25072909	         4.478 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 1852207	        65.36 ns/op	      48 B/op	       1 allocs/op
+BenchmarkOp/hostList-2          	 1262713	        95.06 ns/op	     128 B/op	       5 allocs/op
+BenchmarkOp/nativeList-2        	 2459145	        46.94 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  555769	       246.9 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/unopened-2     	 2362566	        51.97 ns/op	      96 B/op	       2 allocs/op
+BenchmarkPrivate/lazy-2         	  545754	       241.4 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/reads8-2       	  513368	       273.3 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/reads128-2     	  145206	       830.9 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/forward-2      	  448611	       283.4 ns/op	     272 B/op	       7 allocs/op
+BenchmarkPrivate/stage-2        	  233170	       515.6 ns/op	     592 B/op	      15 allocs/op
+BenchmarkPrivate/rollback-2     	  263133	       488.6 ns/op	     592 B/op	      15 allocs/op
+PASS
+round 10 arm 2 B4 2026-12-13T21:33:03Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  650200	       169.4 ns/op	     144 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  609974	       203.5 ns/op	     168 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   16740	      7150 ns/op	    4616 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  474502	       215.2 ns/op	     160 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   13878	      8725 ns/op	    6640 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  178902	       661.3 ns/op	     624 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   16053	      7428 ns/op	    6768 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 1000000	       103.3 ns/op	      88 B/op	       2 allocs/op
+BenchmarkOp/measured-2          	26657780	         4.506 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 1207846	        99.86 ns/op	      80 B/op	       1 allocs/op
+BenchmarkOp/hostList-2          	  952538	       159.7 ns/op	     160 B/op	       5 allocs/op
+BenchmarkOp/nativeList-2        	 1000000	       137.6 ns/op	     136 B/op	       3 allocs/op
+BenchmarkPrivate/eager-2        	  429901	       300.0 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/unopened-2     	 1332979	        89.55 ns/op	     128 B/op	       2 allocs/op
+BenchmarkPrivate/lazy-2         	  478866	       297.1 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/reads8-2       	  448039	       303.8 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/reads128-2     	  146880	      1499 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/forward-2      	  195164	       530.2 ns/op	     224 B/op	       6 allocs/op
+BenchmarkPrivate/stage-2        	  188316	       625.9 ns/op	     448 B/op	      13 allocs/op
+BenchmarkPrivate/rollback-2     	  220054	       591.5 ns/op	     448 B/op	      13 allocs/op
+PASS
+round 10 arm 3 B1s 2026-12-13T21:33:06Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  627902	       166.7 ns/op	     144 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  597956	       202.2 ns/op	     168 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   16552	      7257 ns/op	    4536 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  495978	       226.5 ns/op	     160 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   13454	      8963 ns/op	    6560 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  190620	       619.4 ns/op	     544 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   18766	      6444 ns/op	    5408 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2333341	        50.92 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26572922	         4.542 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2766375	        44.37 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1496974	        80.20 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1772810	        67.79 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 10 arm 4 B0 2026-12-13T21:33:07Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	 1246431	        95.73 ns/op	      64 B/op	       1 allocs/op
+BenchmarkRun/fixed1-2           	 1000000	       139.4 ns/op	      88 B/op	       2 allocs/op
+BenchmarkRun/fixed128-2         	   14856	      8083 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkRun/get1-2             	  704362	       145.9 ns/op	      80 B/op	       2 allocs/op
+BenchmarkRun/get128-2           	   12069	      9997 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkRun/native-2           	  204286	       569.2 ns/op	     464 B/op	       7 allocs/op
+BenchmarkRun/nested-2           	   17151	      6997 ns/op	    5328 B/op	      42 allocs/op
+BenchmarkOp/scan-2              	 2443456	        49.65 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26165167	         4.481 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2795139	        44.28 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1750858	        68.55 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 3060465	        40.02 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 10 arm 5 dup 2026-12-13T21:33:09Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  693624	       182.2 ns/op	     176 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  539314	       212.9 ns/op	     200 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   17041	      7010 ns/op	    4568 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  515833	       243.0 ns/op	     192 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   13551	      8845 ns/op	    6592 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  195964	       634.3 ns/op	     576 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   17193	      7029 ns/op	    5440 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2133570	        58.94 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	25135716	         6.764 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2571094	        51.88 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1178281	        95.05 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1539776	        82.71 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  207268	       757.2 ns/op	     360 B/op	      11 allocs/op
+BenchmarkPrivate/unopened-2     	  164840	       853.2 ns/op	     264 B/op	       8 allocs/op
+BenchmarkPrivate/lazy-2         	  120502	       932.9 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads8-2       	  175584	       666.0 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads128-2     	   95548	      1248 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/forward-2      	  141709	       872.4 ns/op	     520 B/op	      18 allocs/op
+BenchmarkPrivate/stage-2        	  130572	       875.2 ns/op	     664 B/op	      19 allocs/op
+BenchmarkPrivate/rollback-2     	  150403	       808.2 ns/op	     664 B/op	      19 allocs/op
+PASS
+round 10 arm 6 X2e 2026-12-13T21:33:11Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  633607	       190.7 ns/op	     176 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  564849	       224.6 ns/op	     200 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   16699	      7234 ns/op	    4568 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  573418	       235.7 ns/op	     192 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   13530	      8868 ns/op	    6592 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  180099	       659.2 ns/op	     576 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   18750	      6417 ns/op	    5440 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2315682	        52.15 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26601398	         4.495 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2644921	        45.81 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1552605	        77.73 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1676943	        70.24 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  239013	       504.3 ns/op	     360 B/op	      11 allocs/op
+BenchmarkPrivate/unopened-2     	  436694	       315.6 ns/op	     264 B/op	       8 allocs/op
+BenchmarkPrivate/lazy-2         	  189988	       637.2 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads8-2       	  177439	       644.1 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads128-2     	   98869	      1244 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/forward-2      	  139732	       886.5 ns/op	     520 B/op	      18 allocs/op
+BenchmarkPrivate/stage-2        	  128532	       884.3 ns/op	     664 B/op	      19 allocs/op
+BenchmarkPrivate/rollback-2     	  148351	       809.6 ns/op	     664 B/op	      19 allocs/op
+PASS
+round 11 arm 1 dup 2026-12-13T21:33:14Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  633091	       182.5 ns/op	     176 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  646376	       210.9 ns/op	     200 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   17163	      6959 ns/op	    4568 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  528338	       227.0 ns/op	     192 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   13257	      9104 ns/op	    6592 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  171126	       682.9 ns/op	     576 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   17060	      6956 ns/op	    5440 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2183085	        54.06 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	25829598	         4.721 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2437378	        47.37 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1482152	        78.88 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1632634	        72.06 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  223238	       490.4 ns/op	     360 B/op	      11 allocs/op
+BenchmarkPrivate/unopened-2     	  457534	       306.2 ns/op	     264 B/op	       8 allocs/op
+BenchmarkPrivate/lazy-2         	  192294	       611.6 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads8-2       	  199404	       631.2 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads128-2     	   98464	      1208 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/forward-2      	  148795	       855.2 ns/op	     520 B/op	      18 allocs/op
+BenchmarkPrivate/stage-2        	  129265	       864.7 ns/op	     664 B/op	      19 allocs/op
+BenchmarkPrivate/rollback-2     	  147523	       776.4 ns/op	     664 B/op	      19 allocs/op
+PASS
+round 11 arm 2 B0 2026-12-13T21:33:17Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	 1231845	        97.05 ns/op	      64 B/op	       1 allocs/op
+BenchmarkRun/fixed1-2           	  943426	       141.8 ns/op	      88 B/op	       2 allocs/op
+BenchmarkRun/fixed128-2         	   14268	      8445 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkRun/get1-2             	  910556	       150.1 ns/op	      80 B/op	       2 allocs/op
+BenchmarkRun/get128-2           	   11439	     10444 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkRun/native-2           	  180871	       567.7 ns/op	     464 B/op	       7 allocs/op
+BenchmarkRun/nested-2           	   17004	      7133 ns/op	    5328 B/op	      42 allocs/op
+BenchmarkOp/scan-2              	 2415369	        49.97 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26878203	         4.447 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2775381	        43.36 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1736595	        68.61 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 3027670	        39.58 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 11 arm 3 B1s 2026-12-13T21:33:18Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  733533	       162.6 ns/op	     144 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  715065	       194.7 ns/op	     168 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   17265	      6910 ns/op	    4536 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  571386	       210.9 ns/op	     160 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   14300	      8387 ns/op	    6560 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  202232	       579.2 ns/op	     544 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   19218	      6390 ns/op	    5408 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2348991	        51.66 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26331906	         4.548 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2736286	        44.01 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1715832	        68.93 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1721523	        69.22 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 11 arm 4 B4 2026-12-13T21:33:20Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  851743	       171.4 ns/op	     144 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  696493	       196.5 ns/op	     168 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   16422	      7190 ns/op	    4616 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  578973	       206.5 ns/op	     160 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   13719	      8737 ns/op	    6640 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  163087	       671.4 ns/op	     624 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   16123	      7476 ns/op	    6768 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 1000000	       102.6 ns/op	      88 B/op	       2 allocs/op
+BenchmarkOp/measured-2          	25651756	         4.563 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 1304487	        91.89 ns/op	      80 B/op	       1 allocs/op
+BenchmarkOp/hostList-2          	 1000000	       139.3 ns/op	     160 B/op	       5 allocs/op
+BenchmarkOp/nativeList-2        	 1000000	       140.1 ns/op	     136 B/op	       3 allocs/op
+BenchmarkPrivate/eager-2        	  420560	       315.3 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/unopened-2     	 1475704	        80.64 ns/op	     128 B/op	       2 allocs/op
+BenchmarkPrivate/lazy-2         	  484000	       280.5 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/reads8-2       	  444505	       308.8 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/reads128-2     	  148334	       853.2 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/forward-2      	  422342	       333.0 ns/op	     224 B/op	       6 allocs/op
+BenchmarkPrivate/stage-2        	  206258	       593.8 ns/op	     448 B/op	      13 allocs/op
+BenchmarkPrivate/rollback-2     	  209394	       555.4 ns/op	     448 B/op	      13 allocs/op
+PASS
+round 11 arm 5 F-S3 2026-12-13T21:33:22Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  785961	       132.6 ns/op	     128 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  921570	       161.9 ns/op	     152 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   17452	      6872 ns/op	    4520 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  695887	       165.6 ns/op	     144 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   14798	      8051 ns/op	    6544 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  227955	       530.9 ns/op	     528 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   17966	      6692 ns/op	    6160 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 1648060	        73.98 ns/op	      56 B/op	       2 allocs/op
+BenchmarkOp/measured-2          	26170399	         4.539 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 1853379	        64.62 ns/op	      48 B/op	       1 allocs/op
+BenchmarkOp/hostList-2          	 1285856	        93.03 ns/op	     128 B/op	       5 allocs/op
+BenchmarkOp/nativeList-2        	 2725958	        43.92 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  563644	       234.9 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/unopened-2     	 2559174	        46.69 ns/op	      96 B/op	       2 allocs/op
+BenchmarkPrivate/lazy-2         	  555008	       236.1 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/reads8-2       	  481476	       267.4 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/reads128-2     	  147580	       808.1 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/forward-2      	  484074	       274.2 ns/op	     272 B/op	       7 allocs/op
+BenchmarkPrivate/stage-2        	  240054	       499.5 ns/op	     592 B/op	      15 allocs/op
+BenchmarkPrivate/rollback-2     	  264490	       476.3 ns/op	     592 B/op	      15 allocs/op
+PASS
+round 11 arm 6 X2e 2026-12-13T21:33:25Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  651510	       176.2 ns/op	     176 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  540104	       218.4 ns/op	     200 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   16916	      7108 ns/op	    4568 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  490897	       223.9 ns/op	     192 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   13855	      8628 ns/op	    6592 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  194978	       601.0 ns/op	     576 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   19095	      6273 ns/op	    5440 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2312787	        52.11 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26707468	         4.526 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2618954	        45.26 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1696969	        70.32 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1717051	        70.36 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  230110	       496.1 ns/op	     360 B/op	      11 allocs/op
+BenchmarkPrivate/unopened-2     	  423416	       295.0 ns/op	     264 B/op	       8 allocs/op
+BenchmarkPrivate/lazy-2         	  211868	       581.3 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads8-2       	  198417	       615.5 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads128-2     	  101097	      1212 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/forward-2      	  136471	       829.8 ns/op	     520 B/op	      18 allocs/op
+BenchmarkPrivate/stage-2        	  140110	       849.7 ns/op	     664 B/op	      19 allocs/op
+BenchmarkPrivate/rollback-2     	  154702	       771.8 ns/op	     664 B/op	      19 allocs/op
+PASS
+round 12 arm 1 X2e 2026-12-13T21:33:27Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  592347	       179.1 ns/op	     176 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  578092	       210.6 ns/op	     200 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   16976	      7042 ns/op	    4568 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  547611	       245.8 ns/op	     192 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   12919	      9331 ns/op	    6592 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  183637	       661.7 ns/op	     576 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   17442	      6878 ns/op	    5440 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2233392	        53.43 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26756347	         4.461 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2704562	        44.42 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1681368	        70.72 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1793436	        67.30 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  241436	       481.3 ns/op	     360 B/op	      11 allocs/op
+BenchmarkPrivate/unopened-2     	  419616	       295.6 ns/op	     264 B/op	       8 allocs/op
+BenchmarkPrivate/lazy-2         	  206852	       583.2 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads8-2       	  201848	       617.6 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads128-2     	  102042	      1185 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/forward-2      	  158187	       817.5 ns/op	     520 B/op	      18 allocs/op
+BenchmarkPrivate/stage-2        	  136171	       866.8 ns/op	     664 B/op	      19 allocs/op
+BenchmarkPrivate/rollback-2     	  152690	       776.5 ns/op	     664 B/op	      19 allocs/op
+PASS
+round 12 arm 2 F-S3 2026-12-13T21:33:30Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  796416	       131.3 ns/op	     128 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  908086	       161.5 ns/op	     152 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   17611	      6801 ns/op	    4520 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  605652	       166.6 ns/op	     144 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   14850	      8055 ns/op	    6544 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  217371	       540.6 ns/op	     528 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   17772	      6705 ns/op	    6160 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 1651910	        73.49 ns/op	      56 B/op	       2 allocs/op
+BenchmarkOp/measured-2          	26620819	         4.591 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 1829557	        65.31 ns/op	      48 B/op	       1 allocs/op
+BenchmarkOp/hostList-2          	 1282318	        93.32 ns/op	     128 B/op	       5 allocs/op
+BenchmarkOp/nativeList-2        	 2555472	        48.41 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  484351	       261.0 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/unopened-2     	 2457865	        48.07 ns/op	      96 B/op	       2 allocs/op
+BenchmarkPrivate/lazy-2         	  546468	       237.0 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/reads8-2       	  514624	       263.3 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/reads128-2     	  146847	       805.9 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/forward-2      	  491860	       280.7 ns/op	     272 B/op	       7 allocs/op
+BenchmarkPrivate/stage-2        	  261013	       497.0 ns/op	     592 B/op	      15 allocs/op
+BenchmarkPrivate/rollback-2     	  263056	       473.0 ns/op	     592 B/op	      15 allocs/op
+PASS
+round 12 arm 3 B4 2026-12-13T21:33:32Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  771290	       160.3 ns/op	     144 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  795426	       196.1 ns/op	     168 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   16940	      7073 ns/op	    4616 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  560802	       213.1 ns/op	     160 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   13678	      8681 ns/op	    6640 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  182926	       648.2 ns/op	     624 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   16291	      7349 ns/op	    6768 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 1000000	       106.6 ns/op	      88 B/op	       2 allocs/op
+BenchmarkOp/measured-2          	26454541	         4.523 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 1305127	        91.91 ns/op	      80 B/op	       1 allocs/op
+BenchmarkOp/hostList-2          	 1000000	       138.1 ns/op	     160 B/op	       5 allocs/op
+BenchmarkOp/nativeList-2        	 1000000	       125.6 ns/op	     136 B/op	       3 allocs/op
+BenchmarkPrivate/eager-2        	  459300	       285.7 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/unopened-2     	 1418226	        83.98 ns/op	     128 B/op	       2 allocs/op
+BenchmarkPrivate/lazy-2         	  489886	       286.6 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/reads8-2       	  428239	       311.5 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/reads128-2     	  143413	       854.0 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/forward-2      	  433936	       320.9 ns/op	     224 B/op	       6 allocs/op
+BenchmarkPrivate/stage-2        	  201182	       603.4 ns/op	     448 B/op	      13 allocs/op
+BenchmarkPrivate/rollback-2     	  227268	       558.3 ns/op	     448 B/op	      13 allocs/op
+PASS
+round 12 arm 4 B1s 2026-12-13T21:33:35Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  678253	       161.1 ns/op	     144 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  655051	       193.2 ns/op	     168 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   17550	      6907 ns/op	    4536 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  624985	       209.3 ns/op	     160 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   14108	      8496 ns/op	    6560 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  200338	       587.2 ns/op	     544 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   19215	      6271 ns/op	    5408 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2390150	        50.23 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26332154	         4.514 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2751477	        43.49 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1605068	        74.20 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1774459	        68.76 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 12 arm 5 B0 2026-12-13T21:33:36Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	 1250350	        95.64 ns/op	      64 B/op	       1 allocs/op
+BenchmarkRun/fixed1-2           	 1000000	       138.9 ns/op	      88 B/op	       2 allocs/op
+BenchmarkRun/fixed128-2         	   14637	      8167 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkRun/get1-2             	  860625	       152.5 ns/op	      80 B/op	       2 allocs/op
+BenchmarkRun/get128-2           	   10000	     10691 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkRun/native-2           	  172657	       586.8 ns/op	     464 B/op	       7 allocs/op
+BenchmarkRun/nested-2           	   16472	      7193 ns/op	    5328 B/op	      42 allocs/op
+BenchmarkOp/scan-2              	 2379980	        50.54 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	25237473	         4.590 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2719322	        43.78 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1707452	        69.72 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 2997932	        39.66 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 12 arm 6 dup 2026-12-13T21:33:38Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  624810	       174.8 ns/op	     176 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  539143	       208.7 ns/op	     200 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   17199	      6987 ns/op	    4568 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  446455	       225.1 ns/op	     192 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   14204	      8415 ns/op	    6592 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  202716	       596.8 ns/op	     576 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   19066	      6281 ns/op	    5440 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2301472	        52.19 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26908345	         4.485 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2700286	        44.45 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1684568	        72.18 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1786939	        66.80 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  241501	       479.6 ns/op	     360 B/op	      11 allocs/op
+BenchmarkPrivate/unopened-2     	  447489	       292.4 ns/op	     264 B/op	       8 allocs/op
+BenchmarkPrivate/lazy-2         	  208896	       592.4 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads8-2       	  192164	       669.3 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads128-2     	   94366	      1256 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/forward-2      	  154186	       818.1 ns/op	     520 B/op	      18 allocs/op
+BenchmarkPrivate/stage-2        	  142159	       832.7 ns/op	     664 B/op	      19 allocs/op
+BenchmarkPrivate/rollback-2     	  154845	       756.1 ns/op	     664 B/op	      19 allocs/op
+PASS
+round 13 arm 1 B0 2026-12-13T21:33:40Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	 1296178	        92.43 ns/op	      64 B/op	       1 allocs/op
+BenchmarkRun/fixed1-2           	 1000000	       135.0 ns/op	      88 B/op	       2 allocs/op
+BenchmarkRun/fixed128-2         	   14959	      8017 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkRun/get1-2             	  813854	       148.3 ns/op	      80 B/op	       2 allocs/op
+BenchmarkRun/get128-2           	   10000	     10029 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkRun/native-2           	  213476	       550.5 ns/op	     464 B/op	       7 allocs/op
+BenchmarkRun/nested-2           	   17223	      6979 ns/op	    5328 B/op	      42 allocs/op
+BenchmarkOp/scan-2              	 2374435	        50.07 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	27045806	         4.511 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2802207	        43.19 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1761306	        68.21 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 3009494	        39.83 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 13 arm 2 B1s 2026-12-13T21:33:42Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  703450	       164.0 ns/op	     144 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  701736	       208.3 ns/op	     168 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   16836	      7044 ns/op	    4536 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  569822	       210.5 ns/op	     160 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   14307	      8449 ns/op	    6560 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  198686	       596.1 ns/op	     544 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   19390	      6245 ns/op	    5408 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2390794	        50.22 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26708211	         4.524 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2765929	        43.49 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1721034	        69.39 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1827285	        65.36 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 13 arm 3 B4 2026-12-13T21:33:43Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  751585	       158.3 ns/op	     144 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  776091	       191.2 ns/op	     168 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   16765	      7169 ns/op	    4616 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  508645	       208.9 ns/op	     160 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   14014	      8568 ns/op	    6640 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  191736	       645.6 ns/op	     624 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   16279	      7305 ns/op	    6768 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 1200066	        99.77 ns/op	      88 B/op	       2 allocs/op
+BenchmarkOp/measured-2          	27009282	         4.496 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 1264725	        94.32 ns/op	      80 B/op	       1 allocs/op
+BenchmarkOp/hostList-2          	  977961	       142.4 ns/op	     160 B/op	       5 allocs/op
+BenchmarkOp/nativeList-2        	  866634	       130.0 ns/op	     136 B/op	       3 allocs/op
+BenchmarkPrivate/eager-2        	  469820	       287.2 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/unopened-2     	 1507891	        79.18 ns/op	     128 B/op	       2 allocs/op
+BenchmarkPrivate/lazy-2         	  484147	       281.2 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/reads8-2       	  439896	       310.3 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/reads128-2     	  146704	       869.8 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/forward-2      	  385546	       341.2 ns/op	     224 B/op	       6 allocs/op
+BenchmarkPrivate/stage-2        	  195536	       632.9 ns/op	     448 B/op	      13 allocs/op
+BenchmarkPrivate/rollback-2     	  206683	       585.1 ns/op	     448 B/op	      13 allocs/op
+PASS
+round 13 arm 4 F-S3 2026-12-13T21:33:46Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	 1000000	       136.0 ns/op	     128 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  952065	       161.7 ns/op	     152 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   17478	      6800 ns/op	    4520 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  763155	       163.8 ns/op	     144 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   14914	      8043 ns/op	    6544 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  218628	       552.2 ns/op	     528 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   17812	      6709 ns/op	    6160 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 1601481	        76.11 ns/op	      56 B/op	       2 allocs/op
+BenchmarkOp/measured-2          	25620726	         4.564 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 1784422	        66.47 ns/op	      48 B/op	       1 allocs/op
+BenchmarkOp/hostList-2          	 1269566	        93.86 ns/op	     128 B/op	       5 allocs/op
+BenchmarkOp/nativeList-2        	 2742801	        43.99 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  581712	       235.5 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/unopened-2     	 2487088	        47.51 ns/op	      96 B/op	       2 allocs/op
+BenchmarkPrivate/lazy-2         	  591229	       238.6 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/reads8-2       	  509472	       262.7 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/reads128-2     	  150471	       805.5 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/forward-2      	  474800	       273.8 ns/op	     272 B/op	       7 allocs/op
+BenchmarkPrivate/stage-2        	  252376	       501.1 ns/op	     592 B/op	      15 allocs/op
+BenchmarkPrivate/rollback-2     	  276675	       469.2 ns/op	     592 B/op	      15 allocs/op
+PASS
+round 13 arm 5 X2e 2026-12-13T21:33:49Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  627409	       175.1 ns/op	     176 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  552856	       208.4 ns/op	     200 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   17254	      6948 ns/op	    4568 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  459175	       224.2 ns/op	     192 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   14163	      8473 ns/op	    6592 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  195350	       607.5 ns/op	     576 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   18997	      6311 ns/op	    5440 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2323312	        51.91 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26949885	         4.447 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2698017	        44.80 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1578429	        75.57 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1731793	        70.77 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  230784	       518.3 ns/op	     360 B/op	      11 allocs/op
+BenchmarkPrivate/unopened-2     	  424546	       306.3 ns/op	     264 B/op	       8 allocs/op
+BenchmarkPrivate/lazy-2         	  203808	       614.0 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads8-2       	  192342	       660.0 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads128-2     	  100827	      1271 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/forward-2      	  147344	       859.5 ns/op	     520 B/op	      18 allocs/op
+BenchmarkPrivate/stage-2        	  134169	       866.8 ns/op	     664 B/op	      19 allocs/op
+BenchmarkPrivate/rollback-2     	  140721	       796.2 ns/op	     664 B/op	      19 allocs/op
+PASS
+round 13 arm 6 dup 2026-12-13T21:33:51Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  586294	       177.8 ns/op	     176 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  504501	       216.8 ns/op	     200 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   17212	      6983 ns/op	    4568 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  533878	       224.3 ns/op	     192 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   14206	      8419 ns/op	    6592 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  193742	       605.9 ns/op	     576 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   18739	      6363 ns/op	    5440 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2321680	        51.81 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	27090328	         4.522 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2626215	        45.71 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1648153	        72.97 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1759014	        68.23 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  238459	       477.8 ns/op	     360 B/op	      11 allocs/op
+BenchmarkPrivate/unopened-2     	  415410	       294.8 ns/op	     264 B/op	       8 allocs/op
+BenchmarkPrivate/lazy-2         	  214816	       595.2 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads8-2       	  193143	       624.2 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads128-2     	  101559	      1197 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/forward-2      	  152511	       822.7 ns/op	     520 B/op	      18 allocs/op
+BenchmarkPrivate/stage-2        	  139605	       852.2 ns/op	     664 B/op	      19 allocs/op
+BenchmarkPrivate/rollback-2     	  153916	       769.1 ns/op	     664 B/op	      19 allocs/op
+PASS
+round 14 arm 1 dup 2026-12-13T21:33:54Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  612687	       177.1 ns/op	     176 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  558236	       215.6 ns/op	     200 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   17047	      7069 ns/op	    4568 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  464635	       221.1 ns/op	     192 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   14113	      8515 ns/op	    6592 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  196096	       609.1 ns/op	     576 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   17883	      6758 ns/op	    5440 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2214997	        54.24 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26137623	         4.543 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2641503	        45.28 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1690896	        70.38 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1817320	        65.99 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  242990	       474.0 ns/op	     360 B/op	      11 allocs/op
+BenchmarkPrivate/unopened-2     	  424640	       305.3 ns/op	     264 B/op	       8 allocs/op
+BenchmarkPrivate/lazy-2         	  182246	       618.8 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads8-2       	  198259	       612.4 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads128-2     	  100784	      1185 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/forward-2      	  157915	       810.2 ns/op	     520 B/op	      18 allocs/op
+BenchmarkPrivate/stage-2        	  136381	       839.3 ns/op	     664 B/op	      19 allocs/op
+BenchmarkPrivate/rollback-2     	  147187	       769.4 ns/op	     664 B/op	      19 allocs/op
+PASS
+round 14 arm 2 X2e 2026-12-13T21:33:56Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  614491	       177.7 ns/op	     176 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  620488	       216.2 ns/op	     200 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   16996	      7026 ns/op	    4568 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  475122	       224.5 ns/op	     192 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   13960	      8564 ns/op	    6592 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  196579	       609.8 ns/op	     576 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   18919	      6290 ns/op	    5440 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2314966	        52.01 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26368074	         4.500 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2648289	        45.49 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1703364	        70.74 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1791798	        66.85 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  245844	       476.3 ns/op	     360 B/op	      11 allocs/op
+BenchmarkPrivate/unopened-2     	  427755	       295.1 ns/op	     264 B/op	       8 allocs/op
+BenchmarkPrivate/lazy-2         	  207098	       582.8 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads8-2       	  205656	       619.5 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads128-2     	  102636	      1184 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/forward-2      	  156072	       798.8 ns/op	     520 B/op	      18 allocs/op
+BenchmarkPrivate/stage-2        	  134416	       834.5 ns/op	     664 B/op	      19 allocs/op
+BenchmarkPrivate/rollback-2     	  154452	       756.2 ns/op	     664 B/op	      19 allocs/op
+PASS
+round 14 arm 3 F-S3 2026-12-13T21:33:58Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	 1000000	       133.3 ns/op	     128 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  696694	       175.6 ns/op	     152 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   17636	      6766 ns/op	    4520 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  641754	       163.2 ns/op	     144 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   15033	      7968 ns/op	    6544 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  226646	       548.7 ns/op	     528 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   17934	      6651 ns/op	    6160 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 1571938	        75.35 ns/op	      56 B/op	       2 allocs/op
+BenchmarkOp/measured-2          	26046380	         4.584 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 1833967	        64.99 ns/op	      48 B/op	       1 allocs/op
+BenchmarkOp/hostList-2          	 1296559	        92.44 ns/op	     128 B/op	       5 allocs/op
+BenchmarkOp/nativeList-2        	 2752395	        43.40 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  576010	       237.4 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/unopened-2     	 2452554	        48.54 ns/op	      96 B/op	       2 allocs/op
+BenchmarkPrivate/lazy-2         	  601251	       238.9 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/reads8-2       	  533738	       261.6 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/reads128-2     	  143952	       822.0 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/forward-2      	  483034	       280.0 ns/op	     272 B/op	       7 allocs/op
+BenchmarkPrivate/stage-2        	  247087	       502.2 ns/op	     592 B/op	      15 allocs/op
+BenchmarkPrivate/rollback-2     	  272641	       474.6 ns/op	     592 B/op	      15 allocs/op
+PASS
+round 14 arm 4 B4 2026-12-13T21:34:01Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  792144	       158.9 ns/op	     144 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  808693	       191.8 ns/op	     168 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   16670	      7145 ns/op	    4616 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  486501	       207.4 ns/op	     160 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   14125	      8589 ns/op	    6640 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  183153	       644.1 ns/op	     624 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   16592	      7496 ns/op	    6768 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 1000000	       106.6 ns/op	      88 B/op	       2 allocs/op
+BenchmarkOp/measured-2          	25273798	         4.477 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 1311865	        91.32 ns/op	      80 B/op	       1 allocs/op
+BenchmarkOp/hostList-2          	 1000000	       138.5 ns/op	     160 B/op	       5 allocs/op
+BenchmarkOp/nativeList-2        	  946185	       125.1 ns/op	     136 B/op	       3 allocs/op
+BenchmarkPrivate/eager-2        	  452965	       282.8 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/unopened-2     	 1494034	        79.95 ns/op	     128 B/op	       2 allocs/op
+BenchmarkPrivate/lazy-2         	  493707	       281.7 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/reads8-2       	  451417	       313.0 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/reads128-2     	  143448	       861.0 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/forward-2      	  421854	       325.6 ns/op	     224 B/op	       6 allocs/op
+BenchmarkPrivate/stage-2        	  206738	       595.9 ns/op	     448 B/op	      13 allocs/op
+BenchmarkPrivate/rollback-2     	  228277	       556.9 ns/op	     448 B/op	      13 allocs/op
+PASS
+round 14 arm 5 B1s 2026-12-13T21:34:04Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  663104	       160.8 ns/op	     144 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  745514	       196.5 ns/op	     168 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   17234	      7001 ns/op	    4536 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  673321	       209.5 ns/op	     160 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   14232	      8632 ns/op	    6560 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  167343	       663.9 ns/op	     544 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   18981	      6272 ns/op	    5408 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2384954	        50.31 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26910100	         4.511 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2744336	        43.51 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1750368	        67.92 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1813588	        65.51 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 14 arm 6 B0 2026-12-13T21:34:05Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	 1283883	        93.03 ns/op	      64 B/op	       1 allocs/op
+BenchmarkRun/fixed1-2           	 1000000	       137.4 ns/op	      88 B/op	       2 allocs/op
+BenchmarkRun/fixed128-2         	   15004	      7960 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkRun/get1-2             	  828848	       142.7 ns/op	      80 B/op	       2 allocs/op
+BenchmarkRun/get128-2           	   12105	      9914 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkRun/native-2           	  203722	       560.4 ns/op	     464 B/op	       7 allocs/op
+BenchmarkRun/nested-2           	   16848	      7157 ns/op	    5328 B/op	      42 allocs/op
+BenchmarkOp/scan-2              	 2365172	        50.73 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	27122983	         4.547 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2732634	        43.84 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1731476	        68.99 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 2904428	        40.72 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 15 arm 1 B1s 2026-12-13T21:34:07Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  684409	       159.0 ns/op	     144 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  684490	       198.2 ns/op	     168 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   16903	      7088 ns/op	    4536 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  660777	       213.7 ns/op	     160 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   14226	      8427 ns/op	    6560 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  196532	       582.3 ns/op	     544 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   18486	      6348 ns/op	    5408 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2399142	        50.07 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	25760055	         4.527 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2771367	        43.51 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1742250	        68.46 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1834815	        65.29 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 15 arm 2 B4 2026-12-13T21:34:08Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  787960	       157.4 ns/op	     144 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  801223	       198.4 ns/op	     168 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   16915	      7041 ns/op	    4616 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  476892	       210.0 ns/op	     160 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   13734	      8661 ns/op	    6640 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  187316	       652.9 ns/op	     624 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   16010	      7450 ns/op	    6768 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 1000000	       100.7 ns/op	      88 B/op	       2 allocs/op
+BenchmarkOp/measured-2          	27060804	         4.515 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 1293672	        92.59 ns/op	      80 B/op	       1 allocs/op
+BenchmarkOp/hostList-2          	 1000000	       139.7 ns/op	     160 B/op	       5 allocs/op
+BenchmarkOp/nativeList-2        	 1000000	       126.5 ns/op	     136 B/op	       3 allocs/op
+BenchmarkPrivate/eager-2        	  475804	       283.8 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/unopened-2     	 1489968	        80.28 ns/op	     128 B/op	       2 allocs/op
+BenchmarkPrivate/lazy-2         	  491274	       294.3 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/reads8-2       	  440966	       313.2 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/reads128-2     	  144198	       859.0 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/forward-2      	  431880	       328.3 ns/op	     224 B/op	       6 allocs/op
+BenchmarkPrivate/stage-2        	  199005	       614.2 ns/op	     448 B/op	      13 allocs/op
+BenchmarkPrivate/rollback-2     	  217866	       597.8 ns/op	     448 B/op	      13 allocs/op
+PASS
+round 15 arm 3 F-S3 2026-12-13T21:34:11Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	 1000000	       146.7 ns/op	     128 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  824364	       164.6 ns/op	     152 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   17116	      7023 ns/op	    4520 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  793737	       164.5 ns/op	     144 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   15094	      7960 ns/op	    6544 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  219928	       537.7 ns/op	     528 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   18099	      6662 ns/op	    6160 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 1645620	        72.85 ns/op	      56 B/op	       2 allocs/op
+BenchmarkOp/measured-2          	26138095	         4.501 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 1841547	        64.68 ns/op	      48 B/op	       1 allocs/op
+BenchmarkOp/hostList-2          	 1300816	        91.83 ns/op	     128 B/op	       5 allocs/op
+BenchmarkOp/nativeList-2        	 2748636	        43.55 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  466555	       235.2 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/unopened-2     	 2524718	        48.41 ns/op	      96 B/op	       2 allocs/op
+BenchmarkPrivate/lazy-2         	  538962	       246.3 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/reads8-2       	  493107	       263.7 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/reads128-2     	  150980	       811.9 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/forward-2      	  475953	       276.7 ns/op	     272 B/op	       7 allocs/op
+BenchmarkPrivate/stage-2        	  259232	       498.0 ns/op	     592 B/op	      15 allocs/op
+BenchmarkPrivate/rollback-2     	  267572	       470.6 ns/op	     592 B/op	      15 allocs/op
+PASS
+round 15 arm 4 X2e 2026-12-13T21:34:13Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  619314	       176.2 ns/op	     176 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  714055	       208.5 ns/op	     200 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   17260	      6945 ns/op	    4568 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  451452	       222.6 ns/op	     192 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   14300	      8434 ns/op	    6592 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  199642	       598.8 ns/op	     576 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   18967	      6269 ns/op	    5440 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2332568	        51.70 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26462563	         4.511 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2659401	        45.03 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1711434	        70.65 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1802509	        66.88 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  231291	       486.8 ns/op	     360 B/op	      11 allocs/op
+BenchmarkPrivate/unopened-2     	  432601	       297.3 ns/op	     264 B/op	       8 allocs/op
+BenchmarkPrivate/lazy-2         	  214834	       575.5 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads8-2       	  204578	       604.8 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads128-2     	  102645	      1177 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/forward-2      	  156439	       801.1 ns/op	     520 B/op	      18 allocs/op
+BenchmarkPrivate/stage-2        	  141942	       826.0 ns/op	     664 B/op	      19 allocs/op
+BenchmarkPrivate/rollback-2     	  153820	       755.9 ns/op	     664 B/op	      19 allocs/op
+PASS
+round 15 arm 5 dup 2026-12-13T21:34:16Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  632632	       175.6 ns/op	     176 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  596284	       209.7 ns/op	     200 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   17457	      6852 ns/op	    4568 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  467205	       223.7 ns/op	     192 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   14452	      8354 ns/op	    6592 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  194148	       600.4 ns/op	     576 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   19081	      6293 ns/op	    5440 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2299856	        52.10 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26880967	         4.515 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2656005	        45.28 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1709301	        70.39 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1695757	        72.31 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  211732	       491.1 ns/op	     360 B/op	      11 allocs/op
+BenchmarkPrivate/unopened-2     	  455551	       297.1 ns/op	     264 B/op	       8 allocs/op
+BenchmarkPrivate/lazy-2         	  199981	       583.0 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads8-2       	  196826	       612.0 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads128-2     	  101166	      1186 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/forward-2      	  157485	       804.6 ns/op	     520 B/op	      18 allocs/op
+BenchmarkPrivate/stage-2        	  133268	       832.6 ns/op	     664 B/op	      19 allocs/op
+BenchmarkPrivate/rollback-2     	  155188	       756.9 ns/op	     664 B/op	      19 allocs/op
+PASS
+round 15 arm 6 B0 2026-12-13T21:34:18Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	 1258765	        94.96 ns/op	      64 B/op	       1 allocs/op
+BenchmarkRun/fixed1-2           	 1000000	       137.5 ns/op	      88 B/op	       2 allocs/op
+BenchmarkRun/fixed128-2         	   15008	      8027 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkRun/get1-2             	  896497	       146.9 ns/op	      80 B/op	       2 allocs/op
+BenchmarkRun/get128-2           	   10000	     10131 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkRun/native-2           	  206071	       560.3 ns/op	     464 B/op	       7 allocs/op
+BenchmarkRun/nested-2           	   16353	      7233 ns/op	    5328 B/op	      42 allocs/op
+BenchmarkOp/scan-2              	 2401480	        50.06 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	27136274	         4.486 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2764341	        43.35 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1713858	        69.22 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 3007084	        39.76 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 16 arm 1 B0 2026-12-13T21:34:20Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	 1266944	        94.51 ns/op	      64 B/op	       1 allocs/op
+BenchmarkRun/fixed1-2           	  996711	       134.5 ns/op	      88 B/op	       2 allocs/op
+BenchmarkRun/fixed128-2         	   15037	      8196 ns/op	    4456 B/op	      11 allocs/op
+BenchmarkRun/get1-2             	  878209	       147.8 ns/op	      80 B/op	       2 allocs/op
+BenchmarkRun/get128-2           	   11998	     10048 ns/op	    6480 B/op	     138 allocs/op
+BenchmarkRun/native-2           	  206185	       556.9 ns/op	     464 B/op	       7 allocs/op
+BenchmarkRun/nested-2           	   16906	      7066 ns/op	    5328 B/op	      42 allocs/op
+BenchmarkOp/scan-2              	 2343783	        51.21 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26821137	         4.503 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2753114	        43.43 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1747646	        68.06 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 3063966	        39.38 ns/op	      56 B/op	       2 allocs/op
+PASS
+round 16 arm 2 dup 2026-12-13T21:34:21Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  620314	       174.6 ns/op	     176 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  566906	       206.0 ns/op	     200 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   17678	      6784 ns/op	    4568 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  574390	       222.2 ns/op	     192 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   14361	      8376 ns/op	    6592 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  208242	       594.7 ns/op	     576 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   19297	      6264 ns/op	    5440 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2298127	        52.67 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26058631	         4.572 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2629178	        45.34 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1692339	        70.94 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1797044	        66.80 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  247762	       491.8 ns/op	     360 B/op	      11 allocs/op
+BenchmarkPrivate/unopened-2     	  420320	       299.3 ns/op	     264 B/op	       8 allocs/op
+BenchmarkPrivate/lazy-2         	  193420	       603.4 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads8-2       	  185977	       636.1 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads128-2     	   99688	      1235 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/forward-2      	  150193	       828.1 ns/op	     520 B/op	      18 allocs/op
+BenchmarkPrivate/stage-2        	  138837	       845.6 ns/op	     664 B/op	      19 allocs/op
+BenchmarkPrivate/rollback-2     	  149756	       775.2 ns/op	     664 B/op	      19 allocs/op
+PASS
+round 16 arm 3 X2e 2026-12-13T21:34:24Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  613678	       177.7 ns/op	     176 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  670936	       208.4 ns/op	     200 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   17299	      6919 ns/op	    4568 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  463192	       223.7 ns/op	     192 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   14415	      8359 ns/op	    6592 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  192217	       598.4 ns/op	     576 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   18988	      6284 ns/op	    5440 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2323426	        51.75 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	25904872	         4.531 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2662729	        45.00 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1697744	        70.07 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1805025	        66.74 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  246355	       482.0 ns/op	     360 B/op	      11 allocs/op
+BenchmarkPrivate/unopened-2     	  426685	       292.5 ns/op	     264 B/op	       8 allocs/op
+BenchmarkPrivate/lazy-2         	  206319	       581.9 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads8-2       	  204222	       608.7 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/reads128-2     	  102745	      1188 ns/op	     424 B/op	      13 allocs/op
+BenchmarkPrivate/forward-2      	  149448	       816.0 ns/op	     520 B/op	      18 allocs/op
+BenchmarkPrivate/stage-2        	  136315	       880.1 ns/op	     664 B/op	      19 allocs/op
+BenchmarkPrivate/rollback-2     	  153364	       793.2 ns/op	     664 B/op	      19 allocs/op
+PASS
+round 16 arm 4 F-S3 2026-12-13T21:34:26Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  791382	       133.3 ns/op	     128 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  931255	       163.7 ns/op	     152 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   17380	      6906 ns/op	    4520 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  670500	       167.4 ns/op	     144 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   14948	      8016 ns/op	    6544 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  218440	       542.1 ns/op	     528 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   17251	      6974 ns/op	    6160 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 1619634	        73.89 ns/op	      56 B/op	       2 allocs/op
+BenchmarkOp/measured-2          	26444823	         4.572 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 1828994	        65.49 ns/op	      48 B/op	       1 allocs/op
+BenchmarkOp/hostList-2          	 1277599	        94.66 ns/op	     128 B/op	       5 allocs/op
+BenchmarkOp/nativeList-2        	 2695147	        44.64 ns/op	      56 B/op	       2 allocs/op
+BenchmarkPrivate/eager-2        	  573727	       234.3 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/unopened-2     	 2537258	        46.81 ns/op	      96 B/op	       2 allocs/op
+BenchmarkPrivate/lazy-2         	  568506	       234.3 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/reads8-2       	  490078	       263.6 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/reads128-2     	  150748	       798.5 ns/op	     256 B/op	       6 allocs/op
+BenchmarkPrivate/forward-2      	  489861	       278.7 ns/op	     272 B/op	       7 allocs/op
+BenchmarkPrivate/stage-2        	  253960	       499.4 ns/op	     592 B/op	      15 allocs/op
+BenchmarkPrivate/rollback-2     	  275296	       470.0 ns/op	     592 B/op	      15 allocs/op
+PASS
+round 16 arm 5 B4 2026-12-13T21:34:29Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  700116	       157.7 ns/op	     144 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  715509	       192.4 ns/op	     168 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   17090	      7038 ns/op	    4616 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  627313	       207.7 ns/op	     160 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   14014	      8568 ns/op	    6640 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  180844	       645.2 ns/op	     624 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   16114	      7385 ns/op	    6768 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 1000000	       100.5 ns/op	      88 B/op	       2 allocs/op
+BenchmarkOp/measured-2          	27163916	         4.500 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 1307011	        91.50 ns/op	      80 B/op	       1 allocs/op
+BenchmarkOp/hostList-2          	 1000000	       139.2 ns/op	     160 B/op	       5 allocs/op
+BenchmarkOp/nativeList-2        	 1000000	       127.6 ns/op	     136 B/op	       3 allocs/op
+BenchmarkPrivate/eager-2        	  479679	       282.2 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/unopened-2     	 1506441	        79.57 ns/op	     128 B/op	       2 allocs/op
+BenchmarkPrivate/lazy-2         	  492240	       282.4 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/reads8-2       	  447225	       308.5 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/reads128-2     	  142885	       849.1 ns/op	     208 B/op	       5 allocs/op
+BenchmarkPrivate/forward-2      	  438222	       327.1 ns/op	     224 B/op	       6 allocs/op
+BenchmarkPrivate/stage-2        	  194023	       603.0 ns/op	     448 B/op	      13 allocs/op
+BenchmarkPrivate/rollback-2     	  225434	       552.0 ns/op	     448 B/op	      13 allocs/op
+PASS
+round 16 arm 6 B1s 2026-12-13T21:34:31Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm/xmeasure
+cpu: Apple M2 Max
+BenchmarkRun/constant-2         	  670328	       159.4 ns/op	     144 B/op	       2 allocs/op
+BenchmarkRun/fixed1-2           	  580492	       192.1 ns/op	     168 B/op	       3 allocs/op
+BenchmarkRun/fixed128-2         	   17278	      6961 ns/op	    4536 B/op	      12 allocs/op
+BenchmarkRun/get1-2             	  479743	       208.5 ns/op	     160 B/op	       3 allocs/op
+BenchmarkRun/get128-2           	   14192	      8430 ns/op	    6560 B/op	     139 allocs/op
+BenchmarkRun/native-2           	  198928	       578.7 ns/op	     544 B/op	       8 allocs/op
+BenchmarkRun/nested-2           	   19592	      6113 ns/op	    5408 B/op	      43 allocs/op
+BenchmarkOp/scan-2              	 2433673	        50.67 ns/op	       8 B/op	       1 allocs/op
+BenchmarkOp/measured-2          	26311461	         4.562 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/borrowed-2          	 2715054	        43.74 ns/op	       0 B/op	       0 allocs/op
+BenchmarkOp/hostList-2          	 1747683	        68.32 ns/op	      80 B/op	       4 allocs/op
+BenchmarkOp/nativeList-2        	 1815920	        65.76 ns/op	      56 B/op	       2 allocs/op
+PASS

@@ -1,0 +1,279 @@
+=== RUN   TestX2eSettlementRight
+=== RUN   TestX2eSettlementRight/borrow-before-return/lazy=false
+=== RUN   TestX2eSettlementRight/borrow-during-use/lazy=false
+=== RUN   TestX2eSettlementRight/opaque-forward/lazy=false
+=== RUN   TestX2eSettlementRight/borrow-before-return/lazy=true
+=== RUN   TestX2eSettlementRight/borrow-during-use/lazy=true
+=== RUN   TestX2eSettlementRight/opaque-forward/lazy=true
+--- PASS: TestX2eSettlementRight (0.00s)
+    --- PASS: TestX2eSettlementRight/borrow-before-return/lazy=false (0.00s)
+    --- PASS: TestX2eSettlementRight/borrow-during-use/lazy=false (0.00s)
+    --- PASS: TestX2eSettlementRight/opaque-forward/lazy=false (0.00s)
+    --- PASS: TestX2eSettlementRight/borrow-before-return/lazy=true (0.00s)
+    --- PASS: TestX2eSettlementRight/borrow-during-use/lazy=true (0.00s)
+    --- PASS: TestX2eSettlementRight/opaque-forward/lazy=true (0.00s)
+=== RUN   TestHiddenPair
+=== RUN   TestHiddenPair/loan=false
+    composition_test.go:39: exit [open:cursor], wanted releases=1
+=== RUN   TestHiddenPair/loan=true
+    composition_test.go:39: exit [open:cursor], wanted releases=0
+--- PASS: TestHiddenPair (0.00s)
+    --- PASS: TestHiddenPair/loan=false (0.00s)
+    --- PASS: TestHiddenPair/loan=true (0.00s)
+=== RUN   TestCustody
+--- PASS: TestCustody (0.00s)
+=== RUN   TestProducerInterval
+=== RUN   TestProducerInterval/producer/panic=false
+=== RUN   TestProducerInterval/producer/panic=true
+=== RUN   TestProducerInterval/helper/panic=false
+=== RUN   TestProducerInterval/helper/panic=true
+=== RUN   TestProducerInterval/forward/panic=false
+=== RUN   TestProducerInterval/forward/panic=true
+=== RUN   TestProducerInterval/bad-view/panic=false
+=== RUN   TestProducerInterval/bad-view/panic=true
+--- PASS: TestProducerInterval (0.00s)
+    --- PASS: TestProducerInterval/producer/panic=false (0.00s)
+    --- PASS: TestProducerInterval/producer/panic=true (0.00s)
+    --- PASS: TestProducerInterval/helper/panic=false (0.00s)
+    --- PASS: TestProducerInterval/helper/panic=true (0.00s)
+    --- PASS: TestProducerInterval/forward/panic=false (0.00s)
+    --- PASS: TestProducerInterval/forward/panic=true (0.00s)
+    --- PASS: TestProducerInterval/bad-view/panic=false (0.00s)
+    --- PASS: TestProducerInterval/bad-view/panic=true (0.00s)
+=== RUN   TestReadIdentityAndExpiry
+--- PASS: TestReadIdentityAndExpiry (0.00s)
+=== RUN   TestIndependentEscape
+    composition_test.go:229: [open:unrelated open:cursor open:row1 open:row2 release:cursor]
+--- PASS: TestIndependentEscape (0.21s)
+=== RUN   TestPrivateBarrierProgress
+--- PASS: TestPrivateBarrierProgress (0.00s)
+=== RUN   TestScan
+--- PASS: TestScan (0.00s)
+=== RUN   TestConstruction
+=== RUN   TestConstruction/success
+    destination_test.go:154: before root end [open:scratch open:backing release:scratch]
+=== RUN   TestConstruction/partial
+    destination_test.go:154: before root end [open:scratch release:scratch]
+=== RUN   TestConstruction/initialize
+    destination_test.go:154: before root end [open:scratch open:backing release:backing release:scratch]
+=== RUN   TestConstruction/duplicate
+    destination_test.go:154: before root end [open:scratch open:backing open:another release:another release:backing release:scratch]
+=== RUN   TestConstruction/read
+    destination_test.go:154: before root end [open:scratch open:backing release:backing release:scratch]
+=== RUN   TestConstruction/append
+    destination_test.go:154: before root end [open:scratch open:backing release:backing release:scratch]
+=== RUN   TestConstruction/visible
+    destination_test.go:154: before root end [open:scratch open:backing release:scratch]
+=== RUN   TestConstruction/cancel
+    destination_test.go:154: before root end [open:scratch open:backing release:backing release:scratch]
+=== RUN   TestConstruction/panic
+    destination_test.go:154: before root end [open:scratch open:backing release:backing release:scratch]
+--- PASS: TestConstruction (0.00s)
+    --- PASS: TestConstruction/success (0.00s)
+    --- PASS: TestConstruction/partial (0.00s)
+    --- PASS: TestConstruction/initialize (0.00s)
+    --- PASS: TestConstruction/duplicate (0.00s)
+    --- PASS: TestConstruction/read (0.00s)
+    --- PASS: TestConstruction/append (0.00s)
+    --- PASS: TestConstruction/visible (0.00s)
+    --- PASS: TestConstruction/cancel (0.00s)
+    --- PASS: TestConstruction/panic (0.00s)
+=== RUN   TestSelf
+--- PASS: TestSelf (0.00s)
+=== RUN   TestBetweenReturnAndRead
+--- PASS: TestBetweenReturnAndRead (0.00s)
+=== RUN   TestPrivateReleaseFaults
+    loans_test.go:115: fixture: boom
+        fixture: cleanup failed
+        release panic: fixture: boom [open:ok open:panic open:fail release:fail release:panic release:ok]
+--- PASS: TestPrivateReleaseFaults (0.00s)
+=== RUN   TestReviewCancelledPromotion
+=== RUN   TestReviewCancelledPromotion/publish
+=== RUN   TestReviewCancelledPromotion/commit
+--- PASS: TestReviewCancelledPromotion (0.00s)
+    --- PASS: TestReviewCancelledPromotion/publish (0.00s)
+    --- PASS: TestReviewCancelledPromotion/commit (0.00s)
+=== RUN   TestReadAncestors
+=== RUN   TestReadAncestors/nested
+=== RUN   TestReadAncestors/canceled
+=== RUN   TestReadAncestors/expired
+=== RUN   TestReadAncestors/foreign
+=== RUN   TestReadAncestors/during
+=== RUN   TestReadAncestors/nestedProjection
+=== RUN   TestReadAncestors/derived
+--- PASS: TestReadAncestors (0.00s)
+    --- PASS: TestReadAncestors/nested (0.00s)
+    --- PASS: TestReadAncestors/canceled (0.00s)
+    --- PASS: TestReadAncestors/expired (0.00s)
+    --- PASS: TestReadAncestors/foreign (0.00s)
+    --- PASS: TestReadAncestors/during (0.00s)
+    --- PASS: TestReadAncestors/nestedProjection (0.00s)
+    --- PASS: TestReadAncestors/derived (0.00s)
+=== RUN   TestForwardCancellation
+=== RUN   TestForwardCancellation/before
+=== RUN   TestForwardCancellation/commit
+--- PASS: TestForwardCancellation (0.00s)
+    --- PASS: TestForwardCancellation/before (0.00s)
+    --- PASS: TestForwardCancellation/commit (0.00s)
+=== RUN   TestReviewNestedTerminalOrder
+=== RUN   TestReviewNestedTerminalOrder/abort
+    review_test.go:63: [open:scratch open:parent open:child release:child release:scratch release:parent]
+=== RUN   TestReviewNestedTerminalOrder/handoff
+    review_test.go:63: [open:scratch open:parent open:child release:child release:scratch release:parent]
+=== RUN   TestReviewNestedTerminalOrder/enclosing-end
+    review_test.go:63: [open:scratch open:parent open:child release:child release:scratch release:parent]
+--- PASS: TestReviewNestedTerminalOrder (0.00s)
+    --- PASS: TestReviewNestedTerminalOrder/abort (0.00s)
+    --- PASS: TestReviewNestedTerminalOrder/handoff (0.00s)
+    --- PASS: TestReviewNestedTerminalOrder/enclosing-end (0.00s)
+=== RUN   TestReviewRecoveredInitialization
+=== RUN   TestReviewRecoveredInitialization/ForEach
+=== RUN   TestReviewRecoveredInitialization/Reverse
+--- PASS: TestReviewRecoveredInitialization (0.00s)
+    --- PASS: TestReviewRecoveredInitialization/ForEach (0.00s)
+    --- PASS: TestReviewRecoveredInitialization/Reverse (0.00s)
+=== RUN   TestReviewReleaseDuringDependentFactory
+--- PASS: TestReviewReleaseDuringDependentFactory (0.00s)
+=== RUN   TestReviewRetainedGrantAfterHandoff
+--- PASS: TestReviewRetainedGrantAfterHandoff (0.02s)
+=== RUN   TestReviewEngineOutput
+=== RUN   TestReviewEngineOutput/acquired
+=== RUN   TestReviewEngineOutput/borrowed
+--- PASS: TestReviewEngineOutput (0.00s)
+    --- PASS: TestReviewEngineOutput/acquired (0.00s)
+    --- PASS: TestReviewEngineOutput/borrowed (0.00s)
+=== RUN   TestReviewMixedConversion
+--- PASS: TestReviewMixedConversion (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/x2e/qual	1.790s
+=== RUN   TestEmbeddingRefusal
+--- PASS: TestEmbeddingRefusal (0.08s)
+=== RUN   TestEmbeddingPanic
+--- PASS: TestEmbeddingPanic (0.05s)
+=== RUN   TestStructuralExit
+=== RUN   TestStructuralExit/none/normal
+=== RUN   TestStructuralExit/none/limit
+=== RUN   TestStructuralExit/none/caught
+=== RUN   TestStructuralExit/none/nested
+=== RUN   TestStructuralExit/none/error
+=== RUN   TestStructuralExit/none/cancel
+=== RUN   TestStructuralExit/none/panic
+=== RUN   TestStructuralExit/none/lazy
+=== RUN   TestStructuralExit/basic/normal
+=== RUN   TestStructuralExit/basic/limit
+=== RUN   TestStructuralExit/basic/caught
+=== RUN   TestStructuralExit/basic/nested
+=== RUN   TestStructuralExit/basic/error
+=== RUN   TestStructuralExit/basic/cancel
+=== RUN   TestStructuralExit/basic/panic
+=== RUN   TestStructuralExit/basic/lazy
+=== RUN   TestStructuralExit/full/normal
+=== RUN   TestStructuralExit/full/limit
+=== RUN   TestStructuralExit/full/caught
+=== RUN   TestStructuralExit/full/nested
+=== RUN   TestStructuralExit/full/error
+=== RUN   TestStructuralExit/full/cancel
+=== RUN   TestStructuralExit/full/panic
+=== RUN   TestStructuralExit/full/lazy
+--- PASS: TestStructuralExit (0.23s)
+    --- PASS: TestStructuralExit/none/normal (0.08s)
+    --- PASS: TestStructuralExit/none/limit (0.04s)
+    --- PASS: TestStructuralExit/none/caught (0.03s)
+    --- PASS: TestStructuralExit/none/nested (0.05s)
+    --- PASS: TestStructuralExit/none/error (0.00s)
+    --- PASS: TestStructuralExit/none/cancel (0.00s)
+    --- PASS: TestStructuralExit/none/panic (0.00s)
+    --- PASS: TestStructuralExit/none/lazy (0.00s)
+    --- PASS: TestStructuralExit/basic/normal (0.00s)
+    --- PASS: TestStructuralExit/basic/limit (0.00s)
+    --- PASS: TestStructuralExit/basic/caught (0.00s)
+    --- PASS: TestStructuralExit/basic/nested (0.00s)
+    --- PASS: TestStructuralExit/basic/error (0.00s)
+    --- PASS: TestStructuralExit/basic/cancel (0.00s)
+    --- PASS: TestStructuralExit/basic/panic (0.00s)
+    --- PASS: TestStructuralExit/basic/lazy (0.00s)
+    --- PASS: TestStructuralExit/full/normal (0.00s)
+    --- PASS: TestStructuralExit/full/limit (0.00s)
+    --- PASS: TestStructuralExit/full/caught (0.00s)
+    --- PASS: TestStructuralExit/full/nested (0.00s)
+    --- PASS: TestStructuralExit/full/error (0.00s)
+    --- PASS: TestStructuralExit/full/cancel (0.00s)
+    --- PASS: TestStructuralExit/full/panic (0.00s)
+    --- PASS: TestStructuralExit/full/lazy (0.00s)
+=== RUN   TestCX04CX05Getter
+=== RUN   TestCX04CX05Getter/none
+=== RUN   TestCX04CX05Getter/basic
+=== RUN   TestCX04CX05Getter/full
+--- PASS: TestCX04CX05Getter (0.10s)
+    --- PASS: TestCX04CX05Getter/none (0.09s)
+    --- PASS: TestCX04CX05Getter/basic (0.00s)
+    --- PASS: TestCX04CX05Getter/full (0.00s)
+=== RUN   TestPhysicalPeak
+    indirect_test.go:94: opens=0 peak=0 ledger_peak=0 remaining=0
+    indirect_test.go:94: opens=1 peak=1 ledger_peak=1 remaining=0
+    indirect_test.go:94: opens=16 peak=16 ledger_peak=16 remaining=0
+    indirect_test.go:94: opens=128 peak=128 ledger_peak=128 remaining=0
+--- PASS: TestPhysicalPeak (0.00s)
+=== RUN   TestCX03NestedCancellation
+--- PASS: TestCX03NestedCancellation (0.00s)
+=== RUN   TestCX04AdmissionAndClaims
+--- PASS: TestCX04AdmissionAndClaims (0.00s)
+=== RUN   TestCX10PendingSettlement
+=== RUN   TestCX10PendingSettlement/handoff/factory-rollback
+=== RUN   TestCX10PendingSettlement/handoff/release
+=== RUN   TestCX10PendingSettlement/handoff/scope
+=== RUN   TestCX10PendingSettlement/dispose/factory-rollback
+=== RUN   TestCX10PendingSettlement/dispose/release
+=== RUN   TestCX10PendingSettlement/dispose/scope
+--- PASS: TestCX10PendingSettlement (0.00s)
+    --- PASS: TestCX10PendingSettlement/handoff/factory-rollback (0.00s)
+    --- PASS: TestCX10PendingSettlement/handoff/release (0.00s)
+    --- PASS: TestCX10PendingSettlement/handoff/scope (0.00s)
+    --- PASS: TestCX10PendingSettlement/dispose/factory-rollback (0.00s)
+    --- PASS: TestCX10PendingSettlement/dispose/release (0.00s)
+    --- PASS: TestCX10PendingSettlement/dispose/scope (0.00s)
+=== RUN   TestRollbackAndFaultOrder
+--- PASS: TestRollbackAndFaultOrder (0.00s)
+=== RUN   TestCX11Retention
+    owners_test.go:321: positive held=8388864 dropped=16 live=true
+    owners_test.go:321: parent held=8388784 dropped=16 live=true
+    owners_test.go:321: execution held=128 dropped=16 live=false
+    owners_test.go:321: scope held=264 dropped=16 live=false
+    owners_test.go:321: grant held=80 dropped=16 live=false
+--- PASS: TestCX11Retention (0.05s)
+=== RUN   TestLiveChurn
+    owners_test.go:350: live=1 peak=1 pending=0 releases=1000000
+    owners_test.go:350: live=8 peak=8 pending=0 releases=1000000
+--- PASS: TestLiveChurn (3.47s)
+=== RUN   TestVMRetainedGuard
+--- PASS: TestVMRetainedGuard (0.02s)
+=== RUN   TestExplicitTraversalErrors
+--- PASS: TestExplicitTraversalErrors (0.00s)
+=== RUN   TestTailCustody
+=== RUN   TestTailCustody/none
+=== RUN   TestTailCustody/basic
+=== RUN   TestTailCustody/full
+--- PASS: TestTailCustody (0.05s)
+    --- PASS: TestTailCustody/none (0.04s)
+    --- PASS: TestTailCustody/basic (0.00s)
+    --- PASS: TestTailCustody/full (0.00s)
+=== RUN   TestCX01CX02SameRunAndReuse
+--- PASS: TestCX01CX02SameRunAndReuse (0.00s)
+=== RUN   TestCX08Leases
+--- PASS: TestCX08Leases (0.00s)
+=== RUN   TestCX09Conversion
+=== RUN   TestCX09Conversion/first
+=== RUN   TestCX09Conversion/error
+=== RUN   TestCX09Conversion/panic
+=== RUN   TestCX09Conversion/canceled
+=== RUN   TestCX09Conversion/transfer
+--- PASS: TestCX09Conversion (0.00s)
+    --- PASS: TestCX09Conversion/first (0.00s)
+    --- PASS: TestCX09Conversion/error (0.00s)
+    --- PASS: TestCX09Conversion/panic (0.00s)
+    --- PASS: TestCX09Conversion/canceled (0.00s)
+    --- PASS: TestCX09Conversion/transfer (0.00s)
+=== RUN   TestResultConversionBarrier
+--- PASS: TestResultConversionBarrier (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/xqualification	5.584s

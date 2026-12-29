@@ -1,0 +1,20 @@
+probe executable 00092653260c3d8491edec5983231f83fa950a370525ce8e08dfd2c1bd86c7f9 size 21497282
+=== RUN   TestOrdinary
+    common_test.go:88: data.Iterator bytes 48
+--- PASS: TestOrdinary (0.00s)
+=== RUN   TestCounters
+    probe_test.go:25: scan 0 0 0 0 128
+    probe_test.go:25: borrowed 0 0 0 0 128
+    probe_test.go:25: measured 0 0 0 0 0
+    probe_test.go:25: hostList 0 0 0 0 128
+    probe_test.go:25: nativeList 0 0 0 0 128
+    probe_test.go:45: constant roots lookups locks children checks 1 0 2 0 0
+    probe_test.go:45: fixed1 roots lookups locks children checks 1 0 2 0 0
+    probe_test.go:45: fixed128 roots lookups locks children checks 1 0 2 0 1
+    probe_test.go:45: get1 roots lookups locks children checks 1 0 2 0 0
+    probe_test.go:45: get128 roots lookups locks children checks 1 0 2 0 1
+    probe_test.go:45: native roots lookups locks children checks 1 0 2 0 1
+    probe_test.go:45: nested roots lookups locks children checks 1 0 2 0 17
+    probe_test.go:54: boundary 112 offer 8
+--- PASS: TestCounters (0.07s)
+PASS

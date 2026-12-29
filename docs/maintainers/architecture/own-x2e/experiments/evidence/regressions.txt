@@ -1,0 +1,491 @@
+arm packages-pass/fail/skip test-events-pass/fail/skip control-fail-events top-failures leaf-failures failed-packages
+B0 43/0/4 12436/0/18 3 0 0 -
+B1s 40/3/4 12211/223/18 3 74 194 pkg/engine,pkg/vm,test/integration/vm
+B4 32/11/4 11965/469/18 3 108 416 pkg/encoding,pkg/encoding/internal/codecutil,pkg/encoding/json,pkg/engine,pkg/runtime,pkg/sdk,pkg/stdlib/collections,pkg/stdlib/objects,pkg/stdlib/random,pkg/vm,test/integration/vm
+F-S3 34/9/4 12008/348/18 3 47 314 pkg/engine,pkg/runtime,pkg/sdk,pkg/stdlib/collections,pkg/stdlib/objects,pkg/stdlib/random,pkg/vm,test/integration/vm,test/spec/exec
+X2e 36/7/4 12001/433/18 3 95 390 pkg/engine,pkg/runtime,pkg/stdlib/collections,pkg/stdlib/objects,pkg/stdlib/random,pkg/vm,test/integration/vm
+group | affected builds | package and leaf | sample diagnostic (first non-frame output, abbreviated)
+codec | B4 | pkg/encoding TestCodecAcquisitionAdoptsBeforeFailure/application/json/iterator/cancel | B4 discovery_test.go:87: discovery before cancel: leaf=true key=false lookups=2 err=context canceled
+codec | B4 | pkg/encoding TestCodecAcquisitionAdoptsBeforeFailure/application/json/iterator/hook | B4 discovery_test.go:87: discovery before hook: leaf=true key=false lookups=2 err=encoding stopped
+codec | B4 | pkg/encoding TestCodecAcquisitionAdoptsBeforeFailure/application/json/iterator/writer | B4 discovery_test.go:87: discovery before writer: leaf=true key=false lookups=2 err=encoding stopped
+codec | B4 | pkg/encoding TestCodecAcquisitionAdoptsBeforeFailure/application/vnd.msgpack/iterator/cancel | B4 discovery_test.go:87: discovery before cancel: leaf=true key=false lookups=2 err=context canceled
+codec | B4 | pkg/encoding TestCodecAcquisitionAdoptsBeforeFailure/application/vnd.msgpack/iterator/hook | B4 discovery_test.go:87: discovery before hook: leaf=true key=false lookups=2 err=encoding stopped
+codec | B4 | pkg/encoding TestCodecAcquisitionAdoptsBeforeFailure/application/vnd.msgpack/iterator/writer | B4 discovery_test.go:87: discovery before writer: leaf=true key=false lookups=2 err=encoding stopped
+codec | B4 | pkg/encoding TestCodecIteratorHooksAndClosureOrder/application/json | B4 iterator_test.go:113: iterator closure: closes=0 result=<nil> root=<nil>
+codec | B4 | pkg/encoding TestCodecIteratorHooksAndClosureOrder/application/vnd.msgpack | B4 iterator_test.go:113: iterator closure: closes=0 result=<nil> root=<nil>
+codec | B4 | pkg/encoding TestCodecIteratorResourceIdentity/application/json | B4 iterator_test.go:61: resource IDs 1/2: closes=0, want 1
+codec | B4 | pkg/encoding TestCodecIteratorResourceIdentity/application/vnd.msgpack | B4 iterator_test.go:61: resource IDs 1/2: closes=0, want 1
+codec | B4 | pkg/encoding TestCodecIteratorRetainsJoinedExhaustionFailure | B4 iterator_test.go:195: application/json: closes=0 err=EOF
+codec | B4 | pkg/encoding TestCodecIteratorSettlesFailureAndCancellation/application/json/cancel | B4 iterator_test.go:177: settlement: closes=0 result=context canceled post=context canceled
+codec | B4 | pkg/encoding TestCodecIteratorSettlesFailureAndCancellation/application/json/next | B4 iterator_test.go:177: settlement: closes=0 result=operation failed post=operation failed
+codec | B4 | pkg/encoding TestCodecIteratorSettlesFailureAndCancellation/application/json/pre-hook | B4 iterator_test.go:177: settlement: closes=0 result=operation failed post=operation failed
+codec | B4 | pkg/encoding TestCodecIteratorSettlesFailureAndCancellation/application/json/writer | B4 iterator_test.go:177: settlement: closes=0 result=operation failed post=operation failed
+codec | B4 | pkg/encoding TestCodecIteratorSettlesFailureAndCancellation/application/vnd.msgpack/cancel | B4 iterator_test.go:177: settlement: closes=0 result=context canceled post=context canceled
+codec | B4 | pkg/encoding TestCodecIteratorSettlesFailureAndCancellation/application/vnd.msgpack/next | B4 iterator_test.go:177: settlement: closes=0 result=operation failed post=operation failed
+codec | B4 | pkg/encoding TestCodecIteratorSettlesFailureAndCancellation/application/vnd.msgpack/pre-hook | B4 iterator_test.go:177: settlement: closes=0 result=operation failed post=operation failed
+codec | B4 | pkg/encoding TestCodecIteratorSettlesFailureAndCancellation/application/vnd.msgpack/writer | B4 iterator_test.go:177: settlement: closes=0 result=operation failed post=operation failed
+codec | B4 | pkg/encoding/internal/codecutil TestIteratorClosesDistinctNoncomparableValuesOnce/pointer | B4 iterator_test.go:48: ownership: source=0 iterator=0
+codec | B4 | pkg/encoding/internal/codecutil TestIteratorClosesDistinctNoncomparableValuesOnce/value | B4 iterator_test.go:48: ownership: source=0 iterator=0
+codec | B4 | pkg/encoding/json TestJSONWritesIterableBeforeClosingAndSettlesFailures | B4 iterator_io_test.go:20: iterator settlement: next=1 closes=0 writes=2 err=write failed
+output | B1s,B4,X2e | pkg/engine TestAfterRunFailureReleasesProducedResource | B1s session_test.go:525: err=after run hooks: after hook resource closes=0
+debug | B4 | pkg/engine TestDebugSessionBufferedDataSetSummary | B4 debug_session_test.go:386: stop = &{Error:invalid operation Output:<nil> Reason:runtime-error HitBreakpointIDs:[] Location:{Location:{Position:{L
+debug | B4 | pkg/engine TestDebugSessionStopsOnRepeatedLoopLocation | B4 debug_session_test.go:729: expected repeated loop stops, got &debugger.Event{Error:(*diagnostics.RuntimeError)(0x3f6e51d4a578), Output:(*result.C
+debug | B4 | pkg/engine TestDebugSessionTailCallFramesAcrossLoopHits | B4 debug_session_tail_call_test.go:90: hit 1: unexpected event &{Error:invalid operation Output:<nil> Reason:runtime-error HitBreakpointIDs:[] Locat
+debug | B4 | pkg/engine TestDebugSessionTailCallStepping/breakpoint_interrupts_step_over | B4 debug_session_tail_call_test.go:177: main stop = &{Error:invalid operation Output:<nil> Reason:runtime-error HitBreakpointIDs:[] Location:{Locati
+debug | B4 | pkg/engine TestDebugSessionTailCallStepping/step_in_and_out | B4 debug_session_tail_call_test.go:142: main stop = &{Error:invalid operation Output:<nil> Reason:runtime-error HitBreakpointIDs:[] Location:{Locati
+debug | B4 | pkg/engine TestDebugSessionTailCallStepping/step_over_without_callee_breakpoint | B4 debug_session_tail_call_test.go:165: main stop = &{Error:invalid operation Output:<nil> Reason:runtime-error HitBreakpointIDs:[] Location:{Locati
+debug | B1s,B4,F-S3,X2e | pkg/engine TestDebugTerminationRetainsResourceCleanupFailures/cancel | B1s debug_session_cleanup_test.go:120: termination lost causes: &{Error:context canceled Output:<nil> Reason:terminated HitBreakpointIDs:[] Location:
+debug | B1s,B4,F-S3,X2e | pkg/engine TestDebugTerminationRetainsResourceCleanupFailures/close | B1s debug_session_cleanup_test.go:120: termination lost causes: &{Error:context canceled Output:<nil> Reason:terminated HitBreakpointIDs:[] Location:
+debug | B1s,B4,F-S3,X2e | pkg/engine TestDebugTerminationRetainsResourceCleanupFailures/close_runtime_error | B1s debug_session_cleanup_test.go:120: termination lost causes: &{Error:context canceled
+debug | B1s,B4,F-S3,X2e | pkg/engine TestDebugTerminationRetainsResourceCleanupFailures/deadline | B1s debug_session_cleanup_test.go:120: termination lost causes: &{Error:context deadline exceeded Output:<nil> Reason:terminated HitBreakpointIDs:[]
+debug | B1s,B4,F-S3,X2e | pkg/engine TestDebugTerminationRetainsResourceCleanupFailures/runtime_error | B1s debug_session_cleanup_test.go:120: termination lost causes: &{Error:host failure Output:<nil> Reason:terminated HitBreakpointIDs:[] Location:{Loc
+output | B4 | pkg/engine TestMsgpackDirectEncodingLeavesYieldedResourcesWithCaller/owned_iterator/failure | B4 output_iterator_cancellation_test.go:315: direct encoding: data=[] err=context canceled iterator=0 leaf=0 marshals=0
+output | B1s,B4,F-S3,X2e | pkg/engine TestRunPanicClosesMaterializedResultAndTemporaryResources/after_hook | B1s session_output_hooks_test.go:149: panic cleanup: result=0 session=1 plan=1
+output | B1s,B4,X2e | pkg/engine TestRunPanicClosesMaterializedResultAndTemporaryResources/encoder | B1s session_output_hooks_test.go:149: panic cleanup: result=0 session=1 plan=1
+output | B1s,B4,X2e | pkg/engine TestSessionAfterRunFailurePreservesOutputAndResourceOwnership/encoding_failure | B1s session_output_hooks_test.go:62: Run retained its materialized VM result
+output | B1s,B4,F-S3,X2e | pkg/engine TestSessionAfterRunFailurePreservesOutputAndResourceOwnership/missing_codec | B1s session_output_hooks_test.go:62: Run retained its materialized VM result
+output | B1s,B4,X2e | pkg/engine TestSessionAfterRunFailurePreservesOutputAndResourceOwnership/output_and_cleanup_failure | B1s session_output_hooks_test.go:62: Run retained its materialized VM result
+output | B1s,B4,X2e | pkg/engine TestSessionAfterRunFailurePreservesOutputAndResourceOwnership/successful_output | B1s session_output_hooks_test.go:62: Run retained its materialized VM result
+output | B1s,B4,X2e | pkg/engine TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook/application/json/pointer | B1s output_discovery_test.go:119: abandoned resources: first=first added=added
+output | B1s,B4,X2e | pkg/engine TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook/application/json/value | B1s output_discovery_test.go:119: abandoned resources: first=first added=added
+output | B1s,B4,X2e | pkg/engine TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook/application/vnd.msgpack/pointer | B1s output_discovery_test.go:119: abandoned resources: first=first added=added
+output | B1s,B4,X2e | pkg/engine TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook/application/vnd.msgpack/value | B1s output_discovery_test.go:119: abandoned resources: first=first added=added
+output | B1s,B4,X2e | pkg/engine TestSessionCodecAdoptsCanceledCyclicYield/application/json | B1s output_discovery_test.go:175: cleanup: leaves=(0,0) iterator=1 marshals=(0,0)
+output | B1s,B4,X2e | pkg/engine TestSessionCodecAdoptsCanceledCyclicYield/application/vnd.msgpack | B1s output_discovery_test.go:175: cleanup: leaves=(0,0) iterator=1 marshals=(0,0)
+output | B1s,B4,X2e | pkg/engine TestSessionCodecAdoptsHookMutationsAndDeepStoredResources/application/json/post | B1s output_discovery_test.go:243: cleanup: first=0 added=0 host=(reads=0 closes=0)
+output | B1s,B4,X2e | pkg/engine TestSessionCodecAdoptsHookMutationsAndDeepStoredResources/application/json/pre | B1s output_discovery_test.go:243: cleanup: first=0 added=0 host=(reads=0 closes=0)
+output | B1s,B4,X2e | pkg/engine TestSessionCodecAdoptsHookMutationsAndDeepStoredResources/application/vnd.msgpack/post | B1s output_discovery_test.go:243: cleanup: first=0 added=0 host=(reads=0 closes=0)
+output | B1s,B4,X2e | pkg/engine TestSessionCodecAdoptsHookMutationsAndDeepStoredResources/application/vnd.msgpack/pre | B1s output_discovery_test.go:243: cleanup: first=0 added=0 host=(reads=0 closes=0)
+output | B1s,B4,X2e | pkg/engine TestSessionCodecAdoptsHostAcquisitionsBeforeChildHook/application/json/iterator | B1s output_discovery_test.go:317: cleanup: leaf=0 key=0 iterator=1 marshals=0
+output | B1s,B4,X2e | pkg/engine TestSessionCodecAdoptsHostAcquisitionsBeforeChildHook/application/json/list | B1s output_discovery_test.go:317: cleanup: leaf=0 key=0 iterator=0 marshals=0
+output | B1s,B4,X2e | pkg/engine TestSessionCodecAdoptsHostAcquisitionsBeforeChildHook/application/json/map | B1s output_discovery_test.go:317: cleanup: leaf=0 key=0 iterator=0 marshals=0
+output | B1s,B4,X2e | pkg/engine TestSessionCodecAdoptsHostAcquisitionsBeforeChildHook/application/vnd.msgpack/iterator | B1s output_discovery_test.go:317: cleanup: leaf=0 key=0 iterator=1 marshals=0
+output | B1s,B4,X2e | pkg/engine TestSessionCodecAdoptsHostAcquisitionsBeforeChildHook/application/vnd.msgpack/list | B1s output_discovery_test.go:317: cleanup: leaf=0 key=0 iterator=0 marshals=0
+output | B1s,B4,X2e | pkg/engine TestSessionCodecAdoptsHostAcquisitionsBeforeChildHook/application/vnd.msgpack/map | B1s output_discovery_test.go:317: cleanup: leaf=0 key=0 iterator=0 marshals=0
+output | B1s,B4,X2e | pkg/engine TestSessionCodecAdoptsResourcesAppendedBySuccessfulChildHook/application/json | B1s output_discovery_test.go:434: mutation cleanup: first=0 added=0 marshals=0
+output | B1s,B4,X2e | pkg/engine TestSessionCodecAdoptsResourcesAppendedBySuccessfulChildHook/application/vnd.msgpack | B1s output_discovery_test.go:434: mutation cleanup: first=0 added=0 marshals=0
+output | B1s,B4,X2e | pkg/engine TestSessionCustomCodecRetainsOwnershipHook/application/json | B1s output_discovery_test.go:48: hook order or result cleanup changed: visits=[[leaf] leaf] closes=0
+output | B1s,B4,X2e | pkg/engine TestSessionCustomCodecRetainsOwnershipHook/application/vnd.msgpack | B1s output_discovery_test.go:48: hook order or result cleanup changed: visits=[[leaf] leaf] closes=0
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackAdoptsMutatedBufferedContainerOnFailure/close | B1s output_discovery_test.go:385: buffer cleanup: first=0 added=0 iterator=1
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackAdoptsMutatedBufferedContainerOnFailure/hook | B1s output_discovery_test.go:385: buffer cleanup: first=0 added=0 iterator=1
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackAdoptsMutatedBufferedContainerOnFailure/next | B1s output_discovery_test.go:385: buffer cleanup: first=0 added=0 iterator=1
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackCollectedResourcesSurviveChildHookFailure | B1s output_iterator_cancellation_test.go:280: child hook settlement: content=&{{application/vnd.msgpack 0 false} [146]} err=child hook failed childre
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackEarlyAdoptionDoesNotReadHostCollections | B1s output_iterator_cancellation_test.go:207: host collection ownership: content=<nil> err=context canceled lazy=(reads 0, closes 0) list=(reads 0, c
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackEarlyAdoptionPreservesHookAndCleanupOrder | B1s output_iterator_cancellation_test.go:375: hook and cleanup order: got [pre root pre array pre first post first pre second post second post array
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackEarlyAdoptionRescansMutatedYieldedContainer | B1s output_iterator_cancellation_test.go:243: mutated container ownership: content=<nil> err=context canceled children=(0,0)
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackOutputAdoptsValueAtCancellationCheckpoint/containers | B1s output_iterator_cancellation_test.go:174: checkpoint cleanup: content=<nil> err=context canceled
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackOutputAdoptsValueAtCancellationCheckpoint/direct | B1s output_iterator_cancellation_test.go:174: checkpoint cleanup: content=<nil> err=context canceled
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/containers/borrowed | B1s output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/containers/owned | B1s output_iterator_cancellation_test.go:95: result cleanup: iterator=1 children=(0,0) marshals=(0,0)
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/cycle/borrowed | B1s output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/cycle/owned | B1s output_iterator_cancellation_test.go:95: result cleanup: iterator=1 children=(0,0) marshals=(0,0)
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/deep/borrowed | B1s output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/deep/owned | B1s output_iterator_cancellation_test.go:95: result cleanup: iterator=1 children=(0,0) marshals=(0,0)
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/direct/borrowed | B1s output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/direct/owned | B1s output_iterator_cancellation_test.go:95: result cleanup: iterator=1 children=(0,0) marshals=(0,0)
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/nil_containers/borrowed | B1s output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/nil_containers/owned | B1s output_iterator_cancellation_test.go:95: result cleanup: iterator=1 children=(0,0) marshals=(0,0)
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/resource_aliases/borrowed | B1s output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/resource_aliases/owned | B1s output_iterator_cancellation_test.go:95: result cleanup: iterator=1 children=(0,0) marshals=(0,0)
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/containers/borrowed | B1s output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/containers/owned | B1s output_iterator_cancellation_test.go:95: result cleanup: iterator=1 children=(0,0) marshals=(0,0)
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/cycle/borrowed | B1s output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/cycle/owned | B1s output_iterator_cancellation_test.go:95: result cleanup: iterator=1 children=(0,0) marshals=(0,0)
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/deep/borrowed | B1s output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/deep/owned | B1s output_iterator_cancellation_test.go:95: result cleanup: iterator=1 children=(0,0) marshals=(0,0)
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/direct/borrowed | B1s output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/direct/owned | B1s output_iterator_cancellation_test.go:95: result cleanup: iterator=1 children=(0,0) marshals=(0,0)
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/nil_containers/borrowed | B1s output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/nil_containers/owned | B1s output_iterator_cancellation_test.go:95: result cleanup: iterator=1 children=(0,0) marshals=(0,0)
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/resource_aliases/borrowed | B1s output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/resource_aliases/owned | B1s output_iterator_cancellation_test.go:95: result cleanup: iterator=1 children=(0,0) marshals=(0,0)
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/containers/borrowed | B1s output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/containers/owned | B1s output_iterator_cancellation_test.go:95: result cleanup: iterator=1 children=(0,0) marshals=(0,0)
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/cycle/borrowed | B1s output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/cycle/owned | B1s output_iterator_cancellation_test.go:95: result cleanup: iterator=1 children=(0,0) marshals=(0,0)
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/deep/borrowed | B1s output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/deep/owned | B1s output_iterator_cancellation_test.go:95: result cleanup: iterator=1 children=(0,0) marshals=(0,0)
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/direct/borrowed | B1s output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/direct/owned | B1s output_iterator_cancellation_test.go:95: result cleanup: iterator=1 children=(0,0) marshals=(0,0)
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/nil_containers/borrowed | B1s output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/nil_containers/owned | B1s output_iterator_cancellation_test.go:95: result cleanup: iterator=1 children=(0,0) marshals=(0,0)
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/resource_aliases/borrowed | B1s output_iterator_cancellation_test.go:95: result cleanup: iterator=0 children=(0,0) marshals=(0,0)
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/resource_aliases/owned | B1s output_iterator_cancellation_test.go:95: result cleanup: iterator=1 children=(0,0) marshals=(0,0)
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackOutputClosesYieldedResourcesWhenIteratorCloseFails/iterator_and_yielded_resource_failures | B1s output_iterator_test.go:109: result cleanup: iterator=1 yielded=(0,0)
+output | B1s,B4,X2e | pkg/engine TestSessionMsgpackOutputClosesYieldedResourcesWhenIteratorCloseFails/iterator_failure | B1s output_iterator_test.go:109: result cleanup: iterator=1 yielded=(0,0)
+output | B1s,B4,X2e | pkg/engine TestSessionOutputClosesSelfIteratorOnce/application/json | B1s output_iterator_test.go:42: result cleanup: iterator=0 leaf=0
+output | B1s,B4,X2e | pkg/engine TestSessionOutputClosesSelfIteratorOnce/application/vnd.msgpack | B1s output_iterator_test.go:42: result cleanup: iterator=0 leaf=0
+output | B1s,B4,X2e | pkg/engine TestSessionRunClosesNestedLiveValuesDiscoveredDuringEncoding | B1s output_test.go:140: expected nested live value to be closed after materialization, got 0 closes
+output | B1s,B4,F-S3,X2e | pkg/engine TestSessionRunClosesResultWhenRequestedCodecIsMissing | B1s output_test.go:83: expected missing-codec path to close encountered result resources once, got 0 closes
+output | B1s,B4,X2e | pkg/engine TestSessionRunReturnsOutputWhenResultCleanupFails | B1s output_test.go:106: expected cleanup failure to be returned, got <nil>
+consumer | B4,F-S3,X2e | pkg/runtime TestForEachPreservesTraversalAndCloseErrors/both_next | B4 iterator_close_test.go:41: lost error: traversal failed
+consumer | B4,F-S3,X2e | pkg/runtime TestForEachPreservesTraversalAndCloseErrors/both_predicate | B4 iterator_close_test.go:41: lost error: traversal failed
+consumer | B4,F-S3,X2e | pkg/runtime TestForEachPreservesTraversalAndCloseErrors/close | B4 iterator_close_test.go:41: lost error: <nil>
+consumer | B4,F-S3,X2e | pkg/runtime TestForEachPreservesTraversalAndCloseErrors/eof | B4 iterator_close_test.go:54: closed 0 times, want 1
+consumer | B4,F-S3,X2e | pkg/runtime TestForEachPreservesTraversalAndCloseErrors/next | B4 iterator_close_test.go:54: closed 0 times, want 1
+consumer | B4,F-S3,X2e | pkg/runtime TestForEachPreservesTraversalAndCloseErrors/predicate | B4 iterator_close_test.go:54: closed 0 times, want 1
+consumer | B4,F-S3,X2e | pkg/runtime TestForEachPreservesTraversalAndCloseErrors/stop | B4 iterator_close_test.go:54: closed 0 times, want 1
+consumer | B4,F-S3 | pkg/sdk TestDecode | B4 Line 287:
+consumer | B4,F-S3 | pkg/sdk TestDecodeIteratorFailuresAndCancellation/close_failure | B4 conversion_behavior_test.go:152: expected close error, got <nil>
+consumer | B4,F-S3 | pkg/sdk TestDecodeIteratorFailuresAndCancellation/deadline_is_not_exhaustion | B4 conversion_behavior_test.go:141: iterator was not closed
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestCollectionContextStates/Closed/count | B4 context_contract_test.go:62: scan ownership changed
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestCollectionContextStates/Closed/distinct | B4 context_contract_test.go:62: scan ownership changed
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestCollectionContextStates/Closed/includes | B4 context_contract_test.go:62: scan ownership changed
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestCollectionContextStates/Deadline/count | B4 context_contract_test.go:62: scan ownership changed
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestCollectionContextStates/Deadline/distinct | B4 context_contract_test.go:62: scan ownership changed
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestCollectionContextStates/Deadline/includes | B4 context_contract_test.go:62: scan ownership changed
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestCollectionContextStates/Layered/count | B4 context_contract_test.go:62: scan ownership changed
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestCollectionContextStates/Layered/distinct | B4 context_contract_test.go:62: scan ownership changed
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestCollectionContextStates/Layered/includes | B4 context_contract_test.go:62: scan ownership changed
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestCollectionContextStates/Nil/count | B4 context_contract_test.go:62: scan ownership changed
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestCollectionContextStates/Nil/distinct | B4 context_contract_test.go:62: scan ownership changed
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestCollectionContextStates/Nil/includes | B4 context_contract_test.go:62: scan ownership changed
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestCollectionContextStates/Open/count | B4 context_contract_test.go:62: scan ownership changed
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestCollectionContextStates/Open/distinct | B4 context_contract_test.go:62: scan ownership changed
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestCollectionContextStates/Open/includes | B4 context_contract_test.go:62: scan ownership changed
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestIncludesClosesAfterNonemptyExhaustion | B4 scan_contract_test.go:292: exhaustion: false, <nil>, read-only stream
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestLayeredScanCancellationPreservesCauses/count/close | B4 context_contract_test.go:146: lost failure: 2, <nil>
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestLayeredScanCancellationPreservesCauses/count/eof | B4 context_contract_test.go:146: lost failure: 0, <nil>
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestLayeredScanCancellationPreservesCauses/count/next | B4 context_contract_test.go:146: lost failure: 0, host operation
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestLayeredScanCancellationPreservesCauses/distinct/close | B4 context_contract_test.go:146: lost failure: 1, <nil>
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestLayeredScanCancellationPreservesCauses/distinct/eof | B4 context_contract_test.go:146: lost failure: 0, <nil>
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestLayeredScanCancellationPreservesCauses/distinct/equality | B4 context_contract_test.go:146: lost failure: 0, host operation
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestLayeredScanCancellationPreservesCauses/distinct/next | B4 context_contract_test.go:146: lost failure: 0, host operation
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestLayeredScanCancellationPreservesCauses/includes/close | B4 context_contract_test.go:146: lost failure: true, <nil>
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestLayeredScanCancellationPreservesCauses/includes/eof | B4 context_contract_test.go:146: lost failure: false, <nil>
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestLayeredScanCancellationPreservesCauses/includes/equality | B4 context_contract_test.go:146: lost failure: false, host operation
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestLayeredScanCancellationPreservesCauses/includes/next | B4 context_contract_test.go:146: lost failure: false, host operation
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestOwnedScans/count/cancel | B4 scan_contract_test.go:172: ownership: iterations 1, closes 0, source closes 0
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestOwnedScans/count/cancel+close | B4 scan_contract_test.go:144: lost failure: context canceled; want context canceled, close
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestOwnedScans/count/cancel-close | B4 scan_contract_test.go:144: lost failure: <nil>; want <nil>, close
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestOwnedScans/count/cancel-close-success | B4 scan_contract_test.go:172: ownership: iterations 1, closes 0, source closes 0
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestOwnedScans/count/cancel-eof | B4 scan_contract_test.go:172: ownership: iterations 1, closes 0, source closes 0
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestOwnedScans/count/close | B4 scan_contract_test.go:144: lost failure: <nil>; want <nil>, close
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestOwnedScans/count/empty | B4 scan_contract_test.go:172: ownership: iterations 1, closes 0, source closes 0
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestOwnedScans/count/next | B4 scan_contract_test.go:172: ownership: iterations 1, closes 0, source closes 0
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestOwnedScans/count/next+close | B4 scan_contract_test.go:144: lost failure: traversal; want traversal, close
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestOwnedScans/count/next+close-canceled | B4 scan_contract_test.go:144: lost failure: traversal; want traversal, context canceled
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestOwnedScans/count/success | B4 scan_contract_test.go:172: ownership: iterations 1, closes 0, source closes 0
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestOwnedScans/distinct/cancel | B4 scan_contract_test.go:172: ownership: iterations 1, closes 0, source closes 0
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestOwnedScans/distinct/cancel+close | B4 scan_contract_test.go:144: lost failure: context canceled; want context canceled, close
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestOwnedScans/distinct/cancel-close | B4 scan_contract_test.go:144: lost failure: <nil>; want <nil>, close
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestOwnedScans/distinct/cancel-close-success | B4 scan_contract_test.go:172: ownership: iterations 1, closes 0, source closes 0
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestOwnedScans/distinct/cancel-eof | B4 scan_contract_test.go:172: ownership: iterations 1, closes 0, source closes 0
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestOwnedScans/distinct/close | B4 scan_contract_test.go:144: lost failure: <nil>; want <nil>, close
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestOwnedScans/distinct/empty | B4 scan_contract_test.go:172: ownership: iterations 1, closes 0, source closes 0
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestOwnedScans/distinct/next | B4 scan_contract_test.go:172: ownership: iterations 1, closes 0, source closes 0
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestOwnedScans/distinct/next+close | B4 scan_contract_test.go:144: lost failure: traversal; want traversal, close
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestOwnedScans/distinct/next+close-canceled | B4 scan_contract_test.go:144: lost failure: traversal; want traversal, context canceled
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestOwnedScans/distinct/success | B4 scan_contract_test.go:172: ownership: iterations 1, closes 0, source closes 0
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestOwnedScans/includes/cancel | B4 scan_contract_test.go:172: ownership: iterations 1, closes 0, source closes 0
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestOwnedScans/includes/cancel+close | B4 scan_contract_test.go:144: lost failure: context canceled; want context canceled, close
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestOwnedScans/includes/cancel-close | B4 scan_contract_test.go:144: lost failure: <nil>; want <nil>, close
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestOwnedScans/includes/cancel-close-success | B4 scan_contract_test.go:172: ownership: iterations 1, closes 0, source closes 0
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestOwnedScans/includes/cancel-eof | B4 scan_contract_test.go:172: ownership: iterations 1, closes 0, source closes 0
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestOwnedScans/includes/close | B4 scan_contract_test.go:144: lost failure: <nil>; want <nil>, close
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestOwnedScans/includes/empty | B4 scan_contract_test.go:172: ownership: iterations 1, closes 0, source closes 0
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestOwnedScans/includes/next | B4 scan_contract_test.go:172: ownership: iterations 1, closes 0, source closes 0
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestOwnedScans/includes/next+close | B4 scan_contract_test.go:144: lost failure: traversal; want traversal, close
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestOwnedScans/includes/next+close-canceled | B4 scan_contract_test.go:144: lost failure: traversal; want traversal, context canceled
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestOwnedScans/includes/success | B4 scan_contract_test.go:172: ownership: iterations 1, closes 0, source closes 0
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/collections::count/context_canceled | B4 compatibility_test.go:68: lost host or cleanup error: context canceled
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/collections::count/host_failed | B4 compatibility_test.go:68: lost host or cleanup error: host failed
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/collections::count_distinct/context_canceled | B4 compatibility_test.go:68: lost host or cleanup error: context canceled
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/collections::count_distinct/host_failed | B4 compatibility_test.go:68: lost host or cleanup error: host failed
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/collections::includes/context_canceled | B4 compatibility_test.go:68: lost host or cleanup error: context canceled
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/collections::includes/host_failed | B4 compatibility_test.go:68: lost host or cleanup error: host failed
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/collections::reverse/context_canceled | B4 compatibility_test.go:68: lost host or cleanup error: context canceled
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/collections::reverse/host_failed | B4 compatibility_test.go:68: lost host or cleanup error: host failed
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/count/context_canceled | B4 compatibility_test.go:68: lost host or cleanup error: context canceled
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/count/host_failed | B4 compatibility_test.go:68: lost host or cleanup error: host failed
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/count_distinct/context_canceled | B4 compatibility_test.go:68: lost host or cleanup error: context canceled
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/count_distinct/host_failed | B4 compatibility_test.go:68: lost host or cleanup error: host failed
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/includes/context_canceled | B4 compatibility_test.go:68: lost host or cleanup error: context canceled
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/includes/host_failed | B4 compatibility_test.go:68: lost host or cleanup error: host failed
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/reverse/context_canceled | B4 compatibility_test.go:68: lost host or cleanup error: context canceled
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/reverse/host_failed | B4 compatibility_test.go:68: lost host or cleanup error: host failed
+destination | B4,F-S3,X2e | pkg/stdlib/collections TestReverseClosesPopulatedDestination/Append/1 | B4 reverse_contract_test.go:84: lost failure: , operation
+destination | B4,F-S3,X2e | pkg/stdlib/collections TestReverseClosesPopulatedDestination/Append/2 | B4 reverse_contract_test.go:84: lost failure: , operation
+destination | B4,F-S3,X2e | pkg/stdlib/collections TestReverseClosesPopulatedDestination/Append/3 | B4 reverse_contract_test.go:84: lost failure: , operation
+destination | B4,F-S3,X2e | pkg/stdlib/collections TestReverseClosesPopulatedDestination/At/1 | B4 reverse_contract_test.go:84: lost failure: , operation
+destination | B4,F-S3,X2e | pkg/stdlib/collections TestReverseClosesPopulatedDestination/At/2 | B4 reverse_contract_test.go:84: lost failure: , operation
+destination | B4,F-S3,X2e | pkg/stdlib/collections TestReverseClosesPopulatedDestination/At/3 | B4 reverse_contract_test.go:84: lost failure: , operation
+destination | B4,F-S3,X2e | pkg/stdlib/collections TestReverseFailureOwnership/Append | B4 reverse_contract_test.go:151: incomplete destination not closed exactly once
+destination | B4,F-S3,X2e | pkg/stdlib/collections TestReverseFailureOwnership/Append+cleanup | B4 reverse_contract_test.go:146: cleanup error lost: operation
+destination | B4,F-S3,X2e | pkg/stdlib/collections TestReverseFailureOwnership/At | B4 reverse_contract_test.go:151: incomplete destination not closed exactly once
+destination | B4,F-S3,X2e | pkg/stdlib/collections TestReverseFailureOwnership/At+cleanup | B4 reverse_contract_test.go:146: cleanup error lost: operation
+destination | B4,F-S3,X2e | pkg/stdlib/collections TestReverseFailureOwnership/cancel-Append | B4 reverse_contract_test.go:151: incomplete destination not closed exactly once
+destination | B4,F-S3,X2e | pkg/stdlib/collections TestReverseFailureOwnership/cancel-Append+cleanup | B4 reverse_contract_test.go:146: cleanup error lost: context canceled
+destination | B4,F-S3,X2e | pkg/stdlib/collections TestReverseFailureOwnership/cancel-At | B4 reverse_contract_test.go:151: incomplete destination not closed exactly once
+destination | B4,F-S3,X2e | pkg/stdlib/collections TestReverseFailureOwnership/cancel-At+cleanup | B4 reverse_contract_test.go:146: cleanup error lost: context canceled
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestScanEqualityAndBorrowedValues/count/success | B4 scan_contract_test.go:262: borrowed values were owned or iterator leaked
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestScanEqualityAndBorrowedValues/distinct/cancel-equality | B4 scan_contract_test.go:258: lost errors: context canceled
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestScanEqualityAndBorrowedValues/distinct/cancel-equality-success | B4 scan_contract_test.go:262: borrowed values were owned or iterator leaked
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestScanEqualityAndBorrowedValues/distinct/equality | B4 scan_contract_test.go:258: lost errors: equality
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestScanEqualityAndBorrowedValues/distinct/success | B4 scan_contract_test.go:262: borrowed values were owned or iterator leaked
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestScanEqualityAndBorrowedValues/includes/cancel-equality | B4 scan_contract_test.go:258: lost errors: context canceled
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestScanEqualityAndBorrowedValues/includes/cancel-equality-success | B4 scan_contract_test.go:262: borrowed values were owned or iterator leaked
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestScanEqualityAndBorrowedValues/includes/equality | B4 scan_contract_test.go:258: lost errors: equality
+consumer | B4,F-S3,X2e | pkg/stdlib/collections TestScanEqualityAndBorrowedValues/includes/success | B4 scan_contract_test.go:262: borrowed values were owned or iterator leaked
+consumer | B4,F-S3,X2e | pkg/stdlib/objects TestFromEntriesSinglePassAndTupleCapabilities | B4 transform_contract_test.go:209: iterator lifecycle =
+consumer | B4,F-S3,X2e | pkg/stdlib/objects TestFromEntriesStrictPairShapeAndCombinedFailure | B4 transform_contract_test.go:419: invalid pair: , invalid argument at position 1 - entry 0: invalid type: expected IndexReadable, but got Object
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/deep/list=false/cleanup=false/clone | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 2 - key "key": population failed, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/deep/list=false/cleanup=false/failure-cancel | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 2 - key "key": population failed, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/deep/list=false/cleanup=false/lookup | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 2 - key "key": population failed, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/deep/list=false/cleanup=false/nested | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 2 - key "key": key "nested": population failed, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/deep/list=false/cleanup=false/new-cancel | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - context canceled, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/deep/list=false/cleanup=false/set | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 2 - key "key": population failed, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/deep/list=false/cleanup=false/traversal | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 2 - population failed, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/deep/list=false/cleanup=true/clone | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 2 - key "key": population failed, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/deep/list=false/cleanup=true/failure-cancel | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 2 - key "key": population failed, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/deep/list=false/cleanup=true/lookup | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 2 - key "key": population failed, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/deep/list=false/cleanup=true/nested | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 2 - key "key": key "nested": population failed, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/deep/list=false/cleanup=true/new-cancel | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - context canceled, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/deep/list=false/cleanup=true/set | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 2 - key "key": population failed, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/deep/list=false/cleanup=true/traversal | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 2 - population failed, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/deep/list=true/cleanup=false/clone | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 1: key "key": population failed, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/deep/list=true/cleanup=false/failure-cancel | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 1: key "key": population failed, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/deep/list=true/cleanup=false/lookup | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 1: key "key": population failed, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/deep/list=true/cleanup=false/nested | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 1: key "key": key "nested": population failed, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/deep/list=true/cleanup=false/new-cancel | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 0: context canceled, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/deep/list=true/cleanup=false/set | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 1: key "key": population failed, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/deep/list=true/cleanup=false/traversal | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 1: population failed, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/deep/list=true/cleanup=true/clone | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 1: key "key": population failed, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/deep/list=true/cleanup=true/failure-cancel | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 1: key "key": population failed, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/deep/list=true/cleanup=true/lookup | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 1: key "key": population failed, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/deep/list=true/cleanup=true/nested | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 1: key "key": key "nested": population failed, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/deep/list=true/cleanup=true/new-cancel | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 0: context canceled, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/deep/list=true/cleanup=true/set | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 1: key "key": population failed, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/deep/list=true/cleanup=true/traversal | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 1: population failed, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/shallow/list=false/cleanup=false/clone | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 2 - key "key": population failed, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/shallow/list=false/cleanup=false/failure-cancel | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 2 - key "key": population failed, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/shallow/list=false/cleanup=false/new-cancel | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - context canceled, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/shallow/list=false/cleanup=false/set | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 2 - key "key": population failed, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/shallow/list=false/cleanup=false/traversal | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 2 - population failed, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/shallow/list=false/cleanup=true/clone | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 2 - key "key": population failed, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/shallow/list=false/cleanup=true/failure-cancel | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 2 - key "key": population failed, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/shallow/list=false/cleanup=true/new-cancel | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - context canceled, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/shallow/list=false/cleanup=true/set | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 2 - key "key": population failed, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/shallow/list=false/cleanup=true/traversal | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 2 - population failed, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/shallow/list=true/cleanup=false/clone | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 1: key "key": population failed, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/shallow/list=true/cleanup=false/failure-cancel | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 1: key "key": population failed, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/shallow/list=true/cleanup=false/new-cancel | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 0: context canceled, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/shallow/list=true/cleanup=false/set | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 1: key "key": population failed, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/shallow/list=true/cleanup=false/traversal | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 1: population failed, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/shallow/list=true/cleanup=true/clone | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 1: key "key": population failed, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/shallow/list=true/cleanup=true/failure-cancel | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 1: key "key": population failed, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/shallow/list=true/cleanup=true/new-cancel | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 0: context canceled, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/shallow/list=true/cleanup=true/set | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 1: key "key": population failed, closes=0
+destination | F-S3 | pkg/stdlib/objects TestImmutableMergeDestinationOwnership/shallow/list=true/cleanup=true/traversal | F-S3 merge_ownership_test.go:147: failure ownership: , invalid argument at position 1 - item 1: population failed, closes=0
+destination | B4,F-S3,X2e | pkg/stdlib/objects TestMutableMergePreservesTraversalAndCleanupErrors | B4 mutable_contract_test.go:282: combined errors: , invalid argument at position 2 - walk
+consumer | B4,F-S3,X2e | pkg/stdlib/objects TestObjectHostErrors/both | B4 transform_contract_test.go:316: lost close error: invalid argument at position 1 - host failure
+consumer | B4,F-S3,X2e | pkg/stdlib/objects TestObjectHostErrors/clone | B4 transform_contract_test.go:325: lifecycle:
+consumer | B4,F-S3,X2e | pkg/stdlib/objects TestObjectHostErrors/close | B4 transform_contract_test.go:312: result={"a":1} error=<nil>
+consumer | B4,F-S3,X2e | pkg/stdlib/objects TestObjectHostErrors/key | B4 transform_contract_test.go:325: lifecycle:
+consumer | B4,F-S3,X2e | pkg/stdlib/objects TestObjectHostErrors/length | B4 transform_contract_test.go:325: lifecycle:
+consumer | B4,F-S3,X2e | pkg/stdlib/objects TestObjectHostErrors/next | B4 transform_contract_test.go:325: lifecycle:
+consumer | B4,F-S3,X2e | pkg/stdlib/objects TestObjectHostErrors/value | B4 transform_contract_test.go:325: lifecycle:
+consumer | B4,F-S3,X2e | pkg/stdlib/random TestRandomCollectionCancellationOwnership/choice/after_traversal | B4 collection_test.go:282: completion: result *random.borrowedValue, error <nil>, traversals 1, closes 0
+consumer | B4,F-S3,X2e | pkg/stdlib/random TestRandomCollectionCancellationOwnership/choice/before | B4 collection_test.go:282: completion: result *random.borrowedValue, error <nil>, traversals 1, closes 0
+consumer | B4,F-S3,X2e | pkg/stdlib/random TestRandomCollectionCancellationOwnership/choice/empty_traversal | B4 collection_test.go:282: completion: result *runtime.none, error <nil>, traversals 1, closes 0
+consumer | B4,F-S3,X2e | pkg/stdlib/random TestRandomCollectionCancellationOwnership/choice/first_callback | B4 collection_test.go:282: completion: result *random.borrowedValue, error <nil>, traversals 1, closes 0
+consumer | B4,F-S3,X2e | pkg/stdlib/random TestRandomCollectionCancellationOwnership/choice/later_callback | B4 collection_test.go:282: completion: result *random.borrowedValue, error <nil>, traversals 1, closes 0
+consumer | B4,F-S3,X2e | pkg/stdlib/random TestRandomCollectionCancellationOwnership/shuffle/after_traversal | B4 collection_test.go:282: completion: result *random.shuffleList, error <nil>, traversals 1, closes 0
+consumer | B4,F-S3,X2e | pkg/stdlib/random TestRandomCollectionCancellationOwnership/shuffle/empty_traversal | B4 collection_test.go:282: completion: result *random.shuffleList, error <nil>, traversals 1, closes 0
+consumer | B4,F-S3,X2e | pkg/stdlib/random TestRandomCollectionCancellationOwnership/shuffle/first_callback | B4 collection_test.go:282: completion: result *random.shuffleList, error <nil>, traversals 1, closes 0
+consumer | B4,F-S3,X2e | pkg/stdlib/random TestRandomCollectionCancellationOwnership/shuffle/later_callback | B4 collection_test.go:282: completion: result *random.shuffleList, error <nil>, traversals 1, closes 0
+consumer | B4,F-S3,X2e | pkg/stdlib/random TestRandomCollectionTraversalErrors/choice/after=0/cleanup=false | B4 collection_test.go:210: incorrect traversal or borrowed-resource cleanup
+consumer | B4,F-S3,X2e | pkg/stdlib/random TestRandomCollectionTraversalErrors/choice/after=0/cleanup=true | B4 collection_test.go:206: traversal error lost: result , error host traversal failed
+consumer | B4,F-S3,X2e | pkg/stdlib/random TestRandomCollectionTraversalErrors/choice/after=1/cleanup=false | B4 collection_test.go:210: incorrect traversal or borrowed-resource cleanup
+consumer | B4,F-S3,X2e | pkg/stdlib/random TestRandomCollectionTraversalErrors/choice/after=1/cleanup=true | B4 collection_test.go:206: traversal error lost: result , error host traversal failed
+consumer | B4,F-S3,X2e | pkg/stdlib/random TestRandomCollectionTraversalErrors/choice/after=3/cleanup=false | B4 collection_test.go:210: incorrect traversal or borrowed-resource cleanup
+consumer | B4,F-S3,X2e | pkg/stdlib/random TestRandomCollectionTraversalErrors/choice/after=3/cleanup=true | B4 collection_test.go:206: traversal error lost: result , error host traversal failed
+consumer | B4,F-S3,X2e | pkg/stdlib/random TestRandomCollectionTraversalErrors/choice/cleanup-only | B4 collection_test.go:235: cleanup error lost: result %!v(PANIC=String method: runtime error: invalid memory address or nil pointer dereference), er
+consumer | B4,F-S3,X2e | pkg/stdlib/random TestRandomCollectionTraversalErrors/shuffle/after=0/cleanup=false | B4 collection_test.go:210: incorrect traversal or borrowed-resource cleanup
+consumer | B4,F-S3,X2e | pkg/stdlib/random TestRandomCollectionTraversalErrors/shuffle/after=0/cleanup=true | B4 collection_test.go:206: traversal error lost: result , error host traversal failed
+consumer | B4,F-S3,X2e | pkg/stdlib/random TestRandomCollectionTraversalErrors/shuffle/after=1/cleanup=false | B4 collection_test.go:210: incorrect traversal or borrowed-resource cleanup
+consumer | B4,F-S3,X2e | pkg/stdlib/random TestRandomCollectionTraversalErrors/shuffle/after=1/cleanup=true | B4 collection_test.go:206: traversal error lost: result , error host traversal failed
+consumer | B4,F-S3,X2e | pkg/stdlib/random TestRandomCollectionTraversalErrors/shuffle/after=3/cleanup=false | B4 collection_test.go:210: incorrect traversal or borrowed-resource cleanup
+consumer | B4,F-S3,X2e | pkg/stdlib/random TestRandomCollectionTraversalErrors/shuffle/after=3/cleanup=true | B4 collection_test.go:206: traversal error lost: result , error host traversal failed
+consumer | B4,F-S3,X2e | pkg/stdlib/random TestRandomCollectionTraversalErrors/shuffle/cleanup-only | B4 collection_test.go:235: cleanup error lost: result %!v(PANIC=String method: runtime error: invalid memory address or nil pointer dereference), er
+consumer | B4,F-S3,X2e | pkg/stdlib/random TestRandomCollectionValues/choice/0/host=true | B4 collection_test.go:105: traversals 1, iterator closes 0, source closes 0
+consumer | B4,F-S3,X2e | pkg/stdlib/random TestRandomCollectionValues/choice/1/host=true | B4 collection_test.go:105: traversals 1, iterator closes 0, source closes 0
+consumer | B4,F-S3,X2e | pkg/stdlib/random TestRandomCollectionValues/choice/12/host=true | B4 collection_test.go:105: traversals 1, iterator closes 0, source closes 0
+consumer | B4,F-S3,X2e | pkg/stdlib/random TestRandomCollectionValues/choice/2/host=true | B4 collection_test.go:105: traversals 1, iterator closes 0, source closes 0
+consumer | B4,F-S3,X2e | pkg/stdlib/random TestRandomCollectionValues/choice/4/host=true | B4 collection_test.go:105: traversals 1, iterator closes 0, source closes 0
+consumer | B4,F-S3,X2e | pkg/stdlib/random TestRandomCollectionValues/shuffle/0/host=true | B4 collection_test.go:105: traversals 1, iterator closes 0, source closes 0
+consumer | B4,F-S3,X2e | pkg/stdlib/random TestRandomCollectionValues/shuffle/1/host=true | B4 collection_test.go:105: traversals 1, iterator closes 0, source closes 0
+consumer | B4,F-S3,X2e | pkg/stdlib/random TestRandomCollectionValues/shuffle/12/host=true | B4 collection_test.go:105: traversals 1, iterator closes 0, source closes 0
+consumer | B4,F-S3,X2e | pkg/stdlib/random TestRandomCollectionValues/shuffle/2/host=true | B4 collection_test.go:105: traversals 1, iterator closes 0, source closes 0
+consumer | B4,F-S3,X2e | pkg/stdlib/random TestRandomCollectionValues/shuffle/4/host=true | B4 collection_test.go:105: traversals 1, iterator closes 0, source closes 0
+consumer | B4,F-S3,X2e | pkg/stdlib/random TestReservoirCompletesAfterCancellationDuringDraw | B4 choice_test.go:86: cancellation: result 3, error <nil>, draws 2, closes 0
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleCancellationAfterHostOperations/empty_length/cleanup=false | B4 shuffle_test.go:158: shuffle did not finish materialization and iteration cleanup
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleCancellationAfterHostOperations/empty_length/cleanup=true | B4 shuffle_test.go:158: shuffle did not finish materialization and iteration cleanup
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleCancellationAfterHostOperations/factory/cleanup=false | B4 shuffle_test.go:158: shuffle did not finish materialization and iteration cleanup
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleCancellationAfterHostOperations/factory/cleanup=true | B4 shuffle_test.go:158: shuffle did not finish materialization and iteration cleanup
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleCancellationAfterHostOperations/first_append/cleanup=false | B4 shuffle_test.go:158: shuffle did not finish materialization and iteration cleanup
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleCancellationAfterHostOperations/first_append/cleanup=true | B4 shuffle_test.go:158: shuffle did not finish materialization and iteration cleanup
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleCancellationAfterHostOperations/first_swap/cleanup=false | B4 shuffle_test.go:158: shuffle did not finish materialization and iteration cleanup
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleCancellationAfterHostOperations/first_swap/cleanup=true | B4 shuffle_test.go:158: shuffle did not finish materialization and iteration cleanup
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleCancellationAfterHostOperations/last_append/cleanup=false | B4 shuffle_test.go:158: shuffle did not finish materialization and iteration cleanup
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleCancellationAfterHostOperations/last_append/cleanup=true | B4 shuffle_test.go:158: shuffle did not finish materialization and iteration cleanup
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleCancellationAfterHostOperations/last_swap/cleanup=false | B4 shuffle_test.go:158: shuffle did not finish materialization and iteration cleanup
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleCancellationAfterHostOperations/last_swap/cleanup=true | B4 shuffle_test.go:158: shuffle did not finish materialization and iteration cleanup
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleCancellationAfterHostOperations/length/cleanup=false | B4 shuffle_test.go:158: shuffle did not finish materialization and iteration cleanup
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleCancellationAfterHostOperations/length/cleanup=true | B4 shuffle_test.go:158: shuffle did not finish materialization and iteration cleanup
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleCancellationAfterHostOperations/singleton_length/cleanup=false | B4 shuffle_test.go:158: shuffle did not finish materialization and iteration cleanup
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleCancellationAfterHostOperations/singleton_length/cleanup=true | B4 shuffle_test.go:158: shuffle did not finish materialization and iteration cleanup
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleDestinationFailures/first_append/cleanup=false/cancel=false | B4 shuffle_test.go:83: traversals 1, iterator closes 0, factory rollbacks 0
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleDestinationFailures/first_append/cleanup=false/cancel=true | B4 shuffle_test.go:83: traversals 1, iterator closes 0, factory rollbacks 0
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleDestinationFailures/first_append/cleanup=true/cancel=false | B4 shuffle_test.go:83: traversals 1, iterator closes 0, factory rollbacks 0
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleDestinationFailures/first_append/cleanup=true/cancel=true | B4 shuffle_test.go:83: traversals 1, iterator closes 0, factory rollbacks 0
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleDestinationFailures/first_swap/cleanup=false/cancel=false | B4 shuffle_test.go:83: traversals 1, iterator closes 0, factory rollbacks 0
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleDestinationFailures/first_swap/cleanup=false/cancel=true | B4 shuffle_test.go:83: traversals 1, iterator closes 0, factory rollbacks 0
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleDestinationFailures/first_swap/cleanup=true/cancel=false | B4 shuffle_test.go:83: traversals 1, iterator closes 0, factory rollbacks 0
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleDestinationFailures/first_swap/cleanup=true/cancel=true | B4 shuffle_test.go:83: traversals 1, iterator closes 0, factory rollbacks 0
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleDestinationFailures/later_swap/cleanup=false/cancel=false | B4 shuffle_test.go:83: traversals 1, iterator closes 0, factory rollbacks 0
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleDestinationFailures/later_swap/cleanup=false/cancel=true | B4 shuffle_test.go:83: traversals 1, iterator closes 0, factory rollbacks 0
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleDestinationFailures/later_swap/cleanup=true/cancel=false | B4 shuffle_test.go:83: traversals 1, iterator closes 0, factory rollbacks 0
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleDestinationFailures/later_swap/cleanup=true/cancel=true | B4 shuffle_test.go:83: traversals 1, iterator closes 0, factory rollbacks 0
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleDestinationFailures/length/cleanup=false/cancel=false | B4 shuffle_test.go:83: traversals 1, iterator closes 0, factory rollbacks 0
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleDestinationFailures/length/cleanup=false/cancel=true | B4 shuffle_test.go:83: traversals 1, iterator closes 0, factory rollbacks 0
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleDestinationFailures/length/cleanup=true/cancel=false | B4 shuffle_test.go:83: traversals 1, iterator closes 0, factory rollbacks 0
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleDestinationFailures/length/cleanup=true/cancel=true | B4 shuffle_test.go:83: traversals 1, iterator closes 0, factory rollbacks 0
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleDestinationFailures/minimum_length/cleanup=false/cancel=false | B4 shuffle_test.go:83: traversals 1, iterator closes 0, factory rollbacks 0
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleDestinationFailures/minimum_length/cleanup=false/cancel=true | B4 shuffle_test.go:83: traversals 1, iterator closes 0, factory rollbacks 0
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleDestinationFailures/minimum_length/cleanup=true/cancel=false | B4 shuffle_test.go:83: traversals 1, iterator closes 0, factory rollbacks 0
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleDestinationFailures/minimum_length/cleanup=true/cancel=true | B4 shuffle_test.go:83: traversals 1, iterator closes 0, factory rollbacks 0
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleDestinationFailures/negative_length/cleanup=false/cancel=false | B4 shuffle_test.go:83: traversals 1, iterator closes 0, factory rollbacks 0
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleDestinationFailures/negative_length/cleanup=false/cancel=true | B4 shuffle_test.go:83: traversals 1, iterator closes 0, factory rollbacks 0
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleDestinationFailures/negative_length/cleanup=true/cancel=false | B4 shuffle_test.go:83: traversals 1, iterator closes 0, factory rollbacks 0
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleDestinationFailures/negative_length/cleanup=true/cancel=true | B4 shuffle_test.go:83: traversals 1, iterator closes 0, factory rollbacks 0
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleDestinationFailures/partial_append/cleanup=false/cancel=false | B4 shuffle_test.go:83: traversals 1, iterator closes 0, factory rollbacks 0
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleDestinationFailures/partial_append/cleanup=false/cancel=true | B4 shuffle_test.go:83: traversals 1, iterator closes 0, factory rollbacks 0
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleDestinationFailures/partial_append/cleanup=true/cancel=false | B4 shuffle_test.go:83: traversals 1, iterator closes 0, factory rollbacks 0
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShuffleDestinationFailures/partial_append/cleanup=true/cancel=true | B4 shuffle_test.go:83: traversals 1, iterator closes 0, factory rollbacks 0
+destination | B4,F-S3,X2e | pkg/stdlib/random TestShufflePreservesTraversalAndBothCleanupErrors | B4 shuffle_test.go:204: joined failure lost: result *runtime.none, error source traversal failed
+debug | B1s,B4,X2e | pkg/vm TestDebugExecutionCloseReturnsAndCachesVMCloseError | B1s debug_close_test.go:111: expected VM close error, got <nil>
+debug | B1s,B4,X2e | pkg/vm TestDebugExecutionTerminationRetainsOnlyCleanupErrors/cancel/clean | B1s debug_close_test.go:82: termination did not clean up before returning
+debug | B1s,B4,X2e | pkg/vm TestDebugExecutionTerminationRetainsOnlyCleanupErrors/cancel/failed | B1s debug_close_test.go:73: termination lost termination cleanup failed: context canceled
+debug | B1s,B4,X2e | pkg/vm TestDebugExecutionTerminationRetainsOnlyCleanupErrors/deadline/clean | B1s debug_close_test.go:82: termination did not clean up before returning
+debug | B1s,B4,X2e | pkg/vm TestDebugExecutionTerminationRetainsOnlyCleanupErrors/deadline/failed | B1s debug_close_test.go:73: termination lost termination cleanup failed: context deadline exceeded
+debug | B1s,B4,X2e | pkg/vm TestDebugExecutionTerminationRetainsOnlyCleanupErrors/source_point/clean | B1s debug_close_test.go:82: termination did not clean up before returning
+debug | B1s,B4,X2e | pkg/vm TestDebugExecutionTerminationRetainsOnlyCleanupErrors/source_point/failed | B1s debug_close_test.go:73: termination lost termination cleanup failed: <nil>
+vm | B1s,B4,F-S3,X2e | pkg/vm TestFailedRunClosesDiscardedDeferredClosers | B1s vm_test.go:680: expected failed run teardown to close discarded closer once, got 0 closes
+unpaired | B4,X2e | pkg/vm TestIteratorCreationOwnsCancellation | B4 cancellation_test.go:332: run error = invalid operation, want context.Canceled
+vm | B1s,B4,X2e | pkg/vm TestLifecycle_AliasesAcrossFrameBoundaries | B1s vm_lifecycle_test.go:187: expected callee frame to still own its resource (has another alias)
+vm | B1s,B4,F-S3,X2e | pkg/vm TestLifecycle_ArrayPushReloadedValueClosesExactlyOnce | B1s vm_lifecycle_test.go:619: expected reloaded explicit close to run once, got 0 closes
+vm | B1s,B4,X2e | pkg/vm TestLifecycle_CalleeCellsPreserveCallerHandles/protected_unwind | B1s vm_cell_lifecycle_test.go:62: close counts = 0, 0, 0, want one each
+vm | B1s,B4,X2e | pkg/vm TestLifecycle_CalleeCellsPreserveCallerHandles/return | B1s vm_cell_lifecycle_test.go:62: close counts = 0, 0, 0, want one each
+vm | B1s,B4,X2e | pkg/vm TestLifecycle_CellOverwriteAndCleanupCloseValuesExactlyOnce | B1s vm_cell_lifecycle_test.go:96: expected deferred closers after overwriting cell value: got 0, want 1
+vm | B1s,B4,X2e | pkg/vm TestLifecycle_ErrorDuringFrameReturnCleansUpCallee | B1s vm_lifecycle_test.go:790: expected error path cleanup to close callee resource once, got 0 closes
+vm | B1s,B4,F-S3,X2e | pkg/vm TestLifecycle_ExplicitCloseOneAliasLeavesOtherStale | B1s vm_lifecycle_test.go:265: expected explicit close to happen once, got 0 closes
+vm | B1s,B4,X2e | pkg/vm TestLifecycle_ExplicitCloseRemovesOwnership | B1s vm_lifecycle_test.go:294: expected VM to own closer before explicit close
+vm | B1s,B4,F-S3,X2e | pkg/vm TestLifecycle_LoadParamOverwritesOwnedRegisterWithoutOwningParam | B1s vm_lifecycle_test.go:423: expected overwritten owned value to close once, got 0 closes
+vm | B1s,B4,X2e | pkg/vm TestLifecycle_MultipleCellsCleanupIndependently | B1s vm_cell_lifecycle_test.go:181: expected deferred closers after first overwrite: got 0, want 1
+vm | B1s,B4,F-S3,X2e | pkg/vm TestLifecycle_NoLeakedOwnershipAfterError | B1s vm_lifecycle_test.go:757: expected clean second run to close resource once, got 0 closes
+vm | B1s,B4,X2e | pkg/vm TestLifecycle_OverwriteLastAliasTriggersDeferred | B1s vm_lifecycle_test.go:140: expected deferred cleanup for original, got 0
+vm | B1s,B4,X2e | pkg/vm TestLifecycle_OverwriteOneAliasKeepsOthersAlive | B1s vm_lifecycle_test.go:100: expected shared closer to remain owned after overwriting one alias
+vm | B1s,B4,F-S3,X2e | pkg/vm TestLifecycle_ReturnedOwnedResourceClosedByResultClose | B1s vm_lifecycle_test.go:501: expected Result.Close() to close returned resource once, got 0 closes
+vm | B1s,B4,F-S3,X2e | pkg/vm TestLifecycle_RuntimeErrorAfterOwnedResourceCreation | B1s vm_lifecycle_test.go:708: expected run-end cleanup to close resource once, got 0 closes
+vm | B1s,B4,X2e | pkg/vm TestLifecycle_SameCloserInMultipleRegisters | B1s vm_lifecycle_test.go:38: expected VM to own shared closer
+vm | B1s,B4,X2e | pkg/vm TestLifecycle_TransferWithMultipleAliases | B1s vm_lifecycle_test.go:547: expected end run cleanup to close transferred resource once, got 0 closes
+vm | B1s,B4,F-S3,X2e | pkg/vm TestOpClose_DoesNotDoubleCloseTrackedValueAtRunEnd | B1s vm_test.go:2322: expected explicit close to run exactly once, got 0 closes
+vm | B1s,B4,F-S3,X2e | pkg/vm TestOpClose_DuplicateAliasClosesExactlyOnce | B1s vm_test.go:2357: expected explicit close to run exactly once with duplicate aliases, got 0 closes
+vm | B1s,B4,X2e | pkg/vm TestPoolCloseClosesRetainedIdleVMs | B1s pool_test.go:337: expected idle VM close on pool shutdown, got 0
+vm | B1s,B4,X2e | pkg/vm TestPoolDuplicateReleaseOfClosedVMDoesNotBypassTotalCapacity | B1s pool_test.go:255: expected zero-idle release to close VM once, got 0
+vm | B1s,B4,X2e | pkg/vm TestPoolReleaseAfterCloseClosesBorrowedVM | B1s pool_test.go:360: expected borrowed VM to close when returned after pool shutdown, got 0
+vm | B1s,B4,X2e | pkg/vm TestPoolReleaseOfManuallyClosedVMIgnoresDuplicates | B1s pool_test.go:217: expected manual close to close VM once, got 0
+vm | B1s,B4,X2e | pkg/vm TestPoolReleaseWhenIdleIsFullClosesDroppedVMAndFreesCapacity | B1s pool_test.go:298: expected dropped VM to be closed once, got 0
+vm | B1s,B4,X2e | pkg/vm TestReturnToCaller_ClosesDiscardedOwnedValuesButPreservesBorrowedArgs | B1s vm_test.go:1557: expected caller to keep ownership of borrowed argument
+vm | B1s,B4,X2e | pkg/vm TestReturnToCaller_KeepsOwnershipWhileCallerAliasRemains | B1s vm_test.go:1662: expected ownership to end after clearing the final caller alias
+vm | B1s,B4,X2e | pkg/vm TestReturnToCaller_MatchingDestinationDoesNotNeedExtraTracking | B1s vm_test.go:1709: expected matching return destination not to require extra ownership tracking
+vm | B1s,B4,X2e | pkg/vm TestReturnToCaller_TransfersReturnedOwnedCloserToCaller | B1s vm_test.go:1608: expected root cleanup to close transferred return value once, got 0
+vm | B1s,B4,F-S3,X2e | pkg/vm TestRunResultKeepsReturnedDirectCloserAliveUntilClose | B1s vm_test.go:504: expected result close to release returned direct closer once, got 0 closes
+vm | B1s,B4,F-S3,X2e | pkg/vm TestRun_BenchmarkResultModeReusesHandleAfterClose | B1s vm_test.go:561: expected first closer to close once, got 0
+vm | B1s,B4,X2e | pkg/vm TestTailCallEliminationFrameOwnedResourcesAcrossOuterRecovery/basic | B1s tail_call_lifecycle_fixture_test.go:146: forward must own its produced resource before the candidate call
+vm | B1s,B4,X2e | pkg/vm TestTailCallEliminationFrameOwnedResourcesAcrossOuterRecovery/full | B1s tail_call_lifecycle_fixture_test.go:146: forward must own its produced resource before the candidate call
+vm | B1s,B4,X2e | pkg/vm TestTailCallEliminationFrameOwnedResourcesAcrossOuterRecovery/none | B1s tail_call_lifecycle_fixture_test.go:146: forward must own its produced resource before the candidate call
+vm | B1s,B4,X2e | pkg/vm TestTailCallEliminationFrameOwnedResourcesOnCancellationAndReuse/basic | B1s tail_call_lifecycle_fixture_test.go:146: forward must own its produced resource before the candidate call
+vm | B1s,B4,X2e | pkg/vm TestTailCallEliminationFrameOwnedResourcesOnCancellationAndReuse/full | B1s tail_call_lifecycle_fixture_test.go:146: forward must own its produced resource before the candidate call
+vm | B1s,B4,X2e | pkg/vm TestTailCallEliminationFrameOwnedResourcesOnCancellationAndReuse/none | B1s tail_call_lifecycle_fixture_test.go:146: forward must own its produced resource before the candidate call
+vm | B1s,B4,X2e | pkg/vm TestTailCallEliminationFrameOwnedResourcesOnFailure/execution_and_cleanup_errors/basic | B1s tail_call_lifecycle_fixture_test.go:146: forward must own its produced resource before the candidate call
+vm | B1s,B4,X2e | pkg/vm TestTailCallEliminationFrameOwnedResourcesOnFailure/execution_and_cleanup_errors/full | B1s tail_call_lifecycle_fixture_test.go:146: forward must own its produced resource before the candidate call
+vm | B1s,B4,X2e | pkg/vm TestTailCallEliminationFrameOwnedResourcesOnFailure/execution_and_cleanup_errors/none | B1s tail_call_lifecycle_fixture_test.go:146: forward must own its produced resource before the candidate call
+vm | B1s,B4,X2e | pkg/vm TestTailCallEliminationFrameOwnedResourcesOnFailure/execution_error/basic | B1s tail_call_lifecycle_fixture_test.go:146: forward must own its produced resource before the candidate call
+vm | B1s,B4,X2e | pkg/vm TestTailCallEliminationFrameOwnedResourcesOnFailure/execution_error/full | B1s tail_call_lifecycle_fixture_test.go:146: forward must own its produced resource before the candidate call
+vm | B1s,B4,X2e | pkg/vm TestTailCallEliminationFrameOwnedResourcesOnFailure/execution_error/none | B1s tail_call_lifecycle_fixture_test.go:146: forward must own its produced resource before the candidate call
+vm | B1s,B4,F-S3,X2e | pkg/vm TestTailCallEliminationPreservesResourceAliases/basic | B1s tail_call_test.go:235: resources must close exactly once
+vm | B1s,B4,F-S3,X2e | pkg/vm TestTailCallEliminationPreservesResourceAliases/full | B1s tail_call_test.go:235: resources must close exactly once
+vm | B1s,B4,F-S3,X2e | pkg/vm TestTailCallEliminationPreservesResourceAliases/none | B1s tail_call_test.go:235: resources must close exactly once
+vm | B1s,B4,X2e | pkg/vm TestTailCallEliminationReusesWindowAcrossRuns/basic | B1s tail_call_lifecycle_fixture_test.go:146: forward must own its produced resource before the candidate call
+vm | B1s,B4,X2e | pkg/vm TestTailCallEliminationReusesWindowAcrossRuns/full | B1s tail_call_lifecycle_fixture_test.go:146: forward must own its produced resource before the candidate call
+vm | B1s,B4,X2e | pkg/vm TestTailCallEliminationReusesWindowAcrossRuns/none | B1s tail_call_lifecycle_fixture_test.go:146: forward must own its produced resource before the candidate call
+vm | B1s,B4,X2e | pkg/vm TestTailCallEliminationTransfersFrameOwnedResourceAliases/cleanup_error/basic | B1s tail_call_lifecycle_fixture_test.go:146: forward must own its produced resource before the candidate call
+vm | B1s,B4,X2e | pkg/vm TestTailCallEliminationTransfersFrameOwnedResourceAliases/cleanup_error/full | B1s tail_call_lifecycle_fixture_test.go:146: forward must own its produced resource before the candidate call
+vm | B1s,B4,X2e | pkg/vm TestTailCallEliminationTransfersFrameOwnedResourceAliases/cleanup_error/none | B1s tail_call_lifecycle_fixture_test.go:146: forward must own its produced resource before the candidate call
+vm | B1s,B4,X2e | pkg/vm TestTailCallEliminationTransfersFrameOwnedResourceAliases/grown_window/basic | B1s tail_call_lifecycle_fixture_test.go:146: forward must own its produced resource before the candidate call
+vm | B1s,B4,X2e | pkg/vm TestTailCallEliminationTransfersFrameOwnedResourceAliases/grown_window/full | B1s tail_call_lifecycle_fixture_test.go:146: forward must own its produced resource before the candidate call
+vm | B1s,B4,X2e | pkg/vm TestTailCallEliminationTransfersFrameOwnedResourceAliases/grown_window/none | B1s tail_call_lifecycle_fixture_test.go:146: forward must own its produced resource before the candidate call
+vm | B1s,B4,X2e | pkg/vm TestTailCallEliminationTransfersFrameOwnedResourceAliases/reused_window/basic | B1s tail_call_lifecycle_fixture_test.go:146: forward must own its produced resource before the candidate call
+vm | B1s,B4,X2e | pkg/vm TestTailCallEliminationTransfersFrameOwnedResourceAliases/reused_window/full | B1s tail_call_lifecycle_fixture_test.go:146: forward must own its produced resource before the candidate call
+vm | B1s,B4,X2e | pkg/vm TestTailCallEliminationTransfersFrameOwnedResourceAliases/reused_window/none | B1s tail_call_lifecycle_fixture_test.go:146: forward must own its produced resource before the candidate call
+vm | B1s,B4,X2e | pkg/vm TestTailCallUdf_DuplicateOwnedArgsStayLiveUntilLastAliasClears | B1s vm_test.go:2273: expected ownership to end after clearing the final transferred alias
+vm | B1s,B4,X2e | pkg/vm TestTailCallUdf_FreshWindowTransfersOwnedArgsAndClosesDiscardedValues | B1s vm_test.go:2208: expected deferred queue size 1 after fresh-window tail call, got 0
+vm | B1s,B4,X2e | pkg/vm TestTailCallUdf_ReusedWindowTransfersOwnedArgsAndClosesDiscardedValues | B1s vm_test.go:2117: expected deferred queue size 1 after reused-window tail call, got 0
+vm | B1s,B4,X2e | pkg/vm TestUnwindToProtected_ClosesOwnedResourcesOfUnwoundFramesOnly | B1s vm_test.go:1177: expected protected caller ownership to remain active after unwind
+vm | B1s,B4,X2e | pkg/vm TestVMCloseClosesTrackedOwnedResources | B1s vm_test.go:368: expected close to release owned resources once, got 0
+vm | B1s,B4,X2e | pkg/vm TestVMCloseReturnsAndCachesRetainedCleanupError | B1s debug_close_test.go:17: expected retained cleanup error, got <nil>
+fql | B1s,B4,F-S3,X2e | test/integration/vm TestCollectScopeSortHiddenResources/cell/basic | B1s vm_collect_scope_test.go:168: resource 1 closed 0 times, want once
+fql | B1s,B4,F-S3,X2e | test/integration/vm TestCollectScopeSortHiddenResources/cell/full | B1s vm_collect_scope_test.go:168: resource 1 closed 0 times, want once
+fql | B1s,B4,F-S3,X2e | test/integration/vm TestCollectScopeSortHiddenResources/cell/none | B1s vm_collect_scope_test.go:168: resource 1 closed 0 times, want once
+fql | B1s,B4,F-S3,X2e | test/integration/vm TestCollectScopeSortHiddenResources/register/basic | B1s vm_collect_scope_test.go:168: resource 1 closed 0 times, want once
+fql | B1s,B4,F-S3,X2e | test/integration/vm TestCollectScopeSortHiddenResources/register/full | B1s vm_collect_scope_test.go:168: resource 1 closed 0 times, want once
+fql | B1s,B4,F-S3,X2e | test/integration/vm TestCollectScopeSortHiddenResources/register/none | B1s vm_collect_scope_test.go:168: resource 1 closed 0 times, want once
+fql | B1s,B4,F-S3,X2e | test/integration/vm TestDiscardedAndReturnlessForCloseReturnedResources/full/(FOR_value_IN_1..3_{_RESOURCE(value)_}) | B1s vm_body_completion_test.go:568: resource close count = 0, want 3
+fql | B1s,B4,F-S3,X2e | test/integration/vm TestDiscardedAndReturnlessForCloseReturnedResources/full/(FOR_value_IN_1..3_{_RETURN_RESOURCE(value)_}) | B1s vm_body_completion_test.go:568: resource close count = 0, want 3
+fql | B1s,B4,F-S3,X2e | test/integration/vm TestDiscardedAndReturnlessForCloseReturnedResources/full/FOR_value_IN_1..3_{_RESOURCE(value)_} | B1s vm_body_completion_test.go:568: resource close count = 0, want 3
+fql | B1s,B4,F-S3,X2e | test/integration/vm TestDiscardedAndReturnlessForCloseReturnedResources/full/FOR_value_IN_1..3_{_RETURN_RESOURCE(value)_} | B1s vm_body_completion_test.go:568: resource close count = 0, want 3
+fql | B1s,B4,F-S3,X2e | test/integration/vm TestDiscardedAndReturnlessForCloseReturnedResources/none/(FOR_value_IN_1..3_{_RESOURCE(value)_}) | B1s vm_body_completion_test.go:568: resource close count = 0, want 3
+fql | B1s,B4,F-S3,X2e | test/integration/vm TestDiscardedAndReturnlessForCloseReturnedResources/none/(FOR_value_IN_1..3_{_RETURN_RESOURCE(value)_}) | B1s vm_body_completion_test.go:568: resource close count = 0, want 3
+fql | B1s,B4,F-S3,X2e | test/integration/vm TestDiscardedAndReturnlessForCloseReturnedResources/none/FOR_value_IN_1..3_{_RESOURCE(value)_} | B1s vm_body_completion_test.go:568: resource close count = 0, want 3
+fql | B1s,B4,F-S3,X2e | test/integration/vm TestDiscardedAndReturnlessForCloseReturnedResources/none/FOR_value_IN_1..3_{_RETURN_RESOURCE(value)_} | B1s vm_body_completion_test.go:568: resource close count = 0, want 3
+destination | B1s,B4,X2e | test/integration/vm TestImmutableMergeHostResultLifecycle/basic/object::merge/fail=false | B1s vm_collection_contract_test.go:135: result ownership: source closes 0, destination {"key":1}
+destination | F-S3 | test/integration/vm TestImmutableMergeHostResultLifecycle/basic/object::merge/fail=true/basic/return_object::merge(@source) | F-S3 runner.go:118: host error identities lost: invalid argument (primary=true, cleanup=false)
+destination | B1s,B4,X2e | test/integration/vm TestImmutableMergeHostResultLifecycle/basic/object::merge_deep/fail=false | B1s vm_collection_contract_test.go:135: result ownership: source closes 0, destination {"key":1}
+destination | F-S3 | test/integration/vm TestImmutableMergeHostResultLifecycle/basic/object::merge_deep/fail=true/basic/return_object::merge_deep(@source) | F-S3 runner.go:118: host error identities lost: invalid argument (primary=true, cleanup=false)
+destination | B1s,B4,X2e | test/integration/vm TestImmutableMergeHostResultLifecycle/full/object::merge/fail=false | B1s vm_collection_contract_test.go:135: result ownership: source closes 0, destination {"key":1}
+destination | F-S3 | test/integration/vm TestImmutableMergeHostResultLifecycle/full/object::merge/fail=true/full/return_object::merge(@source) | F-S3 runner.go:118: host error identities lost: invalid argument (primary=true, cleanup=false)
+destination | B1s,B4,X2e | test/integration/vm TestImmutableMergeHostResultLifecycle/full/object::merge_deep/fail=false | B1s vm_collection_contract_test.go:135: result ownership: source closes 0, destination {"key":1}
+destination | F-S3 | test/integration/vm TestImmutableMergeHostResultLifecycle/full/object::merge_deep/fail=true/full/return_object::merge_deep(@source) | F-S3 runner.go:118: host error identities lost: invalid argument (primary=true, cleanup=false)
+destination | B1s,B4,X2e | test/integration/vm TestImmutableMergeHostResultLifecycle/none/object::merge/fail=false | B1s vm_collection_contract_test.go:135: result ownership: source closes 0, destination {"key":1}
+destination | F-S3 | test/integration/vm TestImmutableMergeHostResultLifecycle/none/object::merge/fail=true/none/return_object::merge(@source) | F-S3 runner.go:118: host error identities lost: invalid argument (primary=true, cleanup=false)
+destination | B1s,B4,X2e | test/integration/vm TestImmutableMergeHostResultLifecycle/none/object::merge_deep/fail=false | B1s vm_collection_contract_test.go:135: result ownership: source closes 0, destination {"key":1}
+destination | F-S3 | test/integration/vm TestImmutableMergeHostResultLifecycle/none/object::merge_deep/fail=true/none/return_object::merge_deep(@source) | F-S3 runner.go:118: host error identities lost: invalid argument (primary=true, cleanup=false)
+destination | B1s,B4,X2e | test/integration/vm TestReverseHostResultLifecycle | B1s vm_collection_contract_test.go:155: result ownership: source closes 0, destination [3,2,1]
+fql | B1s,B4,F-S3,X2e | test/integration/vm TestStandaloneForClosesDiscardedIterator/full/(FOR_value_IN_SOURCE()_{_LET_copy_=_value_}) | B1s vm_body_completion_test.go:244: iterator close count = 0, want 1
+fql | B1s,B4,F-S3,X2e | test/integration/vm TestStandaloneForClosesDiscardedIterator/full/(FOR_value_IN_SOURCE()_{_RETURN_value_}) | B1s vm_body_completion_test.go:244: iterator close count = 0, want 1
+fql | B1s,B4,F-S3,X2e | test/integration/vm TestStandaloneForClosesDiscardedIterator/full/FOR_value_IN_SOURCE()_{_LET_copy_=_value_} | B1s vm_body_completion_test.go:244: iterator close count = 0, want 1
+fql | B1s,B4,F-S3,X2e | test/integration/vm TestStandaloneForClosesDiscardedIterator/full/FOR_value_IN_SOURCE()_{_RETURN_value_} | B1s vm_body_completion_test.go:244: iterator close count = 0, want 1
+fql | B1s,B4,F-S3,X2e | test/integration/vm TestStandaloneForClosesDiscardedIterator/none/(FOR_value_IN_SOURCE()_{_LET_copy_=_value_}) | B1s vm_body_completion_test.go:244: iterator close count = 0, want 1
+fql | B1s,B4,F-S3,X2e | test/integration/vm TestStandaloneForClosesDiscardedIterator/none/(FOR_value_IN_SOURCE()_{_RETURN_value_}) | B1s vm_body_completion_test.go:244: iterator close count = 0, want 1
+fql | B1s,B4,F-S3,X2e | test/integration/vm TestStandaloneForClosesDiscardedIterator/none/FOR_value_IN_SOURCE()_{_LET_copy_=_value_} | B1s vm_body_completion_test.go:244: iterator close count = 0, want 1
+fql | B1s,B4,F-S3,X2e | test/integration/vm TestStandaloneForClosesDiscardedIterator/none/FOR_value_IN_SOURCE()_{_RETURN_value_} | B1s vm_body_completion_test.go:244: iterator close count = 0, want 1
+context | B1s,F-S3,X2e | test/integration/vm TestStdlibCompletesBeforeVMCancellationBoundary/basic/next_call | B1s stdlib_cancellation_test.go:48: stdlib did not complete: 0, iterator context changed, visits 0, closes 0
+context | B1s,F-S3,X2e | test/integration/vm TestStdlibCompletesBeforeVMCancellationBoundary/basic/return | B1s stdlib_cancellation_test.go:48: stdlib did not complete: 0, iterator context changed, visits 0, closes 0
+context | B1s,F-S3,X2e | test/integration/vm TestStdlibCompletesBeforeVMCancellationBoundary/full/next_call | B1s stdlib_cancellation_test.go:48: stdlib did not complete: 0, iterator context changed, visits 0, closes 0
+context | B1s,F-S3,X2e | test/integration/vm TestStdlibCompletesBeforeVMCancellationBoundary/full/return | B1s stdlib_cancellation_test.go:48: stdlib did not complete: 0, iterator context changed, visits 0, closes 0
+context | B1s,F-S3,X2e | test/integration/vm TestStdlibCompletesBeforeVMCancellationBoundary/none/next_call | B1s stdlib_cancellation_test.go:48: stdlib did not complete: 0, iterator context changed, visits 0, closes 0
+context | B1s,F-S3,X2e | test/integration/vm TestStdlibCompletesBeforeVMCancellationBoundary/none/return | B1s stdlib_cancellation_test.go:48: stdlib did not complete: 0, iterator context changed, visits 0, closes 0
+stream | B1s,B4,F-S3,X2e | test/integration/vm TestStreamGroupCallbackPanicsFollowPanicPolicy/read/propagate | B1s vm_panic_policy_integration_test.go:162: expected established stream close once, got 0
+stream | B1s,B4,F-S3,X2e | test/integration/vm TestStreamGroupCallbackPanicsFollowPanicPolicy/read/recover | B1s vm_panic_policy_integration_test.go:162: expected established stream close once, got 0
+stream | B1s,B4,F-S3,X2e | test/integration/vm TestWaitforEventSynchronizationCancellationClosesSubscriptions/ALL | B1s vm_waitfor_event_test.go:610: expected 1 closes, got 0
+stream | B1s,B4,F-S3,X2e | test/integration/vm TestWaitforEventSynchronizationCancellationClosesSubscriptions/ANY | B1s vm_waitfor_event_test.go:610: expected 1 closes, got 0
+control | F-S3 | test/spec/exec TestExecutionAssertionControls/native_mismatch_cleanup | F-S3 controls_test.go:398: missing output "result close: close refused" for VM/none/LET_h_=_RESOURCE()_RETURN_7
+control | F-S3 | test/spec/exec TestExecutionAssertionControls/native_open_result | F-S3 controls_test.go:375: child failed: exit status 1
+control | F-S3 | test/spec/exec TestExecutionAssertionControls/native_panic_cleanup | F-S3 controls_test.go:398: missing output "result close: close refused" for VM/none/LET_h_=_RESOURCE()_RETURN_7
+control | F-S3 | test/spec/exec TestExecutionAssertionControls/native_sequence_mismatch_cleanup | F-S3 controls_test.go:398: missing output "result close: close refused" for VM/none/LET_h_=_RESOURCE()_RETURN_7/mismatch
+control | F-S3 | test/spec/exec TestExecutionAssertionControls/native_sequence_open_result | F-S3 controls_test.go:375: child failed: exit status 1
+control | F-S3 | test/spec/exec TestExecutionAssertionControls/native_sequence_panic_cleanup | F-S3 controls_test.go:398: missing output "result close: close refused" for VM/none/LET_h_=_RESOURCE()_RETURN_7/assertion_panic
+control | F-S3 | test/spec/exec TestExecutionAssertionControls/native_success_cleanup | F-S3 controls_test.go:375: child failed: exit status 1
+control | F-S3 | test/spec/exec TestExecutionAssertionControls/native_unsupported_cleanup | F-S3 controls_test.go:398: missing output "result close: close refused" for VM/none/RETURN_RESOURCE()

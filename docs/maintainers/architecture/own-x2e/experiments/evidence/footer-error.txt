@@ -1,0 +1,8 @@
+panic: real 211.79
+
+goroutine 1 [running]:
+main.parse({0x102e84b38, 0x7c8ba6f90028})
+	/private/tmp/own-x2e.IeeyZjp0/src/experiments/cmd/analyze/main.go:100 +0x83c
+main.main()
+	/private/tmp/own-x2e.IeeyZjp0/src/experiments/cmd/analyze/main.go:174 +0x2c
+exit status 2
