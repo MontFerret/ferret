@@ -181,6 +181,12 @@ make bench-integration BENCH_FILTER='Compiler' BENCH_COUNT=5 BENCH_TIMEOUT=15m
 See the [benchmark policy](testing.md#significant-changes-and-benchmarks) for
 before-and-after validation of performance-sensitive changes.
 
+For the [#1089 scaling workloads](comp-5/README.md), select
+`make -s bench-integration BENCH_FILTER=BenchmarkCompilerScalingWarm BENCH_COUNT=1`.
+This measures six warm Full series at 256, 500 and 1,000 elements. Use the
+[separate replay commands](comp-5/replay.md) for cold starts, fixed work,
+malformed inputs and large cases in `test/integration/compiler`.
+
 ### Nightly monitoring and on-demand diagnostics
 
 The nightly monitor runs on `main` at 07:27 UTC. It collects five fresh process

@@ -30,6 +30,7 @@ user-facing guides are maintained on the [Ferret documentation website](https://
 - [Local verification](engineering/verification.md) — Fast, standard, and full local checks, prerequisites, and reporting.
 - [COMP.1 compiler scaling evaluation](engineering/comp-1/README.md) — December 2026 verdicts on the changes proposed for #1089, evidence and replay.
 - [Independent #1089 replication](engineering/comp-1/independent/README.md) — component costs, semantic controls and follow-ups after #1259.
+- [COMP.5 compiler scaling coverage](engineering/comp-5/README.md) — warm integration workloads, historical regression drills and remaining qualification for #1089.
 - [Review checklist](../../REVIEW.md) — Checks by change, independent review, and evidence.
 
 ## Standard Library
