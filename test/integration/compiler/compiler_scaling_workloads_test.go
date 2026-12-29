@@ -3,6 +3,8 @@ package compiler_test
 import (
 	"fmt"
 	"strings"
+
+	"github.com/MontFerret/ferret/v2/test/internal/compilerscaling"
 )
 
 // compilerScalingWorkload is a generated program whose size is controlled by an
@@ -37,10 +39,6 @@ func compilerScalingSizesOf(w compilerScalingWorkload) []int {
 	return w.sizes
 }
 
-func compilerScalingJoin(n int, item, sep string) string {
-	return strings.Repeat(item+sep, n-1) + item
-}
-
 func compilerScalingLines(n int, head, tail string, line func(out *strings.Builder, i int)) string {
 	var out strings.Builder
 
@@ -61,16 +59,16 @@ func compilerScalingLines(n int, head, tail string, line func(out *strings.Build
 func compilerScalingWorkloads() []compilerScalingWorkload {
 	return []compilerScalingWorkload{
 		{name: "ArithmeticChain", build: func(n int) string {
-			return "LET a = 1 RETURN " + compilerScalingJoin(n, "a", " + ")
+			return "LET a = 1 RETURN " + compilerscaling.Join(n, "a", " + ")
 		}},
 		{name: "ConcatChain", build: func(n int) string {
-			return "LET a = 'a' RETURN " + compilerScalingJoin(n, "a", " + ")
+			return "LET a = 'a' RETURN " + compilerscaling.Join(n, "a", " + ")
 		}},
 		{name: "ArgumentList", build: func(n int) string {
-			return "RETURN F(" + compilerScalingJoin(n, "1", ", ") + ")"
+			return "RETURN F(" + compilerscaling.Join(n, "1", ", ") + ")"
 		}},
 		{name: "AndChain", build: func(n int) string {
-			return "LET a = 1 RETURN " + compilerScalingJoin(n, "a == 1", " AND ")
+			return "LET a = 1 RETURN " + compilerscaling.Join(n, "a == 1", " AND ")
 		}},
 		{name: "ConditionalDeclarations", build: func(n int) string {
 			return compilerScalingLines(n, "LET a = 1\n", "RETURN a", func(out *strings.Builder, i int) {
@@ -78,24 +76,20 @@ func compilerScalingWorkloads() []compilerScalingWorkload {
 			})
 		}},
 
-		{name: "LiteralAddition", build: func(n int) string {
-			return "RETURN " + compilerScalingJoin(n, "1", " + ")
-		}},
+		{name: "LiteralAddition", build: compilerscaling.LiteralAddition},
 		{name: "LiteralAdditionOpen", invalid: true, build: func(n int) string {
-			return "RETURN " + compilerScalingJoin(n, "1", " + ") + " +"
+			return "RETURN " + compilerscaling.Join(n, "1", " + ") + " +"
 		}},
 		{name: "LiteralConcat", build: func(n int) string {
-			return "RETURN " + compilerScalingJoin(n, "'a'", " + ")
+			return "RETURN " + compilerscaling.Join(n, "'a'", " + ")
 		}},
-		{name: "SumArguments", sizes: compilerScalingSumSizes, build: func(n int) string {
-			return "RETURN SUM(" + compilerScalingJoin(n, "1", ", ") + ")"
-		}},
+		{name: "SumArguments", sizes: compilerScalingSumSizes, build: compilerscaling.SumArguments},
 		{name: "SumArgumentsOpen", sizes: compilerScalingSumSizes, invalid: true, build: func(n int) string {
-			return "RETURN SUM(" + compilerScalingJoin(n, "1", ", ")
+			return "RETURN SUM(" + compilerscaling.Join(n, "1", ", ")
 		}},
 		{name: "VariadicCall", build: compilerScalingVariadicCall},
 		{name: "ArrayLiteral", build: func(n int) string {
-			return "RETURN [" + compilerScalingJoin(n, "1", ", ") + "]"
+			return "RETURN [" + compilerscaling.Join(n, "1", ", ") + "]"
 		}},
 		{name: "BranchHeavy", sizes: compilerScalingBranchSizes, build: func(n int) string {
 			return compilerScalingLines(n, "LET a = @p\n", "RETURN a", func(out *strings.Builder, i int) {

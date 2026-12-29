@@ -19,6 +19,16 @@
     },
     {
       "package": "github.com/MontFerret/ferret/v2/test/benchmarks",
+      "family": "BenchmarkCompilerScalingWarm",
+      "phase": "warm",
+      "inputs": [
+        "test/internal/compilerscaling/sources.go"
+      ],
+      "status": "unqualified",
+      "reason": "Awaiting review of five complete nightly samples for https://github.com/MontFerret/ferret/issues/1089."
+    },
+    {
+      "package": "github.com/MontFerret/ferret/v2/test/benchmarks",
       "input_import": "github.com/MontFerret/ferret/v2/test/spec",
       "inputs": [
         "test/spec/bench_runner.go"

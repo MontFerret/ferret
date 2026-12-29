@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
+	"github.com/MontFerret/ferret/v2/test/internal/compilerscaling"
 )
 
 // FERRET_COMPILER_SCALING_SIZES adds element counts, comma separated, to the
@@ -113,7 +114,7 @@ func compilerScalingWant(name string, n int) compilerObserved {
 	case "AndChain":
 		return compilerObserved{result: "true"}
 	case "ArrayLiteral":
-		return compilerObserved{result: "[" + compilerScalingJoin(n, "1", ",") + "]"}
+		return compilerObserved{result: "[" + compilerscaling.Join(n, "1", ",") + "]"}
 	case "BranchHeavy", "LiveAcrossBranches":
 		return compilerObserved{result: "7"}
 	case "CallStatements":
