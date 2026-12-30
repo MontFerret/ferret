@@ -24,8 +24,8 @@
       "inputs": [
         "test/internal/compilerscaling/sources.go"
       ],
-      "status": "unqualified",
-      "reason": "Awaiting review of five complete nightly samples for https://github.com/MontFerret/ferret/issues/1089."
+      "status": "qualified",
+      "run": "52703344314-1"
     },
     {
       "package": "github.com/MontFerret/ferret/v2/test/benchmarks",
