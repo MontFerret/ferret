@@ -546,6 +546,27 @@ Tail-call elimination is an optional optimization, not an FQL guarantee of
 constant-space recursion. Unoptimized and debug calls retain caller frames;
 recursive execution in those modes uses stack space proportional to call depth.
 
+### Constant propagation
+
+Each pass invocation sizes a sparse 16-way radix tree from the largest
+register defined in the CFG. Sizing and updates use the same instruction
+definitions, including writes outside operand zero. A maximum register
+of 16 needs two digits and admits indices 0 through 255. Negative and
+out-of-capacity indices read as unknown. Writes and deletions there
+leave the tree untouched.
+
+Only the working table can edit nodes in place. Call `clone` before
+copying a writable table by value. Cloning and intersection revoke the
+input owners, so later writes copy only the affected path. Block inputs
+and outputs are snapshots. Removing a fact clears its value or detaches
+the empty subtree.
+
+A join keeps the first predecessor's value when every predecessor knows
+the register and agrees under `constEqual`. A known `None` differs from
+an absent entry. Even a single predecessor must compare with itself.
+Shared subtrees can bypass comparisons only when all their values equal
+themselves. See the [COMP.4 checks](../engineering/comp-4/README.md).
+
 ## Stability and compatibility
 
 The pipeline, parser-generation workflow, and root embedding lifecycle are
