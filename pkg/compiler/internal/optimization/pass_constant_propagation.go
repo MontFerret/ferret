@@ -4,7 +4,6 @@ import (
 	"context"
 
 	"github.com/MontFerret/ferret/v2/pkg/bytecode"
-	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
 const ConstantPropagationPassName = "constant-propagation"
@@ -15,10 +14,8 @@ type (
 	// only if all predecessors agree on the same constant value.
 	ConstantPropagationPass struct{}
 
-	constState map[int]runtime.Value
-
 	constFoldEnv struct {
-		state      constState
+		state      constReader
 		program    *bytecode.Program
 		constIndex map[string]int
 		bg         context.Context
@@ -47,13 +44,23 @@ func (p *ConstantPropagationPass) Run(ctx *PassContext) (*PassResult, error) {
 		return &PassResult{Modified: false}, nil
 	}
 
-	constIndex := buildConstIndex(ctx.Program.Constants)
-	in := make(map[int]constState)
-	out := make(map[int]constState)
+	var scratch useDefCollector
+	empty := newConstTable(maxDefinedRegister(ctx.CFG, &scratch))
+
+	// Only the working table can own writable nodes. Both maps contain
+	// snapshots that can safely be read and copied by value.
+	in := make(map[int]constTable)
+	out := make(map[int]constTable)
+	state := empty
+	env := constFoldEnv{
+		state:      &state,
+		program:    ctx.Program,
+		constIndex: buildConstIndex(ctx.Program.Constants),
+		bg:         context.Background(),
+	}
 
 	modified := false
 	changed := true
-	bg := context.Background()
 
 	for changed {
 		changed = false
@@ -63,20 +70,23 @@ func (p *ConstantPropagationPass) Run(ctx *PassContext) (*PassResult, error) {
 				continue
 			}
 
-			inState := meetPreds(block, out)
+			inState := meetPreds(block, out, empty)
 			prevIn := in[block.ID]
-
-			if !statesEqual(prevIn, inState) {
+			if !prevIn.equal(&inState) {
 				in[block.ID] = inState
 				changed = true
 			}
 
-			state := copyState(inState)
+			state = inState.clone()
 
 			for i := 0; i < len(block.Instructions); i++ {
 				inst := block.Instructions[i]
 
-				if applyConstFolding(&inst, state, ctx.Program, constIndex, bg) {
+				defs := scratch.definitions(inst)
+				result := foldInstructionByOpcode(&inst, env)
+				applyConstUpdates(&state, defs, result.newConsts)
+
+				if result.modified {
 					block.Instructions[i] = inst
 					ctx.Program.Bytecode[block.Start+i] = inst
 					modified = true
@@ -84,8 +94,9 @@ func (p *ConstantPropagationPass) Run(ctx *PassContext) (*PassResult, error) {
 				}
 			}
 
-			if !statesEqual(out[block.ID], state) {
-				out[block.ID] = state
+			prevOut := out[block.ID]
+			if !prevOut.equal(&state) {
+				out[block.ID] = state.clone()
 				changed = true
 			}
 		}
@@ -95,105 +106,4 @@ func (p *ConstantPropagationPass) Run(ctx *PassContext) (*PassResult, error) {
 		Modified: modified,
 		Metadata: map[string]any{},
 	}, nil
-}
-
-func copyState(in constState) constState {
-	if len(in) == 0 {
-		return constState{}
-	}
-
-	out := make(constState, len(in))
-
-	for k, v := range in {
-		out[k] = v
-	}
-
-	return out
-}
-
-func statesEqual(a, b constState) bool {
-	if len(a) != len(b) {
-		return false
-	}
-
-	for k, v := range a {
-		if bv, ok := b[k]; !ok || !constEqual(v, bv) {
-			return false
-		}
-	}
-
-	return true
-}
-
-func meetPreds(block *BasicBlock, out map[int]constState) constState {
-	if len(block.Predecessors) == 0 {
-		return constState{}
-	}
-
-	var base constState
-
-	for _, pred := range block.Predecessors {
-		if pred == nil {
-			continue
-		}
-
-		base = out[pred.ID]
-
-		break
-	}
-
-	if len(base) == 0 {
-		return constState{}
-	}
-
-	result := make(constState, len(base))
-	for reg, val := range base {
-		keep := true
-
-		for _, pred := range block.Predecessors {
-			ps := out[pred.ID]
-			pv, ok := ps[reg]
-
-			if !ok || !constEqual(val, pv) {
-				keep = false
-				break
-			}
-		}
-
-		if keep {
-			result[reg] = val
-		}
-	}
-
-	return result
-}
-
-func applyConstFolding(inst *bytecode.Instruction, state constState, program *bytecode.Program, constIndex map[string]int, bg context.Context) bool {
-	defs := defsOnly(*inst)
-	env := constFoldEnv{
-		state:      state,
-		program:    program,
-		constIndex: constIndex,
-		bg:         bg,
-	}
-	result := foldInstructionByOpcode(inst, env)
-	applyConstUpdates(state, defs, result.newConsts)
-
-	return result.modified
-}
-
-func applyConstUpdates(state constState, defs []int, newConsts map[int]runtime.Value) {
-	for _, reg := range defs {
-		if val, ok := newConsts[reg]; ok {
-			state[reg] = val
-		} else {
-			delete(state, reg)
-		}
-	}
-}
-
-func defsOnly(inst bytecode.Instruction) []int {
-	_, defs := instructionUseDef(inst)
-
-	return defs
 }

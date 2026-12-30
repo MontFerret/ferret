@@ -1,0 +1,288 @@
+package optimization
+
+import "github.com/MontFerret/ferret/v2/pkg/runtime"
+
+// Each block has an incoming and an outgoing register-to-constant table.
+// Cloning a radix tree takes constant time. A write copies at most one path,
+// and joins and comparisons skip shared subtrees of reflexive values.
+
+const (
+	constBits  = 4
+	constWidth = 1 << constBits
+	constMask  = constWidth - 1
+)
+
+type (
+	constReader interface {
+		lookup(reg int) (runtime.Value, bool)
+	}
+
+	// constOwner marks the nodes a table may write in place. It must not be
+	// zero-sized, so that separate allocations have separate addresses.
+	constOwner struct{ _ byte }
+
+	constNode struct {
+		owner   *constOwner
+		kids    []*constNode    // inner nodes
+		values  []runtime.Value // leaves
+		present uint16          // occupied slots of a leaf
+		count   int             // entries below this node
+		odd     int             // entries below it that do not equal themselves (NaN)
+	}
+
+	// Copy a writable table only through clone. A plain Go assignment would
+	// copy permission to edit the same nodes. All tables in a pass use the
+	// same depth so that corresponding slots denote the same registers.
+	constTable struct {
+		root  *constNode
+		owner *constOwner
+		shift int // bits of a register number below the root's digit
+	}
+)
+
+// newConstTable rounds the largest defined register up to a whole radix
+// level. For example, maxReg 16 requires two digits and covers 0 through 255.
+func newConstTable(maxReg int) constTable {
+	shift := 0
+	for maxReg>>shift >= constWidth {
+		shift += constBits
+	}
+
+	return constTable{shift: shift}
+}
+
+// clone returns an independent copy. Neither table owns the shared nodes
+// afterwards, so a write to either one copies them first.
+func (t *constTable) clone() constTable {
+	t.owner = nil
+
+	return *t
+}
+
+// covers reports whether reg is within the table's range. The walk down the
+// tree masks each digit of a register, so a register outside the range would
+// land in the slot of one inside it.
+func (t *constTable) covers(reg int) bool {
+	return reg >= 0 && reg>>t.shift < constWidth
+}
+
+func (t *constTable) lookup(reg int) (runtime.Value, bool) {
+	if !t.covers(reg) {
+		return nil, false
+	}
+
+	n := t.root
+	for shift := t.shift; n != nil; shift -= constBits {
+		slot := (reg >> shift) & constMask
+		if shift == 0 {
+			if n.present&(1<<slot) == 0 {
+				return nil, false
+			}
+
+			return n.values[slot], true
+		}
+
+		n = n.kids[slot]
+	}
+
+	return nil, false
+}
+
+func (t *constTable) set(reg int, val runtime.Value) {
+	if !t.covers(reg) {
+		return
+	}
+
+	old, had := t.lookup(reg)
+	added, odd := 1, oddValue(val)
+
+	if had {
+		added = 0
+		odd -= oddValue(old)
+	}
+
+	if t.owner == nil {
+		t.owner = new(constOwner)
+	}
+
+	link := &t.root
+	for shift := t.shift; ; shift -= constBits {
+		n := t.writable(*link, shift == 0)
+		*link = n
+		n.count += added
+		n.odd += odd
+		slot := (reg >> shift) & constMask
+
+		if shift == 0 {
+			n.present |= 1 << slot
+			n.values[slot] = val
+
+			return
+		}
+
+		link = &n.kids[slot]
+	}
+}
+
+func (t *constTable) remove(reg int) {
+	old, had := t.lookup(reg)
+	if !had {
+		return
+	}
+
+	if t.owner == nil {
+		t.owner = new(constOwner)
+	}
+
+	link := &t.root
+	for shift := t.shift; ; shift -= constBits {
+		if (*link).count == 1 {
+			*link = nil
+
+			return
+		}
+
+		n := t.writable(*link, shift == 0)
+		*link = n
+		n.count--
+		n.odd -= oddValue(old)
+		slot := (reg >> shift) & constMask
+
+		if shift == 0 {
+			n.present &^= 1 << slot
+			n.values[slot] = nil
+
+			return
+		}
+
+		link = &n.kids[slot]
+	}
+}
+
+func (t *constTable) writable(n *constNode, leaf bool) *constNode {
+	if n != nil && n.owner == t.owner {
+		return n
+	}
+
+	out := &constNode{owner: t.owner}
+	if leaf {
+		out.values = make([]runtime.Value, constWidth)
+	} else {
+		out.kids = make([]*constNode, constWidth)
+	}
+
+	if n != nil {
+		copy(out.values, n.values)
+		copy(out.kids, n.kids)
+		out.present, out.count, out.odd = n.present, n.count, n.odd
+	}
+
+	return out
+}
+
+// equal reports whether both tables hold the same registers with constEqual
+// values.
+func (t *constTable) equal(other *constTable) bool {
+	return t.root.equal(other.root)
+}
+
+// meet returns the entries on which both tables agree. The result shares
+// nodes with them, so neither may write those nodes in place afterwards.
+func (t *constTable) meet(other *constTable) constTable {
+	t.owner, other.owner = nil, nil
+
+	return constTable{root: t.root.meet(other.root), shift: t.shift}
+}
+
+// equal compares two subtrees at the same depth. Either may be nil, which is
+// how an empty subtree is always held.
+func (n *constNode) equal(other *constNode) bool {
+	if n == nil || other == nil {
+		return n == other
+	}
+
+	if n == other && n.odd == 0 {
+		return true
+	}
+
+	if n.count != other.count || n.present != other.present {
+		return false
+	}
+
+	for i, val := range n.values {
+		if n.present&(1<<i) != 0 && !constEqual(val, other.values[i]) {
+			return false
+		}
+	}
+
+	for i, kid := range n.kids {
+		if !kid.equal(other.kids[i]) {
+			return false
+		}
+	}
+
+	return true
+}
+
+// meet keeps the entries of n that other holds with a constEqual value,
+// returning n itself when that is all of them. Either may be nil.
+func (n *constNode) meet(other *constNode) *constNode {
+	if n == nil || other == nil {
+		return nil
+	}
+
+	if n == other && n.odd == 0 {
+		return n
+	}
+
+	if n.values != nil {
+		keep := n.present & other.present
+		for i := range constWidth {
+			if keep&(1<<i) != 0 && !constEqual(n.values[i], other.values[i]) {
+				keep &^= 1 << i
+			}
+		}
+
+		if keep == n.present {
+			return n
+		}
+
+		if keep == 0 {
+			return nil
+		}
+
+		// Only values equal to themselves are kept, so odd stays zero.
+		out := &constNode{values: make([]runtime.Value, constWidth), present: keep}
+		for i := range constWidth {
+			if keep&(1<<i) != 0 {
+				out.values[i] = n.values[i]
+				out.count++
+			}
+		}
+
+		return out
+	}
+
+	var kids [constWidth]*constNode
+
+	same, count := true, 0
+	for i := range constWidth {
+		kid := n.kids[i].meet(other.kids[i])
+		kids[i] = kid
+		same = same && kid == n.kids[i]
+
+		if kid != nil {
+			count += kid.count
+		}
+	}
+
+	if same {
+		return n
+	}
+
+	if count == 0 {
+		return nil
+	}
+
+	return &constNode{kids: append([]*constNode(nil), kids[:]...), count: count}
+}

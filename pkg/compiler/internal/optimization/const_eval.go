@@ -57,6 +57,17 @@ func constEqual(a, b runtime.Value) bool {
 	return false
 }
 
+// oddValue counts val when it does not equal itself, as a NaN does not. Such a
+// constant never survives a join and makes a state differ from itself, so a
+// table has to know when it holds one.
+func oddValue(val runtime.Value) int {
+	if constEqual(val, val) {
+		return 0
+	}
+
+	return 1
+}
+
 func foldUnary(op bytecode.Opcode, val runtime.Value, bg context.Context) (runtime.Value, bool) {
 	switch op {
 	case bytecode.OpCastBool:
