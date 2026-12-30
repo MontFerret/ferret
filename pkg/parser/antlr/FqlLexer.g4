@@ -123,7 +123,12 @@ Do: 'DO';
 While: 'WHILE';
 
 // Literals
-Param: '@';
+Param: '@' {
+	// Read an adjacent name as an identifier even when it is a reserved word.
+	if next := l.GetInputStream().LA(1); (next >= 'a' && next <= 'z') || (next >= 'A' && next <= 'Z') {
+		l.PushMode(FqlLexerPARAM_NAME)
+	}
+};
 Identifier: Letter (Letter | Symbols | Digit)*;
 IgnoreIdentifier: Underscore;
 StringLiteral: SQString | DQSring | TickString;
@@ -189,3 +194,7 @@ TemplateChars
 BacktickClose
     : '`' -> popMode
     ;
+
+mode PARAM_NAME;
+
+ParamName: Letter (Letter | Symbols | Digit)* -> type(Identifier), popMode;

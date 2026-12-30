@@ -80,3 +80,9 @@ LET    foo        =
 return foo`+"\n\n"),
 	})
 }
+
+func TestFormatterReservedWordParams(t *testing.T) {
+	RunSpecs(t, []Spec{
+		S("RETURN   [@query,@FOR,  @func, @limit]", "return [@query, @FOR, @func, @limit]"),
+	})
+}

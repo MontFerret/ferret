@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"unicode"
 	"unicode/utf8"
 
 	antlr "github.com/antlr4-go/antlr/v4"
@@ -56,14 +57,22 @@ func TestNewReadsNoTokens(t *testing.T) {
 
 // The lexical diagnostic wording depends on template mode being the only mode
 // in which the lexer can fail. Revisit lexical_error.go if this changes.
+// Parameter name mode cannot fail: it is entered only before a letter, and its
+// single rule matches any letter.
 func TestOnlyTemplateModeCanFailToLex(t *testing.T) {
 	types, failures := lexWithListener(`\`)
-	if modes := fql.FqlLexerLexerStaticData.ModeNames; !slices.Equal(modes, []string{"DEFAULT_MODE", "TEMPLATE"}) {
+	if modes := fql.FqlLexerLexerStaticData.ModeNames; !slices.Equal(modes, []string{"DEFAULT_MODE", "TEMPLATE", "PARAM_NAME"}) {
 		t.Fatalf("lexer modes changed: %v", modes)
 	}
 
 	if !slices.Equal(types, []string{"UnknownIdentifier", "EOF"}) || len(failures) != 0 {
 		t.Fatalf("default-mode backslash: %v %v", types, failures)
+	}
+
+	for next := rune(0); next <= unicode.MaxLatin1; next++ {
+		if _, failures := lexWithListener("@" + string(next)); len(failures) != 0 {
+			t.Fatalf("parameter name starting with %q: %v", next, failures)
+		}
 	}
 }
 
