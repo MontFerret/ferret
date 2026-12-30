@@ -66,7 +66,7 @@ func (d *ErrorListener) ReportAmbiguity(recognizer antlr.Parser, dfa *antlr.DFA,
 				return
 			}
 
-			// Precedence climbing reports non-exact SLL conflicts for valid
+			// Precedence climbing can emit non-exact ambiguity reports for valid
 			// operator combinations. Exact ambiguities remain errors.
 			if rule == "expression" && !exact {
 				return

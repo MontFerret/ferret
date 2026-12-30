@@ -149,21 +149,35 @@ func TestReportAmbiguityDoesNotRequestInterval(t *testing.T) {
 	}
 }
 
-// Non-exact conflicts in the precedence-climbing expression rule are valid SLL
-// reports. Exact ambiguities in that rule still become diagnostics.
+// Non-exact ambiguity reports within expression do not become diagnostics;
+// exact expression ambiguities and non-exact predicate reports outside
+// expression still do.
 func TestReportAmbiguityKeepsExactExpressionDiagnostics(t *testing.T) {
 	input := "RETURN false ? 1 : true OR false"
+	expression := func(p antlr.Parser) antlr.ParserRuleContext {
+		return fql.NewExpressionContext(p, nil, -1)
+	}
+	predicate := func(p antlr.Parser) antlr.ParserRuleContext {
+		return fql.NewPredicateContext(p, nil, -1)
+	}
+	nestedPredicate := func(p antlr.Parser) antlr.ParserRuleContext {
+		return fql.NewPredicateContext(p, expression(p), -1)
+	}
 	for _, tc := range []struct {
 		name    string
+		context func(antlr.Parser) antlr.ParserRuleContext
 		reports int
 		exact   bool
 	}{
-		{"inexact expression", 0, false},
-		{"exact expression", 1, true},
+		{"inexact expression", expression, 0, false},
+		{"exact expression", expression, 1, true},
+		{"inexact predicate outside expression", predicate, 1, false},
+		{"inexact predicate within expression", nestedPredicate, 0, false},
+		{"exact predicate within expression", nestedPredicate, 1, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			p, stream, chars, handler, listener := ambiguityListener(input)
-			p.SetParserRuleContext(fql.NewExpressionContext(p, nil, -1))
+			p.SetParserRuleContext(tc.context(p))
 
 			dfa := antlr.NewDFA(p.GetATN().DecisionToState[0], 0)
 			listener.ReportAmbiguity(p, dfa, 0, stream.Size()-1, tc.exact, antlr.NewBitSet(), nil)

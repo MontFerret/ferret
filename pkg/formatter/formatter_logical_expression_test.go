@@ -70,3 +70,42 @@ func TestFormatterLogicalExpressionsRoundTrip(t *testing.T) {
 		})
 	}
 }
+
+// A nested predicate may report a non-exact ambiguity when redundant grouping
+// is removed. Check both the formatted text and the actual result.
+func TestFormatterNestedPredicateRoundTrip(t *testing.T) {
+	const input = "RETURN [true, false] ANY == (false == false)"
+	const expected = "return [true, false] any == false == false"
+	formatted := formatParenthesesStable(t, input)
+	if formatted != expected {
+		t.Fatalf("formatted output: %s, want %s", formatted, expected)
+	}
+
+	for _, level := range []compiler.OptimizationLevel{compiler.None, compiler.Basic, compiler.Full} {
+		t.Run(optimizationNameForFormatter(level), func(t *testing.T) {
+			for _, query := range []struct {
+				name string
+				text string
+			}{
+				{"original", input},
+				{"formatted", formatted},
+			} {
+				t.Run(query.name, func(t *testing.T) {
+					program, err := spec.Compile(query.text, level)
+					if err != nil {
+						t.Fatalf("compile query: %v", err)
+					}
+
+					result, err := spec.Run(program)
+					if err != nil {
+						t.Fatalf("run query: %v", err)
+					}
+
+					if !bytes.Equal(result, []byte("true")) {
+						t.Fatalf("result: %s, want true", result)
+					}
+				})
+			}
+		})
+	}
+}
