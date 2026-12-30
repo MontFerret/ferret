@@ -21,6 +21,33 @@ unset FERRET_COMPILER_SNAPSHOT_{SEED,COUNT,OUT,PROGRAMS,QUERIES,LABELS,JOINS}
 unset FERRET_COMPILER_SCALING_SIZES
 ```
 
+## Check the measured code
+
+For the original timing layout use production revision
+`9d25d77a27b174417a90861943e77887b99d245b`. For behavior checks use the
+current candidate, including the added unit tests. To compare the two
+layouts, run the following from the repository root.
+
+```bash
+git worktree add --detach "$work/measured" 9d25d77a27b174417a90861943e77887b99d245b
+pkg=github.com/MontFerret/ferret/v2/pkg/compiler/internal/optimization
+for target in linux/amd64 linux/386 darwin/arm64; do
+  for v in go1.26.9 go1.27.5; do
+    for arm in measured candidate; do
+      GOOS="${target%/*}" GOARCH="${target#*/}" GOTOOLCHAIN="$v" CGO_ENABLED=0 \
+        go build -C "$work/$arm" -gcflags="$pkg=-S" ./pkg/compiler/internal/optimization \
+        2> "$work/$arm-${target%/*}-${target#*/}-$v.asm"
+    done
+  done
+done
+```
+
+Compare the `STEXT` sections by symbol within each target and Go version.
+Exclude zero-size symbols and strip source positions from instruction
+lines. Require identical sets of nonempty symbols, instructions, byte
+dumps and relocations. This checks generated code before linking.
+The recorded timing and profile runs used the original layout.
+
 ## Check behavior
 
 From that shell, use the current default cases for **both** compilers.

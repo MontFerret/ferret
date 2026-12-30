@@ -9,17 +9,6 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
-// constState is the flat map constant propagation kept per block before
-// constTable. The tests keep it as the model a table is checked against and as
-// a reader for the folding helpers.
-type constState map[int]runtime.Value
-
-func (s constState) lookup(reg int) (runtime.Value, bool) {
-	val, ok := s[reg]
-
-	return val, ok
-}
-
 // TestConstTableAgainstMapModel drives constTable and a plain map through the
 // same random writes, copies, merges and comparisons.
 func TestConstTableAgainstMapModel(t *testing.T) {
@@ -109,7 +98,6 @@ func TestConstTableAgainstMapModel(t *testing.T) {
 			for reg := range limit + 2 {
 				got, ok := table.lookup(reg)
 				want, wantOK := models[i][reg]
-
 				if ok != wantOK || (ok && !sameStoredConst(got, want)) {
 					t.Fatalf("seed %d: lookup(%d) = %v, %v; want %v, %v", seed, reg, got, ok, want, wantOK)
 				}

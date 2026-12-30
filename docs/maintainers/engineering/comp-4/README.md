@@ -33,6 +33,10 @@ It carries forward component D from Jodes81's
 [contribution](https://github.com/DabbleLabs-UK/ferret/commit/4e61a179d4ea6ad342974e63e98cdfbdfc38ef0e)
 through `f2028393`, `0d6539b6` and `443dff73`, including the range fix.
 The added optimizer tests and this report do not enter the timed binaries.
+Subsequent Go edits only changed file organization and spacing. On both
+Go versions the [code generation check](replay.md#check-the-measured-code)
+matched every nonempty optimizer function's instructions and relocations
+on Linux/amd64, Linux/386 and Darwin/arm64.
 
 ## Same decisions and emitted programs
 
@@ -196,8 +200,8 @@ visits the same blocks and makes the same folds.
 
 With 500 variables initialized from `@p`, warm Full peak RSS rose from
 315.4 to 319.7 MiB on Go 1.26.9 and fell from 315.0 to 308.7 MiB on
-1.27.5. Neither
-change repeated consistently in the [balanced trials](peaks.csv).
+1.27.5. Neither change repeated consistently in the
+[balanced trials](peaks.csv).
 The warm Go 1.26.9 median paired changes were −2.7% and −2.2% against
 the two references. Neither cold comparison nor the additional
 2,000-term malformed addition case showed a consistent peak increase.
