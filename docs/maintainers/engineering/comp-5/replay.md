@@ -195,3 +195,57 @@ warm `ArgumentList` and `SumArguments` check at 4,000 use 16 alternating
 pairs at `10x` in the opt-in harness on the base and PR. Keep profiling,
 larger inputs and `-tags compilercontrols` out of routine collection.
 See the [archived profiling method](../comp-1/independent/replay.md#profiles-and-stage-attribution).
+
+## Hosted qualification
+
+For the [December 30 review](README.md#after-merge), start a new Bash
+shell at the root of the COMP.5a checkout with Go 1.26.0 and the
+`gh-pages` history.
+Save the [candidate](https://github.com/MontFerret/ferret/actions/runs/52703344314/artifacts/18226675619)
+and [screening](https://github.com/MontFerret/ferret/actions/runs/52703344314/artifacts/18226631001)
+ZIPs as `18226675619.zip` and `18226631001.zip` in an empty directory
+outside Git. Set `archive` to its absolute path.
+
+```bash
+set -euo pipefail
+pages=ea64120f46ab7389ee5632ac3ace2cf7e810c060
+cohort=59d0b54ca48199487693aae6b4f42abdce37b8783c623be1d1ae9871719d2b22
+file=dev/bench/monitor/v1/integration/measurements/52703344314-1.json.gz
+(cd "$archive" && sha256sum -c <<'SUMS'
+f89e88ddc7d275d2346d2653fbf7a6fb8199648cf10c9927fd7a213e65a1df9d  18226675619.zip
+75835511539da95ba07e708a57ec9ae38142ce505af1fde3ba87bc6853794e81  18226631001.zip
+SUMS
+)
+work=$(mktemp -d)
+unzip -q "$archive/18226675619.zip" -d "$work/candidate"
+unzip -q "$archive/18226631001.zip" -d "$work/screen"
+git show "$pages:$file" | cmp - "$work/candidate/normalized/$file"
+git show "$pages:dev/bench/integration/cohorts/$cohort.js" > "$work/chart.js"
+git archive "$pages^" dev/bench/monitor/v1 dev/bench/integration | tar -x -C "$work"
+git show d07c4a3abf4a1a505a89d55434f2a59871549e6c:.github/benchmark-policy.json > "$work/before.json"
+gzip -dc "$work/candidate/normalized/$file" | jq -r '
+  .Rows[] | select(.Family == "BenchmarkCompilerScalingWarm") |
+  [.Name, .Method, .Values["src-B"][0], (.Values["ns/op"] | sort | .[2])] | @tsv'
+grep BenchmarkCompilerScalingWarm "$work/screen/screening-details.md"
+```
+
+Check `candidate/product.json` for integration candidate `52703344314-1`.
+Recompute the [cohort](../benchmark-cohorts.md) with `m.Environment.cohort()`
+using all recorded settings except the image revision. Parse the
+chart assignment as JSON after removing its prefix. Match commit
+`ff58195cabe1955af7c649a0c0443893627081fc` and scheduled date
+`1798615756000` (milliseconds). Match each raw sample to the normalized
+and chart values, including iterations and `src-B`. Require each
+[Full leaf](README.md#monitored-series) once per sample with method
+`ee42f0223356fd000bcd33b152c18df6bf3663b7d4261863688bac413f326c96`.
+
+In a temporary [monitor test](../../../../tools/benchmonitor/cohort_replay_test.go),
+use `inventory` and `parseFile` to regenerate the rows. Call
+`stagePublication` on separate copies of the parent state with each
+policy. The old policy must reproduce `screen/screening-details.md`.
+Only the six warm exclusions change to missing accepted baselines.
+For a **simulation**, use the resulting state and a new candidate ID,
+later timestamp and different SHA. Double only the three screened metrics
+on each warm leaf. Expect 18 confirmation requests against previous
+`52703344314-1` for this family. Reusing the published SHA must yield
+zero fresh previous comparisons. Keep simulations out of hosted evidence.

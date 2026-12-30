@@ -3,15 +3,15 @@
 [Replay the checks](replay.md) · [Original investigation](../comp-1/independent/README.md) · [Nightly monitoring](../workflow.md#nightly-monitoring-and-on-demand-diagnostics)
 
 **Hold [#1089](https://github.com/MontFerret/ferret/issues/1089) open.**
-The local suite detects both historical regressions. The six new series
-need a complete post-merge nightly measurement and qualification review.
+The [qualification review](#after-merge) covers six warm series.
+Hosted screening and accepted references remain to be verified.
 
 | #1089 acceptance criterion | Evidence and decision |
 | --- | --- |
 | Reproduce scaling and isolate the cause | **Met.** [COMP.1 stage probes and profiles](../comp-1/independent/diagnosis.md#does-1089-need-parser-work) separate prediction, lowering and optimization. [Matched malformed inputs](#causes-and-release-impact) stop before the expensive stages. |
 | Cover the fixes and measure their effect | **Met.** [Execution checks](#behavior) cover results, calls, order and errors. [Historical comparisons](#detection) isolate [#1259](https://github.com/MontFerret/ferret/pull/1259) and [#1262](https://github.com/MontFerret/ferret/pull/1262) against their respective parents. |
 | Document remaining limits and release impact | **Met.** [RC assessment](#causes-and-release-impact) bounds the claim to the measured shapes. |
-| Include these workloads in regular compiler regression monitoring | **Pending hosted evidence.** [Six warm leaves](#monitored-series) run through the integration entry point. [Follow-up](#after-merge) covers the first hosted observation, eligibility and accepted references. |
+| Include these workloads in regular compiler regression monitoring | **Pending.** The nightly collected all [six warm leaves](#monitored-series). [Follow-up](#after-merge) requires a fresh comparison and resolution of missing baselines. |
 
 ## Monitored series
 
@@ -276,22 +276,37 @@ and the general cold-start investigation remain separate.
 
 ## After merge
 
-1. Record the first complete [scheduled integration run](https://github.com/MontFerret/ferret/actions/workflows/benchmark-nightly.yml)
-   containing this change. Capture the scheduled SHA, producer run ID and
-   attempt, artifact and published cohort. Verify all six names, four metrics
-   and positive iteration counts in each of five fresh samples. Confirm
-   that the chart and unqualified report contain the new series. PR tests
-   and local comparisons cannot supply this evidence.
-2. Review the raw spread, method and environment against the
-   [cohort rules](../benchmark-cohorts.md). Qualify just this family in
-   a reviewed policy change using the complete measurement's `run_id-attempt`.
-   Preserve the phase and builder input. Verify screening on a subsequent
-   compatible measurement. Qualification alone creates no accepted baseline.
-3. Where the six references are missing, the maintainer can request a
-   [protected reset](../workflow.md#accepted-baseline-maintenance) with the
-   successful measurement ID and
-   `integration:github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkCompilerScalingWarm`.
-   Verify that the preview selects only the intended missing entries in
-   that cohort, narrow to individual leaves if needed, and record approval
-   and the audit. Leave other cohorts and existing references alone.
-   Reassess closure with the hosted evidence.
+**December 30, 2026 · COMP.5a.** The first complete nightly after
+[#1263](https://github.com/MontFerret/ferret/pull/1263) was
+[run 52703344314, attempt 1](https://github.com/MontFerret/ferret/actions/runs/52703344314)
+on `ff58195c`. All five integration samples contained 614 leaves.
+The [replay](replay.md#hosted-qualification) matched all 30 warm observations
+to the [published data](https://github.com/MontFerret/ferret/commit/ea64120f46ab7389ee5632ac3ace2cf7e810c060)
+and chart. The original report listed all six as unqualified.
+
+The [policy](../../../../.github/benchmark-policy.json) qualifies only those
+six names with their recorded method. In replay, eligible integration
+series rose from 468 to 474. Only 468 had a compatible previous reference
+at publication. All 1,467 unit decisions stayed the same.
+
+The timing range divided by the median was 0.57–3.79% per leaf. The first
+sample was slowest for the two larger `SUM` cases. We kept every sample.
+Allocation counts were constant per leaf. [Component D](../comp-4/README.md)
+landed later in [#1266](https://github.com/MontFerret/ferret/pull/1266)
+at `d07c4a3a`. It changed the optimizer and preserved the warm method.
+Keep the pre-D measurement so compiler effects remain visible.
+
+1. Check the first fresh [nightly](https://github.com/MontFerret/ferret/actions/workflows/benchmark-nightly.yml)
+   using this policy and a compatible previous measurement at a different
+   SHA. Verify all 18 comparisons. For quiet results, replay the exact
+   inputs against the pre-publication state and reconcile the coverage
+   counts. A cached publication makes no fresh previous comparisons.
+2. Qualification creates no accepted baseline. At publication this
+   [cohort](../benchmark-cohorts.md) had 548 accepted entries and none for
+   these six. Recheck before requesting a separate [protected reset](../workflow.md#accepted-baseline-maintenance)
+   of only the missing entries. Use `52703344314-1` if still compatible
+   and chosen by the maintainer. Leave `suite` empty. Use
+   `integration:github.com/MontFerret/ferret/v2/test/benchmarks#BenchmarkCompilerScalingWarm`
+   only if all six are missing. Otherwise name individual missing leaves
+   or skip maintenance if none remain. Verify the preview and audit preserve
+   existing references and pending evidence before reassessing closure.
