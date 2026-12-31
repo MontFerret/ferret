@@ -164,16 +164,16 @@ func TestReportAmbiguityKeepsExactExpressionDiagnostics(t *testing.T) {
 		return fql.NewPredicateContext(p, expression(p), -1)
 	}
 	for _, tc := range []struct {
-		name    string
 		context func(antlr.Parser) antlr.ParserRuleContext
+		name    string
 		reports int
 		exact   bool
 	}{
-		{"inexact expression", expression, 0, false},
-		{"exact expression", expression, 1, true},
-		{"inexact predicate outside expression", predicate, 1, false},
-		{"inexact predicate within expression", nestedPredicate, 0, false},
-		{"exact predicate within expression", nestedPredicate, 1, true},
+		{expression, "inexact expression", 0, false},
+		{expression, "exact expression", 1, true},
+		{predicate, "inexact predicate outside expression", 1, false},
+		{nestedPredicate, "inexact predicate within expression", 0, false},
+		{nestedPredicate, "exact predicate within expression", 1, true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			p, stream, chars, handler, listener := ambiguityListener(input)
