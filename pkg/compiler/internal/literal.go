@@ -353,16 +353,8 @@ func (c *LiteralCompiler) compileObjectProperty(dst bytecode.Operand, ctx fql.IP
 	}
 }
 
-// CompilePropertyName processes a property name from an object literal in the FQL AST.
-// It handles different types of property names including string literals, identifiers,
-// and reserved words (both safe and unsafe).
-// Parameters:
-//   - ctx: The property name context from the AST
-//
-// Returns:
-//   - An operand representing the compiled property name as a string constant
-//
-// Panics if the property name type is not recognized.
+// CompilePropertyName compiles a property key for an object literal or a member path.
+// Parameterized keys are resolved at execution time.
 func (c *LiteralCompiler) CompilePropertyName(ctx fql.IPropertyNameContext) bytecode.Operand {
 	// Handle string literal property names (e.g., { "property": value })
 	if str := ctx.StringLiteral(); str != nil {
@@ -370,6 +362,10 @@ func (c *LiteralCompiler) CompilePropertyName(ctx fql.IPropertyNameContext) byte
 			return c.facts.LoadConstant(val)
 		}
 		return c.CompileStringLiteral(str)
+	}
+
+	if param := ctx.Param(); param != nil {
+		return c.exprs.CompileParam(param)
 	}
 
 	var name string
