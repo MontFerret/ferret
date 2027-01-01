@@ -1,0 +1,5 @@
+=== RUN   TestPAuthor
+    p_author_test.go:44: starts=0 VM=ownership authority unavailable wrap=ownership authority unavailable AcquireHost=ownership authority unavailable
+--- PASS: TestPAuthor (0.03s)
+PASS
+ok  	command-line-arguments	0.304s

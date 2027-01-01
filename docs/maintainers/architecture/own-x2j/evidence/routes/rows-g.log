@@ -1,0 +1,20 @@
+=== RUN   TestJRow
+=== RUN   TestJRow/ordinary
+    x2j_rows_test.go:67: after first-row stop starts=0 leases=0 peakRefs=0 refs=0 next=0 uses=0 order= escaped=false data="" err=no resource authority
+    x2j_rows_g_test.go:52: escaped read="" after owner="" refs=0 order= close=<nil>
+=== RUN   TestJRow/unleased
+    x2j_rows_test.go:67: after first-row stop starts=1 leases=0 peakRefs=1 refs=0 next=1 uses=1 order=C escaped=true data="" err=<nil>
+    x2j_rows_g_test.go:52: escaped read="" after owner="" refs=0 order=C close=<nil>
+=== RUN   TestJRow/published
+    x2j_rows_test.go:67: after first-row stop starts=1 leases=1 peakRefs=2 refs=1 next=1 uses=1 order=C escaped=true data="row" err=<nil>
+    x2j_rows_g_test.go:52: escaped read="row" after owner="" refs=0 order=CR close=<nil>
+=== RUN   TestJRow/refused
+    x2j_rows_test.go:67: after first-row stop starts=1 leases=0 peakRefs=1 refs=0 next=1 uses=0 order=C escaped=false data="" err=resource limit
+    x2j_rows_g_test.go:52: escaped read="" after owner="" refs=0 order=C close=<nil>
+--- PASS: TestJRow (0.00s)
+    --- PASS: TestJRow/ordinary (0.00s)
+    --- PASS: TestJRow/unleased (0.00s)
+    --- PASS: TestJRow/published (0.00s)
+    --- PASS: TestJRow/refused (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/runtime	0.248s

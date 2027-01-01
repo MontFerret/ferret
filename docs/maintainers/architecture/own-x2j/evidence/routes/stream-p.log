@@ -1,0 +1,43 @@
+=== RUN   TestManagedStreamGroupOpensEachArmOnce
+=== RUN   TestManagedStreamGroupOpensEachArmOnce/success
+=== RUN   TestManagedStreamGroupOpensEachArmOnce/later_subscribe_fails
+=== RUN   TestManagedStreamGroupOpensEachArmOnce/budget_exhausted
+=== RUN   TestManagedStreamGroupOpensEachArmOnce/later_subscribe_panics
+--- PASS: TestManagedStreamGroupOpensEachArmOnce (0.00s)
+    --- PASS: TestManagedStreamGroupOpensEachArmOnce/success (0.00s)
+    --- PASS: TestManagedStreamGroupOpensEachArmOnce/later_subscribe_fails (0.00s)
+    --- PASS: TestManagedStreamGroupOpensEachArmOnce/budget_exhausted (0.00s)
+    --- PASS: TestManagedStreamGroupOpensEachArmOnce/later_subscribe_panics (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/vm	1.438s
+=== RUN   TestJWaitDispatch
+=== RUN   TestJWaitDispatch/fresh
+    x2j_stream_test.go:47: 4 STRM 3 2 0
+    x2j_stream_test.go:47: 5 STRMI 3 3 0
+    x2j_stream_test.go:47: 8 CLOSE 3 0 0
+    x2j_stream_test.go:80: grants=0 subscribe=1 physicalStarts=1 peak=1 reads=1 events=[open-a read-a close-a] outstanding=0 root=7 err=<nil>
+=== RUN   TestJWaitDispatch/loan
+    x2j_stream_test.go:47: 4 STRM 3 2 0
+    x2j_stream_test.go:47: 5 STRMI 3 3 0
+    x2j_stream_test.go:47: 8 CLOSE 3 0 0
+    x2j_stream_test.go:80: grants=0 subscribe=1 physicalStarts=0 peak=0 reads=1 events=[lend read-loan close-loan] outstanding=0 root=7 err=<nil>
+    x2j_stream_test.go:87: loan no longer usable
+=== RUN   TestJWaitDispatch/rollback
+    x2j_stream_test.go:47: 27 STRMG 17 3 4
+    x2j_stream_test.go:47: 28 STRMI 17 17 0
+    x2j_stream_test.go:47: 83 CLOSE 17 0 0
+    x2j_stream_test.go:80: grants=0 subscribe=3 physicalStarts=3 peak=2 reads=0 events=[open-a open-b fail-c close-a close-b] outstanding=0 root=<nil> err=third setup
+    x2j_stream_test.go:95: require cause and reverse physical rollback
+=== RUN   TestJWaitDispatch/cancel
+    x2j_stream_test.go:47: 16 STRMG 9 3 4
+    x2j_stream_test.go:47: 17 STRMI 9 9 0
+    x2j_stream_test.go:47: 28 CLOSE 9 0 0
+    x2j_stream_test.go:80: grants=0 subscribe=2 physicalStarts=2 peak=2 reads=1 events=[open-a open-b read-a close-a close-b] outstanding=0 root=<nil> err=context canceled
+--- FAIL: TestJWaitDispatch (0.28s)
+    --- PASS: TestJWaitDispatch/fresh (0.22s)
+    --- FAIL: TestJWaitDispatch/loan (0.00s)
+    --- FAIL: TestJWaitDispatch/rollback (0.04s)
+    --- PASS: TestJWaitDispatch/cancel (0.01s)
+FAIL
+FAIL	github.com/MontFerret/ferret/v2/test/integration/vm	0.706s
+FAIL

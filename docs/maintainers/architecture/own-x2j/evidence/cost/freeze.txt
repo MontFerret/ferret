@@ -1,0 +1,91 @@
+One serial campaign. 16 rounds. All six rows in listed order within each process.
+Flag G/P only with paired median >=5% and >=12 slower pairs for BOTH G invocations. Report duplicate drift.
+Time, bytes and allocations are per query. Quartiles use medians of sorted halves.
+go test -c -trimpath -buildvcs=false -mod=readonly -o timed.test .
+-test.run=^$ -test.bench=^BenchmarkJ$ -test.benchtime=100ms -test.benchmem -test.cpu=2 -test.count=1 -test.timeout=35s
+GOMAXPROCS=2
+GOGC=100
+GOMEMLIMIT=
+GOFLAGS=
+GOWORK=off
+GOTOOLCHAIN=local
+CGO_ENABLED=1
+GOPROXY=off
+GODEBUG=
+8d4964d8b16212731541750fdc2273a4deab1248aa44db34dc817433df928268 host.txt
+Tue Dec 15 21:33:14 UTC 2026
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+machdep.cpu.brand_string: Apple M2 Max
+hw.memsize: 103079215104
+hw.logicalcpu: 12
+hw.physicalcpu: 12
+vm.loadavg: { 1.22 1.76 3.06 }
+Now drawing from 'Battery Power'
+go version go1.27.4 darwin/arm64
+darwin
+arm64
+v8.0
+1
+local
+
+off
+off
+GOMAXPROCS=2
+GOGC=100
+GOMEMLIMIT=unset
+GODEBUG=unset
+f04f418819a6e3cebc367db6bc71c5a1668c7f2c15ad2057f683ed5ec8ef1668 build.log
+571e40700aad535bf6bc629efc4a11a57a1127f8ce653038f1cf25bc9c7654ea audit.log
+cbb613f28f6bb87baad671ff112afe1336edd0688b693b7d73cb8b0a61585d0d coverage.txt.gz
+47c6ec80ad63274f03619d51156b0eb3b26f6c1d9a5469b7ada7de0e1a1e7d54 protocol.md
+35d66c90211eb1871b7475294e3429d2ed9d8c095b8e3cceaf6312fd56ecfd3d testdata/cost/bench_test.go
+55505f4e5639a69e4d35df275c57962450ecb0951c6cdc67f6d9a9f2146a6163 testdata/cost/audit_test.go
+33157c03a714a209d4a56270658195db6145ad1f829468b376934f8070fe90c4 testdata/cost/timed_test.go
+186b97f11f466b209d35280698d9ba64b3f3dc287e9b2b61d42bd88d27721c19 cmd/pairs/main.go
+86976dd07ca60646c6fe01cb4b5c537946d6c03006cec82795674d4a340587a7 cmd/pairs/report.go
+P fixedRaw Run=1 Close=1 conversions=0 COUNT=0 executionRoots=0 conversionRoots=0 helperOpen=0
+P fixed Run=1 Close=1 conversions=1 COUNT=0 executionRoots=0 conversionRoots=0 helperOpen=0
+P native1000 Run=1 Close=1 conversions=1 COUNT=1000 executionRoots=0 conversionRoots=0 helperOpen=0
+P scan1 Run=1 Close=1 conversions=1 COUNT=1 executionRoots=0 conversionRoots=0 helperOpen=0
+P scan100 Run=1 Close=1 conversions=1 COUNT=100 executionRoots=0 conversionRoots=0 helperOpen=0
+P scan1000 Run=1 Close=1 conversions=1 COUNT=1000 executionRoots=0 conversionRoots=0 helperOpen=0
+G fixedRaw Run=1 Close=1 conversions=0 COUNT=0 executionRoots=1 conversionRoots=0 helperOpen=0
+G fixed Run=1 Close=1 conversions=1 COUNT=0 executionRoots=1 conversionRoots=1 helperOpen=0
+G native1000 Run=1 Close=1 conversions=1 COUNT=1000 executionRoots=1 conversionRoots=1 helperOpen=0
+G scan1 Run=1 Close=1 conversions=1 COUNT=1 executionRoots=1 conversionRoots=1 helperOpen=1
+G scan100 Run=1 Close=1 conversions=1 COUNT=100 executionRoots=1 conversionRoots=1 helperOpen=100
+G scan1000 Run=1 Close=1 conversions=1 COUNT=1000 executionRoots=1 conversionRoots=1 helperOpen=1000
+NG fixedRaw Run=1 Close=1 conversions=0 COUNT=0 executionRoots=1 conversionRoots=0 helperOpen=0
+NG fixed Run=1 Close=1 conversions=1 COUNT=0 executionRoots=1 conversionRoots=1 helperOpen=0
+NG native1000 Run=1 Close=1 conversions=1 COUNT=1000 executionRoots=1 conversionRoots=1 helperOpen=0
+NG scan1 Run=1 Close=1 conversions=1 COUNT=1 executionRoots=1 conversionRoots=1 helperOpen=0
+NG scan100 Run=1 Close=1 conversions=1 COUNT=100 executionRoots=1 conversionRoots=1 helperOpen=0
+NG scan1000 Run=1 Close=1 conversions=1 COUNT=1000 executionRoots=1 conversionRoots=1 helperOpen=0
+fixedRaw input=e34fc2c58b4cd362aa5584f7bb3d7ed74150e9d2455b5e9f34a3a1eac7e951fa output=4ec9599fc203d176a301536c2e091a19bc852759b255bd6818810a42c5fed14a bytes=18 iterations=0 next=0 reads=0 owned=0 release=0
+fixed input=821dfe8a8fe6f43047a6a8e74459eba52552ac57eac143f00342484d2659b9ad output=4ec9599fc203d176a301536c2e091a19bc852759b255bd6818810a42c5fed14a bytes=18 iterations=0 next=0 reads=0 owned=0 release=0
+native1000 input=22dad085e57665804290a6562b0bb44fe024d632f4ca8fd40aa18e3ed134bea9 output=fd522a3224b734c66278ebd3d306cb41b97181469959eaf5ccaead2eb7c36659 bytes=[10000] iterations=0 next=0 reads=0 owned=0 release=0
+scan1 input=4f4b7868e9e748abcaf1d4739faa564754b62a4798262d915b6982031749fd8b output=fd522a3224b734c66278ebd3d306cb41b97181469959eaf5ccaead2eb7c36659 bytes=[10000] iterations=1 next=10001 reads=10000 owned=0 release=0
+scan100 input=5ca5a3517456599a142128a4d9134fcc556694acc777169fe28c9ecb3421141a output=fd522a3224b734c66278ebd3d306cb41b97181469959eaf5ccaead2eb7c36659 bytes=[10000] iterations=100 next=10100 reads=10000 owned=0 release=0
+scan1000 input=07b565ed5f5c7d304eb280343f7e90edad3a3526fc873b1989705dc339b3019f output=fd522a3224b734c66278ebd3d306cb41b97181469959eaf5ccaead2eb7c36659 bytes=[10000] iterations=1000 next=11000 reads=10000 owned=0 release=0
+binary P 85c10724a1e7995ab0420c908a2d6780459d3247b3c9ae1b887fc715c94a2877
+binary G c99cb6fd1b787fa8aa266eeb3c004cb63ffe1d303a8574b277bab92b2b0f8b0d
+binary dup=G c99cb6fd1b787fa8aa266eeb3c004cb63ffe1d303a8574b277bab92b2b0f8b0d
+binary NG d25da7c99815c136771f29330c321bc401dffe8c6a9468d0aa0a89a0d573fcd5
+round 1 P G NG dup=G
+round 2 dup=G NG G P
+round 3 G dup=G P NG
+round 4 NG P dup=G G
+round 5 P G NG dup=G
+round 6 dup=G NG G P
+round 7 G dup=G P NG
+round 8 NG P dup=G G
+round 9 P G NG dup=G
+round 10 dup=G NG G P
+round 11 G dup=G P NG
+round 12 NG P dup=G G
+round 13 P G NG dup=G
+round 14 dup=G NG G P
+round 15 G dup=G P NG
+round 16 NG P dup=G G

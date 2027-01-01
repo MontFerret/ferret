@@ -1,0 +1,11 @@
+B0.jsonl.gz: OK
+B0.status: OK
+G/inventory.tsv: OK
+G/X.jsonl.gz: OK
+G/X.status: OK
+G/M.jsonl.gz: OK
+G/M.status: OK
+G/focus.jsonl.gz: OK
+join, cost reductions and compiled inventories compared
+gzip streams checked
+saved data exit 0

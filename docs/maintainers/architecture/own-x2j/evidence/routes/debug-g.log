@@ -1,0 +1,7 @@
+=== RUN   TestJDebugAdmission
+    x2j_debug-g_test.go:46: requests=1 starts=0 releases=0 callback=no resource authority command=<nil>
+    x2j_debug-g_test.go:70: inspectable=true stop=no resource authority stale=cannot use while debug session is closed serviceCalls=1 close1=close hooks: service close close2=close hooks: service close starts=0
+    x2j_debug-g_test.go:80: second session acquired sole permit
+--- PASS: TestJDebugAdmission (0.02s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/engine	0.333s

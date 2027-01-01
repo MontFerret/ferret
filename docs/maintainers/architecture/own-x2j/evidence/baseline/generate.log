@@ -1,0 +1,24 @@
+Preparing worktree (detached HEAD bf7fc3f2)
+X2f bf7fc3f25af78b77f440b6dac0f16007ea09a05f
+alpha	e48730424a7c1466c81b4fb34c826180b9c65be3
+baseline	e11ab2346763e0e873b0bea35af2b45122571aee
+main	6c656a22056df37da4103596ba31510b4801c0f6
+X2	281c49c996467968961f163693d415c55792fe04
+Astra-X2c	28b435d20e949083ca788b8cbdfd6c7b8ae15e5c
+Fable-X2c	83f60f7c4c3a42411465ca01e7db3046da068d9a
+Fable-X1	a2a0860cea0aec1d92f0e7b704aba87663e0bdd6
+Astra-X1-A.1	a85c9530e2868ebe4bdf988d6c270102ad9e3a83
+R3c	dbd33875a8588b5f17cf185a7295cb94066c4168
+Astra 19b37765288d1c1074fefa0de7c48fa5eb4af083
+Fable c99aed82dd381b7eff5e60748b81e2ffeb4a19e9
+stage-a R pkg/internal/lifetime/acquire.go
+stage-a R pkg/internal/lifetime/boundary.go
+stage-a R pkg/internal/lifetime/seal_test.go
+stage-a R pkg/xqualification/x2g_test.go
+stage-b G pkg/internal/lifetime/acquire.go
+stage-b G pkg/internal/lifetime/boundary.go
+stage-b G pkg/internal/lifetime/enter_test.go
+stage-b G pkg/internal/lifetime/layout_test.go
+stage-b G pkg/internal/lifetime/scope_test.go
+stage-b G pkg/xqualification/x2g_guard_test.go
+migrated MG 17 files

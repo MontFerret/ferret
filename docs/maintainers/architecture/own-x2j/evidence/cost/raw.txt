@@ -1,0 +1,833 @@
+freeze e5bbd5d2b328ab15357ca8a4fbd077a2f907751831546db49fc23b0276ea2573
+start 1 P 2026-12-15T21:36:51.821658Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	 1000000	       125.8 ns/op	      64 B/op	       1 allocs/op
+BenchmarkJ/fixed-2            	  102043	      1127 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkJ/native1000-2       	    1412	     91921 ns/op	   24483 B/op	    1785 allocs/op
+BenchmarkJ/scan1-2            	    1179	     98066 ns/op	   80543 B/op	    9788 allocs/op
+BenchmarkJ/scan100-2          	    2362	     50631 ns/op	    7329 B/op	     241 allocs/op
+BenchmarkJ/scan1000-2         	     745	    156069 ns/op	   56485 B/op	    2785 allocs/op
+PASS
+end 1 P 2026-12-15T21:36:52.942273Z <nil>
+start 1 G 2026-12-15T21:36:52.949514Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  806360	       166.8 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  105786	      1199 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1720	     78676 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1174	     96637 ns/op	   80167 B/op	    9783 allocs/op
+BenchmarkJ/scan100-2          	    2374	     49975 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkJ/scan1000-2         	     736	    165497 ns/op	  104065 B/op	    3779 allocs/op
+PASS
+end 1 G 2026-12-15T21:36:54.205216Z <nil>
+start 1 NG 2026-12-15T21:36:54.214224Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  843584	       181.2 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	   94086	      1195 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1701	     75789 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1239	     95161 ns/op	   80119 B/op	    9782 allocs/op
+BenchmarkJ/scan100-2          	    2434	     47872 ns/op	    6904 B/op	     235 allocs/op
+BenchmarkJ/scan1000-2         	     889	    137425 ns/op	   56061 B/op	    2779 allocs/op
+PASS
+end 1 NG 2026-12-15T21:36:55.591533Z <nil>
+start 1 dup=G 2026-12-15T21:36:55.598811Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  843091	       169.1 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  102673	      1122 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1650	     73770 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1230	     95911 ns/op	   80166 B/op	    9783 allocs/op
+BenchmarkJ/scan100-2          	    2473	     49807 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkJ/scan1000-2         	     751	    155223 ns/op	  104066 B/op	    3779 allocs/op
+PASS
+end 1 dup=G 2026-12-15T21:36:56.397747Z <nil>
+start 2 dup=G 2026-12-15T21:36:56.404014Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  856098	       164.7 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  103604	      1118 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1736	     74067 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1230	     95830 ns/op	   80167 B/op	    9783 allocs/op
+BenchmarkJ/scan100-2          	    2634	     49656 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkJ/scan1000-2         	     752	    158445 ns/op	  104065 B/op	    3779 allocs/op
+PASS
+end 2 dup=G 2026-12-15T21:36:57.217477Z <nil>
+start 2 NG 2026-12-15T21:36:57.231603Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  851188	       168.0 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  104396	      1126 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1552	     74898 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1221	     95660 ns/op	   80118 B/op	    9782 allocs/op
+BenchmarkJ/scan100-2          	    2593	     47164 ns/op	    6904 B/op	     235 allocs/op
+BenchmarkJ/scan1000-2         	     859	    135196 ns/op	   56061 B/op	    2779 allocs/op
+PASS
+end 2 NG 2026-12-15T21:36:58.025135Z <nil>
+start 2 G 2026-12-15T21:36:58.031566Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  741579	       166.8 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  107342	      1120 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1758	     74496 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1257	     94690 ns/op	   80167 B/op	    9783 allocs/op
+BenchmarkJ/scan100-2          	    2470	     49350 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkJ/scan1000-2         	     763	    157089 ns/op	  104066 B/op	    3779 allocs/op
+PASS
+end 2 G 2026-12-15T21:36:58.829508Z <nil>
+start 2 P 2026-12-15T21:36:58.834954Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	 1000000	       125.7 ns/op	      64 B/op	       1 allocs/op
+BenchmarkJ/fixed-2            	  107200	      1099 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkJ/native1000-2       	    1411	     90404 ns/op	   24483 B/op	    1785 allocs/op
+BenchmarkJ/scan1-2            	    1258	     99113 ns/op	   80543 B/op	    9788 allocs/op
+BenchmarkJ/scan100-2          	    2481	     50474 ns/op	    7329 B/op	     241 allocs/op
+BenchmarkJ/scan1000-2         	     751	    155571 ns/op	   56485 B/op	    2785 allocs/op
+PASS
+end 2 P 2026-12-15T21:36:59.635161Z <nil>
+start 3 G 2026-12-15T21:36:59.640293Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  706856	       169.9 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  107523	      1119 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1699	     74493 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1264	     94740 ns/op	   80166 B/op	    9783 allocs/op
+BenchmarkJ/scan100-2          	    2541	     49027 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkJ/scan1000-2         	     757	    156099 ns/op	  104065 B/op	    3779 allocs/op
+PASS
+end 3 G 2026-12-15T21:37:00.430991Z <nil>
+start 3 dup=G 2026-12-15T21:37:00.436143Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  821448	       168.3 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  105234	      1126 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1566	     74490 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1227	     96469 ns/op	   80166 B/op	    9783 allocs/op
+BenchmarkJ/scan100-2          	    2424	     49462 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkJ/scan1000-2         	     751	    157456 ns/op	  104065 B/op	    3779 allocs/op
+PASS
+end 3 dup=G 2026-12-15T21:37:01.228335Z <nil>
+start 3 P 2026-12-15T21:37:01.232625Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	 1000000	       124.3 ns/op	      64 B/op	       1 allocs/op
+BenchmarkJ/fixed-2            	  107942	      1125 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkJ/native1000-2       	    1279	     92142 ns/op	   24483 B/op	    1785 allocs/op
+BenchmarkJ/scan1-2            	    1242	     96617 ns/op	   80542 B/op	    9788 allocs/op
+BenchmarkJ/scan100-2          	    2322	     50874 ns/op	    7329 B/op	     241 allocs/op
+BenchmarkJ/scan1000-2         	     748	    160298 ns/op	   56485 B/op	    2785 allocs/op
+PASS
+end 3 P 2026-12-15T21:37:02.016786Z <nil>
+start 3 NG 2026-12-15T21:37:02.023082Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  841120	       170.5 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  103797	      1141 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1640	     75259 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1208	     96513 ns/op	   80119 B/op	    9782 allocs/op
+BenchmarkJ/scan100-2          	    2542	     47520 ns/op	    6904 B/op	     235 allocs/op
+BenchmarkJ/scan1000-2         	     864	    135020 ns/op	   56061 B/op	    2779 allocs/op
+PASS
+end 3 NG 2026-12-15T21:37:02.824057Z <nil>
+start 4 NG 2026-12-15T21:37:02.828344Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  805459	       174.7 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  101912	      1143 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1598	     75689 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1245	     96114 ns/op	   80119 B/op	    9782 allocs/op
+BenchmarkJ/scan100-2          	    2515	     48017 ns/op	    6904 B/op	     235 allocs/op
+BenchmarkJ/scan1000-2         	     854	    135679 ns/op	   56061 B/op	    2779 allocs/op
+PASS
+end 4 NG 2026-12-15T21:37:03.624892Z <nil>
+start 4 P 2026-12-15T21:37:03.630037Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	 1000000	       126.2 ns/op	      64 B/op	       1 allocs/op
+BenchmarkJ/fixed-2            	  104181	      1121 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkJ/native1000-2       	    1356	     92042 ns/op	   24483 B/op	    1785 allocs/op
+BenchmarkJ/scan1-2            	    1224	     96350 ns/op	   80543 B/op	    9788 allocs/op
+BenchmarkJ/scan100-2          	    2395	     50506 ns/op	    7329 B/op	     241 allocs/op
+BenchmarkJ/scan1000-2         	     750	    156560 ns/op	   56485 B/op	    2785 allocs/op
+PASS
+end 4 P 2026-12-15T21:37:04.415459Z <nil>
+start 4 dup=G 2026-12-15T21:37:04.419753Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  809692	       169.2 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  103374	      1137 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1634	     74789 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1204	     95667 ns/op	   80166 B/op	    9783 allocs/op
+BenchmarkJ/scan100-2          	    2493	     49708 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkJ/scan1000-2         	     747	    157207 ns/op	  104064 B/op	    3779 allocs/op
+PASS
+end 4 dup=G 2026-12-15T21:37:05.216294Z <nil>
+start 4 G 2026-12-15T21:37:05.221586Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  764228	       171.6 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  106048	      1141 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1542	     75500 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1224	     96326 ns/op	   80166 B/op	    9783 allocs/op
+BenchmarkJ/scan100-2          	    2528	     49849 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkJ/scan1000-2         	     742	    159490 ns/op	  104065 B/op	    3779 allocs/op
+PASS
+end 4 G 2026-12-15T21:37:06.014318Z <nil>
+start 5 P 2026-12-15T21:37:06.019453Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	 1000000	       126.9 ns/op	      64 B/op	       1 allocs/op
+BenchmarkJ/fixed-2            	  105807	      1145 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkJ/native1000-2       	    1380	     96643 ns/op	   24483 B/op	    1785 allocs/op
+BenchmarkJ/scan1-2            	     922	    110483 ns/op	   80543 B/op	    9788 allocs/op
+BenchmarkJ/scan100-2          	    2324	     51315 ns/op	    7329 B/op	     241 allocs/op
+BenchmarkJ/scan1000-2         	     754	    157752 ns/op	   56485 B/op	    2785 allocs/op
+PASS
+end 5 P 2026-12-15T21:37:06.807605Z <nil>
+start 5 G 2026-12-15T21:37:06.81289Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  828062	       174.1 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  103345	      1107 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1588	     75196 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1231	     92955 ns/op	   80166 B/op	    9783 allocs/op
+BenchmarkJ/scan100-2          	    2448	     50077 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkJ/scan1000-2         	     768	    153218 ns/op	  104065 B/op	    3779 allocs/op
+PASS
+end 5 G 2026-12-15T21:37:07.608366Z <nil>
+start 5 NG 2026-12-15T21:37:07.613547Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  842030	       165.9 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  102859	      1108 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1700	     74396 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1242	     93249 ns/op	   80118 B/op	    9782 allocs/op
+BenchmarkJ/scan100-2          	    2647	     46731 ns/op	    6904 B/op	     235 allocs/op
+BenchmarkJ/scan1000-2         	     910	    130497 ns/op	   56061 B/op	    2779 allocs/op
+PASS
+end 5 NG 2026-12-15T21:37:08.412086Z <nil>
+start 5 dup=G 2026-12-15T21:37:08.417368Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  816210	       164.6 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  110338	      1094 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1717	     72829 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1276	     94126 ns/op	   80166 B/op	    9783 allocs/op
+BenchmarkJ/scan100-2          	    2486	     48646 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkJ/scan1000-2         	     778	    153705 ns/op	  104065 B/op	    3779 allocs/op
+PASS
+end 5 dup=G 2026-12-15T21:37:09.217782Z <nil>
+start 6 dup=G 2026-12-15T21:37:09.223054Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  840385	       163.0 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  110542	      1089 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1779	     74301 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1285	     92397 ns/op	   80166 B/op	    9783 allocs/op
+BenchmarkJ/scan100-2          	    2500	     48245 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkJ/scan1000-2         	     766	    154222 ns/op	  104065 B/op	    3779 allocs/op
+PASS
+end 6 dup=G 2026-12-15T21:37:10.029411Z <nil>
+start 6 NG 2026-12-15T21:37:10.034726Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  894854	       163.3 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  113108	      1087 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1719	     87740 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1270	     93632 ns/op	   80118 B/op	    9782 allocs/op
+BenchmarkJ/scan100-2          	    2641	     46904 ns/op	    6904 B/op	     235 allocs/op
+BenchmarkJ/scan1000-2         	     897	    131177 ns/op	   56061 B/op	    2779 allocs/op
+PASS
+end 6 NG 2026-12-15T21:37:10.875219Z <nil>
+start 6 G 2026-12-15T21:37:10.879426Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  822855	       166.3 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  109905	      1082 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1762	     73265 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1266	     95024 ns/op	   80167 B/op	    9783 allocs/op
+BenchmarkJ/scan100-2          	    2408	     49645 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkJ/scan1000-2         	     763	    155904 ns/op	  104066 B/op	    3779 allocs/op
+PASS
+end 6 G 2026-12-15T21:37:11.685331Z <nil>
+start 6 P 2026-12-15T21:37:11.690624Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	 1000000	       124.3 ns/op	      64 B/op	       1 allocs/op
+BenchmarkJ/fixed-2            	  107084	      1098 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkJ/native1000-2       	    1353	     91674 ns/op	   24483 B/op	    1785 allocs/op
+BenchmarkJ/scan1-2            	    1201	     94972 ns/op	   80544 B/op	    9788 allocs/op
+BenchmarkJ/scan100-2          	    2392	     51437 ns/op	    7329 B/op	     241 allocs/op
+BenchmarkJ/scan1000-2         	     738	    160825 ns/op	   56485 B/op	    2785 allocs/op
+PASS
+end 6 P 2026-12-15T21:37:12.474023Z <nil>
+start 7 G 2026-12-15T21:37:12.479217Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  766833	       177.1 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	   96748	      1236 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1554	     75117 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1222	     96293 ns/op	   80166 B/op	    9783 allocs/op
+BenchmarkJ/scan100-2          	    2364	     50533 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkJ/scan1000-2         	     763	    159180 ns/op	  104064 B/op	    3779 allocs/op
+PASS
+end 7 G 2026-12-15T21:37:13.274445Z <nil>
+start 7 dup=G 2026-12-15T21:37:13.280098Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  664114	       168.9 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  106285	      1197 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1485	     75729 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1245	     95332 ns/op	   80166 B/op	    9783 allocs/op
+BenchmarkJ/scan100-2          	    2458	     50049 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkJ/scan1000-2         	     721	    158606 ns/op	  104065 B/op	    3779 allocs/op
+PASS
+end 7 dup=G 2026-12-15T21:37:14.051276Z <nil>
+start 7 P 2026-12-15T21:37:14.056391Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	 1000000	       124.8 ns/op	      64 B/op	       1 allocs/op
+BenchmarkJ/fixed-2            	  111363	      1129 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkJ/native1000-2       	    1270	     92559 ns/op	   24483 B/op	    1785 allocs/op
+BenchmarkJ/scan1-2            	    1210	     98710 ns/op	   80543 B/op	    9788 allocs/op
+BenchmarkJ/scan100-2          	    2258	     51274 ns/op	    7329 B/op	     241 allocs/op
+BenchmarkJ/scan1000-2         	     746	    157663 ns/op	   56485 B/op	    2785 allocs/op
+PASS
+end 7 P 2026-12-15T21:37:14.840347Z <nil>
+start 7 NG 2026-12-15T21:37:14.845652Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  705970	       169.9 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  106964	      1126 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1572	     75941 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1221	     95821 ns/op	   80119 B/op	    9782 allocs/op
+BenchmarkJ/scan100-2          	    2605	     47042 ns/op	    6904 B/op	     235 allocs/op
+BenchmarkJ/scan1000-2         	     883	    134667 ns/op	   56060 B/op	    2779 allocs/op
+PASS
+end 7 NG 2026-12-15T21:37:15.624377Z <nil>
+start 8 NG 2026-12-15T21:37:15.628528Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  750742	       165.9 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  108351	      1151 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1484	     76212 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1201	     96343 ns/op	   80118 B/op	    9782 allocs/op
+BenchmarkJ/scan100-2          	    2571	     47255 ns/op	    6904 B/op	     235 allocs/op
+BenchmarkJ/scan1000-2         	     877	    134086 ns/op	   56061 B/op	    2779 allocs/op
+PASS
+end 8 NG 2026-12-15T21:37:16.408187Z <nil>
+start 8 P 2026-12-15T21:37:16.412483Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	 1000000	       126.0 ns/op	      64 B/op	       1 allocs/op
+BenchmarkJ/fixed-2            	  109910	      1088 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkJ/native1000-2       	    1269	     91616 ns/op	   24483 B/op	    1785 allocs/op
+BenchmarkJ/scan1-2            	    1213	     96666 ns/op	   80543 B/op	    9788 allocs/op
+BenchmarkJ/scan100-2          	    2380	     50722 ns/op	    7329 B/op	     241 allocs/op
+BenchmarkJ/scan1000-2         	     756	    157024 ns/op	   56485 B/op	    2785 allocs/op
+PASS
+end 8 P 2026-12-15T21:37:17.192623Z <nil>
+start 8 dup=G 2026-12-15T21:37:17.199187Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  830929	       168.2 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  106641	      1118 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1759	     73948 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1224	     94963 ns/op	   80166 B/op	    9783 allocs/op
+BenchmarkJ/scan100-2          	    2480	     50891 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkJ/scan1000-2         	     730	    162243 ns/op	  104066 B/op	    3779 allocs/op
+PASS
+end 8 dup=G 2026-12-15T21:37:18.011956Z <nil>
+start 8 G 2026-12-15T21:37:18.016826Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  618981	       172.8 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  106471	      1142 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1705	     75827 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1178	     97608 ns/op	   80166 B/op	    9783 allocs/op
+BenchmarkJ/scan100-2          	    2493	     51604 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkJ/scan1000-2         	     722	    159078 ns/op	  104065 B/op	    3779 allocs/op
+PASS
+end 8 G 2026-12-15T21:37:18.795068Z <nil>
+start 9 P 2026-12-15T21:37:18.800023Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	 1000000	       127.3 ns/op	      64 B/op	       1 allocs/op
+BenchmarkJ/fixed-2            	   95881	      1163 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkJ/native1000-2       	    1268	     93678 ns/op	   24483 B/op	    1785 allocs/op
+BenchmarkJ/scan1-2            	    1146	     99623 ns/op	   80543 B/op	    9788 allocs/op
+BenchmarkJ/scan100-2          	    2337	     51626 ns/op	    7330 B/op	     241 allocs/op
+BenchmarkJ/scan1000-2         	     736	    161274 ns/op	   56484 B/op	    2785 allocs/op
+PASS
+end 9 P 2026-12-15T21:37:19.575456Z <nil>
+start 9 G 2026-12-15T21:37:19.580507Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  802809	       173.3 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  101430	      1153 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1746	     76628 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1190	     98365 ns/op	   80166 B/op	    9783 allocs/op
+BenchmarkJ/scan100-2          	    2478	     50620 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkJ/scan1000-2         	     732	    161503 ns/op	  104065 B/op	    3779 allocs/op
+PASS
+end 9 G 2026-12-15T21:37:20.396185Z <nil>
+start 9 NG 2026-12-15T21:37:20.401545Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  827062	       168.8 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  103971	      1137 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1700	     75531 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1204	     96432 ns/op	   80119 B/op	    9782 allocs/op
+BenchmarkJ/scan100-2          	    2526	     47772 ns/op	    6904 B/op	     235 allocs/op
+BenchmarkJ/scan1000-2         	     862	    135182 ns/op	   56061 B/op	    2779 allocs/op
+PASS
+end 9 NG 2026-12-15T21:37:21.205245Z <nil>
+start 9 dup=G 2026-12-15T21:37:21.209614Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  815331	       171.0 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  104006	      1162 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1720	     74257 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1232	     95724 ns/op	   80167 B/op	    9783 allocs/op
+BenchmarkJ/scan100-2          	    2494	     49334 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkJ/scan1000-2         	     753	    158020 ns/op	  104064 B/op	    3779 allocs/op
+PASS
+end 9 dup=G 2026-12-15T21:37:22.021544Z <nil>
+start 10 dup=G 2026-12-15T21:37:22.025783Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  826351	       169.5 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  105195	      1141 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1562	     74495 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1204	     95407 ns/op	   80166 B/op	    9783 allocs/op
+BenchmarkJ/scan100-2          	    2494	     51003 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkJ/scan1000-2         	     732	    159019 ns/op	  104065 B/op	    3779 allocs/op
+PASS
+end 10 dup=G 2026-12-15T21:37:22.823521Z <nil>
+start 10 NG 2026-12-15T21:37:22.828832Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  807242	       170.2 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  103587	      1134 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1730	     75764 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1198	     96081 ns/op	   80119 B/op	    9782 allocs/op
+BenchmarkJ/scan100-2          	    2556	     48090 ns/op	    6904 B/op	     235 allocs/op
+BenchmarkJ/scan1000-2         	     837	    135983 ns/op	   56061 B/op	    2779 allocs/op
+PASS
+end 10 NG 2026-12-15T21:37:23.630028Z <nil>
+start 10 G 2026-12-15T21:37:23.635342Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  740245	       166.5 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  106624	      1136 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1746	     75497 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1222	     96049 ns/op	   80167 B/op	    9783 allocs/op
+BenchmarkJ/scan100-2          	    2500	     49620 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkJ/scan1000-2         	     751	    157601 ns/op	  104065 B/op	    3779 allocs/op
+PASS
+end 10 G 2026-12-15T21:37:24.435133Z <nil>
+start 10 P 2026-12-15T21:37:24.440448Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  960748	       124.6 ns/op	      64 B/op	       1 allocs/op
+BenchmarkJ/fixed-2            	  105223	      1117 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkJ/native1000-2       	    1359	     92912 ns/op	   24483 B/op	    1785 allocs/op
+BenchmarkJ/scan1-2            	    1240	     96300 ns/op	   80542 B/op	    9788 allocs/op
+BenchmarkJ/scan100-2          	    2361	     51023 ns/op	    7329 B/op	     241 allocs/op
+BenchmarkJ/scan1000-2         	     745	    157697 ns/op	   56485 B/op	    2785 allocs/op
+PASS
+end 10 P 2026-12-15T21:37:25.225024Z <nil>
+start 11 G 2026-12-15T21:37:25.230343Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  625053	       171.5 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  100978	      1151 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1633	     75018 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1261	     95176 ns/op	   80166 B/op	    9783 allocs/op
+BenchmarkJ/scan100-2          	    2520	     49593 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkJ/scan1000-2         	     750	    159264 ns/op	  104064 B/op	    3779 allocs/op
+PASS
+end 11 G 2026-12-15T21:37:26.003172Z <nil>
+start 11 dup=G 2026-12-15T21:37:26.008483Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  816417	       169.2 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  105406	      1157 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1736	     76133 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1216	     96805 ns/op	   80166 B/op	    9783 allocs/op
+BenchmarkJ/scan100-2          	    2385	     50343 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkJ/scan1000-2         	     756	    158749 ns/op	  104065 B/op	    3779 allocs/op
+PASS
+end 11 dup=G 2026-12-15T21:37:26.821016Z <nil>
+start 11 P 2026-12-15T21:37:26.827286Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	 1000000	       127.9 ns/op	      64 B/op	       1 allocs/op
+BenchmarkJ/fixed-2            	  104163	      1116 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkJ/native1000-2       	    1291	     92184 ns/op	   24483 B/op	    1785 allocs/op
+BenchmarkJ/scan1-2            	    1198	     96788 ns/op	   80543 B/op	    9788 allocs/op
+BenchmarkJ/scan100-2          	    2335	     50643 ns/op	    7330 B/op	     241 allocs/op
+BenchmarkJ/scan1000-2         	     728	    157645 ns/op	   56485 B/op	    2785 allocs/op
+PASS
+end 11 P 2026-12-15T21:37:27.603087Z <nil>
+start 11 NG 2026-12-15T21:37:27.607347Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  805616	       169.9 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  103231	      1151 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1612	     76808 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1218	     96216 ns/op	   80118 B/op	    9782 allocs/op
+BenchmarkJ/scan100-2          	    2600	     47677 ns/op	    6904 B/op	     235 allocs/op
+BenchmarkJ/scan1000-2         	     811	    138384 ns/op	   56061 B/op	    2779 allocs/op
+PASS
+end 11 NG 2026-12-15T21:37:28.402479Z <nil>
+start 12 NG 2026-12-15T21:37:28.406804Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  813903	       170.4 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  102870	      1142 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1645	     75051 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1188	     97104 ns/op	   80118 B/op	    9782 allocs/op
+BenchmarkJ/scan100-2          	    2509	     48762 ns/op	    6904 B/op	     235 allocs/op
+BenchmarkJ/scan1000-2         	     812	    139753 ns/op	   56061 B/op	    2779 allocs/op
+PASS
+end 12 NG 2026-12-15T21:37:29.200126Z <nil>
+start 12 P 2026-12-15T21:37:29.205766Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	 1000000	       128.1 ns/op	      64 B/op	       1 allocs/op
+BenchmarkJ/fixed-2            	  104863	      1119 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkJ/native1000-2       	    1245	     91854 ns/op	   24483 B/op	    1785 allocs/op
+BenchmarkJ/scan1-2            	    1200	     97507 ns/op	   80542 B/op	    9788 allocs/op
+BenchmarkJ/scan100-2          	    2364	     51136 ns/op	    7329 B/op	     241 allocs/op
+BenchmarkJ/scan1000-2         	     736	    157552 ns/op	   56484 B/op	    2785 allocs/op
+PASS
+end 12 P 2026-12-15T21:37:29.981666Z <nil>
+start 12 dup=G 2026-12-15T21:37:29.987537Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  703594	       170.0 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  101656	      1155 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1527	     76365 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1239	     96357 ns/op	   80166 B/op	    9783 allocs/op
+BenchmarkJ/scan100-2          	    2510	     49610 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkJ/scan1000-2         	     747	    157935 ns/op	  104065 B/op	    3779 allocs/op
+PASS
+end 12 dup=G 2026-12-15T21:37:30.765813Z <nil>
+start 12 G 2026-12-15T21:37:30.771077Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  815101	       170.4 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  104178	      1141 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1534	     75315 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1225	     96503 ns/op	   80166 B/op	    9783 allocs/op
+BenchmarkJ/scan100-2          	    2530	     49805 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkJ/scan1000-2         	     751	    158899 ns/op	  104066 B/op	    3779 allocs/op
+PASS
+end 12 G 2026-12-15T21:37:31.571708Z <nil>
+start 13 P 2026-12-15T21:37:31.576009Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	 1000000	       127.3 ns/op	      64 B/op	       1 allocs/op
+BenchmarkJ/fixed-2            	  107248	      1128 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkJ/native1000-2       	    1405	     91636 ns/op	   24483 B/op	    1785 allocs/op
+BenchmarkJ/scan1-2            	    1207	     97335 ns/op	   80543 B/op	    9788 allocs/op
+BenchmarkJ/scan100-2          	    2410	     50923 ns/op	    7329 B/op	     241 allocs/op
+BenchmarkJ/scan1000-2         	     728	    157842 ns/op	   56485 B/op	    2785 allocs/op
+PASS
+end 13 P 2026-12-15T21:37:32.372393Z <nil>
+start 13 G 2026-12-15T21:37:32.377805Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  820394	       170.8 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  101950	      1158 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1689	     74967 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1170	     97137 ns/op	   80166 B/op	    9783 allocs/op
+BenchmarkJ/scan100-2          	    2508	     50498 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkJ/scan1000-2         	     756	    159025 ns/op	  104066 B/op	    3779 allocs/op
+PASS
+end 13 G 2026-12-15T21:37:33.186744Z <nil>
+start 13 NG 2026-12-15T21:37:33.192027Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  811358	       170.6 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  105537	      1146 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1651	     76075 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1219	     97040 ns/op	   80118 B/op	    9782 allocs/op
+BenchmarkJ/scan100-2          	    2569	     47707 ns/op	    6904 B/op	     235 allocs/op
+BenchmarkJ/scan1000-2         	     842	    136633 ns/op	   56061 B/op	    2779 allocs/op
+PASS
+end 13 NG 2026-12-15T21:37:33.997892Z <nil>
+start 13 dup=G 2026-12-15T21:37:34.003121Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  794372	       169.5 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  101877	      1145 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1712	     75918 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1191	     98079 ns/op	   80167 B/op	    9783 allocs/op
+BenchmarkJ/scan100-2          	    2444	     50488 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkJ/scan1000-2         	     732	    163635 ns/op	  104066 B/op	    3779 allocs/op
+PASS
+end 13 dup=G 2026-12-15T21:37:34.808222Z <nil>
+start 14 dup=G 2026-12-15T21:37:34.812517Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  832850	       171.2 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  102694	      1164 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1680	     76544 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1226	     95882 ns/op	   80166 B/op	    9783 allocs/op
+BenchmarkJ/scan100-2          	    2518	     49633 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkJ/scan1000-2         	     722	    159163 ns/op	  104065 B/op	    3779 allocs/op
+PASS
+end 14 dup=G 2026-12-15T21:37:35.625512Z <nil>
+start 14 NG 2026-12-15T21:37:35.630808Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  829468	       169.8 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	   99597	      1156 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1672	     76538 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1204	     96678 ns/op	   80118 B/op	    9782 allocs/op
+BenchmarkJ/scan100-2          	    2595	     47478 ns/op	    6904 B/op	     235 allocs/op
+BenchmarkJ/scan1000-2         	     865	    134493 ns/op	   56061 B/op	    2779 allocs/op
+PASS
+end 14 NG 2026-12-15T21:37:36.433336Z <nil>
+start 14 G 2026-12-15T21:37:36.437891Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  693925	       172.6 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  103329	      1148 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1760	     74692 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1220	     96550 ns/op	   80167 B/op	    9783 allocs/op
+BenchmarkJ/scan100-2          	    2502	     50016 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkJ/scan1000-2         	     750	    158319 ns/op	  104065 B/op	    3779 allocs/op
+PASS
+end 14 G 2026-12-15T21:37:37.232615Z <nil>
+start 14 P 2026-12-15T21:37:37.237894Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  949106	       126.3 ns/op	      64 B/op	       1 allocs/op
+BenchmarkJ/fixed-2            	  107079	      1117 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkJ/native1000-2       	    1263	     93678 ns/op	   24483 B/op	    1785 allocs/op
+BenchmarkJ/scan1-2            	    1220	     97763 ns/op	   80542 B/op	    9788 allocs/op
+BenchmarkJ/scan100-2          	    2365	     50813 ns/op	    7329 B/op	     241 allocs/op
+BenchmarkJ/scan1000-2         	     748	    159280 ns/op	   56485 B/op	    2785 allocs/op
+PASS
+end 14 P 2026-12-15T21:37:38.017418Z <nil>
+start 15 G 2026-12-15T21:37:38.022728Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  801804	       170.2 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  103209	      1152 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1734	     75019 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1221	     97237 ns/op	   80167 B/op	    9783 allocs/op
+BenchmarkJ/scan100-2          	    2488	     49866 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkJ/scan1000-2         	     742	    159617 ns/op	  104065 B/op	    3779 allocs/op
+PASS
+end 15 G 2026-12-15T21:37:38.831959Z <nil>
+start 15 dup=G 2026-12-15T21:37:38.83625Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  831240	       173.7 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  103964	      1149 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1550	     74180 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1234	     95475 ns/op	   80166 B/op	    9783 allocs/op
+BenchmarkJ/scan100-2          	    2514	     49820 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkJ/scan1000-2         	     745	    158515 ns/op	  104066 B/op	    3779 allocs/op
+PASS
+end 15 dup=G 2026-12-15T21:37:39.639173Z <nil>
+start 15 P 2026-12-15T21:37:39.643419Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	 1000000	       125.3 ns/op	      64 B/op	       1 allocs/op
+BenchmarkJ/fixed-2            	  105913	      1127 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkJ/native1000-2       	    1347	     92591 ns/op	   24483 B/op	    1785 allocs/op
+BenchmarkJ/scan1-2            	    1192	     96852 ns/op	   80543 B/op	    9788 allocs/op
+BenchmarkJ/scan100-2          	    2410	     50575 ns/op	    7329 B/op	     241 allocs/op
+BenchmarkJ/scan1000-2         	     734	    159518 ns/op	   56485 B/op	    2785 allocs/op
+PASS
+end 15 P 2026-12-15T21:37:40.43145Z <nil>
+start 15 NG 2026-12-15T21:37:40.436809Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  801981	       170.9 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  106413	      1147 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1650	     76045 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1198	     98168 ns/op	   80119 B/op	    9782 allocs/op
+BenchmarkJ/scan100-2          	    2571	     47798 ns/op	    6904 B/op	     235 allocs/op
+BenchmarkJ/scan1000-2         	     864	    135383 ns/op	   56061 B/op	    2779 allocs/op
+PASS
+end 15 NG 2026-12-15T21:37:41.241944Z <nil>
+start 16 NG 2026-12-15T21:37:41.246166Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  797827	       171.0 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  102775	      1150 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1466	     76681 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1191	     96683 ns/op	   80118 B/op	    9782 allocs/op
+BenchmarkJ/scan100-2          	    2509	     47648 ns/op	    6904 B/op	     235 allocs/op
+BenchmarkJ/scan1000-2         	     864	    137078 ns/op	   56061 B/op	    2779 allocs/op
+PASS
+end 16 NG 2026-12-15T21:37:42.02891Z <nil>
+start 16 P 2026-12-15T21:37:42.033219Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	 1000000	       125.6 ns/op	      64 B/op	       1 allocs/op
+BenchmarkJ/fixed-2            	  105597	      1118 ns/op	    1464 B/op	      25 allocs/op
+BenchmarkJ/native1000-2       	    1360	     92091 ns/op	   24483 B/op	    1785 allocs/op
+BenchmarkJ/scan1-2            	    1194	     97868 ns/op	   80542 B/op	    9788 allocs/op
+BenchmarkJ/scan100-2          	    2320	     51263 ns/op	    7329 B/op	     241 allocs/op
+BenchmarkJ/scan1000-2         	     709	    162501 ns/op	   56485 B/op	    2785 allocs/op
+PASS
+end 16 P 2026-12-15T21:37:42.817334Z <nil>
+start 16 dup=G 2026-12-15T21:37:42.835565Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  778273	       170.5 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	   99703	      1152 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1719	     74824 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1249	     95872 ns/op	   80167 B/op	    9783 allocs/op
+BenchmarkJ/scan100-2          	    2426	     49686 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkJ/scan1000-2         	     746	    159479 ns/op	  104065 B/op	    3779 allocs/op
+PASS
+end 16 dup=G 2026-12-15T21:37:43.635847Z <nil>
+start 16 G 2026-12-15T21:37:43.645177Z
+goos: darwin
+goarch: arm64
+pkg: example.org/measure
+cpu: Apple M2 Max
+BenchmarkJ/fixedRaw-2         	  590539	       171.1 ns/op	      96 B/op	       2 allocs/op
+BenchmarkJ/fixed-2            	  104620	      1146 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkJ/native1000-2       	    1748	     75035 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkJ/scan1-2            	    1224	     97311 ns/op	   80167 B/op	    9783 allocs/op
+BenchmarkJ/scan100-2          	    2470	     49586 ns/op	   11705 B/op	     335 allocs/op
+BenchmarkJ/scan1000-2         	     735	    159456 ns/op	  104066 B/op	    3779 allocs/op
+PASS
+end 16 G 2026-12-15T21:37:44.421775Z <nil>

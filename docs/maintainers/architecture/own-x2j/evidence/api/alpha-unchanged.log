@@ -1,0 +1,7 @@
+=== RUN   TestUnchanged
+    unchanged_test.go:38: starts=1 before=all-readable after fresh=true attempts=0 loan=true attempts=0 opaque=true
+    unchanged_test.go:43: unregistered producer lost cleanup
+--- FAIL: TestUnchanged (0.04s)
+FAIL
+FAIL	command-line-arguments	0.292s
+FAIL

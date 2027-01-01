@@ -1,0 +1,14 @@
+# command-line-arguments [command-line-arguments.test]
+./p_author_test.go:15:7: undefined: r.Acquisition
+./p_author_test.go:19:36: undefined: r.Acquisition
+./p_author_test.go:22:9: undefined: r.ManagedResource
+./p_author_test.go:23:9: undefined: r.StreamGrant
+./p_author_test.go:23:25: undefined: r.BorrowedStream
+./p_author_test.go:27:24: undefined: r.CallContext
+./p_author_test.go:31:25: undefined: r.NewAcquisition
+./p_author_test.go:35:35: undefined: r.CallContext
+./p_author_test.go:43:20: undefined: sdk.AcquireHost
+./p_author_test.go:43:34: undefined: r.NewDirectCallContext
+./p_author_test.go:46:22: undefined: r.ErrOwnershipUnavailable
+FAIL	command-line-arguments [build failed]
+FAIL

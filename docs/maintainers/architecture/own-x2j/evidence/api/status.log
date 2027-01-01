@@ -1,0 +1,12 @@
+X2f checker exit 0
+surface exit 0
+alpha/released exit 0
+alpha/unchanged exit 1
+P/released exit 0
+P/unchanged exit 1
+P/p_author exit 0
+P/ordinary exit 1
+G/released exit 1
+G/unchanged exit 1
+G/p_author exit 1
+G/g_author exit 0

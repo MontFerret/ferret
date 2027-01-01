@@ -1,0 +1,342 @@
+case	historical_level	B0	G	targeted_MG	inherited_label	fresh_G	broad_MG	fixture_trial	finding	evidence	next_action
+pkg/encoding/json TestJSONWritesIterableBeforeClosingAndSettlesFailures	top+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestAfterRunFailureReleasesProducedResource	top+leaf	pass	fail	absent	producer migration: undeclared registration	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestDebugTerminationRetainsResourceCleanupFailures	top	pass	fail	absent	outside: retained debugger	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestDebugTerminationRetainsResourceCleanupFailures/cancel	child+leaf	pass	fail	absent	outside: retained debugger	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestDebugTerminationRetainsResourceCleanupFailures/close	child+leaf	pass	fail	absent	outside: retained debugger	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestDebugTerminationRetainsResourceCleanupFailures/close_runtime_error	child+leaf	pass	fail	absent	outside: retained debugger	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestDebugTerminationRetainsResourceCleanupFailures/deadline	child+leaf	pass	fail	absent	outside: retained debugger	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestDebugTerminationRetainsResourceCleanupFailures/runtime_error	child+leaf	pass	fail	absent	outside: retained debugger	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestMsgpackDirectEncodingLeavesYieldedResourcesWithCaller	top	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestMsgpackDirectEncodingLeavesYieldedResourcesWithCaller/owned_iterator	child	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestMsgpackDirectEncodingLeavesYieldedResourcesWithCaller/owned_iterator/failure	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestRunPanicClosesMaterializedResultAndTemporaryResources	top	pass	fail	absent	producer migration: undeclared registration	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestRunPanicClosesMaterializedResultAndTemporaryResources/after_hook	child+leaf	pass	fail	absent	producer migration: undeclared registration	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestRunPanicClosesMaterializedResultAndTemporaryResources/encoder	child+leaf	pass	fail	absent	producer migration: undeclared registration	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionAfterRunFailurePreservesOutputAndResourceOwnership	top	pass	fail	absent	producer migration: undeclared registration	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionAfterRunFailurePreservesOutputAndResourceOwnership/encoding_failure	child+leaf	pass	fail	absent	producer migration: undeclared registration	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionAfterRunFailurePreservesOutputAndResourceOwnership/missing_codec	child+leaf	pass	fail	absent	producer migration: undeclared registration	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionAfterRunFailurePreservesOutputAndResourceOwnership/output_and_cleanup_failure	child+leaf	pass	fail	absent	producer migration: undeclared registration	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionAfterRunFailurePreservesOutputAndResourceOwnership/successful_output	child+leaf	pass	fail	absent	producer migration: undeclared registration	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook	top	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook/application/json/pointer	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook/application/json/value	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook/application/vnd.msgpack/pointer	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionBuiltinAdoptsStoredChildrenBeforeRootHook/application/vnd.msgpack/value	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionCodecAdoptsCanceledCyclicYield	top	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionCodecAdoptsCanceledCyclicYield/application/json	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionCodecAdoptsCanceledCyclicYield/application/vnd.msgpack	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionCodecAdoptsHookMutationsAndDeepStoredResources	top	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionCodecAdoptsHookMutationsAndDeepStoredResources/application/json/post	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionCodecAdoptsHookMutationsAndDeepStoredResources/application/json/pre	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionCodecAdoptsHookMutationsAndDeepStoredResources/application/vnd.msgpack/post	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionCodecAdoptsHookMutationsAndDeepStoredResources/application/vnd.msgpack/pre	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionCodecAdoptsHostAcquisitionsBeforeChildHook	top	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionCodecAdoptsHostAcquisitionsBeforeChildHook/application/json/iterator	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionCodecAdoptsHostAcquisitionsBeforeChildHook/application/json/list	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionCodecAdoptsHostAcquisitionsBeforeChildHook/application/json/map	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionCodecAdoptsHostAcquisitionsBeforeChildHook/application/vnd.msgpack/iterator	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionCodecAdoptsHostAcquisitionsBeforeChildHook/application/vnd.msgpack/list	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionCodecAdoptsHostAcquisitionsBeforeChildHook/application/vnd.msgpack/map	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionCodecAdoptsResourcesAppendedBySuccessfulChildHook	top	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionCodecAdoptsResourcesAppendedBySuccessfulChildHook/application/json	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionCodecAdoptsResourcesAppendedBySuccessfulChildHook/application/vnd.msgpack	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionCustomCodecRetainsOwnershipHook	top	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionCustomCodecRetainsOwnershipHook/application/json	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionCustomCodecRetainsOwnershipHook/application/vnd.msgpack	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackAdoptsMutatedBufferedContainerOnFailure	top	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackAdoptsMutatedBufferedContainerOnFailure/close	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackAdoptsMutatedBufferedContainerOnFailure/hook	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackAdoptsMutatedBufferedContainerOnFailure/next	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackCollectedResourcesSurviveChildHookFailure	top+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackEarlyAdoptionDoesNotReadHostCollections	top+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackEarlyAdoptionPreservesHookAndCleanupOrder	top+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackEarlyAdoptionRescansMutatedYieldedContainer	top+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackOutputAdoptsValueAtCancellationCheckpoint	top	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackOutputAdoptsValueAtCancellationCheckpoint/containers	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackOutputAdoptsValueAtCancellationCheckpoint/direct	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure	top	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/containers/borrowed	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/containers/owned	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/cycle/borrowed	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/cycle/owned	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/deep/borrowed	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/deep/owned	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/direct/borrowed	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/direct/owned	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/nil_containers/borrowed	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/nil_containers/owned	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/resource_aliases/borrowed	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_canceled/resource_aliases/owned	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/containers/borrowed	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/containers/owned	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/cycle/borrowed	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/cycle/owned	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/deep/borrowed	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/deep/owned	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/direct/borrowed	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/direct/owned	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/nil_containers/borrowed	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/nil_containers/owned	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/resource_aliases/borrowed	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/context_deadline_exceeded/resource_aliases/owned	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/containers/borrowed	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/containers/owned	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/cycle/borrowed	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/cycle/owned	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/deep/borrowed	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/deep/owned	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/direct/borrowed	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/direct/owned	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/nil_containers/borrowed	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/nil_containers/owned	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/resource_aliases/borrowed	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackOutputAdoptsYieldedResourcesBeforeTraversalFailure/iterator_next_failed/resource_aliases/owned	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackOutputClosesYieldedResourcesWhenIteratorCloseFails	top	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackOutputClosesYieldedResourcesWhenIteratorCloseFails/iterator_and_yielded_resource_failures	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionMsgpackOutputClosesYieldedResourcesWhenIteratorCloseFails/iterator_failure	child+leaf	pass	fail	absent	outside: codec adoption/discovery	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionOutputClosesSelfIteratorOnce	top	pass	fail	absent	producer migration: undeclared registration	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionOutputClosesSelfIteratorOnce/application/json	child+leaf	pass	fail	absent	producer migration: undeclared registration	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionOutputClosesSelfIteratorOnce/application/vnd.msgpack	child+leaf	pass	fail	absent	producer migration: undeclared registration	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionRunClosesNestedLiveValuesDiscoveredDuringEncoding	top+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionRunClosesResultWhenRequestedCodecIsMissing	top+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/engine TestSessionRunReturnsOutputWhenResultCleanupFails	top+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/runtime TestForEachPreservesTraversalAndCloseErrors	top	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/runtime TestForEachPreservesTraversalAndCloseErrors/both_next	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/runtime TestForEachPreservesTraversalAndCloseErrors/both_predicate	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/runtime TestForEachPreservesTraversalAndCloseErrors/close	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/runtime TestForEachPreservesTraversalAndCloseErrors/eof	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/runtime TestForEachPreservesTraversalAndCloseErrors/next	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/runtime TestForEachPreservesTraversalAndCloseErrors/predicate	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/runtime TestForEachPreservesTraversalAndCloseErrors/stop	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/sdk TestDecode	top+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/sdk TestDecodeIteratorFailuresAndCancellation	top	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/sdk TestDecodeIteratorFailuresAndCancellation/close_failure	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/sdk TestDecodeIteratorFailuresAndCancellation/deadline_is_not_exhaustion	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestCollectionContextStates	top	pass	fail	absent	producer migration: unmanaged scan fixture	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestCollectionContextStates/Closed/count	child+leaf	pass	fail	absent	producer migration: unmanaged scan fixture	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestCollectionContextStates/Closed/distinct	child+leaf	pass	fail	absent	producer migration: unmanaged scan fixture	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestCollectionContextStates/Closed/includes	child+leaf	pass	fail	absent	producer migration: unmanaged scan fixture	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestCollectionContextStates/Deadline/count	child+leaf	pass	fail	absent	producer migration: unmanaged scan fixture	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestCollectionContextStates/Deadline/distinct	child+leaf	pass	fail	absent	producer migration: unmanaged scan fixture	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestCollectionContextStates/Deadline/includes	child+leaf	pass	fail	absent	producer migration: unmanaged scan fixture	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestCollectionContextStates/Layered/count	child+leaf	pass	fail	absent	producer migration: unmanaged scan fixture	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestCollectionContextStates/Layered/distinct	child+leaf	pass	fail	absent	producer migration: unmanaged scan fixture	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestCollectionContextStates/Layered/includes	child+leaf	pass	fail	absent	producer migration: unmanaged scan fixture	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestCollectionContextStates/Nil/count	child+leaf	pass	fail	absent	producer migration: unmanaged scan fixture	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestCollectionContextStates/Nil/distinct	child+leaf	pass	fail	absent	producer migration: unmanaged scan fixture	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestCollectionContextStates/Nil/includes	child+leaf	pass	fail	absent	producer migration: unmanaged scan fixture	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestCollectionContextStates/Open/count	child+leaf	pass	fail	absent	producer migration: unmanaged scan fixture	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestCollectionContextStates/Open/distinct	child+leaf	pass	fail	absent	producer migration: unmanaged scan fixture	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestCollectionContextStates/Open/includes	child+leaf	pass	fail	absent	producer migration: unmanaged scan fixture	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestIncludesClosesAfterNonemptyExhaustion	top+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestLayeredScanCancellationPreservesCauses	top	pass	fail	absent	producer migration: unmanaged scan fixture	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestLayeredScanCancellationPreservesCauses/count/close	child+leaf	pass	fail	absent	producer migration: unmanaged scan fixture	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestLayeredScanCancellationPreservesCauses/count/eof	child+leaf	pass	fail	absent	producer migration: unmanaged scan fixture	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestLayeredScanCancellationPreservesCauses/count/next	child+leaf	pass	fail	absent	producer migration: unmanaged scan fixture	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestLayeredScanCancellationPreservesCauses/distinct/close	child+leaf	pass	fail	absent	producer migration: unmanaged scan fixture	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestLayeredScanCancellationPreservesCauses/distinct/eof	child+leaf	pass	fail	absent	producer migration: unmanaged scan fixture	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestLayeredScanCancellationPreservesCauses/distinct/equality	child+leaf	pass	fail	absent	producer migration: unmanaged scan fixture	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestLayeredScanCancellationPreservesCauses/distinct/next	child+leaf	pass	fail	absent	producer migration: unmanaged scan fixture	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestLayeredScanCancellationPreservesCauses/includes/close	child+leaf	pass	fail	absent	producer migration: unmanaged scan fixture	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestLayeredScanCancellationPreservesCauses/includes/eof	child+leaf	pass	fail	absent	producer migration: unmanaged scan fixture	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestLayeredScanCancellationPreservesCauses/includes/equality	child+leaf	pass	fail	absent	producer migration: unmanaged scan fixture	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestLayeredScanCancellationPreservesCauses/includes/next	child+leaf	pass	fail	absent	producer migration: unmanaged scan fixture	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestOwnedScans	top	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestOwnedScans/count/cancel	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestOwnedScans/count/cancel+close	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestOwnedScans/count/cancel-close	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestOwnedScans/count/cancel-close-success	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestOwnedScans/count/cancel-eof	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestOwnedScans/count/close	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestOwnedScans/count/empty	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestOwnedScans/count/next	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestOwnedScans/count/next+close	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestOwnedScans/count/next+close-canceled	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestOwnedScans/count/success	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestOwnedScans/distinct/cancel	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestOwnedScans/distinct/cancel+close	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestOwnedScans/distinct/cancel-close	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestOwnedScans/distinct/cancel-close-success	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestOwnedScans/distinct/cancel-eof	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestOwnedScans/distinct/close	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestOwnedScans/distinct/empty	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestOwnedScans/distinct/next	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestOwnedScans/distinct/next+close	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestOwnedScans/distinct/next+close-canceled	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestOwnedScans/distinct/success	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestOwnedScans/includes/cancel	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestOwnedScans/includes/cancel+close	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestOwnedScans/includes/cancel-close	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestOwnedScans/includes/cancel-close-success	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestOwnedScans/includes/cancel-eof	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestOwnedScans/includes/close	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestOwnedScans/includes/empty	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestOwnedScans/includes/next	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestOwnedScans/includes/next+close	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestOwnedScans/includes/next+close-canceled	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestOwnedScans/includes/success	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures	top	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/collections::count/context_canceled	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/collections::count/host_failed	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/collections::count_distinct/context_canceled	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/collections::count_distinct/host_failed	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/collections::includes/context_canceled	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/collections::includes/host_failed	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/collections::reverse/context_canceled	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/collections::reverse/host_failed	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/count/context_canceled	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/count/host_failed	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/count_distinct/context_canceled	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/count_distinct/host_failed	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/includes/context_canceled	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/includes/host_failed	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/reverse/context_canceled	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestRegisteredCompatibilityPreservesHostFailures/reverse/host_failed	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestReverseClosesPopulatedDestination	top	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestReverseClosesPopulatedDestination/Append/1	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestReverseClosesPopulatedDestination/Append/2	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestReverseClosesPopulatedDestination/Append/3	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestReverseClosesPopulatedDestination/At/1	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestReverseClosesPopulatedDestination/At/2	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestReverseClosesPopulatedDestination/At/3	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestReverseFailureOwnership	top	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestReverseFailureOwnership/Append	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestReverseFailureOwnership/Append+cleanup	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestReverseFailureOwnership/At	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestReverseFailureOwnership/At+cleanup	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestReverseFailureOwnership/cancel-Append	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestReverseFailureOwnership/cancel-Append+cleanup	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestReverseFailureOwnership/cancel-At	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestReverseFailureOwnership/cancel-At+cleanup	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestScanEqualityAndBorrowedValues	top	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestScanEqualityAndBorrowedValues/count/success	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestScanEqualityAndBorrowedValues/distinct/cancel-equality	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestScanEqualityAndBorrowedValues/distinct/cancel-equality-success	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestScanEqualityAndBorrowedValues/distinct/equality	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestScanEqualityAndBorrowedValues/distinct/success	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestScanEqualityAndBorrowedValues/includes/cancel-equality	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestScanEqualityAndBorrowedValues/includes/cancel-equality-success	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestScanEqualityAndBorrowedValues/includes/equality	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/stdlib/collections TestScanEqualityAndBorrowedValues/includes/success	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestDebugExecutionCloseReturnsAndCachesVMCloseError	top+leaf	pass	fail	absent	outside: retained debugger	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestDebugExecutionTerminationRetainsOnlyCleanupErrors	top	pass	fail	absent	outside: retained debugger	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestDebugExecutionTerminationRetainsOnlyCleanupErrors/cancel/clean	child+leaf	pass	fail	absent	outside: retained debugger	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestDebugExecutionTerminationRetainsOnlyCleanupErrors/cancel/failed	child+leaf	pass	fail	absent	outside: retained debugger	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestDebugExecutionTerminationRetainsOnlyCleanupErrors/deadline/clean	child+leaf	pass	fail	absent	outside: retained debugger	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestDebugExecutionTerminationRetainsOnlyCleanupErrors/deadline/failed	child+leaf	pass	fail	absent	outside: retained debugger	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestDebugExecutionTerminationRetainsOnlyCleanupErrors/source_point/clean	child+leaf	pass	fail	absent	outside: retained debugger	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestDebugExecutionTerminationRetainsOnlyCleanupErrors/source_point/failed	child+leaf	pass	fail	absent	outside: retained debugger	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestFailedRunClosesDiscardedDeferredClosers	top+leaf	pass	fail	absent	producer migration: undeclared registration	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestIteratorCreationOwnsCancellation	top+leaf	pass	fail	absent	outside: hand-written ITER with no CLOSE	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestLifecycle_AliasesAcrossFrameBoundaries	top+leaf	pass	fail	absent	changed: legacy register or cell custody	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestLifecycle_ArrayPushReloadedValueClosesExactlyOnce	top+leaf	pass	fail	absent	changed: legacy register or cell custody	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestLifecycle_CalleeCellsPreserveCallerHandles	top	pass	fail	absent	changed: legacy register or cell custody	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestLifecycle_CalleeCellsPreserveCallerHandles/protected_unwind	child+leaf	pass	fail	absent	changed: legacy register or cell custody	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestLifecycle_CalleeCellsPreserveCallerHandles/return	child+leaf	pass	fail	absent	changed: legacy register or cell custody	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestLifecycle_CellOverwriteAndCleanupCloseValuesExactlyOnce	top+leaf	pass	fail	absent	changed: legacy register or cell custody	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestLifecycle_ErrorDuringFrameReturnCleansUpCallee	top+leaf	pass	fail	absent	changed: legacy register or cell custody	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestLifecycle_ExplicitCloseOneAliasLeavesOtherStale	top+leaf	pass	fail	absent	outside: hand-written non-traversal CLOSE	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestLifecycle_ExplicitCloseRemovesOwnership	top+leaf	pass	fail	absent	outside: hand-written non-traversal CLOSE	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestLifecycle_LoadParamOverwritesOwnedRegisterWithoutOwningParam	top+leaf	pass	fail	absent	changed: legacy register or cell custody	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestLifecycle_MultipleCellsCleanupIndependently	top+leaf	pass	fail	absent	changed: legacy register or cell custody	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestLifecycle_NoLeakedOwnershipAfterError	top+leaf	pass	fail	absent	changed: legacy register or cell custody	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestLifecycle_OverwriteLastAliasTriggersDeferred	top+leaf	pass	fail	absent	changed: legacy register or cell custody	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestLifecycle_OverwriteOneAliasKeepsOthersAlive	top+leaf	pass	fail	absent	changed: legacy register or cell custody	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestLifecycle_ReturnedOwnedResourceClosedByResultClose	top+leaf	pass	fail	absent	changed: legacy register or cell custody	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestLifecycle_RuntimeErrorAfterOwnedResourceCreation	top+leaf	pass	fail	absent	changed: legacy register or cell custody	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestLifecycle_SameCloserInMultipleRegisters	top+leaf	pass	fail	absent	changed: legacy register or cell custody	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestLifecycle_TransferWithMultipleAliases	top+leaf	pass	fail	absent	changed: legacy register or cell custody	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestOpClose_DoesNotDoubleCloseTrackedValueAtRunEnd	top+leaf	pass	fail	absent	outside: hand-written non-traversal CLOSE	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestOpClose_DuplicateAliasClosesExactlyOnce	top+leaf	pass	fail	absent	outside: hand-written non-traversal CLOSE	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestPoolCloseClosesRetainedIdleVMs	top+leaf	pass	fail	absent	changed: manually seeded legacy tracker	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestPoolDuplicateReleaseOfClosedVMDoesNotBypassTotalCapacity	top+leaf	pass	fail	absent	changed: manually seeded legacy tracker	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestPoolReleaseAfterCloseClosesBorrowedVM	top+leaf	pass	fail	absent	changed: manually seeded legacy tracker	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestPoolReleaseOfManuallyClosedVMIgnoresDuplicates	top+leaf	pass	fail	absent	changed: manually seeded legacy tracker	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestPoolReleaseWhenIdleIsFullClosesDroppedVMAndFreesCapacity	top+leaf	pass	fail	absent	changed: manually seeded legacy tracker	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestReturnToCaller_ClosesDiscardedOwnedValuesButPreservesBorrowedArgs	top+leaf	pass	fail	absent	changed: frame/register ownership assertions	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestReturnToCaller_KeepsOwnershipWhileCallerAliasRemains	top+leaf	pass	fail	absent	changed: frame/register ownership assertions	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestReturnToCaller_MatchingDestinationDoesNotNeedExtraTracking	top+leaf	pass	fail	absent	changed: frame/register ownership assertions	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestReturnToCaller_TransfersReturnedOwnedCloserToCaller	top+leaf	pass	fail	absent	changed: frame/register ownership assertions	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestRunResultKeepsReturnedDirectCloserAliveUntilClose	top+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestRun_BenchmarkResultModeReusesHandleAfterClose	top+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestTailCallEliminationFrameOwnedResourcesAcrossOuterRecovery	top	pass	fail	absent	changed: frame/register ownership assertions	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestTailCallEliminationFrameOwnedResourcesAcrossOuterRecovery/basic	child+leaf	pass	fail	absent	changed: frame/register ownership assertions	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestTailCallEliminationFrameOwnedResourcesAcrossOuterRecovery/full	child+leaf	pass	fail	absent	changed: frame/register ownership assertions	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestTailCallEliminationFrameOwnedResourcesAcrossOuterRecovery/none	child+leaf	pass	fail	absent	changed: frame/register ownership assertions	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestTailCallEliminationFrameOwnedResourcesOnCancellationAndReuse	top	pass	fail	absent	changed: frame/register ownership assertions	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestTailCallEliminationFrameOwnedResourcesOnCancellationAndReuse/basic	child+leaf	pass	fail	absent	changed: frame/register ownership assertions	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestTailCallEliminationFrameOwnedResourcesOnCancellationAndReuse/full	child+leaf	pass	fail	absent	changed: frame/register ownership assertions	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestTailCallEliminationFrameOwnedResourcesOnCancellationAndReuse/none	child+leaf	pass	fail	absent	changed: frame/register ownership assertions	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestTailCallEliminationFrameOwnedResourcesOnFailure	top	pass	fail	absent	changed: frame/register ownership assertions	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestTailCallEliminationFrameOwnedResourcesOnFailure/execution_and_cleanup_errors/basic	child+leaf	pass	fail	absent	changed: frame/register ownership assertions	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestTailCallEliminationFrameOwnedResourcesOnFailure/execution_and_cleanup_errors/full	child+leaf	pass	fail	absent	changed: frame/register ownership assertions	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestTailCallEliminationFrameOwnedResourcesOnFailure/execution_and_cleanup_errors/none	child+leaf	pass	fail	absent	changed: frame/register ownership assertions	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestTailCallEliminationFrameOwnedResourcesOnFailure/execution_error/basic	child+leaf	pass	fail	absent	changed: frame/register ownership assertions	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestTailCallEliminationFrameOwnedResourcesOnFailure/execution_error/full	child+leaf	pass	fail	absent	changed: frame/register ownership assertions	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestTailCallEliminationFrameOwnedResourcesOnFailure/execution_error/none	child+leaf	pass	fail	absent	changed: frame/register ownership assertions	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestTailCallEliminationPreservesResourceAliases	top	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestTailCallEliminationPreservesResourceAliases/basic	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestTailCallEliminationPreservesResourceAliases/full	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestTailCallEliminationPreservesResourceAliases/none	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestTailCallEliminationReusesWindowAcrossRuns	top	pass	fail	absent	changed: frame/register ownership assertions	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestTailCallEliminationReusesWindowAcrossRuns/basic	child+leaf	pass	fail	absent	changed: frame/register ownership assertions	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestTailCallEliminationReusesWindowAcrossRuns/full	child+leaf	pass	fail	absent	changed: frame/register ownership assertions	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestTailCallEliminationReusesWindowAcrossRuns/none	child+leaf	pass	fail	absent	changed: frame/register ownership assertions	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestTailCallEliminationTransfersFrameOwnedResourceAliases	top	pass	fail	absent	changed: frame/register ownership assertions	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestTailCallEliminationTransfersFrameOwnedResourceAliases/cleanup_error/basic	child+leaf	pass	fail	absent	changed: frame/register ownership assertions	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestTailCallEliminationTransfersFrameOwnedResourceAliases/cleanup_error/full	child+leaf	pass	fail	absent	changed: frame/register ownership assertions	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestTailCallEliminationTransfersFrameOwnedResourceAliases/cleanup_error/none	child+leaf	pass	fail	absent	changed: frame/register ownership assertions	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestTailCallEliminationTransfersFrameOwnedResourceAliases/grown_window/basic	child+leaf	pass	fail	absent	changed: frame/register ownership assertions	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestTailCallEliminationTransfersFrameOwnedResourceAliases/grown_window/full	child+leaf	pass	fail	absent	changed: frame/register ownership assertions	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestTailCallEliminationTransfersFrameOwnedResourceAliases/grown_window/none	child+leaf	pass	fail	absent	changed: frame/register ownership assertions	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestTailCallEliminationTransfersFrameOwnedResourceAliases/reused_window/basic	child+leaf	pass	fail	absent	changed: frame/register ownership assertions	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestTailCallEliminationTransfersFrameOwnedResourceAliases/reused_window/full	child+leaf	pass	fail	absent	changed: frame/register ownership assertions	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestTailCallEliminationTransfersFrameOwnedResourceAliases/reused_window/none	child+leaf	pass	fail	absent	changed: frame/register ownership assertions	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestTailCallUdf_DuplicateOwnedArgsStayLiveUntilLastAliasClears	top+leaf	pass	fail	absent	changed: frame/register ownership assertions	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestTailCallUdf_FreshWindowTransfersOwnedArgsAndClosesDiscardedValues	top+leaf	pass	fail	absent	changed: frame/register ownership assertions	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestTailCallUdf_ReusedWindowTransfersOwnedArgsAndClosesDiscardedValues	top+leaf	pass	fail	absent	changed: frame/register ownership assertions	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestUnwindToProtected_ClosesOwnedResourcesOfUnwoundFramesOnly	top+leaf	pass	fail	absent	changed: frame/register ownership assertions	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestVMCloseClosesTrackedOwnedResources	top+leaf	pass	fail	absent	changed: manually seeded legacy tracker	unassessed	unassessed	unassessed	open	pending	pending
+pkg/vm TestVMCloseReturnsAndCachesRetainedCleanupError	top+leaf	pass	fail	absent	outside: retained debugger	unassessed	unassessed	unassessed	open	pending	pending
+test/integration/vm TestCollectScopeSortHiddenResources	top	pass	fail	absent	producer migration: undeclared registration	unassessed	unassessed	unassessed	open	pending	pending
+test/integration/vm TestCollectScopeSortHiddenResources/cell/basic	child+leaf	pass	fail	absent	producer migration: undeclared registration	unassessed	unassessed	unassessed	open	pending	pending
+test/integration/vm TestCollectScopeSortHiddenResources/cell/full	child+leaf	pass	fail	absent	producer migration: undeclared registration	unassessed	unassessed	unassessed	open	pending	pending
+test/integration/vm TestCollectScopeSortHiddenResources/cell/none	child+leaf	pass	fail	absent	producer migration: undeclared registration	unassessed	unassessed	unassessed	open	pending	pending
+test/integration/vm TestCollectScopeSortHiddenResources/register/basic	child+leaf	pass	fail	absent	producer migration: undeclared registration	unassessed	unassessed	unassessed	open	pending	pending
+test/integration/vm TestCollectScopeSortHiddenResources/register/full	child+leaf	pass	fail	absent	producer migration: undeclared registration	unassessed	unassessed	unassessed	open	pending	pending
+test/integration/vm TestCollectScopeSortHiddenResources/register/none	child+leaf	pass	fail	absent	producer migration: undeclared registration	unassessed	unassessed	unassessed	open	pending	pending
+test/integration/vm TestDiscardedAndReturnlessForCloseReturnedResources	top	pass	fail	absent	producer migration: undeclared registration	unassessed	unassessed	unassessed	open	pending	pending
+test/integration/vm TestDiscardedAndReturnlessForCloseReturnedResources/full/(FOR_value_IN_1..3_{_RESOURCE(value)_})	child+leaf	pass	fail	absent	producer migration: undeclared registration	unassessed	unassessed	unassessed	open	pending	pending
+test/integration/vm TestDiscardedAndReturnlessForCloseReturnedResources/full/(FOR_value_IN_1..3_{_RETURN_RESOURCE(value)_})	child+leaf	pass	fail	absent	producer migration: undeclared registration	unassessed	unassessed	unassessed	open	pending	pending
+test/integration/vm TestDiscardedAndReturnlessForCloseReturnedResources/full/FOR_value_IN_1..3_{_RESOURCE(value)_}	child+leaf	pass	fail	absent	producer migration: undeclared registration	unassessed	unassessed	unassessed	open	pending	pending
+test/integration/vm TestDiscardedAndReturnlessForCloseReturnedResources/full/FOR_value_IN_1..3_{_RETURN_RESOURCE(value)_}	child+leaf	pass	fail	absent	producer migration: undeclared registration	unassessed	unassessed	unassessed	open	pending	pending
+test/integration/vm TestDiscardedAndReturnlessForCloseReturnedResources/none/(FOR_value_IN_1..3_{_RESOURCE(value)_})	child+leaf	pass	fail	absent	producer migration: undeclared registration	unassessed	unassessed	unassessed	open	pending	pending
+test/integration/vm TestDiscardedAndReturnlessForCloseReturnedResources/none/(FOR_value_IN_1..3_{_RETURN_RESOURCE(value)_})	child+leaf	pass	fail	absent	producer migration: undeclared registration	unassessed	unassessed	unassessed	open	pending	pending
+test/integration/vm TestDiscardedAndReturnlessForCloseReturnedResources/none/FOR_value_IN_1..3_{_RESOURCE(value)_}	child+leaf	pass	fail	absent	producer migration: undeclared registration	unassessed	unassessed	unassessed	open	pending	pending
+test/integration/vm TestDiscardedAndReturnlessForCloseReturnedResources/none/FOR_value_IN_1..3_{_RETURN_RESOURCE(value)_}	child+leaf	pass	fail	absent	producer migration: undeclared registration	unassessed	unassessed	unassessed	open	pending	pending
+test/integration/vm TestImmutableMergeHostResultLifecycle	top	pass	fail	absent	outside: object merge	unassessed	unassessed	unassessed	open	pending	pending
+test/integration/vm TestImmutableMergeHostResultLifecycle/basic/object::merge/fail=false	child	pass	fail	absent	outside: object merge	unassessed	unassessed	unassessed	open	pending	pending
+test/integration/vm TestImmutableMergeHostResultLifecycle/basic/object::merge_deep/fail=false	child	pass	fail	absent	outside: object merge	unassessed	unassessed	unassessed	open	pending	pending
+test/integration/vm TestImmutableMergeHostResultLifecycle/full/object::merge/fail=false	child	pass	fail	absent	outside: object merge	unassessed	unassessed	unassessed	open	pending	pending
+test/integration/vm TestImmutableMergeHostResultLifecycle/full/object::merge_deep/fail=false	child	pass	fail	absent	outside: object merge	unassessed	unassessed	unassessed	open	pending	pending
+test/integration/vm TestImmutableMergeHostResultLifecycle/none/object::merge/fail=false	child	pass	fail	absent	outside: object merge	unassessed	unassessed	unassessed	open	pending	pending
+test/integration/vm TestImmutableMergeHostResultLifecycle/none/object::merge_deep/fail=false	child	pass	fail	absent	outside: object merge	unassessed	unassessed	unassessed	open	pending	pending
+test/integration/vm TestReverseHostResultLifecycle	top	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+test/integration/vm TestReverseHostResultLifecycle/basic/return_collections::reverse(@source)	child+leaf	pass	not-reached	pass	not reached: failed parent	unassessed	unassessed	unassessed	open	pending	pending
+test/integration/vm TestReverseHostResultLifecycle/full/return_collections::reverse(@source)	child+leaf	pass	not-reached	pass	not reached: failed parent	unassessed	unassessed	unassessed	open	pending	pending
+test/integration/vm TestStandaloneForClosesDiscardedIterator	top	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+test/integration/vm TestStandaloneForClosesDiscardedIterator/full/(FOR_value_IN_SOURCE()_{_LET_copy_=_value_})	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+test/integration/vm TestStandaloneForClosesDiscardedIterator/full/(FOR_value_IN_SOURCE()_{_RETURN_value_})	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+test/integration/vm TestStandaloneForClosesDiscardedIterator/full/FOR_value_IN_SOURCE()_{_LET_copy_=_value_}	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+test/integration/vm TestStandaloneForClosesDiscardedIterator/full/FOR_value_IN_SOURCE()_{_RETURN_value_}	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+test/integration/vm TestStandaloneForClosesDiscardedIterator/none/(FOR_value_IN_SOURCE()_{_LET_copy_=_value_})	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+test/integration/vm TestStandaloneForClosesDiscardedIterator/none/(FOR_value_IN_SOURCE()_{_RETURN_value_})	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+test/integration/vm TestStandaloneForClosesDiscardedIterator/none/FOR_value_IN_SOURCE()_{_LET_copy_=_value_}	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+test/integration/vm TestStandaloneForClosesDiscardedIterator/none/FOR_value_IN_SOURCE()_{_RETURN_value_}	child+leaf	pass	fail	pass	producer migration (M passed)	unassessed	unassessed	unassessed	open	pending	pending
+test/integration/vm TestStreamGroupCallbackPanicsFollowPanicPolicy	top	pass	fail	absent	outside: stream/subscription	unassessed	unassessed	unassessed	open	pending	pending
+test/integration/vm TestStreamGroupCallbackPanicsFollowPanicPolicy/read/propagate	child+leaf	pass	fail	absent	outside: stream/subscription	unassessed	unassessed	unassessed	open	pending	pending
+test/integration/vm TestStreamGroupCallbackPanicsFollowPanicPolicy/read/recover	child+leaf	pass	fail	absent	outside: stream/subscription	unassessed	unassessed	unassessed	open	pending	pending
+test/integration/vm TestWaitforEventSynchronizationCancellationClosesSubscriptions	top	pass	fail	absent	outside: stream/subscription	unassessed	unassessed	unassessed	open	pending	pending
+test/integration/vm TestWaitforEventSynchronizationCancellationClosesSubscriptions/ALL	child+leaf	pass	fail	absent	outside: stream/subscription	unassessed	unassessed	unassessed	open	pending	pending
+test/integration/vm TestWaitforEventSynchronizationCancellationClosesSubscriptions/ANY	child+leaf	pass	fail	absent	outside: stream/subscription	unassessed	unassessed	unassessed	open	pending	pending

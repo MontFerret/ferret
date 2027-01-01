@@ -1,0 +1,37 @@
+# Two fixture patches and one missing consumer
+
+[All original keys](evidence/migration/join/cases.tsv) · [Every outcome](evidence/migration/join/universe.tsv.gz) · [Transitions](evidence/migration/join/changes.tsv) · [Failure text](evidence/migration/join/failures.tsv.gz) · [Raw J execution](evidence/migration/J.jsonl.gz)
+
+J is a fresh MG copy with two patches, limited to three fixture files. The combined eight-package run had **225 failures**, 7,505 passes and 16 skips. It recovered 17 identities from full MG (15 leaves, two parents), introduced zero additional failures and preserved the 14 collateral failures from MG. Of 225 failures, 188 are structural leaves, 30 propagated, six merge postconditions and one independently failing MessagePack sibling whose name is a slash prefix. Of 339 original failures, 128 now pass and 211 fail. The two previously absent children now pass. The [join report](evidence/migration/join.log) separates shifts in test line numbers from changed output. J logs include added observations, so text changes alone cannot count as new causes. "Unverified cause" is deliberately case-specific. Representative tests below do not reclassify their entire families.
+
+## Direct Go calls
+
+[The scan patch](testdata/migration/scan.patch.gz) gives both named tables an explicit standalone owner, changes seven operation calls and counts physical factory starts inside the existing acquisition. End the owner after last use of a published destination. Do not directly close its backing. Preserve the previous value, ordering, source, partial-result, cleanup, cancellation and Done assertions.
+
+* In TestLayeredScanCancellationPreservesCauses the original 11 failing children now pass and the three creation controls stay green. Creation reports the primary with zero starts. Next and equality report primary plus cleanup, EOF and close report cleanup. One physical start and one release per non-creation case. The parent retains cancellation without adding it to the operation error.
+* In TestCollectionContextStates all 20 children still fail. For Nil, Open and Layered, COUNT and DISTINCT read four times including EOF, INCLUDES reads twice. Each starts and releases one cursor. Value and order checks hold. The combined fixture and authority path makes 13, 13, 9 and 22 Done calls for count, distinct, includes and reverse respectively, above the old ceiling of one. MG's comparison itself polls both channels on host calls. G also watches the request and managed ancestry during acquisition. These totals cannot isolate evaluator polling. Separate the observer from the measured path before amending that guarantee.
+* Closed and expired contexts reject all eight operations before physical open, preserving cancellation or deadline. The six scan cases expected a successful value from cancellation-insensitive old iterators. The two reverse cases still expect zero Done calls and see two. The original and proposed checks run together. Decide applicability of pre-open refusal to newly acquiring providers. A genuinely borrowing provider can continue to borrow. Do not silently reinterpret a fresh checkout as a loan.
+
+The separate fast-path, layered REVERSE and SDK metadata failures identified in [the baseline](baseline.md) lie outside the authorized patch targets.
+
+## Session output
+
+[The session patch](testdata/migration/session.patch.gz) moves creation inside one admitted sdk.Acquire factory and adds a real caller parameter. Full MG reached "Run retained its materialized VM result" in all four children. In J all four pass. The after-run error survives, followed by encoding then exactly one release, or after-run then release for a missing codec. The original assertions check bytes, encode/cleanup/hook identities, two output closes and session, plan and engine teardown. The caller can still read 7 with zero closes after teardown. The parent also recovered. This author migration supports the tested route only.
+
+## Immutable MERGE and MERGE_DEEP
+
+Stopped without a patch. The [postcondition](https://github.com/MontFerret/ferret/blob/6c656a22056df37da4103596ba31510b4801c0f6/test/integration/vm/vm_collection_contract_test.go#L107-L139) is unchanged across G, MG and J. In each run all 12 inner query assertions passed. All six population-failure parents passed, including source preservation, matching destination family, exactly one destination release and both errors. Each of six successful queries failed its enclosing physical check across None, Basic and Full. Output reports source closes 0 and the populated map. That composite failure does not print the destination close count separately.
+
+Trace on G resolves the missing step. Both immutable functions enter `pkg/stdlib/objects/merge.go:31–67`. New creates the same backend, Set mutates only the destination, the error defer directly closes it and success simply returns it. No construction boundary selects and publishes that backing. G's `pkg/internal/lifetime/acquire.go` requires a build scope for Destination. Registering the output unconditionally would conflict with the population-error close. The proposed fix belongs at the operation boundary with one owner on every exit. Repeat the full physical assertion, including the parent, before accepting it.
+
+## Replacing 53 tracker-dependent leaf checks
+
+[Physical probes](testdata/migration/replacement_test.go) · [Backing](testdata/migration/legacy_test.go) · [Initial build error](evidence/migration/legacy.log) · [Executed results](evidence/migration/recheck.log)
+
+| Class and representative | What remains observable | Result and decision |
+|---|---|---|
+| 32 frame/register. TestTailCallEliminationFrameOwnedResourcesOnFailure stops at the private snapshot in tail_call_lifecycle_fixture_test.go:146 | A callee must use the resource before one release. The raw VM failure test also [excludes the release error](https://github.com/MontFerret/ferret/blob/6c656a22056df37da4103596ba31510b4801c0f6/pkg/vm/tail_call_test.go#L304-L311). | TestJFrameFailure read live data and settled once at all three levels. All three **failed** the error assertion. G vm.go:117 joins both causes. Preserve the prior return policy with an explicit secondary reporting route or approve the change first. |
+| 15 alias/cell. TestLifecycle_OverwriteLastAliasTriggersDeferred expects one deferred record and sees zero | Overwriting a reference must not release a still-used backing. A returned caller loan cannot become owned. | TestJReturnBorrow passed. Both aliases read the same live value, the discarded publication survived to result close, and the loan stayed readable. This does not prove every captured-cell overwrite. Retention until result disposal needs a pressure bound. |
+| 6 seeded trackers. TestPoolCloseClosesRetainedIdleVMs manually inserts a closer directly into state.owned | Stale authority cannot spend on VM reuse. Closing the idle pool must preserve an independently live result and that result must eventually release once. | TestJPoolStale passed on one reused VM. Both closed views lost their data. A seeded private record remains unqualified. Require a reachability audit for idle residual duties before retiring that assertion. |
+
+The frame discrepancy concerns observable error routing even though the legacy snapshot failed first. It can be addressed at the API boundary. No proof here requires mutually incompatible guarantees.

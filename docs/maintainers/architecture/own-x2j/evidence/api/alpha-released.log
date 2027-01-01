@@ -1,0 +1,5 @@
+=== RUN   TestReleased
+    released_test.go:25: AdoptValue=1 AdoptCloser=1 Materialized.Closers=1
+--- PASS: TestReleased (0.02s)
+PASS
+ok  	command-line-arguments	0.351s
