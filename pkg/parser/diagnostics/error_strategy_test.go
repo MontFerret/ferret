@@ -148,3 +148,48 @@ func TestReportAmbiguityDoesNotRequestInterval(t *testing.T) {
 		t.Fatal("ANTLR's ambiguity report no longer requests the interval text")
 	}
 }
+
+// Non-exact ambiguity reports within expression do not become diagnostics;
+// exact expression ambiguities and non-exact predicate reports outside
+// expression still do.
+func TestReportAmbiguityKeepsExactExpressionDiagnostics(t *testing.T) {
+	input := "RETURN false ? 1 : true OR false"
+	expression := func(p antlr.Parser) antlr.ParserRuleContext {
+		return fql.NewExpressionContext(p, nil, -1)
+	}
+	predicate := func(p antlr.Parser) antlr.ParserRuleContext {
+		return fql.NewPredicateContext(p, nil, -1)
+	}
+	nestedPredicate := func(p antlr.Parser) antlr.ParserRuleContext {
+		return fql.NewPredicateContext(p, expression(p), -1)
+	}
+	for _, tc := range []struct {
+		context func(antlr.Parser) antlr.ParserRuleContext
+		name    string
+		reports int
+		exact   bool
+	}{
+		{expression, "inexact expression", 0, false},
+		{expression, "exact expression", 1, true},
+		{predicate, "inexact predicate outside expression", 1, false},
+		{nestedPredicate, "inexact predicate within expression", 0, false},
+		{nestedPredicate, "exact predicate within expression", 1, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			p, stream, chars, handler, listener := ambiguityListener(input)
+			p.SetParserRuleContext(tc.context(p))
+
+			dfa := antlr.NewDFA(p.GetATN().DecisionToState[0], 0)
+			listener.ReportAmbiguity(p, dfa, 0, stream.Size()-1, tc.exact, antlr.NewBitSet(), nil)
+			if stream.requests != 0 || chars.longest > tokenDisplayRunes || handler.Errors().Size() != tc.reports {
+				t.Fatalf("interval requests %d, longest read %d, diagnostics %d", stream.requests, chars.longest, handler.Errors().Size())
+			}
+
+			if tc.reports > 0 {
+				if d := handler.Errors().First(); strings.Contains(d.Message, "reportAmbiguity") || len(d.Message) > 2*predictionExcerptTail {
+					t.Fatalf("published %q", d.Message)
+				}
+			}
+		})
+	}
+}
