@@ -12,12 +12,16 @@ import (
 // The debugger owns the VM; its services own only host resources and the permit.
 // The native caller must close a successful session if publication is canceled.
 func NewDebugSession(ctx context.Context, config Config, h *host.Host, hooks *host.SessionHooks, limiter *Limiter, program *bytecode.Program, planClosed <-chan struct{}) (_ *debugger.Session, err error) {
-	a := acquisition{limiter: limiter}
+	a := acquisition{limiter: limiter, reporter: h.CleanupReporter}
 	defer a.rollback(&err)
 
-	if err := a.prepare(ctx, config, h, planClosed); err != nil {
-		return nil, err
+	var session *debugger.Session
+
+	if err = a.prepare(ctx, config, h, planClosed); err == nil {
+		session, err = a.newDebugSession(config, h, hooks, program)
 	}
 
-	return a.newDebugSession(config, h, hooks, program)
+	a.returned = true
+
+	return session, err
 }

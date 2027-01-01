@@ -8,6 +8,7 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/engine/internal/host"
 	"github.com/MontFerret/ferret/v2/pkg/engine/internal/resource"
 	"github.com/MontFerret/ferret/v2/pkg/engine/internal/session"
+	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
 	"github.com/MontFerret/ferret/v2/pkg/module"
 )
 
@@ -36,16 +37,29 @@ type (
 )
 
 // Build takes responsibility for Config.Resources until successful return.
-// Returned errors close eligible hooks and owned resources; borrowed resources
-// remain untouched. Construction panics propagate without error rollback.
-func Build(config Config) (result Result, resultErr error) {
+// A returned error closes eligible hooks and owned resources and joins their
+// failures after it; borrowed resources remain untouched. A construction panic
+// propagates unchanged after the same rollback, whose failures go to the
+// configured cleanup reporter because the panic leaves no error to carry them.
+func Build(config Config) (Result, error) {
 	// Close hooks become eligible only after host services are constructed.
 	var rollbackHooks *host.EngineHooks
 
+	returned := false
+
 	defer func() {
-		resultErr = rollback(resultErr, rollbackHooks, config.Resources)
+		if !returned {
+			cleanup.Report(config.Host.CleanupReporter, release(rollbackHooks, config.Resources))
+		}
 	}()
 
+	result, err := build(config, &rollbackHooks)
+	returned = true
+
+	return result, rollback(err, rollbackHooks, config.Resources)
+}
+
+func build(config Config, eligibleHooks **host.EngineHooks) (Result, error) {
 	compilerInstance, err := compiler.New(compiler.WithOptimizationLevel(config.OptimizationLevel))
 	if err != nil {
 		return Result{}, fmt.Errorf("compiler: %w", err)
@@ -61,7 +75,7 @@ func Build(config Config) (result Result, resultErr error) {
 		return Result{}, fmt.Errorf("bootstrap: %w", err)
 	}
 
-	rollbackHooks = config.Hooks.EngineHooks
+	*eligibleHooks = config.Hooks.EngineHooks
 
 	for _, m := range config.Modules {
 		if err := m.Register(boot); err != nil {
@@ -75,7 +89,7 @@ func Build(config Config) (result Result, resultErr error) {
 	}
 
 	hooks := config.Hooks.Clone()
-	rollbackHooks = hooks.EngineHooks
+	*eligibleHooks = hooks.EngineHooks
 
 	// Run initialization after host finalization using the fixed hook snapshot.
 	if err := hooks.EngineHooks.RunInit(); err != nil {

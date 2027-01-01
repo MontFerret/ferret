@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 
+	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -25,12 +27,6 @@ type (
 	}
 
 	streamGroupSetupOutcome struct {
-		err        error
-		panicValue any
-		panicked   bool
-	}
-
-	streamGroupCloseResult struct {
 		err        error
 		panicValue any
 		panicked   bool
@@ -105,16 +101,17 @@ func subscribeStreamGroup(
 		setupErr = errors.Join(setupErr, ctxErr)
 	}
 
-	closeResult := closeStreamGroupSetupSafely(streams)
+	closeErr := closeStreamGroupSetup(streams)
 	if setupPanic != nil {
+		// The first declared setup panic is the primary outcome and must
+		// escape unchanged. The rollback failures have no return here, so
+		// they go to the boundary that applies the panic policy.
+		cleanup.Unwinding(ctx, closeErr)
+
 		panic(setupPanic.panicValue)
 	}
 
-	if closeResult.panicked {
-		panic(closeResult.panicValue)
-	}
-
-	return nil, errors.Join(setupErr, closeResult.err)
+	return nil, cleanup.WithFailures(setupErr, closeErr)
 }
 
 func subscribeStreamGroupDescriptor(
@@ -214,48 +211,24 @@ func coerceStreamGroupDescriptors(
 	return descriptors, nil
 }
 
+// closeStreamGroupSetup rolls back a partial setup. Every established stream
+// gets one close attempt in declaration order; a close that panics is recorded
+// as a cleanup failure and neither stops the remaining attempts nor replaces
+// the setup's own outcome.
 func closeStreamGroupSetup(streams []runtime.Stream) error {
-	result := closeStreamGroupSetupSafely(streams)
-	if result.panicked {
-		panic(result.panicValue)
-	}
+	var err error
 
-	return result.err
-}
-
-// closeStreamGroupSetupSafely closes every established stream while retaining the first panic.
-func closeStreamGroupSetupSafely(streams []runtime.Stream) streamGroupCloseResult {
-	var result streamGroupCloseResult
 	for _, stream := range streams {
 		if stream == nil {
 			continue
 		}
 
-		closeResult := closeStreamGroupStream(stream)
-		if closeResult.err != nil {
-			result.err = errors.Join(result.err, closeResult.err)
-		}
-
-		if closeResult.panicked && !result.panicked {
-			result.panicValue = closeResult.panicValue
-			result.panicked = true
+		if closeErr := ownership.AttemptRelease(stream.Close); closeErr != nil {
+			err = errors.Join(err, closeErr)
 		}
 	}
 
-	return result
-}
-
-func closeStreamGroupStream(stream runtime.Stream) (result streamGroupCloseResult) {
-	defer func() {
-		if recovered := recover(); recovered != nil {
-			result.panicValue = recovered
-			result.panicked = true
-		}
-	}()
-
-	result.err = stream.Close()
-
-	return result
+	return err
 }
 
 // stripStreamGroupInternalCancellation removes only cancellation leaves caused by setup fail-fast.

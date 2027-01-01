@@ -7,6 +7,8 @@ import (
 	"hash/fnv"
 	"io"
 	"strconv"
+
+	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
 )
 
 // Int is a signed 64-bit integer on every host architecture.
@@ -93,48 +95,52 @@ func ToInt(ctx context.Context, input Value) (_ Int, err error) {
 			return ZeroInt, openErr
 		}
 
-		defer func() {
-			if closeErr := cursor.Close(); closeErr != nil {
-				err = errors.Join(err, closeErr)
-			}
-		}()
+		returned := false
+		defer func() { cleanup.Settle(ctx, returned, &err, cursor.Close()) }()
 
-		res := ZeroInt
-		iterator := cursor.Iterator()
+		res, err := sumInts(ctx, cursor.Iterator())
+		returned = true
 
-		for {
-			item, _, err := iterator.Next(ctx)
-			if IsIteratorEOF(err) {
-				break
-			}
-
-			// Exhaustion joined with a fault is terminal. Only a bare timeout
-			// and isolated item failures keep the existing skip behavior.
-			if errors.Is(err, io.EOF) {
-				return ZeroInt, err
-			}
-
-			if errors.Is(err, ErrTimeout) {
-				break
-			}
-
-			if err != nil {
-				continue
-			}
-
-			i, err := ToInt(ctx, item)
-
-			if err != nil {
-				continue
-			}
-
-			res += i
-		}
-
-		return res, nil
+		return res, err
 	default:
 		return ZeroInt, newConversionError(TypeInt, TypeErrorOf(input, TypeInt))
 	}
+}
+
+// sumInts is the list branch of ToInt over an opened cursor.
+func sumInts(ctx context.Context, iterator Iterator) (Int, error) {
+	res := ZeroInt
+
+	for {
+		item, _, err := iterator.Next(ctx)
+		if IsIteratorEOF(err) {
+			break
+		}
+
+		// Exhaustion joined with a fault is terminal. Only a bare timeout
+		// and isolated item failures keep the existing skip behavior.
+		if errors.Is(err, io.EOF) {
+			return ZeroInt, err
+		}
+
+		if errors.Is(err, ErrTimeout) {
+			break
+		}
+
+		if err != nil {
+			continue
+		}
+
+		i, err := ToInt(ctx, item)
+
+		if err != nil {
+			continue
+		}
+
+		res += i
+	}
+
+	return res, nil
 }
 
 func ToIntSafe(ctx context.Context, input Value) Int {

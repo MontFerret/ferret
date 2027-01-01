@@ -91,10 +91,11 @@ func TestRuntimeCloseDoesNotWaitOrCancelNativeCalls(t *testing.T) {
 					entered, release := make(chan struct{}), make(chan struct{})
 					releaseHook := sync.OnceFunc(func() { close(release) })
 					defer releaseHook()
-					caller := t.Context()
+					type callerKey struct{}
+					caller := context.WithValue(t.Context(), callerKey{}, mode)
 					block := func(ctx context.Context) error {
-						if ctx != caller {
-							t.Error("adapter replaced the caller context")
+						if ctx.Value(callerKey{}) != mode || ctx.Done() != caller.Done() {
+							t.Error("hook lost the caller's values or cancellation")
 						}
 
 						close(entered)
@@ -103,16 +104,26 @@ func TestRuntimeCloseDoesNotWaitOrCancelNativeCalls(t *testing.T) {
 						return ctx.Err()
 					}
 
-					hook := engine.WithBeforeCompileHook(block)
+					// Every adapter entry below reaches native compilation first.
+					// Run hooks additionally receive the native diagnostic scope.
+					hooks := []engine.Option{engine.WithBeforeCompileHook(func(ctx context.Context) error {
+						if ctx != caller {
+							t.Error("adapter replaced the caller context at native entry")
+						}
+						if mode != "run" {
+							return block(ctx)
+						}
+						return nil
+					})}
 					if mode == "run" {
-						hook = engine.WithBeforeRunHook(func(ctx context.Context) (context.Context, error) {
+						hooks = append(hooks, engine.WithBeforeRunHook(func(ctx context.Context) (context.Context, error) {
 							return ctx, block(ctx)
-						})
+						}))
 					}
 
 					var r api.Runtime
 					if owned {
-						created, err := New("test-core-version", hook)
+						created, err := New("test-core-version", hooks...)
 						if err != nil {
 							t.Fatal(err)
 						}
@@ -120,7 +131,7 @@ func TestRuntimeCloseDoesNotWaitOrCancelNativeCalls(t *testing.T) {
 						r = created
 						t.Cleanup(func() { _ = r.Close() })
 					} else {
-						r = newTestRuntime(t, hook)
+						r = newTestRuntime(t, hooks...)
 					}
 
 					var p api.Plan
@@ -130,11 +141,11 @@ func TestRuntimeCloseDoesNotWaitOrCancelNativeCalls(t *testing.T) {
 						src := api.NewAnonymousSource("RETURN 42")
 						switch mode {
 						case "compile":
-							p, callErr = r.Compile(t.Context(), src)
+							p, callErr = r.Compile(caller, src)
 						case "debug":
-							p, callErr = r.CompileDebug(t.Context(), src)
+							p, callErr = r.CompileDebug(caller, src)
 						case "run":
-							output, callErr = collectRuntime(r, t.Context(), src)
+							output, callErr = collectRuntime(r, caller, src)
 						}
 					}()
 					<-entered

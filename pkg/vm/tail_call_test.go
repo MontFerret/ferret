@@ -304,10 +304,14 @@ func TestTailCallEliminationFrameOwnedResourcesOnFailure(t *testing.T) {
 					t.Fatalf("run = %v, %v; want nil result and execution error", result, err)
 				}
 
-				// Raw VM failure cleanup preserves the execution error rather than
-				// adding cleanup errors or retaining them for a later VM.Close.
-				if fixture.closeErr != nil && errors.Is(err, fixture.closeErr) {
-					t.Fatalf("cleanup error changed execution error reporting: %v", err)
+				// Raw VM failure cleanup returns the execution error first and
+				// joins the cleanup failure after it. The failure belongs to
+				// this run and is not retained for a later VM.Close.
+				if fixture.closeErr != nil {
+					leaves := flattenJoined(err)
+					if len(leaves) != 2 || !errors.Is(leaves[0], stop) || !errors.Is(leaves[1], fixture.closeErr) {
+						t.Fatalf("run error = %v; want execution error followed by cleanup error", err)
+					}
 				}
 
 				fixture.assertProgress(1, 1, 1, 0)

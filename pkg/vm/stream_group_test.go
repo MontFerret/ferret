@@ -186,6 +186,7 @@ func TestSubscribeStreamGroupSetupPanicUsesDeclarationOrder(t *testing.T) {
 }
 
 func TestSubscribeStreamGroupSetupPanicClosesEveryPartialStream(t *testing.T) {
+	fallback := captureCleanupFallback(t)
 	firstStream := &streamGroupSetupStream{closePanic: "first close panic"}
 	thirdStream := &streamGroupSetupStream{}
 	first := &streamGroupSetupObservable{
@@ -227,9 +228,19 @@ func TestSubscribeStreamGroupSetupPanicClosesEveryPartialStream(t *testing.T) {
 	if got := thirdStream.closeCount.Load(); got != 1 {
 		t.Fatalf("expected cleanup to continue after close panic, got %d", got)
 	}
+
+	// The setup panic leaves no error to carry the close panic. This setup
+	// has no enclosing execution boundary, so it goes to the fallback once.
+	var cleanupPanic *runtime.CleanupPanic
+	if len(*fallback) != 1 || !errors.As((*fallback)[0], &cleanupPanic) || cleanupPanic.Payload != "first close panic" {
+		t.Fatalf("fallback received %v, want the close panic once", *fallback)
+	}
 }
 
-func TestSubscribeStreamGroupClosePanicUsesDeclarationOrder(t *testing.T) {
+// A setup that returned an error keeps that error as its outcome. A rollback
+// close that panics is a cleanup failure joined after it, in declaration
+// order, and does not stop the remaining closes.
+func TestSubscribeStreamGroupClosePanicJoinsAfterSetupError(t *testing.T) {
 	firstStream := &streamGroupSetupStream{closePanic: "first close panic"}
 	secondStream := &streamGroupSetupStream{closePanic: "second close panic"}
 	setupErr := errors.New("setup failed")
@@ -244,21 +255,63 @@ func TestSubscribeStreamGroupClosePanicUsesDeclarationOrder(t *testing.T) {
 		},
 	}
 
+	var err error
+
 	got := capturePanic(func() {
-		_, _ = subscribeStreamGroup(
+		_, err = subscribeStreamGroup(
 			context.Background(),
 			runtime.NewArrayWith(first, second),
 			runtime.NewArrayWith(runtime.NewString("first"), runtime.NewString("second")),
 			runtime.NewArrayWith(runtime.None, runtime.None),
 		)
 	})
-	if got != "first close panic" {
-		t.Fatalf("expected first close panic, got %v", got)
+	if got != nil {
+		t.Fatalf("close panic replaced the returned setup error: %v", got)
 	}
 
-	if got := secondStream.closeCount.Load(); got != 1 {
-		t.Fatalf("expected second stream to close after first panic, got %d", got)
+	if !errors.Is(err, setupErr) {
+		t.Fatalf("expected setup error first, got %v", err)
 	}
+
+	var payloads []any
+
+	for _, leaf := range flattenJoined(err) {
+		var cleanupPanic *runtime.CleanupPanic
+		if errors.As(leaf, &cleanupPanic) {
+			payloads = append(payloads, cleanupPanic.Payload)
+
+			if len(cleanupPanic.Stack) == 0 {
+				t.Fatalf("cleanup panic %v carries no stack", cleanupPanic.Payload)
+			}
+		}
+	}
+
+	if len(payloads) != 2 || payloads[0] != "first close panic" || payloads[1] != "second close panic" {
+		t.Fatalf("expected both close panics in declaration order, got %v", payloads)
+	}
+
+	if firstStream.closeCount.Load() != 1 || secondStream.closeCount.Load() != 1 {
+		t.Fatalf("expected each stream closed once, got first=%d second=%d", firstStream.closeCount.Load(), secondStream.closeCount.Load())
+	}
+}
+
+// flattenJoined returns the leaves of an errors.Join tree in order.
+func flattenJoined(err error) []error {
+	if err == nil {
+		return nil
+	}
+
+	joined, ok := err.(interface{ Unwrap() []error })
+	if !ok {
+		return []error{err}
+	}
+
+	var leaves []error
+	for _, child := range joined.Unwrap() {
+		leaves = append(leaves, flattenJoined(child)...)
+	}
+
+	return leaves
 }
 
 func TestSubscribeStreamGroupValidatesAllDescriptorsBeforeSetup(t *testing.T) {

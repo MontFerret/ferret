@@ -1,0 +1,18 @@
+{"Time":"2026-12-10T18:52:55.283637651Z","Action":"start","Package":"github.com/MontFerret/ferret/v2/pkg/vm"}
+{"Time":"2026-12-10T18:52:55.287797867Z","Action":"run","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptScopeIdentity"}
+{"Time":"2026-12-10T18:52:55.287870927Z","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptScopeIdentity","Output":"=== RUN   TestHostAttemptScopeIdentity\n","OutputType":"frame"}
+{"Time":"2026-12-10T18:52:55.287891669Z","Action":"run","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptScopeIdentity/first_after_settlement"}
+{"Time":"2026-12-10T18:52:55.287895204Z","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptScopeIdentity/first_after_settlement","Output":"=== RUN   TestHostAttemptScopeIdentity/first_after_settlement\n","OutputType":"frame"}
+{"Time":"2026-12-10T18:52:55.287902415Z","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptScopeIdentity/first_after_settlement","Output":"    host_attempt_lifetime_test.go:39: settled scope identity changed\n","OutputType":"error"}
+{"Time":"2026-12-10T18:52:55.287909766Z","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptScopeIdentity/first_after_settlement","Output":"--- FAIL: TestHostAttemptScopeIdentity/first_after_settlement (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T18:52:55.287912069Z","Action":"fail","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptScopeIdentity/first_after_settlement","Elapsed":0}
+{"Time":"2026-12-10T18:52:55.287942325Z","Action":"run","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptScopeIdentity/first_before_settlement"}
+{"Time":"2026-12-10T18:52:55.287944428Z","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptScopeIdentity/first_before_settlement","Output":"=== RUN   TestHostAttemptScopeIdentity/first_before_settlement\n","OutputType":"frame"}
+{"Time":"2026-12-10T18:52:55.287948875Z","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptScopeIdentity/first_before_settlement","Output":"    host_attempt_lifetime_test.go:39: settled scope identity changed\n","OutputType":"error"}
+{"Time":"2026-12-10T18:52:55.287951769Z","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptScopeIdentity/first_before_settlement","Output":"--- FAIL: TestHostAttemptScopeIdentity/first_before_settlement (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T18:52:55.287953993Z","Action":"fail","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptScopeIdentity/first_before_settlement","Elapsed":0}
+{"Time":"2026-12-10T18:52:55.287956406Z","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptScopeIdentity","Output":"--- FAIL: TestHostAttemptScopeIdentity (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-10T18:52:55.28795928Z","Action":"fail","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Test":"TestHostAttemptScopeIdentity","Elapsed":0}
+{"Time":"2026-12-10T18:52:55.287961113Z","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Output":"FAIL\n","OutputType":"frame"}
+{"Time":"2026-12-10T18:52:55.288101225Z","Action":"output","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Output":"FAIL\tgithub.com/MontFerret/ferret/v2/pkg/vm\t0.004s\n","OutputType":"frame"}
+{"Time":"2026-12-10T18:52:55.288117399Z","Action":"fail","Package":"github.com/MontFerret/ferret/v2/pkg/vm","Elapsed":0.004}

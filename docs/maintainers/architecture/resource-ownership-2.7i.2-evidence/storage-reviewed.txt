@@ -1,0 +1,60 @@
+=== RUN   TestHostAttemptLayout
+    host_attempt_bench_test.go:45: route=40 owned=80 attempt=16 host=80 scope=48 result=72
+--- PASS: TestHostAttemptLayout (0.00s)
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkHostAttemptStorage
+BenchmarkHostAttemptStorage/sites=1/calls=0
+BenchmarkHostAttemptStorage/sites=1/calls=0         	 3585771	        32.00 ns/op	      80 B/op	       1 allocs/op
+BenchmarkHostAttemptStorage/sites=1/calls=1
+BenchmarkHostAttemptStorage/sites=1/calls=1         	 2922877	        41.34 ns/op	      80 B/op	       1 allocs/op
+BenchmarkHostAttemptStorage/sites=1/calls=2
+BenchmarkHostAttemptStorage/sites=1/calls=2         	  511544	       213.8 ns/op	     592 B/op	       2 allocs/op
+BenchmarkHostAttemptStorage/sites=1/calls=32
+BenchmarkHostAttemptStorage/sites=1/calls=32        	  250498	       416.1 ns/op	     592 B/op	       2 allocs/op
+BenchmarkHostAttemptStorage/sites=1/calls=33
+BenchmarkHostAttemptStorage/sites=1/calls=33        	  253282	       438.9 ns/op	     592 B/op	       2 allocs/op
+BenchmarkHostAttemptStorage/sites=1/calls=34
+BenchmarkHostAttemptStorage/sites=1/calls=34        	  205530	       575.9 ns/op	    1104 B/op	       3 allocs/op
+BenchmarkHostAttemptStorage/sites=1/calls=64
+BenchmarkHostAttemptStorage/sites=1/calls=64        	  143779	       814.1 ns/op	    1104 B/op	       3 allocs/op
+BenchmarkHostAttemptStorage/sites=1/calls=65
+BenchmarkHostAttemptStorage/sites=1/calls=65        	  145395	       836.0 ns/op	    1104 B/op	       3 allocs/op
+BenchmarkHostAttemptStorage/sites=1/calls=66
+BenchmarkHostAttemptStorage/sites=1/calls=66        	  125671	       943.7 ns/op	    1616 B/op	       4 allocs/op
+BenchmarkHostAttemptStorage/sites=1/calls=128
+BenchmarkHostAttemptStorage/sites=1/calls=128       	   70382	      1571 ns/op	    2128 B/op	       5 allocs/op
+BenchmarkHostAttemptStorage/sites=1/calls=1024
+BenchmarkHostAttemptStorage/sites=1/calls=1024      	   10000	     15561 ns/op	   16464 B/op	      33 allocs/op
+BenchmarkHostAttemptStorage/sites=1/calls=65536
+BenchmarkHostAttemptStorage/sites=1/calls=65536     	     150	    948106 ns/op	 1048656 B/op	    2049 allocs/op
+BenchmarkHostAttemptStorage/sites=128/calls=0
+BenchmarkHostAttemptStorage/sites=128/calls=0       	 3756946	        32.44 ns/op	      80 B/op	       1 allocs/op
+BenchmarkHostAttemptStorage/sites=128/calls=1
+BenchmarkHostAttemptStorage/sites=128/calls=1       	 2878545	        41.22 ns/op	      80 B/op	       1 allocs/op
+BenchmarkHostAttemptStorage/sites=128/calls=2
+BenchmarkHostAttemptStorage/sites=128/calls=2       	  487791	       247.5 ns/op	    1232 B/op	       2 allocs/op
+BenchmarkHostAttemptStorage/sites=128/calls=32
+BenchmarkHostAttemptStorage/sites=128/calls=32      	  246092	       484.1 ns/op	    1232 B/op	       2 allocs/op
+BenchmarkHostAttemptStorage/sites=128/calls=33
+BenchmarkHostAttemptStorage/sites=128/calls=33      	  214294	       520.8 ns/op	    1232 B/op	       2 allocs/op
+BenchmarkHostAttemptStorage/sites=128/calls=34
+BenchmarkHostAttemptStorage/sites=128/calls=34      	  203560	       502.5 ns/op	    1232 B/op	       2 allocs/op
+BenchmarkHostAttemptStorage/sites=128/calls=64
+BenchmarkHostAttemptStorage/sites=128/calls=64      	  148273	       820.1 ns/op	    1232 B/op	       2 allocs/op
+BenchmarkHostAttemptStorage/sites=128/calls=65
+BenchmarkHostAttemptStorage/sites=128/calls=65      	  125718	       920.8 ns/op	    1232 B/op	       2 allocs/op
+BenchmarkHostAttemptStorage/sites=128/calls=66
+BenchmarkHostAttemptStorage/sites=128/calls=66      	  116706	      1015 ns/op	    1744 B/op	       3 allocs/op
+BenchmarkHostAttemptStorage/sites=128/calls=128
+BenchmarkHostAttemptStorage/sites=128/calls=128     	   71079	      1836 ns/op	    2256 B/op	       4 allocs/op
+BenchmarkHostAttemptStorage/sites=128/calls=1024
+BenchmarkHostAttemptStorage/sites=128/calls=1024    	   10000	     14136 ns/op	   16592 B/op	      32 allocs/op
+BenchmarkHostAttemptStorage/sites=128/calls=65536
+BenchmarkHostAttemptStorage/sites=128/calls=65536   	     140	   1230298 ns/op	 1048784 B/op	    2048 allocs/op
+BenchmarkHostAttemptLateLookup
+BenchmarkHostAttemptLateLookup                      	 4552242	        26.53 ns/op	      48 B/op	       1 allocs/op
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/vm	3.979s

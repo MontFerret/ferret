@@ -6,6 +6,7 @@ import (
 	"sync"
 
 	"github.com/MontFerret/ferret/v2/pkg/encoding"
+	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -17,6 +18,7 @@ type (
 	// after finalization. Its metadata is independent of mutable Content.
 	output struct {
 		invocation    context.Context
+		reporter      func(error)
 		operationErr  error
 		cleanupErr    error
 		content       *encoding.Content
@@ -54,7 +56,7 @@ func newOutput(invocation context.Context, outcome runOutcome) *output {
 	}
 
 	return &output{invocation: invocation, content: outcome.content, metadata: metadata,
-		operationErr: outcome.operationErr, cleanupErr: outcome.cleanupErr, done: make(chan struct{})}
+		reporter: outcome.reporter, operationErr: outcome.operationErr, cleanupErr: outcome.cleanupErr, done: make(chan struct{})}
 }
 
 func (o *output) Metadata() encoding.Metadata {
@@ -76,17 +78,34 @@ func (o *output) Consume(ctx context.Context, consumer encoding.Consumer) (err e
 	}
 
 	// This also settles the handle during panic unwinding, without recovering.
-	defer func() { err = o.finish(consumption, err) }()
+	var scope *cleanup.Scope
+	reporter := o.reporter
+	returned := false
+	defer func() {
+		pending := scope.Seal()
+		var abandoned error
+		if returned {
+			err = cleanup.WithFailures(err, pending)
+		} else {
+			abandoned = joinOutputErrors(cleanup.ReturnedFailures(o.operationErr), o.cleanupErr, pending)
+		}
+		err = o.finish(consumption, err)
+		if !returned {
+			cleanup.Report(reporter, abandoned)
+		}
+	}()
 
 	o.mu.Lock()
 	content := o.content
 	deliver := o.state == outputConsuming && consumption.ctx.Err() == nil
 	o.mu.Unlock()
 	if deliver && content != nil {
-		return consumer(consumption.ctx, content.Data)
+		scope = cleanup.NewScope(reporter)
+		err = consumer(cleanup.WithScope(consumption.ctx, scope), content.Data)
 	}
 
-	return nil
+	returned = true
+	return err
 }
 
 func (o *output) Collect(ctx context.Context) (content *encoding.Content, err error) {
@@ -206,6 +225,7 @@ func (o *output) finish(consumption outputConsumption, deliveryErr error) error 
 func (o *output) finalize() {
 	o.mu.Lock()
 	o.content = nil
+	o.reporter = nil
 	o.operationErr = nil
 	o.cancel = nil
 	o.state = outputFinalized

@@ -13,10 +13,11 @@ type (
 	// it. Use Root for low-level inspection while the result is open, or
 	// Materialize for a final ownership-aware conversion.
 	Result struct {
-		root         runtime.Value
-		set          mem.CloserSet
-		closed       bool
-		materialized bool
+		root           runtime.Value
+		pendingCleanup error
+		set            mem.CloserSet
+		closed         bool
+		materialized   bool
 	}
 
 	// Materialized is a typed value returned by a Materializer together with any
@@ -40,6 +41,7 @@ func newResult(root runtime.Value) *Result {
 
 func (r *Result) reset(root runtime.Value) {
 	r.root = normalizeValue(root)
+	r.pendingCleanup = nil
 	r.set.Reset()
 	r.closed = false
 	r.materialized = false
@@ -110,26 +112,13 @@ func (r *Result) AdoptCloser(closer io.Closer) {
 	r.set.Add(closer)
 }
 
-func (r *Result) adoptOwned(owned *mem.OwnedResources) {
-	if owned == nil || owned.Empty() {
-		return
-	}
-
-	owned.ForEach(func(closer io.Closer) {
-		r.set.Add(closer)
-	})
-}
-
-func (r *Result) adoptDeferred(deferred *mem.DeferredClosers) {
-	if deferred == nil || deferred.Empty() {
-		return
-	}
-
-	deferred.ForEach(func(closer io.Closer) {
-		r.set.Add(closer)
-	})
-}
-
+// Close releases the closers the result owns. Each gets one attempt, in the
+// order the run acquired them; one that returns an error or panics does not
+// stop the others, and the failures are returned joined, a panic as a
+// runtime.CleanupPanic. Pending cleanup failures recorded by the execution are
+// returned ahead of the releases performed by Close. A stream worker's read
+// panic found only now is returned first, as a recovered runtime panic.
+// Closing again returns nil.
 func (r *Result) Close() error {
 	if r == nil || r.closed {
 		return nil
@@ -137,10 +126,16 @@ func (r *Result) Close() error {
 
 	r.closed = true
 	r.root = runtime.None
+	pending := r.pendingCleanup
+	r.pendingCleanup = nil
 
 	if r.set.Len() == 0 {
-		return nil
+		return pending
 	}
 
-	return r.set.CloseResult()
+	var fault pendingFault
+
+	err := r.set.CloseEach(fault.collect)
+
+	return joinCleanup(fault.secondary(), joinCleanup(pending, err))
 }

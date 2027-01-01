@@ -4,7 +4,10 @@ import (
 	"context"
 	"errors"
 	"slices"
+	"strings"
 	"testing"
+
+	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 )
 
 type hookStage struct {
@@ -189,5 +192,97 @@ func hookStages(ctx context.Context) []hookStage {
 		{name: "after run", unwind: true, register: func(h *Hooks, f func() error) {
 			h.Session().AfterRun(func(context.Context, error) error { return f() })
 		}, run: func(h *Hooks) error { return h.SessionHooks.RunAfterRun(ctx, nil) }},
+	}
+}
+
+// Close hooks are cleanup callbacks. Each gets one attempt whatever an earlier
+// one did: with the sequence panic, success, error, success every hook runs in
+// order, the panic is kept as a structured cleanup error with its payload and
+// stack, and the returned error follows it.
+func TestCloseHooksAttemptEveryCallbackAfterAPanic(t *testing.T) {
+	for _, stage := range hookStages(t.Context()) {
+		if !strings.HasSuffix(stage.name, " close") {
+			continue
+		}
+
+		t.Run(stage.name, func(t *testing.T) {
+			hooks := NewHooks()
+			payload, sentinel := errors.New("hook panicked"), errors.New("hook failed")
+			var calls []int
+
+			// Close hooks unwind in reverse registration order, so the last
+			// registered hook is the first attempt.
+			outcomes := []func() error{
+				func() error { return nil },
+				func() error { return sentinel },
+				func() error { return nil },
+				func() error { panic(payload) },
+			}
+			for i, outcome := range outcomes {
+				stage.register(hooks, func() error {
+					calls = append(calls, len(outcomes)-i)
+
+					return outcome()
+				})
+			}
+
+			var err error
+
+			recovered := func() (recovered any) {
+				defer func() { recovered = recover() }()
+
+				err = stage.run(hooks)
+
+				return nil
+			}()
+			if recovered != nil {
+				t.Fatalf("close hook panic escaped: %v", recovered)
+			}
+
+			if !slices.Equal(calls, []int{1, 2, 3, 4}) {
+				t.Fatalf("attempts = %v, want every hook once in order", calls)
+			}
+
+			failures := err.(interface{ Unwrap() []error }).Unwrap()
+			if len(failures) != 2 || failures[1] != sentinel {
+				t.Fatalf("failures = %v, want the panic followed by the returned error", failures)
+			}
+
+			var cleanupPanic *ownership.CleanupPanic
+			if !errors.As(failures[0], &cleanupPanic) || cleanupPanic.Payload != payload || len(cleanupPanic.Stack) == 0 {
+				t.Fatalf("first failure = %v, want the structured cleanup panic", failures[0])
+			}
+
+			if !errors.Is(err, payload) || !errors.Is(err, sentinel) {
+				t.Fatalf("lost failure identity: %v", err)
+			}
+		})
+	}
+}
+
+// Every other hook is work. Its panic is the caller's outcome and is not
+// converted into a cleanup error.
+func TestWorkHooksPropagatePanics(t *testing.T) {
+	for _, stage := range hookStages(t.Context()) {
+		if strings.HasSuffix(stage.name, " close") {
+			continue
+		}
+
+		t.Run(stage.name, func(t *testing.T) {
+			hooks := NewHooks()
+			payload := errors.New("hook panicked")
+			stage.register(hooks, func() error { panic(payload) })
+
+			recovered := func() (recovered any) {
+				defer func() { recovered = recover() }()
+
+				_ = stage.run(hooks)
+
+				return nil
+			}()
+			if recovered != payload {
+				t.Fatalf("panic = %v, want the hook's own payload", recovered)
+			}
+		})
 	}
 }

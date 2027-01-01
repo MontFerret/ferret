@@ -1,0 +1,3 @@
+fork/exec /tmp/go-build2982391561/b001/vm.test: exec format error
+FAIL	github.com/MontFerret/ferret/v2/pkg/vm	0.000s
+FAIL

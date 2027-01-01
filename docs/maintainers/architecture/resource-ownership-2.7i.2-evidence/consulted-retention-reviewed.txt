@@ -1,0 +1,19 @@
+=== RUN   TestHostAttemptRetentionEvidence
+=== RUN   TestHostAttemptRetentionEvidence/none/1048576
+    host_attempt_retention_test.go:42: sampled_peak_delta=3594008
+    host_attempt_retention_test.go:45: holder_count=0 holder_capacity_bytes=0
+    host_attempt_retention_test.go:50: allocated=67115496 live_delta=5984 released_delta=5968
+=== RUN   TestHostAttemptRetentionEvidence/fixed16/1048576
+    host_attempt_retention_test.go:42: sampled_peak_delta=3570128
+    host_attempt_retention_test.go:45: holder_count=16 holder_capacity_bytes=128
+    host_attempt_retention_test.go:50: allocated=67109360 live_delta=360 released_delta=-376
+=== RUN   TestHostAttemptRetentionEvidence/per_batch/1048576
+    host_attempt_retention_test.go:42: sampled_peak_delta=27140000
+    host_attempt_retention_test.go:45: holder_count=32769 holder_capacity_bytes=303104
+    host_attempt_retention_test.go:50: allocated=68410512 live_delta=17079848 released_delta=5056
+--- PASS: TestHostAttemptRetentionEvidence (0.20s)
+    --- PASS: TestHostAttemptRetentionEvidence/none/1048576 (0.06s)
+    --- PASS: TestHostAttemptRetentionEvidence/fixed16/1048576 (0.05s)
+    --- PASS: TestHostAttemptRetentionEvidence/per_batch/1048576 (0.09s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/vm	0.210s

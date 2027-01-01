@@ -1,0 +1,32 @@
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkCallContextHostLoop         	   10000	     43618 ns/op	    3528 B/op	     140 allocs/op
+BenchmarkCallContextBorrowedHostLoop 	   16162	     21349 ns/op	    3528 B/op	     140 allocs/op
+BenchmarkCancellationSafepoint/HostCallSequence/Background         	   83086	      4858 ns/op	     872 B/op	       7 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkCallContextHostLoop         	   14890	     23088 ns/op	    3528 B/op	     140 allocs/op
+BenchmarkCallContextBorrowedHostLoop 	   18517	     27603 ns/op	    3528 B/op	     140 allocs/op
+BenchmarkCancellationSafepoint/HostCallSequence/Background         	   91376	      4128 ns/op	     872 B/op	       7 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkCallContextHostLoop         	   15436	     23179 ns/op	    3528 B/op	     140 allocs/op
+BenchmarkCallContextBorrowedHostLoop 	   18332	     19517 ns/op	    3528 B/op	     140 allocs/op
+BenchmarkCancellationSafepoint/HostCallSequence/Background         	   75453	      4617 ns/op	     872 B/op	       7 allocs/op
+PASS
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkCallContextHostLoop         	   15013	     25205 ns/op	    3528 B/op	     140 allocs/op
+BenchmarkCallContextBorrowedHostLoop 	   17840	     19824 ns/op	    3528 B/op	     140 allocs/op
+BenchmarkCancellationSafepoint/HostCallSequence/Background         	   93039	      5440 ns/op	     872 B/op	       7 allocs/op
+PASS

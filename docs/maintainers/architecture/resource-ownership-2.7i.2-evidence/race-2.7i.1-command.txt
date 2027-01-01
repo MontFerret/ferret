@@ -1,0 +1,4 @@
+go test -race -count=3 -json -run '(^(TestSuccessfulHost|TestReusableResult|TestRawVM|TestProtectedRetry|TestCancellationBypasses|TestGroupedWaitRelease|TestCleanupContextPreserves|TestRetainedHostAttempts|TestOverlappingCleanupRoutes|TestRunAfterFunc|TestRunHookReplacement|TestHookContextsAndPrimaryErrors|TestExplicitCloseFailure|TestOvertakenStop|TestSessionCloseHookPanic|TestSessionConcurrentCloseAfterHookPanic|TestDebugTermination|TestDebugSessionCloseWorkPanic|TestSealedScope|TestFreshCursorStandalone|TestBuildCollection|TestStagedMaterializer|TestDetachedTerminalCleanup|TestRuntimeForwardsCleanupReporter|TestOutputConsumerPanic|TestPoolConcurrentClose|TestStreamGroupIteratorCloseSeparates))|^TestHostAttempt' \
+  ./pkg/internal/cleanup ./pkg/internal/invocation ./pkg/runtime ./pkg/vm \
+  ./pkg/vm/internal/data ./pkg/engine/internal/host ./pkg/engine/internal/session \
+  ./pkg/engine ./pkg/debugger ./uapi ./test/integration/vm

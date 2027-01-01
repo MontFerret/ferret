@@ -1,0 +1,15 @@
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: AMD EPYC 9V74 80-Core Processor
+                                                  │ /workspace/evidence/sequence-long-reviewed.txt │ /workspace/evidence/sequence-long-final.txt │
+                                                  │                     sec/op                     │           sec/op            vs base         │
+CancellationSafepoint/HostCallSequence/Background                                      4.102µ ± 7%                  3.957µ ± 6%  ~ (p=0.310 n=6)
+
+                                                  │ /workspace/evidence/sequence-long-reviewed.txt │ /workspace/evidence/sequence-long-final.txt │
+                                                  │                      B/op                      │         B/op          vs base               │
+CancellationSafepoint/HostCallSequence/Background                                      1128.0 ± 0%             648.0 ± 0%  -42.55% (p=0.002 n=6)
+
+                                                  │ /workspace/evidence/sequence-long-reviewed.txt │ /workspace/evidence/sequence-long-final.txt │
+                                                  │                   allocs/op                    │      allocs/op       vs base                │
+CancellationSafepoint/HostCallSequence/Background                                       3.000 ± 0%            6.000 ± 0%  +100.00% (p=0.002 n=6)

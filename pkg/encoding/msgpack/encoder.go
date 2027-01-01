@@ -263,10 +263,9 @@ func (enc *encoder) encodeIterable(ctx context.Context, op *codecutil.Operation,
 	}
 
 	list := runtime.NewArray(0)
+	returned := false
 	defer func() {
-		if closeErr := iter.Close(); closeErr != nil {
-			err = errors.Join(err, closeErr)
-		}
+		op.SettleIterator(&iter, returned, &err)
 
 		if err != nil || len(enc.pre) > 0 || len(enc.post) > 0 {
 			// Hooks or host traversal can mutate another collected container.
@@ -292,6 +291,8 @@ func (enc *encoder) encodeIterable(ctx context.Context, op *codecutil.Operation,
 		return true, nil
 	})
 	if err != nil {
+		returned = true
+
 		return err
 	}
 
@@ -299,7 +300,10 @@ func (enc *encoder) encodeIterable(ctx context.Context, op *codecutil.Operation,
 		op.Adopt(list, true)
 	}
 
-	return enc.encodeList(ctx, op, menc, list)
+	err = enc.encodeList(ctx, op, menc, list)
+	returned = true
+
+	return err
 }
 
 func (enc *encoder) encodeRange(ctx context.Context, op *codecutil.Operation, menc *vmmsgpack.Encoder, value *runtime.Range) error {

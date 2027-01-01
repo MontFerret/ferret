@@ -270,3 +270,74 @@ func newTestConfig(t *testing.T) Config {
 		MaxActiveSessions: 1,
 	}
 }
+
+// A panic during construction is not a returned error, but what was acquired
+// before it is rolled back all the same: eligible close hooks and then owned
+// resources, each attempted once. The panic keeps its payload, and the
+// rollback failures, which it leaves no error to carry, go to the configured
+// cleanup reporter once.
+func TestBuildConstructionPanicRollsBackAndReports(t *testing.T) {
+	for _, stage := range []string{"module registration", "init hook"} {
+		t.Run(stage, func(t *testing.T) {
+			payload := errors.New("construction panicked")
+			hookErr, resourceErr := errors.New("close hook failed"), errors.New("resource close failed")
+
+			var (
+				calls    []string
+				reported []error
+			)
+
+			config := newTestConfig(t)
+			config.Host.CleanupReporter = func(err error) { reported = append(reported, err) }
+
+			if err := config.Resources.Own("test", func() error {
+				calls = append(calls, "resource")
+
+				return resourceErr
+			}); err != nil {
+				t.Fatal(err)
+			}
+
+			config.Modules = []module.Module{registrationModule(func(boot module.Bootstrap) error {
+				boot.Hooks().Engine().OnClose(func() error {
+					calls = append(calls, "close hook")
+
+					return hookErr
+				})
+
+				if stage == "module registration" {
+					panic(payload)
+				}
+
+				boot.Hooks().Engine().OnInit(func() error { panic(payload) })
+
+				return nil
+			})}
+
+			recovered := func() (recovered any) {
+				defer func() { recovered = recover() }()
+
+				_, _ = Build(config)
+
+				return nil
+			}()
+			if recovered != payload {
+				t.Fatalf("recovered %v, want the construction payload", recovered)
+			}
+
+			if want := []string{"close hook", "resource"}; !slices.Equal(calls, want) {
+				t.Fatalf("rollback = %v, want %v", calls, want)
+			}
+
+			if len(reported) != 1 || !errors.Is(reported[0], hookErr) || !errors.Is(reported[0], resourceErr) {
+				t.Fatalf("reported %v, want the rollback failures once", reported)
+			}
+
+			// The rollback consumed the resources: a later close of the
+			// manager attempts nothing again.
+			if _ = config.Resources.Close(); len(calls) != 2 {
+				t.Fatalf("a repeated resource close ran cleanup again: %v", calls)
+			}
+		})
+	}
+}

@@ -1,0 +1,81 @@
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/engine
+cpu: AMD EPYC 9V74 80-Core Processor
+                              │ /workspace/evidence/primary/original.txt │ /workspace/evidence/primary/reviewed.txt │ /workspace/evidence/primary/final.txt │
+                              │                  sec/op                  │      sec/op        vs base               │     sec/op      vs base               │
+SessionRun/no_hook                                          2.536µ ±  5%        2.797µ ± 23%  +10.29% (p=0.002 n=6)     2.907µ ± 10%  +14.61% (p=0.002 n=6)
+SessionRun/after_success                                    2.607µ ±  9%        3.069µ ± 11%  +17.70% (p=0.002 n=6)     3.122µ ± 22%  +19.71% (p=0.004 n=6)
+SessionRun/after_failure                                    2.984µ ±  8%        3.492µ ± 11%  +17.01% (p=0.002 n=6)     3.592µ ±  8%  +20.36% (p=0.002 n=6)
+SessionRun/before_replacement                               2.630µ ± 10%        3.166µ ±  7%  +20.36% (p=0.002 n=6)     3.123µ ± 19%  +18.75% (p=0.002 n=6)
+geomean                                                     2.684µ              3.121µ        +16.28%                   3.176µ        +18.34%
+
+                              │ /workspace/evidence/primary/original.txt │ /workspace/evidence/primary/reviewed.txt │ /workspace/evidence/primary/final.txt │
+                              │                   B/op                   │       B/op         vs base               │      B/op       vs base               │
+SessionRun/no_hook                                          1.430Ki ± 0%        1.617Ki ± 0%  +13.11% (p=0.002 n=6)     1.648Ki ± 0%  +15.30% (p=0.002 n=6)
+SessionRun/after_success                                    1.430Ki ± 0%        1.711Ki ± 0%  +19.67% (p=0.002 n=6)     1.742Ki ± 0%  +21.86% (p=0.002 n=6)
+SessionRun/after_failure                                    1.547Ki ± 0%        1.828Ki ± 0%  +18.18% (p=0.002 n=6)     1.859Ki ± 0%  +20.20% (p=0.002 n=6)
+SessionRun/before_replacement                               1.430Ki ± 0%        1.734Ki ± 0%  +21.31% (p=0.002 n=6)     1.766Ki ± 0%  +23.50% (p=0.002 n=6)
+geomean                                                     1.458Ki             1.721Ki       +18.03%                   1.752Ki       +20.17%
+
+                              │ /workspace/evidence/primary/original.txt │ /workspace/evidence/primary/reviewed.txt │ /workspace/evidence/primary/final.txt │
+                              │                allocs/op                 │     allocs/op      vs base               │   allocs/op     vs base               │
+SessionRun/no_hook                                            25.00 ± 0%          27.00 ± 0%   +8.00% (p=0.002 n=6)       27.00 ± 0%   +8.00% (p=0.002 n=6)
+SessionRun/after_success                                      25.00 ± 0%          30.00 ± 0%  +20.00% (p=0.002 n=6)       30.00 ± 0%  +20.00% (p=0.002 n=6)
+SessionRun/after_failure                                      29.00 ± 0%          34.00 ± 0%  +17.24% (p=0.002 n=6)       34.00 ± 0%  +17.24% (p=0.002 n=6)
+SessionRun/before_replacement                                 25.00 ± 0%          31.00 ± 0%  +24.00% (p=0.002 n=6)       31.00 ± 0%  +24.00% (p=0.002 n=6)
+geomean                                                       25.95               30.40       +17.16%                     30.40       +17.16%
+
+pkg: github.com/MontFerret/ferret/v2/pkg/engine/internal/session
+                                      │ /workspace/evidence/primary/original.txt │ /workspace/evidence/primary/reviewed.txt │ /workspace/evidence/primary/final.txt │
+                                      │                  sec/op                  │       sec/op        vs base              │     sec/op      vs base               │
+ProductionMaterialization/json/scalar                               892.0n ± 11%          977.9n ± 8%  +9.63% (p=0.026 n=6)    1011.9n ± 15%  +13.44% (p=0.009 n=6)
+
+                                      │ /workspace/evidence/primary/original.txt │ /workspace/evidence/primary/reviewed.txt │ /workspace/evidence/primary/final.txt │
+                                      │                   B/op                   │       B/op         vs base               │      B/op       vs base               │
+ProductionMaterialization/json/scalar                                 424.0 ± 0%          520.0 ± 0%  +22.64% (p=0.002 n=6)       552.0 ± 0%  +30.19% (p=0.002 n=6)
+
+                                      │ /workspace/evidence/primary/original.txt │ /workspace/evidence/primary/reviewed.txt │ /workspace/evidence/primary/final.txt │
+                                      │                allocs/op                 │     allocs/op      vs base               │   allocs/op     vs base               │
+ProductionMaterialization/json/scalar                                 9.000 ± 0%         10.000 ± 0%  +11.11% (p=0.002 n=6)      10.000 ± 0%  +11.11% (p=0.002 n=6)
+
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+                                                  │ /workspace/evidence/primary/original.txt │ /workspace/evidence/primary/reviewed.txt │ /workspace/evidence/primary/final.txt │
+                                                  │                  sec/op                  │      sec/op       vs base                │    sec/op      vs base                │
+CancellationSafepoint/StraightLine/Background                                   4.776µ ±  4%       4.237µ ±  5%   -11.29% (p=0.002 n=6)    4.357µ ±  8%    -8.76% (p=0.009 n=6)
+CancellationSafepoint/IteratorLoop/Background                                   57.39µ ± 14%       72.03µ ±  7%   +25.53% (p=0.002 n=6)    67.38µ ± 15%         ~ (p=0.065 n=6)
+CancellationSafepoint/HostCallSequence/Background                               1.886µ ±  7%       3.956µ ± 16%  +109.76% (p=0.002 n=6)    3.965µ ± 16%  +110.21% (p=0.002 n=6)
+CallContextHostLoop                                                             17.16µ ±  5%       23.86µ ±  5%   +39.09% (p=0.002 n=6)    20.30µ ± 15%   +18.35% (p=0.002 n=6)
+CallContextBorrowedHostLoop                                                     15.49µ ±  9%       24.68µ ±  7%   +59.31% (p=0.002 n=6)    22.97µ ± 11%   +48.27% (p=0.002 n=6)
+DetachedResultCleanup                                                           174.2n ±  5%       200.6n ± 15%   +15.16% (p=0.002 n=6)    187.1n ±  6%    +7.41% (p=0.004 n=6)
+PoolAcquireRelease/Reuse                                                        40.25n ±  8%       39.80n ±  4%         ~ (p=0.589 n=6)    39.14n ±  6%         ~ (p=0.420 n=6)
+PoolAcquireRelease/Dispose                                                      1.202µ ±  9%       1.198µ ±  8%         ~ (p=0.937 n=6)    1.175µ ± 10%         ~ (p=0.818 n=6)
+geomean                                                                         2.415µ             3.013µ         +24.78%                  2.875µ         +19.06%
+
+                                                  │ /workspace/evidence/primary/original.txt │ /workspace/evidence/primary/reviewed.txt │  /workspace/evidence/primary/final.txt  │
+                                                  │                   B/op                   │     B/op       vs base                   │     B/op      vs base                   │
+CancellationSafepoint/StraightLine/Background                                   0.000 ± 0%        0.000 ± 0%          ~ (p=1.000 n=6) ¹     0.000 ± 0%          ~ (p=1.000 n=6) ¹
+CancellationSafepoint/IteratorLoop/Background                                 12.10Ki ± 0%      12.10Ki ± 0%          ~ (p=1.000 n=6) ¹   12.10Ki ± 0%          ~ (p=1.000 n=6) ¹
+CancellationSafepoint/HostCallSequence/Background                               24.00 ± 0%      1128.00 ± 0%  +4600.00% (p=0.002 n=6)      648.00 ± 0%  +2600.00% (p=0.002 n=6)
+CallContextHostLoop                                                           2.133Ki ± 0%      4.195Ki ± 0%    +96.70% (p=0.002 n=6)     3.227Ki ± 0%    +51.28% (p=0.002 n=6)
+CallContextBorrowedHostLoop                                                   2.117Ki ± 0%      4.195Ki ± 0%    +98.15% (p=0.002 n=6)     3.227Ki ± 0%    +52.40% (p=0.002 n=6)
+DetachedResultCleanup                                                           56.00 ± 0%        56.00 ± 0%          ~ (p=1.000 n=6) ¹     56.00 ± 0%          ~ (p=1.000 n=6) ¹
+PoolAcquireRelease/Reuse                                                        0.000 ± 0%        0.000 ± 0%          ~ (p=1.000 n=6) ¹     0.000 ± 0%          ~ (p=1.000 n=6) ¹
+PoolAcquireRelease/Dispose                                                    2.266Ki ± 0%      2.328Ki ± 0%     +2.76% (p=0.002 n=6)     2.328Ki ± 0%     +2.76% (p=0.002 n=6)
+geomean                                                                                    ²                    +92.46%               ²                   +68.17%               ²
+¹ all samples are equal
+² summaries must be >0 to compute geomean
+
+                                                  │ /workspace/evidence/primary/original.txt │ /workspace/evidence/primary/reviewed.txt │ /workspace/evidence/primary/final.txt │
+                                                  │                allocs/op                 │   allocs/op     vs base                  │  allocs/op   vs base                  │
+CancellationSafepoint/StraightLine/Background                                   0.000 ± 0%         0.000 ± 0%         ~ (p=1.000 n=6) ¹    0.000 ± 0%         ~ (p=1.000 n=6) ¹
+CancellationSafepoint/IteratorLoop/Background                                  1.540k ± 0%        1.540k ± 0%         ~ (p=1.000 n=6) ¹   1.540k ± 0%         ~ (p=1.000 n=6) ¹
+CancellationSafepoint/HostCallSequence/Background                               1.000 ± 0%         3.000 ± 0%  +200.00% (p=0.002 n=6)      6.000 ± 0%  +500.00% (p=0.002 n=6)
+CallContextHostLoop                                                             133.0 ± 0%         137.0 ± 0%    +3.01% (p=0.002 n=6)      141.0 ± 0%    +6.02% (p=0.002 n=6)
+CallContextBorrowedHostLoop                                                     132.0 ± 0%         137.0 ± 0%    +3.79% (p=0.002 n=6)      141.0 ± 0%    +6.82% (p=0.002 n=6)
+DetachedResultCleanup                                                           2.000 ± 0%         2.000 ± 0%         ~ (p=1.000 n=6) ¹    2.000 ± 0%         ~ (p=1.000 n=6) ¹
+PoolAcquireRelease/Reuse                                                        0.000 ± 0%         0.000 ± 0%         ~ (p=1.000 n=6) ¹    0.000 ± 0%         ~ (p=1.000 n=6) ¹
+PoolAcquireRelease/Dispose                                                      20.00 ± 0%         20.00 ± 0%         ~ (p=1.000 n=6) ¹    20.00 ± 0%         ~ (p=1.000 n=6) ¹
+geomean                                                                                    ²                    +15.68%               ²                 +27.06%               ²
+¹ all samples are equal
+² summaries must be >0 to compute geomean

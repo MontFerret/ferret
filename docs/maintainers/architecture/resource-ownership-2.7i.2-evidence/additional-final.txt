@@ -1,0 +1,144 @@
+=== RUN   TestHostAttemptLayout
+    host_attempt_bench_test.go:45: route=32 owned=104 attempt=8 host=104 scope=48 result=72
+--- PASS: TestHostAttemptLayout (0.00s)
+goos: linux
+goarch: amd64
+pkg: github.com/MontFerret/ferret/v2/pkg/vm
+cpu: AMD EPYC 9V74 80-Core Processor
+BenchmarkHostAttemptStorage
+BenchmarkHostAttemptStorage/sites=1/calls=0
+BenchmarkHostAttemptStorage/sites=1/calls=0         	 5090737	        44.48 ns/op	     112 B/op	       1 allocs/op
+BenchmarkHostAttemptStorage/sites=1/calls=1
+BenchmarkHostAttemptStorage/sites=1/calls=1         	 3979262	        58.55 ns/op	     112 B/op	       1 allocs/op
+BenchmarkHostAttemptStorage/sites=1/calls=2
+BenchmarkHostAttemptStorage/sites=1/calls=2         	 1995195	       113.4 ns/op	     240 B/op	       2 allocs/op
+BenchmarkHostAttemptStorage/sites=1/calls=32
+BenchmarkHostAttemptStorage/sites=1/calls=32        	  335293	       646.2 ns/op	     368 B/op	       3 allocs/op
+BenchmarkHostAttemptStorage/sites=1/calls=33
+BenchmarkHostAttemptStorage/sites=1/calls=33        	  335073	       652.4 ns/op	     368 B/op	       3 allocs/op
+BenchmarkHostAttemptStorage/sites=1/calls=34
+BenchmarkHostAttemptStorage/sites=1/calls=34        	  337688	       733.5 ns/op	     496 B/op	       4 allocs/op
+BenchmarkHostAttemptStorage/sites=1/calls=64
+BenchmarkHostAttemptStorage/sites=1/calls=64        	  175914	      1257 ns/op	     624 B/op	       5 allocs/op
+BenchmarkHostAttemptStorage/sites=1/calls=65
+BenchmarkHostAttemptStorage/sites=1/calls=65        	  183771	      1901 ns/op	     624 B/op	       5 allocs/op
+BenchmarkHostAttemptStorage/sites=1/calls=66
+BenchmarkHostAttemptStorage/sites=1/calls=66        	  187612	      1374 ns/op	     752 B/op	       6 allocs/op
+BenchmarkHostAttemptStorage/sites=1/calls=128
+BenchmarkHostAttemptStorage/sites=1/calls=128       	   88220	      2555 ns/op	    1136 B/op	       9 allocs/op
+BenchmarkHostAttemptStorage/sites=1/calls=1024
+BenchmarkHostAttemptStorage/sites=1/calls=1024      	   12080	     19541 ns/op	    8304 B/op	      65 allocs/op
+BenchmarkHostAttemptStorage/sites=1/calls=65536
+BenchmarkHostAttemptStorage/sites=1/calls=65536     	     181	   1292764 ns/op	  524400 B/op	    4097 allocs/op
+BenchmarkHostAttemptStorage/sites=128/calls=0
+BenchmarkHostAttemptStorage/sites=128/calls=0       	 4951618	        49.93 ns/op	     112 B/op	       1 allocs/op
+BenchmarkHostAttemptStorage/sites=128/calls=1
+BenchmarkHostAttemptStorage/sites=128/calls=1       	 3432950	        80.02 ns/op	     112 B/op	       1 allocs/op
+BenchmarkHostAttemptStorage/sites=128/calls=2
+BenchmarkHostAttemptStorage/sites=128/calls=2       	 1644436	       133.3 ns/op	     240 B/op	       2 allocs/op
+BenchmarkHostAttemptStorage/sites=128/calls=32
+BenchmarkHostAttemptStorage/sites=128/calls=32      	  307215	       704.5 ns/op	     368 B/op	       3 allocs/op
+BenchmarkHostAttemptStorage/sites=128/calls=33
+BenchmarkHostAttemptStorage/sites=128/calls=33      	  298105	       679.8 ns/op	     368 B/op	       3 allocs/op
+BenchmarkHostAttemptStorage/sites=128/calls=34
+BenchmarkHostAttemptStorage/sites=128/calls=34      	  340534	       739.7 ns/op	     496 B/op	       4 allocs/op
+BenchmarkHostAttemptStorage/sites=128/calls=64
+BenchmarkHostAttemptStorage/sites=128/calls=64      	  178824	      1307 ns/op	     624 B/op	       5 allocs/op
+BenchmarkHostAttemptStorage/sites=128/calls=65
+BenchmarkHostAttemptStorage/sites=128/calls=65      	  166500	      1289 ns/op	     624 B/op	       5 allocs/op
+BenchmarkHostAttemptStorage/sites=128/calls=66
+BenchmarkHostAttemptStorage/sites=128/calls=66      	  184196	      1330 ns/op	     752 B/op	       6 allocs/op
+BenchmarkHostAttemptStorage/sites=128/calls=128
+BenchmarkHostAttemptStorage/sites=128/calls=128     	   95917	      2488 ns/op	    1136 B/op	       9 allocs/op
+BenchmarkHostAttemptStorage/sites=128/calls=1024
+BenchmarkHostAttemptStorage/sites=128/calls=1024    	   10000	     22028 ns/op	    8304 B/op	      65 allocs/op
+BenchmarkHostAttemptStorage/sites=128/calls=65536
+BenchmarkHostAttemptStorage/sites=128/calls=65536   	     194	   1239288 ns/op	  524400 B/op	    4097 allocs/op
+BenchmarkHostAttemptLateLookup
+BenchmarkHostAttemptLateLookup                      	100000000	         2.012 ns/op	       0 B/op	       0 allocs/op
+BenchmarkHostInvocation
+BenchmarkHostInvocation/sites/0
+BenchmarkHostInvocation/sites/0                     	 1000000	       363.3 ns/op	     136 B/op	       2 allocs/op
+BenchmarkHostInvocation/loop/0
+BenchmarkHostInvocation/loop/0                      	  309726	       751.3 ns/op	     232 B/op	       5 allocs/op
+BenchmarkHostInvocation/sites/1
+BenchmarkHostInvocation/sites/1                     	  873912	       388.0 ns/op	     136 B/op	       2 allocs/op
+BenchmarkHostInvocation/loop/1
+BenchmarkHostInvocation/loop/1                      	  297580	       769.8 ns/op	     232 B/op	       5 allocs/op
+BenchmarkHostInvocation/sites/2
+BenchmarkHostInvocation/sites/2                     	  436227	       574.5 ns/op	     264 B/op	       3 allocs/op
+BenchmarkHostInvocation/loop/2
+BenchmarkHostInvocation/loop/2                      	  226993	      1261 ns/op	     360 B/op	       6 allocs/op
+BenchmarkHostInvocation/sites/32
+BenchmarkHostInvocation/sites/32                    	  127410	      2370 ns/op	     392 B/op	       4 allocs/op
+BenchmarkHostInvocation/loop/32
+BenchmarkHostInvocation/loop/32                     	   40536	      6310 ns/op	     488 B/op	       7 allocs/op
+BenchmarkHostInvocation/sites/33
+BenchmarkHostInvocation/sites/33                    	  111829	      2265 ns/op	     392 B/op	       4 allocs/op
+BenchmarkHostInvocation/loop/33
+BenchmarkHostInvocation/loop/33                     	   37904	      6267 ns/op	     488 B/op	       7 allocs/op
+BenchmarkHostInvocation/sites/34
+BenchmarkHostInvocation/sites/34                    	  106540	      2501 ns/op	     520 B/op	       5 allocs/op
+BenchmarkHostInvocation/loop/34
+BenchmarkHostInvocation/loop/34                     	   35661	      6693 ns/op	     616 B/op	       8 allocs/op
+BenchmarkHostInvocation/sites/64
+BenchmarkHostInvocation/sites/64                    	   65822	      3864 ns/op	     648 B/op	       6 allocs/op
+BenchmarkHostInvocation/loop/64
+BenchmarkHostInvocation/loop/64                     	   21884	     10950 ns/op	     744 B/op	       9 allocs/op
+BenchmarkHostInvocation/sites/65
+BenchmarkHostInvocation/sites/65                    	   67318	      3904 ns/op	     648 B/op	       6 allocs/op
+BenchmarkHostInvocation/loop/65
+BenchmarkHostInvocation/loop/65                     	   21080	     11114 ns/op	     744 B/op	       9 allocs/op
+BenchmarkHostInvocation/sites/66
+BenchmarkHostInvocation/sites/66                    	   61064	      4170 ns/op	     776 B/op	       7 allocs/op
+BenchmarkHostInvocation/loop/66
+BenchmarkHostInvocation/loop/66                     	   20731	     11762 ns/op	     872 B/op	      10 allocs/op
+BenchmarkHostInvocation/sites/128
+BenchmarkHostInvocation/sites/128                   	   31664	      7228 ns/op	    1160 B/op	      10 allocs/op
+BenchmarkHostInvocation/loop/128
+BenchmarkHostInvocation/loop/128                    	   10000	     20122 ns/op	    1256 B/op	      13 allocs/op
+BenchmarkHostInvocation/sites/1024
+BenchmarkHostInvocation/sites/1024                  	    4156	     53112 ns/op	    8328 B/op	      66 allocs/op
+BenchmarkHostInvocation/loop/1024
+BenchmarkHostInvocation/loop/1024                   	    1629	    185434 ns/op	   20720 B/op	    1606 allocs/op
+BenchmarkHostInvocation/long-loop
+BenchmarkHostInvocation/long-loop                   	      50	   7361476 ns/op	 1569010 B/op	  134662 allocs/op
+BenchmarkHostInvocation/callback/borrow
+BenchmarkHostInvocation/callback/borrow             	  590174	       404.0 ns/op	     152 B/op	       3 allocs/op
+BenchmarkHostInvocation/callback/value
+BenchmarkHostInvocation/callback/value              	  881553	       312.7 ns/op	     136 B/op	       2 allocs/op
+BenchmarkHostInvocation/callback/scope
+BenchmarkHostInvocation/callback/scope              	  910690	       378.8 ns/op	     200 B/op	       4 allocs/op
+BenchmarkHostInvocation/callback/private
+BenchmarkHostInvocation/callback/private            	  217897	      1127 ns/op	     632 B/op	      15 allocs/op
+BenchmarkHostInvocation/callback/failure
+BenchmarkHostInvocation/callback/failure            	  129442	      1720 ns/op	     480 B/op	      17 allocs/op
+BenchmarkHostInvocation/callback/protected
+BenchmarkHostInvocation/callback/protected          	 1000000	       381.8 ns/op	     136 B/op	       2 allocs/op
+BenchmarkHostInvocation/callback/retry
+BenchmarkHostInvocation/callback/retry              	  486873	       744.6 ns/op	     264 B/op	       3 allocs/op
+BenchmarkHostInvocation/callback/recovered
+BenchmarkHostInvocation/callback/recovered          	  314727	      1081 ns/op	     312 B/op	      10 allocs/op
+BenchmarkHostInvocation/parent/cancelable
+BenchmarkHostInvocation/parent/cancelable           	  897813	       626.7 ns/op	     136 B/op	       2 allocs/op
+BenchmarkHostInvocation/parent/value
+BenchmarkHostInvocation/parent/value                	 1000000	       401.2 ns/op	     136 B/op	       2 allocs/op
+BenchmarkHostInvocation/parent/canceled
+BenchmarkHostInvocation/parent/canceled             	  130784	      1842 ns/op	     480 B/op	      17 allocs/op
+BenchmarkHostInvocation/retention/bounded
+BenchmarkHostInvocation/retention/bounded           	   20980	     11707 ns/op	    1256 B/op	      13 allocs/op
+BenchmarkHostInvocation/retention/sparse
+BenchmarkHostInvocation/retention/sparse            	   24441	     11761 ns/op	    1256 B/op	      13 allocs/op
+BenchmarkHostInvocation/retention/complete
+BenchmarkHostInvocation/retention/complete          	   20582	     11487 ns/op	    1256 B/op	      13 allocs/op
+BenchmarkHostInvocation/production
+BenchmarkHostInvocation/production                  	   23467	     11023 ns/op	    1336 B/op	      14 allocs/op
+BenchmarkHostInvocation/sparse-zero
+BenchmarkHostInvocation/sparse-zero                 	  892364	       682.7 ns/op	     136 B/op	       2 allocs/op
+BenchmarkHostInvocation/short-circuit
+BenchmarkHostInvocation/short-circuit               	 1000000	       323.5 ns/op	     136 B/op	       2 allocs/op
+BenchmarkHostInvocation/sparse-1
+BenchmarkHostInvocation/sparse-1                    	  758427	       758.6 ns/op	     136 B/op	       2 allocs/op
+BenchmarkHostInvocation/sparse-2
+BenchmarkHostInvocation/sparse-2                    	  566121	       891.1 ns/op	     264 B/op	       3 allocs/op
+PASS

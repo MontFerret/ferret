@@ -28,7 +28,10 @@ func TestDetachedTerminalCleanup(t *testing.T) {
 					ctx := t.Context()
 					primary, secondary := errors.New("marshal"), errors.New("release")
 					var opens, reads, closes int
-					engine, err := ferret.New(ferret.WithFunctionsRegistrar(func(ns runtime.Namespace) {
+					var reported []error
+					engine, err := ferret.New(ferret.WithCleanupErrorReporter(func(err error) {
+						reported = append(reported, err)
+					}), ferret.WithFunctionsRegistrar(func(ns runtime.Namespace) {
 						ns.Function().A0().Add("OPEN", func(runtime.CallContext) (runtime.Value, error) {
 							opens++
 							return &terminalResource{runtime.String("open"), func() ([]byte, error) {
@@ -125,7 +128,27 @@ func TestDetachedTerminalCleanup(t *testing.T) {
 						if caught != primary {
 							t.Fatalf("propagated %v", caught)
 						}
+						// The panic leaves no error result, so the release
+						// failure of the guard that closed the result goes
+						// to the cleanup reporter, once.
+						if cleanup == "success" {
+							if len(reported) != 0 {
+								t.Fatalf("reported %v without a cleanup failure", reported)
+							}
+							return
+						}
+						if len(reported) != 1 || !errors.Is(reported[0], secondary) {
+							t.Fatalf("reported %v, want the release failure once", reported)
+						}
+						var fault *runtime.CleanupPanic
+						if errors.As(reported[0], &fault) != (cleanup == "panic") {
+							t.Fatalf("reported %v for cleanup %s", reported[0], cleanup)
+						}
 						return
+					}
+					// A failure that has an error result is not reported too.
+					if len(reported) != 0 {
+						t.Fatalf("returned failure was also reported: %v", reported)
 					}
 					if caught != nil || errors.Is(err, primary) != (outcome == "error") || errors.Is(err, secondary) != (cleanup != "success") {
 						t.Fatalf("err=%v panic=%v", err, caught)

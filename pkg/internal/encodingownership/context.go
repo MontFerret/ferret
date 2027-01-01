@@ -5,17 +5,13 @@ package encodingownership
 import (
 	"context"
 
+	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
 type (
-	valueAdopterKey        struct{}
-	explicitTraversal      struct{}
-	afterFuncHook          interface{ AfterFunc(func()) func() bool }
-	traversalWithAfterFunc struct {
-		context.Context
-		afterFuncHook
-	}
+	valueAdopterKey   struct{}
+	explicitTraversal struct{}
 )
 
 // WithValueAdopter lends adopt to codecs for this materialization only. Codecs
@@ -28,7 +24,7 @@ func WithValueAdopter(ctx context.Context, adopt func(runtime.Value, bool)) cont
 		return nil
 	}
 
-	return context.WithValue(ctx, valueAdopterKey{}, adopt)
+	return cleanup.PreserveAfterFunc(context.WithValue(ctx, valueAdopterKey{}, adopt), ctx)
 }
 
 // TraversalFromContext reads the operation policy once at codec entry.
@@ -49,9 +45,5 @@ func WithExplicitTraversal(ctx context.Context) context.Context {
 	if ctx == nil {
 		return nil
 	}
-	marked := context.WithValue(ctx, valueAdopterKey{}, explicitTraversal{})
-	if parent, ok := ctx.(afterFuncHook); ok {
-		return traversalWithAfterFunc{marked, parent}
-	}
-	return marked
+	return cleanup.PreserveAfterFunc(context.WithValue(ctx, valueAdopterKey{}, explicitTraversal{}), ctx)
 }

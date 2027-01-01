@@ -6,6 +6,7 @@ import (
 
 	"github.com/MontFerret/ferret/v2/pkg/bytecode"
 	"github.com/MontFerret/ferret/v2/pkg/diagnostics"
+	"github.com/MontFerret/ferret/v2/pkg/internal/cleanup"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 	"github.com/MontFerret/ferret/v2/pkg/source"
 	"github.com/MontFerret/ferret/v2/pkg/vm/internal/frame"
@@ -45,8 +46,9 @@ func WrapRuntimeError(program *bytecode.Program, pc int, callStack []frame.Trace
 		return nil
 	}
 
+	work := cleanup.WorkError(err)
 	var runtimeSet *RuntimeErrorSet
-	if errors.As(err, &runtimeSet) && runtimeSet != nil {
+	if errors.As(work, &runtimeSet) && runtimeSet != nil {
 		for _, item := range runtimeSet.Errors() {
 			attachCallStack(item, program, callStack)
 		}
@@ -56,7 +58,7 @@ func WrapRuntimeError(program *bytecode.Program, pc int, callStack []frame.Trace
 
 	var runtimeError *RuntimeError
 
-	if errors.As(err, &runtimeError) {
+	if errors.As(work, &runtimeError) {
 		attachCallStack(runtimeError, program, callStack)
 
 		return err
@@ -64,10 +66,11 @@ func WrapRuntimeError(program *bytecode.Program, pc int, callStack []frame.Trace
 
 	var wpErrorSet *WarmupErrorSet
 
-	if errors.As(err, &wpErrorSet) {
+	if errors.As(work, &wpErrorSet) {
+		failures := cleanup.ReturnedFailures(err)
 		if wpErrorSet.Size() == 1 {
 			wer := wpErrorSet.First()
-			return ToRuntimeError(program, wer.PC+1, nil, wer.Cause)
+			return cleanup.WithFailures(ToRuntimeError(program, wer.PC+1, nil, wer.Cause), failures)
 		}
 
 		errs := NewRuntimeErrorSet(wpErrorSet.Size())
@@ -78,22 +81,10 @@ func WrapRuntimeError(program *bytecode.Program, pc int, callStack []frame.Trace
 			errs.Add(ToRuntimeError(program, wer.PC+1, nil, wer.Cause))
 		}
 
-		return errs
+		return cleanup.WithFailures(errs, failures)
 	}
 
 	return ToRuntimeError(program, pc, callStack, err)
-}
-
-// WrapRuntimeErrorWithCleanup classifies the primary failure independently of
-// cleanup. Preserve the entire original error tree on a newly built diagnostic
-// even when classification normally reduces the cause to a category.
-func WrapRuntimeErrorWithCleanup(program *bytecode.Program, pc int, callStack []frame.TraceEntry, primary, cleanup error) error {
-	wrapped := WrapRuntimeError(program, pc, callStack, primary)
-	if diagnostic, ok := wrapped.(*RuntimeError); ok && diagnostic != primary {
-		diagnostic.Cause = primary
-	}
-
-	return errors.Join(wrapped, cleanup)
 }
 
 func RuntimeErrorFromPanic(program *bytecode.Program, pc int, callStack []frame.TraceEntry, r any) error {
@@ -117,6 +108,15 @@ func RuntimeErrorFromPanic(program *bytecode.Program, pc int, callStack []frame.
 func ToRuntimeError(program *bytecode.Program, pc int, callStack []frame.TraceEntry, err error) *RuntimeError {
 	if err == nil {
 		return nil
+	}
+
+	original := err
+	err = cleanup.WorkError(err)
+	if err == nil {
+		return newRuntimeErrorWithSpec(program, callStack, runtimeDiagnosticSpec{
+			Cause: original, Kind: UncaughtError, Span: SpanAt(program, pc-1),
+			Message: fallbackRuntimeMessage(original),
+		})
 	}
 
 	var runtimeError *RuntimeError
@@ -293,9 +293,9 @@ func ToRuntimeError(program *bytecode.Program, pc int, callStack []frame.TraceEn
 		spec.Cause = cause
 	}
 
-	if _, joined := err.(interface{ Unwrap() []error }); hasArg && joined {
+	if _, joined := err.(interface{ Unwrap() []error }); cleanup.HasFailures(original) || hasArg && joined {
 		// Retain cleanup siblings without changing ordinary diagnostics' normalized causes.
-		spec.Cause = err
+		spec.Cause = original
 	}
 
 	return newRuntimeErrorWithSpec(program, callStack, spec)
