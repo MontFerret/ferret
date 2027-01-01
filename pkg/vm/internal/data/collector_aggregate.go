@@ -9,6 +9,7 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/bytecode"
 	ferretencoding "github.com/MontFerret/ferret/v2/pkg/encoding"
 	"github.com/MontFerret/ferret/v2/pkg/encoding/json"
+	"github.com/MontFerret/ferret/v2/pkg/internal/jsonview"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -148,6 +149,10 @@ func (c *AggregateCollector) Length(_ context.Context) (runtime.Int, error) {
 }
 
 func (c *AggregateCollector) MarshalJSON() ([]byte, error) {
+	return ferretencoding.EncodeBytes(context.Background(), json.Default, c)
+}
+
+func (c *AggregateCollector) JSONView(jsonview.Access) runtime.Map {
 	obj := runtime.NewObject()
 
 	if c.hasData {
@@ -164,7 +169,7 @@ func (c *AggregateCollector) MarshalJSON() ([]byte, error) {
 		}
 	}
 
-	return ferretencoding.EncodeBytes(context.Background(), json.Default, obj)
+	return obj
 }
 
 func (c *AggregateCollector) String() string {

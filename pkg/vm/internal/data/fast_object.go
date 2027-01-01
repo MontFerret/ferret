@@ -310,21 +310,3 @@ func (t *FastObject) forEachKV(fn func(key string, val runtime.Value)) {
 		fn(key, val)
 	}
 }
-
-func (t *FastObject) toMap() runtime.Map {
-	if t.shape == nil {
-		return t.dict.Copy().(*runtime.Object)
-	}
-
-	obj := runtime.NewObject()
-
-	for idx, key := range t.shape.names {
-		if t.slots[idx] == nil {
-			continue
-		}
-
-		obj.SetString(key, t.slots[idx])
-	}
-
-	return obj
-}

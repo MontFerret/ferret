@@ -114,6 +114,22 @@ func (op *Operation) HasValueAdopter() bool {
 	return ok
 }
 
+// SuspendAdoption stops reporting discovered values until the returned context
+// is passed to ResumeAdoption. Cancellation sampling continues across both calls.
+func (op *Operation) SuspendAdoption() context.Context {
+	previous := op.ctx
+	if ctx, ok := previous.(*adopterContext); ok {
+		op.ctx = ctx.Context
+	}
+
+	return previous
+}
+
+// ResumeAdoption restores the context returned by SuspendAdoption.
+func (op *Operation) ResumeAdoption(previous context.Context) {
+	op.ctx = previous
+}
+
 // Adopt registers a visit, optionally discovering concrete stored descendants.
 // Acquisition boundaries and abandoned containers request discovery; ordinary
 // recursive visits register directly to keep hook-free traversal linear.

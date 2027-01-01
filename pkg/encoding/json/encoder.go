@@ -14,6 +14,7 @@ import (
 
 	"github.com/MontFerret/ferret/v2/pkg/encoding"
 	"github.com/MontFerret/ferret/v2/pkg/encoding/internal/codecutil"
+	"github.com/MontFerret/ferret/v2/pkg/internal/jsonview"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -27,6 +28,7 @@ type (
 
 	encodeState struct {
 		scratch []byte
+		nesting nesting
 		writer  codecutil.Writer
 		number  [32]byte
 	}
@@ -54,7 +56,11 @@ func (enc *encoder) encodeValue(ctx context.Context, state *encodeState, value r
 	if value == nil || value == runtime.None {
 		err = state.writeText("null")
 	} else if marshaler, ok := value.(json.Marshaler); ok {
-		err = state.writeMarshaler(marshaler)
+		if viewer, ok := value.(jsonview.Viewer); ok {
+			err = state.encodeView(ctx, viewer)
+		} else {
+			err = state.writeMarshaler(marshaler)
+		}
 	} else {
 		switch v := value.(type) {
 		case runtime.Boolean:
@@ -119,7 +125,7 @@ func (enc *encoder) encodeValue(ctx context.Context, state *encodeState, value r
 func (enc *encoder) encodeAny(state *encodeState, value any) error {
 	switch v := value.(type) {
 	case json.RawMessage:
-		return state.write(v)
+		return state.writeOutput(v)
 	case string:
 		return state.writeJSONString(v)
 	case []byte:
@@ -141,10 +147,16 @@ func (enc *encoder) encodeAny(state *encodeState, value any) error {
 		return err
 	}
 
-	return state.write(out)
+	return state.writeOutput(out)
 }
 
 func (enc *encoder) encodeMap(ctx context.Context, state *encodeState, value runtime.Map) error {
+	if err := state.nesting.enter(value); err != nil {
+		return err
+	}
+
+	defer state.nesting.leave()
+
 	if err := state.writer.WriteByte('{'); err != nil {
 		return err
 	}
@@ -195,6 +207,12 @@ func (enc *encoder) encodeMap(ctx context.Context, state *encodeState, value run
 }
 
 func (enc *encoder) encodeList(ctx context.Context, state *encodeState, value runtime.List) error {
+	if err := state.nesting.enter(value); err != nil {
+		return err
+	}
+
+	defer state.nesting.leave()
+
 	length, err := value.Length(ctx)
 	if err != nil {
 		return err
@@ -230,6 +248,12 @@ func (enc *encoder) encodeList(ctx context.Context, state *encodeState, value ru
 }
 
 func (enc *encoder) encodeIterable(ctx context.Context, state *encodeState, value runtime.Iterable) (err error) {
+	if err := state.nesting.enter(value); err != nil {
+		return err
+	}
+
+	defer state.nesting.leave()
+
 	if err := state.writer.WriteByte('['); err != nil {
 		return err
 	}
@@ -275,6 +299,12 @@ func (enc *encoder) encodeIterable(ctx context.Context, state *encodeState, valu
 }
 
 func (enc *encoder) encodeRange(ctx context.Context, state *encodeState, value *runtime.Range) error {
+	if err := state.nesting.enter(value); err != nil {
+		return err
+	}
+
+	defer state.nesting.leave()
+
 	length, err := value.Length(ctx)
 	if err != nil {
 		return err
@@ -374,7 +404,33 @@ func (state *encodeState) writeMarshaler(marshaler json.Marshaler) error {
 		return err
 	}
 
+	return state.writeOutput(out)
+}
+
+// writeOutput writes JSON produced outside the traversal. An opaque marshaler
+// that calls a codec itself starts an independent operation, so only the
+// nesting of what it returns can be limited here.
+func (state *encodeState) writeOutput(out []byte) error {
+	if err := state.nesting.checkOutput(out); err != nil {
+		return err
+	}
+
 	return state.write(out)
+}
+
+// encodeView traverses a VM-owned object within the current operation. It keeps
+// the boundary of the MarshalJSON call it replaces: user hooks and resource
+// adoption see the object itself but not its descendants.
+func (state *encodeState) encodeView(ctx context.Context, viewer jsonview.Viewer) error {
+	op := &state.writer.Op
+	if err := op.Check(); err != nil {
+		return err
+	}
+
+	previous := op.SuspendAdoption()
+	defer op.ResumeAdoption(previous)
+
+	return defaultEncoder.encodeMap(ctx, state, viewer.JSONView(jsonview.Access{}))
 }
 
 func (state *encodeState) numberBuffer() []byte {

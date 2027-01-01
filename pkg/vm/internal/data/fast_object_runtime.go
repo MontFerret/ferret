@@ -8,11 +8,16 @@ import (
 
 	ferretencoding "github.com/MontFerret/ferret/v2/pkg/encoding"
 	"github.com/MontFerret/ferret/v2/pkg/encoding/json"
+	"github.com/MontFerret/ferret/v2/pkg/internal/jsonview"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
 func (t *FastObject) MarshalJSON() ([]byte, error) {
-	return ferretencoding.EncodeBytes(context.Background(), json.Default, t.toMap())
+	return ferretencoding.EncodeBytes(context.Background(), json.Default, t)
+}
+
+func (t *FastObject) JSONView(jsonview.Access) runtime.Map {
+	return t
 }
 
 func (t *FastObject) String() string {

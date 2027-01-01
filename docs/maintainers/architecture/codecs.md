@@ -192,6 +192,47 @@ identities and result/session cleanup ordering remain
 intact. Collected data survives codec scratch reuse and result/session closure.
 Query execution, record iteration, and the output lifecycle are unchanged.
 
+## JSON nesting
+
+The JSON codec limits how many arrays and objects are open at once, and applies
+one limit to encoding and decoding. A scalar root has depth zero. Every open
+container adds one, including an empty one; native ranges and iterables count as
+arrays. MessagePack has no such limit.
+
+`json.Default` and the zero `Codec` use `json.DefaultMaxDepth`, which equals the
+ceiling `json.MaxDepthLimit` of 10,000. That is the nesting `encoding/json`
+itself accepts, so encoded documents pass standard validation and documents that
+standard tools accept keep decoding. Earlier versions could encode deeper values,
+which standard validation then rejected. Hosts choose a lower limit when they
+construct a codec:
+
+```go
+codec, err := json.New(json.WithMaxDepth(256))
+```
+
+Limits below 1 or above the ceiling return an error wrapping
+`runtime.ErrInvalidArgument`. Configuration is immutable, codecs derived through
+`EncodeWith` and `DecodeWith` keep it, and a codec can be shared by concurrent
+calls. A registered codec carries its limit to every consumer that resolves it
+from the context. `ENCODING::JSON_PARSE`, `ENCODING::JSON_STRINGIFY` and HTTP
+request bodies do so, return lookup errors, and use `json.Default` only when the
+context has no registry.
+
+Exceeding the limit returns `json.ErrMaxDepthExceeded`. When the encoder reaches
+the limit with the same container open twice, it returns `json.ErrCyclicValue`
+instead. Repeated references in an acyclic value are not cycles. Containers are
+identified by pointer, so a cycle longer than the limit, or one through host
+values that are recreated on each access, is reported as excessive depth. Either
+failure can leave a written prefix.
+
+VM objects and the global aggregate collector, which can hold arbitrary values,
+are traversed within the current operation, so their levels count and they
+receive the operation's context and cancellation.
+User hooks and resource discovery see the value itself but not its descendants.
+Output from other `MarshalJSON` methods, `RawMessage`, and the `json.Marshal`
+fallback is measured before it is written. Recursion inside a host marshaler,
+including one that calls a codec again, is outside the codec's control.
+
 ## Performance evidence
 
 JSON/MessagePack encoding and decoding, borrowed I/O, iterator ownership, and

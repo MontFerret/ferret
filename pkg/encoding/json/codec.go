@@ -28,6 +28,8 @@ type (
 	codecConfig struct {
 		encoder
 		decoder
+		// maxDepth is zero until configured, which selects DefaultMaxDepth.
+		maxDepth int
 	}
 )
 
@@ -39,6 +41,24 @@ var (
 
 	encodePool = sync.Pool{New: func() any { return &encodeState{} }}
 )
+
+// New creates a codec with the given options. The result is immutable and safe
+// for concurrent use, and codecs derived from it keep its configuration.
+func New(opts ...Option) (Codec, error) {
+	config := &codecConfig{}
+
+	for _, opt := range opts {
+		if opt == nil {
+			continue
+		}
+
+		if err := opt(config); err != nil {
+			return Codec{}, err
+		}
+	}
+
+	return Codec{config: config}, nil
+}
 
 func (Codec) ContentType() string {
 	return ContentType
@@ -107,6 +127,7 @@ func (c Codec) Encode(ctx context.Context, dst io.Writer, value runtime.Value) e
 
 	state := encodePool.Get().(*encodeState)
 	state.writer = codecutil.Writer{Dst: dst, Op: op}
+	state.nesting.limit = c.maxDepth()
 
 	defer func() {
 		state.writer = codecutil.Writer{}
@@ -157,7 +178,7 @@ func (c Codec) Decode(ctx context.Context, src io.Reader) (runtime.Value, error)
 	dec := json.NewDecoder(reader.Input())
 	dec.UseNumber()
 
-	value, err := configured.decodeValue(ctx, &reader.Op, dec)
+	value, err := configured.decodeValue(ctx, &reader.Op, dec, c.maxDepth())
 	if readErr := reader.Error(); readErr != nil && !errors.Is(err, readErr) {
 		err = errors.Join(err, readErr)
 	}
@@ -185,6 +206,14 @@ func (c Codec) DecodeWith() encoding.DecoderConfigurer {
 	return &decoderConfigurer{
 		codec: c,
 	}
+}
+
+func (c Codec) maxDepth() int {
+	if c.config == nil || c.config.maxDepth == 0 {
+		return DefaultMaxDepth
+	}
+
+	return c.config.maxDepth
 }
 
 func (enc *encoder) bufferForRootString(op *codecutil.Operation, dst io.Writer) *bytes.Buffer {
