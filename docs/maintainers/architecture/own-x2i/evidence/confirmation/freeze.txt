@@ -1,0 +1,61 @@
+Tue Dec 15 14:18:37 UTC 2026
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+machdep.cpu.brand_string: Apple M2 Max
+hw.memsize: 103079215104
+hw.logicalcpu: 12
+hw.physicalcpu: 12
+vm.loadavg: { 1.29 1.91 2.12 }
+Now drawing from 'AC Power'
+go version go1.27.4 darwin/arm64
+Apple clang version 21.0.0 (clang-2100.5.3.3)
+GOMAXPROCS=2 GOGC=100 CGO_ENABLED=1 GOWORK=off GOTOOLCHAIN=local GOPROXY=off GOFLAGS=
+go test -c -trimpath -o <arm>-<tier>.test ./pkg/x2fbench
+lab run <final> 1200s confirm
+16 rounds fresh processes, 150ms/row, 120s/process, G C NG dup=C NC; paired within round
+Only if triggered under confirmation.md: lab run <final> 300s followup <one-row>, 16 rounds at 600ms/row
+SHA-256
+679f16d505b22930931e6334e24b029f23d3d8e05d80490a91448a3096d7d807  evidence/survey/freeze.txt
+fdbaa37b8a040bd08892401d14193fa2a37e5736b1b658121c5e293102410c5d  evidence/qualification/trees.txt
+89e9b7eb28ec39a74f84c3171cde252d553c3b8299a3142b2fdbac7c843cff28  trials/2/trial.patch
+34f63af1e77710da7bd519c9a31d3556e5106fc0e4df197e92fd33e4a38db16f  proposals.md
+9d8a26798c882538a6dddfe7105b98b38a3fc2308d6ae97ef4a928bcc2de58e4  confirmation.md
+9206c70bf5f85e95935d0d2bbc5c49f979d49c3b432c5aeca713b54158e077d2  workloads.md
+94902149d3eef998a97b55c9864e91f83f3afb26324a2f845560db0744d5f296  evidence/confirmation/build.txt
+59fe927a59e1a1d48a06135f98d3bfc16b28c03e548f438fbdffc3d35267c9bc  lab
+886e0ec52082b1a4195f5a0dff62ba4ed89d8e60f9c0547309e07e806da4c779  entry_test.go
+2831b278967eb3e8164e4b05544fbc188689d06d4d559c9dedfad9abf2e43c08  C-audit.test
+1a9035f4983927b2e44542cb33b6179094e717fa7a125a1735be751e436c66d5  C-timed.test
+f6a88c46b3e426cfa1d047559231a3d69384ebd287ad93c73ea3a426b0793f6c  G-audit.test
+150e4e519805143c5609aa7f07e2f8459c1e45d5621747d20ee63d9d3aadce5d  G-timed.test
+6d369fbcf88de426c43c4913e73ba99ad936fbf6cfa6a539c8f44edefb4bd707  NC-audit.test
+b7ca8ca59c083b3a41edba28667c91bc824656fec746877098062d5e11fea39f  NC-timed.test
+f5d98dd35adb9580567c60ec290a1234977eccd1d985e0586682f045b7ae527a  NG-audit.test
+41db3e965dc5806efeb15c0d9538edcfe3031e08fe941d0dab108fcfda8c46ba  NG-timed.test
+analyze.go: OK
+analyze_test.go: OK
+audit.go: OK
+build.go: OK
+campaign.go: OK
+main.go: OK
+matrix.go: OK
+go.mod: OK
+internal/corpus/rows.go: OK
+testdata/app_test.go: OK
+testdata/counters.go: OK
+testdata/errors_test.go: OK
+testdata/inputs_test.go: OK
+testdata/layout.go: OK
+testdata/memory_test.go: OK
+testdata/nowork_test.go: OK
+testdata/owned_test.go: OK
+testdata/plain_test.go: OK
+testdata/query_test.go: OK
+testdata/source_test.go: OK
+testdata/work_test.go: OK
+common_test.go: OK
+ordinary_test.go: OK
+x2f_test.go: OK
+private_test.go: OK
+candidate_test.go: OK

@@ -1,0 +1,38 @@
+== G minimum
+Tue Dec 15 14:10:51 UTC 2026
+go version go1.26.0 darwin/arm64
+darwin
+arm64
+1
+go build ./pkg/... passed
+go test -c seven packages passed
+Tue Dec 15 14:11:14 UTC 2026
+== G linux386
+Tue Dec 15 14:11:14 UTC 2026
+go version go1.27.4 darwin/arm64
+linux
+386
+0
+go build ./pkg/... passed
+go vet six packages passed
+go test -c seven packages passed
+Tue Dec 15 14:11:38 UTC 2026
+== C minimum
+Tue Dec 15 14:11:38 UTC 2026
+go version go1.26.0 darwin/arm64
+darwin
+arm64
+1
+go build ./pkg/... passed
+go test -c seven packages passed
+Tue Dec 15 14:11:48 UTC 2026
+== C linux386
+Tue Dec 15 14:11:48 UTC 2026
+go version go1.27.4 darwin/arm64
+linux
+386
+0
+go build ./pkg/... passed
+go vet six packages passed
+go test -c seven packages passed
+Tue Dec 15 14:11:58 UTC 2026

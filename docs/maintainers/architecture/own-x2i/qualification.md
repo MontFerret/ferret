@@ -1,0 +1,25 @@
+# Qualification against G
+
+The [source digests](evidence/qualification/trees.txt) match the pinned [G, NG and MG sources](evidence/reference/sources.txt) for all three inherited exports. Applying the [single patch](trials/2/trial.patch) to clean G reproduced the entire screened C tree. Applying it independently to NG and MG produced NC and MC. The [only C-to-NC change](evidence/qualification/nc.patch) disables automatic scopes. No generated tree is part of the repository build.
+
+## Behavioral checks
+
+| Selection | G | C | Result |
+|---|---|---|---|
+| Focused, three packages | [67 top, 196 leaves](evidence/qualification/G/qualification.txt) | [68 top, 197 leaves](evidence/qualification/C/qualification.txt) | [217 matching cases](evidence/qualification/compare-focus.txt), only added case TestSpareAfterJoin passed |
+| Race × 3 | [195 top passes](evidence/qualification/G/race.txt) | [198 top passes](evidence/qualification/C/race.txt) | Retention and LiveChurn omitted here and passed normally |
+| X2h separate overlay | [Normal](evidence/qualification/G/witness.txt) · [race](evidence/qualification/G/witness-race.txt) | [Normal](evidence/qualification/C/witness.txt) · [race](evidence/qualification/C/witness-race.txt) | Missing, root and scope passed once normally and three times under race per arm |
+| JSON and legacy materialization | [4 top passes](evidence/qualification/G/compat.txt) | [4 top passes](evidence/qualification/C/compat.txt) | All passed |
+| Broader | [Events](evidence/qualification/G/X.jsonl.gz) | [Events](evidence/qualification/C/X.jsonl.gz) | **Both exit 1**. [7,743 identical cases](evidence/qualification/compare-X.txt), 87 failing top-level tests, 293 failing leaves, 16 skipped leaves |
+| Migrated | [Events](evidence/qualification/G/M.jsonl.gz) | [Events](evidence/qualification/C/M.jsonl.gz) | Both exit 0. [133 identical cases](evidence/qualification/compare-M.txt), 19 top passes, 122 passing leaves and one skipped leaf |
+
+G ran first. No inherited test or assertion changed for C. This includes the six eager/lazy borrow-before-return, borrow-during-use and opaque-forward cases in TestX2eSettlementRight. None, Basic and Full remain in the VM guard, opening failure, structural nesting and reuse tests. The suite retains cancellation ancestry, pending rollback, terminal joining, publication, result busy and first conversion, refusal, guard installation, full integer limit, early release and host JSON checks. See the [new risk and witness](design.md) and [G](evidence/qualification/G/focus.jsonl.gz) and [C](evidence/qualification/C/focus.jsonl.gz) focused event streams.
+
+Historical G to fresh G gave zero differences for [broader](evidence/qualification/drift-X.txt) and [migrated](evidence/qualification/drift-M.txt) cases. X2g's checker compares case identities, outcomes and normalized failing leaf text, ignoring durations, addresses, export roots and goroutine numbers. Reapplying it to the sanitized archives reproduced the reports. Both inventories ([G](evidence/qualification/G/inventory.tsv), [C](evidence/qualification/C/inventory.tsv)) using the same [fresh B0](evidence/qualification/B0.jsonl.gz) matched [X2f's inventory](https://github.com/MontFerret/ferret/blob/bf7fc3f25af78b77f440b6dac0f16007ea09a05f/docs/maintainers/architecture/own-x2f/evidence/regressions.tsv) byte for byte. The migrated selection covers only its declared routes. Historical integration failures remain open.
+
+## Exports, static checks and platforms
+
+- X2f's compiled inventory and external author tests passed on [G](evidence/qualification/G/api.txt) and [C](evidence/qualification/C/api.txt). All 1,759 entries including fields and method sets agree. Alpha.64 and B0 agree on 1,733 entries. Both research arms share 29 additions and only the inherited removals of `Result.AdoptValue`, `Result.AdoptCloser` and `Materialized[T].Closers`. No new public obligations.
+- [Nested tests and vet](evidence/qualification/research.txt) passed. Focused generated vet exited 1 with the same four VM debug copylock reports as historical G on both [G](evidence/qualification/G/vet.txt) and [C](evidence/qualification/C/vet.txt). Full generated `go vet ./...` also exited 1 with [190 G diagnostics](evidence/qualification/G/vet-all.txt) identical to [190 C diagnostics](evidence/qualification/C/vet-all.txt). These include 184 unreachable-code reports in the generated parser and six lock copies including the four VM reports.
+- [Compile checks](evidence/qualification/compile.txt) passed on both exports. Go 1.26.0 darwin/arm64 and Go 1.27.4 linux/386 built all packages under pkg and compiled seven test binaries each. Six-package linux/386 vet passed. These binaries were not executed. All behavioral and timing observations used Go 1.27.4 darwin/arm64.
+- First-trial checks stopped after the layout miss. No trial 3, producer migration, historical requalification, non-host execution, root production build or shipping assessment. NG and NC are acquisition-free diagnostic controls only.

@@ -1,0 +1,10 @@
+diff --git a/entry_test.go b/wrapper_test.go
+index de4e36f..4fd05c3 100644
+--- a/entry_test.go
++++ b/wrapper_test.go
+@@ -48 +48 @@ func TestWrappedEntry(t *testing.T) {
+-				if child.up != &enclosing || child.r != root || child.parent != ctx {
++				if child.origin().s != &enclosing || child.origin().r != root || child.parent.(*forwarding).Context != ctx {
+@@ -69 +69 @@ func TestWrappedEntry(t *testing.T) {
+-			if forwarded != opened || !opened.build || opened.parent != ctx {
++			if forwarded != opened || !opened.build || opened.parent.(*forwarding).Context != ctx {

@@ -1,0 +1,4 @@
+=== RUN   TestSpareAfterJoin
+--- PASS: TestSpareAfterJoin (0.00s)
+PASS
+ok  	github.com/MontFerret/ferret/v2/pkg/internal/lifetime	1.232s

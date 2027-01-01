@@ -1,0 +1,7 @@
+diff --git a/C/pkg/internal/lifetime/boundary.go b/NC/pkg/internal/lifetime/boundary.go
+index d77fac0..1c82b2a 100644
+--- a/C/pkg/internal/lifetime/boundary.go
++++ b/NC/pkg/internal/lifetime/boundary.go
+@@ -15 +15 @@ import (
+-const Automatic = true
++const Automatic = false

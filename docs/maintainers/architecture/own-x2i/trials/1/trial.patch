@@ -1,0 +1,159 @@
+diff --git a/pkg/internal/lifetime/acquire.go b/pkg/internal/lifetime/acquire.go
+index db30594..ad3a53b 100644
+--- a/pkg/internal/lifetime/acquire.go
++++ b/pkg/internal/lifetime/acquire.go
+@@ -75 +75 @@ func (q *request) chain(ctx context.Context, h handle) {
+-	for s := h.s; s != nil; s = s.up {
++	for s := h.s; s != nil; s = s.origin().s {
+@@ -251 +251 @@ func (s *Boundary) Complete() error {
+-	r := s.r
++	r := s.origin().r
+diff --git a/pkg/internal/lifetime/boundary.go b/pkg/internal/lifetime/boundary.go
+index eb1959b..10da964 100644
+--- a/pkg/internal/lifetime/boundary.go
++++ b/pkg/internal/lifetime/boundary.go
+@@ -30,2 +30 @@ type (
+-	// Boundary is one private consumer scope below a root. It carries only
+-	// what a scope needs, so an unused one costs a single small allocation.
++	// The parent is either the root itself or an immutable forwarding link.
+@@ -34,2 +32,0 @@ type (
+-		up     *Boundary // enclosing scope, nil directly below the root
+-		r      *Root
+@@ -39,0 +37,8 @@ type (
++	forwarding struct {
++		context.Context
++		origin handle
++	}
++	wrappedScope struct {
++		scope Boundary
++		link  forwarding
++	}
+@@ -143 +148 @@ func lookup(ctx context.Context) handle {
+-			return handle{v.r, v}
++			return handle{v.origin().r, v}
+@@ -149,0 +155,12 @@ func lookup(ctx context.Context) handle {
++// Only read the stored relation. No provider method may run under the lock.
++func (s *Boundary) origin() handle {
++	switch p := s.parent.(type) {
++	case *Root:
++		return handle{r: p}
++	case *forwarding:
++		return p.origin
++	}
++
++	return handle{}
++}
++
+@@ -151,2 +168,8 @@ func Open(ctx context.Context, build bool) (context.Context, *Boundary) {
+-	if p := lookup(ctx); p.r != nil {
+-		s := &Boundary{parent: ctx, up: p.s, r: p.r, build: build}
++	p := lookup(ctx)
++	if p.r == nil {
++		return ctx, nil
++	}
++
++	if _, direct := ctx.(*Root); direct {
++		s := &Boundary{parent: ctx, build: build}
++
+@@ -155 +178,5 @@ func Open(ctx context.Context, build bool) (context.Context, *Boundary) {
+-	return ctx, nil
++
++	w := &wrappedScope{link: forwarding{ctx, p}}
++	w.scope.parent, w.scope.build = &w.link, build
++
++	return &w.scope, &w.scope
+@@ -167 +194,7 @@ func (s *Boundary) Enter(ctx context.Context, enclosing *Boundary, build bool) b
+-		p = handle{enclosing.r, enclosing}
++		p = handle{enclosing.origin().r, enclosing}
++	}
++
++	if _, direct := ctx.(*Root); direct && enclosing == nil {
++		s.parent = ctx
++	} else {
++		s.parent = &forwarding{ctx, p}
+@@ -169 +202,2 @@ func (s *Boundary) Enter(ctx context.Context, enclosing *Boundary, build bool) b
+-	s.parent, s.up, s.r, s.build = ctx, p.s, p.r, build
++	s.build = build
++
+@@ -174 +208 @@ func (s *Boundary) Enter(ctx context.Context, enclosing *Boundary, build bool) b
+-func (s *Boundary) Entered() bool { return s.r != nil }
++func (s *Boundary) Entered() bool { return s.origin().r != nil }
+@@ -178 +212 @@ func (s *Boundary) live() bool {
+-	return handle{s.r, s}.live()
++	return handle{s.origin().r, s}.live()
+@@ -181 +215 @@ func (h handle) live() bool {
+-	for s := h.s; s != nil; s = s.up {
++	for s := h.s; s != nil; s = s.origin().s {
+@@ -199,3 +233,4 @@ func (s *Boundary) activate() bool {
+-	p := s.r.n
+-	if s.up != nil {
+-		if !s.up.activate() {
++	parent := s.origin()
++	p := parent.r.n
++	if parent.s != nil {
++		if !parent.s.activate() {
+@@ -204,2 +239,2 @@ func (s *Boundary) activate() bool {
+-		p = s.up.n
+-	} else if !s.r.live() {
++		p = parent.s.n
++	} else if !parent.r.live() {
+@@ -236 +271 @@ func (h handle) add(delta int) {
+-	for s := h.s; s != nil; s = s.up {
++	for s := h.s; s != nil; s = s.origin().s {
+@@ -298 +333,2 @@ func (s *Boundary) drain() (err error) {
+-	r, n := s.r, s.n
++	parent := s.origin()
++	r, n := parent.r, s.n
+@@ -309,2 +345,2 @@ func (s *Boundary) drain() (err error) {
+-		if s.up != nil {
+-			p = s.up.n
++		if parent.s != nil {
++			p = parent.s.n
+@@ -353 +389 @@ func (s *Boundary) End() error {
+-	r := s.r
++	r := s.origin().r
+diff --git a/pkg/internal/lifetime/enter_test.go b/pkg/internal/lifetime/enter_test.go
+index 2dbe2c1..cdaa7a8 100644
+--- a/pkg/internal/lifetime/enter_test.go
++++ b/pkg/internal/lifetime/enter_test.go
+@@ -37 +37 @@ func TestEnterNestsUnderEnclosing(t *testing.T) {
+-		if !entered || inner.up != &outer || inner.r != r || outer.up != nil || outer.r != r {
++		if !entered || inner.origin().s != &outer || inner.origin().r != r || outer.origin().s != nil || outer.origin().r != r {
+diff --git a/pkg/internal/lifetime/footprint_test.go b/pkg/internal/lifetime/footprint_test.go
+new file mode 100644
+index 0000000..9cdbdcc
+--- /dev/null
++++ b/pkg/internal/lifetime/footprint_test.go
+@@ -0,0 +1,32 @@
++package lifetime
++
++import (
++	"context"
++	"reflect"
++	"strconv"
++	"testing"
++)
++
++// The allocated wrapper includes both halves. Applying the original ceiling
++// to the smaller field alone would hide an increase for transparent contexts.
++func TestCompleteScopeLayout(t *testing.T) {
++	r := Begin(t.Context(), Policy{Limit: 1})
++	defer r.End()
++
++	type key struct{}
++	ctx := context.WithValue(r, key{}, 73)
++	_, direct := Open(r, false)
++	defer direct.End()
++	_, wrapped := Open(ctx, false)
++	defer wrapped.End()
++
++	if direct.parent != r || wrapped.parent.(*forwarding).Context != ctx {
++		t.Fatal("unexpected representation")
++	}
++
++	small, full := reflect.TypeFor[Boundary]().Size(), reflect.TypeFor[wrappedScope]().Size()
++	t.Logf("direct %d wrapped %d", small, full)
++	if strconv.IntSize == 64 && (small > 48 || full > 48) {
++		t.Fatal("a complete helper allocation left the 48-byte class")
++	}
++}

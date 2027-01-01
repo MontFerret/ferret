@@ -1,0 +1,30 @@
+Tue Dec 15 13:43:12 UTC 2026
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+machdep.cpu.brand_string: Apple M2 Max
+hw.memsize: 103079215104
+hw.logicalcpu: 12
+hw.physicalcpu: 12
+vm.loadavg: { 2.92 2.54 2.37 }
+Now drawing from 'AC Power'
+go version go1.27.4 darwin/arm64
+darwin
+arm64
+v8.0
+1
+local
+
+off
+GOWORK=off GOMAXPROCS=2 GOGC=100 CGO_ENABLED=1 GOTOOLCHAIN=local GOFLAGS=
+review ea55dfae6dd7a99662b1492e4506011eafb567c2
+main 6c656a22056df37da4103596ba31510b4801c0f6
+G 062bbe7f43944ce9718470e0f6fcac6caef68184
+X2f bf7fc3f25af78b77f440b6dac0f16007ea09a05f
+X2h b7e5061206fdb59411c6bc999dab73a7ece15075
+886e0ec52082b1a4195f5a0dff62ba4ed89d8e60f9c0547309e07e806da4c779  entry_test.go
+2f5b099aca1a361bfda7b7837357571f9d2af0dcbd1e204925882e8643874b63  budget_test.go
+40e85bc96200111df5a6ae6f1e9152bac49be4840ac3f9ae000eb9c7dea74abb  ownx2i-budget.go
+12b934ebc9e2f31de3cd0b53b29bd58ff45614fbe4c7c45cf663ed1250107d0b  Ferret-OWN.X2i-Bounded-Ownership-Optimization.md
+b837524d043e80fd3ebb1465fa4699f59f55d3815b1e011cef81e8ed715178e6  README.md
+Research builds use a separate initially cold GOCACHE, GOPROXY=off and otherwise the same settings.

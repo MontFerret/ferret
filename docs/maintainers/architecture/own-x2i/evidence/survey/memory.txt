@@ -1,0 +1,48 @@
+host darwin arm64 go1.27.4 logical CPUs 12
+GOMAXPROCS=2
+GOGC=100
+GOWORK=off
+GOTOOLCHAIN=local
+GOFLAGS=
+CGO_ENABLED=1
+GOPROXY=off
+memory G 150e4e519805143c5609aa7f07e2f8459c1e45d5621747d20ee63d9d3aadce5d
+exec G-timed.test -test.v -test.run=^TestMemory$ -test.timeout=120s -test.count=1
+=== RUN   TestMemory
+=== RUN   TestMemory/scan1000
+    memory_test.go:49: scan1000 repeats=0 allocated=0 heapStart=3105176 maxSample=3105176 heapAfterGC=3105176 retainedDelta=0
+    memory_test.go:49: scan1000 repeats=64 allocated=6660904 heapStart=3105240 maxSample=6589256 heapAfterGC=3105304 retainedDelta=64
+    memory_test.go:63: scan1000 postGC warm=3105304 heldOutput=3105672 collected=3105672 disposed=3105304
+=== RUN   TestMemory/borrow1000
+    memory_test.go:49: borrow1000 repeats=0 allocated=0 heapStart=3137584 maxSample=3137584 heapAfterGC=3137584 retainedDelta=0
+    memory_test.go:49: borrow1000 repeats=64 allocated=4612560 heapStart=3137632 maxSample=5443832 heapAfterGC=3137632 retainedDelta=0
+    memory_test.go:63: borrow1000 postGC warm=3137632 heldOutput=3138000 collected=3138000 disposed=3137632
+=== RUN   TestMemory/reverse1000
+    memory_test.go:49: reverse1000 repeats=0 allocated=0 heapStart=3159256 maxSample=3159256 heapAfterGC=3159256 retainedDelta=0
+    memory_test.go:49: reverse1000 repeats=64 allocated=27996368 heapStart=3159304 maxSample=7850048 heapAfterGC=3159400 retainedDelta=96
+    memory_test.go:63: reverse1000 postGC warm=3159400 heldOutput=3225240 collected=3225240 disposed=3159400
+=== RUN   TestMemory/project1000
+    memory_test.go:49: project1000 repeats=0 allocated=0 heapStart=4225832 maxSample=4225832 heapAfterGC=4225832 retainedDelta=0
+    memory_test.go:49: project1000 repeats=64 allocated=70927632 heapStart=4225880 maxSample=10260304 heapAfterGC=4225880 retainedDelta=0
+    memory_test.go:63: project1000 postGC warm=4225880 heldOutput=4291720 collected=4291720 disposed=4225880
+=== RUN   TestMemory/fixed
+    memory_test.go:49: fixed repeats=0 allocated=0 heapStart=3361616 maxSample=3361616 heapAfterGC=3361616 retainedDelta=0
+    memory_test.go:49: fixed repeats=64 allocated=90520 heapStart=3361664 maxSample=3452184 heapAfterGC=3361664 retainedDelta=0
+    memory_test.go:63: fixed postGC warm=3361664 heldOutput=3362032 collected=3362032 disposed=3361664
+=== RUN   TestMemory/native1000
+    memory_test.go:49: native1000 repeats=0 allocated=0 heapStart=3716696 maxSample=3716696 heapAfterGC=3716696 retainedDelta=0
+    memory_test.go:49: native1000 repeats=64 allocated=1539992 heapStart=3716744 maxSample=5256736 heapAfterGC=3716744 retainedDelta=0
+    memory_test.go:63: native1000 postGC warm=3716744 heldOutput=3717112 collected=3717112 disposed=3716744
+=== RUN   TestMemory/lazy1000
+    memory_test.go:49: lazy1000 repeats=0 allocated=0 heapStart=3764832 maxSample=3764832 heapAfterGC=3764832 retainedDelta=0
+    memory_test.go:49: lazy1000 repeats=64 allocated=17321920 heapStart=3764880 maxSample=7493344 heapAfterGC=3764976 retainedDelta=96
+    memory_test.go:63: lazy1000 postGC warm=3764976 heldOutput=3765344 collected=3765344 disposed=3764976
+--- PASS: TestMemory (0.34s)
+    --- PASS: TestMemory/scan1000 (0.06s)
+    --- PASS: TestMemory/borrow1000 (0.02s)
+    --- PASS: TestMemory/reverse1000 (0.05s)
+    --- PASS: TestMemory/project1000 (0.10s)
+    --- PASS: TestMemory/fixed (0.03s)
+    --- PASS: TestMemory/native1000 (0.02s)
+    --- PASS: TestMemory/lazy1000 (0.06s)
+PASS

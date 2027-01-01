@@ -1,0 +1,611 @@
+host darwin arm64 go1.27.4 logical CPUs 12
+GOMAXPROCS=2
+GOGC=100
+GOWORK=off
+GOTOOLCHAIN=local
+GOFLAGS=
+CGO_ENABLED=1
+GOPROXY=off
+limit 3m0s start 2026-12-15T14:04:21.779559Z
+phase screen App/lazy1000 Cursor/lazy8 App/fixed App/native1000 Cursor/lazy128 App/scan1000
+duration 30ms rounds 16
+arms G C dup=C
+binary G 150e4e519805143c5609aa7f07e2f8459c1e45d5621747d20ee63d9d3aadce5d
+options G -test.run=^$ -test.bench=^Benchmark(App|Cursor)$/^(lazy1000|lazy8|fixed|native1000|lazy128|scan1000)$ -test.benchmem -test.benchtime=30ms -test.cpu=2 -test.count=1 -test.timeout=120s
+binary C 1a9035f4983927b2e44542cb33b6179094e717fa7a125a1735be751e436c66d5
+options C -test.run=^$ -test.bench=^Benchmark(App|Cursor)$/^(lazy1000|lazy8|fixed|native1000|lazy128|scan1000)$ -test.benchmem -test.benchtime=30ms -test.cpu=2 -test.count=1 -test.timeout=120s
+binary dup=C 1a9035f4983927b2e44542cb33b6179094e717fa7a125a1735be751e436c66d5
+options dup=C -test.run=^$ -test.bench=^Benchmark(App|Cursor)$/^(lazy1000|lazy8|fixed|native1000|lazy128|scan1000)$ -test.benchmem -test.benchtime=30ms -test.cpu=2 -test.count=1 -test.timeout=120s
+load { 2.14 2.19 2.12 }
+round 1 arm 1 G 2026-12-15T14:04:21.857286Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     208	    164462 ns/op	  104065 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   32410	      1131 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     468	     75108 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      55	    693484 ns/op	  270656 B/op	    7780 allocs/op
+BenchmarkCursor/lazy8-2         	  145923	       281.3 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2       	   52592	       719.2 ns/op	     193 B/op	       6 allocs/op
+PASS
+round 1 arm 2 C 2026-12-15T14:04:22.505573Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     213	    164154 ns/op	  104067 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   31866	      1129 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     475	     75357 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      58	    668876 ns/op	  222689 B/op	    6781 allocs/op
+BenchmarkCursor/lazy8-2         	  143776	       271.9 ns/op	     145 B/op	       5 allocs/op
+BenchmarkCursor/lazy128-2       	   52210	       715.0 ns/op	     145 B/op	       5 allocs/op
+PASS
+round 1 arm 3 dup=C 2026-12-15T14:04:23.14406Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     223	    158112 ns/op	  104067 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   31995	      1121 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     480	     74667 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      55	    666191 ns/op	  222690 B/op	    6781 allocs/op
+BenchmarkCursor/lazy8-2         	  152587	       268.0 ns/op	     145 B/op	       5 allocs/op
+BenchmarkCursor/lazy128-2       	   51830	       716.0 ns/op	     145 B/op	       5 allocs/op
+PASS
+load { 2.14 2.19 2.12 }
+round 2 arm 1 dup=C 2026-12-15T14:04:23.429378Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     228	    158403 ns/op	  104066 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   31699	      1109 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     469	     76141 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      56	    669859 ns/op	  222692 B/op	    6781 allocs/op
+BenchmarkCursor/lazy8-2         	  142990	       269.5 ns/op	     145 B/op	       5 allocs/op
+BenchmarkCursor/lazy128-2       	   52018	       708.8 ns/op	     145 B/op	       5 allocs/op
+PASS
+round 2 arm 2 C 2026-12-15T14:04:23.710856Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     223	    159026 ns/op	  104067 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   32746	      1116 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     462	     75306 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      54	    685764 ns/op	  222699 B/op	    6781 allocs/op
+BenchmarkCursor/lazy8-2         	  154940	       273.3 ns/op	     145 B/op	       5 allocs/op
+BenchmarkCursor/lazy128-2       	   52579	       709.9 ns/op	     145 B/op	       5 allocs/op
+PASS
+round 2 arm 3 G 2026-12-15T14:04:23.994485Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     228	    158251 ns/op	  104069 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   30495	      1139 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     466	     75652 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      55	    664273 ns/op	  270652 B/op	    7780 allocs/op
+BenchmarkCursor/lazy8-2         	  153927	       283.7 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2       	   52525	       715.9 ns/op	     193 B/op	       6 allocs/op
+PASS
+load { 2.14 2.19 2.12 }
+round 3 arm 1 C 2026-12-15T14:04:24.280403Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     224	    156196 ns/op	  104066 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   32396	      1104 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     466	     75375 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      54	    673256 ns/op	  222690 B/op	    6781 allocs/op
+BenchmarkCursor/lazy8-2         	  148424	       274.6 ns/op	     145 B/op	       5 allocs/op
+BenchmarkCursor/lazy128-2       	   52850	       716.9 ns/op	     145 B/op	       5 allocs/op
+PASS
+round 3 arm 2 dup=C 2026-12-15T14:04:24.560954Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     230	    158681 ns/op	  104067 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   33247	      1104 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     456	     76072 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      55	    676188 ns/op	  222695 B/op	    6781 allocs/op
+BenchmarkCursor/lazy8-2         	  150747	       270.9 ns/op	     145 B/op	       5 allocs/op
+BenchmarkCursor/lazy128-2       	   51698	       712.4 ns/op	     145 B/op	       5 allocs/op
+PASS
+round 3 arm 3 G 2026-12-15T14:04:24.842734Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     226	    159014 ns/op	  104066 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   32692	      1112 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     457	     75881 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      54	    692181 ns/op	  270650 B/op	    7780 allocs/op
+BenchmarkCursor/lazy8-2         	  147439	       279.8 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2       	   51189	       721.6 ns/op	     193 B/op	       6 allocs/op
+PASS
+load { 2.05 2.17 2.11 }
+round 4 arm 1 G 2026-12-15T14:04:25.128303Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     223	    157532 ns/op	  104069 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   30200	      1148 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     454	     75998 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      51	    685801 ns/op	  270649 B/op	    7780 allocs/op
+BenchmarkCursor/lazy8-2         	  145449	       277.5 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2       	   50184	       723.5 ns/op	     193 B/op	       6 allocs/op
+PASS
+round 4 arm 2 dup=C 2026-12-15T14:04:25.402113Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     228	    155554 ns/op	  104066 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   32864	      1104 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     466	     75646 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      55	    674185 ns/op	  222697 B/op	    6781 allocs/op
+BenchmarkCursor/lazy8-2         	  152444	       272.6 ns/op	     145 B/op	       5 allocs/op
+BenchmarkCursor/lazy128-2       	   51907	       712.8 ns/op	     145 B/op	       5 allocs/op
+PASS
+round 4 arm 3 C 2026-12-15T14:04:25.684788Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     232	    157840 ns/op	  104068 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   33399	      1120 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     464	     75499 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      58	    660200 ns/op	  222691 B/op	    6781 allocs/op
+BenchmarkCursor/lazy8-2         	  149175	       270.1 ns/op	     145 B/op	       5 allocs/op
+BenchmarkCursor/lazy128-2       	   51866	       714.8 ns/op	     145 B/op	       5 allocs/op
+PASS
+load { 2.05 2.17 2.11 }
+round 5 arm 1 dup=C 2026-12-15T14:04:25.972149Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     222	    157782 ns/op	  104068 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   32336	      1128 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     460	     75619 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      55	    674758 ns/op	  222696 B/op	    6781 allocs/op
+BenchmarkCursor/lazy8-2         	  145608	       272.1 ns/op	     145 B/op	       5 allocs/op
+BenchmarkCursor/lazy128-2       	   51037	       724.3 ns/op	     145 B/op	       5 allocs/op
+PASS
+round 5 arm 2 G 2026-12-15T14:04:26.251645Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     219	    160170 ns/op	  104069 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   33115	      1116 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     471	     75093 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      55	    679486 ns/op	  270650 B/op	    7780 allocs/op
+BenchmarkCursor/lazy8-2         	  143194	       283.7 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2       	   51580	       717.6 ns/op	     193 B/op	       6 allocs/op
+PASS
+round 5 arm 3 C 2026-12-15T14:04:26.53367Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     228	    156042 ns/op	  104068 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   32288	      1103 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     469	     75361 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      62	    668782 ns/op	  222686 B/op	    6781 allocs/op
+BenchmarkCursor/lazy8-2         	  150000	       273.7 ns/op	     145 B/op	       5 allocs/op
+BenchmarkCursor/lazy128-2       	   51850	       707.1 ns/op	     145 B/op	       5 allocs/op
+PASS
+load { 2.05 2.17 2.11 }
+round 6 arm 1 C 2026-12-15T14:04:26.822475Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     228	    158699 ns/op	  104068 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   33391	      1109 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     460	     76270 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      55	    673971 ns/op	  222689 B/op	    6781 allocs/op
+BenchmarkCursor/lazy8-2         	  146017	       268.5 ns/op	     145 B/op	       5 allocs/op
+BenchmarkCursor/lazy128-2       	   51668	       714.3 ns/op	     145 B/op	       5 allocs/op
+PASS
+round 6 arm 2 G 2026-12-15T14:04:27.102649Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     228	    158102 ns/op	  104068 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   31894	      1108 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     474	     74558 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      51	    678076 ns/op	  270652 B/op	    7780 allocs/op
+BenchmarkCursor/lazy8-2         	  145334	       284.2 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2       	   52981	       723.6 ns/op	     193 B/op	       6 allocs/op
+PASS
+round 6 arm 3 dup=C 2026-12-15T14:04:27.383264Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     229	    158745 ns/op	  104068 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   33181	      1116 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     470	     75573 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      55	    672529 ns/op	  222692 B/op	    6781 allocs/op
+BenchmarkCursor/lazy8-2         	  146517	       269.4 ns/op	     145 B/op	       5 allocs/op
+BenchmarkCursor/lazy128-2       	   52153	       709.4 ns/op	     145 B/op	       5 allocs/op
+PASS
+load { 2.05 2.17 2.11 }
+round 7 arm 1 G 2026-12-15T14:04:27.668291Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     222	    159234 ns/op	  104068 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   31597	      1111 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     472	     75632 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      57	    675659 ns/op	  270654 B/op	    7780 allocs/op
+BenchmarkCursor/lazy8-2         	  145872	       282.3 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2       	   52716	       717.3 ns/op	     193 B/op	       6 allocs/op
+PASS
+round 7 arm 2 C 2026-12-15T14:04:27.951033Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     225	    159470 ns/op	  104069 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   32276	      1111 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     469	     75738 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      55	    656458 ns/op	  222692 B/op	    6781 allocs/op
+BenchmarkCursor/lazy8-2         	  144589	       274.1 ns/op	     145 B/op	       5 allocs/op
+BenchmarkCursor/lazy128-2       	   51441	       722.3 ns/op	     145 B/op	       5 allocs/op
+PASS
+round 7 arm 3 dup=C 2026-12-15T14:04:28.230583Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     230	    159207 ns/op	  104067 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   32352	      1099 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     477	     75663 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      56	    673718 ns/op	  222787 B/op	    6781 allocs/op
+BenchmarkCursor/lazy8-2         	  138609	       279.2 ns/op	     145 B/op	       5 allocs/op
+BenchmarkCursor/lazy128-2       	   51780	       716.7 ns/op	     145 B/op	       5 allocs/op
+PASS
+load { 2.05 2.17 2.11 }
+round 8 arm 1 dup=C 2026-12-15T14:04:28.515437Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     226	    156518 ns/op	  104066 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   32191	      1120 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     466	     76008 ns/op	   24060 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      60	    651385 ns/op	  222686 B/op	    6781 allocs/op
+BenchmarkCursor/lazy8-2         	  152359	       272.2 ns/op	     145 B/op	       5 allocs/op
+BenchmarkCursor/lazy128-2       	   51696	       717.5 ns/op	     145 B/op	       5 allocs/op
+PASS
+round 8 arm 2 C 2026-12-15T14:04:28.799523Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     223	    158204 ns/op	  104066 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   32448	      1117 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     469	     76015 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      56	    643528 ns/op	  222690 B/op	    6781 allocs/op
+BenchmarkCursor/lazy8-2         	  149646	       272.4 ns/op	     145 B/op	       5 allocs/op
+BenchmarkCursor/lazy128-2       	   52206	       714.5 ns/op	     145 B/op	       5 allocs/op
+PASS
+round 8 arm 3 G 2026-12-15T14:04:29.08012Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     228	    158670 ns/op	  104068 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   32744	      1115 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     464	     76372 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      55	    688803 ns/op	  270650 B/op	    7780 allocs/op
+BenchmarkCursor/lazy8-2         	  144476	       286.9 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2       	   51836	       709.4 ns/op	     193 B/op	       6 allocs/op
+PASS
+load { 1.96 2.15 2.11 }
+round 9 arm 1 C 2026-12-15T14:04:29.365812Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     228	    159228 ns/op	  104067 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   32724	      1116 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     462	     76838 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      56	    663967 ns/op	  222692 B/op	    6781 allocs/op
+BenchmarkCursor/lazy8-2         	  149341	       272.1 ns/op	     145 B/op	       5 allocs/op
+BenchmarkCursor/lazy128-2       	   51651	       718.3 ns/op	     145 B/op	       5 allocs/op
+PASS
+round 9 arm 2 dup=C 2026-12-15T14:04:29.648926Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     226	    156487 ns/op	  104066 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   32823	      1113 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     475	     75460 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      54	    661765 ns/op	  222696 B/op	    6781 allocs/op
+BenchmarkCursor/lazy8-2         	  153801	       270.0 ns/op	     145 B/op	       5 allocs/op
+BenchmarkCursor/lazy128-2       	   52819	       716.3 ns/op	     145 B/op	       5 allocs/op
+PASS
+round 9 arm 3 G 2026-12-15T14:04:29.930371Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     226	    157540 ns/op	  104067 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   32178	      1111 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     469	     75828 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      60	    672458 ns/op	  270645 B/op	    7780 allocs/op
+BenchmarkCursor/lazy8-2         	  150409	       282.5 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2       	   52677	       715.8 ns/op	     193 B/op	       6 allocs/op
+PASS
+load { 1.96 2.15 2.11 }
+round 10 arm 1 G 2026-12-15T14:04:30.220569Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     225	    157612 ns/op	  104067 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   32370	      1117 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     481	     75664 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      58	    690671 ns/op	  270650 B/op	    7780 allocs/op
+BenchmarkCursor/lazy8-2         	  150897	       281.9 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2       	   51598	       720.0 ns/op	     193 B/op	       6 allocs/op
+PASS
+round 10 arm 2 dup=C 2026-12-15T14:04:30.50671Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     219	    160542 ns/op	  104068 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   33375	      1099 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     459	     75734 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      62	    659260 ns/op	  222693 B/op	    6781 allocs/op
+BenchmarkCursor/lazy8-2         	  158534	       273.4 ns/op	     145 B/op	       5 allocs/op
+BenchmarkCursor/lazy128-2       	   52351	       715.1 ns/op	     145 B/op	       5 allocs/op
+PASS
+round 10 arm 3 C 2026-12-15T14:04:30.794029Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     225	    156332 ns/op	  104067 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   32223	      1116 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     460	     76352 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      52	    673966 ns/op	  222695 B/op	    6781 allocs/op
+BenchmarkCursor/lazy8-2         	  151544	       273.3 ns/op	     145 B/op	       5 allocs/op
+BenchmarkCursor/lazy128-2       	   51116	       713.5 ns/op	     145 B/op	       5 allocs/op
+PASS
+load { 1.96 2.15 2.11 }
+round 11 arm 1 dup=C 2026-12-15T14:04:31.076759Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     229	    156303 ns/op	  104067 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   32818	      1106 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     463	     77235 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      54	    671234 ns/op	  222694 B/op	    6781 allocs/op
+BenchmarkCursor/lazy8-2         	  149509	       276.2 ns/op	     145 B/op	       5 allocs/op
+BenchmarkCursor/lazy128-2       	   50584	       716.1 ns/op	     145 B/op	       5 allocs/op
+PASS
+round 11 arm 2 G 2026-12-15T14:04:31.357808Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     220	    158990 ns/op	  104070 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   33093	      1123 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     450	     76468 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      51	    682691 ns/op	  270653 B/op	    7780 allocs/op
+BenchmarkCursor/lazy8-2         	  149905	       280.7 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2       	   51969	       726.4 ns/op	     193 B/op	       6 allocs/op
+PASS
+round 11 arm 3 C 2026-12-15T14:04:31.639211Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     222	    157851 ns/op	  104069 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   33630	      1106 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     456	     76248 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      55	    665595 ns/op	  222695 B/op	    6781 allocs/op
+BenchmarkCursor/lazy8-2         	  147812	       270.4 ns/op	     145 B/op	       5 allocs/op
+BenchmarkCursor/lazy128-2       	   51176	       722.4 ns/op	     145 B/op	       5 allocs/op
+PASS
+load { 1.96 2.15 2.11 }
+round 12 arm 1 C 2026-12-15T14:04:31.922747Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     223	    159494 ns/op	  104069 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   32773	      1094 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     457	     76342 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      49	    660088 ns/op	  222691 B/op	    6781 allocs/op
+BenchmarkCursor/lazy8-2         	  144225	       274.0 ns/op	     145 B/op	       5 allocs/op
+BenchmarkCursor/lazy128-2       	   52171	       712.5 ns/op	     145 B/op	       5 allocs/op
+PASS
+round 12 arm 2 G 2026-12-15T14:04:32.197631Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     224	    157570 ns/op	  104068 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   30828	      1133 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     454	     77195 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      56	    692254 ns/op	  270647 B/op	    7780 allocs/op
+BenchmarkCursor/lazy8-2         	  140713	       287.0 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2       	   52280	       723.8 ns/op	     193 B/op	       6 allocs/op
+PASS
+round 12 arm 3 dup=C 2026-12-15T14:04:32.478773Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     223	    158488 ns/op	  104068 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   31518	      1122 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     471	     75704 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      56	    670913 ns/op	  222689 B/op	    6781 allocs/op
+BenchmarkCursor/lazy8-2         	  151610	       272.7 ns/op	     145 B/op	       5 allocs/op
+BenchmarkCursor/lazy128-2       	   53071	       714.5 ns/op	     145 B/op	       5 allocs/op
+PASS
+load { 1.96 2.15 2.11 }
+round 13 arm 1 G 2026-12-15T14:04:32.76575Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     224	    158731 ns/op	  104068 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   32853	      1115 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     478	     75177 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      56	    686200 ns/op	  270651 B/op	    7780 allocs/op
+BenchmarkCursor/lazy8-2         	  141384	       282.7 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2       	   52204	       721.7 ns/op	     193 B/op	       6 allocs/op
+PASS
+round 13 arm 2 C 2026-12-15T14:04:33.04899Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     225	    158153 ns/op	  104066 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   32041	      1113 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     464	     75760 ns/op	   24058 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      54	    661996 ns/op	  222692 B/op	    6781 allocs/op
+BenchmarkCursor/lazy8-2         	  146943	       274.5 ns/op	     145 B/op	       5 allocs/op
+BenchmarkCursor/lazy128-2       	   52482	       709.8 ns/op	     145 B/op	       5 allocs/op
+PASS
+round 13 arm 3 dup=C 2026-12-15T14:04:33.327872Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     226	    156784 ns/op	  104068 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   32707	      1113 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     457	     76180 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      51	    683935 ns/op	  222695 B/op	    6781 allocs/op
+BenchmarkCursor/lazy8-2         	  152053	       272.8 ns/op	     145 B/op	       5 allocs/op
+BenchmarkCursor/lazy128-2       	   51264	       710.9 ns/op	     145 B/op	       5 allocs/op
+PASS
+load { 1.96 2.15 2.11 }
+round 14 arm 1 dup=C 2026-12-15T14:04:33.609572Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     222	    158319 ns/op	  104068 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   32560	      1109 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     465	     76054 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      51	    676128 ns/op	  222695 B/op	    6781 allocs/op
+BenchmarkCursor/lazy8-2         	  145197	       272.3 ns/op	     145 B/op	       5 allocs/op
+BenchmarkCursor/lazy128-2       	   53330	       705.0 ns/op	     145 B/op	       5 allocs/op
+PASS
+round 14 arm 2 C 2026-12-15T14:04:33.887398Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     224	    157389 ns/op	  104068 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   33524	      1118 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     463	     75568 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      56	    672493 ns/op	  222694 B/op	    6781 allocs/op
+BenchmarkCursor/lazy8-2         	  153604	       274.2 ns/op	     145 B/op	       5 allocs/op
+BenchmarkCursor/lazy128-2       	   51836	       721.4 ns/op	     145 B/op	       5 allocs/op
+PASS
+round 14 arm 3 G 2026-12-15T14:04:34.17151Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     226	    157899 ns/op	  104068 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   33064	      1108 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     450	     76490 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      55	    694006 ns/op	  270650 B/op	    7780 allocs/op
+BenchmarkCursor/lazy8-2         	  145921	       281.1 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2       	   51243	       722.0 ns/op	     193 B/op	       6 allocs/op
+PASS
+load { 2.05 2.16 2.11 }
+round 15 arm 1 C 2026-12-15T14:04:34.456894Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     218	    159244 ns/op	  104068 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   32890	      1117 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     462	     75904 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      51	    684043 ns/op	  222695 B/op	    6781 allocs/op
+BenchmarkCursor/lazy8-2         	  143347	       271.6 ns/op	     145 B/op	       5 allocs/op
+BenchmarkCursor/lazy128-2       	   52659	       711.8 ns/op	     145 B/op	       5 allocs/op
+PASS
+round 15 arm 2 dup=C 2026-12-15T14:04:34.733204Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     220	    160477 ns/op	  104068 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   32739	      1115 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     464	     76233 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      54	    667279 ns/op	  222697 B/op	    6781 allocs/op
+BenchmarkCursor/lazy8-2         	  150603	       270.5 ns/op	     145 B/op	       5 allocs/op
+BenchmarkCursor/lazy128-2       	   52584	       708.1 ns/op	     145 B/op	       5 allocs/op
+PASS
+round 15 arm 3 G 2026-12-15T14:04:35.015059Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     226	    160553 ns/op	  104068 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   32646	      1109 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     466	     76374 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      58	    672601 ns/op	  270649 B/op	    7780 allocs/op
+BenchmarkCursor/lazy8-2         	  140848	       279.9 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2       	   51933	       720.2 ns/op	     193 B/op	       6 allocs/op
+PASS
+load { 2.05 2.16 2.11 }
+round 16 arm 1 G 2026-12-15T14:04:35.303348Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     236	    154626 ns/op	  104067 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   33554	      1100 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     451	     75571 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      49	    689761 ns/op	  270651 B/op	    7780 allocs/op
+BenchmarkCursor/lazy8-2         	  143892	       283.1 ns/op	     193 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2       	   52273	       714.4 ns/op	     193 B/op	       6 allocs/op
+PASS
+round 16 arm 2 dup=C 2026-12-15T14:04:35.581746Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     225	    157196 ns/op	  104066 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   32991	      1120 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     468	     75461 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      56	    674164 ns/op	  222689 B/op	    6781 allocs/op
+BenchmarkCursor/lazy8-2         	  144189	       274.7 ns/op	     145 B/op	       5 allocs/op
+BenchmarkCursor/lazy128-2       	   50901	       743.5 ns/op	     145 B/op	       5 allocs/op
+PASS
+round 16 arm 3 C 2026-12-15T14:04:35.864685Z
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkApp/scan1000-2         	     226	    157661 ns/op	  104067 B/op	    3779 allocs/op
+BenchmarkApp/fixed-2            	   32899	      1120 ns/op	    1408 B/op	      23 allocs/op
+BenchmarkApp/native1000-2       	     469	     76832 ns/op	   24059 B/op	    1779 allocs/op
+BenchmarkApp/lazy1000-2         	      57	    673445 ns/op	  222686 B/op	    6781 allocs/op
+BenchmarkCursor/lazy8-2         	  150974	       275.1 ns/op	     145 B/op	       5 allocs/op
+BenchmarkCursor/lazy128-2       	   52389	       716.5 ns/op	     145 B/op	       5 allocs/op
+PASS
+finished 2026-12-15T14:04:36.150948Z 14.371358125s
