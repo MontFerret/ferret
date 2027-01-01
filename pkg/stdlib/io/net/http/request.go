@@ -2,6 +2,7 @@ package http
 
 import (
 	"context"
+	"errors"
 
 	ferretencoding "github.com/MontFerret/ferret/v2/pkg/encoding"
 	encodingjson "github.com/MontFerret/ferret/v2/pkg/encoding/json"
@@ -159,9 +160,13 @@ func newParamsFrom(ctx context.Context, obj runtime.Map) (Params, error) {
 		if ok {
 			p.Body = bin
 		} else {
-			encoder := ferretencoding.Encoder(encodingjson.Default)
-			if selected, resolverErr := ferretencoding.EncoderFrom(ctx, encodingjson.ContentType); resolverErr == nil {
-				encoder = selected
+			encoder, err := ferretencoding.EncoderFrom(ctx, encodingjson.ContentType)
+			if errors.Is(err, ferretencoding.ErrRegistryNotFound) {
+				encoder, err = encodingjson.Default, nil
+			}
+
+			if err != nil {
+				return Params{}, runtime.Error(err, ".body")
 			}
 
 			j, err := ferretencoding.EncodeBytes(ctx, encoder, body)

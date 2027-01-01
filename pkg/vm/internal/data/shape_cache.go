@@ -7,8 +7,11 @@ import (
 
 type (
 	ShapeCache struct {
-		transitions   map[shapeKey]*fastShape
-		root          *fastShape
+		transitions map[shapeKey]*fastShape
+		root        *fastShape
+		// marshal is set only for the cache of a JSON stand-in. Keeping it here
+		// leaves the size of every other object unchanged.
+		marshal       func() ([]byte, error)
 		limit         int
 		dictThreshold int
 		nextID        uint64

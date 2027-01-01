@@ -322,7 +322,7 @@ func TestJSONCodecEncode(t *testing.T) {
 	})
 
 	t.Run("deeply_nested_array", func(t *testing.T) {
-		depth := 100_000
+		depth := json.DefaultMaxDepth
 
 		out, err := ferretencoding.EncodeBytes(t.Context(), codec, nestedArray(depth))
 		if err != nil {
@@ -366,7 +366,7 @@ func TestJSONCodecEncode(t *testing.T) {
 	})
 
 	t.Run("deeply_nested_object", func(t *testing.T) {
-		depth := 40_000
+		depth := json.DefaultMaxDepth
 
 		out, err := ferretencoding.EncodeBytes(t.Context(), codec, nestedObject(depth))
 		if err != nil {
@@ -644,7 +644,7 @@ func TestJSONCodecEncodeHooks(t *testing.T) {
 
 	t.Run("fallback_root_hooks_run_once", func(t *testing.T) {
 		special := &iterOnly{items: []runtime.Value{runtime.NewString("leaf")}}
-		value := nestedArrayWithLeaf(32_768, special)
+		value := nestedArrayWithLeaf(json.DefaultMaxDepth-1, special)
 
 		preCalls := 0
 		postCalls := 0

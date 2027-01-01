@@ -9,17 +9,20 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/bytecode"
 	ferretencoding "github.com/MontFerret/ferret/v2/pkg/encoding"
 	"github.com/MontFerret/ferret/v2/pkg/encoding/json"
+	"github.com/MontFerret/ferret/v2/pkg/internal/jsonview"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
 type AggregateCollector struct {
 	singleGroupValue runtime.List
-	groups           map[string]runtime.List
-	singleGroupKey   string
-	states           []aggregateState
-	plan             bytecode.AggregatePlan
-	hasSingleGroup   bool
-	hasData          bool
+	// marshal is set only for a JSON stand-in.
+	marshal        func() ([]byte, error)
+	groups         map[string]runtime.List
+	singleGroupKey string
+	states         []aggregateState
+	plan           bytecode.AggregatePlan
+	hasSingleGroup bool
+	hasData        bool
 }
 
 func NewAggregateCollector(plan bytecode.AggregatePlan) Transformer {
@@ -148,23 +151,43 @@ func (c *AggregateCollector) Length(_ context.Context) (runtime.Int, error) {
 }
 
 func (c *AggregateCollector) MarshalJSON() ([]byte, error) {
+	if c != nil && c.marshal != nil {
+		return c.marshal()
+	}
+
+	return ferretencoding.EncodeBytes(context.Background(), json.Default, c)
+}
+
+func (c *AggregateCollector) JSONView(ctx context.Context, op jsonview.Operation) (runtime.Map, error) {
 	obj := runtime.NewObject()
 
 	if c.hasData {
 		for i, key := range c.plan.Keys {
-			_ = obj.Set(context.Background(), key, c.valueFor(i))
+			if err := op.Step(); err != nil {
+				return nil, err
+			}
+
+			_ = obj.Set(ctx, key, c.valueFor(i))
 		}
 
 		if c.hasSingleGroup {
-			_ = obj.Set(context.Background(), runtime.NewString(c.singleGroupKey), c.singleGroupValue)
+			_ = obj.Set(ctx, runtime.NewString(c.singleGroupKey), c.singleGroupValue)
 		}
 
 		for key, value := range c.groups {
-			_ = obj.Set(context.Background(), runtime.NewString(key), value)
+			if err := op.Step(); err != nil {
+				return nil, err
+			}
+
+			_ = obj.Set(ctx, runtime.NewString(key), value)
 		}
 	}
 
-	return ferretencoding.EncodeBytes(context.Background(), json.Default, obj)
+	return obj, nil
+}
+
+func (c *AggregateCollector) JSONStandIn(marshal func() ([]byte, error)) runtime.Value {
+	return &AggregateCollector{marshal: marshal}
 }
 
 func (c *AggregateCollector) String() string {

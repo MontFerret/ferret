@@ -1,6 +1,8 @@
 package encoding
 
 import (
+	"context"
+	"errors"
 	"strings"
 
 	ferretencoding "github.com/MontFerret/ferret/v2/pkg/encoding"
@@ -17,7 +19,12 @@ func JSONParse(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error
 		return runtime.None, err
 	}
 
-	out, err := encodingjson.Default.Decode(ctx, strings.NewReader(string(text)))
+	codec, err := jsonCodecFrom(ctx)
+	if err != nil {
+		return runtime.None, err
+	}
+
+	out, err := codec.Decode(ctx, strings.NewReader(string(text)))
 	if err != nil {
 		return runtime.EmptyString, err
 	}
@@ -29,10 +36,26 @@ func JSONParse(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error
 // @param str {Any} The input value to serialize.
 // @return {String} JSON string.
 func JSONStringify(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
-	out, err := ferretencoding.EncodeBytes(ctx, encodingjson.Default, arg)
+	codec, err := jsonCodecFrom(ctx)
+	if err != nil {
+		return runtime.EmptyString, err
+	}
+
+	out, err := ferretencoding.EncodeBytes(ctx, codec, arg)
 	if err != nil {
 		return runtime.EmptyString, err
 	}
 
 	return runtime.NewString(string(out)), nil
+}
+
+// jsonCodecFrom honors the host's JSON codec and its limits. Only a context
+// without a registry, as in direct Go calls, selects the default codec.
+func jsonCodecFrom(ctx context.Context) (ferretencoding.Codec, error) {
+	codec, err := ferretencoding.CodecFrom(ctx, encodingjson.ContentType)
+	if errors.Is(err, ferretencoding.ErrRegistryNotFound) {
+		return encodingjson.Default, nil
+	}
+
+	return codec, err
 }

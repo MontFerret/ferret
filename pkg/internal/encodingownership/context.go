@@ -31,6 +31,16 @@ func WithValueAdopter(ctx context.Context, adopt func(runtime.Value, bool)) cont
 	return context.WithValue(ctx, valueAdopterKey{}, adopt)
 }
 
+// WithoutValueAdopter hides a lent adopter from values that the current encoding
+// keeps private. Any other context is returned unchanged.
+func WithoutValueAdopter(ctx context.Context) context.Context {
+	if adopt, _ := TraversalFromContext(ctx); adopt == nil {
+		return ctx
+	}
+
+	return withPolicy(ctx, nil)
+}
+
 // TraversalFromContext reads the operation policy once at codec entry.
 func TraversalFromContext(ctx context.Context) (adopt func(runtime.Value, bool), explicit bool) {
 	if ctx != nil {
@@ -49,9 +59,16 @@ func WithExplicitTraversal(ctx context.Context) context.Context {
 	if ctx == nil {
 		return nil
 	}
-	marked := context.WithValue(ctx, valueAdopterKey{}, explicitTraversal{})
+
+	return withPolicy(ctx, explicitTraversal{})
+}
+
+// withPolicy keeps the parent's optional AfterFunc hook visible.
+func withPolicy(ctx context.Context, policy any) context.Context {
+	marked := context.WithValue(ctx, valueAdopterKey{}, policy)
 	if parent, ok := ctx.(afterFuncHook); ok {
 		return traversalWithAfterFunc{marked, parent}
 	}
+
 	return marked
 }

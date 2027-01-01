@@ -192,6 +192,65 @@ identities and result/session cleanup ordering remain
 intact. Collected data survives codec scratch reuse and result/session closure.
 Query execution, record iteration, and the output lifecycle are unchanged.
 
+## JSON nesting
+
+The JSON codec limits how many arrays and objects are open at once, and applies
+one limit to encoding and decoding. A scalar root has depth zero. Every open
+container adds one, including an empty one; native ranges and iterables count as
+arrays. MessagePack has no such limit.
+
+`json.Default` and the zero `Codec` use `json.DefaultMaxDepth`, which equals the
+ceiling `json.MaxDepthLimit` of 10,000. That is the nesting `encoding/json`
+itself accepts, so standard validation never rejects encoded documents for their
+depth, and documents that standard tools accept keep decoding. The guarantee
+covers nesting only: raw fragments and custom marshaler output are measured, not
+validated, and can still be invalid JSON. Earlier versions could encode deeper
+values, which standard validation then rejected. Hosts choose a lower limit when
+they construct a codec:
+
+```go
+codec, err := json.New(json.WithMaxDepth(256))
+```
+
+Limits below 1 or above the ceiling return an error wrapping
+`runtime.ErrInvalidArgument`. Configuration is immutable, codecs derived through
+`EncodeWith` and `DecodeWith` keep it, and a codec can be shared by concurrent
+calls. A registered codec carries its limit to every consumer that resolves it
+from the context. `ENCODING::JSON_PARSE`, `ENCODING::JSON_STRINGIFY` and HTTP
+request bodies do so, return lookup errors, and use `json.Default` only when the
+context has no registry.
+
+Exceeding the limit returns `json.ErrMaxDepthExceeded`. When the encoder reaches
+the limit with the same container open twice, it returns `json.ErrCyclicValue`
+instead. Repeated references in an acyclic value are not cycles. Containers are
+identified by pointer, so a cycle longer than the limit, or one through host
+values that are recreated on each access, is reported as excessive depth. Either
+failure can leave a written prefix.
+
+VM objects and aggregate collectors are traversed within the current operation,
+so their levels count and they receive the operation's context and cancellation.
+This includes a VM value that is boxed directly or inside Go maps, slices and
+arrays: `encoding/json` writes those containers, and each VM value in them
+continues the same traversal. A VM value behind a struct field or another pointer
+in a boxed Go value is not covered. `encoding/json` calls its `MarshalJSON`, which
+starts a new encode with `json.Default`, so a cycle through it is not stopped.
+User hooks and resource discovery see the value
+itself but not its descendants, and the context passed to descendants carries no
+value adopter, so an encode that one of them starts keeps its own values.
+
+Map keys are written as text, which adds no nesting to the document. Native
+containers and VM values used as keys, and the grouping keys of an aggregate
+collector, are formatted within the operation: a cyclic key returns
+`json.ErrCyclicValue`, and a key nested beyond `json.MaxDepthLimit` returns
+`json.ErrMaxDepthExceeded`. Cancellation is sampled between their elements.
+
+Output from other `MarshalJSON` methods, `RawMessage`, and the `json.Marshal`
+fallback is measured before it is written, with a cancellation check for every
+4 KiB. Depth failures reported by `encoding/json` itself also match
+`json.ErrMaxDepthExceeded` and keep their cause. Recursion inside a host
+marshaler or a host `String` method, including one that calls a codec again, is
+outside the codec's control.
+
 ## Performance evidence
 
 JSON/MessagePack encoding and decoding, borrowed I/O, iterator ownership, and

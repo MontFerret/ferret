@@ -9,15 +9,18 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/bytecode"
 	ferretencoding "github.com/MontFerret/ferret/v2/pkg/encoding"
 	"github.com/MontFerret/ferret/v2/pkg/encoding/json"
+	"github.com/MontFerret/ferret/v2/pkg/internal/jsonview"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
 type (
 	GroupedAggregateCollector struct {
-		entries        []*groupedAggregateEntry
-		grouping       groupIndex[*groupedAggregateEntry]
-		singleEntry    *groupedAggregateEntry
-		singleKey      runtime.Value
+		entries     []*groupedAggregateEntry
+		grouping    groupIndex[*groupedAggregateEntry]
+		singleEntry *groupedAggregateEntry
+		singleKey   runtime.Value
+		// marshal is set only for a JSON stand-in.
+		marshal        func() ([]byte, error)
 		plan           bytecode.AggregatePlan
 		hasSingleGroup bool
 		sorted         bool
@@ -124,25 +127,41 @@ func (c *GroupedAggregateCollector) Length(_ context.Context) (runtime.Int, erro
 }
 
 func (c *GroupedAggregateCollector) MarshalJSON() ([]byte, error) {
+	if c != nil && c.marshal != nil {
+		return c.marshal()
+	}
+
+	return ferretencoding.EncodeBytes(context.Background(), json.Default, c)
+}
+
+func (c *GroupedAggregateCollector) JSONView(ctx context.Context, op jsonview.Operation) (runtime.Map, error) {
 	obj := runtime.NewObject()
 
-	addEntry := func(entry *groupedAggregateEntry) {
-		keyStr, err := collectorKeyString(context.Background(), entry.key)
-		if err != nil {
-			keyStr = entry.key.String()
-		}
-
-		for idx := 0; idx < len(c.plan.Keys); idx++ {
-			aggKey := runtime.NewString(keyStr + runtime.NamespaceSeparator + strconv.Itoa(idx))
-			_ = obj.Set(context.Background(), aggKey, aggregateValueFor(entry.states[idx], c.plan.Kinds[idx]))
-		}
-	}
-
 	for _, entry := range c.entries {
-		addEntry(entry)
+		keyStr, err := stringifyWithin(ctx, op, entry.key)
+		if err != nil && !op.Stopped(err) {
+			keyStr, err = op.KeyText(ctx, entry.key)
+		}
+
+		if err != nil {
+			return nil, err
+		}
+
+		for idx := range c.plan.Keys {
+			if err := op.Step(); err != nil {
+				return nil, err
+			}
+
+			aggKey := runtime.NewString(keyStr + runtime.NamespaceSeparator + strconv.Itoa(idx))
+			_ = obj.Set(ctx, aggKey, aggregateValueFor(entry.states[idx], c.plan.Kinds[idx]))
+		}
 	}
 
-	return ferretencoding.EncodeBytes(context.Background(), json.Default, obj)
+	return obj, nil
+}
+
+func (c *GroupedAggregateCollector) JSONStandIn(marshal func() ([]byte, error)) runtime.Value {
+	return &GroupedAggregateCollector{marshal: marshal}
 }
 
 func (c *GroupedAggregateCollector) String() string {

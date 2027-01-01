@@ -35,7 +35,7 @@ type (
 	}
 )
 
-func (dec decoder) decodeValue(ctx context.Context, op *codecutil.Operation, jdec *json.Decoder) (runtime.Value, error) {
+func (dec decoder) decodeValue(ctx context.Context, op *codecutil.Operation, jdec *json.Decoder, maxDepth int) (runtime.Value, error) {
 	var stack []decodeFrame
 	var root runtime.Value
 
@@ -95,6 +95,10 @@ func (dec decoder) decodeValue(ctx context.Context, op *codecutil.Operation, jde
 
 		switch v := token.(type) {
 		case json.Delim:
+			if (v == '{' || v == '[') && len(stack) >= maxDepth {
+				return runtime.None, maxDepthError(maxDepth)
+			}
+
 			switch v {
 			case '{':
 				stack = append(stack, decodeFrame{kind: frameObject, obj: runtime.NewObject(), expectKey: true})
