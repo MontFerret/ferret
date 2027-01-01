@@ -198,11 +198,40 @@ options { tokenVocab=FqlLexer; }
 			return false
 		}
 
+		if p.isImplicitCurrentKeywordOperator(la1) {
+			return true
+		}
+
 		if p.isSafeReservedWordToken(la1) || p.isUnsafeReservedWordToken(la1) {
 			return false
 		}
 
 		return true
+	}
+
+	// isImplicitCurrentKeywordOperator reports whether the token after an implicit
+	// current "." is a keyword operator (IN, NOT, LIKE, AND, OR) rather than a
+	// property name. ". in xs" uses the current element, ".in" is a property.
+	func (p *FqlParser) isImplicitCurrentKeywordOperator(la1 int) bool {
+		switch la1 {
+		case FqlParserIn, FqlParserNot, FqlParserLike, FqlParserAnd, FqlParserOr:
+		default:
+			return false
+		}
+
+		dot := p.GetTokenStream().LT(1)
+		next := p.GetTokenStream().LT(2)
+		if dot == nil || next == nil {
+			return false
+		}
+
+		if dot.GetStop()+1 != next.GetStart() {
+			return true
+		}
+
+		// Symbolic forms such as "!", "&&" and "||" can never be property names.
+		text := next.GetText()
+		return text != "" && !(text[0] >= 'a' && text[0] <= 'z' || text[0] >= 'A' && text[0] <= 'Z')
 	}
 
 	func (p *FqlParser) isAssignmentStatementStart() bool {

@@ -419,6 +419,15 @@ RETURN users[* RETURN {
 		Array(`
 LET values = [1, 2, 3, 4]
 RETURN values[* FILTER . > 2 RETURN . * 10]`, []any{30, 40}),
+		Array(`RETURN [1, 2, 3][* FILTER . IN [2]]`, []any{2}),
+		Array(`RETURN [1, 2, 3][* FILTER . NOT IN [1, 2]]`, []any{3}),
+		Array(`LET allowed = [1, 2] RETURN [1, 2, 3][* FILTER . IN allowed]`, []any{1, 2}),
+		Array(`RETURN [1, 2, 3][* FILTER . == 2 AND . IN [2]]`, []any{2}),
+		Array(`RETURN [1, 2, 3][* FILTER . == 1 OR . IN [3]]`, []any{1, 3}),
+		Array(`RETURN ["ab", "cd"][* FILTER . LIKE "a*"]`, []any{"ab"}),
+		Array(`RETURN [1, 2, 3][* FILTER . NOT IN [2] RETURN . * 10]`, []any{10, 30}),
+		Array(`RETURN [{ in: 1 }, { in: 2 }][* FILTER .in == 2 RETURN .in]`, []any{2}),
+		Array(`RETURN [{ not: 1 }, { not: 2 }][* RETURN .not]`, []any{1, 2}),
 		S(`
 LET arr = [1, 2, 3, 4]
 RETURN arr[? 2 FILTER . % 2 == 0]`, true),
