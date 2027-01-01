@@ -275,7 +275,6 @@ func (it *StreamGroupIterator) start(ctx context.Context) {
 			it.mu.Lock()
 			it.readers[idx].cancel = armCancel
 			if it.managed != nil {
-				it.managed[idx].canceled = armCtx.Done()
 				it.managed[idx].exited.Add(1)
 			}
 
@@ -330,6 +329,10 @@ func (it *StreamGroupIterator) consumeArm(ctx context.Context, index int) {
 		}
 
 		if it.managed != nil {
+			// A reader canceled before its first receive may never need a
+			// private channel. Publish before both joins. completeArm waits
+			// on exited and joinReaders observes workers.Wait via it.done.
+			it.managed[index].canceled = ctx.Done()
 			it.managed[index].exited.Done()
 		}
 
@@ -432,8 +435,8 @@ func (it *StreamGroupIterator) completeArm(index int) (int, error) {
 		}
 
 		if it.managed != nil {
-			<-it.managed[index].canceled
 			it.managed[index].exited.Wait()
+			<-it.managed[index].canceled
 		}
 	}
 

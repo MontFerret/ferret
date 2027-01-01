@@ -42,6 +42,16 @@ func (l *fileLoan) Close() error {
 }
 
 func TestManagedRetryHandoff(t *testing.T) {
+	testFileHandoff(t, false)
+}
+
+func TestManagedCopiedRetryHandoff(t *testing.T) {
+	testFileHandoff(t, true)
+}
+
+func testFileHandoff(t *testing.T, copied bool) {
+	t.Helper()
+
 	const query = "RETURN publishx(@sink, @direct, @wrapped) ON ERROR RETRY 1 OR RETURN 9"
 	path := filepath.Join(t.TempDir(), "data")
 	if err := os.WriteFile(path, []byte("live"), 0600); err != nil {
@@ -66,13 +76,13 @@ func TestManagedRetryHandoff(t *testing.T) {
 				}
 				defer m.Close()
 
-				runFileHandoff(t, path, m)
+				runFileHandoff(t, path, m, copied)
 			})
 		}
 	}
 }
 
-func runFileHandoff(t *testing.T, path string, m *vm.VM) {
+func runFileHandoff(t *testing.T, path string, m *vm.VM, copied bool) {
 	t.Helper()
 
 	external, err := os.Open(path)
@@ -143,6 +153,34 @@ func runFileHandoff(t *testing.T, path string, m *vm.VM) {
 		}
 	}
 
+	var savedID uint64
+
+	// In the copy case only the sink retains A. Resolve the stored element
+	// again at every boundary, including after the first result is closed.
+	stored := func() *sdk.HostValue[*os.File] {
+		t.Helper()
+
+		if !copied {
+			if sink.held != views[0] {
+				t.Fatal("setter lost the original view")
+			}
+
+			return views[0]
+		}
+
+		v, err := sink.held.(runtime.List).At(t.Context(), 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		alias := v.(*sdk.HostValue[*os.File])
+		if alias.Hash() != savedID {
+			t.Fatal("setter lost the copied view")
+		}
+
+		return alias
+	}
+
 	calls := 0
 	publish := sdk.Bind3(func(ctx context.Context, dst *fileSink, direct *fileLoan, opaque *sdk.HostValue[*fileLoan]) (runtime.Int, error) {
 		calls++
@@ -157,14 +195,25 @@ func runFileHandoff(t *testing.T, path string, m *vm.VM) {
 			if err != nil {
 				t.Fatal(err)
 			}
+
+			if copied {
+				savedID = view.Hash()
+				alias := view.Copy().(*sdk.HostValue[*os.File])
+				if alias == view || alias.Target() != view.Target() || alias.Hash() != savedID {
+					t.Fatal("copy must preserve identity and backing in a distinct wrapper")
+				}
+
+				return 0, dst.Set(ctx, runtime.String("saved"), runtime.NewArrayWith(alias))
+			}
+
 			views[0] = view
 
 			return 0, dst.Set(ctx, runtime.String("saved"), view)
 		case 2:
-			if dst.held != views[0] || dst.writes != 1 {
+			if dst.writes != 1 {
 				t.Fatal("retry lost the published view")
 			}
-			read(views[0].Target())
+			read(stored().Target())
 			view, err := open(ctx)
 			views[1] = view
 
@@ -192,6 +241,7 @@ func runFileHandoff(t *testing.T, path string, m *vm.VM) {
 		t.Fatalf("run = %v, %v, calls=%d opens=%d writes=%d", first.Root(), err, calls, starts, sink.writes)
 	}
 	defer first.Close()
+	read(stored().Target())
 	refused(saved, sdk.ErrExpiredAuthority)
 	second, err := m.Run(t.Context(), env)
 	if err != nil || second.Root() != runtime.Int(8) || calls != 3 {
@@ -200,10 +250,14 @@ func runFileHandoff(t *testing.T, path string, m *vm.VM) {
 	if err := second.Close(); err != nil {
 		t.Fatal(err)
 	}
+
+	read(stored().Target())
+
 	if err := m.Close(); err != nil {
 		t.Fatal(err)
 	}
-	read(views[0].Target())
+
+	read(stored().Target())
 	read(views[1].Target())
 	failure := errors.New("conversion")
 	result, err := vm.MaterializeContext(t.Context(), first, func(ctx context.Context, root runtime.Value) (int, error) {
@@ -225,7 +279,8 @@ func runFileHandoff(t *testing.T, path string, m *vm.VM) {
 		t.Fatalf("conversion = %d, %v, trace = %q", result, err, trace)
 	}
 	refused(conversion, sdk.ErrExpiredAuthority)
-	for _, view := range views {
+	read(stored().Target())
+	for _, view := range views[1:] {
 		read(view.Target())
 	}
 	if _, err := vm.Materialize(first, func(runtime.Value) (vm.Materialized[int], error) {
@@ -240,7 +295,7 @@ func runFileHandoff(t *testing.T, path string, m *vm.VM) {
 			t.Fatalf("close = %v, trace=%q releases=%v", err, trace, releases)
 		}
 	}
-	for _, view := range views {
+	for _, view := range []*sdk.HostValue[*os.File]{stored(), views[1], views[2]} {
 		if _, err := view.Target().ReadAt(make([]byte, 1), 0); !errors.Is(err, os.ErrClosed) {
 			t.Fatalf("expected a closed backing, got %v", err)
 		}
@@ -255,7 +310,7 @@ func runFileHandoff(t *testing.T, path string, m *vm.VM) {
 	t.Logf("OWN.X3 %s published calls=%d writes=%d opens=%d expired=%d full=%d releases=%s loan-closes=%d",
 		route, calls, sink.writes, starts, expired, full, trace, loan.attempts)
 
-	if route != "managed" || loan.attempts != 0 || starts != 3 || sink.writes != 1 || sink.held != views[0] {
+	if route != "managed" || loan.attempts != 0 || starts != 3 || sink.writes != 1 {
 		t.Fatalf("loan closes=%d opens=%d writes=%d", loan.attempts, starts, sink.writes)
 	}
 }

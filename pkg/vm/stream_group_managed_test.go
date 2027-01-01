@@ -4,10 +4,13 @@ import (
 	"context"
 	"errors"
 	"testing"
+	"testing/synctest"
+	"time"
 
 	"github.com/MontFerret/ferret/v2/pkg/internal/invocation"
 	"github.com/MontFerret/ferret/v2/pkg/internal/ownership"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
+	"github.com/MontFerret/ferret/v2/pkg/vm/internal/data"
 )
 
 func TestManagedStreamGroupOpensEachArmOnce(t *testing.T) {
@@ -86,5 +89,104 @@ func TestManagedStreamGroupOpensEachArmOnce(t *testing.T) {
 
 			requireManaged(t, owner.Drain())
 		})
+	}
+}
+
+// The VM checks cancellation before ARM_DONE and can unwind the entire
+// group. Retire one arm directly to exercise both orders of its two joins.
+func TestManagedStreamGroupArmRetirement(t *testing.T) {
+	for _, path := range []string{"local", "deadline"} {
+		t.Run(path, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				checkArmRetirement(t, path)
+			})
+		})
+	}
+}
+
+func checkArmRetirement(t *testing.T, path string) {
+	t.Helper()
+	cause := errors.New("caller deadline")
+	parent, cancel := context.WithTimeoutCause(t.Context(), time.Millisecond, cause)
+	defer cancel()
+	ctx := &delayedWaitDeadline{parent, make(chan struct{}), make(chan struct{})}
+
+	entered := make(chan context.Context)
+	resume := make(chan struct{})
+	first := newOpenStrictObservable(func(c context.Context) {
+		entered <- c
+		<-resume
+	})
+
+	// Deliver a message to start the iterator, then leave this loan open.
+	var peer context.Context
+	second := newOpenStrictObservable(func(c context.Context) { peer = c })
+	second.stream.events = make(chan runtime.Message, 1)
+	second.stream.events <- runtime.NewValueMessage(runtime.Int(7))
+
+	owner, err := ownership.NewExecution(1)
+	requireManaged(t, err)
+	group, err := openStreamGroup(ctx, owner.PermitContext(ctx), []streamGroupDescriptor{
+		{observable: first, eventName: "a"},
+		{observable: &waitLoan{second}, eventName: "b"},
+	})
+	requireManaged(t, err)
+	it := group.Iterate(0).(*data.StreamGroupIterator)
+	requireManaged(t, it.Next(ctx))
+	reader := <-entered
+
+	if path == "deadline" {
+		// Let the worker exit while the caller's notification is held.
+		<-parent.Done()
+		close(ctx.done)
+		close(resume)
+		synctest.Wait()
+	}
+
+	retired := make(chan error, 1)
+	go func() { retired <- it.ArmDone(0) }()
+	synctest.Wait()
+	if len(retired) != 0 || first.stream.closeCount() != 0 {
+		t.Error("arm settled before both reader exit and cancellation")
+	}
+
+	if path == "local" {
+		if reader.Err() != context.Canceled || ctx.Err() != nil {
+			t.Errorf("inside Read: reader=%v caller=%v", reader.Err(), ctx.Err())
+		}
+
+		close(resume)
+	} else {
+		if reader.Err() != nil {
+			t.Errorf("reader canceled before notification: %v", reader.Err())
+		}
+
+		close(ctx.resume)
+	}
+
+	synctest.Wait()
+	select {
+	case err := <-retired:
+		requireManaged(t, err)
+	default:
+		t.Fatal("arm did not retire after reader exit and cancellation")
+	}
+
+	if path == "deadline" {
+		if reader.Err() != context.DeadlineExceeded || context.Cause(reader) != cause {
+			t.Errorf("reader error=%v cause=%v", reader.Err(), context.Cause(reader))
+		}
+	} else if ctx.Err() != nil || peer.Err() != nil {
+		t.Errorf("retiring one arm stopped caller=%v peer=%v", ctx.Err(), peer.Err())
+	}
+
+	if first.stream.closeCount() != 1 {
+		t.Error("fresh arm still open after retirement")
+	}
+
+	requireManaged(t, it.Close())
+	requireManaged(t, owner.Drain())
+	if first.stream.closeCount() != 1 || second.stream.closeCount() != 0 {
+		t.Errorf("fresh closes=%d loan closes=%d", first.stream.closeCount(), second.stream.closeCount())
 	}
 }
