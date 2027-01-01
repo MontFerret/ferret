@@ -1,6 +1,7 @@
 package datetime
 
 import (
+	"context"
 	"time"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
@@ -9,7 +10,7 @@ import (
 // Quarter returns which quarter date belongs to.
 // @param date {DateTime} Source DateTime.
 // @return {Int} A quarter number.
-func Quarter(_ runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
+func Quarter(_ context.Context, arg runtime.Value) (runtime.Value, error) {
 	dt, err := runtime.CastArg[runtime.DateTime](arg, 0)
 	if err != nil {
 		return runtime.None, err

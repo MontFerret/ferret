@@ -16,7 +16,7 @@ import (
 
 func TestUnicodeSlicingContract(t *testing.T) {
 	callCtx := runtime.NewDirectCallContext(context.Background())
-	for name, fn := range map[string]func(runtime.CallContext, runtime.Value, runtime.Value) (runtime.Value, error){"left": strings.Left, "right": strings.Right} {
+	for name, fn := range map[string]func(context.Context, runtime.Value, runtime.Value) (runtime.Value, error){"left": strings.Left, "right": strings.Right} {
 		t.Run(name, func(t *testing.T) {
 			for _, count := range []runtime.Int{0, 1, 4, 5, math.MaxInt64} {
 				text := runtime.String("😀abc")
@@ -85,7 +85,7 @@ func TestUnicodeSlicingContract(t *testing.T) {
 
 func TestWhitespaceAndLiteralCutsets(t *testing.T) {
 	callCtx := runtime.NewDirectCallContext(context.Background())
-	for name, fn := range map[string]func(runtime.CallContext, ...runtime.Value) (runtime.Value, error){"trim": strings.Trim, "ltrim": strings.LTrim, "rtrim": strings.RTrim} {
+	for name, fn := range map[string]func(context.Context, ...runtime.Value) (runtime.Value, error){"trim": strings.Trim, "ltrim": strings.LTrim, "rtrim": strings.RTrim} {
 		t.Run(name, func(t *testing.T) {
 			input := runtime.String("\t\n\u00a0\u2003😀\u2003\u00a0\n\t")
 			want := "😀"
@@ -133,7 +133,7 @@ func TestWhitespaceAndLiteralCutsets(t *testing.T) {
 }
 
 func TestStringPredicates(t *testing.T) {
-	for name, fn := range map[string]func(runtime.CallContext, runtime.Value, runtime.Value) (runtime.Value, error){"contains": strings.Contains, "starts_with": strings.StartsWith, "ends_with": strings.EndsWith} {
+	for name, fn := range map[string]func(context.Context, runtime.Value, runtime.Value) (runtime.Value, error){"contains": strings.Contains, "starts_with": strings.StartsWith, "ends_with": strings.EndsWith} {
 		t.Run(name, func(t *testing.T) {
 			for _, tc := range []struct {
 				text, search string
@@ -156,7 +156,7 @@ func TestStringPredicates(t *testing.T) {
 
 func TestSplitAndReplacementLimits(t *testing.T) {
 	callCtx := runtime.NewDirectCallContext(context.Background())
-	for name, fn := range map[string]func(runtime.CallContext, ...runtime.Value) (runtime.Value, error){"split": strings.Split, "regex_split": strings.RegexSplit} {
+	for name, fn := range map[string]func(context.Context, ...runtime.Value) (runtime.Value, error){"split": strings.Split, "regex_split": strings.RegexSplit} {
 		t.Run(name, func(t *testing.T) {
 			for _, tc := range []struct {
 				want  string
@@ -317,8 +317,8 @@ func TestRepeatOutputLimit(t *testing.T) {
 
 func TestStrictStringArguments(t *testing.T) {
 	callCtx := runtime.NewDirectCallContext(context.Background())
-	unary := map[string]func(runtime.CallContext, runtime.Value) (runtime.Value, error){"lower": strings.Lower, "upper": strings.Upper}
-	binary := map[string]func(runtime.CallContext, runtime.Value, runtime.Value) (runtime.Value, error){
+	unary := map[string]func(context.Context, runtime.Value) (runtime.Value, error){"lower": strings.Lower, "upper": strings.Upper}
+	binary := map[string]func(context.Context, runtime.Value, runtime.Value) (runtime.Value, error){
 		"contains": strings.Contains, "starts_with": strings.StartsWith, "ends_with": strings.EndsWith,
 		"regex_test": strings.RegexTest, "regex_find": strings.RegexFind, "regex_find_all": strings.RegexFindAll,
 	}
@@ -349,7 +349,7 @@ func TestStrictStringArguments(t *testing.T) {
 
 	calls := []struct {
 		name string
-		fn   func(runtime.CallContext, ...runtime.Value) (runtime.Value, error)
+		fn   func(context.Context, ...runtime.Value) (runtime.Value, error)
 		args []runtime.Value
 	}{
 		{"trim", strings.Trim, []runtime.Value{runtime.String("x"), runtime.String("x")}},
@@ -378,7 +378,7 @@ func TestStrictStringArguments(t *testing.T) {
 		})
 	}
 
-	for _, fn := range []func(runtime.CallContext, runtime.Value, runtime.Value) (runtime.Value, error){strings.Left, strings.Right, strings.Repeat} {
+	for _, fn := range []func(context.Context, runtime.Value, runtime.Value) (runtime.Value, error){strings.Left, strings.Right, strings.Repeat} {
 		_, err := fn(callCtx, runtime.Int(1), runtime.Int(1))
 		if !errors.Is(err, runtime.ErrInvalidArgument) {
 			t.Fatalf("error = %v, want %v", err, runtime.ErrInvalidArgument)

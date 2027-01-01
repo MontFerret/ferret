@@ -1,6 +1,8 @@
 package arrays
 
 import (
+	"context"
+
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -10,7 +12,7 @@ import (
 // @param index {Int} Zero-based insertion index.
 // @param value {Any} Value to insert as one element.
 // @return {Any[]} The original array.
-func InsertMutable(ctx runtime.CallContext, array, index, value runtime.Value) (runtime.Value, error) {
+func InsertMutable(ctx context.Context, array, index, value runtime.Value) (runtime.Value, error) {
 	list, position, err := mutableIndexArgs(ctx, array, index, true)
 	if err != nil {
 		return runtime.None, err

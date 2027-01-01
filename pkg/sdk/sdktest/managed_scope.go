@@ -41,7 +41,9 @@ func NewManagedScope(t testing.TB, capacity int) *ManagedScope {
 // acquisitions belong to the scope, even if the callback returns an error or
 // panics. A closed scope cannot accept any more acquisitions.
 func (s *ManagedScope) Invoke(ctx context.Context, callback runtime.Function0) (runtime.Value, error) {
-	return invocation.Invoke(ctx, s.owner, callback)
+	return invocation.Invoke(ctx, s.owner, func(call runtime.CallContext) (runtime.Value, error) {
+		return callback(call)
+	})
 }
 
 // Close seals admission and releases accepted resources in reverse admission

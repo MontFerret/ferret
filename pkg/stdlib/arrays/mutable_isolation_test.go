@@ -1,6 +1,7 @@
 package arrays_test
 
 import (
+	"context"
 	"testing"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
@@ -64,12 +65,12 @@ func TestMutableArrayCopyIsolation(t *testing.T) {
 
 func TestMutableArrayNestedValuesAndBorrowedResources(t *testing.T) {
 	callCtx := runtime.NewDirectCallContext(t.Context())
-	for _, operation := range []func(runtime.CallContext, runtime.Value, runtime.Value) (runtime.Value, error){
+	for _, operation := range []func(context.Context, runtime.Value, runtime.Value) (runtime.Value, error){
 		arrays.PushMutable, arrays.UnshiftMutable,
-		func(ctx runtime.CallContext, array, value runtime.Value) (runtime.Value, error) {
+		func(ctx context.Context, array, value runtime.Value) (runtime.Value, error) {
 			return arrays.SetMutable(ctx, array, runtime.Int(0), value)
 		},
-		func(ctx runtime.CallContext, array, value runtime.Value) (runtime.Value, error) {
+		func(ctx context.Context, array, value runtime.Value) (runtime.Value, error) {
 			return arrays.InsertMutable(ctx, array, runtime.Int(0), value)
 		},
 	} {

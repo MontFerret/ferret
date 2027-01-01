@@ -63,8 +63,8 @@ func TestAcquireKeepsNativeType(t *testing.T) {
 		close:  func() error { wrapperCloses++; return h.Close() },
 	}
 
-	invokeManaged(t, scope, func(ctx runtime.CallContext) {
-		target, err := sdk.Acquire(ctx, func() (*factoryManaged, error) {
+	invokeManaged(t, scope, func(ctx context.Context) {
+		target, err := sdk.AcquireManaged(ctx, func() (*factoryManaged, error) {
 			calls++
 			return native, nil
 		})
@@ -94,7 +94,7 @@ func TestAcquireHostPreservesValueAndCanonicalIdentity(t *testing.T) {
 	borrowed := sdk.NewHostValue(&factoryCloser{release: func() error { borrowedReleased++; return nil }})
 	var resource, alias *sdk.HostResource[*factoryCloser]
 
-	result, err := scope.Invoke(t.Context(), func(ctx runtime.CallContext) (runtime.Value, error) {
+	result, err := scope.Invoke(t.Context(), func(ctx context.Context) (runtime.Value, error) {
 		return sdk.AcquireHost(ctx, func() (*factoryCloser, error) {
 			factories++
 			return target, nil
@@ -162,7 +162,7 @@ func TestHostResourceHandleSurvivesReordering(t *testing.T) {
 	var releases [2]int
 
 	for i, scope := range scopes {
-		invokeManaged(t, scope, func(ctx runtime.CallContext) {
+		invokeManaged(t, scope, func(ctx context.Context) {
 			resource, err := sdk.AcquireHost(ctx, func() (*factoryCloser, error) {
 				return &factoryCloser{release: func() error {
 					releases[i]++
@@ -231,7 +231,7 @@ func TestAcquireHostReusesDynamicManagedHandle(t *testing.T) {
 		close:  func() error { arbitraryCloses++; return h.Close() },
 	}
 
-	invokeManaged(t, scope, func(ctx runtime.CallContext) {
+	invokeManaged(t, scope, func(ctx context.Context) {
 		wrapped, err := sdk.AcquireHost(ctx, func() (io.Closer, error) { return native, nil })
 		requireAcquisitionError(t, err, nil)
 		copy := wrapped.Copy().(*sdk.HostResource[io.Closer])
@@ -259,10 +259,10 @@ func TestAcquisitionRequiresIssuedAuthorityAndCapacity(t *testing.T) {
 
 		return runtime.NewAcquisition(func() error { return nil }), nil
 	}
-	var retained runtime.CallContext
+	var retained context.Context
 
-	for _, ctx := range []runtime.CallContext{nil, runtime.NewDirectCallContext(t.Context()), fakeCallContext{t.Context()}} {
-		result, err := sdk.Acquire(ctx, factory)
+	for _, ctx := range []context.Context{nil, runtime.NewDirectCallContext(t.Context()), fakeCallContext{t.Context()}} {
+		result, err := sdk.AcquireManaged(ctx, factory)
 		requireAcquisitionError(t, err, runtime.ErrOwnershipUnavailable)
 
 		if result != nil {
@@ -277,13 +277,13 @@ func TestAcquisitionRequiresIssuedAuthorityAndCapacity(t *testing.T) {
 		}
 	}
 
-	invokeManaged(t, scope, func(ctx runtime.CallContext) {
+	invokeManaged(t, scope, func(ctx context.Context) {
 		retained = ctx
 
-		_, err := sdk.Acquire(runtime.NewDirectCallContext(ctx), factory)
+		_, err := sdk.AcquireManaged(runtime.NewDirectCallContext(ctx), factory)
 		requireAcquisitionError(t, err, runtime.ErrOwnershipUnavailable)
 
-		_, err = sdk.Acquire(ctx, factory)
+		_, err = sdk.AcquireManaged(ctx, factory)
 		requireAcquisitionError(t, err, nil)
 
 		host, err := sdk.AcquireHost(ctx, factory)
@@ -294,12 +294,12 @@ func TestAcquisitionRequiresIssuedAuthorityAndCapacity(t *testing.T) {
 		}
 	})
 
-	_, err := sdk.Acquire(retained, factory)
+	_, err := sdk.AcquireManaged(retained, factory)
 	requireAcquisitionError(t, err, runtime.ErrOwnershipUnavailable)
 	requireAcquisitionError(t, scope.Close(), nil)
 
-	invokeManaged(t, scope, func(ctx runtime.CallContext) {
-		_, err := sdk.Acquire(ctx, factory)
+	invokeManaged(t, scope, func(ctx context.Context) {
+		_, err := sdk.AcquireManaged(ctx, factory)
 		requireAcquisitionError(t, err, runtime.ErrOwnershipUnavailable)
 	})
 
@@ -314,8 +314,8 @@ func TestAcquireRefundsFailedFactoryAndAccessor(t *testing.T) {
 	var releases atomic.Int32
 	partial := runtime.NewAcquisition(func() error { releases.Add(1); return nil })
 
-	invokeManaged(t, scope, func(ctx runtime.CallContext) {
-		result, err := sdk.Acquire(ctx, func() (*runtime.Acquisition, error) { return partial, failure })
+	invokeManaged(t, scope, func(ctx context.Context) {
+		result, err := sdk.AcquireManaged(ctx, func() (*runtime.Acquisition, error) { return partial, failure })
 		if result != nil || err != failure {
 			t.Fatalf("failed result = %v, %v", result, err)
 		}
@@ -327,7 +327,7 @@ func TestAcquireRefundsFailedFactoryAndAccessor(t *testing.T) {
 
 		var payload = errors.New("factory or accessor panic")
 		requireAcquirePanic(t, payload, func() {
-			_, _ = sdk.Acquire(ctx, func() (*runtime.Acquisition, error) { panic(payload) })
+			_, _ = sdk.AcquireManaged(ctx, func() (*runtime.Acquisition, error) { panic(payload) })
 		})
 		requireAcquirePanic(t, payload, func() {
 			_, _ = sdk.AcquireHost(ctx, func() (io.Closer, error) {
@@ -370,7 +370,7 @@ func TestAcquireRejectsMalformedOutputWithoutCleanupAuthority(t *testing.T) {
 	mutating := *h
 	badCloser := func() error { arbitraryCloses++; return nil }
 
-	invokeManaged(t, scope, func(ctx runtime.CallContext) {
+	invokeManaged(t, scope, func(ctx context.Context) {
 		for name, candidate := range map[string]runtime.ManagedResource{
 			"nil interface": nil,
 			"typed nil":     (*factoryManaged)(nil),
@@ -381,7 +381,7 @@ func TestAcquireRejectsMalformedOutputWithoutCleanupAuthority(t *testing.T) {
 				return h.ResourceID()
 			}, badCloser},
 		} {
-			value, err := sdk.Acquire(ctx, func() (runtime.ManagedResource, error) { return candidate, nil })
+			value, err := sdk.AcquireManaged(ctx, func() (runtime.ManagedResource, error) { return candidate, nil })
 			if value != nil || !errors.Is(err, runtime.ErrInvalidAcquisition) {
 				t.Errorf("%s: Acquire = %v, %v", name, value, err)
 			}
@@ -411,8 +411,8 @@ func TestAcquireRejectsForeignAndSettledOutput(t *testing.T) {
 	releases := 0
 	h := runtime.NewAcquisition(func() error { releases++; return nil })
 
-	invokeManaged(t, owner, func(ctx runtime.CallContext) {
-		_, err := sdk.Acquire(ctx, func() (*runtime.Acquisition, error) { return h, nil })
+	invokeManaged(t, owner, func(ctx context.Context) {
+		_, err := sdk.AcquireManaged(ctx, func() (*runtime.Acquisition, error) { return h, nil })
 		requireAcquisitionError(t, err, nil)
 
 		duplicate, err := sdk.AcquireHost(ctx, func() (io.Closer, error) { return h, nil })
@@ -421,8 +421,8 @@ func TestAcquireRejectsForeignAndSettledOutput(t *testing.T) {
 		}
 	})
 
-	invokeManaged(t, borrower, func(ctx runtime.CallContext) {
-		value, err := sdk.Acquire(ctx, func() (*runtime.Acquisition, error) { return h, nil })
+	invokeManaged(t, borrower, func(ctx context.Context) {
+		value, err := sdk.AcquireManaged(ctx, func() (*runtime.Acquisition, error) { return h, nil })
 		if value != nil || err != runtime.ErrAcquisitionOwned {
 			t.Fatalf("foreign result = %v, %v", value, err)
 		}
@@ -431,8 +431,8 @@ func TestAcquireRejectsForeignAndSettledOutput(t *testing.T) {
 	parent, cancel := context.WithCancelCause(t.Context())
 	defer cancel(nil)
 	cause := errors.New("foreign factory canceled")
-	_, err := borrower.Invoke(parent, func(ctx runtime.CallContext) (runtime.Value, error) {
-		_, err := sdk.Acquire(ctx, func() (*runtime.Acquisition, error) {
+	_, err := borrower.Invoke(parent, func(ctx context.Context) (runtime.Value, error) {
+		_, err := sdk.AcquireManaged(ctx, func() (*runtime.Acquisition, error) {
 			cancel(cause)
 
 			return h, nil
@@ -448,7 +448,7 @@ func TestAcquireRejectsForeignAndSettledOutput(t *testing.T) {
 	}
 
 	requireAcquisitionError(t, owner.Close(), nil)
-	invokeManaged(t, borrower, func(ctx runtime.CallContext) {
+	invokeManaged(t, borrower, func(ctx context.Context) {
 		value, err := sdk.AcquireHost(ctx, func() (io.Closer, error) { return h, nil })
 		if value != nil || err != runtime.ErrAcquisitionSettled {
 			t.Fatalf("settled result = %v, %v", value, err)
@@ -462,10 +462,10 @@ func TestAcquireRejectsForeignAndSettledOutput(t *testing.T) {
 	}
 }
 
-func invokeManaged(t *testing.T, scope *sdktest.ManagedScope, callback func(runtime.CallContext)) {
+func invokeManaged(t *testing.T, scope *sdktest.ManagedScope, callback func(context.Context)) {
 	t.Helper()
 
-	_, err := scope.Invoke(t.Context(), func(ctx runtime.CallContext) (runtime.Value, error) {
+	_, err := scope.Invoke(t.Context(), func(ctx context.Context) (runtime.Value, error) {
 		callback(ctx)
 
 		return runtime.None, nil

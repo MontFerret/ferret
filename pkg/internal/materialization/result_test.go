@@ -57,7 +57,7 @@ func TestMaterializerAdmission(t *testing.T) {
 					if err := call.Adopt(inherited); err != nil {
 						t.Fatal(err)
 					}
-					handle, err := sdk.Acquire(call, func() (*runtime.Acquisition, error) { return open("materializer"), nil })
+					handle, err := sdk.AcquireManaged(call, func() (*runtime.Acquisition, error) { return open("materializer"), nil })
 					if err != nil {
 						t.Fatal(err)
 					}
@@ -67,7 +67,7 @@ func TestMaterializerAdmission(t *testing.T) {
 					if err := handle.Close(); !errors.Is(err, runtime.ErrAcquisitionOwned) {
 						t.Fatalf("unregistered output: %v", err)
 					}
-					_, err = sdk.Acquire(call, func() (*runtime.Acquisition, error) { t.Fatal("over-budget factory ran"); return nil, nil })
+					_, err = sdk.AcquireManaged(call, func() (*runtime.Acquisition, error) { t.Fatal("over-budget factory ran"); return nil, nil })
 					if !errors.Is(err, runtime.ErrAcquisitionLimit) {
 						t.Fatal(err)
 					}
@@ -97,7 +97,7 @@ func TestMaterializerAdmission(t *testing.T) {
 			if err := retained.Adopt(inherited); !errors.Is(err, runtime.ErrOwnershipUnavailable) {
 				t.Fatal(err)
 			}
-			if _, err := sdk.Acquire(retained, func() (*runtime.Acquisition, error) { t.Fatal("revoked factory ran"); return nil, nil }); !errors.Is(err, runtime.ErrOwnershipUnavailable) {
+			if _, err := sdk.AcquireManaged(retained, func() (*runtime.Acquisition, error) { t.Fatal("revoked factory ran"); return nil, nil }); !errors.Is(err, runtime.ErrOwnershipUnavailable) {
 				t.Fatal(err)
 			}
 			if _, err := materialization.Materialize(t.Context(), &alias, func(runtime.CallContext, runtime.Value) (int, error) { t.Fatal("second conversion ran"); return 0, nil }); !errors.Is(err, runtime.ErrInvalidOperation) {
@@ -200,7 +200,7 @@ func TestLateMaterializerFactoryRollsBack(t *testing.T) {
 		// Exercise a worker that violated the join contract. Revocation must
 		// still deny publication and hold capacity until its rollback finishes.
 		go func() {
-			_, err := sdk.Acquire(call, func() (*runtime.Acquisition, error) {
+			_, err := sdk.AcquireManaged(call, func() (*runtime.Acquisition, error) {
 				close(running)
 				<-finish
 				return runtime.NewAcquisition(func() error { released++; return nil }), nil

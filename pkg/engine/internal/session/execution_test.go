@@ -61,7 +61,7 @@ func TestExecutionMaterializeAndCloseSeparatesErrors(t *testing.T) {
 
 			cleanupErr := errors.New("result cleanup")
 			filesystem := newCountingCloseFileSystem(t, t.TempDir(), cleanupErr)
-			result.AdoptCloser(filesystem)
+			vm.TrackLegacy(result, filesystem)
 			output, encodeErr, closeErr := execution.MaterializeAndClose(t.Context(), result)
 			if !errors.Is(closeErr, cleanupErr) || filesystem.closeCalls.Load() != 1 {
 				t.Fatalf("cleanup=%v closes=%d", closeErr, filesystem.closeCalls.Load())

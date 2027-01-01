@@ -1,6 +1,8 @@
 package arrays
 
 import (
+	"context"
+
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -10,7 +12,7 @@ import (
 // @param array {Any[]} Target array.
 // @return {Any[]} Sorted array.
 // @deprecated Use arrays::sorted(arrays::unique(array)).
-func legacySortedUnique(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
+func legacySortedUnique(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
 	list, err := runtime.CastArg[runtime.List](arg, 0)
 	if err != nil {
 		return runtime.None, err

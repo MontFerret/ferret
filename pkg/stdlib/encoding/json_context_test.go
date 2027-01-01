@@ -13,7 +13,7 @@ func TestJSONFunctionsPreserveCancellationAndStrictDocuments(t *testing.T) {
 	ctx := runtime.NewDirectCallContext(parentCtx)
 	cancel()
 
-	for _, call := range []func(runtime.CallContext, runtime.Value) (runtime.Value, error){JSONParse, JSONStringify} {
+	for _, call := range []func(context.Context, runtime.Value) (runtime.Value, error){JSONParse, JSONStringify} {
 		if _, err := call(ctx, runtime.NewString("1")); !errors.Is(err, context.Canceled) {
 			t.Fatalf("lost cancellation: %v", err)
 		}

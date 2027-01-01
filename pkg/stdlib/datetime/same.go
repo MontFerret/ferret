@@ -1,6 +1,7 @@
 package datetime
 
 import (
+	"context"
 	"time"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
@@ -15,7 +16,7 @@ import (
 // @return {Boolean} Whether the local calendar values match through that precision.
 // @throws {TypeError} An argument has an invalid type.
 // @throws {InvalidArgument} The unit is unknown.
-func Same(_ runtime.CallContext, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
+func Same(_ context.Context, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
 	left, right, u, err := datePairUnit(arg1, arg2, arg3)
 	if err != nil {
 		return runtime.None, err

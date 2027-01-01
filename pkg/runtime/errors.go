@@ -99,11 +99,11 @@ func incompatibleComparisonError(left, right Value) error {
 }
 
 func divisionByZeroError() error {
-	return fmt.Errorf("%w: %w", ErrInvalidOperation, ErrDivisionByZero)
+	return &operator.ZeroDivisorError{Category: ErrInvalidOperation, Operation: ErrDivisionByZero}
 }
 
 func moduloByZeroError() error {
-	return fmt.Errorf("%w: %w", ErrInvalidOperation, ErrModuloByZero)
+	return &operator.ZeroDivisorError{Category: ErrInvalidOperation, Operation: ErrModuloByZero}
 }
 
 func typeString(t Type) string {

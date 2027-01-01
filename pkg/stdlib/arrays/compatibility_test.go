@@ -103,7 +103,7 @@ func BenchmarkSymmetricDifference(b *testing.B) {
 }
 
 // Legacy tests exercise the actual registered functions after Go API migration.
-func callLegacy(name string, ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
+func callLegacy(name string, ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
 	library := runtime.NewLibrary()
 	arrays.RegisterLib(library)
 	functions, err := library.Build()

@@ -166,7 +166,7 @@ func rollbackDestination[T Collection](destination T) error {
 		return handle.Close()
 	}
 
-	if closer, ok := any(destination).(io.Closer); ok && !ownership.IsNilCloser(closer) {
+	if closer, ok := any(destination).(io.Closer); ok && !ownership.IsNil(closer) {
 		return ownership.AttemptRelease(closer.Close)
 	}
 

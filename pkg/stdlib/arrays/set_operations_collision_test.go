@@ -126,19 +126,19 @@ func TestHashSetOperationsPropagateEqualityErrors(t *testing.T) {
 	input := runtime.NewArrayWith(value)
 
 	for _, tc := range []struct {
-		run  func(runtime.CallContext) (runtime.Value, error)
+		run  func(context.Context) (runtime.Value, error)
 		name string
 	}{
-		{name: "intersection", run: func(ctx runtime.CallContext) (runtime.Value, error) {
+		{name: "intersection", run: func(ctx context.Context) (runtime.Value, error) {
 			return arrays.Intersection(ctx, input, input)
 		}},
-		{name: "outersection", run: func(ctx runtime.CallContext) (runtime.Value, error) {
+		{name: "outersection", run: func(ctx context.Context) (runtime.Value, error) {
 			return callLegacy("outersection", ctx, input, input)
 		}},
-		{name: "minus", run: func(ctx runtime.CallContext) (runtime.Value, error) {
+		{name: "minus", run: func(ctx context.Context) (runtime.Value, error) {
 			return arrays.Difference(ctx, input, input)
 		}},
-		{name: "remove values", run: func(ctx runtime.CallContext) (runtime.Value, error) {
+		{name: "remove values", run: func(ctx context.Context) (runtime.Value, error) {
 			return arrays.RemoveAny(ctx, input, input)
 		}},
 	} {

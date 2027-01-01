@@ -1,6 +1,7 @@
 package strings
 
 import (
+	"context"
 	"strings"
 	"unicode"
 
@@ -11,7 +12,7 @@ import (
 // @param str {String} The string.
 // @param chars {String} Literal rune cutset. An empty cutset leaves the string unchanged. Omit to trim Unicode whitespace.
 // @return {String} The string without chars on both sides.
-func Trim(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
+func Trim(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
 	err := runtime.ValidateArgs(args, 1, 2)
 	if err != nil {
 		return runtime.EmptyString, err
@@ -27,7 +28,7 @@ func Trim(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error)
 // trim returns the string value with whitespace stripped from the start and/or end.
 // @param str {String} The string.
 // @return {String} The string without chars on both sides.
-func trim1(_ runtime.CallContext, arg1 runtime.Value) (runtime.Value, error) {
+func trim1(_ context.Context, arg1 runtime.Value) (runtime.Value, error) {
 	text, err := runtime.CastArg[runtime.String](arg1, 0)
 	if err != nil {
 		return runtime.None, err
@@ -40,7 +41,7 @@ func trim1(_ runtime.CallContext, arg1 runtime.Value) (runtime.Value, error) {
 // @param str {String} The string.
 // @param chars {String} Literal rune cutset. An empty cutset leaves the string unchanged. Omit to trim Unicode whitespace.
 // @return {String} The string without chars on both sides.
-func trim2(_ runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, error) {
+func trim2(_ context.Context, arg1, arg2 runtime.Value) (runtime.Value, error) {
 	text, cutset, err := runtime.CastArgs2[runtime.String, runtime.String](arg1, arg2)
 	if err != nil {
 		return runtime.None, err
@@ -53,7 +54,7 @@ func trim2(_ runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, erro
 // @param str {String} The string.
 // @param chars {String} Literal rune cutset. An empty cutset leaves the string unchanged. Omit to trim Unicode whitespace.
 // @return {String} The string without chars at the left-hand side.
-func LTrim(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
+func LTrim(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
 	err := runtime.ValidateArgs(args, 1, 2)
 	if err != nil {
 		return runtime.EmptyString, err
@@ -69,7 +70,7 @@ func LTrim(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error
 // ltrim returns the string value with whitespace stripped from the start only.
 // @param str {String} The string.
 // @return {String} The string without chars at the left-hand side.
-func lTrim1(_ runtime.CallContext, arg1 runtime.Value) (runtime.Value, error) {
+func lTrim1(_ context.Context, arg1 runtime.Value) (runtime.Value, error) {
 	text, err := runtime.CastArg[runtime.String](arg1, 0)
 	if err != nil {
 		return runtime.None, err
@@ -82,7 +83,7 @@ func lTrim1(_ runtime.CallContext, arg1 runtime.Value) (runtime.Value, error) {
 // @param str {String} The string.
 // @param chars {String} Literal rune cutset. An empty cutset leaves the string unchanged. Omit to trim Unicode whitespace.
 // @return {String} The string without chars at the left-hand side.
-func lTrim2(_ runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, error) {
+func lTrim2(_ context.Context, arg1, arg2 runtime.Value) (runtime.Value, error) {
 	text, cutset, err := runtime.CastArgs2[runtime.String, runtime.String](arg1, arg2)
 	if err != nil {
 		return runtime.None, err
@@ -95,7 +96,7 @@ func lTrim2(_ runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, err
 // @param str {String} The string.
 // @param chars {String} Literal rune cutset. An empty cutset leaves the string unchanged. Omit to trim Unicode whitespace.
 // @return {String} The string without chars at the right-hand side.
-func RTrim(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
+func RTrim(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
 	err := runtime.ValidateArgs(args, 1, 2)
 	if err != nil {
 		return runtime.EmptyString, err
@@ -111,7 +112,7 @@ func RTrim(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error
 // rtrim returns the string value with whitespace stripped from the end only.
 // @param str {String} The string.
 // @return {String} The string without chars at the right-hand side.
-func rTrim1(_ runtime.CallContext, arg1 runtime.Value) (runtime.Value, error) {
+func rTrim1(_ context.Context, arg1 runtime.Value) (runtime.Value, error) {
 	text, err := runtime.CastArg[runtime.String](arg1, 0)
 	if err != nil {
 		return runtime.None, err
@@ -124,7 +125,7 @@ func rTrim1(_ runtime.CallContext, arg1 runtime.Value) (runtime.Value, error) {
 // @param str {String} The string.
 // @param chars {String} Literal rune cutset. An empty cutset leaves the string unchanged. Omit to trim Unicode whitespace.
 // @return {String} The string without chars at the right-hand side.
-func rTrim2(_ runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, error) {
+func rTrim2(_ context.Context, arg1, arg2 runtime.Value) (runtime.Value, error) {
 	text, cutset, err := runtime.CastArgs2[runtime.String, runtime.String](arg1, arg2)
 	if err != nil {
 		return runtime.None, err

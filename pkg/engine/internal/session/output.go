@@ -32,7 +32,7 @@ func Materialize(ctx context.Context, registry *encoding.Registry, contentType s
 		default:
 			// Preserve ownership-hook compatibility for custom codecs and decorators.
 			enc = codec.EncodeWith().PreHook(func(_ context.Context, value runtime.Value) error {
-				res.AdoptValue(value)
+				vm.TrackLegacy(res, value)
 
 				return nil
 			}).Encoder()

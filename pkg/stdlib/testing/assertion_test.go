@@ -19,7 +19,7 @@ func TestAssertionWrapperPreservesSharedBehavior(t *testing.T) {
 			return "be ready"
 		},
 		args: assertionArgs{min: 1, max: 2},
-		fn: func(_ runtime.CallContext, args []runtime.Value) (bool, error) {
+		fn: func(_ context.Context, args []runtime.Value) (bool, error) {
 			return args[0] == runtime.True, nil
 		},
 	}
@@ -42,7 +42,7 @@ func TestAssertionWrapperPreservesArityAndPredicateErrors(t *testing.T) {
 			return "succeed"
 		},
 		args: assertionArgs{min: 1, max: 2},
-		fn: func(_ runtime.CallContext, _ []runtime.Value) (bool, error) {
+		fn: func(_ context.Context, _ []runtime.Value) (bool, error) {
 			return false, predicateErr
 		},
 	}
@@ -78,7 +78,7 @@ func TestAssertionDefaultFallbacksRemainStable(t *testing.T) {
 
 	descriptor := assertion{
 		args: assertionArgs{min: 1, max: 3},
-		fn: func(_ runtime.CallContext, _ []runtime.Value) (bool, error) {
+		fn: func(_ context.Context, _ []runtime.Value) (bool, error) {
 			return false, nil
 		},
 	}

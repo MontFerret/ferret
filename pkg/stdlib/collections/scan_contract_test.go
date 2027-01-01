@@ -13,7 +13,7 @@ import (
 )
 
 func TestCountingIterableCapabilities(t *testing.T) {
-	for name, call := range map[string]func(runtime.CallContext, runtime.Value) (runtime.Value, error){
+	for name, call := range map[string]func(context.Context, runtime.Value) (runtime.Value, error){
 		"count": collections.Count, "distinct": collections.CountDistinct,
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -89,10 +89,10 @@ func TestCountRejectsNegativeMeasurements(t *testing.T) {
 
 func TestOwnedScans(t *testing.T) {
 	primary, cleanup := errors.New("traversal"), errors.New("close")
-	for name, call := range map[string]func(runtime.CallContext, runtime.Value) (runtime.Value, error){
+	for name, call := range map[string]func(context.Context, runtime.Value) (runtime.Value, error){
 		"count":    collections.Count,
 		"distinct": collections.CountDistinct,
-		"includes": func(ctx runtime.CallContext, source runtime.Value) (runtime.Value, error) {
+		"includes": func(ctx context.Context, source runtime.Value) (runtime.Value, error) {
 			return collections.Includes(ctx, source, runtime.Int(2))
 		},
 	} {

@@ -1,6 +1,7 @@
 package objects
 
 import (
+	"context"
 	"fmt"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
@@ -10,7 +11,7 @@ import (
 // @param object {Map} Object or map to inspect.
 // @param key {String} The key name string.
 // @return {Boolean} True if the key exists else false.
-func HasKey(ctx runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, error) {
+func HasKey(ctx context.Context, arg1, arg2 runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgType(arg1, 0, runtime.TypeMap); err != nil {
 		return runtime.None, err
 	}

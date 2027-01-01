@@ -554,3 +554,21 @@ func TestNativeCollectionsLendTheirIterators(t *testing.T) {
 		})
 	}
 }
+
+func TestFreshCursorRejectsIsolatedExecution(t *testing.T) {
+	owner, err := ownership.NewExecution(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	outer, permit := invocation.Bind(t.Context(), owner, nil)
+	defer permit.Seal()
+
+	for _, ctx := range []context.Context{invocation.Isolate(outer), invocation.Isolate(t.Context())} {
+		src := freshSource(func() *countingCursor { return &countingCursor{} })
+		_, err := runtime.OpenCursor(ctx, src)
+		if !errors.Is(err, runtime.ErrOwnershipUnavailable) || src.opens != 0 {
+			t.Fatalf("fresh traversal escaped to standalone: opens=%d error=%v", src.opens, err)
+		}
+	}
+}

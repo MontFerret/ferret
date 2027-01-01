@@ -258,7 +258,7 @@ func TestDecodeHonorsCursorGrants(t *testing.T) {
 	t.Run("fresh cursor reserves before opening", func(t *testing.T) {
 		scope := sdktest.NewManagedScope(t, 1)
 		source := &freshConversionSource{values: values}
-		_, err := scope.Invoke(t.Context(), func(call runtime.CallContext) (runtime.Value, error) {
+		_, err := scope.Invoke(t.Context(), func(call context.Context) (runtime.Value, error) {
 			var output []string
 			if err := sdk.Decode(call, source, &output); err != nil || len(output) != 2 {
 				t.Fatalf("decode under authority = %v, %v", output, err)

@@ -447,7 +447,7 @@ func TestResultMaterializeClosedResultReturnsClosedError(t *testing.T) {
 func TestResultCloseIsIdempotent(t *testing.T) {
 	value := newTrackingCloser("result-close")
 	result := newResult(value)
-	result.AdoptValue(value)
+	TrackLegacy(result, value)
 
 	if err := result.Close(); err != nil {
 		t.Fatalf("expected first close to succeed, got %v", err)
@@ -479,7 +479,7 @@ func TestRunResultKeepsReturnedDirectCloserAliveUntilClose(t *testing.T) {
 
 	instance := mustNewVM(t, program)
 	value := newTrackingCloser("result-root")
-	env := mustNewEnvironment(t, WithFunction("MAKE", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
+	env := mustNewEnvironment(t, WithFunction("MAKE", func(context.Context, ...runtime.Value) (runtime.Value, error) {
 		return value, nil
 	}))
 
@@ -522,7 +522,7 @@ func TestRun_BenchmarkResultModeReusesHandleAfterClose(t *testing.T) {
 		newTrackingCloser("second"),
 	}
 	runCount := 0
-	env := mustNewEnvironment(t, WithFunction("MAKE", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
+	env := mustNewEnvironment(t, WithFunction("MAKE", func(context.Context, ...runtime.Value) (runtime.Value, error) {
 		value := closers[runCount]
 		runCount++
 		return value, nil
@@ -663,7 +663,7 @@ func TestFailedRunClosesDiscardedDeferredClosers(t *testing.T) {
 
 	instance := mustNewVM(t, program)
 	value := newTrackingCloser("discarded-before-failure")
-	env := mustNewEnvironment(t, WithFunction("MAKE", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
+	env := mustNewEnvironment(t, WithFunction("MAKE", func(context.Context, ...runtime.Value) (runtime.Value, error) {
 		return value, nil
 	}))
 
@@ -693,7 +693,7 @@ func TestResultCloseReleasesClosersAdoptedBeforeMaterializationFailure(t *testin
 			t.Fatalf("failed to read array item: %v", itemErr)
 		}
 
-		result.AdoptValue(item)
+		TrackLegacy(result, item)
 
 		return Materialized[string]{}, materializeErr
 	})
@@ -2293,7 +2293,7 @@ func TestOpClose_DoesNotDoubleCloseTrackedValueAtRunEnd(t *testing.T) {
 	instance := mustNewVM(t, program)
 	value := newTrackingCloser("close-me")
 	env, err := NewEnvironment([]EnvironmentOption{
-		WithFunction("MAKE", func(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
+		WithFunction("MAKE", func(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
 			return value, nil
 		}),
 	})
@@ -2338,7 +2338,7 @@ func TestOpClose_DuplicateAliasClosesExactlyOnce(t *testing.T) {
 
 	instance := mustNewVM(t, program)
 	value := newTrackingCloser("close-me")
-	env := mustNewEnvironment(t, WithFunction("MAKE", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
+	env := mustNewEnvironment(t, WithFunction("MAKE", func(context.Context, ...runtime.Value) (runtime.Value, error) {
 		return value, nil
 	}))
 

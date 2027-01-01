@@ -234,3 +234,43 @@ func TestPrivateScopeCyclesPlateau(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestHandoffPreservesCollidingDuties(t *testing.T) {
+	for _, first := range []int{0, 1} {
+		o, err := NewExecution(2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		p := o.Permit()
+		var trace []int
+		var handles [2]*Acquisition
+		for i := range handles {
+			handles[i] = NewAcquisition(func() error {
+				trace = append(trace, i)
+
+				return nil
+			})
+		}
+
+		handles[1].state.id = handles[0].ResourceID()
+		for _, i := range []int{first, 1 - first} {
+			if err := p.Adopt(handles[i]); err != nil {
+				t.Fatal(err)
+			}
+		}
+		p.Seal()
+		result, err := o.Handoff()
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, h := range handles {
+			copyOfHandle := *h
+			if err := result.Permit().Adopt(&copyOfHandle); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := result.Drain(); err != nil || len(trace) != 2 || trace[0] != 1-first || trace[1] != first {
+			t.Fatalf("first=%d trace=%v err=%v", first, trace, err)
+		}
+	}
+}

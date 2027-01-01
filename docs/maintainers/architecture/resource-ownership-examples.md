@@ -4,9 +4,9 @@ Ferret manages explicitly acquired resources. Passing, storing, copying, or
 returning a value preserves its existing ownership.
 
 The [complete extension and tests](../../../pkg/sdk/resource_examples_test.go)
-compile as an external Go package. Run the resource-producing callbacks inside
-`sdktest.ManagedScope`. Production VM calls receive reject-only admission until
-Task 2.7e, so the managed examples require the isolated scope today.
+compile as an external Go package. Use `sdktest.ManagedScope` for isolated
+callbacks. The [OWN.X3a draft](own-x3a.md) also supports host acquisition
+through an opt-in raw `vm.Run`. The default VM refuses managed opens.
 
 ## Ordinary functions and external values
 
@@ -14,11 +14,11 @@ A scalar or identity function needs only its ordinary callback signature. A
 mutator can return its input even when that input contains resources.
 
 ```go
-func answer(runtime.CallContext) (runtime.Value, error) {
+func answer(context.Context) (runtime.Value, error) {
 	return runtime.Int(42), nil
 }
 
-func identity(_ runtime.CallContext, v runtime.Value) (runtime.Value, error) {
+func identity(_ context.Context, v runtime.Value) (runtime.Value, error) {
 	return v, nil
 }
 ```
@@ -36,8 +36,8 @@ attached to the same handle. The callback can use the native factory directly.
 
 ```go
 func acquireSlot(pool chan runtime.Int) runtime.Function0 {
-	return func(ctx runtime.CallContext) (runtime.Value, error) {
-		s, err := sdk.Acquire(ctx, func() (*Slot, error) { return TakeSlot(ctx, pool) })
+	return func(ctx context.Context) (runtime.Value, error) {
+		s, err := sdk.AcquireManaged(ctx, func() (*Slot, error) { return TakeSlot(ctx, pool) })
 		if err != nil {
 			return runtime.None, err
 		}
@@ -48,7 +48,7 @@ func acquireSlot(pool chan runtime.Int) runtime.Function0 {
 
 The example also shows a queue of pre-existing leases. A receive transfers
 exclusive custody to the callback, which offers the lease via
-`ctx.Adopt(s)`. The callback can close on rejection because the sender granted
+`sdk.Transfer(ctx, s)`. The callback can close on rejection because the sender granted
 it that authority. When the caller supplied only a borrowed reference, leave
 cleanup to the current owner. Use the reserved factory for fresh opens.
 A factory rolls back its own partial work when it returns an error or panics.
@@ -56,16 +56,23 @@ A factory rolls back its own partial work when it returns an error or panics.
 ## Files and containers
 
 ```go
-func openFile(ctx runtime.CallContext, path string) (*sdk.HostResource[*os.File], error) {
-	return sdk.AcquireHost(ctx, func() (*os.File, error) { return os.Open(path) })
+func openFile(ctx context.Context, path string) (*sdk.HostValue[*os.File], error) {
+	return sdk.Acquire(ctx, func(context.Context) (*sdk.HostValue[*os.File], func() error, error) {
+		f, err := os.Open(path)
+		if err != nil {
+			return nil, nil, err
+		}
+
+		return sdk.NewHostValue(f), f.Close, nil
+	})
 }
 ```
 
-The factory must return a fresh, exclusively held closer. Ferret cannot infer
-that two raw Go values share a physical resource. A target that already
-implements `runtime.ManagedResource` contributes its original canonical
-acquisition. `HostResource.Target` gives typed access while the owner keeps
-the resource live. Copies retain the wrapper identity and acquisition.
+The SDK reserves a slot before calling the factory. Returning the action
+gives the SDK proof of fresh work to roll back on failure. Guard any partial
+work until that point. A view can be published only after admission succeeds.
+The application must never supply an external loan or a second action for
+the same duty. Use `HostValue.Target` while the owner keeps the file live.
 
 The complete example opens two independent files using two calls. It returns
 them in a native array or inside an opaque host value. If opening the second
@@ -73,6 +80,9 @@ file fails, the first stays owned by the enclosing scope. A file used only
 inside a single callback can use ordinary Go `defer`, as in `fileSize`.
 
 ## Iterating with a cursor grant
+
+This example exercises the isolated cursor contract. The draft raw host
+path does not activate the broader traversal migration.
 
 An iterable whose traversal needs an independent cursor declares it before
 anything opens. The example's `Pages` takes one cursor slot from an
@@ -96,7 +106,7 @@ enclosing account under issued authority, run the factory, and settle the
 cursor exactly once when the traversal ends, fails or panics. Outside any
 issued scope the traversal is its own operation and settles the cursor before
 returning. A callback that derives a Go context for I/O keeps its call context
-for admission: `runtime.OpenScopedCursor(ctx, derived, source)` reserves against
+for admission. Calling `runtime.OpenScopedCursor(ctx, derived, source)` reserves against
 the callback's account and hands `derived` to the producer. A fresh traversal
 given only the derived context returns `runtime.ErrOwnershipUnavailable` before
 the factory runs. A producer that lends an existing iterator returns
@@ -112,7 +122,7 @@ while the scope is live, closes the scope, and checks that the file is closed.
 
 ```go
 scope := sdktest.NewManagedScope(t, 1)
-open := sdk.Bind0(func(ctx runtime.CallContext) (*sdk.HostResource[*os.File], error) {
+open := sdk.Bind0(func(ctx context.Context) (*sdk.HostValue[*os.File], error) {
 	return openFile(ctx, path)
 })
 
@@ -121,7 +131,7 @@ if err != nil {
 	t.Fatal(err)
 }
 
-file := value.(*sdk.HostResource[*os.File]).Target()
+file := value.(*sdk.HostValue[*os.File]).Target()
 if info, err := file.Stat(); err != nil || info.Size() != 5 {
 	t.Fatalf("opened file: %v, %v", info, err)
 }

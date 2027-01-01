@@ -347,7 +347,7 @@ func releaseOf[T any](output T) Acquisition {
 		return ownership.ResolveAcquisition(managed)
 	}
 
-	if closer, ok := any(output).(io.Closer); ok && !ownership.IsNilCloser(closer) {
+	if closer, ok := any(output).(io.Closer); ok && !ownership.IsNil(closer) {
 		return *NewAcquisition(closer.Close)
 	}
 

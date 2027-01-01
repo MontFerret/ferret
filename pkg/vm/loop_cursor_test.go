@@ -1,6 +1,7 @@
 package vm
 
 import (
+	"context"
 	"io"
 	"testing"
 
@@ -34,7 +35,7 @@ func TestForLoopHonorsBorrowedCursorDeclarations(t *testing.T) {
 					}
 
 					instance := mustNewVM(t, mustCompileAt(t, level, tc.query))
-					env := mustNewEnvironment(t, WithParam("src", value), WithFunction("OPEN", func(runtime.CallContext, ...runtime.Value) (runtime.Value, error) {
+					env := mustNewEnvironment(t, WithParam("src", value), WithFunction("OPEN", func(context.Context, ...runtime.Value) (runtime.Value, error) {
 						return value, nil
 					}))
 					result, err := instance.Run(t.Context(), env)

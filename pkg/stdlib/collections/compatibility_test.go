@@ -107,7 +107,7 @@ func registeredCollectionFunction(t *testing.T, functions *runtime.Functions, na
 		t.Fatalf("missing collection function %s", name)
 	}
 
-	return func(ctx runtime.CallContext, value runtime.Value) (runtime.Value, error) {
+	return func(ctx context.Context, value runtime.Value) (runtime.Value, error) {
 		return call(ctx, value, runtime.Int(123))
 	}
 }

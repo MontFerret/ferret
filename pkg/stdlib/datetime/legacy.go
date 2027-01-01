@@ -1,6 +1,8 @@
 package datetime
 
 import (
+	"context"
+
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -39,7 +41,7 @@ func registerLegacy(ns runtime.Namespace) {
 // Now returns new DateTime object with Time equal to time.Now().
 // @return {DateTime} New DateTime object.
 // @deprecated Use datetime::now instead.
-func legacyNow(ctx runtime.CallContext) (runtime.Value, error) {
+func legacyNow(ctx context.Context) (runtime.Value, error) {
 	return Now(ctx)
 }
 
@@ -47,7 +49,7 @@ func legacyNow(ctx runtime.CallContext) (runtime.Value, error) {
 // @param time {String} String representation of DateTime.
 // @return {DateTime} Parsed DateTime, preserving the parsed offset.
 // @deprecated Use datetime::parse instead.
-func legacyParse1(ctx runtime.CallContext, arg1 runtime.Value) (runtime.Value, error) {
+func legacyParse1(ctx context.Context, arg1 runtime.Value) (runtime.Value, error) {
 	return parse1(ctx, arg1)
 }
 
@@ -55,7 +57,7 @@ func legacyParse1(ctx runtime.CallContext, arg1 runtime.Value) (runtime.Value, e
 // @param date {DateTime} Source DateTime.
 // @return {Int} Number of the weekday.
 // @deprecated Use datetime::day_of_week instead.
-func legacyDayOfWeek(ctx runtime.CallContext, arg1 runtime.Value) (runtime.Value, error) {
+func legacyDayOfWeek(ctx context.Context, arg1 runtime.Value) (runtime.Value, error) {
 	return DayOfWeek(ctx, arg1)
 }
 
@@ -63,7 +65,7 @@ func legacyDayOfWeek(ctx runtime.CallContext, arg1 runtime.Value) (runtime.Value
 // @param date {DateTime} Source DateTime.
 // @return {Int} A year number.
 // @deprecated Use datetime::year instead.
-func legacyYear(ctx runtime.CallContext, arg1 runtime.Value) (runtime.Value, error) {
+func legacyYear(ctx context.Context, arg1 runtime.Value) (runtime.Value, error) {
 	return Year(ctx, arg1)
 }
 
@@ -71,7 +73,7 @@ func legacyYear(ctx runtime.CallContext, arg1 runtime.Value) (runtime.Value, err
 // @param date {DateTime} Source DateTime.
 // @return {Int} A month number.
 // @deprecated Use datetime::month instead.
-func legacyMonth(ctx runtime.CallContext, arg1 runtime.Value) (runtime.Value, error) {
+func legacyMonth(ctx context.Context, arg1 runtime.Value) (runtime.Value, error) {
 	return Month(ctx, arg1)
 }
 
@@ -79,7 +81,7 @@ func legacyMonth(ctx runtime.CallContext, arg1 runtime.Value) (runtime.Value, er
 // @param date {DateTime} Source DateTime.
 // @return {Int} A day number.
 // @deprecated Use datetime::day instead.
-func legacyDay(ctx runtime.CallContext, arg1 runtime.Value) (runtime.Value, error) {
+func legacyDay(ctx context.Context, arg1 runtime.Value) (runtime.Value, error) {
 	return Day(ctx, arg1)
 }
 
@@ -87,7 +89,7 @@ func legacyDay(ctx runtime.CallContext, arg1 runtime.Value) (runtime.Value, erro
 // @param date {DateTime} Source DateTime.
 // @return {Int} An hour number.
 // @deprecated Use datetime::hour instead.
-func legacyHour(ctx runtime.CallContext, arg1 runtime.Value) (runtime.Value, error) {
+func legacyHour(ctx context.Context, arg1 runtime.Value) (runtime.Value, error) {
 	return Hour(ctx, arg1)
 }
 
@@ -95,7 +97,7 @@ func legacyHour(ctx runtime.CallContext, arg1 runtime.Value) (runtime.Value, err
 // @param date {DateTime} Source DateTime.
 // @return {Int} A minute number.
 // @deprecated Use datetime::minute instead.
-func legacyMinute(ctx runtime.CallContext, arg1 runtime.Value) (runtime.Value, error) {
+func legacyMinute(ctx context.Context, arg1 runtime.Value) (runtime.Value, error) {
 	return Minute(ctx, arg1)
 }
 
@@ -103,7 +105,7 @@ func legacyMinute(ctx runtime.CallContext, arg1 runtime.Value) (runtime.Value, e
 // @param date {DateTime} Source DateTime.
 // @return {Int} A second number.
 // @deprecated Use datetime::second instead.
-func legacySecond(ctx runtime.CallContext, arg1 runtime.Value) (runtime.Value, error) {
+func legacySecond(ctx context.Context, arg1 runtime.Value) (runtime.Value, error) {
 	return Second(ctx, arg1)
 }
 
@@ -111,7 +113,7 @@ func legacySecond(ctx runtime.CallContext, arg1 runtime.Value) (runtime.Value, e
 // @param date {DateTime} Source DateTime.
 // @return {Int} A millisecond number.
 // @deprecated Use datetime::millisecond instead.
-func legacyMillisecond(ctx runtime.CallContext, arg1 runtime.Value) (runtime.Value, error) {
+func legacyMillisecond(ctx context.Context, arg1 runtime.Value) (runtime.Value, error) {
 	return Millisecond(ctx, arg1)
 }
 
@@ -120,7 +122,7 @@ func legacyMillisecond(ctx runtime.CallContext, arg1 runtime.Value) (runtime.Val
 // @param date {DateTime} Source DateTime.
 // @return {Int} A day of year number.
 // @deprecated Use datetime::day_of_year instead.
-func legacyDayOfYear(ctx runtime.CallContext, arg1 runtime.Value) (runtime.Value, error) {
+func legacyDayOfYear(ctx context.Context, arg1 runtime.Value) (runtime.Value, error) {
 	return DayOfYear(ctx, arg1)
 }
 
@@ -128,7 +130,7 @@ func legacyDayOfYear(ctx runtime.CallContext, arg1 runtime.Value) (runtime.Value
 // @param date {DateTime} Source DateTime.
 // @return {Boolean} Whether the date is in a leap year.
 // @deprecated Use datetime::is_leap_year instead.
-func legacyIsLeapYear(ctx runtime.CallContext, arg1 runtime.Value) (runtime.Value, error) {
+func legacyIsLeapYear(ctx context.Context, arg1 runtime.Value) (runtime.Value, error) {
 	return IsLeapYear(ctx, arg1)
 }
 
@@ -136,7 +138,7 @@ func legacyIsLeapYear(ctx runtime.CallContext, arg1 runtime.Value) (runtime.Valu
 // @param date {DateTime} Source DateTime.
 // @return {Int} A quarter number.
 // @deprecated Use datetime::quarter instead.
-func legacyQuarter(ctx runtime.CallContext, arg1 runtime.Value) (runtime.Value, error) {
+func legacyQuarter(ctx context.Context, arg1 runtime.Value) (runtime.Value, error) {
 	return Quarter(ctx, arg1)
 }
 
@@ -144,7 +146,7 @@ func legacyQuarter(ctx runtime.CallContext, arg1 runtime.Value) (runtime.Value, 
 // @param date {DateTime} Source date.
 // @return {Int} Number of calendar days in the month, including leap days.
 // @deprecated Use datetime::days_in_month instead.
-func legacyDaysInMonth(ctx runtime.CallContext, arg1 runtime.Value) (runtime.Value, error) {
+func legacyDaysInMonth(ctx context.Context, arg1 runtime.Value) (runtime.Value, error) {
 	return DaysInMonth(ctx, arg1)
 }
 
@@ -153,7 +155,7 @@ func legacyDaysInMonth(ctx runtime.CallContext, arg1 runtime.Value) (runtime.Val
 // @param layout {String} Go time layout.
 // @return {DateTime} Parsed DateTime, preserving the parsed offset.
 // @deprecated Use datetime::parse instead.
-func legacyParse2(ctx runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, error) {
+func legacyParse2(ctx context.Context, arg1, arg2 runtime.Value) (runtime.Value, error) {
 	return parse2(ctx, arg1, arg2)
 }
 
@@ -162,7 +164,7 @@ func legacyParse2(ctx runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Va
 // @param format {String} Go time layout.
 // @return {String} Formatted date.
 // @deprecated Use datetime::format instead.
-func legacyFormat(ctx runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Value, error) {
+func legacyFormat(ctx context.Context, arg1, arg2 runtime.Value) (runtime.Value, error) {
 	return Format(ctx, arg1, arg2)
 }
 
@@ -175,7 +177,7 @@ func legacyFormat(ctx runtime.CallContext, arg1, arg2 runtime.Value) (runtime.Va
 // @return {DateTime} Calculated date, retaining the input's location.
 // @throws {RangeError} The shift or resulting date cannot be represented safely.
 // @deprecated Use datetime::add instead.
-func legacyAdd(ctx runtime.CallContext, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
+func legacyAdd(ctx context.Context, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
 	return Add(ctx, arg1, arg2, arg3)
 }
 
@@ -188,6 +190,6 @@ func legacyAdd(ctx runtime.CallContext, arg1, arg2, arg3 runtime.Value) (runtime
 // @return {DateTime} Calculated date, retaining the input's location.
 // @throws {RangeError} The shift or resulting date cannot be represented safely.
 // @deprecated Use datetime::subtract instead.
-func legacySubtract(ctx runtime.CallContext, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
+func legacySubtract(ctx context.Context, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
 	return Subtract(ctx, arg1, arg2, arg3)
 }

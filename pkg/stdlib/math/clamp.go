@@ -1,6 +1,7 @@
 package math
 
 import (
+	"context"
 	"math"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
@@ -13,7 +14,7 @@ import (
 // @return {Int | Float} The original min if value is below it, max if above it, or value otherwise. Equality and NaN preserve value unchanged.
 // @throws {TypeError} An argument is not numeric.
 // @throws {InvalidArgument} A bound is NaN or min is greater than max.
-func Clamp(ctx runtime.CallContext, value, min, max runtime.Value) (runtime.Value, error) {
+func Clamp(ctx context.Context, value, min, max runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgValue(value, 0, runtime.AssertNumber); err != nil {
 		return runtime.None, err
 	}

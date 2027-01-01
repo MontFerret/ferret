@@ -1,7 +1,6 @@
 package ownership
 
 import (
-	"io"
 	"reflect"
 )
 
@@ -11,13 +10,13 @@ func ResolveAcquisition(resource ManagedResource) Acquisition {
 	return Acquisition{state: resolve(resource)}
 }
 
-// IsNilCloser recognizes both a nil interface and a typed-nil closer.
-func IsNilCloser(closer io.Closer) bool {
-	value := reflect.ValueOf(closer)
+// IsNil recognizes both a nil interface and a typed-nil view.
+func IsNil(input any) bool {
+	value := reflect.ValueOf(input)
 	switch value.Kind() {
 	case reflect.Invalid:
 		return true
-	case reflect.Chan, reflect.Func, reflect.Map, reflect.Pointer, reflect.Slice:
+	case reflect.Chan, reflect.Func, reflect.Map, reflect.Pointer, reflect.Slice, reflect.UnsafePointer:
 		return value.IsNil()
 	default:
 		return false
@@ -27,7 +26,7 @@ func IsNilCloser(closer io.Closer) bool {
 // Resolve host accessors outside locks. Callers check the credential again
 // at commit because an accessor can reenter or race with revocation.
 func resolve(resource ManagedResource) *acquisitionState {
-	if IsNilCloser(resource) {
+	if IsNil(resource) {
 		return nil
 	}
 

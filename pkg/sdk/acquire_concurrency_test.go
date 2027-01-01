@@ -33,11 +33,11 @@ func TestAcquireConcurrentFactories(t *testing.T) {
 			defer resume()
 
 			finished := make(chan error, workers)
-			invokeManaged(t, scope, func(ctx runtime.CallContext) {
+			invokeManaged(t, scope, func(ctx context.Context) {
 				for range workers {
 					go func() {
 						<-start
-						_, err := sdk.Acquire(ctx, func() (*runtime.Acquisition, error) {
+						_, err := sdk.AcquireManaged(ctx, func() (*runtime.Acquisition, error) {
 							factories.Add(1)
 							entered <- struct{}{}
 							<-unblock
@@ -97,8 +97,8 @@ func TestAcquireConcurrentAliasedOffers(t *testing.T) {
 		{second, &alias},
 	} {
 		go func() {
-			_, err := offer.scope.Invoke(t.Context(), func(ctx runtime.CallContext) (runtime.Value, error) {
-				_, err := sdk.Acquire(ctx, func() (*runtime.Acquisition, error) {
+			_, err := offer.scope.Invoke(t.Context(), func(ctx context.Context) (runtime.Value, error) {
+				_, err := sdk.AcquireManaged(ctx, func() (*runtime.Acquisition, error) {
 					factories.Add(1)
 					entered <- struct{}{}
 					<-unblock
@@ -143,7 +143,7 @@ func TestAcquireNestedIndependentResources(t *testing.T) {
 		}}
 	}
 
-	invokeManaged(t, scope, func(ctx runtime.CallContext) {
+	invokeManaged(t, scope, func(ctx context.Context) {
 		// The inner helper can reserve the final slot and publish before the
 		// outer factory returns. The outer reservation still covers its open.
 		outer, err := sdk.AcquireHost(ctx, func() (*factoryCloser, error) {
@@ -178,7 +178,7 @@ func TestAcquireCanceledFactoryRollback(t *testing.T) {
 			cleanupFailure := runtime.ErrAcquisitionOwned
 			factories, releases := 0, 0
 
-			_, err := scope.Invoke(parent, func(ctx runtime.CallContext) (runtime.Value, error) {
+			_, err := scope.Invoke(parent, func(ctx context.Context) (runtime.Value, error) {
 				if mode == "ordinary Go closer" {
 					result, err := sdk.AcquireHost(ctx, func() (*factoryCloser, error) {
 						factories++
@@ -193,7 +193,7 @@ func TestAcquireCanceledFactoryRollback(t *testing.T) {
 					return runtime.None, err
 				}
 
-				result, err := sdk.Acquire(ctx, func() (*factoryManaged, error) {
+				result, err := sdk.AcquireManaged(ctx, func() (*factoryManaged, error) {
 					factories++
 					h := runtime.NewAcquisition(func() error { releases++; panic(cleanupFailure) })
 
@@ -218,7 +218,7 @@ func TestAcquireCanceledFactoryRollback(t *testing.T) {
 				t.Fatalf("cleanup panic = %#v", recovered)
 			}
 
-			invokeManaged(t, scope, func(ctx runtime.CallContext) {
+			invokeManaged(t, scope, func(ctx context.Context) {
 				_, err := sdk.AcquireHost(ctx, func() (*factoryCloser, error) {
 					return &factoryCloser{release: func() error { return nil }}, nil
 				})
@@ -252,7 +252,7 @@ func TestAcquireRevokedAfterCanceledCommit(t *testing.T) {
 	outcome := make(chan error, 1)
 	var releases atomic.Int32
 
-	_, err := scope.Invoke(ctx, func(call runtime.CallContext) (runtime.Value, error) {
+	_, err := scope.Invoke(ctx, func(call context.Context) (runtime.Value, error) {
 		go func() {
 			resource, err := sdk.AcquireHost(call, func() (*factoryCloser, error) {
 				cancel(cause)
@@ -283,8 +283,8 @@ func TestAcquireRevokedAfterCanceledCommit(t *testing.T) {
 		requireAcquisitionError(t, err, want)
 	}
 
-	invokeManaged(t, scope, func(ctx runtime.CallContext) {
-		_, err := sdk.Acquire(ctx, func() (*runtime.Acquisition, error) {
+	invokeManaged(t, scope, func(ctx context.Context) {
+		_, err := sdk.AcquireManaged(ctx, func() (*runtime.Acquisition, error) {
 			return runtime.NewAcquisition(func() error { return nil }), nil
 		})
 		requireAcquisitionError(t, err, nil)
@@ -308,7 +308,7 @@ func TestAcquireRevokedWorkerRetainsChargeDuringRollback(t *testing.T) {
 	cleanupFailure := errors.New("late release failure")
 	var releases atomic.Int32
 
-	invokeManaged(t, scope, func(ctx runtime.CallContext) {
+	invokeManaged(t, scope, func(ctx context.Context) {
 		// Deliberately let a worker outlive the callback to verify the
 		// revocation boundary. Valid callbacks join before returning.
 		go func() {
@@ -335,7 +335,7 @@ func TestAcquireRevokedWorkerRetainsChargeDuringRollback(t *testing.T) {
 	resumeFactory()
 	awaitAcquireEvent(t, rollbackEntered)
 
-	invokeManaged(t, scope, func(ctx runtime.CallContext) {
+	invokeManaged(t, scope, func(ctx context.Context) {
 		_, err := sdk.AcquireHost(ctx, func() (*factoryCloser, error) {
 			t.Fatal("another factory used the slot during rollback")
 
@@ -349,7 +349,7 @@ func TestAcquireRevokedWorkerRetainsChargeDuringRollback(t *testing.T) {
 	requireAcquisitionError(t, err, runtime.ErrOwnershipUnavailable)
 	requireAcquisitionError(t, err, cleanupFailure)
 
-	invokeManaged(t, scope, func(ctx runtime.CallContext) {
+	invokeManaged(t, scope, func(ctx context.Context) {
 		_, err := sdk.AcquireHost(ctx, func() (*factoryCloser, error) {
 			return &factoryCloser{release: func() error { return nil }}, nil
 		})
@@ -374,9 +374,9 @@ func TestAcquireRevokedWorkerPreservesFactoryError(t *testing.T) {
 	var releases atomic.Int32
 	partial := runtime.NewAcquisition(func() error { releases.Add(1); return nil })
 
-	invokeManaged(t, scope, func(ctx runtime.CallContext) {
+	invokeManaged(t, scope, func(ctx context.Context) {
 		go func() {
-			result, err := sdk.Acquire(ctx, func() (*runtime.Acquisition, error) {
+			result, err := sdk.AcquireManaged(ctx, func() (*runtime.Acquisition, error) {
 				close(entered)
 				<-unblock
 
@@ -396,8 +396,8 @@ func TestAcquireRevokedWorkerPreservesFactoryError(t *testing.T) {
 	requireAcquisitionError(t, err, failure)
 	requireAcquisitionError(t, err, runtime.ErrOwnershipUnavailable)
 
-	invokeManaged(t, scope, func(ctx runtime.CallContext) {
-		_, err := sdk.Acquire(ctx, func() (*runtime.Acquisition, error) {
+	invokeManaged(t, scope, func(ctx context.Context) {
+		_, err := sdk.AcquireManaged(ctx, func() (*runtime.Acquisition, error) {
 			return runtime.NewAcquisition(func() error { return nil }), nil
 		})
 		requireAcquisitionError(t, err, nil)

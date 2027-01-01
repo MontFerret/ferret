@@ -32,7 +32,7 @@ func TestOwnedResourcesExtractManyTransfersUniqueClosers(t *testing.T) {
 	source.Track(discarded)
 
 	var dst OwnedResources
-	source.ExtractMany([]runtime.Value{transferred, transferred}, &dst)
+	source.ExtractMany([]runtime.Value{transferred, transferred}, &dst, ResourceKeyOf)
 
 	if !dst.Owns(transferred) {
 		t.Fatal("expected transferred closer to become owned by destination")

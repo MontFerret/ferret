@@ -1,6 +1,7 @@
 package path
 
 import (
+	"context"
 	"path"
 
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
@@ -9,7 +10,7 @@ import (
 // join joins any number of path elements into a single path, separating them with slashes.
 // @param elements {String, repeated | String[]} The path elements
 // @return {String} Single path from the given elements.
-func Join(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
+func Join(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
 	argsCount := len(args)
 
 	if argsCount == 0 {

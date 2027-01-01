@@ -328,7 +328,7 @@ func TestDetachedCodecHookVisitorContexts(t *testing.T) {
 					if ctx.Done() != root.ctx.Done() || context.Cause(ctx) != context.Cause(root.ctx) {
 						t.Fatal("lost visitor cancellation")
 					}
-					if _, err := sdk.Acquire(runtime.NewDirectCallContext(ctx), func() (*runtime.Acquisition, error) {
+					if _, err := sdk.AcquireManaged(runtime.NewDirectCallContext(ctx), func() (*runtime.Acquisition, error) {
 						t.Fatal("visitor started an unauthorized factory")
 						return nil, nil
 					}); !errors.Is(err, runtime.ErrOwnershipUnavailable) {
@@ -337,7 +337,7 @@ func TestDetachedCodecHookVisitorContexts(t *testing.T) {
 					if !replace && ctx.Value(rowKey{}) != "row" {
 						t.Fatal("lost visitor presentation context")
 					}
-					_, err := sdk.Acquire(own, func() (*runtime.Acquisition, error) {
+					_, err := sdk.AcquireManaged(own, func() (*runtime.Acquisition, error) {
 						calls++
 						return runtime.NewAcquisition(func() error { closed++; return nil }), nil
 					})

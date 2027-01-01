@@ -18,7 +18,7 @@ type outputValueAdopter struct {
 
 func (a *outputValueAdopter) Adopt(value runtime.Value, stored bool) {
 	if !stored {
-		a.result.AdoptValue(value)
+		vm.TrackLegacy(a.result, value)
 
 		return
 	}
@@ -26,7 +26,7 @@ func (a *outputValueAdopter) Adopt(value runtime.Value, stored bool) {
 	switch value.(type) {
 	case *runtime.Array, *runtime.Object:
 	default:
-		a.result.AdoptValue(value)
+		vm.TrackLegacy(a.result, value)
 
 		return
 	}
@@ -69,7 +69,7 @@ func (a *outputValueAdopter) Adopt(value runtime.Value, stored bool) {
 				return true, nil
 			})
 		default:
-			a.result.AdoptValue(item)
+			vm.TrackLegacy(a.result, item)
 		}
 
 		// Keep the discovered children's cleanup order consistent with traversal.

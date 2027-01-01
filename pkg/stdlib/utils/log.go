@@ -1,6 +1,8 @@
 package utils
 
 import (
+	"context"
+
 	"github.com/MontFerret/ferret/v2/pkg/logging"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
@@ -8,7 +10,7 @@ import (
 // print writes messages into the system log.
 // @param message {Any, repeated} Message to print.
 // @return {None} None.
-func Print(ctx runtime.CallContext, args ...runtime.Value) (runtime.Value, error) {
+func Print(ctx context.Context, args ...runtime.Value) (runtime.Value, error) {
 	err := runtime.ValidateArgs(args, 1, runtime.MaxArgs)
 
 	if err != nil {

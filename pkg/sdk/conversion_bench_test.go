@@ -30,7 +30,7 @@ var (
 		Tags: []string{"admin", "author", "reviewer"},
 	}
 	benchmarkValue runtime.Value
-	benchmarkBound = sdk.Bind2(func(_ runtime.CallContext, left runtime.String, right runtime.Int) (runtime.Value, error) {
+	benchmarkBound = sdk.Bind2(func(_ context.Context, left runtime.String, right runtime.Int) (runtime.Value, error) {
 		return runtime.NewString(left.String() + right.String()), nil
 	})
 )

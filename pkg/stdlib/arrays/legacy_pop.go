@@ -1,6 +1,8 @@
 package arrays
 
 import (
+	"context"
+
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -8,7 +10,7 @@ import (
 // @param array {Any[]} Target array.
 // @return {Any[]} Copy of an array without last element.
 // @deprecated Use arrays::slice with a nonnegative length.
-func legacyPop(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
+func legacyPop(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
 	arr, err := runtime.CastArg[runtime.List](arg, 0)
 	if err != nil {
 		return runtime.None, err

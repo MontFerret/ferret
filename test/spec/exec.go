@@ -39,7 +39,7 @@ func newTestContext() context.Context {
 func encodeResult(ctx context.Context, out *vm.Result) ([]byte, error) {
 	return vm.Materialize[[]byte](out, func(value runtime.Value) (vm.Materialized[[]byte], error) {
 		enc := encodingjson.Default.EncodeWith().PreHook(func(_ context.Context, value runtime.Value) error {
-			out.AdoptValue(value)
+			vm.TrackLegacy(out, value)
 			return nil
 		}).Encoder()
 

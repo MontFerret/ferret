@@ -1,6 +1,7 @@
 package math_test
 
 import (
+	"context"
 	stdmath "math"
 	"testing"
 
@@ -10,7 +11,7 @@ import (
 
 func TestVarianceLargeOffset(t *testing.T) {
 	for _, test := range []struct {
-		call func(runtime.CallContext, runtime.Value) (runtime.Value, error)
+		call func(context.Context, runtime.Value) (runtime.Value, error)
 		name string
 		want runtime.Float
 	}{
@@ -40,7 +41,7 @@ func TestVarianceLargeOffset(t *testing.T) {
 }
 
 func TestVarianceNonFiniteNumbers(t *testing.T) {
-	for _, fn := range []func(runtime.CallContext, runtime.Value) (runtime.Value, error){
+	for _, fn := range []func(context.Context, runtime.Value) (runtime.Value, error){
 		math.PopulationVariance, math.SampleVariance,
 		math.StandardDeviationPopulation, math.StandardDeviationSample,
 	} {

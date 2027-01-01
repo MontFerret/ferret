@@ -10,7 +10,7 @@ func BenchmarkDetachedResultCleanup(b *testing.B) {
 	var result Result
 	for b.Loop() {
 		result.reset(runtime.None)
-		result.AdoptCloser(runtime.NewAcquisition(func() error { return nil }))
+		TrackLegacy(&result, runtime.NewAcquisition(func() error { return nil }))
 		if err := result.Close(); err != nil {
 			b.Fatal(err)
 		}

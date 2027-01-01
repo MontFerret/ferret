@@ -85,15 +85,15 @@ func (o *OwnedResources) ExtractByKey(key ResourceKey) bool {
 // the current frame and reassigns the matching owned closers to dst. Duplicate
 // values transfer ownership only once per resource, while dead aliases in the
 // retiring frame are dropped instead of being deferred.
-func (o *OwnedResources) ExtractMany(values []runtime.Value, dst *OwnedResources) {
-	if o.closers == nil || len(values) == 0 {
+func (o *OwnedResources) ExtractMany(values []runtime.Value, dst *OwnedResources, keyOf func(runtime.Value) (ResourceKey, io.Closer, bool)) {
+	if o.Empty() || len(values) == 0 {
 		return
 	}
 
 	survivors := make(map[ResourceKey]io.Closer)
 
 	for _, val := range values {
-		key, _, ok := ResourceKeyOf(val)
+		key, _, ok := keyOf(val)
 		if !ok {
 			continue
 		}
@@ -157,7 +157,16 @@ func (o *OwnedResources) DrainTo(deferred *DeferredClosers) {
 
 func (o *OwnedResources) Release(val runtime.Value) (io.Closer, bool) {
 	key, _, ok := ResourceKeyOf(val)
-	if !ok || o.closers == nil {
+	if !ok {
+		return nil, false
+	}
+
+	return o.ReleaseByKey(key)
+}
+
+// ReleaseByKey removes the exact tracked closer without re-inspecting a view.
+func (o *OwnedResources) ReleaseByKey(key ResourceKey) (io.Closer, bool) {
+	if o.closers == nil {
 		return nil, false
 	}
 

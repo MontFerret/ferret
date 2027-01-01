@@ -1,6 +1,7 @@
 package ferret_test
 
 import (
+	"context"
 	"errors"
 	"testing"
 
@@ -35,7 +36,7 @@ func TestMaterializationOwnershipBoundaries(t *testing.T) {
 					var opens, closes int
 					p := &terminalResource{Value: runtime.String("handle"), release: func() error { closes++; return nil }, marshal: func() ([]byte, error) { t.Fatal("missing codec accessed value"); return nil, nil }}
 					register := func(fns runtime.FunctionDefs) {
-						fns.A0().Add("OPEN", func(runtime.CallContext) (runtime.Value, error) { opens++; return p, nil })
+						fns.A0().Add("OPEN", func(context.Context) (runtime.Value, error) { opens++; return p, nil })
 					}
 					query := "RETURN OPEN()"
 					wantOpens, wantCloses := 1, 1
@@ -143,7 +144,7 @@ func TestDetachedResultsSurviveVMReuse(t *testing.T) {
 	var releases [2]int
 	var opens int
 	env, err := vm.NewEnvironment([]vm.EnvironmentOption{vm.WithFunctionsRegistrar(func(f runtime.FunctionDefs) {
-		f.A0().Add("OPEN", func(runtime.CallContext) (runtime.Value, error) {
+		f.A0().Add("OPEN", func(context.Context) (runtime.Value, error) {
 			i := opens
 			opens++
 			return &terminalResource{Value: runtime.NewInt(i), release: func() error { releases[i]++; return nil }}, nil

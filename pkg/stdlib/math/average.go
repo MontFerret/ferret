@@ -1,6 +1,8 @@
 package math
 
 import (
+	"context"
+
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -9,7 +11,7 @@ import (
 // @return {Float} The arithmetic mean, or zero when no numbers remain.
 // @throws {TypeError} An argument has an invalid type.
 // @deprecated Use math::mean instead.
-func Average(ctx runtime.CallContext, arg runtime.Value) (runtime.Value, error) {
+func Average(ctx context.Context, arg runtime.Value) (runtime.Value, error) {
 	if err := runtime.ValidateArgValue(arg, 0, runtime.AssertList); err != nil {
 		return runtime.None, err
 	}

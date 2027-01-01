@@ -1,6 +1,7 @@
 package random
 
 import (
+	"context"
 	"errors"
 	"math"
 	"testing"
@@ -93,34 +94,34 @@ func TestRandomSharedSequenceAndEqualBounds(t *testing.T) {
 func TestRandomArgumentErrorsDoNotDraw(t *testing.T) {
 	for _, test := range []struct {
 		want     error
-		call     func(runtime.CallContext) (runtime.Value, error)
+		call     func(context.Context) (runtime.Value, error)
 		name     string
 		position int
 	}{
-		{name: "float string", call: func(ctx runtime.CallContext) (runtime.Value, error) {
+		{name: "float string", call: func(ctx context.Context) (runtime.Value, error) {
 			return Float(ctx, runtime.String("1"), runtime.Int(2))
 		}, want: runtime.ErrInvalidType, position: 0},
-		{name: "float boolean", call: func(ctx runtime.CallContext) (runtime.Value, error) { return Float(ctx, runtime.Int(1), runtime.True) }, want: runtime.ErrInvalidType, position: 1},
-		{name: "float none", call: func(ctx runtime.CallContext) (runtime.Value, error) { return Float(ctx, runtime.None, runtime.Int(2)) }, want: runtime.ErrInvalidType, position: 0},
-		{name: "reversed", call: func(ctx runtime.CallContext) (runtime.Value, error) {
+		{name: "float boolean", call: func(ctx context.Context) (runtime.Value, error) { return Float(ctx, runtime.Int(1), runtime.True) }, want: runtime.ErrInvalidType, position: 1},
+		{name: "float none", call: func(ctx context.Context) (runtime.Value, error) { return Float(ctx, runtime.None, runtime.Int(2)) }, want: runtime.ErrInvalidType, position: 0},
+		{name: "reversed", call: func(ctx context.Context) (runtime.Value, error) {
 			return Float(ctx, runtime.Int(2), runtime.Int(1))
 		}, want: runtime.ErrInvalidArgument, position: 0},
-		{name: "reversed large ints", call: func(ctx runtime.CallContext) (runtime.Value, error) {
+		{name: "reversed large ints", call: func(ctx context.Context) (runtime.Value, error) {
 			return Float(ctx, runtime.Int(1<<53+1), runtime.Int(1<<53))
 		}, want: runtime.ErrInvalidArgument, position: 0},
-		{name: "no float", call: func(ctx runtime.CallContext) (runtime.Value, error) {
+		{name: "no float", call: func(ctx context.Context) (runtime.Value, error) {
 			return Float(ctx, runtime.Int(1<<53+1), runtime.Int(1<<53+2))
 		}, want: runtime.ErrInvalidArgument, position: 1},
-		{name: "int float min", call: func(ctx runtime.CallContext) (runtime.Value, error) {
+		{name: "int float min", call: func(ctx context.Context) (runtime.Value, error) {
 			return Int(ctx, runtime.Float(1), runtime.Int(2))
 		}, want: runtime.ErrInvalidType, position: 0},
-		{name: "int float max", call: func(ctx runtime.CallContext) (runtime.Value, error) {
+		{name: "int float max", call: func(ctx context.Context) (runtime.Value, error) {
 			return Int(ctx, runtime.Int(1), runtime.Float(2))
 		}, want: runtime.ErrInvalidType, position: 1},
-		{name: "int string", call: func(ctx runtime.CallContext) (runtime.Value, error) {
+		{name: "int string", call: func(ctx context.Context) (runtime.Value, error) {
 			return Int(ctx, runtime.String("1"), runtime.Int(2))
 		}, want: runtime.ErrInvalidType, position: 0},
-		{name: "int reversed", call: func(ctx runtime.CallContext) (runtime.Value, error) { return Int(ctx, runtime.Int(2), runtime.Int(1)) }, want: runtime.ErrInvalidArgument, position: 0},
+		{name: "int reversed", call: func(ctx context.Context) (runtime.Value, error) { return Int(ctx, runtime.Int(2), runtime.Int(1)) }, want: runtime.ErrInvalidArgument, position: 0},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			src, control := rnd.NewSeed(42), rnd.NewSeed(42)
@@ -173,16 +174,16 @@ func TestRandomArgumentErrorsDoNotDraw(t *testing.T) {
 }
 
 func TestRandomMissingSource(t *testing.T) {
-	for _, call := range []func(runtime.CallContext) (runtime.Value, error){
-		func(ctx runtime.CallContext) (runtime.Value, error) { return Float(ctx) },
-		func(ctx runtime.CallContext) (runtime.Value, error) {
+	for _, call := range []func(context.Context) (runtime.Value, error){
+		func(ctx context.Context) (runtime.Value, error) { return Float(ctx) },
+		func(ctx context.Context) (runtime.Value, error) {
 			return Float(ctx, runtime.Int(0), runtime.Int(1))
 		},
-		func(ctx runtime.CallContext) (runtime.Value, error) {
+		func(ctx context.Context) (runtime.Value, error) {
 			return Float(ctx, runtime.Int(5), runtime.Int(5))
 		},
-		func(ctx runtime.CallContext) (runtime.Value, error) { return Int(ctx, runtime.Int(0), runtime.Int(1)) },
-		func(ctx runtime.CallContext) (runtime.Value, error) { return Int(ctx, runtime.Int(5), runtime.Int(5)) },
+		func(ctx context.Context) (runtime.Value, error) { return Int(ctx, runtime.Int(0), runtime.Int(1)) },
+		func(ctx context.Context) (runtime.Value, error) { return Int(ctx, runtime.Int(5), runtime.Int(5)) },
 		Bool,
 	} {
 		if got, err := call(runtime.NewDirectCallContext(t.Context())); got != runtime.None || !errors.Is(err, runtime.ErrUnexpected) {

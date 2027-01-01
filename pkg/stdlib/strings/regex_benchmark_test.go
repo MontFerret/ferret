@@ -11,7 +11,7 @@ import (
 func BenchmarkRegexNamedCaptures(b *testing.B) {
 	ctx := runtime.NewDirectCallContext(context.Background())
 	for _, fn := range []struct {
-		run  func(runtime.CallContext, runtime.Value, runtime.Value) (runtime.Value, error)
+		run  func(context.Context, runtime.Value, runtime.Value) (runtime.Value, error)
 		name string
 	}{
 		{name: "find", run: strings.RegexFind},

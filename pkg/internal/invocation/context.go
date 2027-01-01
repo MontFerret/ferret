@@ -1,4 +1,4 @@
-// Package invocation binds a host callback to an isolated execution owner.
+// Package invocation binds host contexts to execution and operation owners.
 package invocation
 
 import (
@@ -9,9 +9,18 @@ import (
 )
 
 type (
-	parentContext = context.Context
-	callContext   struct {
+	parentContext  = context.Context
+	managedContext struct {
 		parentContext
+	}
+
+	managedContextWithAfterFunc struct {
+		managedContext
+		afterFuncHook
+	}
+
+	callContext struct {
+		managedContext
 		permit ownership.Permit
 	}
 
@@ -42,7 +51,11 @@ func (c callContext) OwnershipPermit() ownership.Permit {
 // is not a capability: a derived context still cannot adopt or reserve. It
 // only keeps a fresh operation that lost the original capability from being
 // mistaken for a standalone Go call with a budget of its own.
-func (c callContext) Value(key any) any {
+func (c managedContext) Value(key any) any {
+	if _, ok := key.(ownership.AdmissionKey); ok {
+		return nil
+	}
+
 	if ownership.IsManagedOriginKey(key) {
 		return true
 	}

@@ -38,7 +38,7 @@ var (
 	ErrAcquisitionOwned = ownership.ErrOwned
 	// ErrAcquisitionSettled identifies an acquisition already released.
 	ErrAcquisitionSettled = ownership.ErrSettled
-	// ErrOwnershipUnavailable identifies absent or revoked invocation authority.
+	// ErrOwnershipUnavailable identifies absent or revoked admission authority.
 	ErrOwnershipUnavailable = ownership.ErrUnavailable
 	// ErrAcquisitionLimit identifies an exhausted acquisition budget.
 	ErrAcquisitionLimit = ownership.ErrLimit

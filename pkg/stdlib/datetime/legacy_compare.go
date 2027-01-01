@@ -1,6 +1,8 @@
 package datetime
 
 import (
+	"context"
+
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -13,7 +15,7 @@ import (
 // @return {Boolean} Whether all selected components match.
 // @throws {InvalidArgument} The unit is unknown.
 // @deprecated Use datetime::same for precision equality; it has different semantics from component ranges.
-func legacyCompare3(ctx runtime.CallContext, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
+func legacyCompare3(ctx context.Context, arg1, arg2, arg3 runtime.Value) (runtime.Value, error) {
 	return legacyCompare4(ctx, arg1, arg2, arg3, runtime.String("millisecond"))
 }
 
@@ -27,7 +29,7 @@ func legacyCompare3(ctx runtime.CallContext, arg1, arg2, arg3 runtime.Value) (ru
 // @return {Boolean} Whether all selected components match.
 // @throws {InvalidArgument} A unit is unknown or the range is reversed.
 // @deprecated Use datetime::same for precision equality; it has different semantics from component ranges.
-func legacyCompare4(_ runtime.CallContext, arg1, arg2, arg3, arg4 runtime.Value) (runtime.Value, error) {
+func legacyCompare4(_ context.Context, arg1, arg2, arg3, arg4 runtime.Value) (runtime.Value, error) {
 	left, right, start, err := datePairUnit(arg1, arg2, arg3)
 	if err != nil {
 		return runtime.None, err
