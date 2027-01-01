@@ -1,0 +1,9 @@
+qualify G
+M exit 0
+X exit 1
+G vet exit 1
+qualify H
+M exit 0
+X exit 1
+H vet exit 1
+Inventories and compiled exports agree.

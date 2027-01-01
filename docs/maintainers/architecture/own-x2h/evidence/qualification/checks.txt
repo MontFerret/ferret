@@ -1,0 +1,4 @@
+ok  	example.org/ownx2h	0.192s
+ok  	example.org/ownx2g/bench	0.233s
+?   	example.org/ownx2g/cmd/probe	[no test files]
+ok  	example.org/ownx2g/cmd/regress	0.337s

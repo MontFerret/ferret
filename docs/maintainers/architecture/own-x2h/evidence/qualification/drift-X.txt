@@ -1,0 +1,6 @@
+reference	top pass/fail/skip/incomplete 870/87/1/0	leaf 6886/293/16/0
+candidate	top pass/fail/skip/incomplete 870/87/1/0	leaf 6886/293/16/0
+build failures	0	0
+identical cases	7743
+added passing cases	0
+differences	0

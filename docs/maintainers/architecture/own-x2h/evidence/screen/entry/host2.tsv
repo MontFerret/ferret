@@ -1,0 +1,9 @@
+arm	workload	n	ns_p25	ns_median	ns_p75	B_median	allocs_median
+G	Reverse/host2	16	64.865	68.040	70.135	112.0	4.0
+H	Reverse/host2	16	62.870	67.760	70.740	112.0	4.0
+dup=H	Reverse/host2	16	66.800	68.680	72.340	112.0	4.0
+
+comparison	workload	n	pct_p25	pct_median	pct_p75	delta_ns	delta_B	delta_allocs	slower
+H/G	Reverse/host2	16	-5.56	-1.75	1.26	-1.325	0.0	0.0	5
+dup=H/G	Reverse/host2	16	-1.98	2.12	6.39	1.385	0.0	0.0	11
+H/dup=H	Reverse/host2	16	-7.77	-2.13	3.72	-1.415	0.0	0.0	7

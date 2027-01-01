@@ -1,0 +1,9 @@
+arm	workload	n	ns_p25	ns_median	ns_p75	B_median	allocs_median
+G	VM/nested17	16	6579.500	6625.500	6661.000	6128.0	43.0
+H	VM/nested17	16	6553.500	6615.500	6619.000	6128.0	43.0
+dup=H	VM/nested17	16	6550.500	6582.000	6620.000	6128.0	43.0
+
+comparison	workload	n	pct_p25	pct_median	pct_p75	delta_ns	delta_B	delta_allocs	slower
+H/G	VM/nested17	16	-1.49	-0.50	0.24	-33.000	0.0	0.0	5
+dup=H/G	VM/nested17	16	-1.79	-0.42	0.17	-27.500	0.0	0.0	5
+H/dup=H	VM/nested17	16	-0.42	0.16	0.81	10.500	0.0	0.0	9

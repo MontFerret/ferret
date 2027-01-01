@@ -1,0 +1,6 @@
+# Two corrections to the X2g interpretation
+
+These are interpretive corrections to [the pinned report](https://github.com/MontFerret/ferret/blob/062bbe7f43944ce9718470e0f6fcac6caef68184/docs/maintainers/architecture/own-x2g/performance.md). They require no new historical measurements.
+
+1. The similar isolated allocator clocks for 48 and 64 bytes describe those microbenchmarks. They do not establish the cause of unchanged scope time, partition a query premium, or give a lower bound across legal representations. Changes in layout, caller optimization and other work can cancel each other. The small net G/X change places no bound on the cost of lost inlining. X2g left that contribution unmeasured.
+2. On a successful constant VM operation, the [fixture](https://github.com/MontFerret/ferret/blob/bf7fc3f25af78b77f440b6dac0f16007ea09a05f/docs/maintainers/architecture/own-x2f/bench/testdata/common_test.go) reads `Result.Root()` only during the audit. That read and `Close()` each [take the result mutex](https://github.com/MontFerret/ferret/blob/bf7fc3f25af78b77f440b6dac0f16007ea09a05f/docs/maintainers/architecture/own-x2f/testdata/overlay/pkg/vm/result.go). The timed constant path takes it once, in `Close()`. X2g's reduction from two root locks to zero stands.

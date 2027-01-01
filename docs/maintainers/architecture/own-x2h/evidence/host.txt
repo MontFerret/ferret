@@ -1,0 +1,42 @@
+Tue Dec 15 00:07:41 UTC 2026
+6c656a22056df37da4103596ba31510b4801c0f6
+ea55dfae6dd7a99662b1492e4506011eafb567c2
+062bbe7f43944ce9718470e0f6fcac6caef68184
+bf7fc3f25af78b77f440b6dac0f16007ea09a05f
+ProductName:		macOS
+ProductVersion:		26.7.3
+BuildVersion:		25G342
+Mac14,6
+Apple M2 Max
+103079215104
+12
+{ 3.24 2.92 2.13 }
+Now drawing from 'Battery Power'
+Apple clang version 21.0.0 (clang-2100.4.1.1)
+go version go1.27.4 darwin/arm64
+{
+	"CGO_ENABLED": "1",
+	"GOARCH": "arm64",
+	"GOARM64": "v8.0",
+	"GOEXPERIMENT": "",
+	"GOFLAGS": "",
+	"GOMAXPROCS": "",
+	"GOOS": "darwin",
+	"GOTOOLCHAIN": "local",
+	"GOWORK": "off"
+}
+05f88ad8cc1e19f455104bd936e255e9ac9acf7b7725df96fb59e7260b425252  /opt/homebrew/bin/go
+d006f02ce854213d64790940ec8332a115a86d1327f0205c6472395dc8d37132  $scratch/bench
+6eb781c204b93824493e695e1bcf536d4c22db0eb8711861a54b467c64e65f43  $scratch/w/x2h-G.test
+f1f9a67782f54d0d9ad69f6c56407a6ab0048201105bbabcacd1f758b797d11e  $scratch/w/x2h-H.test
+050d040f48072ff38ccba636220be5828aa5da3d7cd13e3947f0e2d2dc586abe  $scratch/w/x2h-NG.test
+2c5d34e4ad5893e1072b3c215a950f4d9eedfa1830f84d3ab4caa25cbb469ec1  $scratch/w/x2h-NH.test
+0f0338aae8e2bd313fa8fbc7663be9a55ae4e795f0a3f94a04cad4cff3ba9037  main.go
+ec71dc5b3269186955b74520495d9facc73c17066a664f6a5be122e006498352  main_test.go
+751177ea1af01bd9a8eed81ff02bd060157dbec439fb2fb2960f2890399a752c  compile.sh
+93c4a2abae15282fb0f6dd98adfb4e73a06119030df0458d18f05f1cd01ae25d  qualify.sh
+77c70559d56a60f351bba91b36795c2236a2ef28713e07f820e10591ecd7a051  go.mod
+886e0ec52082b1a4195f5a0dff62ba4ed89d8e60f9c0547309e07e806da4c779  testdata/entry_test.go
+15c922ee24ae28d24b34927da0c49b641e49c883b2d7b98ee0a5d9da954720f3  sampling.md
+process environment GOMAXPROCS=2 GOGC=100
+Now drawing from 'Battery Power'

@@ -1,0 +1,413 @@
+host darwin arm64 go1.27.4 logical CPUs 12
+GOMAXPROCS=2
+GOGC=100
+GOWORK=off
+GOTOOLCHAIN=local
+GOFLAGS=
+CGO_ENABLED=1
+focus Reverse/host2
+arms G H dup=H
+duration 40ms rounds 16
+binary G 6eb781c204b93824493e695e1bcf536d4c22db0eb8711861a54b467c64e65f43
+binary H 30ffe7e67b48903e9895f4c7d23e4f90c6634b57cdcdfd2309fe4cb8aee461a0
+binary dup=H 30ffe7e67b48903e9895f4c7d23e4f90c6634b57cdcdfd2309fe4cb8aee461a0
+load { 2.21 1.77 1.56 }
+round 1 arm 1 G 2026-12-15T00:02:14.439428Z
+exec $scratch/w/G $scratch/w/x2h-G.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  730639	        61.48 ns/op	     112 B/op	       4 allocs/op
+PASS
+round 1 arm 2 H 2026-12-15T00:02:14.491181Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  807514	        58.41 ns/op	     112 B/op	       4 allocs/op
+PASS
+round 1 arm 3 dup=H 2026-12-15T00:02:14.544923Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  763824	        56.77 ns/op	     112 B/op	       4 allocs/op
+PASS
+load { 2.21 1.77 1.56 }
+round 2 arm 1 dup=H 2026-12-15T00:02:14.596852Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  772118	        65.95 ns/op	     112 B/op	       4 allocs/op
+PASS
+round 2 arm 2 H 2026-12-15T00:02:14.654939Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  772584	        67.24 ns/op	     112 B/op	       4 allocs/op
+PASS
+round 2 arm 3 G 2026-12-15T00:02:14.713415Z
+exec $scratch/w/G $scratch/w/x2h-G.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  726309	        64.26 ns/op	     112 B/op	       4 allocs/op
+PASS
+load { 2.21 1.77 1.56 }
+round 3 arm 1 H 2026-12-15T00:02:14.768952Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  707181	        68.22 ns/op	     112 B/op	       4 allocs/op
+PASS
+round 3 arm 2 dup=H 2026-12-15T00:02:14.82436Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  745533	        68.98 ns/op	     112 B/op	       4 allocs/op
+PASS
+round 3 arm 3 G 2026-12-15T00:02:14.882364Z
+exec $scratch/w/G $scratch/w/x2h-G.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  796514	        69.13 ns/op	     112 B/op	       4 allocs/op
+PASS
+load { 2.21 1.77 1.56 }
+round 4 arm 1 G 2026-12-15T00:02:14.945734Z
+exec $scratch/w/G $scratch/w/x2h-G.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  729391	        69.80 ns/op	     112 B/op	       4 allocs/op
+PASS
+round 4 arm 2 dup=H 2026-12-15T00:02:15.003798Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  758092	        66.54 ns/op	     112 B/op	       4 allocs/op
+PASS
+round 4 arm 3 H 2026-12-15T00:02:15.060778Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  821272	        66.39 ns/op	     112 B/op	       4 allocs/op
+PASS
+load { 2.21 1.77 1.56 }
+round 5 arm 1 dup=H 2026-12-15T00:02:15.12392Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  700602	        63.56 ns/op	     112 B/op	       4 allocs/op
+PASS
+round 5 arm 2 G 2026-12-15T00:02:15.174767Z
+exec $scratch/w/G $scratch/w/x2h-G.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  740835	        61.38 ns/op	     112 B/op	       4 allocs/op
+PASS
+round 5 arm 3 H 2026-12-15T00:02:15.226766Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  769640	        58.01 ns/op	     112 B/op	       4 allocs/op
+PASS
+load { 2.21 1.77 1.56 }
+round 6 arm 1 H 2026-12-15T00:02:15.280208Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  770001	        56.44 ns/op	     112 B/op	       4 allocs/op
+PASS
+round 6 arm 2 G 2026-12-15T00:02:15.329956Z
+exec $scratch/w/G $scratch/w/x2h-G.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  732404	        65.00 ns/op	     112 B/op	       4 allocs/op
+PASS
+round 6 arm 3 dup=H 2026-12-15T00:02:15.384024Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  624356	        70.30 ns/op	     112 B/op	       4 allocs/op
+PASS
+load { 2.21 1.77 1.56 }
+round 7 arm 1 G 2026-12-15T00:02:15.436687Z
+exec $scratch/w/G $scratch/w/x2h-G.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  759543	        63.67 ns/op	     112 B/op	       4 allocs/op
+PASS
+round 7 arm 2 H 2026-12-15T00:02:15.491568Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  762004	        70.37 ns/op	     112 B/op	       4 allocs/op
+PASS
+round 7 arm 3 dup=H 2026-12-15T00:02:15.551527Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  747614	        58.16 ns/op	     112 B/op	       4 allocs/op
+PASS
+load { 2.21 1.77 1.56 }
+round 8 arm 1 dup=H 2026-12-15T00:02:15.603507Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  765702	        65.21 ns/op	     112 B/op	       4 allocs/op
+PASS
+round 8 arm 2 H 2026-12-15T00:02:15.660303Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  747420	        70.63 ns/op	     112 B/op	       4 allocs/op
+PASS
+round 8 arm 3 G 2026-12-15T00:02:15.719811Z
+exec $scratch/w/G $scratch/w/x2h-G.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  770516	        66.25 ns/op	     112 B/op	       4 allocs/op
+PASS
+load { 2.21 1.77 1.56 }
+round 9 arm 1 H 2026-12-15T00:02:15.779448Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  803403	        59.51 ns/op	     112 B/op	       4 allocs/op
+PASS
+round 9 arm 2 dup=H 2026-12-15T00:02:15.83374Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  737656	        69.88 ns/op	     112 B/op	       4 allocs/op
+PASS
+round 9 arm 3 G 2026-12-15T00:02:15.891955Z
+exec $scratch/w/G $scratch/w/x2h-G.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  749365	        58.05 ns/op	     112 B/op	       4 allocs/op
+PASS
+load { 2.21 1.77 1.56 }
+round 10 arm 1 G 2026-12-15T00:02:15.943992Z
+exec $scratch/w/G $scratch/w/x2h-G.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  747760	        69.04 ns/op	     112 B/op	       4 allocs/op
+PASS
+round 10 arm 2 dup=H 2026-12-15T00:02:16.001971Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  792350	        52.96 ns/op	     112 B/op	       4 allocs/op
+PASS
+round 10 arm 3 H 2026-12-15T00:02:16.050366Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  768049	        66.29 ns/op	     112 B/op	       4 allocs/op
+PASS
+load { 2.21 1.77 1.56 }
+round 11 arm 1 dup=H 2026-12-15T00:02:16.109932Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  604786	        66.63 ns/op	     112 B/op	       4 allocs/op
+PASS
+round 11 arm 2 G 2026-12-15T00:02:16.156509Z
+exec $scratch/w/G $scratch/w/x2h-G.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  793653	        58.82 ns/op	     112 B/op	       4 allocs/op
+PASS
+round 11 arm 3 H 2026-12-15T00:02:16.209906Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  779431	        58.71 ns/op	     112 B/op	       4 allocs/op
+PASS
+load { 2.21 1.77 1.56 }
+round 12 arm 1 H 2026-12-15T00:02:16.26457Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  749511	        68.57 ns/op	     112 B/op	       4 allocs/op
+PASS
+round 12 arm 2 G 2026-12-15T00:02:16.322373Z
+exec $scratch/w/G $scratch/w/x2h-G.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  765956	        61.95 ns/op	     112 B/op	       4 allocs/op
+PASS
+round 12 arm 3 dup=H 2026-12-15T00:02:16.376493Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  780381	        69.70 ns/op	     112 B/op	       4 allocs/op
+PASS
+load { 2.21 1.77 1.56 }
+round 13 arm 1 G 2026-12-15T00:02:16.440354Z
+exec $scratch/w/G $scratch/w/x2h-G.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  681253	        67.72 ns/op	     112 B/op	       4 allocs/op
+PASS
+round 13 arm 2 H 2026-12-15T00:02:16.493948Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  659452	        64.74 ns/op	     112 B/op	       4 allocs/op
+PASS
+round 13 arm 3 dup=H 2026-12-15T00:02:16.544279Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  702310	        61.74 ns/op	     112 B/op	       4 allocs/op
+PASS
+load { 2.21 1.77 1.56 }
+round 14 arm 1 dup=H 2026-12-15T00:02:16.597562Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  664474	        67.27 ns/op	     112 B/op	       4 allocs/op
+PASS
+round 14 arm 2 H 2026-12-15T00:02:16.648933Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  750782	        59.45 ns/op	     112 B/op	       4 allocs/op
+PASS
+round 14 arm 3 G 2026-12-15T00:02:16.70061Z
+exec $scratch/w/G $scratch/w/x2h-G.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  713842	        59.57 ns/op	     112 B/op	       4 allocs/op
+PASS
+load { 2.21 1.77 1.56 }
+round 15 arm 1 H 2026-12-15T00:02:16.753331Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  733616	        62.09 ns/op	     112 B/op	       4 allocs/op
+PASS
+round 15 arm 2 dup=H 2026-12-15T00:02:16.805641Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  718428	        64.01 ns/op	     112 B/op	       4 allocs/op
+PASS
+round 15 arm 3 G 2026-12-15T00:02:16.859088Z
+exec $scratch/w/G $scratch/w/x2h-G.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  748831	        63.07 ns/op	     112 B/op	       4 allocs/op
+PASS
+load { 2.21 1.77 1.56 }
+round 16 arm 1 G 2026-12-15T00:02:16.916331Z
+exec $scratch/w/G $scratch/w/x2h-G.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  767078	        58.55 ns/op	     112 B/op	       4 allocs/op
+PASS
+round 16 arm 2 dup=H 2026-12-15T00:02:16.967604Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  724072	        59.33 ns/op	     112 B/op	       4 allocs/op
+PASS
+round 16 arm 3 H 2026-12-15T00:02:17.017146Z
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=^BenchmarkReverse$/^host2$ -test.benchmem -test.benchtime=40ms -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkReverse/host2-2         	  770156	        65.05 ns/op	     112 B/op	       4 allocs/op
+PASS

@@ -1,0 +1,269 @@
+host darwin arm64 go1.27.4 logical CPUs 12
+GOMAXPROCS=2
+GOGC=100
+GOWORK=off
+GOTOOLCHAIN=local
+GOFLAGS=
+CGO_ENABLED=1
+build G
+common_test.go a54544670d954e8bb461ecf5a02c1bca34410543a48043d70f8ef466ebe79f81
+ordinary_test.go 19ede5e48709c7f18cef9806f5233cee2feba23ac9148a8c193f2a12e068f116
+x2f_test.go e2855fbcf0c4c356c4b4a7acd1550222571127cc848e2dd01388921d61de44f3
+candidate_test.go f039b1c0c76580c3bdacb8ca9d9bb01587b94127fca9b6f5987146281b0ef8f5
+private_test.go 76e682f7777f32b01f5f05f605be6a64bf4e594beaa0177ce6942e9ae1c6e3da
+audit true
+exec $scratch/w/G go test -c -o $scratch/w/x2h-G.test.audit ./pkg/x2fbench
+binary G 2a885915715f90493dfd9714373bb21e5b4c08645147c1c61fc44d4d4abc0440
+exec $scratch/w/G $scratch/w/x2h-G.test.audit -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=2x -test.cpu=2 -test.count=1 -test.timeout=300s -test.v
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM
+BenchmarkVM/constant
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkVM/constant-2   	       2	     31958 ns/op	    1820 B/op	      15 allocs/op
+BenchmarkVM/fixed1
+    common_test.go:192: physical per operation {Natives:1 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:1 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkVM/fixed1-2     	       2	     11729 ns/op	    1844 B/op	      16 allocs/op
+BenchmarkVM/fixed128
+    common_test.go:192: physical per operation {Natives:128 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:128 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkVM/fixed128-2   	       2	     27542 ns/op	    6300 B/op	      26 allocs/op
+BenchmarkVM/get1
+    common_test.go:192: physical per operation {Natives:0 Gets:1 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:1 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkVM/get1-2       	       2	      8792 ns/op	    1836 B/op	      16 allocs/op
+BenchmarkVM/get128
+    common_test.go:192: physical per operation {Natives:0 Gets:128 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:128 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkVM/get128-2     	       2	     30188 ns/op	    8212 B/op	     152 allocs/op
+BenchmarkVM/native8
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkVM/native8-2    	       2	      9000 ns/op	    2440 B/op	      23 allocs/op
+BenchmarkVM/nested17
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:16 Nexts:144 Reads:128 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:16 Nexts:144 Reads:128 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkVM/nested17-2   	       2	     35084 ns/op	    8104 B/op	      58 allocs/op
+BenchmarkEngine
+BenchmarkEngine/reuse
+BenchmarkEngine/reuse-2  	       2	     11416 ns/op	    1628 B/op	      25 allocs/op
+BenchmarkEngine/fresh
+BenchmarkEngine/fresh-2  	       2	      4000 ns/op	    3296 B/op	      43 allocs/op
+BenchmarkCount
+BenchmarkCount/scan8
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:9 Reads:8 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:9 Reads:8 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkCount/scan8-2   	       2	     24188 ns/op	    2000 B/op	      17 allocs/op
+BenchmarkCount/measured8
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:1 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:1 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkCount/measured8-2         	       2	      6979 ns/op	    1676 B/op	      12 allocs/op
+BenchmarkCount/borrow8
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:9 Reads:8 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:9 Reads:8 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkCount/borrow8-2           	       2	     15458 ns/op	    1992 B/op	      16 allocs/op
+BenchmarkReverse
+BenchmarkReverse/host2
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:2 Lengths:0 News:1 Mutations:2 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:2 Lengths:0 News:1 Mutations:2 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkReverse/host2-2           	       2	     14062 ns/op	    2056 B/op	      19 allocs/op
+BenchmarkReverse/native2
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkReverse/native2-2         	       2	     12958 ns/op	    1732 B/op	      14 allocs/op
+BenchmarkCursor
+BenchmarkCursor/eagerFirst
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:1 Reads:1 Lengths:0 News:0 Mutations:0 Starts:1 Opens:1 Peak:1 Live:0 Releases:1}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:1 Reads:1 Lengths:0 News:0 Mutations:0 Starts:1 Opens:1 Peak:1 Live:0 Releases:1}
+BenchmarkCursor/eagerFirst-2       	       2	      7666 ns/op	    2192 B/op	      21 allocs/op
+BenchmarkCursor/never
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:1 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:1 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkCursor/never-2            	       2	      6021 ns/op	    1756 B/op	      14 allocs/op
+BenchmarkCursor/lazyFirst
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:1 Reads:1 Lengths:0 News:0 Mutations:0 Starts:1 Opens:1 Peak:1 Live:0 Releases:1}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:1 Reads:1 Lengths:0 News:0 Mutations:0 Starts:1 Opens:1 Peak:1 Live:0 Releases:1}
+BenchmarkCursor/lazyFirst-2        	       2	      9146 ns/op	    2192 B/op	      21 allocs/op
+BenchmarkCursor/lazy8
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:9 Reads:8 Lengths:0 News:0 Mutations:0 Starts:1 Opens:1 Peak:1 Live:0 Releases:1}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:9 Reads:8 Lengths:0 News:0 Mutations:0 Starts:1 Opens:1 Peak:1 Live:0 Releases:1}
+BenchmarkCursor/lazy8-2            	       2	      6646 ns/op	    2192 B/op	      21 allocs/op
+BenchmarkCursor/lazy128
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:129 Reads:128 Lengths:0 News:0 Mutations:0 Starts:1 Opens:1 Peak:1 Live:0 Releases:1}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:129 Reads:128 Lengths:0 News:0 Mutations:0 Starts:1 Opens:1 Peak:1 Live:0 Releases:1}
+BenchmarkCursor/lazy128-2          	       2	      9042 ns/op	    1956 B/op	      19 allocs/op
+BenchmarkDestination
+BenchmarkDestination/success
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:2 Lengths:0 News:1 Mutations:2 Starts:2 Opens:2 Peak:2 Live:0 Releases:2}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:2 Lengths:0 News:1 Mutations:2 Starts:2 Opens:2 Peak:2 Live:0 Releases:2}
+BenchmarkDestination/success-2     	       2	     15458 ns/op	    2156 B/op	      25 allocs/op
+BenchmarkDestination/failure
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:2 Lengths:0 News:1 Mutations:2 Starts:2 Opens:2 Peak:2 Live:0 Releases:2}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:2 Lengths:0 News:1 Mutations:2 Starts:2 Opens:2 Peak:2 Live:0 Releases:2}
+BenchmarkDestination/failure-2     	       2	      6542 ns/op	    2156 B/op	      25 allocs/op
+PASS
+audit false
+exec $scratch/w/G go test -c -o $scratch/w/x2h-G.test ./pkg/x2fbench
+binary G 6eb781c204b93824493e695e1bcf536d4c22db0eb8711861a54b467c64e65f43
+exec $scratch/w/G $scratch/w/x2h-G.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=2x -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	       2	       708.5 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	       2	       687.5 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	       2	     19688 ns/op	    4512 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	       2	       541.5 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	       2	     19500 ns/op	    6536 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	       2	      4396 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	       2	      8979 ns/op	    6192 B/op	      44 allocs/op
+BenchmarkEngine/reuse-2  	       2	     11208 ns/op	    1628 B/op	      25 allocs/op
+BenchmarkEngine/fresh-2  	       2	      4208 ns/op	    3368 B/op	      44 allocs/op
+BenchmarkCount/scan8-2   	       2	      9312 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	       2	       417.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	       2	      1812 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	       2	      8875 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	       2	      9375 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	       2	     10000 ns/op	     248 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	       2	       229.5 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	       2	      2312 ns/op	     248 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	       2	      2771 ns/op	     248 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	       2	      2438 ns/op	     248 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	       2	      3104 ns/op	     480 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	       2	      3125 ns/op	     480 B/op	      13 allocs/op
+PASS
+build H
+common_test.go a54544670d954e8bb461ecf5a02c1bca34410543a48043d70f8ef466ebe79f81
+ordinary_test.go 19ede5e48709c7f18cef9806f5233cee2feba23ac9148a8c193f2a12e068f116
+x2f_test.go e2855fbcf0c4c356c4b4a7acd1550222571127cc848e2dd01388921d61de44f3
+candidate_test.go f039b1c0c76580c3bdacb8ca9d9bb01587b94127fca9b6f5987146281b0ef8f5
+private_test.go 76e682f7777f32b01f5f05f605be6a64bf4e594beaa0177ce6942e9ae1c6e3da
+audit true
+exec $scratch/w/H go test -c -o $scratch/w/x2h-H.test.audit ./pkg/x2fbench
+binary H fdb3c9effa351e98827be274dae185ab2a6cbf2cb5eb3398ae2c80131df4c1fb
+exec $scratch/w/H $scratch/w/x2h-H.test.audit -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=2x -test.cpu=2 -test.count=1 -test.timeout=300s -test.v
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM
+BenchmarkVM/constant
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkVM/constant-2   	       2	     30688 ns/op	    1820 B/op	      15 allocs/op
+BenchmarkVM/fixed1
+    common_test.go:192: physical per operation {Natives:1 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:1 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkVM/fixed1-2     	       2	      9416 ns/op	    1844 B/op	      16 allocs/op
+BenchmarkVM/fixed128
+    common_test.go:192: physical per operation {Natives:128 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:128 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkVM/fixed128-2   	       2	     32833 ns/op	    6236 B/op	      26 allocs/op
+BenchmarkVM/get1
+    common_test.go:192: physical per operation {Natives:0 Gets:1 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:1 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkVM/get1-2       	       2	      6834 ns/op	    1836 B/op	      16 allocs/op
+BenchmarkVM/get128
+    common_test.go:192: physical per operation {Natives:0 Gets:128 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:128 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkVM/get128-2     	       2	     30729 ns/op	    8056 B/op	     150 allocs/op
+BenchmarkVM/native8
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkVM/native8-2    	       2	     10521 ns/op	    2440 B/op	      23 allocs/op
+BenchmarkVM/nested17
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:16 Nexts:144 Reads:128 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:16 Nexts:144 Reads:128 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkVM/nested17-2   	       2	     16834 ns/op	    7884 B/op	      56 allocs/op
+BenchmarkEngine
+BenchmarkEngine/reuse
+BenchmarkEngine/reuse-2  	       2	     12354 ns/op	    1628 B/op	      25 allocs/op
+BenchmarkEngine/fresh
+BenchmarkEngine/fresh-2  	       2	      4312 ns/op	    3296 B/op	      43 allocs/op
+BenchmarkCount
+BenchmarkCount/scan8
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:9 Reads:8 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:9 Reads:8 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkCount/scan8-2   	       2	     28146 ns/op	    2000 B/op	      17 allocs/op
+BenchmarkCount/measured8
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:1 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:1 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkCount/measured8-2         	       2	      7604 ns/op	    1944 B/op	      15 allocs/op
+BenchmarkCount/borrow8
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:9 Reads:8 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:9 Reads:8 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkCount/borrow8-2           	       2	      7188 ns/op	    1724 B/op	      13 allocs/op
+BenchmarkReverse
+BenchmarkReverse/host2
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:2 Lengths:0 News:1 Mutations:2 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:2 Lengths:0 News:1 Mutations:2 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkReverse/host2-2           	       2	     21312 ns/op	    1788 B/op	      16 allocs/op
+BenchmarkReverse/native2
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkReverse/native2-2         	       2	     16708 ns/op	    1732 B/op	      14 allocs/op
+BenchmarkCursor
+BenchmarkCursor/eagerFirst
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:1 Reads:1 Lengths:0 News:0 Mutations:0 Starts:1 Opens:1 Peak:1 Live:0 Releases:1}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:1 Reads:1 Lengths:0 News:0 Mutations:0 Starts:1 Opens:1 Peak:1 Live:0 Releases:1}
+BenchmarkCursor/eagerFirst-2       	       2	      7729 ns/op	    2148 B/op	      20 allocs/op
+BenchmarkCursor/never
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:1 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:1 Reads:0 Lengths:0 News:0 Mutations:0 Starts:0 Opens:0 Peak:0 Live:0 Releases:0}
+BenchmarkCursor/never-2            	       2	     10146 ns/op	    1756 B/op	      14 allocs/op
+BenchmarkCursor/lazyFirst
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:1 Reads:1 Lengths:0 News:0 Mutations:0 Starts:1 Opens:1 Peak:1 Live:0 Releases:1}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:1 Reads:1 Lengths:0 News:0 Mutations:0 Starts:1 Opens:1 Peak:1 Live:0 Releases:1}
+BenchmarkCursor/lazyFirst-2        	       2	     16334 ns/op	    1956 B/op	      19 allocs/op
+BenchmarkCursor/lazy8
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:9 Reads:8 Lengths:0 News:0 Mutations:0 Starts:1 Opens:1 Peak:1 Live:0 Releases:1}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:9 Reads:8 Lengths:0 News:0 Mutations:0 Starts:1 Opens:1 Peak:1 Live:0 Releases:1}
+BenchmarkCursor/lazy8-2            	       2	      6125 ns/op	    1924 B/op	      19 allocs/op
+BenchmarkCursor/lazy128
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:129 Reads:128 Lengths:0 News:0 Mutations:0 Starts:1 Opens:1 Peak:1 Live:0 Releases:1}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:1 Nexts:129 Reads:128 Lengths:0 News:0 Mutations:0 Starts:1 Opens:1 Peak:1 Live:0 Releases:1}
+BenchmarkCursor/lazy128-2          	       2	      7021 ns/op	    2224 B/op	      21 allocs/op
+BenchmarkDestination
+BenchmarkDestination/success
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:2 Lengths:0 News:1 Mutations:2 Starts:2 Opens:2 Peak:2 Live:0 Releases:2}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:2 Lengths:0 News:1 Mutations:2 Starts:2 Opens:2 Peak:2 Live:0 Releases:2}
+BenchmarkDestination/success-2     	       2	     15938 ns/op	    2424 B/op	      28 allocs/op
+BenchmarkDestination/failure
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:2 Lengths:0 News:1 Mutations:2 Starts:2 Opens:2 Peak:2 Live:0 Releases:2}
+    common_test.go:192: physical per operation {Natives:0 Gets:0 Iterations:0 Nexts:0 Reads:2 Lengths:0 News:1 Mutations:2 Starts:2 Opens:2 Peak:2 Live:0 Releases:2}
+BenchmarkDestination/failure-2     	       2	     10375 ns/op	    2424 B/op	      28 allocs/op
+PASS
+audit false
+exec $scratch/w/H go test -c -o $scratch/w/x2h-H.test ./pkg/x2fbench
+binary H 30ffe7e67b48903e9895f4c7d23e4f90c6634b57cdcdfd2309fe4cb8aee461a0
+exec $scratch/w/H $scratch/w/x2h-H.test -test.run=^$ -test.bench=. -test.benchmem -test.benchtime=2x -test.cpu=2 -test.count=1 -test.timeout=300s
+goos: darwin
+goarch: arm64
+pkg: github.com/MontFerret/ferret/v2/pkg/x2fbench
+cpu: Apple M2 Max
+BenchmarkVM/constant-2   	       2	       604.0 ns/op	      96 B/op	       2 allocs/op
+BenchmarkVM/fixed1-2     	       2	       625.0 ns/op	     120 B/op	       3 allocs/op
+BenchmarkVM/fixed128-2   	       2	      9396 ns/op	    4512 B/op	      12 allocs/op
+BenchmarkVM/get1-2       	       2	       562.5 ns/op	     112 B/op	       3 allocs/op
+BenchmarkVM/get128-2     	       2	     20292 ns/op	    6512 B/op	     139 allocs/op
+BenchmarkVM/native8-2    	       2	      3146 ns/op	     496 B/op	       8 allocs/op
+BenchmarkVM/nested17-2   	       2	      8584 ns/op	    6128 B/op	      43 allocs/op
+BenchmarkEngine/reuse-2  	       2	     12000 ns/op	    1628 B/op	      25 allocs/op
+BenchmarkEngine/fresh-2  	       2	      5084 ns/op	    3296 B/op	      43 allocs/op
+BenchmarkCount/scan8-2   	       2	     10708 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCount/measured8-2         	       2	       417.0 ns/op	       0 B/op	       0 allocs/op
+BenchmarkCount/borrow8-2           	       2	      2104 ns/op	      48 B/op	       1 allocs/op
+BenchmarkReverse/host2-2           	       2	      2875 ns/op	     112 B/op	       4 allocs/op
+BenchmarkReverse/native2-2         	       2	     16084 ns/op	      56 B/op	       2 allocs/op
+BenchmarkCursor/eagerFirst-2       	       2	     13750 ns/op	     248 B/op	       6 allocs/op
+BenchmarkCursor/never-2            	       2	       229.0 ns/op	      80 B/op	       2 allocs/op
+BenchmarkCursor/lazyFirst-2        	       2	      2396 ns/op	     248 B/op	       6 allocs/op
+BenchmarkCursor/lazy8-2            	       2	      2062 ns/op	     248 B/op	       6 allocs/op
+BenchmarkCursor/lazy128-2          	       2	      2334 ns/op	     248 B/op	       6 allocs/op
+BenchmarkDestination/success-2     	       2	      3042 ns/op	     480 B/op	      13 allocs/op
+BenchmarkDestination/failure-2     	       2	      2458 ns/op	     480 B/op	      13 allocs/op
+PASS

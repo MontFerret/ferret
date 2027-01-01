@@ -1,0 +1,32 @@
+B0 pkg/encoding/json pass
+B0 pkg/engine pass
+B0 pkg/engine/internal/session pass
+B0 pkg/runtime pass
+B0 pkg/sdk pass
+B0 pkg/stdlib/collections pass
+B0 pkg/vm pass
+B0 test/integration/vm pass
+B0 top pass=956 fail=0 skip=1
+B0 leaf pass=7177 fail=0 skip=16
+X pkg/encoding/json fail
+X pkg/engine fail
+X pkg/engine/internal/session pass
+X pkg/runtime fail
+X pkg/sdk fail
+X pkg/stdlib/collections fail
+X pkg/vm fail
+X test/integration/vm fail
+X top pass=870 fail=87 skip=1
+X leaf pass=6886 fail=293 skip=16
+M pkg/encoding/json pass
+M pkg/engine pass
+M pkg/runtime pass
+M pkg/sdk pass
+M pkg/stdlib/collections pass
+M pkg/vm pass
+M test/integration/vm pass
+M top pass=19 fail=0 skip=0
+M leaf pass=122 fail=0 skip=1
+6b1187faf5e52bf9603ebfe96ef185cae07111872242f8950be2e2b5e4b967c1  q/G/inventory.tsv
+6b1187faf5e52bf9603ebfe96ef185cae07111872242f8950be2e2b5e4b967c1  q/H/inventory.tsv
+6b1187faf5e52bf9603ebfe96ef185cae07111872242f8950be2e2b5e4b967c1  w/x2f-src/docs/maintainers/architecture/own-x2f/evidence/regressions.tsv

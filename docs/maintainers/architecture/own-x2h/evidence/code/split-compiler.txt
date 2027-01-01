@@ -1,0 +1,144 @@
+pkg/internal/lifetime/boundary.go:152:6: can inline decodeAuthority with cost 23 as: func(any) handle { switch statement; return handle{} }
+pkg/internal/lifetime/boundary.go:144:6: can inline authorityValue with cost 69 as: func(context.Context) any { if ctx == nil { return nil }; return ctx.Value(key{}) }
+pkg/internal/lifetime/boundary.go:139:6: cannot inline lookup: function too complex: cost 98 exceeds budget 80
+pkg/internal/lifetime/boundary.go:115:6: can inline BeginResult with cost 48 as: func(context.Context, Policy) *Root { r := Begin(ctx, p); r.result = true; return r }
+pkg/internal/lifetime/boundary.go:122:6: can inline (*Root).Done with cost 62 as: method(*Root) func() <-chan struct {} { return r.parent.Done() }
+pkg/internal/lifetime/boundary.go:123:6: can inline (*Root).Err with cost 62 as: method(*Root) func() error { return r.parent.Err() }
+pkg/internal/lifetime/boundary.go:124:6: can inline (*Root).Value with cost 75 as: method(*Root) func(any) any { if ok { return r }; return r.parent.Value(k) }
+pkg/internal/lifetime/boundary.go:131:6: can inline (*Boundary).Done with cost 62 as: method(*Boundary) func() <-chan struct {} { return s.parent.Done() }
+pkg/internal/lifetime/boundary.go:132:6: can inline (*Boundary).Err with cost 62 as: method(*Boundary) func() error { return s.parent.Err() }
+pkg/internal/lifetime/boundary.go:133:6: can inline (*Boundary).Value with cost 75 as: method(*Boundary) func(any) any { if ok { return s }; return s.parent.Value(k) }
+pkg/internal/lifetime/boundary.go:162:6: cannot inline Open: function too complex: cost 129 exceeds budget 80
+pkg/internal/lifetime/boundary.go:173:6: cannot inline (*Boundary).Enter: function too complex: cost 137 exceeds budget 80
+pkg/internal/lifetime/boundary.go:186:6: can inline (*Boundary).Entered with cost 5 as: method(*Boundary) func() bool { return s.r != nil }
+pkg/internal/lifetime/boundary.go:140:39: inlining call to authorityValue
+pkg/internal/lifetime/boundary.go:140:24: inlining call to decodeAuthority
+pkg/internal/lifetime/boundary.go:163:40: inlining call to authorityValue
+pkg/internal/lifetime/boundary.go:163:25: inlining call to decodeAuthority
+pkg/internal/lifetime/boundary.go:174:37: inlining call to authorityValue
+pkg/internal/lifetime/boundary.go:174:22: inlining call to decodeAuthority
+pkg/internal/lifetime/boundary.go:140:39: key{} escapes to heap in lookup:
+pkg/internal/lifetime/boundary.go:139:13: parameter ctx leaks to {heap} for lookup with derefs=0:
+pkg/internal/lifetime/boundary.go:139:13: leaking param: ctx
+pkg/internal/lifetime/boundary.go:140:39: key{} escapes to heap
+pkg/internal/lifetime/boundary.go:104:12: parameter ctx leaks to {storage for &Root{...}} for Begin with derefs=0:
+pkg/internal/lifetime/boundary.go:104:12: leaking param: ctx
+pkg/internal/lifetime/boundary.go:115:18: parameter ctx leaks to {storage for &Root{...}} for BeginResult with derefs=0:
+pkg/internal/lifetime/boundary.go:115:18: leaking param: ctx
+pkg/internal/lifetime/boundary.go:124:7: parameter r leaks to {heap} for (*Root).Value with derefs=1:
+pkg/internal/lifetime/boundary.go:124:22: parameter k leaks to {heap} for (*Root).Value with derefs=0:
+pkg/internal/lifetime/boundary.go:124:7: parameter r leaks to ~r0 for (*Root).Value with derefs=0:
+pkg/internal/lifetime/boundary.go:133:7: parameter s leaks to {heap} for (*Boundary).Value with derefs=1:
+pkg/internal/lifetime/boundary.go:133:26: parameter k leaks to {heap} for (*Boundary).Value with derefs=0:
+pkg/internal/lifetime/boundary.go:133:7: parameter s leaks to ~r0 for (*Boundary).Value with derefs=0:
+pkg/internal/lifetime/boundary.go:149:22: key{} escapes to heap in authorityValue:
+pkg/internal/lifetime/boundary.go:144:21: parameter ctx leaks to {heap} for authorityValue with derefs=0:
+pkg/internal/lifetime/boundary.go:144:21: leaking param: ctx
+pkg/internal/lifetime/boundary.go:149:22: key{} escapes to heap
+pkg/internal/lifetime/boundary.go:152:22: parameter value leaks to ~r0 for decodeAuthority with derefs=0:
+pkg/internal/lifetime/boundary.go:163:40: key{} escapes to heap in Open:
+pkg/internal/lifetime/boundary.go:162:11: parameter ctx leaks to {heap} for Open with derefs=0:
+pkg/internal/lifetime/boundary.go:164:8: &Boundary{...} escapes to heap in Open:
+pkg/internal/lifetime/boundary.go:162:11: parameter ctx leaks to ~r0 for Open with derefs=0:
+pkg/internal/lifetime/boundary.go:162:11: parameter ctx leaks to {storage for &Boundary{...}} for Open with derefs=0:
+pkg/internal/lifetime/boundary.go:162:11: leaking param: ctx
+pkg/internal/lifetime/boundary.go:163:40: key{} escapes to heap
+pkg/internal/lifetime/boundary.go:164:8: &Boundary{...} escapes to heap
+pkg/internal/lifetime/boundary.go:174:37: key{} escapes to heap in (*Boundary).Enter:
+pkg/internal/lifetime/boundary.go:173:26: parameter ctx leaks to {heap} for (*Boundary).Enter with derefs=0:
+pkg/internal/lifetime/boundary.go:173:47: parameter enclosing leaks to {heap} for (*Boundary).Enter with derefs=0:
+pkg/internal/lifetime/boundary.go:173:26: leaking param: ctx
+pkg/internal/lifetime/boundary.go:174:37: key{} escapes to heap
+pkg/runtime/iterator.go:42:6: cannot inline ForEachIter: function too complex: cost 179 exceeds budget 80
+pkg/runtime/iterator.go:26:6: cannot inline ForEach: unhandled op DEFER
+pkg/runtime/iterator.go:35:2: can inline ForEach.deferwrap1 with cost 60 as: func() { (*lifetime.Boundary).Finish(.autotmp_7, .autotmp_8) }
+pkg/runtime/iterator.go:42:39: parameter iter leaks to {heap} for ForEachIter with derefs=0:
+pkg/runtime/iterator.go:42:18: parameter ctx leaks to {heap} for ForEachIter with derefs=0:
+pkg/runtime/iterator.go:42:18: leaking param: ctx
+pkg/runtime/iterator.go:26:14: parameter ctx leaks to {heap} for ForEach with derefs=0:
+pkg/runtime/iterator.go:26:35: parameter input leaks to {heap} for ForEach with derefs=0:
+pkg/runtime/iterator.go:26:14: leaking param: ctx
+pkg/runtime/iterator.go:22:8: parameter ctx leaks to {heap} for Iterator.Next with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter ctx leaks to {heap} for Iterable.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter ctx leaks to {heap} for Collection.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter ctx leaks to {heap} for List.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter ctx leaks to {heap} for Map.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter ctx leaks to {heap} for ObjectLike.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter ctx leaks to {heap} for MapStorage.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter ctx leaks to {heap} for ListStorage.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter ctx leaks to {heap} for d19b21fb0bf38c2bbe0e215a22705461301e21eb06206eb2e3065ba065a471c6.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter ctx leaks to {heap} for e32d60811584deb2cb038a6824814ec778095c5e60b9185100e3aba012499f7f.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter runtime.ctx leaks to {heap} for d19b21fb0bf38c2bbe0e215a22705461301e21eb06206eb2e3065ba065a471c6.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter runtime.ctx leaks to {heap} for e32d60811584deb2cb038a6824814ec778095c5e60b9185100e3aba012499f7f.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter runtime.ctx leaks to {heap} for Transformer.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter runtime.ctx leaks to {heap} for d19b21fb0bf38c2bbe0e215a22705461301e21eb06206eb2e3065ba065a471c6.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter runtime.ctx leaks to {heap} for e32d60811584deb2cb038a6824814ec778095c5e60b9185100e3aba012499f7f.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter runtime.ctx leaks to {heap} for d19b21fb0bf38c2bbe0e215a22705461301e21eb06206eb2e3065ba065a471c6.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter runtime.ctx leaks to {heap} for e32d60811584deb2cb038a6824814ec778095c5e60b9185100e3aba012499f7f.Iterate with derefs=0:
+pkg/vm/guard.go:27:6: can inline (*traversal).scope with cost 16 as: method(*traversal) func() *lifetime.Boundary { if (*lifetime.Boundary).Entered(it.embedded) { return &it.embedded }; return nil }
+pkg/vm/guard.go:34:6: cannot inline (*traversal).end: function too complex: cost 81 exceeds budget 80
+pkg/vm/guard.go:66:6: cannot inline (*execState).iterate: function too complex: cost 692 exceeds budget 80
+pkg/vm/guard.go:23:6: can inline (*traversal).Next with cost 64 as: method(*traversal) func(context.Context) error { return (*data.iteratorState).Next(it.Iterator.iteratorState, ctx) }
+pkg/vm/guard.go:28:24: inlining call to lifetime.(*Boundary).Entered
+pkg/vm/guard.go:36:17: inlining call to (*traversal).scope
+pkg/vm/guard.go:36:17: inlining call to lifetime.(*Boundary).Entered
+pkg/vm/guard.go:83:38: inlining call to (*traversal).scope
+pkg/vm/guard.go:83:38: inlining call to lifetime.(*Boundary).Entered
+pkg/vm/guard.go:34:7: parameter it leaks to {heap} for (*traversal).end with derefs=1:
+pkg/vm/guard.go:90:19: append(s.guards, guard{...}) escapes to heap in (*execState).iterate:
+pkg/vm/guard.go:93:28: append(errors.e.errs, errors.err) escapes to heap in (*execState).iterate:
+pkg/vm/guard.go:66:50: parameter src leaks to {heap} for (*execState).iterate with derefs=0:
+pkg/vm/guard.go:66:29: parameter ctx leaks to {heap} for (*execState).iterate with derefs=0:
+pkg/vm/guard.go:66:7: parameter s leaks to {heap} for (*execState).iterate with derefs=1:
+pkg/vm/guard.go:79:11: new(traversal) escapes to heap in (*execState).iterate:
+pkg/vm/guard.go:75:49: &data.Iterator{...} escapes to heap in (*execState).iterate:
+pkg/vm/guard.go:93:28: make([]error, 0, errors.n) escapes to heap in (*execState).iterate:
+pkg/vm/guard.go:93:28: &errors.joinError{...} escapes to heap in (*execState).iterate:
+pkg/vm/guard.go:66:29: leaking param: ctx
+pkg/vm/guard.go:79:11: new(traversal) escapes to heap
+pkg/vm/guard.go:23:27: parameter ctx leaks to {heap} for (*traversal).Next with derefs=0:
+pkg/vm/guard.go:23:7: parameter it leaks to {heap} for (*traversal).Next with derefs=1:
+pkg/vm/guard.go:23:27: leaking param: ctx
+pkg/vm/guard.go:27:7: parameter it leaks to ~r0 for (*traversal).scope with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter runtime.ctx leaks to {heap} for debugFields.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter runtime.ctx leaks to {heap} for d19b21fb0bf38c2bbe0e215a22705461301e21eb06206eb2e3065ba065a471c6.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter runtime.ctx leaks to {heap} for e32d60811584deb2cb038a6824814ec778095c5e60b9185100e3aba012499f7f.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter runtime.ctx leaks to {heap} for d19b21fb0bf38c2bbe0e215a22705461301e21eb06206eb2e3065ba065a471c6.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter runtime.ctx leaks to {heap} for e32d60811584deb2cb038a6824814ec778095c5e60b9185100e3aba012499f7f.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter runtime.ctx leaks to {heap} for e32d60811584deb2cb038a6824814ec778095c5e60b9185100e3aba012499f7f.Iterate with derefs=0:
+pkg/stdlib/collections/reverse.go:38:6: cannot inline reverseList: unhandled op DEFER
+pkg/stdlib/collections/reverse.go:52:2: can inline reverseList.deferwrap1 with cost 60 as: func() { (*lifetime.Boundary).Finish(.autotmp_13, .autotmp_14) }
+pkg/stdlib/collections/reverse.go:38:39: parameter col leaks to {heap} for reverseList with derefs=0:
+pkg/stdlib/collections/reverse.go:38:18: parameter ctx leaks to {heap} for reverseList with derefs=0:
+pkg/stdlib/collections/reverse.go:38:18: leaking param: ctx
+pkg/stdlib/collections/reverse.go:19:14: parameter ctx leaks to {heap} for Reverse with derefs=0:
+pkg/stdlib/collections/reverse.go:19:14: leaking param: ctx
+pkg/runtime/iterator.go:15:11: parameter runtime.ctx leaks to {heap} for measuredIterable.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter runtime.ctx leaks to {heap} for e32d60811584deb2cb038a6824814ec778095c5e60b9185100e3aba012499f7f.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter runtime.ctx leaks to {heap} for d19b21fb0bf38c2bbe0e215a22705461301e21eb06206eb2e3065ba065a471c6.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter runtime.ctx leaks to {heap} for e32d60811584deb2cb038a6824814ec778095c5e60b9185100e3aba012499f7f.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter runtime.ctx leaks to {heap} for d19b21fb0bf38c2bbe0e215a22705461301e21eb06206eb2e3065ba065a471c6.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter runtime.ctx leaks to {heap} for e32d60811584deb2cb038a6824814ec778095c5e60b9185100e3aba012499f7f.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter runtime.ctx leaks to {heap} for d19b21fb0bf38c2bbe0e215a22705461301e21eb06206eb2e3065ba065a471c6.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter runtime.ctx leaks to {heap} for e32d60811584deb2cb038a6824814ec778095c5e60b9185100e3aba012499f7f.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter runtime.ctx leaks to {heap} for e32d60811584deb2cb038a6824814ec778095c5e60b9185100e3aba012499f7f.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter runtime.ctx leaks to {heap} for d19b21fb0bf38c2bbe0e215a22705461301e21eb06206eb2e3065ba065a471c6.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter runtime.ctx leaks to {heap} for e32d60811584deb2cb038a6824814ec778095c5e60b9185100e3aba012499f7f.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter runtime.ctx leaks to {heap} for e32d60811584deb2cb038a6824814ec778095c5e60b9185100e3aba012499f7f.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter runtime.ctx leaks to {heap} for e32d60811584deb2cb038a6824814ec778095c5e60b9185100e3aba012499f7f.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter runtime.ctx leaks to {heap} for e32d60811584deb2cb038a6824814ec778095c5e60b9185100e3aba012499f7f.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter runtime.ctx leaks to {heap} for d19b21fb0bf38c2bbe0e215a22705461301e21eb06206eb2e3065ba065a471c6.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter runtime.ctx leaks to {heap} for d19b21fb0bf38c2bbe0e215a22705461301e21eb06206eb2e3065ba065a471c6.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter runtime.ctx leaks to {heap} for e32d60811584deb2cb038a6824814ec778095c5e60b9185100e3aba012499f7f.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter runtime.ctx leaks to {heap} for d19b21fb0bf38c2bbe0e215a22705461301e21eb06206eb2e3065ba065a471c6.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter runtime.ctx leaks to {heap} for e32d60811584deb2cb038a6824814ec778095c5e60b9185100e3aba012499f7f.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter runtime.ctx leaks to {heap} for d19b21fb0bf38c2bbe0e215a22705461301e21eb06206eb2e3065ba065a471c6.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter runtime.ctx leaks to {heap} for e32d60811584deb2cb038a6824814ec778095c5e60b9185100e3aba012499f7f.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter runtime.ctx leaks to {heap} for d19b21fb0bf38c2bbe0e215a22705461301e21eb06206eb2e3065ba065a471c6.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter runtime.ctx leaks to {heap} for e32d60811584deb2cb038a6824814ec778095c5e60b9185100e3aba012499f7f.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter runtime.ctx leaks to {heap} for d19b21fb0bf38c2bbe0e215a22705461301e21eb06206eb2e3065ba065a471c6.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter runtime.ctx leaks to {heap} for e32d60811584deb2cb038a6824814ec778095c5e60b9185100e3aba012499f7f.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter runtime.ctx leaks to {heap} for d19b21fb0bf38c2bbe0e215a22705461301e21eb06206eb2e3065ba065a471c6.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter runtime.ctx leaks to {heap} for e32d60811584deb2cb038a6824814ec778095c5e60b9185100e3aba012499f7f.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter runtime.ctx leaks to {heap} for e32d60811584deb2cb038a6824814ec778095c5e60b9185100e3aba012499f7f.Iterate with derefs=0:
+pkg/runtime/iterator.go:15:11: parameter runtime.ctx leaks to {heap} for d19b21fb0bf38c2bbe0e215a22705461301e21eb06206eb2e3065ba065a471c6.Iterate with derefs=0:

@@ -1,0 +1,20 @@
+ {MG => MH}/pkg/internal/lifetime/boundary.go | 47 ++++++++++++++++++++++------
+ {MG => MH}/pkg/vm/guard.go                   |  2 +-
+ 2 files changed, 38 insertions(+), 11 deletions(-)
+ {NG => NH}/pkg/internal/lifetime/boundary.go | 47 ++++++++++++++++++++++------
+ {NG => NH}/pkg/vm/guard.go                   |  2 +-
+ 2 files changed, 38 insertions(+), 11 deletions(-)
+diff --git a/G/pkg/internal/lifetime/boundary.go b/NG/pkg/internal/lifetime/boundary.go
+index eb1959b..44c7b7b 100644
+--- a/G/pkg/internal/lifetime/boundary.go
++++ b/NG/pkg/internal/lifetime/boundary.go
+@@ -15 +15 @@ import (
+-const Automatic = true
++const Automatic = false
+diff --git a/H/pkg/internal/lifetime/boundary.go b/NH/pkg/internal/lifetime/boundary.go
+index 4a9d9a6..c2dac2e 100644
+--- a/H/pkg/internal/lifetime/boundary.go
++++ b/NH/pkg/internal/lifetime/boundary.go
+@@ -15 +15 @@ import (
+-const Automatic = true
++const Automatic = false
