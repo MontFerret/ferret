@@ -162,5 +162,41 @@ func TestNewSnippetWithCaret(t *testing.T) {
 			// space(1) + tab(3 more to align to 4) + space(1) = 5 spaces before caret
 			So(snippet.Caret, ShouldEqual, "       ^")
 		})
+
+		Convey("Should count a multibyte rune before an interior caret as one column", func() {
+			lines := []string{"return ['é'   // 😀"}
+			span := Span{Start: 12, End: 12} // Insertion point right after the closing quote
+
+			snippet := NewSnippetWithCaret(lines, span, 1)
+
+			So(snippet.Caret, ShouldEqual, "           ^")
+		})
+
+		Convey("Should align a range after a supplementary character", func() {
+			lines := []string{"😀 hello world"}
+			span := Span{Start: 5, End: 10} // "hello"
+
+			snippet := NewSnippetWithCaret(lines, span, 1)
+
+			So(snippet.Caret, ShouldEqual, "  ~~~~~")
+		})
+
+		Convey("Should expand a tab that follows a multibyte rune", func() {
+			lines := []string{"é\tvalue"}
+			span := Span{Start: 3, End: 8} // "value"
+
+			snippet := NewSnippetWithCaret(lines, span, 1)
+
+			So(snippet.Caret, ShouldEqual, "    ~~~~~")
+		})
+
+		Convey("Should place an EOF caret after a multibyte rune", func() {
+			lines := []string{"RETURN 'é'"}
+			span := Span{Start: 11, End: 11}
+
+			snippet := NewSnippetWithCaret(lines, span, 1)
+
+			So(snippet.Caret, ShouldEqual, "          ^")
+		})
 	})
 }

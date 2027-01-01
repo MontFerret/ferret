@@ -243,7 +243,9 @@ diagnostic rendering, not span construction.
 
 `SpanRenderer` renders valid zero-width insertion points with a single caret,
 including insertions at EOF of a nonempty source. It continues to reject invalid
-spans without repairing their coordinates. The diagnostic formatter tracks primary
+spans without repairing their coordinates. Snippet carets convert byte columns to
+display columns: each rune occupies one cell and a tab advances to the next
+multiple of four. The diagnostic formatter tracks primary
 annotation presence independently of its coordinates, so `[0,0)` is rendered at
 the start of a nonempty source. Secondary annotations render before the primary;
 diagnostics without a primary annotation do not gain a synthetic source marker.
