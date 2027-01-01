@@ -33,6 +33,26 @@ RETURN read()
 	)
 }
 
+func TestParamAsPropertyName(t *testing.T) {
+	for _, key := range []string{"a", "b"} {
+		t.Run(key, func(t *testing.T) {
+			param := spec.WithParam("key", key)
+			want := map[string]any{key: 2}
+
+			RunSpecsLevels(t, []spec.Spec{
+				Array(`RETURN FOR x IN [{}] { x.@key = 2 RETURN x }`, []any{want}).Env(param),
+				Array(`RETURN FOR x IN [{}] { x[@key] = 2 RETURN x }`, []any{want}).Env(param),
+				Object(`RETURN { @key: 2 }`, want).Env(param),
+				S(`LET x = { a: "a!", b: "b!" } RETURN x.@key`, key+"!").Env(param),
+			}, spec.AllOptimizationLevels()...)
+		})
+	}
+
+	RunSpecsLevels(t, []spec.Spec{
+		ErrorStr(`RETURN FOR x IN [{}] { x.@key = 2 RETURN x }`, "missing parameter"),
+	}, spec.AllOptimizationLevels()...)
+}
+
 func TestParamInNestedUdf(t *testing.T) {
 	expr := `
 FUNC outer() {
