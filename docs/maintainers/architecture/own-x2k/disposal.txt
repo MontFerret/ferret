@@ -1,0 +1,72 @@
+go version go1.27.4 linux/amd64
+Source SHA256 f07af646cd957208309a9ef973038a109e1567652ca745092694849757f5e07b
+Source SHA256 cd97be6e086322bfec9760e673c3a0345b4e584251ba115c6e1359b5aba2d22a
+== P ==
+package runtime // import "github.com/MontFerret/ferret/v2/pkg/runtime"
+
+type CleanupPanic = ownership.CleanupPanic
+    CleanupPanic carries the original release panic and its captured stack.
+
+vet passed
+Observed and control
+=== RUN   TestObserved
+    disposal_test.go:18: P {before:{live:[true true true] calls:[0 0 0]} after:{live:[false false false] calls:[1 1 1]} repeat:{live:[false false false] calls:[1 1 1]} order:ABC repeatedOrder:ABC invalidDuringC:true reentryOK:true invalidAfter:true repeatOK:true isA:true isB:true typed:payload+stack} returned="A returned\nacquisition release panicked: B panicked"
+--- PASS: TestObserved (0.03s)
+=== RUN   TestMissingSiblingControl
+    disposal_test.go:33: P {before:{live:[true true true] calls:[0 0 0]} after:{live:[false false false] calls:[1 1 1]} repeat:{live:[false false false] calls:[1 1 1]} order:ABC repeatedOrder:ABC invalidDuringC:true reentryOK:true invalidAfter:true repeatOK:true isA:true isB:true typed:payload+stack} returned="A returned\nacquisition release panicked: B panicked"
+    disposal_test.go:47: control detected [attempts-C still-live-C]
+--- PASS: TestMissingSiblingControl (0.00s)
+PASS
+ok  	example.org/partner	0.040s
+Observed and control (-race)
+=== RUN   TestObserved
+    disposal_test.go:18: P {before:{live:[true true true] calls:[0 0 0]} after:{live:[false false false] calls:[1 1 1]} repeat:{live:[false false false] calls:[1 1 1]} order:ABC repeatedOrder:ABC invalidDuringC:true reentryOK:true invalidAfter:true repeatOK:true isA:true isB:true typed:payload+stack} returned="A returned\nacquisition release panicked: B panicked"
+--- PASS: TestObserved (0.13s)
+=== RUN   TestMissingSiblingControl
+    disposal_test.go:33: P {before:{live:[true true true] calls:[0 0 0]} after:{live:[false false false] calls:[1 1 1]} repeat:{live:[false false false] calls:[1 1 1]} order:ABC repeatedOrder:ABC invalidDuringC:true reentryOK:true invalidAfter:true repeatOK:true isA:true isB:true typed:payload+stack} returned="A returned\nacquisition release panicked: B panicked"
+    disposal_test.go:47: control detected [attempts-C still-live-C]
+--- PASS: TestMissingSiblingControl (0.00s)
+PASS
+ok  	example.org/partner	1.177s
+Proposal (separate expected failure)
+=== RUN   TestProposed
+    disposal_test.go:25: P {before:{live:[true true true] calls:[0 0 0]} after:{live:[false false false] calls:[1 1 1]} repeat:{live:[false false false] calls:[1 1 1]} order:ABC repeatedOrder:ABC invalidDuringC:true reentryOK:true invalidAfter:true repeatOK:true isA:true isB:true typed:payload+stack} returned="A returned\nacquisition release panicked: B panicked"
+    disposal_test.go:26: proposal mismatch [release-order]
+--- FAIL: TestProposed (0.03s)
+FAIL
+FAIL	example.org/partner	0.028s
+FAIL
+Proposal failed as expected (release-order)
+== G ==
+doc: no symbol CleanupPanic in package github.com/MontFerret/ferret/v2/pkg/runtime
+vet passed
+Observed and control
+=== RUN   TestObserved
+    disposal_test.go:18: G {before:{live:[true true true] calls:[0 0 0]} after:{live:[false false false] calls:[1 1 1]} repeat:{live:[false false false] calls:[1 1 1]} order:CBA repeatedOrder:CBA invalidDuringC:true reentryOK:true invalidAfter:true repeatOK:true isA:true isB:false typed:unavailable} returned="release panic: B panicked\nA returned"
+--- PASS: TestObserved (0.03s)
+=== RUN   TestMissingSiblingControl
+    disposal_test.go:33: G {before:{live:[true true true] calls:[0 0 0]} after:{live:[false false false] calls:[1 1 1]} repeat:{live:[false false false] calls:[1 1 1]} order:CBA repeatedOrder:CBA invalidDuringC:true reentryOK:true invalidAfter:true repeatOK:true isA:true isB:false typed:unavailable} returned="release panic: B panicked\nA returned"
+    disposal_test.go:47: control detected [attempts-A still-live-A]
+--- PASS: TestMissingSiblingControl (0.00s)
+PASS
+ok  	example.org/partner	0.033s
+Observed and control (-race)
+=== RUN   TestObserved
+    disposal_test.go:18: G {before:{live:[true true true] calls:[0 0 0]} after:{live:[false false false] calls:[1 1 1]} repeat:{live:[false false false] calls:[1 1 1]} order:CBA repeatedOrder:CBA invalidDuringC:true reentryOK:true invalidAfter:true repeatOK:true isA:true isB:false typed:unavailable} returned="release panic: B panicked\nA returned"
+--- PASS: TestObserved (0.11s)
+=== RUN   TestMissingSiblingControl
+    disposal_test.go:33: G {before:{live:[true true true] calls:[0 0 0]} after:{live:[false false false] calls:[1 1 1]} repeat:{live:[false false false] calls:[1 1 1]} order:CBA repeatedOrder:CBA invalidDuringC:true reentryOK:true invalidAfter:true repeatOK:true isA:true isB:false typed:unavailable} returned="release panic: B panicked\nA returned"
+    disposal_test.go:47: control detected [attempts-A still-live-A]
+--- PASS: TestMissingSiblingControl (0.00s)
+PASS
+ok  	example.org/partner	1.162s
+Proposal (separate expected failure)
+=== RUN   TestProposed
+    disposal_test.go:25: G {before:{live:[true true true] calls:[0 0 0]} after:{live:[false false false] calls:[1 1 1]} repeat:{live:[false false false] calls:[1 1 1]} order:CBA repeatedOrder:CBA invalidDuringC:true reentryOK:true invalidAfter:true repeatOK:true isA:true isB:false typed:unavailable} returned="release panic: B panicked\nA returned"
+    disposal_test.go:26: proposal mismatch [B-identity typed-panic]
+--- FAIL: TestProposed (0.02s)
+FAIL
+FAIL	example.org/partner	0.028s
+FAIL
+Proposal failed as expected (B-identity typed-panic)
+Both baselines and negative controls reproduced. Neither snapshot meets the proposal.

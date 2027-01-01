@@ -1,0 +1,44 @@
+TestHostToRaw starts=2 disposal=[2 1] attempts=1,1 loanAttempts=0
+TestNativeRefusal/Collect calls=1 starts=0 runErr=nil outputErr=unavailable closeErr=nil loanAttempts=0
+TestNativeRefusal/Consume calls=1 starts=0 runErr=nil outputErr=unavailable closeErr=nil loanAttempts=0
+TestResultCustody/success value=7 conversionFault=false accepted=1 extraByResult=1 loan=0
+TestResultCustody/failure value=0 conversionFault=true accepted=1 extraByResult=0 loan=0
+TestCancellation/delay canceled=true cause=true joinedRelease=true reports=0
+TestCancellation/join canceled=true cause=true joinedRelease=true reports=1
+TestCancellation/split canceled=true cause=true joinedRelease=false reports=2
+TestPanicAndReporter/normal primaryPreserved=true order=[2 1] diagnosticAttempts=2
+TestPanicAndReporter/absent primaryPreserved=true order=[2 1] diagnosticAttempts=2
+TestPanicAndReporter/panic primaryPreserved=true order=[2 1] diagnosticAttempts=2
+TestPanicAndReporter/fallback-panic primaryPreserved=true order=[2 1] diagnosticAttempts=2
+TestPanicAndReporter/recover primaryPreserved=true order=[2 1] diagnosticAttempts=2
+TestReporterAffinity sinkOrder=[B A]
+TestOutstandingDiagnostics/delay faults=1024 pendingBeforeClose=1024 reports=0
+TestOutstandingDiagnostics/join faults=1024 pendingBeforeClose=0 reports=1024
+TestOutstandingDiagnostics/split faults=1024 pendingBeforeClose=0 reports=1024
+TestPrivateFailure/success/promote value=9 calls=2 attempts=2 reports=0 atClose=0
+TestPrivateFailure/success/delay value=7 calls=1 attempts=1 reports=0 atClose=1
+TestPrivateFailure/success/join value=7 calls=1 attempts=1 reports=1 atClose=0
+TestPrivateFailure/success/split value=7 calls=1 attempts=1 reports=1 atClose=0
+TestPrivateFailure/retry/promote value=9 calls=2 attempts=2 reports=0 atClose=0
+TestPrivateFailure/retry/delay value=7 calls=2 attempts=2 reports=0 atClose=2
+TestPrivateFailure/retry/join value=7 calls=2 attempts=2 reports=2 atClose=0
+TestPrivateFailure/retry/split value=7 calls=2 attempts=2 reports=2 atClose=0
+TestPrivateFailure/catch/promote value=9 calls=1 attempts=1 reports=0 atClose=0
+TestPrivateFailure/catch/delay value=9 calls=1 attempts=1 reports=0 atClose=1
+TestPrivateFailure/catch/join value=9 calls=1 attempts=1 reports=1 atClose=0
+TestPrivateFailure/catch/split value=9 calls=1 attempts=1 reports=1 atClose=0
+TestRawFailure/none/P liveRead=1 attempts=1 primary=true joinedRelease=false reports=0
+TestRawFailure/none/promote liveRead=1 attempts=1 primary=true joinedRelease=true reports=0
+TestRawFailure/none/delay liveRead=1 attempts=1 primary=true joinedRelease=true reports=0
+TestRawFailure/none/join liveRead=1 attempts=1 primary=true joinedRelease=true reports=0
+TestRawFailure/none/split liveRead=1 attempts=1 primary=true joinedRelease=false reports=1
+TestRawFailure/basic/P liveRead=1 attempts=1 primary=true joinedRelease=false reports=0
+TestRawFailure/basic/promote liveRead=1 attempts=1 primary=true joinedRelease=true reports=0
+TestRawFailure/basic/delay liveRead=1 attempts=1 primary=true joinedRelease=true reports=0
+TestRawFailure/basic/join liveRead=1 attempts=1 primary=true joinedRelease=true reports=0
+TestRawFailure/basic/split liveRead=1 attempts=1 primary=true joinedRelease=false reports=1
+TestRawFailure/full/P liveRead=1 attempts=1 primary=true joinedRelease=false reports=0
+TestRawFailure/full/promote liveRead=1 attempts=1 primary=true joinedRelease=true reports=0
+TestRawFailure/full/delay liveRead=1 attempts=1 primary=true joinedRelease=true reports=0
+TestRawFailure/full/join liveRead=1 attempts=1 primary=true joinedRelease=true reports=0
+TestRawFailure/full/split liveRead=1 attempts=1 primary=true joinedRelease=false reports=1
