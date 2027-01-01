@@ -57,7 +57,10 @@ func New(opts ...Option) (Codec, error) {
 		}
 	}
 
-	return Codec{config: config}, nil
+	// Options may retain their argument, so publish a copy they cannot reach.
+	published := *config
+
+	return Codec{config: &published}, nil
 }
 
 func (Codec) ContentType() string {
@@ -179,8 +182,16 @@ func (c Codec) Decode(ctx context.Context, src io.Reader) (runtime.Value, error)
 	dec.UseNumber()
 
 	value, err := configured.decodeValue(ctx, &reader.Op, dec, c.maxDepth())
-	if readErr := reader.Error(); readErr != nil && !errors.Is(err, readErr) {
-		err = errors.Join(err, readErr)
+
+	// Some encoding/json versions enforce MaxDepthLimit while tokenizing, so their
+	// failure arrives before the decoder's own check. A reader can report the same
+	// error about its own source, which must not be taken for this document's.
+	readErr := reader.Error()
+	if readErr == nil || !errors.Is(err, readErr) {
+		err = classifyDepthError(err, c.maxDepth())
+		if readErr != nil {
+			err = errors.Join(err, readErr)
+		}
 	}
 
 	if err == nil {

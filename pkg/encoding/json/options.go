@@ -4,7 +4,9 @@ import "github.com/MontFerret/ferret/v2/pkg/runtime"
 
 const (
 	// MaxDepthLimit is the highest nesting depth a codec can be configured with.
-	// It matches encoding/json, so output within any limit passes its validation.
+	// It is the nesting that encoding/json accepts, so the nesting of output within
+	// any limit passes its validation. The rest of the output is not validated: raw
+	// fragments and custom marshalers can supply invalid JSON.
 	MaxDepthLimit = 10_000
 
 	// DefaultMaxDepth is the nesting depth used by Default and the zero Codec.

@@ -86,12 +86,6 @@ func (dec decoder) decodeValue(ctx context.Context, op *codecutil.Operation, jde
 		}
 
 		if err != nil {
-			// Some encoding/json versions enforce MaxDepthLimit while tokenizing,
-			// with no typed error, so their failure arrives before the check below.
-			if len(stack) == MaxDepthLimit && strings.Contains(err.Error(), "exceeded max depth") {
-				err = fmt.Errorf("%w: %w", maxDepthError(maxDepth), err)
-			}
-
 			return runtime.None, err
 		}
 

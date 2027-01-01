@@ -11,6 +11,43 @@ import (
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
+type uncomparableContext struct {
+	context.Context
+	_ []int
+}
+
+func TestPrivateContextHidesAdopter(t *testing.T) {
+	parent, cancel := context.WithCancel(t.Context())
+	defer cancel()
+
+	lent := encodingownership.WithValueAdopter(parent, func(runtime.Value, bool) {})
+
+	for _, ctx := range []context.Context{lent, uncomparableContext{Context: lent}} {
+		op, err := codecutil.NewOperation(ctx, io.Discard, "writer")
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		op.BindTraversal()
+
+		// A visitor may replace the operation's context with its own.
+		for _, visitor := range []context.Context{ctx, ctx, context.WithValue(ctx, t, "row")} {
+			masked := op.PrivateContext(visitor)
+			if adopt, _ := encodingownership.TraversalFromContext(masked); adopt != nil {
+				t.Fatal("descendant context still carries the adopter")
+			}
+
+			if masked.Value(t) != visitor.Value(t) || masked.Done() != parent.Done() {
+				t.Fatal("masking changed the context")
+			}
+		}
+
+		if !op.HasValueAdopter() {
+			t.Fatal("masking stopped the operation's own adoption")
+		}
+	}
+}
+
 func TestSuspendedAdoptionKeepsCancellationSampling(t *testing.T) {
 	adopted := 0
 	parent := encodingownership.WithValueAdopter(t.Context(), func(runtime.Value, bool) { adopted++ })

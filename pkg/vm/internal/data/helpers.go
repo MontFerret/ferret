@@ -5,6 +5,7 @@ import (
 	"context"
 	"time"
 
+	"github.com/MontFerret/ferret/v2/pkg/internal/jsonview"
 	"github.com/MontFerret/ferret/v2/pkg/runtime"
 )
 
@@ -23,24 +24,43 @@ func Sleep(ctx context.Context, duration runtime.Duration) error {
 
 // Stringify converts a Value to a String. If the input is an Iterable, it concatenates
 func Stringify(ctx context.Context, input runtime.Value) (string, error) {
+	return stringifyWithin(ctx, nil, input)
+}
+
+// stringifyWithin is Stringify guarded by an encoding operation, if there is one.
+func stringifyWithin(ctx context.Context, op jsonview.Operation, input runtime.Value) (string, error) {
 	if input == nil {
 		return "", nil
 	}
 
+	if op != nil {
+		if err := op.Step(); err != nil {
+			return "", err
+		}
+	}
+
 	switch val := input.(type) {
 	case runtime.Iterable:
+		if op != nil {
+			if err := op.Enter(val); err != nil {
+				return "", err
+			}
+
+			defer op.Leave()
+		}
+
 		var b bytes.Buffer
 
 		defer b.Reset()
 
 		err := runtime.ForEach(ctx, val, func(ctx context.Context, value, key runtime.Value) (runtime.Boolean, error) {
-			keyStr, err := Stringify(ctx, key)
+			keyStr, err := stringifyWithin(ctx, op, key)
 
 			if err != nil {
 				return runtime.False, err
 			}
 
-			valStr, err := Stringify(ctx, value)
+			valStr, err := stringifyWithin(ctx, op, value)
 
 			if err != nil {
 				return runtime.False, err

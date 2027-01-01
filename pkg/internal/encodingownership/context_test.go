@@ -61,3 +61,25 @@ func TestExplicitTraversalPreservesOptionalAfterFunc(t *testing.T) {
 		t.Fatalf("parent registrations %d", parent.calls)
 	}
 }
+
+func TestWithoutValueAdopterKeepsCancellation(t *testing.T) {
+	type key struct{}
+	parent, cancel := context.WithCancel(context.WithValue(t.Context(), key{}, "caller"))
+	defer cancel()
+
+	for _, ctx := range []context.Context{parent, encodingownership.WithExplicitTraversal(parent)} {
+		if encodingownership.WithoutValueAdopter(ctx) != ctx {
+			t.Fatal("replaced a context without an adopter")
+		}
+	}
+
+	masked := encodingownership.WithoutValueAdopter(encodingownership.WithValueAdopter(parent, func(runtime.Value, bool) {}))
+	if adopt, explicit := encodingownership.TraversalFromContext(masked); adopt != nil || explicit {
+		t.Fatal("masked context still carries a policy")
+	}
+
+	cancel()
+	if masked.Value(key{}) != "caller" || masked.Done() != parent.Done() || masked.Err() != context.Canceled {
+		t.Fatal("masking changed the operation context")
+	}
+}

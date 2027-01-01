@@ -55,7 +55,9 @@ type (
 	// Its parent retains the original cancellation and context-value behavior.
 	adopterContext struct {
 		context.Context
-		adopt func(runtime.Value, bool)
+		// masked caches the operation's context without its adopter.
+		masked context.Context
+		adopt  func(runtime.Value, bool)
 	}
 
 	scannerReader struct {
@@ -128,6 +130,27 @@ func (op *Operation) SuspendAdoption() context.Context {
 // ResumeAdoption restores the context returned by SuspendAdoption.
 func (op *Operation) ResumeAdoption(previous context.Context) {
 	op.ctx = previous
+}
+
+// PrivateContext returns ctx without the value adopter, for values that the
+// operation does not report. Call it before SuspendAdoption.
+func (op *Operation) PrivateContext(ctx context.Context) context.Context {
+	own, ok := op.ctx.(*adopterContext)
+	if !ok {
+		return ctx
+	}
+
+	// Most values receive the operation's own context, so mask it only once.
+	// Only pointers are always safe to compare.
+	if reflect.TypeOf(own.Context).Kind() != reflect.Pointer || ctx != own.Context {
+		return encodingownership.WithoutValueAdopter(ctx)
+	}
+
+	if own.masked == nil {
+		own.masked = encodingownership.WithoutValueAdopter(ctx)
+	}
+
+	return own.masked
 }
 
 // Adopt registers a visit, optionally discovering concrete stored descendants.

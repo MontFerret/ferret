@@ -13,11 +13,19 @@ import (
 )
 
 func (t *FastObject) MarshalJSON() ([]byte, error) {
+	if t != nil && t.cache != nil && t.cache.marshal != nil {
+		return t.cache.marshal()
+	}
+
 	return ferretencoding.EncodeBytes(context.Background(), json.Default, t)
 }
 
-func (t *FastObject) JSONView(jsonview.Access) runtime.Map {
-	return t
+func (t *FastObject) JSONView(context.Context, jsonview.Operation) (runtime.Map, error) {
+	return t, nil
+}
+
+func (t *FastObject) JSONStandIn(marshal func() ([]byte, error)) runtime.Value {
+	return &FastObject{cache: &ShapeCache{marshal: marshal}}
 }
 
 func (t *FastObject) String() string {

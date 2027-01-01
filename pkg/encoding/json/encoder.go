@@ -28,8 +28,8 @@ type (
 
 	encodeState struct {
 		scratch []byte
-		nesting nesting
 		writer  codecutil.Writer
+		nesting nesting
 		number  [32]byte
 	}
 )
@@ -97,9 +97,9 @@ func (enc *encoder) encodeValue(ctx context.Context, state *encodeState, value r
 		case runtime.Iterable:
 			err = enc.encodeIterable(ctx, state, v)
 		case runtime.Unwrappable:
-			err = enc.encodeAny(state, v.Unwrap())
+			err = enc.encodeAny(ctx, state, v.Unwrap())
 		default:
-			err = enc.encodeAny(state, v)
+			err = enc.encodeAny(ctx, state, v)
 		}
 	}
 
@@ -122,7 +122,7 @@ func (enc *encoder) encodeValue(ctx context.Context, state *encodeState, value r
 	return err
 }
 
-func (enc *encoder) encodeAny(state *encodeState, value any) error {
+func (enc *encoder) encodeAny(ctx context.Context, state *encodeState, value any) error {
 	switch v := value.(type) {
 	case json.RawMessage:
 		return state.writeOutput(v)
@@ -138,7 +138,9 @@ func (enc *encoder) encodeAny(state *encodeState, value any) error {
 		return err
 	}
 
-	out, err := json.Marshal(value)
+	binder := hostBinder{ctx: ctx, state: state}
+
+	out, err := binder.marshal(value)
 	if err != nil {
 		return err
 	}
@@ -157,6 +159,11 @@ func (enc *encoder) encodeMap(ctx context.Context, state *encodeState, value run
 
 	defer state.nesting.leave()
 
+	return enc.encodeEntries(ctx, state, value)
+}
+
+// encodeEntries writes a map that the caller has already entered.
+func (enc *encoder) encodeEntries(ctx context.Context, state *encodeState, value runtime.Map) error {
 	if err := state.writer.WriteByte('{'); err != nil {
 		return err
 	}
@@ -179,7 +186,12 @@ func (enc *encoder) encodeMap(ctx context.Context, state *encodeState, value run
 
 		first = false
 
-		if err := state.writeJSONString(key.String()); err != nil {
+		text, err := state.KeyText(ctx, key)
+		if err == nil {
+			err = state.writeJSONString(text)
+		}
+
+		if err != nil {
 			state.writer.Op.Adopt(val, true)
 			state.writer.Op.Adopt(key, true)
 
@@ -411,7 +423,7 @@ func (state *encodeState) writeMarshaler(marshaler json.Marshaler) error {
 // that calls a codec itself starts an independent operation, so only the
 // nesting of what it returns can be limited here.
 func (state *encodeState) writeOutput(out []byte) error {
-	if err := state.nesting.checkOutput(out); err != nil {
+	if err := state.nesting.checkOutput(out, state.writer.Op.Check); err != nil {
 		return err
 	}
 
@@ -427,10 +439,49 @@ func (state *encodeState) encodeView(ctx context.Context, viewer jsonview.Viewer
 		return err
 	}
 
+	// A descendant may start an encode of its own with the context it receives.
+	ctx = op.PrivateContext(ctx)
 	previous := op.SuspendAdoption()
 	defer op.ResumeAdoption(previous)
 
-	return defaultEncoder.encodeMap(ctx, state, viewer.JSONView(jsonview.Access{}))
+	if err := state.nesting.enter(viewer); err != nil {
+		return err
+	}
+
+	defer state.nesting.leave()
+
+	view, err := state.view(ctx, viewer)
+	if err != nil {
+		return err
+	}
+
+	return defaultEncoder.encodeEntries(ctx, state, view)
+}
+
+func (state *encodeState) view(ctx context.Context, viewer jsonview.Viewer) (runtime.Map, error) {
+	defer state.nesting.endKey(state.nesting.beginKey())
+
+	return viewer.JSONView(ctx, state)
+}
+
+// encodeApart returns a VM value's JSON instead of writing it, as MarshalJSON
+// would, but within the current operation.
+func (state *encodeState) encodeApart(ctx context.Context, viewer jsonview.Viewer) ([]byte, error) {
+	var buffer bytes.Buffer
+
+	writer := state.writer
+	state.writer = codecutil.Writer{Dst: &buffer, Op: writer.Op}
+
+	defer func() {
+		writer.Op = state.writer.Op
+		state.writer = writer
+	}()
+
+	if err := state.encodeView(ctx, viewer); err != nil {
+		return nil, err
+	}
+
+	return buffer.Bytes(), nil
 }
 
 func (state *encodeState) numberBuffer() []byte {
