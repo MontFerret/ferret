@@ -138,9 +138,9 @@ func TestForNested(t *testing.T) {
 					}
 		`, []any{
 			map[string]any{
-				"allocation": 0.3,
-				"amount":     300000,
-				"category":   "Equipment",
+				"allocation": 0.5,
+				"amount":     500000,
+				"category":   "Salaries",
 				"department": "IT",
 				"headcount":  20,
 			},
@@ -159,9 +159,9 @@ func TestForNested(t *testing.T) {
 				"headcount":  20,
 			},
 			map[string]any{
-				"allocation": 0.3,
-				"amount":     150000,
-				"category":   "Equipment",
+				"allocation": 0.5,
+				"amount":     250000,
+				"category":   "Salaries",
 				"department": "Marketing",
 				"headcount":  10,
 			},
@@ -180,9 +180,9 @@ func TestForNested(t *testing.T) {
 				"headcount":  10,
 			},
 			map[string]any{
-				"allocation": 0.3,
-				"amount":     90000,
-				"category":   "Equipment",
+				"allocation": 0.5,
+				"amount":     150000,
+				"category":   "Salaries",
 				"department": "HR",
 				"headcount":  5,
 			},

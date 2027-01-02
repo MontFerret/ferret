@@ -10,6 +10,15 @@ import (
 	. "github.com/MontFerret/ferret/v2/test/spec/exec"
 )
 
+func TestStandaloneTernaryChains(t *testing.T) {
+	// Keep the chains directly after RETURN so the compiler sees the end of
+	// the query immediately after the final operand.
+	RunSpecsLevels(t, []spec.Spec{
+		S(`RETURN 1 ? "a" : 0 ? "b" : "c"`, "a", "ternary"),
+		S(`RETURN 1 ? : 2 ? : 3`, 1, "elvis"),
+	}, spec.AllOptimizationLevels()...)
+}
+
 func TestTernaryOperator(t *testing.T) {
 	RunSpecs(t, []spec.Spec{
 		S("RETURN 1 < 2 ? 3 : 4", 3),

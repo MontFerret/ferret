@@ -49,7 +49,7 @@ func TestCoalesceLexerKeepsQuestionMarkFormsDistinct(t *testing.T) {
 }
 
 func TestCoalesceExpressionIsRightAssociative(t *testing.T) {
-	expr := parseCoalesceExpression(t, "RETURN a ?? b ?? c")
+	expr := parseExpression(t, "RETURN a ?? b ?? c")
 	if expr.GetCoalesceOperator() == nil {
 		t.Fatal("expected root coalescing expression")
 	}
@@ -58,7 +58,7 @@ func TestCoalesceExpressionIsRightAssociative(t *testing.T) {
 		t.Fatalf("unexpected root left operand: got %q, want %q", got, "a")
 	}
 
-	right := coalesceExpressionContext(t, expr.GetRight())
+	right := expressionContext(t, expr.GetRight())
 	if right.GetCoalesceOperator() == nil {
 		t.Fatal("expected coalescing expression on the right")
 	}
@@ -74,36 +74,36 @@ func TestCoalesceExpressionIsRightAssociative(t *testing.T) {
 
 func TestCoalesceExpressionPrecedence(t *testing.T) {
 	t.Run("logical OR binds tighter", func(t *testing.T) {
-		expr := parseCoalesceExpression(t, "RETURN a OR b ?? c")
+		expr := parseExpression(t, "RETURN a OR b ?? c")
 		if expr.GetCoalesceOperator() == nil {
 			t.Fatal("expected coalescing expression at the root")
 		}
 
-		left := coalesceExpressionContext(t, expr.GetLeft())
+		left := expressionContext(t, expr.GetLeft())
 		if left.LogicalOrOperator() == nil {
 			t.Fatal("expected logical OR in the left operand")
 		}
 	})
 
 	t.Run("logical OR binds inside fallback", func(t *testing.T) {
-		expr := parseCoalesceExpression(t, "RETURN a ?? b OR c")
+		expr := parseExpression(t, "RETURN a ?? b OR c")
 		if expr.GetCoalesceOperator() == nil {
 			t.Fatal("expected coalescing expression at the root")
 		}
 
-		right := coalesceExpressionContext(t, expr.GetRight())
+		right := expressionContext(t, expr.GetRight())
 		if right.LogicalOrOperator() == nil {
 			t.Fatal("expected logical OR in the right operand")
 		}
 	})
 
 	t.Run("coalesce binds tighter than ternary", func(t *testing.T) {
-		expr := parseCoalesceExpression(t, "RETURN condition ? value ?? fallback : other")
+		expr := parseExpression(t, "RETURN condition ? value ?? fallback : other")
 		if expr.GetTernaryOperator() == nil {
 			t.Fatal("expected ternary expression at the root")
 		}
 
-		onTrue := coalesceExpressionContext(t, expr.GetOnTrue())
+		onTrue := expressionContext(t, expr.GetOnTrue())
 		if onTrue.GetCoalesceOperator() == nil {
 			t.Fatal("expected coalescing expression in the true branch")
 		}
@@ -119,12 +119,15 @@ func TestCoalesceExpressionComposesWithQuestionMarkSyntax(t *testing.T) {
 
 	for _, input := range tests {
 		t.Run(input, func(t *testing.T) {
-			parseCoalesceExpression(t, input)
+			parseExpression(t, input)
 		})
 	}
 }
 
-func parseCoalesceExpression(t *testing.T, input string) *fql.ExpressionContext {
+// parseExpression parses input with the production diagnostics setup (see
+// parseQueryPayloadProgram) and returns its first expression, so ambiguity
+// reports for valid chains surface here instead of being silently ignored.
+func parseExpression(t *testing.T, input string) *fql.ExpressionContext {
 	t.Helper()
 
 	program, errors := parseQueryPayloadProgram(input)
@@ -135,7 +138,7 @@ func parseCoalesceExpression(t *testing.T, input string) *fql.ExpressionContext 
 	return mustFindFirst[*fql.ExpressionContext](t, program)
 }
 
-func coalesceExpressionContext(t *testing.T, ctx fql.IExpressionContext) *fql.ExpressionContext {
+func expressionContext(t *testing.T, ctx fql.IExpressionContext) *fql.ExpressionContext {
 	t.Helper()
 
 	expr, ok := ctx.(*fql.ExpressionContext)
