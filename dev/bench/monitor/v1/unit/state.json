@@ -4,6 +4,7 @@
     "3192c4246a8af3d44695b793b85e07e80f454c5fb4bb0441b7a23cb0a1714cdd": true,
     "6ed7205945dbd0383e265599c79b80808ce27cf3a12cc08a4c8fe11e64f49510": true,
     "7367927bd487c75d69115fd8a650175d61bcdff2410aa9f48569dec8fc995e04": true,
+    "a5b90a772b2a0a199ca4d29acdc6d43872075ec3db4975467fbcdc2355834d1d": true,
     "c169b15defd27e4c3ab08abb9292d2495807e2979c786301ddab854583a61f08": true,
     "d01b4ab2e1149f382c6926791f4153a3ba2ba5ec13af515f39b07d8fde04f53e": true,
     "de16c601c0ea58d4b91f2599307ae1d05b371eecfc3c553b9f9c4afd90e4c58c": true
@@ -7481,19 +7482,6 @@
       },
       "Recover": false
     },
-    "a5b90a772b2a0a199ca4d29acdc6d43872075ec3db4975467fbcdc2355834d1d": {
-      "Series": "github.com/MontFerret/ferret/v2/pkg/vm/internal/mem#BenchmarkCellStore_New",
-      "Metric": "ns/op",
-      "Base": "50751887191-1",
-      "Candidate": "52923752212-1",
-      "Reference": "previous",
-      "Limits": {
-        "Warning": 10,
-        "Significant": 25,
-        "Floor": 1
-      },
-      "Recover": false
-    },
     "a6cd08f4c924d54be05bbc5bef956af6c73cc0dbeec4715319b1338a89550208": {
       "Series": "github.com/MontFerret/ferret/v2/pkg/encoding/json#BenchmarkJSONCodecDecode/nested_object_5000",
       "Metric": "ns/op",
@@ -10230,5 +10218,5 @@
     "e0f62f820fc413b1081103c10c008c7428e2db3aa5d88661ff494d3a0faf0a8d/2c793c653f944cc9d53f104d22711354f4e9b659": "52923752212-1",
     "e0f62f820fc413b1081103c10c008c7428e2db3aa5d88661ff494d3a0faf0a8d/57927983c2074eeb133f5be4cee1cac598c99af2": "50751887191-1"
   },
-  "Cursor": "52248507521-1/github.com/MontFerret/ferret/v2/pkg/runtime#BenchmarkObjectInspectionKeyDiscovery"
+  "Cursor": "52923752212-1/github.com/MontFerret/ferret/v2/pkg/vm/internal/mem#BenchmarkCellStore_New"
 }
